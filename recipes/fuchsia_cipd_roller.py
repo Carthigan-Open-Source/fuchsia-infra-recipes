@@ -17,7 +17,6 @@ DEPS = [
     "fuchsia/debug_symbols",
     "fuchsia/gerrit",
     "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -623,53 +622,19 @@ def RunSteps(
 
 def GenTests(api):
     default_packages = ["pkgA", "pkgB", "pkgC"]
-    debug_symbol_packages = ["pkgX/debug/${platform}", "pkgY/debug"]
-    platform_packages = ["pkgM/${platform}", "pkgN/${platform}"]
-    default_lockfiles = ["integration/flower=integration/jiri.lock"]
 
-    default_properties = api.properties(
-        project="integration",
-        checkout_manifest="minimal",
-        remote="https://fuchsia.googlesource.com",
-        packages_by_manifest={"chromium/chromium": default_packages},
-        lockfiles=default_lockfiles,
-        owners=["nobody@google.com", "noreply@google.com"],
-        commit_divider="BEGIN_FOOTER",
-    )
-
-    multiple_manifest_properties = api.properties(
-        project="integration",
-        checkout_manifest="minimal",
-        remote="https://fuchsia.googlesource.com",
-        packages_by_manifest={
-            "chromium/chromium": default_packages[:1],
-            "chromium/chromium-other": default_packages[1:],
-        },
-        lockfiles=default_lockfiles,
-        owners=["nobody@google.com", "noreply@google.com"],
-        commit_divider="BEGIN_FOOTER",
-    )
-
-    debug_symbols_properties = api.properties(
-        project="integration",
-        checkout_manifest="minimal",
-        remote="https://fuchsia.googlesource.com",
-        packages_by_manifest={
-            "chromium/chromium": default_packages + debug_symbol_packages
-        },
-        preroll_debug_symbol_gcs_buckets=["foo-bucket", "bar-bucket"],
-        postroll_debug_symbol_gcs_buckets=["baz-bucket"],
-        lockfiles=default_lockfiles,
-    )
-
-    platform_pkg_properties = api.properties(
-        project="integration",
-        checkout_manifest="minimal",
-        remote="https://fuchsia.googlesource.com",
-        packages_by_manifest={"fuchsia/prebuilts": platform_packages},
-        lockfiles=default_lockfiles,
-        tag="git_revision",
-    )
+    def properties(**kwargs):
+        props = {
+            "project": "integration",
+            "checkout_manifest": "minimal",
+            "remote": "https://fuchsia.googlesource.com",
+            "packages_by_manifest": {"chromium/chromium": default_packages},
+            "lockfiles": ["integration/flower=integration/jiri.lock"],
+            "owners": ["nobody@google.com", "noreply@google.com"],
+            "commit_divider": "BEGIN_FOOTER",
+        }
+        props.update(kwargs)
+        return api.properties(**props)
 
     def cipd_describe(
         pkg, instance_id, tags, older=False, backtracked=False, error=None
@@ -736,9 +701,8 @@ def GenTests(api):
         return api.post_process(DoesNotRunRE, r".*commit.*")
 
     yield (
-        api.status_check.test("default_with_multipliers")
-        + default_properties
-        + api.properties(test_multipliers=[{"name": "test1", "total_runs": 5}])
+        api.buildbucket_util.test("default_with_multipliers", builder="chromium-roller")
+        + properties(test_multipliers=[{"name": "test1", "total_runs": 5}])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe(
@@ -748,13 +712,17 @@ def GenTests(api):
             tags=["version:%d" % i for i in range(1, 20)],
         )
         + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="chromium-roller")
     )
 
     yield (
-        api.status_check.test("one_manifest_up_to_date")
-        + multiple_manifest_properties
-        + api.properties(test_multipliers=[{"name": "test1", "total_runs": 5}])
+        api.buildbucket_util.test("one_manifest_up_to_date", builder="chromium-roller")
+        + properties(
+            packages_by_manifest={
+                "chromium/chromium": default_packages[:1],
+                "chromium/chromium-other": default_packages[1:],
+            },
+            test_multipliers=[{"name": "test1", "total_runs": 5}],
+        )
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe("pkgC", instance_id="C2", tags=["version:2", "version:1"])
@@ -762,12 +730,11 @@ def GenTests(api):
         # so that manifest need not be updated.
         + check_current_version("pkgA", "version:2")
         + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="chromium-roller")
     )
 
     yield (
-        api.status_check.test("last_package_out_of_date")
-        + default_properties
+        api.buildbucket_util.test("last_package_out_of_date", builder="tools-roller")
+        + properties()
         # These two packages share a version tag; all good so far.
         + cipd_describe("pkgA", instance_id="102", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="202", tags=["version:2"])
@@ -783,12 +750,11 @@ def GenTests(api):
         + cipd_describe_tag("pkgB", tag="version:1", instance_id="201")
         # We succeed in finding such instances, so there should be a roll.
         + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="tools-roller")
     )
 
     yield (
-        api.status_check.test("first_package_out_of_date")
-        + default_properties
+        api.buildbucket_util.test("first_package_out_of_date", builder="tools-roller")
+        + properties()
         + cipd_describe("pkgA", instance_id="A1", tags=["version:1"])
         # No shared tag with previous package.
         # So we look search for versions of this package that *do* share a tag
@@ -801,27 +767,25 @@ def GenTests(api):
         + cipd_describe("pkgC", instance_id="C2", tags=["version:2"])
         + cipd_describe_tag("pkgC", tag="version:1", instance_id="C1")
         + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="tools-roller")
     )
 
     yield (
-        api.status_check.test("packages_requiring_ref")
-        + default_properties
-        + api.properties(packages_requiring_ref=["pkgA", "pkgB"])
+        api.buildbucket_util.test("packages_requiring_ref", builder="tools-roller")
+        + properties(packages_requiring_ref=["pkgA", "pkgB"])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:1"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:1"])
         + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
         + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="tools-roller")
     )
 
     yield (
         # If there aren't any tags shared by all `ref` instances of the
         # `packages_requiring_ref` packages, then there's no valid tag that
         # we can pin the package to, so the build should fail.
-        api.status_check.test("inconsistent_packages_requiring_ref", status="failure")
-        + default_properties
-        + api.properties(packages_requiring_ref=["pkgA", "pkgB"])
+        api.buildbucket_util.test(
+            "inconsistent_packages_requiring_ref", status="failure"
+        )
+        + properties(packages_requiring_ref=["pkgA", "pkgB"])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:1"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + assert_no_roll()
@@ -832,46 +796,43 @@ def GenTests(api):
         # have any instance with that tag. So we should abort rather than
         # backtracking, since pkgA and pkgB MUST be pinned to the `ref`
         # instances.
-        api.status_check.test("cant_use_required_ref", status="failure")
-        + assert_no_roll()
-        + default_properties
-        + api.properties(packages_requiring_ref=["pkgA", "pkgB"])
+        api.buildbucket_util.test("cant_use_required_ref", status="failure")
+        + properties(packages_requiring_ref=["pkgA", "pkgB"])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe("pkgC", instance_id="301", tags=["version:1"])
         + failed_cipd_describe("pkgC", older=True, error="no such tag")
+        + assert_no_roll()
     )
 
     yield (
         # If only one flexible package is missing the ref, we can just pin it to
         # the same tag as the other packages that do have the ref.
-        api.status_check.test("package_missing_ref")
-        + default_properties
-        + api.properties(packages_requiring_ref=["pkgA", "pkgB"])
+        api.buildbucket_util.test("package_missing_ref", builder="tools-roller")
+        + properties(packages_requiring_ref=["pkgA", "pkgB"])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:1"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:1"])
         + failed_cipd_describe("pkgC")
         + cipd_describe_tag("pkgC", tag="version:1", instance_id="C1")
         + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="tools-roller")
     )
 
     yield (
         # If no package has the specified ref, then we have no starting instance
         # to initialize our common tags.
-        api.status_check.test("no_package_has_ref", status="failure")
-        + default_properties
+        api.buildbucket_util.test(
+            "no_package_has_ref", builder="tools-roller", status="failure"
+        )
+        + properties()
         + failed_cipd_describe("pkgA")
         + failed_cipd_describe("pkgB")
         + failed_cipd_describe("pkgC")
         + assert_no_roll()
-        + api.buildbucket.ci_build(builder="tools-roller")
     )
 
     yield (
-        api.status_check.test("inconsistent_versions", status="failure")
-        + assert_no_roll()
-        + default_properties
+        api.buildbucket_util.test("inconsistent_versions", status="failure")
+        + properties()
         # These two packages share a version tag; all good so far.
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
@@ -885,11 +846,12 @@ def GenTests(api):
         # correspond to the pkgC's latest version. But this package doesn't have
         # an instance that matches that version, which should trigger a failure.
         + failed_cipd_describe("pkgA", backtracked=True)
+        + assert_no_roll()
     )
 
     yield (
-        api.status_check.test("noop")
-        + default_properties
+        api.buildbucket_util.test("noop")
+        + properties()
         + cipd_describe("pkgA", instance_id="A1", tags=["version:1"])
         + cipd_describe("pkgB", instance_id="B1", tags=["version:1"])
         + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
@@ -900,8 +862,13 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("default_with_platform")
-        + platform_pkg_properties
+        api.buildbucket_util.test("default_with_platform", builder="tools-roller")
+        + properties(
+            packages_by_manifest={
+                "fuchsia/prebuilts": ["pkgM/${platform}", "pkgN/${platform}"]
+            },
+            tag="git_revision",
+        )
         + get_platforms("pkgM/${platform}", ["mac-amd64", "linux-amd64"])
         + get_platforms("pkgN/${platform}", ["linux-amd64"])
         + cipd_describe(
@@ -912,7 +879,6 @@ def GenTests(api):
         + cipd_describe("pkgM/linux-amd64", instance_id="M2", tags=["git_revision:a"])
         + cipd_describe("pkgN/linux-amd64", instance_id="N1", tags=["git_revision:a"])
         + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="tools-roller")
     )
 
     def fetch_debug_symbols(pkg, attributes=None):
@@ -928,8 +894,15 @@ def GenTests(api):
         )
 
     yield (
-        api.status_check.test("with_debug_symbols")
-        + debug_symbols_properties
+        api.buildbucket_util.test("with_debug_symbols", builder="chromium-roller")
+        + properties(
+            packages_by_manifest={
+                "chromium/chromium": default_packages
+                + ["pkgX/debug/${platform}", "pkgY/debug"]
+            },
+            preroll_debug_symbol_gcs_buckets=["foo-bucket", "bar-bucket"],
+            postroll_debug_symbol_gcs_buckets=["baz-bucket"],
+        )
         + get_platforms("pkgX/debug/${platform}", ["linux-amd64"])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
@@ -946,23 +919,20 @@ def GenTests(api):
         + fetch_debug_symbols("pkgB")
         + fetch_debug_symbols("pkgC")
         + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="chromium-roller")
     )
 
     yield (
-        api.status_check.test("dry_run")
-        + default_properties
-        + api.properties(dry_run=True)
+        api.buildbucket_util.test("dry_run", builder="chromium-dryrun-roller")
+        + properties(dry_run=True)
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe("pkgC", instance_id="C2", tags=["version:2", "version:1"])
         + api.auto_roller.dry_run_success()
-        + api.buildbucket.ci_build(builder="chromium-dryrun-roller")
     )
 
     yield (
-        api.status_check.test("no_such_package", status="failure")
-        + default_properties
+        api.buildbucket_util.test("no_such_package", status="failure")
+        + properties()
         + failed_cipd_describe("pkgA", error="no such package")
         # The roller should exit immediately if it encounters an unexpected error.
         + api.post_process(DoesNotRunRE, "pkgB")
