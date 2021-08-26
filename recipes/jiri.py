@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Jiri."""
 
+import functools
+
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -141,7 +143,7 @@ def GenTests(api):
             manifest="jiri",
             remote="https://fuchsia.googlesource.com/manifest",
         )
-        + reduce(lambda a, b: a + b, cipd_search_step_data)
+        + functools.reduce(lambda a, b: a + b, cipd_search_step_data)
     )
     yield (
         api.status_check.test("cq_try")

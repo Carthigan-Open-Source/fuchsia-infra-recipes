@@ -93,7 +93,7 @@ class FuchsiaTestResults(object):
         """All entries in |self._outputs| for tests that failed."""
         self._separate_tests_by_result()
         failed_tests = []
-        for name, tests in self._fail_name_to_tests.iteritems():
+        for name, tests in self._fail_name_to_tests.items():
             if self._is_multiplied or name not in self._pass_name_to_tests:
                 failed_tests.extend(tests)
         return failed_tests
@@ -103,7 +103,7 @@ class FuchsiaTestResults(object):
         """All entries in |self._outputs| for tests that flaked."""
         self._separate_tests_by_result()
         flaked_tests = []
-        for name, tests in self._fail_name_to_tests.iteritems():
+        for name, tests in self._fail_name_to_tests.items():
             if not self._is_multiplied and name in self._pass_name_to_tests:
                 flaked_tests.extend(tests)
         return flaked_tests
@@ -543,9 +543,7 @@ class Task(swarming_retry_api.TriggeredTask):
                     self.max_attempts = 1
         # Log the contents of each output file mentioned in the summary.
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-        for output_name, output_path in test_results.summary.get(
-            "outputs", {}
-        ).iteritems():
+        for output_name, output_path in test_results.summary.get("outputs", {}).items():
             attempt.logs[output_name] = test_results.get_output(output_path)
         for tests_by_name in [failed_tests] + [flaked_tests]:
             for test in tests_by_name:
@@ -601,7 +599,7 @@ class Task(swarming_retry_api.TriggeredTask):
             if attempt.failure_reason:
                 presentation.step_summary_text = attempt.failure_reason
 
-            for log, data in attempt.logs.iteritems():
+            for log, data in attempt.logs.items():
                 presentation.logs[log] = data
 
             if attempt.test_results:
@@ -609,7 +607,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
                 # Log the contents of each output file mentioned in the summary.
                 # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-                for name, path in test_results.summary.get("outputs", {}).iteritems():
+                for name, path in test_results.summary.get("outputs", {}).items():
                     presentation.logs[name] = test_results.get_output(path).split("\n")
 
                 test_results.present_tests(

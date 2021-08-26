@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from past.builtins import basestring
+
 import copy
 
 import attr
@@ -632,7 +634,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # TODO(olivernewman): Figure out whether this logic should be moved into
         # the upstream swarming module (or obviated by fixing the "" -> null
         # behavior).
-        return {k: v for k, v in env_vars.iteritems() if v}
+        return {k: v for k, v in env_vars.items() if v}
 
     def test_task_tags(self, buildbucket_build, build_results, env_name, task_name):
         return {

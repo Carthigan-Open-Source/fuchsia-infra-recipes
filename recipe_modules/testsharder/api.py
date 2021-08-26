@@ -10,6 +10,8 @@ Testsharder tool:
 https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/tools/integration/testsharder/cmd/
 """
 
+from past.builtins import basestring
+
 import re
 
 import attr
@@ -54,7 +56,7 @@ class Shard(object):
         self._name = name
         self._tests = tests
         self._dimensions = {}
-        for k, v in dimensions.iteritems():
+        for k, v in dimensions.items():
             assert isinstance(k, basestring)
             self._dimensions[k] = str(v)
         self._service_account = service_account

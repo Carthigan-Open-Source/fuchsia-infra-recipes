@@ -37,7 +37,7 @@ PROPERTIES = {
     # TODO(olivernewman): Convert to protobuf properties and make a Generator
     # enum.
     "generators": Property(
-        kind=List(basestring), help="Packages to build", default=GENERATORS
+        kind=List(str), help="Packages to build", default=GENERATORS
     ),
     "manifest": Property(kind=str, help="Jiri manifest to use", default="topaz/topaz"),
     "output_name": Property(
@@ -343,7 +343,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
         api.path.mock_add_paths(cargo_path)
 
     skipped = []
-    for target, info in project["targets"].iteritems():
+    for target, info in project["targets"].items():
         # Look for Rust targets only.
         if "crate_root" not in info:
             continue

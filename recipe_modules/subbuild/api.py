@@ -105,7 +105,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 set_swarming_parent_run_id=set_swarming_parent_run_id,
                 hide_in_gerrit=hide_in_gerrit,
             )
-        for builder, build in builds.iteritems():
+        for builder, build in builds.items():
             presentation.links[builder] = build.url
         return builds
 
@@ -281,7 +281,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             self.m.swarming.collect(
                 "wait for %s to complete" % pluralize("task", task_ids), task_ids
             )
-        for build_id, build in builds.iteritems():
+        for build_id, build in builds.items():
             builds[build_id] = SubbuildResult(
                 builder=build.builder.builder, build_id=build_id, build_proto=build
             )

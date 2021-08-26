@@ -56,7 +56,7 @@ def RunSteps(api):
             "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
         )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
-        for subdir, pins in ensured.iteritems():
+        for subdir, pins in ensured.items():
             directory = manifest.directories[str(cipd_dir.join(subdir))]
             directory.cipd_server_host = CIPD_SERVER_HOST
             for pin in pins:

@@ -12,6 +12,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from PB.recipes.fuchsia.no_op import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/status_check",
     "recipe_engine/properties",

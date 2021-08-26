@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building and publishing tools."""
 
+import functools
+
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -183,7 +185,7 @@ def GenTests(api):
             publish=True,
         )
         + list_step_data
-        + reduce(lambda a, b: a + b, cipd_search_step_data)
+        + functools.reduce(lambda a, b: a + b, cipd_search_step_data)
     )
 
     yield (

@@ -179,7 +179,7 @@ class DockerApi(recipe_api.RecipeApi):
                 args.extend(["--volume", "%s:%s" % (host_dir, docker_dir)])
 
         if env:
-            for k, v in sorted((env or {}).iteritems()):
+            for k, v in sorted((env or {}).items()):
                 args.extend(["--env", "%s=%s" % (k, v)])
 
         if inherit_luci_context:

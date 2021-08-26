@@ -23,7 +23,7 @@ PROPERTIES = {
         default="https://fuchsia.googlesource.com/integration",
     ),
     "packages": Property(
-        kind=List(basestring),
+        kind=List(str),
         help="List of CIPD packages to set <ref> on.",
     ),
     "ref": Property(

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for downloading and packaging Vulkan SDK."""
 
+import functools
+
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -66,6 +68,6 @@ def GenTests(api):
     yield (
         api.status_check.test("existing")
         + api.properties(version=version)
-        + reduce(lambda a, b: a + b, cipd_search_step_data)
+        + functools.reduce(lambda a, b: a + b, cipd_search_step_data)
     )
     yield api.status_check.test("new") + api.properties(version=version)

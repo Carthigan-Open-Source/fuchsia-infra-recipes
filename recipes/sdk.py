@@ -112,7 +112,7 @@ PROPERTIES = InputProperties
 def fetch_sdk_artifacts(api, checkout_root, builds):
     with api.step.nest("fetch sdk artifacts"):
         output_path = checkout_root.join("archives")
-        for build_id, build in builds.iteritems():
+        for build_id, build in builds.items():
             build_id = str(build_id)
             with api.step.nest(build_id):
                 digest = api.subbuild.get_property(

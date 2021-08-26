@@ -45,7 +45,7 @@ DEPS = [
 
 PROPERTIES = {
     "subbuilders": Property(
-        kind=List(basestring),
+        kind=List(str),
         help="sdk.py subbuilder names to generate merged SDK archives.",
     ),
     "companion_images": Property(

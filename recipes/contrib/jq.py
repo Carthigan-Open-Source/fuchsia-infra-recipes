@@ -105,7 +105,7 @@ def RunSteps(api, props):
                 "--disable-shared",
                 "--enable-all-static",
             ]
-            + sorted(["%s=%s" % (k, v) for k, v in configure_variables.iteritems()]),
+            + sorted(["%s=%s" % (k, v) for k, v in configure_variables.items()]),
         )
 
         api.step("make", ["make", "-j%d" % api.platform.cpu_count])

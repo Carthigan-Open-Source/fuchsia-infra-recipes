@@ -305,7 +305,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             break
                 line_indices_per_word[word] = line_indices
 
-        for word, replacements in inclusive_word_replacements.iteritems():
+        for word, replacements in inclusive_word_replacements.items():
             line_indices = line_indices_per_word.get(word, [])
             # If a non-inclusive word appears too many times in a file, combine
             # all occurrences into one comment to avoid overwhelming Tricium

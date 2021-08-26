@@ -22,7 +22,7 @@ def memoize(func):
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        key = (args, frozenset(kwargs.iteritems()))
+        key = (args, frozenset(kwargs.items()))
         if key not in cache:
             cache[key] = func(*args, **kwargs)
         return cache[key]
@@ -60,7 +60,7 @@ def pluralize(singular, items_or_count, plural=None):
 
 
 def product(nums):
-    return reduce(operator.mul, nums)
+    return functools.reduce(operator.mul, nums)
 
 
 def nice_duration(seconds):

@@ -50,7 +50,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
             step_args.extend(["-build-status", build_status])
 
         with self.m.step.nest(step_name):
-            for attempt in xrange(retries + 1):
+            for attempt in range(retries + 1):
                 step = self.m.step(
                     "attempt %d" % attempt,
                     step_args,

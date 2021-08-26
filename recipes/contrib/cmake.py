@@ -52,7 +52,7 @@ def RunSteps(api):
         pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
         pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
         ensured = api.cipd.ensure(cipd_dir, pkgs)
-        for subdir, pins in ensured.iteritems():
+        for subdir, pins in ensured.items():
             directory = manifest.directories[str(cipd_dir.join(subdir))]
             directory.cipd_server_host = CIPD_SERVER_HOST
             for pin in pins:

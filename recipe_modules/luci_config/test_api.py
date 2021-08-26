@@ -23,7 +23,7 @@ class LuciConfigTestApi(recipe_test_api.RecipeTestApi):
         """
         if not isinstance(data, str):
             data = textpb.MessageToString(data)
-        response = {"content": base64.b64encode(data)}
+        response = {"content": base64.b64encode(data.encode()).decode()}
         step_name = "fetch %s %s.get" % (project, config_name)
         if nesting:  # pragma: no cover
             step_name = "%s.%s" % (nesting, step_name)

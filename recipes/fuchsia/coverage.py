@@ -464,7 +464,7 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
 
     return [
         builder
-        for builder, filetypes in builders_to_filetypes.iteritems()
+        for builder, filetypes in builders_to_filetypes.items()
         if changed_filetypes & set(filetypes)
     ]
 

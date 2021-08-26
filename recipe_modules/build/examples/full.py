@@ -37,7 +37,7 @@ PROPERTIES = {
         default="artifact_gcs_bucket",
     ),
     "release_branch": Property(
-        kind=List(basestring),
+        kind=List(str),
         help="The release branch corresponding to the checkout.",
         default=None,
     ),

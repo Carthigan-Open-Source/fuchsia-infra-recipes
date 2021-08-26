@@ -143,7 +143,7 @@ def upload_to_cipd(
             project.replace("/", "_"): revision
             for project, revision in api.repo.snapshot(
                 "repo snapshot", path=checkout_dir
-            ).iteritems()
+            ).items()
         }
 
     else:

@@ -417,7 +417,7 @@ def get_head_url(api, console):
 
 def GenTests(api):
     def pseudo_random_build_id(builder_string):
-        return int(int(hashlib.sha256(builder_string).hexdigest(), 16) % 1e8)
+        return int(int(hashlib.sha256(builder_string.encode()).hexdigest(), 16) % 1e8)
 
     def test(
         name,

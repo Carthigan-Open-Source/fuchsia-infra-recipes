@@ -230,7 +230,7 @@ def build(
             "configure",
             [src_dir.join("configure"), "--prefix=", "--disable-silent-rules"]
             + list(options)
-            + sorted(["%s=%s" % (k, v) for k, v in variables.iteritems()]),
+            + sorted(["%s=%s" % (k, v) for k, v in variables.items()]),
         )
         api.step(
             "make",

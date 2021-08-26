@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 from future.moves.urllib.parse import urlparse
+from past.builtins import basestring
 
 import hashlib
 import re
@@ -29,7 +30,7 @@ class GitApi(recipe_api.RecipeApi):
           step_name (str): Name of the step.
         """
         cmd = ["git"]
-        for k, v in sorted(kwargs.pop("config", {}).iteritems()):
+        for k, v in sorted(kwargs.pop("config", {}).items()):
             cmd.extend(["-c", "%s=%s" % (k, v)])
         cmd += list(args)
         return self.m.step(step_name, cmd, **kwargs)

@@ -180,7 +180,7 @@ class TaskTracker(object):
             priority_boost_amount = len(self._attempts)
 
         task_ids = []
-        for _ in xrange(number_to_launch):
+        for _ in range(number_to_launch):
             attempt_index = len(self._attempts)
             task_name = "%s (attempt %d)" % (self.name, attempt_index)
             with self._api.step.nest(task_name) as presentation:

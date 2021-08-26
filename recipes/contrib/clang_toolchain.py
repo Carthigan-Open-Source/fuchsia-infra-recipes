@@ -319,7 +319,7 @@ def RunSteps(
                     "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
                 )
             ensured = api.cipd.ensure(cipd_dir, pkgs)
-            for subdir, pins in ensured.iteritems():
+            for subdir, pins in ensured.items():
                 directory = manifest.directories[str(cipd_dir.join(subdir))]
                 directory.cipd_server_host = CIPD_SERVER_HOST
                 for pin in pins:

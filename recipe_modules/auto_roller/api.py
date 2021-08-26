@@ -304,7 +304,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         if labels_to_set:
             labels.update(labels_to_set)
-            labels = {k: v for k, v in labels.iteritems() if v}
+            labels = {k: v for k, v in labels.items() if v}
 
         # Create the change both locally and remotely and push, applying the
         # specified labels (which will trigger CQ if the Commit-Queue label is

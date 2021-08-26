@@ -646,7 +646,7 @@ class JiriApi(recipe_api.RecipeApi):
         ).stdout
 
         # Strip whitespace from any attribute values.  Discard empty values.
-        return {k: v.strip() for k, v in element_json.iteritems() if v.strip()}
+        return {k: v.strip() for k, v in element_json.items() if v.strip()}
 
     def __manifest(self, manifest, element_name, template, **kwargs):
         """Reads information about a supported element (project, import, or package)

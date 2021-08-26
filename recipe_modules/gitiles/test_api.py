@@ -11,11 +11,11 @@ from recipe_engine import recipe_test_api
 
 class GitilesTestApi(recipe_test_api.RecipeTestApi):
     def hash(self, *bases):
-        return hashlib.sha1(":".join(bases)).hexdigest()
+        return hashlib.sha1(":".join(bases).encode()).hexdigest()
 
     def log(self, step_name, s, n=3, add_change_id=False, extra_footers=None):
         commits = []
-        for i in xrange(n):
+        for i in range(n):
             commit = "fake %s hash %d" % (s, i)
             name = "Fake %s" % (s)
             email = "fake_%s@fake_%i.email.com" % (s, i)
@@ -31,7 +31,7 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
                 alphanumeric_only_commit = re.sub(r"\W+", "", commit)
                 footers["Change-Id"] = "I%s" % alphanumeric_only_commit
 
-            for key, value in footers.iteritems():
+            for key, value in footers.items():
                 message_lines.append("%s: %s" % (key, value))
 
             commits.append(
@@ -66,4 +66,4 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(step_name, self.m.json.output(commits))
 
     def fetch(self, step_name, data):
-        return self.m.url.text(step_name, base64.b64encode(data))
+        return self.m.url.text(step_name, base64.b64encode(data.encode()))

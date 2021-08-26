@@ -119,7 +119,7 @@ def generate_env(args):
         env["CFG_VERSION"] = args.revision
 
     # Configure Fuchsia targets.
-    for target, gn_arch in FUCHSIA_TRIPLE_TO_ARCH.iteritems():
+    for target, gn_arch in FUCHSIA_TRIPLE_TO_ARCH.items():
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
         env["CC_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang")
@@ -195,7 +195,7 @@ def generate_env(args):
             + (["-C link-arg=-fuse-ld=lld"] if "apple" not in target else [])
         )
 
-    for key, val in env.iteritems():
+    for key, val in env.items():
         if args.eval:
             print('export %s="%s"' % (key, val))
         else:

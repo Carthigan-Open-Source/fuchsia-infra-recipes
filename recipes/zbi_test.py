@@ -239,7 +239,7 @@ class Task(swarming_retry_api.TriggeredTask):
         step.presentation.step_summary_text = attempt.failure_reason
         step.presentation.links["task UI"] = attempt.task_ui_link
 
-        for log, data in attempt.logs.iteritems():
+        for log, data in attempt.logs.items():
             step.presentation.logs[log] = data
 
 
