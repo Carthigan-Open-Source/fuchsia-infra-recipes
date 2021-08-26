@@ -600,6 +600,7 @@ def RunSteps(
     api.artifacts.gcs_bucket = artifact_gcs_bucket
     summary_files = []
     symbolizer_output_files = []
+    build_result_dirs = []
     for build in builds:
         task_ids = _get_output_property(build, TASK_IDS_PROPERTY)
         if not task_ids:
@@ -648,6 +649,7 @@ def RunSteps(
                     step_name="extract",
                     task_result=result,
                 )
+                build_result_dirs.append(results_dir)
                 summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))
 
     if not summary_files:
@@ -660,22 +662,44 @@ def RunSteps(
     abs_build_dir = checkout.root_dir.join(build_dir)
     api.file.ensure_directory("ensure build directory", abs_build_dir)
     with api.context(cwd=abs_build_dir):
-        process_coverage(
-            api=api,
-            checkout_root=checkout.root_dir,
-            covargs_path=orchestration_inputs.covargs,
-            summary_files=summary_files,
-            symbolizer_output_files=symbolizer_output_files,
-            debug_symbol_url=api.artifacts.debug_symbol_url(),
-            llvm_profdata=orchestration_inputs.llvm_profdata,
-            llvm_cov=orchestration_inputs.llvm_cov,
-            gcs_bucket=artifact_gcs_bucket,
-            build_dir=build_dir,
-            absolute_coverage_args=absolute_coverage_args,
-            instrumentation_files=instrumentation_files,
-            build_ids_to_labels=build_ids_to_labels,
-            malformed_tests_allowlist=malformed_tests_allowlist,
-        )
+        try:
+            process_coverage(
+                api=api,
+                checkout_root=checkout.root_dir,
+                covargs_path=orchestration_inputs.covargs,
+                summary_files=summary_files,
+                symbolizer_output_files=symbolizer_output_files,
+                debug_symbol_url=api.artifacts.debug_symbol_url(),
+                llvm_profdata=orchestration_inputs.llvm_profdata,
+                llvm_cov=orchestration_inputs.llvm_cov,
+                gcs_bucket=artifact_gcs_bucket,
+                build_dir=build_dir,
+                absolute_coverage_args=absolute_coverage_args,
+                instrumentation_files=instrumentation_files,
+                build_ids_to_labels=build_ids_to_labels,
+                malformed_tests_allowlist=malformed_tests_allowlist,
+            )
+        finally:
+            all_profiles_dir = api.path.mkdtemp("all_profiles")
+            with api.step.nest("collect all profiles"):
+                # Copy test results from all tasks into one directory.
+                # Note: Files with the same name such as the summary.json will
+                # be overwritten with the one from the last results_dir
+                # processed. However, this should be fine since the main purpose
+                # of this step is to gather all the profiles in one place, so
+                # other files can be ignored.
+                for results_dir in build_result_dirs:
+                    api.python(
+                        "copy profiles",
+                        api.resource("copy_sources.py"),
+                        [
+                            "--source_dir",
+                            results_dir,
+                            "--dest_dir",
+                            all_profiles_dir,
+                        ],
+                    )
+            api.archive.upload(all_profiles_dir, step_name="upload all profiles")
 
 
 def GenTests(api):
