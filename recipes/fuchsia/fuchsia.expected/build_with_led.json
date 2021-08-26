@@ -105,6 +105,8 @@
       "@@@STEP_LOG_END@fake-task-id-1-build.proto.json@@@",
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/swarming/task/fake-task-id-1?server=chromium-swarm.appspot.com@@@",
       "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@",
+      "@@@SET_BUILD_PROPERTY@got_revision@\"abcdef\"@@@",
+      "@@@SET_BUILD_PROPERTY@integration-revision-count@1.0@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

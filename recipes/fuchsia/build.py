@@ -68,7 +68,11 @@ def RunSteps(api, props):
     with api.step.nest("got_revision") as presentation:
         # Set got_revision to the baseline integration revision for the binary-size
         # Gerrit plugin.
-        presentation.properties["got_revision"] = checkout.integration_revision
+        # TODO(olivernewman): Move this into the checkout recipe module, as it's
+        # not specific to this recipe.
+        presentation.properties[
+            api.checkout.GOT_REVISION_PROPERTY
+        ] = checkout.integration_revision
 
     # Load test multipliers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.

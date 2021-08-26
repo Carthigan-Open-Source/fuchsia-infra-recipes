@@ -92,27 +92,12 @@ def RunSteps(api, props):
             # Set by the coverage.py recipe to be passed through to build.py.
             "collect_coverage": props.collect_coverage,
         }
-        child_build = run_build_steps(
+        child_build, child_props = run_build_steps(
             api,
             presentation,
             child_build_id,
             child_input_properties,
         )
-        child_props = json_format.MessageToDict(child_build.output.properties)
-        if child_props.get(api.build.FINT_PARAMS_PROPERTY):
-            presentation.logs["fint_params"] = child_props[
-                api.build.FINT_PARAMS_PROPERTY
-            ]
-
-        got_revision = child_props.get("got_revision")
-        presentation.properties["got_revision"] = got_revision
-
-        for prop in (
-            api.checkout.CHECKOUT_INFO_PROPERTY,
-            api.build.FINT_PARAMS_PATH_PROPERTY,
-        ):
-            if prop in child_props:
-                presentation.properties[prop] = child_props[prop]
 
         if spec.build.run_tests or spec.external_tests.tap_projects:
             skipped_because_unaffected = bool(
@@ -164,11 +149,6 @@ def RunSteps(api, props):
             presentation.properties[
                 api.build.test_orchestration_inputs_property_name(False)
             ] = orchestration_inputs_hash
-            # Copy to our own properties so the results uploader in google3 can find
-            # it without knowing about the child.
-            rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
-            if rev_count_prop in child_props:
-                presentation.properties[rev_count_prop] = child_props[rev_count_prop]
 
     if spec.build.run_tests:
         runs_per_shard = boots_per_revision if props.perfcompare else 1
@@ -188,7 +168,7 @@ def RunSteps(api, props):
                     )
                     api.autocorrelator.check_ci(
                         "check ci",
-                        got_revision,
+                        child_props.get(api.checkout.GOT_REVISION_PROPERTY),
                         exc,
                         exc.reason,
                     )
@@ -241,6 +221,22 @@ def run_build_steps(
         builds = api.subbuild.collect([build_id], presentation)
         output_build = builds[build_id].build_proto
 
+    # Copy various output properties from the child build to the parent so that
+    # tools don't need to look up the child build in order to get these values.
+    output_props = json_format.MessageToDict(output_build.output.properties)
+    for prop in (
+        api.build.FINT_PARAMS_PATH_PROPERTY,
+        api.checkout.CHECKOUT_INFO_PROPERTY,
+        api.checkout.GOT_REVISION_PROPERTY,
+        api.checkout.REVISION_COUNT_PROPERTY,
+    ):
+        if prop in output_props:
+            presentation.properties[prop] = output_props[prop]
+
+    # Expose fint parameters for easy viewing.
+    if api.build.FINT_PARAMS_PROPERTY in output_props:
+        presentation.logs["fint_params"] = output_props[api.build.FINT_PARAMS_PROPERTY]
+
     if output_build.status != common_pb2.SUCCESS:
         presentation.properties["failed_to_build"] = True
         if output_build.status == common_pb2.INFRA_FAILURE:
@@ -264,7 +260,7 @@ def run_build_steps(
             summary += subbuild_summary
         raise exception_type(summary)
 
-    return output_build
+    return output_build, output_props
 
 
 def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):

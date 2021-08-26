@@ -205,8 +205,9 @@ class CheckoutApi(recipe_api.RecipeApi):
     """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ
     builds."""
 
-    REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
     CHECKOUT_INFO_PROPERTY = "checkout_info"
+    GOT_REVISION_PROPERTY = "got_revision"
+    REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
 
     # An invalid patch file represents a user error not an infra
     # failure. A user should correct their change.
