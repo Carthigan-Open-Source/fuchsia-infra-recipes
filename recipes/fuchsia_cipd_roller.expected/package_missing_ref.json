@@ -594,7 +594,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll tools packages to version:1\n\npkgA old:https://chrome-infra-packages.appspot.com/p/pkgA/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgA/+/version:1\npkgB old:https://chrome-infra-packages.appspot.com/p/pkgB/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgB/+/version:1\npkgC old:https://chrome-infra-packages.appspot.com/p/pkgC/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgC/+/version:1\n\nFrom: [OLD_VERSION]\nTo: version:1\n\nBEGIN_FOOTER\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I464f38a6b900c626b90b200809bd909de7e2eb08",
+      "[roll] Roll tools packages to version:1\n\npkgA old:https://chrome-infra-packages.appspot.com/p/pkgA/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgA/+/version:1\npkgB old:https://chrome-infra-packages.appspot.com/p/pkgB/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgB/+/version:1\npkgC old:https://chrome-infra-packages.appspot.com/p/pkgC/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgC/+/version:1\n\nFrom: [OLD_VERSION]\nTo: version:1\n\nBEGIN_FOOTER\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I464f38a6b900c626b90b200809bd909de7e2eb08",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

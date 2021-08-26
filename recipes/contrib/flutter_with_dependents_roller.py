@@ -225,9 +225,10 @@ def RunSteps(
             checkout_root = api.path["start_dir"]
             rolled_hash = update_3p_packages(
                 api=api,
-                presentation=presentation,
                 checkout_root=checkout_root,
+                presentation=presentation,
                 flutter_revision=version_dict["flutter_version"],
+                owners=owners,
             )
             changes = api.jiri.edit_manifest(
                 "integration/fuchsia/topaz/dart",
@@ -261,6 +262,7 @@ def RunSteps(
             repo_dir=project_dir,
             commit_message=message,
             dry_run=dry_run,
+            roller_owners=owners,
         )
         rolled = change and change.success
 
@@ -284,7 +286,7 @@ def RunSteps(
 
 
 def update_3p_packages(
-    api, checkout_root, presentation, flutter_revision=None, dry_run=False
+    api, checkout_root, presentation, flutter_revision, owners, dry_run=False
 ):
     """Updates fuchsia's third-party dart packages.
 
@@ -292,6 +294,7 @@ def update_3p_packages(
         presentation (StepPresentation): A presentation to attach logs, etc. to.
         checkout_root (Path): Root path to checkouts.
         flutter_revision (Optional): A git hash within the flutter repo.
+        owners (seq of str): Owners of the roller.
         dry_run (bool): Whether the roll will be allowed to complete or not.
 
     Returns:
@@ -320,6 +323,7 @@ def update_3p_packages(
             commit_message=commit_msg,
             commit_untracked=True,
             dry_run=dry_run,
+            roller_owners=owners,
         )
         # If we rolled changes, the final hash of the merged CL should
         # correspond to the remote HEAD. Otherwise, we can assume that local

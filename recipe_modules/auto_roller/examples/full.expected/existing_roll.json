@@ -521,7 +521,7 @@
       "git",
       "commit",
       "-m",
-      "hello world!\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "hello world!\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "--amend",
       "-a"
     ],

@@ -103,9 +103,10 @@ def RunSteps(
         dry_run=dry_run,
         labels_to_set=labels_to_set,
         labels_to_wait_on=labels_to_wait_on,
-        cc=("noreply@example.com",),
-        cc_on_failure=("onfailure@example.com",),
+        cc=["noreply@example.com"],
+        cc_on_failure=["onfailure@example.com"],
         bot_commit=bot_commit,
+        roller_owners=["foo@example.com", "bar@example.com"],
     )
     if change:  # For code coverage.
         change.revision  # pylint: disable=pointless-statement

@@ -189,6 +189,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         cc=None,
         cc_on_failure=None,
         bot_commit=False,
+        roller_owners=(),
     ):
         """Commit and attempt to submit local edits to a git repo.
 
@@ -274,6 +275,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             cc_on_failure (seq(str)): Like cc, but only gets CCd on roll
                 failures.
             bot_commit (bool): Vote Bot-Commit+1 instead of Code-Review+2.
+            roller_owners (seq(str)): Emails of the owners of the auto-roller
+                that's creating this change. If set, the emails will be included in
+                a commit message footer for informational purposes.
 
         Returns:
             A GerritChange corresponding to the roll CL created, or None if
@@ -320,6 +324,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             notify_option=cl_notify_option,
             create_unique_id=create_unique_id,
             cc=cc,
+            roller_owners=roller_owners,
         )
 
         # If not setting Commit-Queue on upload we shouldn't try to clear it
@@ -457,11 +462,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
         dry_run,
         force_submit,
         no_tryjobs,
-        author_override=None,
-        notify_option=None,
-        create_unique_id=False,
-        upstream_ref=UPSTREAM_REF,
-        cc=None,
+        author_override,
+        notify_option,
+        create_unique_id,
+        upstream_ref,
+        cc,
+        roller_owners,
     ):
         """Creates a Gerrit change containing modified files under repo_dir.
 
@@ -526,12 +532,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
             extra_footers = [
                 "Roller-URL: %s" % self.m.buildbucket_util.build_url,
-                "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
-                "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
-                "CQ-Do-Not-Cancel-Tryjobs: true",
-                # Convert from a full change ID back to a partial change ID.
-                "Change-Id: %s" % change_id.split("~")[-1],
             ]
+            if roller_owners:
+                # Purely for informational purposes; it's useful for build
+                # gardeners to have an easily identifiable point of contact for
+                # rollers when debugging a breakage caused by a roll.
+                extra_footers.append("Roller-Owners: %s" % ", ".join(roller_owners))
+            extra_footers.extend(
+                [
+                    "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
+                    "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
+                    "CQ-Do-Not-Cancel-Tryjobs: true",
+                    # Convert from a full change ID back to a partial change ID.
+                    "Change-Id: %s" % change_id.split("~")[-1],
+                ]
+            )
             if no_tryjobs:
                 extra_footers.append("No-Try: true")
             if len(commit_message.splitlines()) == 1:

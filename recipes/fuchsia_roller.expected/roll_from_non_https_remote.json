@@ -580,7 +580,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll fuchsia 123abc..fc4dc76 (2 commits)\n\n3e30158:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "[roll] Roll fuchsia 123abc..fc4dc76 (2 commits)\n\n3e30158:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

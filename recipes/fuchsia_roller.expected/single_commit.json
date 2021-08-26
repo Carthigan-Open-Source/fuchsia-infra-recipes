@@ -525,7 +525,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll fuchsia fake A msg 0\n> > Original-Fixed: 456\nOriginal-Reviewed-on: https://fuchsia-review.googlesource.com/fuchsia\nOriginal-Fixed: 12345\nOriginal-Bug: 12345\nOriginal-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\nBEGIN_FOOTER\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "[roll] Roll fuchsia fake A msg 0\n> > Original-Fixed: 456\nOriginal-Reviewed-on: https://fuchsia-review.googlesource.com/fuchsia\nOriginal-Fixed: 12345\nOriginal-Bug: 12345\nOriginal-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\nBEGIN_FOOTER\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a",
       "--author",
       "Fake A <fake_A@fuchsia.infra.roller.fake_0.email.com>"

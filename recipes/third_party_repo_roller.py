@@ -138,6 +138,7 @@ def RunSteps(api, props):
             commit_message=commit_message,
             dry_run=props.dry_run,
             raise_on_failure=False,
+            roller_owners=props.owners,
         )
 
         roll_result = api.auto_roller.raw_result(change)

@@ -603,6 +603,7 @@ def RunSteps(
         create_unique_id=create_unique_change_id,
         dry_run=dry_run,
         force_submit=force_submit,
+        roller_owners=owners,
     )
     rolled = change and change.success
 

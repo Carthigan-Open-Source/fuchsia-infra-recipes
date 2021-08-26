@@ -357,6 +357,7 @@ def RunSteps(
             repo_dir=project_dir,
             commit_message=message,
             dry_run=dry_run,
+            roller_owners=owners,
         )
         rolled = change and change.success
 

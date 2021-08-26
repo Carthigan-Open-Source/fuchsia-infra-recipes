@@ -203,6 +203,7 @@ def RunSteps(
                 repo_dir=project_dir,
                 commit_message=message,
                 dry_run=dry_run,
+                roller_owners=owners,
             )
             return api.auto_roller.raw_result(change)
 
