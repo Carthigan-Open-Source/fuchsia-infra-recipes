@@ -428,61 +428,65 @@ def update_3p_packages(
 
 def GenTests(api):
     """Tests for cipd with dependents roller."""
-    properties = {
-        "project": "integration",
-        "manifests": [
-            {
-                "project": "integration",
-                "manifest": "other/dependency",
-                "remote": "sso://fuchsia/integration",
-                "lock_file": "integration/jiri.lock",
+
+    def properties(**kwargs):
+        props = {
+            "project": "integration",
+            "manifests": [
+                {
+                    "project": "integration",
+                    "manifest": "other/dependency",
+                    "remote": "sso://fuchsia/integration",
+                    "lock_file": "integration/jiri.lock",
+                },
+                {
+                    "project": "integration",
+                    "manifest": "fuchsia/flower",
+                    "remote": "sso://fuchsia/integration",
+                    "lock_file": "integration/fuchsia/jiri.lock",
+                },
+            ],
+            "locks": [{"manifest": "a/b", "file": "a/b/jiri.lock"}],
+            "orchestrator_package": "fuchsia/orchestrator",
+            "orchestrator_import_in": "fuchsia/prebuilts",
+            "validate_against_package": {
+                "package": "flutter/fuchsia",
+                "version_tag": "flutter_version",
             },
-            {
-                "project": "integration",
-                "manifest": "fuchsia/flower",
-                "remote": "sso://fuchsia/integration",
-                "lock_file": "integration/fuchsia/jiri.lock",
-            },
-        ],
-        "locks": [{"manifest": "a/b", "file": "a/b/jiri.lock"}],
-        "orchestrator_package": "fuchsia/orchestrator",
-        "orchestrator_import_in": "fuchsia/prebuilts",
-        "validate_against_package": {
-            "package": "flutter/fuchsia",
-            "version_tag": "flutter_version",
-        },
-        "rolling_packages_projects": [
-            {
-                "name": "dart/sdk",
-                "type": "project",
-                "import_in": "fuchsia/prebuilts",
-                "version_tag": "dart_version",
-            },
-            {
-                "name": "skia",
-                "type": "project",
-                "import_in": "fuchsia/prebuilts",
-                "version_tag": "skia_version",
-            },
-            {
-                "name": "flutter/fuchsia",
-                "type": "package",
-                "import_in": "fuchsia/prebuilts",
-                "version_tag": "engine_version",
-            },
-            {
-                "import_in": "integration/fuchsia/prebuilts",
-                "name": "fuchsia/dart-sdk/${platform}",
-                "type": "package",
-                "version_tag": "dart_version",
-            },
-        ],
-        "versions_file": "flutter/versions.json",
-        "owners": ["abc@gmail.com"],
-        "dry_run": True,
-        "debug_symbol_packages": ["flutter/fuchsia-debug-symbols-x64"],
-        "debug_symbol_gcs_buckets": ["fuchsia-debug-symbols-shortlived"],
-    }
+            "rolling_packages_projects": [
+                {
+                    "name": "dart/sdk",
+                    "type": "project",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "dart_version",
+                },
+                {
+                    "name": "skia",
+                    "type": "project",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "skia_version",
+                },
+                {
+                    "name": "flutter/fuchsia",
+                    "type": "package",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "engine_version",
+                },
+                {
+                    "import_in": "integration/fuchsia/prebuilts",
+                    "name": "fuchsia/dart-sdk/${platform}",
+                    "type": "package",
+                    "version_tag": "dart_version",
+                },
+            ],
+            "versions_file": "flutter/versions.json",
+            "owners": ["abc@gmail.com"],
+            "dry_run": True,
+            "debug_symbol_packages": ["flutter/fuchsia-debug-symbols-x64"],
+            "debug_symbol_gcs_buckets": ["fuchsia-debug-symbols-shortlived"],
+        }
+        props.update(kwargs)
+        return api.properties(**props)
 
     package_no_match_test_data = api.step_data(
         "cipd describe fuchsia/orchestrator",
@@ -500,12 +504,12 @@ def GenTests(api):
             "manifest": "manifest1",
         },
     ]
-    default_properties = api.properties(**properties)
+
     # Version of the cipd orchestrator package is the same as the one
     # in the tree.
     yield (
         api.status_check.test("nothing_to_roll")
-        + default_properties
+        + properties()
         + package_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
     )
@@ -537,7 +541,7 @@ def GenTests(api):
     ]
     yield (
         api.status_check.test("orchestrator_dep_version_same_as_tree")
-        + default_properties
+        + properties()
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(
             "read versions", api.file.read_json(json_content=package_versions)
@@ -562,7 +566,7 @@ def GenTests(api):
         api.status_check.test(
             "orchestrator_dep_version_different_from_tree_dry_run", status="failure"
         )
-        + default_properties
+        + properties()
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(
@@ -581,12 +585,9 @@ def GenTests(api):
     )
 
     # Validate the build and upload debug symbols path.
-    props = copy.deepcopy(properties)
-    props["dry_run"] = False
-    no_dry_run_props = api.properties(**props)
     yield (
         api.status_check.test("orchestrator_dep_version_different_from_tree")
-        + no_dry_run_props
+        + properties(dry_run=False)
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(
@@ -604,35 +605,34 @@ def GenTests(api):
             name="third-party dart packages.check for completion.check if done (0)"
         )
     )
-    # Validate the dar-sdk plugins steps is not executed when dart-sdk is not
+
+    # Validate the dart-sdk plugins steps is not executed when dart-sdk is not
     # being rolled.
-    rolling_packages = [
-        {
-            "name": "dart/sdk",
-            "type": "project",
-            "import_in": "fuchsia/prebuilts",
-            "version_tag": "dart_version",
-        },
-        {
-            "name": "skia",
-            "type": "project",
-            "import_in": "fuchsia/prebuilts",
-            "version_tag": "skia_version",
-        },
-        {
-            "name": "flutter/fuchsia",
-            "type": "package",
-            "import_in": "fuchsia/prebuilts",
-            "version_tag": "engine_version",
-        },
-    ]
-    props = copy.deepcopy(properties)
-    props["dry_run"] = False
-    props["rolling_packages_projects"] = rolling_packages
-    no_dry_run_props = api.properties(**props)
     yield (
         api.status_check.test("do_not_roll_plugins_if_dart_not_rolled")
-        + no_dry_run_props
+        + properties(
+            dry_run=False,
+            rolling_packages_projects=[
+                {
+                    "name": "dart/sdk",
+                    "type": "project",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "dart_version",
+                },
+                {
+                    "name": "skia",
+                    "type": "project",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "skia_version",
+                },
+                {
+                    "name": "flutter/fuchsia",
+                    "type": "package",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "engine_version",
+                },
+            ],
+        )
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(
@@ -650,29 +650,27 @@ def GenTests(api):
 
     # Validate that uploading debug symbols is skipped when the flutter/fuchsia
     # package is not rolled.
-    rolling_packages = [
-        {
-            "name": "dart/sdk",
-            "type": "project",
-            "import_in": "fuchsia/prebuilts",
-            "version_tag": "dart_version",
-        },
-        {
-            "name": "skia",
-            "type": "project",
-            "import_in": "fuchsia/prebuilts",
-            "version_tag": "skia_version",
-        },
-    ]
-    props = copy.deepcopy(properties)
-    props["dry_run"] = False
-    props["rolling_packages_projects"] = rolling_packages
-    no_dry_run_props = api.properties(**props)
     yield (
         api.status_check.test(
             "do_not_upload_debug_symbols_if_flutter_fuchsia_is_not_rolled"
         )
-        + no_dry_run_props
+        + properties(
+            dry_run=False,
+            rolling_packages_projects=[
+                {
+                    "name": "dart/sdk",
+                    "type": "project",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "dart_version",
+                },
+                {
+                    "name": "skia",
+                    "type": "project",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "skia_version",
+                },
+            ],
+        )
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(
@@ -689,21 +687,19 @@ def GenTests(api):
     )
 
     # Validate that rolling_packages can use the orchestrator version_tag.
-    rolling_packages = [
-        {
-            "name": "flutter/fuchsia",
-            "type": "package",
-            "import_in": "fuchsia/prebuilts",
-            "version_tag": "orchestrator_version",
-        },
-    ]
-    props = copy.deepcopy(properties)
-    props["dry_run"] = False
-    props["rolling_packages_projects"] = rolling_packages
-    no_dry_run_props = api.properties(**props)
     yield (
         api.status_check.test("rolling_packages_can_use_orchestrator_version_tag")
-        + no_dry_run_props
+        + properties(
+            dry_run=False,
+            rolling_packages_projects=[
+                {
+                    "name": "flutter/fuchsia",
+                    "type": "package",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "orchestrator_version",
+                },
+            ],
+        )
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(

@@ -267,29 +267,33 @@ def generate_message(builder_name, packages, old_version, version, build_id, dry
 
 
 def GenTests(api):
-    properties = {
-        "project": "integration",
-        "manifests": [
-            {
-                "project": "integration",
-                "manifest": "other/dependency",
-                "remote": "sso://fuchsia/integration",
-            },
-            {
-                "project": "integration",
-                "manifest": "fuchsia/flower",
-                "remote": "sso://fuchsia/integration",
-            },
-        ],
-        "import_in": "fuchsia/prebuilts",
-        "package": "flutter/dependent/${platform}",
-        "lockfiles": ["integration/flower=integration/jiri.lock"],
-        "version_file": "flutter/versions.json",
-        "package_dependencies": ["flutter/fuchsia=engine_version"],
-        "project_dependencies": ["dart/sdk=dart_version"],
-        "owners": ["abc@google.com"],
-        "dry_run": False,
-    }
+    def properties(**kwargs):
+        props = {
+            "project": "integration",
+            "manifests": [
+                {
+                    "project": "integration",
+                    "manifest": "other/dependency",
+                    "remote": "sso://fuchsia/integration",
+                },
+                {
+                    "project": "integration",
+                    "manifest": "fuchsia/flower",
+                    "remote": "sso://fuchsia/integration",
+                },
+            ],
+            "import_in": "fuchsia/prebuilts",
+            "package": "flutter/dependent/${platform}",
+            "lockfiles": ["integration/flower=integration/jiri.lock"],
+            "version_file": "flutter/versions.json",
+            "package_dependencies": ["flutter/fuchsia=engine_version"],
+            "project_dependencies": ["dart/sdk=dart_version"],
+            "owners": ["abc@google.com"],
+            "dry_run": False,
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
     flutter_dependent_no_match_test_data = api.step_data(
         "cipd describe flutter/dependent/${platform}",
         api.cipd.example_describe(
@@ -306,23 +310,17 @@ def GenTests(api):
             "manifest": "manifest1",
         },
     ]
-    default_properties = api.properties(**properties)
-
-    # Dry run specific properties
-    properties_no_dryrun = copy.deepcopy(properties)
-    properties_no_dryrun["dry_run"] = True
-    default_properties_dryrun = api.properties(**properties_no_dryrun)
 
     yield (
         api.status_check.test("nothing_to_roll")
-        + default_properties
+        + properties()
         + flutter_dependent_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )
 
     yield (
         api.status_check.test("nothing_to_roll_dryrun")
-        + default_properties_dryrun
+        + properties(dry_run=True)
         + flutter_dependent_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )
@@ -348,7 +346,7 @@ def GenTests(api):
     ]
     yield (
         api.status_check.test("package_dependencies_not_satisfied")
-        + default_properties
+        + properties()
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -362,7 +360,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("package_dependencies_not_satisfied_dryrun")
-        + default_properties_dryrun
+        + properties(dry_run=True)
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -387,11 +385,6 @@ def GenTests(api):
         }
     ]
 
-    # Updating properties
-    properties_no_platform = copy.deepcopy(properties)
-    properties_no_platform["package"] = "flutter/dependent"
-    default_properties = api.properties(**properties_no_platform)
-
     flutter_dependent_match_test_data_no_platform = api.step_data(
         "cipd describe flutter/dependent",
         api.cipd.example_describe(
@@ -402,7 +395,7 @@ def GenTests(api):
     )
     yield (
         api.status_check.test("dependencies_satisfied_package_with_platform")
-        + default_properties
+        + properties(package="flutter/dependent")
         + flutter_dependent_match_test_data_no_platform
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -421,12 +414,9 @@ def GenTests(api):
         )
     )
 
-    # Setting properties back to default
-    default_properties = api.properties(**properties)
-
     yield (
         api.status_check.test("dependencies_satisfied")
-        + default_properties_dryrun
+        + properties(dry_run=True)
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -448,7 +438,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("dependencies_satisfied_dryrun")
-        + default_properties_dryrun
+        + properties(dry_run=True)
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -478,7 +468,7 @@ def GenTests(api):
     ]
     yield (
         api.status_check.test("project_dependencies_not_satisfied")
-        + default_properties
+        + properties()
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -494,7 +484,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("project_dependencies_not_satisfied_dryrun")
-        + default_properties_dryrun
+        + properties(dry_run=True)
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(

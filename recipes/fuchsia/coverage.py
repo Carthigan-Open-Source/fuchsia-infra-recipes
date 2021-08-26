@@ -745,33 +745,29 @@ def GenTests(api):
         )
     )
 
-    properties = {
-        "manifest": "minimal",
-        "remote": "https://fuchsia.googlesource.com/manifest",
-        "fint_params_path": "fint_params/coverage.textproto",
-        "coverage_builders": {
-            "coverage-builder": [".cc"],
-            "coverage-builder2": [".h", ".c"],
-        },
-        "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
-        "artifact_gcs_bucket": "fuchsia-infra-artifacts",
-    }
-
-    properties_with_malformed_tests = properties.copy()
-    properties_with_malformed_tests.update(
-        {
+    def properties(**kwargs):
+        props = {
+            "manifest": "minimal",
+            "remote": "https://fuchsia.googlesource.com/manifest",
+            "fint_params_path": "fint_params/coverage.textproto",
             "coverage_builders": {
+                "coverage-builder": [".cc"],
+                "coverage-builder2": [".h", ".c"],
+            },
+            "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
+            "artifact_gcs_bucket": "fuchsia-infra-artifacts",
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    def properties_with_malformed_tests():
+        return properties(
+            coverage_builders={
                 "coverage-builder": [".cc"],
                 "coverage-rust-builder": [".rs"],
             },
-            "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
-        }
-    )
-
-    led_properties = properties.copy()
-    led_properties["$recipe_engine/led"] = LedInputProperties(
-        led_run_id="led/user_example.com/abc123",
-    )
+            absolute_coverage_args={"host": "fuchsia", "project": "fuchsia"},
+        )
 
     coverage_build = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
@@ -820,7 +816,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("default", tryjob=False)
-        + api.properties(**properties_with_malformed_tests)
+        + properties_with_malformed_tests()
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
@@ -833,7 +829,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "default_cts", tryjob=False, builder="fuchsia-cts-coverage"
         )
-        + api.properties(**properties)
+        + properties()
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
@@ -844,7 +840,13 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("default_led", tryjob=True)
-        + api.properties(**led_properties)
+        + properties(
+            **{
+                "$recipe_engine/led": LedInputProperties(
+                    led_run_id="led/user_example.com/abc123",
+                )
+            }
+        )
         + collect_steps
         + api.subbuild.child_led_steps(
             builds=[coverage_build, coverage_build_without_tasks],
@@ -854,7 +856,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("no_test_tasks", tryjob=False, status="failure")
-        + api.properties(**properties)
+        + properties()
         + api.subbuild.child_build_steps(
             builds=[coverage_build_without_tasks],
             launch_step="launch builders",
@@ -866,7 +868,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "no_orchestration_inputs", tryjob=False, status="failure"
         )
-        + api.properties(**properties)
+        + properties()
         + api.subbuild.child_build_steps(
             builds=[coverage_build_with_infra_failure, coverage_build_with_failure],
             launch_step="launch builders",
@@ -876,7 +878,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("skipped_testing", tryjob=True, patch_set=3)
-        + api.properties(**properties)
+        + properties()
         + api.subbuild.child_build_steps(
             builds=[coverage_build_with_no_affected_tests],
             launch_step="launch builders",
@@ -886,7 +888,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("skipped_build", tryjob=True, patch_set=7)
-        + api.properties(**properties)
+        + properties()
         + api.subbuild.child_build_steps(
             builds=[coverage_build_with_skipped_build],
             launch_step="launch builders",
@@ -896,14 +898,14 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("unsupported_changed_files", tryjob=True, patch_set=9)
-        + api.properties(**properties)
+        + properties()
     )
 
     yield (
         api.buildbucket_util.test(
             "unexpected_malformed_tests", tryjob=False, status="failure"
         )
-        + api.properties(**properties_with_malformed_tests)
+        + properties_with_malformed_tests()
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
