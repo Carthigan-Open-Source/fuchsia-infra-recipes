@@ -611,8 +611,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             FUCHSIA_DEVICE_TYPE=device_type,
             # Used by e2e tests.
             INPUT_COMMIT_HOST=commit.host,
-            INPUT_COMMIT_PROJECT=commit.project,
-            INPUT_COMMIT_REF=commit.ref,
             RELEASE_BRANCH=release_branch,
             # Used by performance tests.
             RELEASE_VERSION=release_version,
