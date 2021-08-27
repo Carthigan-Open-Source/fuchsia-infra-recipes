@@ -20,7 +20,7 @@ It collects the test results from all the coverage builders and generates a
 coverage report based on the coverage data.
 """
 
-from recipe_engine.config import Dict
+from recipe_engine.config import Dict, List
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -83,6 +83,11 @@ PROPERTIES = {
         help="Whether to only run affected tests",
         default=False,
     ),
+    "child_build_ids": Property(
+        kind=List(str),
+        help="A list of child build ids to process coverage on instead of launching new coverage builders",
+        default=None,
+    ),
 }
 
 # The property name for the list of test task ids run by a fuchsia builder.
@@ -134,9 +139,9 @@ def _get_builds(api, builder_names, affected_tests_only=False):
     return [build.build_id for build in builds.values()]
 
 
-def _collect_builds(api, build_ids):
+def _collect_builds(api, build_ids, launched_by_led):
     with api.step.nest("collect builds") as presentation:
-        builds = api.subbuild.collect(build_ids, presentation)
+        builds = api.subbuild.collect(build_ids, presentation, launched_by_led)
         return [build.build_proto for build in builds.values()]
 
 
@@ -246,6 +251,9 @@ def process_coverage(
     ensured = api.cipd.ensure(cipd_dir, pkgs)
 
     cmd = [
+        # For debugging covargs changes, replace `covargs_path` with
+        # `api.resource("covargs")` and copy the new covargs into the
+        # recipes/fuchsia/coverage.resources directory.
         covargs_path,
         "-level",
         COVARGS_LOG_LEVEL,
@@ -478,15 +486,17 @@ def RunSteps(
     absolute_coverage_args,
     affected_tests_only,
     artifact_gcs_bucket,
+    child_build_ids,
 ):
-    with api.step.nest("get builders to launch") as pres:
-        # For CTS coverage, we don't care about the changed files and always
-        # want to launch the coverage builders.
-        launch_all = _is_cts_coverage(api)
-        builder_names = builders_by_filetype(api, coverage_builders, launch_all)
-        if not builder_names:
-            pres.step_text = "no builders collect coverage for the changed files"
-            return
+    if not child_build_ids:
+        with api.step.nest("get builders to launch") as pres:
+            # For CTS coverage, we don't care about the changed files and always
+            # want to launch the coverage builders.
+            launch_all = _is_cts_coverage(api)
+            builder_names = builders_by_filetype(api, coverage_builders, launch_all)
+            if not builder_names:
+                pres.step_text = "no builders collect coverage for the changed files"
+                return
 
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
@@ -495,11 +505,13 @@ def RunSteps(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
     )
 
-    build_ids = _get_builds(
-        api,
-        builder_names,
-        affected_tests_only=affected_tests_only,
-    )
+    build_ids = child_build_ids
+    if not child_build_ids:
+        build_ids = _get_builds(
+            api,
+            builder_names,
+            affected_tests_only=affected_tests_only,
+        )
     assert build_ids, "failed to get builds"
 
     checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
@@ -521,7 +533,15 @@ def RunSteps(
         # append the paths to the checkout root to make them absolute.
         instrumentation_files = [checkout.root_dir.join(f) for f in profile_source_list]
 
-    builds = _collect_builds(api, build_ids)
+    launched_by_led = None
+    if child_build_ids:
+        # Try to determine whether the build_ids are buildbucket build ids or
+        # led swarming task ids. Buildbucket build ids are only composed of
+        # digits, but swarming task ids can contain letters as well. This will
+        # not work in the case that the build_ids happen to all be swarming task
+        # ids with only digits, but it should be good enough in most cases.
+        launched_by_led = any(not build_id.isdigit() for build_id in child_build_ids)
+    builds = _collect_builds(api, build_ids, launched_by_led)
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
@@ -851,6 +871,23 @@ def GenTests(api):
         + api.subbuild.child_led_steps(
             builds=[coverage_build, coverage_build_without_tasks],
             collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("led_with_child_build_ids", tryjob=True)
+        + properties(
+            child_build_ids=["8945511751514863184", "8945511751514863185"],
+            **{
+                "$recipe_engine/led": LedInputProperties(
+                    led_run_id="led/user_example.com/abc123",
+                )
+            }
+        )
+        + collect_steps
+        + api.buildbucket.simulated_collect_output(
+            step_name="collect builds.collect",
+            builds=[coverage_build, coverage_build_without_tasks],
         )
     )
 
