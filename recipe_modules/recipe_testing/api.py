@@ -427,12 +427,12 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             )
         with self.m.step.nest("collect builds") as presentation:
             results = self.m.subbuild.collect(
-                build_ids=[b.build_id for b in builds.itervalues()],
+                build_ids=[b.build_id for b in builds.values()],
                 presentation=presentation,
             )
             self.m.display_util.display_builds(
                 "check builds",
-                [b.build_proto for b in results.itervalues()],
+                [b.build_proto for b in results.values()],
                 raise_on_failure=True,
             )
 

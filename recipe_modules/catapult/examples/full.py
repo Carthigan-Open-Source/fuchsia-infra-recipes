@@ -19,8 +19,8 @@ def RunSteps(api):
         input_file=api.json.input({}),
         timeout="30s",
         # Verify kwargs are passed to the generated step
-        stdout=api.raw_io.output(),
-        step_test_data=(lambda: api.raw_io.test_api.stream_output("success!")),
+        stdout=api.raw_io.output_text(),
+        step_test_data=(lambda: api.raw_io.test_api.stream_output_text("success!")),
     ).stdout
     assert result == "success!"
 

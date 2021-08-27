@@ -537,8 +537,8 @@
     "cwd": "[CLEANUP]/cmake_tmp_1/cmake_build_dir",
     "name": "xcrun",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {

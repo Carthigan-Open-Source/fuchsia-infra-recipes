@@ -336,11 +336,11 @@ def RunSteps(api, props):
 
     with api.step.nest("collect SDK subbuilds") as presentation:
         sdk_builds = api.subbuild.collect(
-            build_ids=[b.build_id for b in sdk_builds.itervalues()],
+            build_ids=[b.build_id for b in sdk_builds.values()],
             presentation=presentation,
         )
 
-    sdk_build_protos = [b.build_proto for b in sdk_builds.itervalues()]
+    sdk_build_protos = [b.build_proto for b in sdk_builds.values()]
     # Display SDK builds status and show failures on UI, if any.
     api.display_util.display_builds(
         step_name="display SDK subbuilds",
@@ -452,14 +452,14 @@ def RunSteps(api, props):
     if image_builds:
         with api.step.nest("collect image subbuilds") as presentation:
             image_builds = api.subbuild.collect(
-                build_ids=[b.build_id for b in image_builds.itervalues()],
+                build_ids=[b.build_id for b in image_builds.values()],
                 presentation=presentation,
             )
 
         # Display SDK builds status and show failures on UI, if any.
         api.display_util.display_builds(
             step_name="display image subbuilds",
-            builds=[b.build_proto for b in image_builds.itervalues()],
+            builds=[b.build_proto for b in image_builds.values()],
             raise_on_failure=True,
         )
 
@@ -481,7 +481,7 @@ def RunSteps(api, props):
         # sdk_id.
         relocate_artifacts(
             api,
-            [b.build_proto for b in image_builds.itervalues()],
+            [b.build_proto for b in image_builds.values()],
             props.companion_images,
             sdk_id,
         )
@@ -807,10 +807,10 @@ def GenTests(api):
     ]
     release_versions = api.step_data(
         "get release versions on h3ll0",
-        api.raw_io.stream_output("\n".join(tags)),
+        api.raw_io.stream_output_text("\n".join(tags)),
     )
     no_release_versions = api.step_data(
-        "get release versions on h3ll0", api.raw_io.stream_output("")
+        "get release versions on h3ll0", api.raw_io.stream_output_text("")
     )
 
     companion_images = [

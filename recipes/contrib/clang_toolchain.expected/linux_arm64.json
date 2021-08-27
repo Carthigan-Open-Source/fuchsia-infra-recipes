@@ -1272,8 +1272,8 @@
     ],
     "name": "get tensorflow",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output[tensorflow-path]@[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
-      "@@@STEP_LOG_END@raw_io.output[tensorflow-path]@@@"
+      "@@@STEP_LOG_LINE@raw_io.output_text[tensorflow-path]@[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[tensorflow-path]@@@"
     ]
   },
   {

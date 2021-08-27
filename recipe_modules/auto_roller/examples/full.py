@@ -144,7 +144,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("noop")
         + properties()
-        + api.step_data("check for no-op commit", api.raw_io.stream_output(""))
+        + api.step_data("check for no-op commit", api.raw_io.stream_output_text(""))
     )
 
     yield (

@@ -160,8 +160,8 @@ def RunSteps(api, repository, revision, platform, version, components):
                 step_result = api.step(
                     "xcrun",
                     ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                    stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-                    step_test_data=lambda: api.raw_io.test_api.stream_output(
+                    stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                         "/some/xcode/path"
                     ),
                 )
@@ -322,13 +322,13 @@ def GenTests(api):
             api.status_check.test(platform.replace("-", "_") + "_existing_pkg")
             + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
             + api.properties(platform=platform)
-            + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
+            + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
         )
         yield (
             api.status_check.test(platform.replace("-", "_") + "_new_revision")
             + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
             + api.properties(platform=platform)
-            + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
+            + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
             + api.step_data(
                 "cipd.cipd search fuchsia/third_party/llvm/%s " % platform
                 + "git_revision:"
@@ -343,7 +343,7 @@ def GenTests(api):
         + api.platform.arch("arm")
         + api.platform.bits(64)
         + api.properties(platform="linux-arm64")
-        + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
+        + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
         + api.step_data(
             "cipd.cipd search fuchsia/third_party/llvm/%s " % "linux-arm64"
             + "git_revision:"

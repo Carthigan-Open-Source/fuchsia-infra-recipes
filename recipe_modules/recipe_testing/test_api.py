@@ -104,7 +104,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             recipe_files = ["foo", "fuchsia.py", "recipes.py", "sdk.expected"]
         res = self.step_data(
             "get_affected_recipes.ls-recipes",
-            stdout=self.m.raw_io.output(
+            stdout=self.m.raw_io.output_text(
                 "".join("{}\n".format(x) for x in recipe_files)
             ),
         )

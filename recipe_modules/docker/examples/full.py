@@ -49,7 +49,9 @@ def GenTests(api):
 
     yield (
         api.status_check.test("fail_get_version")
-        + api.override_step_data("docker version", api.raw_io.stream_output("Foo: bar"))
+        + api.override_step_data(
+            "docker version", api.raw_io.stream_output_text("Foo: bar")
+        )
         + api.post_process(DoesNotRun, "log version")
         + api.post_process(Filter("docker version"))
     )

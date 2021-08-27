@@ -46,7 +46,7 @@ class ZbiApi(recipe_api.RecipeApi):
         cmd = [
             self.zbi_path,
             "--output",
-            self.m.raw_io.output(leak_to=output_image),
+            self.m.raw_io.output_text(leak_to=output_image),
             input_image,
         ]
 

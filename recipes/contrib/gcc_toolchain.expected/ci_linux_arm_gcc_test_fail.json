@@ -1029,7 +1029,7 @@
     "name": "aarch64 gcc.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output[aarch64 gcc build log]@@@"
+      "@@@STEP_LOG_END@raw_io.output_text[aarch64 gcc build log]@@@"
     ]
   },
   {

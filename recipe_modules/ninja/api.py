@@ -42,11 +42,11 @@ class NinjaApi(recipe_api.RecipeApi):
         ninja_command.extend(sorted(targets))
 
         # Use ninja_wrapper to run ninja build
-        ninja_wrapper_args = ["--failure_output", self.m.raw_io.output()]
+        ninja_wrapper_args = ["--failure_output", self.m.raw_io.output_text()]
         ninja_wrapper_args.append("--")
         ninja_wrapper_args.extend(ninja_command)
 
-        step_test_data = lambda: self.m.raw_io.test_api.output(
+        step_test_data = lambda: self.m.raw_io.test_api.output_text(
             "[1/1] CXX a.o\nerror info\n"
         )
 
@@ -65,7 +65,7 @@ class NinjaApi(recipe_api.RecipeApi):
             ninja_step_result.presentation.status = self.m.step.FAILURE
 
             failure_summary_link = "failure summary"
-            failure_summary = ninja_step_result.raw_io.output
+            failure_summary = ninja_step_result.raw_io.output_text
             ninja_step_result.presentation.logs[failure_summary_link] = failure_summary
             # Trailing newlines take up extra space in the build summary and
             # are almost certainly safe to remove without affecting the meaning

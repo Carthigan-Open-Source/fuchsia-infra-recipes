@@ -212,7 +212,7 @@ def GenTests(api):
         + api.properties(release_version="0.19700101.0.77")
         + api.step_data(
             "upload build results.run signing script",
-            stdout=api.raw_io.output("signature"),
+            stdout=api.raw_io.output_text("signature"),
         )
         + api.build.create_shards()
     )

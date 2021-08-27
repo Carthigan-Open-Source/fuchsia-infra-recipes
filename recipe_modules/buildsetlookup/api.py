@@ -54,7 +54,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                 step = self.m.step(
                     "attempt %d" % attempt,
                     step_args,
-                    stdout=self.m.raw_io.output(leak_to=leak_to),
+                    stdout=self.m.raw_io.output_text(leak_to=leak_to),
                     ok_ret=(0, 1),
                 )
                 if step.retcode:

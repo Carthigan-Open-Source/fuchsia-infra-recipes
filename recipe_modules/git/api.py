@@ -56,7 +56,7 @@ class GitApi(recipe_api.RecipeApi):
         if contains:
             args += ["--contains", contains]
         lines = (
-            self(step_name, stdout=self.m.raw_io.output(), *args)
+            self(step_name, stdout=self.m.raw_io.output_text(), *args)
             .stdout.strip()
             .split("\n")
         )
@@ -186,7 +186,7 @@ class GitApi(recipe_api.RecipeApi):
           ref (str): Git ref to parse into revision.
         """
         return self(
-            step_name, "rev-parse", ref, stdout=self.m.raw_io.output(), **kwargs
+            step_name, "rev-parse", ref, stdout=self.m.raw_io.output_text(), **kwargs
         ).stdout.strip()
 
     def hash_object(self, hash_input, step_name="git hash-object", step_test_data=None):
@@ -197,13 +197,15 @@ class GitApi(recipe_api.RecipeApi):
           hash_input (str): Hash input.
         """
         if not step_test_data:
-            mock_hash = hashlib.sha1(hash_input).hexdigest()
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output(mock_hash)
+            mock_hash = hashlib.sha1(hash_input.encode()).hexdigest()
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
+                mock_hash
+            )
         return self(
             step_name,
             "hash-object",
             self.m.raw_io.input(hash_input),
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
         )
 
@@ -333,7 +335,7 @@ class GitApi(recipe_api.RecipeApi):
             )
             step_test_data = kwargs.pop(
                 "step_test_data",
-                lambda: self.m.raw_io.test_api.stream_output("deadbeef"),
+                lambda: self.m.raw_io.test_api.stream_output_text("deadbeef"),
             )
             sha = self.rev_parse("HEAD", step_test_data=step_test_data)
             self.clean(force=True, recursive=True, ignore_rules=True, **kwargs)
@@ -638,8 +640,8 @@ class GitApi(recipe_api.RecipeApi):
         return self(
             step_name,
             *args,
-            stdout=self.m.raw_io.output(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(test_data),
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
             **kwargs
         )
 
@@ -667,7 +669,7 @@ class GitApi(recipe_api.RecipeApi):
           exit_code (bool): Exit with codes similar to diff(1).
         """
         if step_test_data is None:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
                 """
             diff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py
             index 429e4612..83925ff3 100644
@@ -699,7 +701,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name,
             *args,
             step_test_data=step_test_data,
-            stdout=self.m.raw_io.output(leak_to=patch_file),
+            stdout=self.m.raw_io.output_text(leak_to=patch_file),
             **kwargs
         )
 
@@ -798,7 +800,8 @@ class GitApi(recipe_api.RecipeApi):
     def get_hash(self, commit="HEAD", **kwargs):
         """Find and return the hash of the given commit."""
         step_test_data = kwargs.pop(
-            "step_test_data", lambda: self.m.raw_io.test_api.stream_output("deadbeef")
+            "step_test_data",
+            lambda: self.m.raw_io.test_api.stream_output_text("deadbeef"),
         )
         return self.rev_parse(commit, step_test_data=step_test_data)
 
@@ -832,7 +835,7 @@ class GitApi(recipe_api.RecipeApi):
           list: tag(s) describing the commit.
         """
         if test_data is None:
-            test_data = lambda: self.m.raw_io.test_api.stream_output(
+            test_data = lambda: self.m.raw_io.test_api.stream_output_text(
                 "testtag1\ntesttag2"
             )
         cmd = ["describe"]
@@ -846,7 +849,7 @@ class GitApi(recipe_api.RecipeApi):
         step = self(
             step_name,
             *cmd,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_test_data=test_data,
             ok_ret="any",
             **kwargs
@@ -866,12 +869,12 @@ class GitApi(recipe_api.RecipeApi):
     def get_remote_url(self, name, step_test_data=None, **kwargs):
         """Find and return the URL of given remote."""
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
                 "https://fuchsia.googlesource.com/fuchsia"
             )
         return self.set_config(
             "remote.%s.url" % name,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
             **kwargs
         ).stdout.strip()
@@ -884,14 +887,15 @@ class GitApi(recipe_api.RecipeApi):
           commit (str): Ref to get timestamp for.
         """
         step_test_data = kwargs.pop(
-            "step_test_data", lambda: self.m.raw_io.test_api.stream_output("1473312770")
+            "step_test_data",
+            lambda: self.m.raw_io.test_api.stream_output_text("1473312770"),
         )
         args = ["show", commit, "--format=%at", "--no-patch"]
         return self(
             step_name,
             *args,
             step_test_data=step_test_data,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             **kwargs
         ).stdout.strip()
 
@@ -907,7 +911,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         step_test_data = kwargs.pop(
             "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output("[foo] bar\nbaz\n"),
+            lambda: self.m.raw_io.test_api.stream_output_text("[foo] bar\nbaz\n"),
         )
         args = [
             "show",
@@ -921,7 +925,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name,
             *args,
             step_test_data=step_test_data,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             **kwargs
         )
         commit_msg = step.stdout.strip()
@@ -967,10 +971,10 @@ class GitApi(recipe_api.RecipeApi):
         step = self(
             step_name,
             *args,
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
                 "".join("{}\0".format(f) for f in test_data)
             ),
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             **kwargs
         )
         files = step.stdout.strip("\0").split("\0")
@@ -1089,7 +1093,7 @@ class GitApi(recipe_api.RecipeApi):
           str: Full name of ref, often including "refs/heads/".
         """
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
                 "ref: refs/heads/main HEAD\nh3ll0 HEAD"
             )
         step = self(
@@ -1098,7 +1102,7 @@ class GitApi(recipe_api.RecipeApi):
             "--symref",
             url,
             "HEAD",
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
         )
         for line in step.stdout.splitlines():
@@ -1125,7 +1129,7 @@ class GitApi(recipe_api.RecipeApi):
           str: HEAD commit SHA1 if it exists, otherwise empty string.
         """
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
                 "h3ll0  {branch}".format(branch=branch)
             )
         step = self(
@@ -1134,7 +1138,7 @@ class GitApi(recipe_api.RecipeApi):
             "--heads",
             url,
             branch,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
         )
         head_output = step.stdout.strip()
@@ -1155,7 +1159,7 @@ class GitApi(recipe_api.RecipeApi):
           str: tag's commit SHA1 if it exists, otherwise empty string.
         """
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
                 "tagcommit  {tag}".format(tag=tag)
             )
         tag_output = self(
@@ -1164,7 +1168,7 @@ class GitApi(recipe_api.RecipeApi):
             "--tags",
             url,
             tag,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
         ).stdout.strip()
         # Parse out the commit SHA1.

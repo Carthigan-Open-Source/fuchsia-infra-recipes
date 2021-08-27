@@ -298,7 +298,7 @@ class TestsharderApi(recipe_api.RecipeApi):
                 mod_map[m.name] = mod_map[m.name].merge(m)
             else:
                 mod_map[m.name] = m
-        return mod_map.itervalues()
+        return mod_map.values()
 
     def affected_test_modifiers(self, tests, max_attempts):
         """Returns TestModifiers for the given tests with the affected property set.

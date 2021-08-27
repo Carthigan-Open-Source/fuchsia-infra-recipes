@@ -206,7 +206,7 @@ def resolve_new_revision(api, repo):
             repo,
             "--tags",
             "refs/tags/v*",
-            stdout=api.raw_io.output(),
+            stdout=api.raw_io.output_text(),
         ).stdout
         # Each line looks like:
         # <commit ID> <refs/tags/...>
@@ -244,7 +244,7 @@ def GenTests(api):
     def ls_remote(greatest_release_revision="123abd"):
         return api.step_data(
             "edit manifest.resolve new revision.ls-remote",
-            api.raw_io.stream_output(
+            api.raw_io.stream_output_text(
                 "\n".join(
                     [
                         "a21bf2e6466095c7a2cdb991017da9639cf496e5        refs/tags/v2.6.0",

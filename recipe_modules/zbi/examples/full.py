@@ -34,7 +34,7 @@ def RunSteps(api):
 
 def GenTests(api):
     manifest_data = api.step_data(
-        "copy and extend", api.raw_io.output("output.zbi manifest")
+        "copy and extend", api.raw_io.output_text("output.zbi manifest")
     )
 
     yield api.status_check.test("copy_and_extend") + manifest_data

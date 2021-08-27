@@ -209,7 +209,7 @@ class CLUtilApi(recipe_api.RecipeApi):
             try:
                 self.m.display_util.display_builds(
                     step_name="display",
-                    builds=builds.itervalues(),
+                    builds=builds.values(),
                     raise_on_failure=raise_on_failure,
                 )
             except self.m.step.StepFailure:
@@ -220,7 +220,7 @@ class CLUtilApi(recipe_api.RecipeApi):
                 )
                 failed_tryjobs = [
                     b.builder.builder
-                    for b in builds.itervalues()
+                    for b in builds.values()
                     if b.status != common_pb2.SUCCESS
                 ]
                 raise self.m.step.StepFailure(

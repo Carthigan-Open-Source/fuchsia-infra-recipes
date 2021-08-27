@@ -80,7 +80,7 @@ def check_docs(api, doc_checker_tool):
     step = api.step(
         "doc check",
         [doc_checker_tool, "--local-links-only"],
-        stdout=api.raw_io.output(),
+        stdout=api.raw_io.output_text(),
         ok_ret="any",
     )
     step.presentation.logs["stdout"] = step.stdout
@@ -128,7 +128,7 @@ def check_gn_formatting(api, checkout, gn_tool):
             format_step = api.step(
                 "gn format --dry-run",
                 [gn_tool, "format", "--dry-run"] + files,
-                stdout=api.raw_io.output(),
+                stdout=api.raw_io.output_text(),
                 ok_ret=(0, 2),
             )
             format_step.presentation.logs["stdout"] = format_step.stdout
@@ -176,7 +176,7 @@ def check_licenses(api, check_licenses_tool, check_licenses_configs):
     step = api.step(
         "check licenses",
         check_licenses_command,
-        stderr=api.raw_io.output(),
+        stderr=api.raw_io.output_text(),
         ok_ret="any",
     )
     step.presentation.logs["stderr"] = step.stderr
@@ -252,7 +252,7 @@ def GenTests(api):
         api.buildbucket_util.test("failed_doc_check", tryjob=True, status="failure")
         + api.checkout.source_info(source_info)
         + api.step_data(
-            "doc check", api.raw_io.stream_output("Found 2 errors."), retcode=1
+            "doc check", api.raw_io.stream_output_text("Found 2 errors."), retcode=1
         )
         + autocorrelator_test_data()
         + props(**autocorrelator_props)
@@ -263,7 +263,7 @@ def GenTests(api):
         + api.checkout.source_info(source_info)
         + api.step_data(
             "gn format.gn format --dry-run",
-            api.raw_io.stream_output("foo/BUILD.gn\nbar/BUILD.gn\n"),
+            api.raw_io.stream_output_text("foo/BUILD.gn\nbar/BUILD.gn\n"),
             retcode=2,
         )
         + autocorrelator_test_data()
@@ -277,7 +277,7 @@ def GenTests(api):
         + api.checkout.source_info(source_info)
         + api.step_data(
             "check licenses",
-            stderr=api.raw_io.output("Encountered prohibited license types."),
+            stderr=api.raw_io.output_text("Encountered prohibited license types."),
             retcode=1,
         )
         + autocorrelator_test_data()

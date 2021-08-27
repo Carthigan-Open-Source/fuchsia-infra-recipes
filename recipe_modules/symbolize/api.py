@@ -61,8 +61,8 @@ class SymbolizeApi(recipe_api.RecipeApi):
                 name,
                 symbolizer_cmd,
                 stdin=self.m.raw_io.input(data=data),
-                stdout=self.m.raw_io.output(leak_to=symbolizer_output),
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output(data),
+                stdout=self.m.raw_io.output_text(leak_to=symbolizer_output),
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(data),
                 infra_step=True,
                 # 5 minutes should be long enough for symbol downloading & symbolizing.
                 timeout=5 * 60,
@@ -71,7 +71,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
             step = self.m.step.active_result
             # Log stdin and stdout for easier debugging.
             step.presentation.logs["stdin"] = data.splitlines()
-            # We could use the `add_output_log` arg to raw_io.output() to add
+            # We could use the `add_output_log` arg to raw_io.output_text() to add
             # this log, but it results in a less concise log name, and isn't
             # supported for input placeholders, so stdout and stdin would be
             # logged in different ways.

@@ -95,7 +95,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         else:
             test_data.append("%s version:2.5.0" % package)
         data = "\n".join(test_data)
-        return self.m.raw_io.output(data)
+        return self.m.raw_io.output_text(data)
 
     def example_edit(self, imports, projects, packages):
         """Creates example JSON output for the Jiri edit subcommand.
@@ -199,7 +199,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     def snapshot(self, data):
         """Provides test mock for the `snapshot` method."""
         assert data is not None
-        return self.m.raw_io.output(data, name="snapshot")
+        return self.m.raw_io.output_text(data, name="snapshot")
 
     def source_manifest(self, data):
         """Provides test mock for the `source_manifest` method."""

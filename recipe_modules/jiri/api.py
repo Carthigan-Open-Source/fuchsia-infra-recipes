@@ -521,8 +521,10 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(manifests)
         step_result = self(
             *cmd,
-            stdout=self.m.raw_io.output(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(step_test_data)
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                step_test_data
+            )
         )
         step_result.presentation.logs["output"] = step_result.stdout.split("\n")
         return step_result
@@ -530,14 +532,14 @@ class JiriApi(recipe_api.RecipeApi):
     def snapshot(self, snapshot_file=None, test_data=None, **kwargs):
         cmd = [
             "snapshot",
-            self.m.raw_io.output(name="snapshot", leak_to=snapshot_file),
+            self.m.raw_io.output_text(name="snapshot", leak_to=snapshot_file),
         ]
         if test_data is None:
             test_data = self.test_api.example_snapshot
         step = self(
             *cmd, step_test_data=lambda: self.test_api.snapshot(test_data), **kwargs
         )
-        return step.raw_io.output
+        return step.raw_io.output_text
 
     def source_manifest(self, output_file=None, test_data=None, **kwargs):
         """Generates a source manifest JSON file.

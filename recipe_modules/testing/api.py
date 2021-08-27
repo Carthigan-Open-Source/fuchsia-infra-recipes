@@ -84,7 +84,7 @@ class FuchsiaTestResults(object):
         """All entries in |self._outputs| for tests that passed."""
         self._separate_tests_by_result()
         passed_tests = []
-        for tests in self._pass_name_to_tests.itervalues():
+        for tests in self._pass_name_to_tests.values():
             passed_tests.extend(tests)
         return passed_tests
 
@@ -313,11 +313,11 @@ class FuchsiaTestResults(object):
                 # any violations or errors. We don't want to fail in this case,
                 # but just write the output to a file for analysis.
                 ok_ret="any",
-                stdout=self._api.raw_io.output(
+                stdout=self._api.raw_io.output_text(
                     # Write to the results_dir so it gets uploaded to ResultDB.
                     leak_to=self.results_dir.join("triage_output")
                 ),
-                step_test_data=lambda: self._api.raw_io.test_api.stream_output(
+                step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
                     "triage info"
                 ),
             )
@@ -491,8 +491,10 @@ class Task(swarming_retry_api.TriggeredTask):
         if self._api.path.exists(summary_json_path):
             tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
 
-        tefmocheck_cmd.extend(("-json-output", self._api.raw_io.output(suffix="json")))
-        summary_bytes = self._api.step("tefmocheck", tefmocheck_cmd).raw_io.output
+        tefmocheck_cmd.extend(
+            ("-json-output", self._api.raw_io.output_text(suffix="json"))
+        )
+        summary_bytes = self._api.step("tefmocheck", tefmocheck_cmd).raw_io.output_text
         attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
 
         tags = {}

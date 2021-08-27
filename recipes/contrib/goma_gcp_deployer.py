@@ -232,7 +232,7 @@ def RunSteps(
             "--global",
             "--format=get(address)",
             step_name="get addr",
-            stdout=api.raw_io.output(),
+            stdout=api.raw_io.output_text(),
         ).stdout.strip()
         if not addr:
             raise api.step.InfraFailure(
@@ -349,14 +349,14 @@ def GenTests(api):
     yield api.status_check.test(
         "default"
     ) + default_properties + api.override_step_data(
-        "get addr", api.raw_io.stream_output("test")
+        "get addr", api.raw_io.stream_output_text("test")
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     ) + region_step_data
     yield api.status_check.test(
         "deploy_ssl"
     ) + default_properties + region_step_data + api.override_step_data(
-        "get addr", api.raw_io.stream_output("test")
+        "get addr", api.raw_io.stream_output_text("test")
     ) + api.override_step_data(
         "kubectl get ngnix secret", retcode=1
     ) + api.buildbucket.try_build(
@@ -365,14 +365,14 @@ def GenTests(api):
     yield api.status_check.test(
         "force_update"
     ) + force_update_properties + region_step_data + api.override_step_data(
-        "get addr", api.raw_io.stream_output("test")
+        "get addr", api.raw_io.stream_output_text("test")
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )
     yield api.status_check.test(
         "default_service_account"
     ) + default_service_account_properties + region_step_data + api.override_step_data(
-        "get addr", api.raw_io.stream_output("test")
+        "get addr", api.raw_io.stream_output_text("test")
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )

@@ -159,7 +159,7 @@ def filter_by_git_attrs(api, paths):
             TRICIUM_GIT_ATTR,
             "--",
             *chunk,
-            stdout=api.raw_io.output(),
+            stdout=api.raw_io.output_text(),
             # Use functools.partial instead of a lambda to avoid Pylint's
             # cell-var-from-loop warning.
             step_test_data=functools.partial(
@@ -194,13 +194,13 @@ index e684c1e..a76a10e 100644
     def change_diff_data(filename):
         return api.step_data(
             "analyze %s.get change diff" % filename,
-            api.raw_io.stream_output(DIFF.format(filename)),
+            api.raw_io.stream_output_text(DIFF.format(filename)),
         )
 
     def formatted_diff_data(filename):
         return api.step_data(
             "analyze %s.get formatted diff" % filename,
-            api.raw_io.stream_output(DIFF.format(filename)),
+            api.raw_io.stream_output_text(DIFF.format(filename)),
         )
 
     try_build = api.buildbucket.try_build(
@@ -257,7 +257,7 @@ index e684c1e..a76a10e 100644
         + changed_files_data(["BUILD.gn", "hello.go"])
         + api.step_data(
             "filter tricium-disabled files.check git attributes for files 0-2",
-            api.raw_io.stream_output(
+            api.raw_io.stream_output_text(
                 "BUILD.gn\0tricium\0unset\0hello.go\0tricium\0unspecified\0"
             ),
         )

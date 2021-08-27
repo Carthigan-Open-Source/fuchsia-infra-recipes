@@ -57,7 +57,7 @@ def RunSteps(api):
 def GenTests(api):
     revision = "abc123"
     revision_data = api.step_data(
-        "checkout edk2.git rev-parse", api.raw_io.stream_output(revision)
+        "checkout edk2.git rev-parse", api.raw_io.stream_output_text(revision)
     )
 
     yield (

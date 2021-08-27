@@ -81,7 +81,9 @@ class DockerApi(recipe_api.RecipeApi):
             if name:
                 args.extend(["--name", name])
             args.extend([tag])
-            container_id = self(*args, stdout=self.m.raw_io.output()).stdout.strip()
+            container_id = self(
+                *args, stdout=self.m.raw_io.output_text()
+            ).stdout.strip()
             yield container_id
         finally:
             self(
@@ -126,9 +128,9 @@ class DockerApi(recipe_api.RecipeApi):
         """Returns Docker version installed or None if failed to detect."""
         step = self(
             "version",
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_test_data=(
-                lambda: self.m.raw_io.test_api.stream_output("Version: 1.2.3")
+                lambda: self.m.raw_io.test_api.stream_output_text("Version: 1.2.3")
             ),
         )
         for line in step.stdout.splitlines():

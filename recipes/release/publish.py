@@ -288,6 +288,6 @@ def GenTests(api):
         )
         + api.step_data(
             "update channel branches.product-new-channel.get channel branch HEAD",
-            api.raw_io.stream_output(""),
+            api.raw_io.stream_output_text(""),
         )
     )

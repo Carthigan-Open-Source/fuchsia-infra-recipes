@@ -82,7 +82,7 @@ def gn_args_json(step_name, api, gn_results, build_dir):
     api.step(
         step_name,
         cmd,
-        stdout=api.raw_io.output(leak_to=path),
+        stdout=api.raw_io.output_text(leak_to=path),
         step_test_data=lambda: api.json.test_api.output_stream({}),
     )
     return path

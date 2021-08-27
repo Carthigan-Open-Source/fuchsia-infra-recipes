@@ -120,7 +120,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         if "summary.json" in output_dir_contents:
             steps += self.step_data(
                 summary_step_name,
-                self.m.raw_io.output(output_dir_contents["summary.json"]),
+                self.m.raw_io.output_text(output_dir_contents["summary.json"]),
             )
         return steps
 

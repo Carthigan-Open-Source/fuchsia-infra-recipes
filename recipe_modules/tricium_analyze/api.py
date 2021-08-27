@@ -253,7 +253,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 "HEAD",
                 "--",
                 filename,
-                stdout=self.m.raw_io.output(),
+                stdout=self.m.raw_io.output_text(),
             ).stdout
             change_line_ranges = self._get_ranges_from_diff(
                 change_diff, include_before=False, include_after=True
@@ -375,7 +375,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             "HEAD",
             "--",
             filename,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
         ).stdout
         change_line_ranges = self._get_ranges_from_diff(
             change_diff, include_before=False, include_after=True
@@ -406,7 +406,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             "HEAD",
             "--",
             filename,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
         ).stdout
         # range_tree contains ranges of changed lines in current cl compared to its parent commit
         # range_index contains ranges of changed lines in current cl that changed by formatter
@@ -520,7 +520,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 "HEAD^",
                 "--",
                 filename,
-                stdout=self.m.raw_io.output(),
+                stdout=self.m.raw_io.output_text(),
             )
 
             self.m.python(
@@ -621,7 +621,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             step = self.m.step(
                 "run",
                 [self.go, "vet", "-json"],
-                stderr=self.m.raw_io.output(),
+                stderr=self.m.raw_io.output_text(),
                 ok_ret="any",
             )
             if step.retcode:
@@ -697,7 +697,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 "HEAD^",
                 "--",
                 filename,
-                stdout=self.m.raw_io.output(),
+                stdout=self.m.raw_io.output_text(),
             )
 
             with self.m.context(cwd=self.checkout.root_dir):

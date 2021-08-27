@@ -131,7 +131,7 @@ def GenTests(api):
     default_branch = "releases/targetbranch"
     default_remote = "sso://fuchsia/integration"
     default_bug = "123456"
-    empty_output = api.raw_io.stream_output("")
+    empty_output = api.raw_io.stream_output_text("")
 
     yield api.status_check.test("missing_remote_input", status="failure")
     yield (

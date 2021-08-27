@@ -151,12 +151,12 @@ def RunSteps(
         diff_step = api.git(
             "git diff",
             "diff",
-            stdout=api.raw_io.output(),
-            step_test_data=lambda: api.raw_io.test_api.stream_output("a diff"),
+            stdout=api.raw_io.output_text(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text("a diff"),
         )
         hash_step = api.git.hash_object(
             diff_step.stdout,
-            step_test_data=lambda: api.raw_io.test_api.stream_output("abc123"),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text("abc123"),
         )
         change_id = "I%s" % hash_step.stdout.strip()
         message = (
@@ -172,7 +172,7 @@ def RunSteps(
             all_files=True,
         )
         diff_step = api.step(
-            "diff", ["git", "diff", "HEAD^"], stdout=api.raw_io.output()
+            "diff", ["git", "diff", "HEAD^"], stdout=api.raw_io.output_text()
         )
         diff_step.presentation.logs["diff"] = diff_step.stdout.splitlines()
         push_step = api.git.push("HEAD:refs/for/main", ok_ret="any")
@@ -234,7 +234,7 @@ def gen_configmap_memorystore(api, config_dir, cluster_project, cluster):
         "--format",
         "get(host)",
         step_name="retrieve host info",
-        stdout=api.raw_io.output(),
+        stdout=api.raw_io.output_text(),
     ).stdout.strip()
     port = api.gcloud(
         "redis",
@@ -248,7 +248,7 @@ def gen_configmap_memorystore(api, config_dir, cluster_project, cluster):
         "--format",
         "get(port)",
         step_name="retrieve port info",
-        stdout=api.raw_io.output(),
+        stdout=api.raw_io.output_text(),
     ).stdout.strip()
     return """apiVersion: v1
 kind: ConfigMap
@@ -288,7 +288,7 @@ def patch_yaml(api, input_yaml, patch_file, test_data=""):
         "-o",
         "yaml",
         step_name="patch %s" % input_yaml,
-        stdout=api.raw_io.output(),
+        stdout=api.raw_io.output_text(),
     ).stdout
     api.file.write_text("write patched yaml %s" % input_yaml, input_yaml, patched_yaml)
 
@@ -385,7 +385,7 @@ def generate_k8s_yaml_from_template(
                 "1",
                 "--format=get(digest)",
                 step_name="retrieve digest for %s" % image_url,
-                stdout=api.raw_io.output(),
+                stdout=api.raw_io.output_text(),
             ).stdout.strip()
             break
     # Second pass, replace place holders to actual image spec data.

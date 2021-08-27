@@ -141,8 +141,8 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
                 step_result = api.step(
                     "xcrun",
                     ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                    stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-                    step_test_data=lambda: api.raw_io.test_api.stream_output(
+                    stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                         "/some/xcode/path"
                     ),
                 )
@@ -254,7 +254,7 @@ def GenTests(api):
             api.status_check.test(platform)
             + api.platform.name(platform)
             + api.step_data(
-                "dart-sdk.git rev-parse", api.raw_io.stream_output(revision)
+                "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
             )
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
         )
@@ -263,7 +263,7 @@ def GenTests(api):
             + api.platform.name(platform)
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
             + api.step_data(
-                "dart-sdk.git rev-parse", api.raw_io.stream_output(revision)
+                "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
             )
             + api.step_data(
                 "cipd.cipd search fuchsia/dart-sdk/"
@@ -283,7 +283,7 @@ def GenTests(api):
             + api.properties(host_cpu=host_cpu, host_os=host_os)
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
             + api.step_data(
-                "dart-sdk.git rev-parse", api.raw_io.stream_output(revision)
+                "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
             )
             + api.step_data(
                 "cipd.cipd search fuchsia/dart-sdk/"

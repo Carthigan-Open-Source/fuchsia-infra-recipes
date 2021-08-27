@@ -77,11 +77,11 @@ def GenTests(api):
         + api.release.ref_to_release_version("", rep=4, retcode=1)
         + api.step_data(
             "get release versions on foo",
-            api.raw_io.stream_output("\n".join(test_tags)),
+            api.raw_io.stream_output_text("\n".join(test_tags)),
         )
         + api.step_data(
             "get release versions on foo (2)",
-            api.raw_io.stream_output("\n".join(test_tags)),
+            api.raw_io.stream_output_text("\n".join(test_tags)),
         )
         + api.release.get_major_number(1)
         + api.release.get_major_number(2, nesting="parent step")

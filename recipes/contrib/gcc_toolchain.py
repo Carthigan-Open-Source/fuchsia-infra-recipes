@@ -112,8 +112,8 @@ def RunSteps(api, props):
             step_result = api.step(
                 "xcrun",
                 ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-                step_test_data=lambda: api.raw_io.test_api.stream_output(
+                stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                     "/some/xcode/path"
                 ),
             )
@@ -389,7 +389,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             "build",
                             compile_jobs,
                             ["all-%s" % goal for goal in gcc_goals],
-                            stdout=api.raw_io.output(
+                            stdout=api.raw_io.output_text(
                                 name="%s gcc build log" % target, add_output_log=True
                             ),
                         )
@@ -524,10 +524,10 @@ def GenTests(api):
                 test("%s_%s" % (platform, arch))
                 + api.step_data(
                     "binutils-gdb.git rev-parse",
-                    api.raw_io.stream_output(binutils_revision),
+                    api.raw_io.stream_output_text(binutils_revision),
                 )
                 + api.step_data(
-                    "gcc.git rev-parse", api.raw_io.stream_output(gcc_revision)
+                    "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
                 )
             )
             for salt in ["", 999] + ([RECIPE_SALT] if RECIPE_SALT else []):
@@ -537,10 +537,11 @@ def GenTests(api):
                         test("%s_%s_new%s" % (platform, arch, salt))
                         + api.step_data(
                             "binutils-gdb.git rev-parse",
-                            api.raw_io.stream_output(binutils_revision),
+                            api.raw_io.stream_output_text(binutils_revision),
                         )
                         + api.step_data(
-                            "gcc.git rev-parse", api.raw_io.stream_output(gcc_revision)
+                            "gcc.git rev-parse",
+                            api.raw_io.stream_output_text(gcc_revision),
                         )
                         + api.step_data(
                             "cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:"
@@ -557,7 +558,7 @@ def GenTests(api):
                         fail=True,
                     )
                     + api.step_data(
-                        "gcc.git rev-parse", api.raw_io.stream_output(gcc_revision)
+                        "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
                     )
                     + api.step_data("x86_64 binutils.configure", retcode=1)
                 )
@@ -569,7 +570,7 @@ def GenTests(api):
                         fail=True,
                     )
                     + api.step_data(
-                        "gcc.git rev-parse", api.raw_io.stream_output(gcc_revision)
+                        "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
                     )
                     + api.step_data("x86_64 binutils.build", retcode=1)
                 )
@@ -581,7 +582,7 @@ def GenTests(api):
                         fail=True,
                     )
                     + api.step_data(
-                        "gcc.git rev-parse", api.raw_io.stream_output(gcc_revision)
+                        "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
                     )
                     + api.step_data("x86_64 binutils.test", retcode=1)
                 )
@@ -592,7 +593,7 @@ def GenTests(api):
                         )
                         + api.step_data(
                             "binutils-gdb.git rev-parse",
-                            api.raw_io.stream_output(binutils_revision),
+                            api.raw_io.stream_output_text(binutils_revision),
                         )
                         + api.step_data("aarch64 gcc.test", retcode=1)
                     )

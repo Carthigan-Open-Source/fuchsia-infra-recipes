@@ -161,7 +161,7 @@ def GenTests(api):
             git_repo="https://android.googlesource.com/platform/external/qemu/",
             revision="a" * 40,
         )
-        + api.step_data("git rev-parse", api.raw_io.stream_output("a" * 40))
+        + api.step_data("git rev-parse", api.raw_io.stream_output_text("a" * 40))
         + api.platform.name("linux")
         + api.step_data(
             "cipd.cipd search fuchsia/third_party/aemu/linux-amd64 "

@@ -110,8 +110,8 @@ def RunSteps(api, repository, branch, revision, package, builders):
             step_result = api.step(
                 "xcrun",
                 ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-                step_test_data=lambda: api.raw_io.test_api.stream_output(
+                stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                     "/some/xcode/path"
                 ),
             )
@@ -144,7 +144,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
             ]
             + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
             + (["--extra-tools-only"] if package == "rust_tools" else []),
-            stdout=api.raw_io.output(
+            stdout=api.raw_io.output_text(
                 leak_to=build_dir.join(config_file), add_output_log=True
             ),
         )
@@ -169,8 +169,8 @@ def RunSteps(api, repository, branch, revision, package, builders):
                 cipd_dir.join("linux-arm64"),
             ]
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else []),
-            stdout=api.raw_io.output(name="environment", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output(
+            stdout=api.raw_io.output_text(name="environment", add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                 "\n".join(
                     [
                         "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
@@ -253,8 +253,8 @@ def RunSteps(api, repository, branch, revision, package, builders):
     step_result = api.step(
         "rust version",
         [pkg_dir.join("bin", "rustc"), "--version"],
-        stdout=api.raw_io.output(),
-        step_test_data=lambda: api.raw_io.test_api.stream_output(
+        stdout=api.raw_io.output_text(),
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
             "rustc 1.19.0-nightly (75b056812 2017-05-15)"
         ),
     )

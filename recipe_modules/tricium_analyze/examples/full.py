@@ -91,7 +91,7 @@ def GenTests(api):
         diff = textwrap.dedent(diff)
         return api.step_data(
             "analyze %s.get change diff" % filename,
-            api.raw_io.stream_output(diff.format(filename)),
+            api.raw_io.stream_output_text(diff.format(filename)),
         )
 
     def formatted_diff_data(filename):
@@ -119,7 +119,7 @@ def GenTests(api):
         diff = textwrap.dedent(diff)
         return api.step_data(
             "analyze %s.get formatted diff" % filename,
-            api.raw_io.stream_output(diff.format(filename)),
+            api.raw_io.stream_output_text(diff.format(filename)),
         )
 
     clang_tidy_errors_json = {
@@ -334,7 +334,7 @@ go: extracting golang.org/x/text v0.3.2
         )
         + api.step_data(
             "analyze path/to/file.go.go vet.run",
-            stderr=api.raw_io.output(go_vet_output),
+            stderr=api.raw_io.output_text(go_vet_output),
         )
     )
 
@@ -357,7 +357,7 @@ go: extracting golang.org/x/text v0.3.2
         )
         + api.step_data(
             "analyze path/to/file.go.go vet.run",
-            stderr=api.raw_io.output(go_vet_output_no_warnings),
+            stderr=api.raw_io.output_text(go_vet_output_no_warnings),
         )
     )
 
@@ -580,7 +580,7 @@ master
         )
         + api.step_data(
             "check for inclusivity.get change diff for path/to/file.md",
-            api.raw_io.stream_output(diff.format("path/to/file.md")),
+            api.raw_io.stream_output_text(diff.format("path/to/file.md")),
         )
         + api.step_data(
             "check for inclusivity.read path/to/file.md",
@@ -602,7 +602,7 @@ master
         )
         + api.step_data(
             "check for inclusivity.get change diff for path/to/file.md",
-            api.raw_io.stream_output(diff.format("path/to/file.md")),
+            api.raw_io.stream_output_text(diff.format("path/to/file.md")),
         )
         + api.step_data(
             "check for inclusivity.read path/to/file.md",

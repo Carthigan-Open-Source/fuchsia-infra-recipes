@@ -155,7 +155,7 @@ class _FuchsiaBuildResults(object):
             cmd,
             step_test_data=lambda: self._api.json.test_api.output({"component": 1}),
             ok_ret="any",
-            stderr=self._api.raw_io.output(),
+            stderr=self._api.raw_io.output_text(),
         )
         self._size_check_failed = bool(check_sizes_result.exc_result.retcode)
         return check_sizes_result.json.output, check_sizes_result.stderr
@@ -1145,7 +1145,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             self.resource("sign.py"),
             args,
             venv=self.resource("sign.py.vpython"),
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
         ).stdout
 
     def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
@@ -1169,7 +1169,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self.m.step(
             "write build_packages_entry_file",
             ["cat", self.m.json.input(build_packages_entry)],
-            stdout=self.m.raw_io.output(leak_to=build_packages_entry_file),
+            stdout=self.m.raw_io.output_text(leak_to=build_packages_entry_file),
         )
 
         self.m.upload.file_to_gcs(
@@ -1333,6 +1333,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "-trace-json",
                 trace,
             ],
-            stdout=self.m.raw_io.output(leak_to=trace),
+            stdout=self.m.raw_io.output_text(leak_to=trace),
         )
         return trace

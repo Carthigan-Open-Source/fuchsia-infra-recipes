@@ -199,7 +199,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
 def make_runtimes_spec(clang_version):
     # TODO(fxbug.dev/27110): Ideally this would be done by the cmake build itself.
     runtimes = []
-    for arch in TARGET_TO_ARCH.itervalues():
+    for arch in TARGET_TO_ARCH.values():
         target_triple = "{arch}-unknown-fuchsia".format(arch=arch)
         target = [target_triple, "{arch}-fuchsia".format(arch=arch)]
         runtime_dir = "clang/{version}/lib/{target}".format(
@@ -351,8 +351,8 @@ def RunSteps(
             step_result = api.step(
                 "xcrun",
                 ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-                step_test_data=lambda: api.raw_io.test_api.stream_output(
+                stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                     "/some/xcode/path"
                 ),
             )
@@ -677,8 +677,10 @@ def RunSteps(
                 "get tensorflow",
                 api.resource("get_tensorflow.py"),
                 args=["-vpython-root", venv_dir],
-                stdout=api.raw_io.output(name="tensorflow-path", add_output_log=True),
-                step_test_data=lambda: api.raw_io.test_api.stream_output(
+                stdout=api.raw_io.output_text(
+                    name="tensorflow-path", add_output_log=True
+                ),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                     "%s"
                     % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
                 ),
@@ -847,7 +849,7 @@ def RunSteps(
             api.path["start_dir"].join("zlib", "src", "zlib.h"),
             "4-22",
         ],
-        stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
+        stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
     )
 
     digest = api.archive.upload(pkg_dir, output_property="isolated")

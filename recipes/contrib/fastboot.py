@@ -128,7 +128,7 @@ def GenTests(api):
     yield (
         api.status_check.test("ci_cipd_pkg_new")
         + ci_build
-        + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
+        + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
         + api.step_data(
             "cipd.cipd search %s git_revision:%s" % (FASTBOOT_CIPD_PKG, revision),
             api.cipd.example_search(FASTBOOT_CIPD_PKG, []),

@@ -38,12 +38,10 @@ class KubectlApi(recipe_api.RecipeApi):
         """Returns kubectl client version installed or None if failed to detect."""
         step = self(
             "version",
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_name="retrieve kubectl version",
-            step_test_data=(
-                lambda: self.m.raw_io.test_api.stream_output(
-                    'Client Version: version.Info{Major:"1", Minor:"16", GitVersion:"v1.16.1", GitCommit:"d647ddbd755faf07169599a625faf302ffc34458", GitTreeState:"clean", BuildDate:"2019-10-02T17:01:15Z", GoVersion:"go1.12.10", Compiler:"gc", Platform:"linux/amd64"}'
-                )
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                'Client Version: version.Info{Major:"1", Minor:"16", GitVersion:"v1.16.1", GitCommit:"d647ddbd755faf07169599a625faf302ffc34458", GitTreeState:"clean", BuildDate:"2019-10-02T17:01:15Z", GoVersion:"go1.12.10", Compiler:"gc", Platform:"linux/amd64"}'
             ),
         )
         if 'GitCommit:"' in step.stdout:

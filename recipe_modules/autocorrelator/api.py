@@ -175,7 +175,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                         pluralize("build", len(findings_meeting_threshold)),
                         "\n".join(
                             "- %s" % build_link
-                            for build_link in step.presentation.links.itervalues()
+                            for build_link in step.presentation.links.values()
                         ),
                     ),
                 )

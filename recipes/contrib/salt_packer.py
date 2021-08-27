@@ -48,7 +48,7 @@ def RunSteps(api, repo, dry_run):
             "rev-parse",
             "--short",
             revision,
-            stdout=api.raw_io.output(),
+            stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
 
     template_path = salt_path.join("packer", "template.json")
@@ -114,7 +114,7 @@ def _do_packer_builder(api, build, revision, dry_run, template_path):
                 "-only={}".format(build),
                 template_path,
             ],
-            stdout=api.raw_io.output(),
+            stdout=api.raw_io.output_text(),
             ok_ret="any",
             # By default recipe_engine assigns a `cost` of 500 mCPU per step,
             # this limits our parallelism to 2*NUM_CORES but these steps are
@@ -191,7 +191,9 @@ def GenTests(api):
         )
         + api.step_data("pass.packer build", retcode=0)
         + api.step_data(
-            "fail.packer build", api.raw_io.stream_output(state_failures), retcode=1
+            "fail.packer build",
+            api.raw_io.stream_output_text(state_failures),
+            retcode=1,
         )
     )
 
@@ -219,7 +221,9 @@ def GenTests(api):
         )
         + api.step_data("pass.packer build", retcode=0)
         + api.step_data(
-            "fail.packer build", api.raw_io.stream_output(state_failures), retcode=1
+            "fail.packer build",
+            api.raw_io.stream_output_text(state_failures),
+            retcode=1,
         )
     )
 
@@ -233,6 +237,8 @@ def GenTests(api):
             api.file.read_json(json_content={"builders": [{"name": "pass"}]}),
         )
         + api.step_data(
-            "pass.packer build", api.raw_io.stream_output("DRYRUN SUCCEEDED"), retcode=1
+            "pass.packer build",
+            api.raw_io.stream_output_text("DRYRUN SUCCEEDED"),
+            retcode=1,
         )
     )

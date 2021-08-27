@@ -83,7 +83,7 @@ class RepoApi(recipe_api.RecipeApi):
             dict: Map of project_name: git sha1.
         """
         with self.m.step.nest(step_name), self.m.context(cwd=path):
-            step = self("repo list", ["list"], stdout=self.m.raw_io.output())
+            step = self("repo list", ["list"], stdout=self.m.raw_io.output_text())
             projects = [l.split(" : ") for l in step.stdout.strip().split("\n")]
             snapshot = {}
             for project_path, project in projects:

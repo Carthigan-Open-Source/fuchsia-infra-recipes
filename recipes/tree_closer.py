@@ -391,8 +391,8 @@ def during_working_hours(api):
         time = api.step(
             "get current time",
             cmd,
-            stdout=api.raw_io.output(),
-            step_test_data=lambda: api.raw_io.test_api.stream_output("2 11"),
+            stdout=api.raw_io.output_text(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text("2 11"),
         ).stdout.strip()
     day, hour = map(int, time.split(" "))
     return 1 <= day <= 5 and 9 <= hour < 17
@@ -729,8 +729,8 @@ def GenTests(api):
     # Tree closer should exit early if the time is outside West Coast working
     # hours.
     yield test("weekend", should_check_tree=False) + api.step_data(
-        "get current time", api.raw_io.stream_output("0 12")
+        "get current time", api.raw_io.stream_output_text("0 12")
     )
     yield test("nighttime", should_check_tree=False) + api.step_data(
-        "get current time", api.raw_io.stream_output("2 23")
+        "get current time", api.raw_io.stream_output_text("2 23")
     )

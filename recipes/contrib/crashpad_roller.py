@@ -97,7 +97,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
     # Land the changes
     commit_message = COMMIT_MESSAGE.format(
         deps=", ".join(updated_deps.keys()),
-        logs="\n".join(updated_deps.itervalues()),
+        logs="\n".join(updated_deps.values()),
         builder=api.buildbucket.builder_name,
         build_id=api.buildbucket_util.id,
     )

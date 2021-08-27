@@ -2180,6 +2180,8 @@
     "name": "fidldoc.read all_fidl_json.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@all_fidl_json.txt@foo.fidl@@@",
+      "@@@STEP_LOG_LINE@all_fidl_json.txt@bar.fidl@@@",
       "@@@STEP_LOG_END@all_fidl_json.txt@@@"
     ]
   },
@@ -2190,7 +2192,9 @@
       "--path",
       "/reference/fidl/",
       "--out",
-      "[START_DIR]/fuchsia/fidldoc_out"
+      "[START_DIR]/fuchsia/fidldoc_out",
+      "foo.fidl",
+      "bar.fidl"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "fidldoc.run fidldoc",

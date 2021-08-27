@@ -455,7 +455,7 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
     ).json.output
     patchsets = [
         rev
-        for rev in change_details["revisions"].itervalues()
+        for rev in change_details["revisions"].values()
         if rev["_number"] == gerrit_change.patchset
     ]
     assert len(patchsets) == 1

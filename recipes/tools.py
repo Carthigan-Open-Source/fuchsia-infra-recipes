@@ -54,7 +54,7 @@ def list_main_packages(api, path):
     # the output format is not parsable by python's json.loads()
     list_entry_template = "{{ .ImportPath  }},{{ .Name }}"
     list_entries = api.go(
-        "list", "-f", list_entry_template, path, stdout=api.raw_io.output()
+        "list", "-f", list_entry_template, path, stdout=api.raw_io.output_text()
     ).stdout.splitlines()
     main_packages = []
     for entry in list_entries:
@@ -155,7 +155,7 @@ def GenTests(api):
     extra_arch_map = {"gndoc": [("windows", "amd64")]}
     list_entries = ["%s,main" % pkg for pkg in packages]
     list_step_data = api.step_data(
-        "go list", stdout=api.raw_io.output("\n".join(list_entries))
+        "go list", stdout=api.raw_io.output_text("\n".join(list_entries))
     )
     cipd_search_step_data = []
     for goos, goarch in GO_OS_ARCH:

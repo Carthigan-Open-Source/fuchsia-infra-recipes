@@ -240,7 +240,7 @@ def GenTests(api):
     default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/targetbranch"
-    empty_output = api.raw_io.stream_output("")
+    empty_output = api.raw_io.stream_output_text("")
     branch_does_not_exist = api.step_data(
         "check inputs.get target branch HEAD", empty_output
     )
@@ -266,7 +266,7 @@ def GenTests(api):
     )
     modified_files = api.step_data(
         "update integration.check for changes",
-        api.raw_io.stream_output("foo/bar"),
+        api.raw_io.stream_output_text("foo/bar"),
     )
     no_modified_files = api.step_data(
         "update integration.check for changes", empty_output

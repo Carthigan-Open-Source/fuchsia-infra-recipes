@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -524,7 +523,8 @@ def GenTests(api):
             ),
         )
         + api.step_data(
-            "fidldoc.read all_fidl_json.txt", api.raw_io.output("foo.fidl\nbar.fidl\n")
+            "fidldoc.read all_fidl_json.txt",
+            api.file.read_text("foo.fidl\nbar.fidl\n"),
         )
         + api.step_data("fidldoc.git diff", retcode=1)
     )

@@ -119,7 +119,7 @@ def RunSteps(api, props):
             commit_msg = api.step(
                 "read commit message",
                 ["git", "show", "-s", "--format=%b"],
-                stdout=api.raw_io.output(),
+                stdout=api.raw_io.output_text(),
             ).stdout
 
         api.step(

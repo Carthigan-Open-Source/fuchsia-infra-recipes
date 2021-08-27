@@ -34,7 +34,7 @@ class LKGApi(recipe_api.RecipeApi):
             step_name,
             args,
             gitiles_ref=gitiles_ref,
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(test_data),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
         ).stdout.strip()
 
     def build(self, step_name, builder, gitiles_ref=None, test_data=None):
@@ -54,7 +54,7 @@ class LKGApi(recipe_api.RecipeApi):
             step_name,
             args,
             gitiles_ref=gitiles_ref,
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(test_data),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
         ).stdout.strip()
 
     def __call__(self, step_name, args, gitiles_ref, step_test_data=None):
@@ -65,7 +65,7 @@ class LKGApi(recipe_api.RecipeApi):
         return self.m.step(
             step_name,
             cmd,
-            stdout=self.m.raw_io.output(),
+            stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
         )
 

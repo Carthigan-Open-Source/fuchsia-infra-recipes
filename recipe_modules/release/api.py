@@ -229,7 +229,7 @@ class ReleaseApi(recipe_api.RecipeApi):
                 "tag",
                 "--merged",
                 ref,
-                stdout=self.m.raw_io.output(),
+                stdout=self.m.raw_io.output_text(),
             ).stdout
         matches = re.findall(ReleaseVersion.get_regexp(date=date), tags, re.MULTILINE)
         return [

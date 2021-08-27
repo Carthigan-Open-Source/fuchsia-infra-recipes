@@ -49,7 +49,7 @@ def RunSteps(api, repo, dry_run):
             "rev-parse",
             "--short",
             revision,
-            stdout=api.raw_io.output(),
+            stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
 
     template_path = salt_path.join("packer", "template.json")

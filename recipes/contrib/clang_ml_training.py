@@ -233,7 +233,7 @@ def RunSteps(
                     "--build-id-dir=%s" % clang_dir.join("lib", ".build-id"),
                 ],
                 venv=api.resource("tensorflow.vpython"),
-                stdout=api.raw_io.output(
+                stdout=api.raw_io.output_text(
                     leak_to=clang_dir.join("lib", "runtime.json"), add_output_log=True
                 ),
             )
@@ -426,8 +426,8 @@ def RunSteps(
             "get tensorflow",
             api.resource("get_tensorflow.py"),
             args=["-vpython-root", venv_dir],
-            stdout=api.raw_io.output(name="tensorflow-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output(
+            stdout=api.raw_io.output_text(name="tensorflow-path", add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                 "%s" % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
             ),
         ).stdout.strip()

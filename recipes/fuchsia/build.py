@@ -676,7 +676,7 @@ def GenTests(api):
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(
             "test multipliers.get commit msg",
-            api.raw_io.stream_output("Foo\n\nMultiply: foo_tests: 123"),
+            api.raw_io.stream_output_text("Foo\n\nMultiply: foo_tests: 123"),
         )
         + api.step_data("report multiplier shards", retcode=1)
         + api.post_process(post_process.MustRun, "isolate test orchestration inputs")

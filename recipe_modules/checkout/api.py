@@ -117,8 +117,10 @@ class _CheckoutResults(object):
                     "rev-list",
                     "--count",
                     "HEAD",
-                    step_test_data=lambda: self._api.raw_io.test_api.stream_output("1"),
-                    stdout=self._api.raw_io.output(),
+                    step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
+                        "1"
+                    ),
+                    stdout=self._api.raw_io.output_text(),
                 ).stdout.strip()
             )
             if not self._api.platform.is_mac:
@@ -713,7 +715,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     def _get_current_revision(self, gerrit_change, change_details):
         current_patchsets = [
             rev
-            for rev in change_details["revisions"].itervalues()
+            for rev in change_details["revisions"].values()
             if rev["_number"] == gerrit_change.patchset
         ]
         assert len(current_patchsets) == 1

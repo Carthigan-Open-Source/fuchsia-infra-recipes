@@ -134,8 +134,8 @@ def sysroot(api, cipd_dir):
         step_result = api.step(
             "xcrun",
             ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-            stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output(
+            stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                 "/some/xcode/path"
             ),
         )

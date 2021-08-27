@@ -736,7 +736,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             unified=0,
             # Assumes we've already staged the changes we're going to commit.
             cached=True,
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(mock_diff),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(mock_diff),
         )
 
         # git diff output includes a header line for each modified file of the

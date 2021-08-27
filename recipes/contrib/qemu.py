@@ -190,8 +190,8 @@ def platform_sysroot(api, cipd_dir, platform):
         step_result = api.step(
             "xcrun",
             ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-            stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output(
+            stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                 "/some/xcode/path"
             ),
         )
@@ -708,7 +708,7 @@ def GenTests(api):
             + api.platform.name(platform)
             + api.git.get_remote_branch_head("git ls-remote", revision)
             + api.properties(platform=platform + "-amd64")
-            + api.step_data("qemu.version", api.raw_io.stream_output(version))
+            + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
             + api.post_process(StatusSuccess)
         )
         yield (
@@ -716,7 +716,7 @@ def GenTests(api):
             + api.platform.name(platform)
             + api.git.get_remote_branch_head("git ls-remote", revision)
             + api.properties(platform=platform + "-amd64")
-            + api.step_data("qemu.version", api.raw_io.stream_output(version))
+            + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
             + api.step_data(
                 "qemu.cipd.cipd search fuchsia/third_party/qemu/"
                 + platform
@@ -731,6 +731,6 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.git.get_remote_branch_head("git ls-remote", revision)
         + api.properties(platform="linux-arm64")
-        + api.step_data("qemu.version", api.raw_io.stream_output(version))
+        + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
         + api.post_process(StatusSuccess)
     )

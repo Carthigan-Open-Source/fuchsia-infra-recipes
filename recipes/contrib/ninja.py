@@ -99,8 +99,10 @@ def RunSteps(api):
                     % api.step(
                         "xcrun",
                         ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                        stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-                        step_test_data=lambda: api.raw_io.test_api.stream_output(
+                        stdout=api.raw_io.output_text(
+                            name="sdk-path", add_output_log=True
+                        ),
+                        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                             "/some/xcode/path"
                         ),
                     ).stdout.strip(),
@@ -132,8 +134,8 @@ def RunSteps(api):
     step_result = api.step(
         "ninja version",
         [ninja, "--version"],
-        stdout=api.raw_io.output(),
-        step_test_data=lambda: api.raw_io.test_api.stream_output("1.9.0.git"),
+        stdout=api.raw_io.output_text(),
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text("1.9.0.git"),
     )
     ninja_version = step_result.stdout.strip()
 

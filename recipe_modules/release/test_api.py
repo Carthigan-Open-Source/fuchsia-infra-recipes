@@ -13,7 +13,7 @@ class ReleaseTestApi(recipe_test_api.RecipeTestApi):
         if rep:
             step_name += " (%d)" % rep
         return self.step_data(
-            step_name, self.m.raw_io.stream_output(test_data), retcode=retcode
+            step_name, self.m.raw_io.stream_output_text(test_data), retcode=retcode
         )
 
     def get_branches(self, branches, remotes=False, nesting=None):
