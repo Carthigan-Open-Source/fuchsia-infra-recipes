@@ -117,10 +117,17 @@ class GerritChange(object):
     @property
     def retrigger_link(self):
         """Link to retrigger the roll."""
-        return "https://luci-scheduler.appspot.com/jobs/{}/{}".format(
+        trigger = "{}/{}".format(
             self._api.buildbucket.build.builder.project,
             self._api.buildbucket.build.builder.builder,
         )
+
+        for tag in self._api.buildbucket.build.tags:
+            if tag.key == "scheduler_job_id":
+                trigger = tag.value
+                break
+
+        return "https://luci-scheduler.appspot.com/jobs/{}".format(trigger)
 
     def raise_if_failed(self):
         """Raise an informative StepFailure if CQ failed."""

@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Example recipe for auto-rolling."""
 
+from PB.go.chromium.org.luci.buildbucket.proto import common
 from recipe_engine.config import Dict, List
 from recipe_engine.post_process import MustRun
 from recipe_engine.recipe_api import Property
@@ -147,7 +148,13 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("cq_failure", status="failure")
+        api.buildbucket_util.test(
+            "cq_failure",
+            status="failure",
+            tags=[
+                common.StringPair(key="scheduler_job_id", value="fuchsia/trigger-123")
+            ],
+        )
         + properties()
         + api.auto_roller.failure()
     )
