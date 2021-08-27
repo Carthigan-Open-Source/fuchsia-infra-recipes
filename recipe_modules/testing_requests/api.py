@@ -592,34 +592,35 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         llvm_symbolizer = self.m.path.basename(build_results.tool("llvm-symbolizer"))
         env_vars = dict(
             # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
-            # with a temporary directory into which files will be automatically
-            # collected upon exit of a task.
+            # with a temporary directory whose contents will be automatically
+            # uploaded to CAS upon exit of a task.
             FUCHSIA_TEST_OUTDIR="${ISOLATED_OUTDIR}",
-            # Don't set BUILDBUCKET_ID for builds run using led.
+            # Used by performance tests and OTA tests.
             BUILDBUCKET_ID=str(build.id) if build.id else None,
-            BUILD_BOARD=build_results.set_metadata.board,
-            BUILD_TYPE=build_results.set_metadata.optimize,
-            BUILD_PRODUCT=build_results.set_metadata.product,
-            BUILD_TARGET=build_results.set_metadata.target_arch,
-            BUILDBUCKET_BUCKET=build.builder.bucket,
             # Used for symbolization:
             ASAN_SYMBOLIZER_PATH=llvm_symbolizer,
             UBSAN_SYMBOLIZER_PATH=llvm_symbolizer,
             LSAN_SYMBOLIZER_PATH=llvm_symbolizer,
-            # Used for generating data to upload to the Catapult performance
-            # dashboard.
-            # TODO(fxb/50210): Don't fall back to time.time() once led starts
-            # setting create_time again.
+            # Used by performance and e2e tests.
+            # TODO(fxbug.dev/50210): Don't fall back to time.time() once led
+            # starts setting create_time again.
             BUILD_CREATE_TIME=str(build.create_time.seconds or int(self.m.time.time())),
+            # Used by e2e tests.
             BUILDER_NAME=build.builder.builder,
+            # Used by e2e tests.
             FUCHSIA_DEVICE_TYPE=device_type,
+            # Used by e2e tests.
             INPUT_COMMIT_HOST=commit.host,
             INPUT_COMMIT_PROJECT=commit.project,
             INPUT_COMMIT_REF=commit.ref,
             RELEASE_BRANCH=release_branch,
+            # Used by performance tests.
             RELEASE_VERSION=release_version,
-            BOOTSERVER_PATH="./"
-            + self.m.path.basename(build_results.tool("bootserver_new")),
+            # Used by the fuchsia-specific Swarming pre-task hook.
+            BOOTSERVER_PATH=(
+                "./" + self.m.path.basename(build_results.tool("bootserver_new"))
+            ),
+            # Used by the fuchsia-specific Swarming pre-task hook.
             IMAGE_MANIFEST_PATH=image_manifest,
             SWARMING_BOT_FILE="${SWARMING_BOT_FILE}",
         )
