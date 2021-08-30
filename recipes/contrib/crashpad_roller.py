@@ -48,7 +48,7 @@ PROPERTIES = {
 CRASHPAD_PROJECT_NAME = "third_party/crashpad"
 MINI_CHROMIUM_PROJECT_NAME = "third_party/mini_chromium"
 LSS_PROJECT_NAME = "third_party/lss"
-CRASHPAD_REMOTE = "https://chromium.googlesource.com/crashpad/crashpad"
+CRASHPAD_REMOTE = "https://fuchsia.googlesource.com/third_party/crashpad"
 
 COMMIT_MESSAGE = """\
 [roll] Update {deps}
@@ -273,7 +273,7 @@ def GenTests(api):
         manifest="fuchsia/third_party/flower",
         element_name=project_names["crashpad"],
         element_type="project",
-        test_output={"remote": "https://chromium.googlesource.com/crashpad/crashpad"},
+        test_output={"remote": "https://fuchsia.googlesource.com/third_party/crashpad"},
         nesting="crashpad",
     )
     crashpad_log_data = log_data("crashpad")
@@ -282,7 +282,7 @@ def GenTests(api):
         manifest="fuchsia/third_party/flower",
         element_name=project_names["mini_chromium"],
         element_type="project",
-        test_output={"remote": "https://chromium.googlesource.com/crashpad/crashpad"},
+        test_output={"remote": "https://fuchsia.googlesource.com/third_party/crashpad"},
         nesting="mini_chromium",
     )
     mini_chromium_log_data = log_data("mini_chromium")
@@ -291,7 +291,7 @@ def GenTests(api):
         manifest="fuchsia/third_party/flower",
         element_name=project_names["lss"],
         element_type="project",
-        test_output={"remote": "https://chromium.googlesource.com/crashpad/crashpad"},
+        test_output={"remote": "https://fuchsia.googlesource.com/third_party/crashpad"},
         nesting="lss",
     )
     lss_log_data = log_data("lss")

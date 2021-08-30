@@ -131,7 +131,7 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://chromium.googlesource.com/crashpad/crashpad",
+      "https://fuchsia.googlesource.com/third_party/crashpad",
       "refs/heads/master"
     ],
     "name": "git ls-remote"
@@ -157,7 +157,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://chromium.googlesource.com/crashpad/crashpad\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/crashpad\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -250,7 +250,7 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "https://chromium.googlesource.com/crashpad/crashpad",
+      "https://fuchsia.googlesource.com/third_party/crashpad",
       "abc123..def456"
     ],
     "name": "crashpad.log third_party/crashpad",
@@ -374,7 +374,7 @@
       "remote",
       "add",
       "origin",
-      "https://chromium.googlesource.com/crashpad/crashpad"
+      "https://fuchsia.googlesource.com/third_party/crashpad"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
     "name": "git remote"
@@ -422,7 +422,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
     "infra_step": true,
@@ -437,7 +437,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -448,9 +448,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://chromium.googlesource.com/crashpad/crashpad"
+      "https://fuchsia.googlesource.com/third_party/crashpad"
     ],
-    "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -463,7 +463,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -478,7 +478,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -492,7 +492,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -525,7 +525,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad/objects\n",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad/objects\n",
       "[CLEANUP]/git_checkout_tmp_1/crashpad/.git/objects/info/alternates"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
@@ -533,7 +533,7 @@
     "name": "cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/chromium.googlesource.com-crashpad-crashpad/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -684,7 +684,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://chromium.googlesource.com/crashpad/crashpad\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/crashpad\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -733,7 +733,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://chromium.googlesource.com/crashpad/crashpad\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/crashpad\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
