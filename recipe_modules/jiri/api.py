@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 # Pinned jiri version.
-JIRI_VERSION = "git_revision:84a845b5c2aed329d36ede6c68786585f34a7932"
+JIRI_VERSION = "git_revision:6fbf3e390ec99b6557340f55a6726bb74381ce95"
 
 
 class JiriApi(recipe_api.RecipeApi):
