@@ -97,11 +97,18 @@ WITH
           OR JSON_EXTRACT(build_info.output.properties, "$.num_autocorrelator_findings") = "0.0"
       )
       AND cq_success = 0
-      -- Exclude any tryjobs with build failures. Build failures are a known
-      -- issue that we don't need to file for. See fxbug.dev/80124 for more
-      -- context.
-      AND JSON_EXTRACT(build_info.output.properties, "$.build_failed") IS NULL
-      AND JSON_EXTRACT(build_info.output.properties, "$.failed_to_build") IS NULL
+      -- Exclude any tryjobs with checkout failures.
+      AND JSON_EXTRACT(build_info.output.properties, "$.checkout_failed") IS NULL
+      -- Exclude any internal tryjobs with build failures. Build failures are a
+      -- known issue that we don't need to file for. See fxbug.dev/80124 for
+      -- more context.
+      AND (
+          (
+              JSON_EXTRACT(build_info.output.properties, "$.build_failed") IS NULL
+              AND JSON_EXTRACT(build_info.output.properties, "$.failed_to_build") IS NULL
+          )
+          OR build_info.builder.project = "fuchsia"
+      )
       -- Exclude any tryjobs which have size check failures. Size check failures
       -- are a known issue that we don't need to continue to triage. See
       -- fxbug.dev/81426 for more context.
