@@ -867,17 +867,17 @@ def RunSteps(
             extra_tags={"version": clang_version},
         )
 
-        # TODO(phosek): move this logic to clang_trigger.py recipe.
-        if not target_platform in ["linux-arm64", "windows-amd64"]:
-            # Do a full integration build. This will use the just-built toolchain
-            # to build all of Fuchsia to check whether there are any regressions.
-            api.toolchain.trigger_build(
-                "clang_toolchain",
-                repository,
-                revision,
-                digest,
-                builders=builders[target_platform],
-            )
+    # TODO(phosek): move this logic to clang_trigger.py recipe.
+    if not target_platform in ["linux-arm64", "windows-amd64"]:
+        # Do a full integration build. This will use the just-built toolchain
+        # to build all of Fuchsia to check whether there are any regressions.
+        api.toolchain.trigger_build(
+            "clang_toolchain",
+            repository,
+            revision,
+            digest,
+            builders=builders[target_platform],
+        )
 
 
 def GenTests(api):
