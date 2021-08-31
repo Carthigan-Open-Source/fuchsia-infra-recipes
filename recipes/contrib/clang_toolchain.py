@@ -116,31 +116,33 @@ def resultdb_context(api, build_dir):
     try:
         yield
     finally:
-        if not api.resultdb.enabled:
-            return  # pragma: no cover
-        results_paths = api.file.glob_paths(
-            "collect results.json",
-            build_dir,
-            "**/results.json",
-            test_data=[
-                build_dir.join("results.json"),
-                build_dir.join("test", "results.json"),
-            ],
-        )
-        if not results_paths:
-            return  # pragma: no cover
-        resultdb_base_variant = {
-            "bucket": api.buildbucket.build.builder.bucket,
-            "builder": api.buildbucket.build.builder.builder,
-        }
-        cmd = ["vpython", api.resource("resultdb.py")]
-        cmd.extend("--json=%s" % p for p in results_paths)
-        api.step(
-            "resultdb",
-            api.resultdb.wrap(
-                cmd, base_variant=resultdb_base_variant.copy(), include=True
-            ),
-        )
+        upload_to_resultdb(api, build_dir)
+
+
+def upload_to_resultdb(api, build_dir):
+    if not api.resultdb.enabled:
+        return  # pragma: no cover
+    results_paths = api.file.glob_paths(
+        "collect results.json",
+        build_dir,
+        "**/results.json",
+        test_data=[
+            build_dir.join("results.json"),
+            build_dir.join("test", "results.json"),
+        ],
+    )
+    if not results_paths:
+        return  # pragma: no cover
+    resultdb_base_variant = {
+        "bucket": api.buildbucket.build.builder.bucket,
+        "builder": api.buildbucket.build.builder.builder,
+    }
+    cmd = ["vpython", api.resource("resultdb.py")]
+    cmd.extend("--json=%s" % p for p in results_paths)
+    api.step(
+        "resultdb",
+        api.resultdb.wrap(cmd, base_variant=resultdb_base_variant.copy(), include=True),
+    )
 
 
 def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
