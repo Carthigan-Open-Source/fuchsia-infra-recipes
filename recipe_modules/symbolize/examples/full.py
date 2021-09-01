@@ -4,6 +4,8 @@
 
 from recipe_engine.recipe_api import Property
 
+from RECIPE_MODULES.fuchsia.symbolize.api import SYMBOLIZER_TIMEOUT_SECS
+
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
@@ -49,4 +51,12 @@ def GenTests(api):
         api.status_check.test("failure", status="infra_failure")
         + api.properties(debug_symbol_url="gs://artifacts/debug")
         + api.step_data("nest.symbolize logs", retcode=1)
+    )
+
+    yield (
+        api.status_check.test("timeout")
+        + api.properties(debug_symbol_url="gs://artifacts/debug")
+        + api.step_data(
+            "nest.symbolize logs", times_out_after=SYMBOLIZER_TIMEOUT_SECS + 1
+        )
     )
