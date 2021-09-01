@@ -2,10 +2,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/platform",
     "recipe_engine/step",
 ]
@@ -21,8 +22,4 @@ def RunSteps(api):
 
 def GenTests(api):
     for platform in ("linux", "mac", "win"):
-        yield (
-            api.status_check.test(platform)
-            + api.buildbucket.ci_build()
-            + api.platform.name(platform)
-        )
+        yield api.status_check.test(platform) + api.platform.name(platform)

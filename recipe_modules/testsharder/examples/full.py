@@ -7,6 +7,8 @@ from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.testsharder.api import TestModifier
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/status_check",
     "fuchsia/testsharder",

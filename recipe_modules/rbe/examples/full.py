@@ -4,6 +4,8 @@
 
 from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/rbe",
     "fuchsia/status_check",
