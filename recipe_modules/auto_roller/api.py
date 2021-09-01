@@ -176,6 +176,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self._poll_interval_secs = poll_interval_secs
         self._poll_timeout_secs = poll_timeout_secs
 
+    def initialize(self):
+        if not self._poll_timeout_secs:
+            # If execution_timeout is set, set the poll timeout to 10 minutes
+            # before the build times out. If there's no execution_timeout or
+            # it's less than 10 minutes, set the poll timeout to the prior
+            # default, 50 minutes.
+            delta = 10 * 60
+            if self.m.buildbucket.build.execution_timeout.seconds > delta:
+                self._poll_timeout_secs = (
+                    self.m.buildbucket.build.execution_timeout.seconds - delta
+                )
+            else:
+                self._poll_timeout_secs = 50 * 60
+            assert self._poll_timeout_secs > 0
+
     def attempt_roll(
         self,
         gerrit_host,

@@ -23,7 +23,7 @@ from recipe_engine.config import Single
 PROPERTIES = {
     "poll_timeout_secs": Property(
         kind=Single((float, int)),
-        default=50 * 60,
+        default=None,
         help="The total amount of seconds to spend polling before timing out",
     ),
     "poll_interval_secs": Property(

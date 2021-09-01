@@ -28,6 +28,7 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
         ret = self.m.status_check.test(name, status=status)
 
         kwargs.setdefault("git_repo", "https://fuchsia.googlesource.com/" + repo)
+        kwargs.setdefault("execution_timeout", 10 * 60 * 60)
         # "project" here refers to LUCI project, not git/jiri project.
         kwargs.setdefault("project", "fuchsia")
         if tryjob:

@@ -127,8 +127,8 @@ def GenTests(api):
         return api.properties(**props)
 
     yield (
-        api.buildbucket_util.test("successful_roll")
-        + properties()
+        api.buildbucket_util.test("successful_roll", execution_timeout=60 * 60)
+        + properties(poll_timeout_secs=None)
         + api.auto_roller.success()
     )
 
@@ -166,11 +166,12 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("dry_run_success")
+        api.buildbucket_util.test("dry_run_success", execution_timeout=5 * 60)
         + properties(
             # Do not collide with other concurrent dryruns.
             create_unique_id=True,
             dry_run=True,
+            poll_timeout_secs=None,
         )
         + api.auto_roller.dry_run_success()
     )
