@@ -798,7 +798,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # recently pushed change. See
         # https://gerrit-review.googlesource.com/Documentation/user-upload.html#review_labels.
         gerrit_options = []
-        for label, score in labels.items():
+        for label, score in sorted(labels.items()):
             if score != 0:
                 # Label push options look like "l=Commit-Queue+2".
                 gerrit_options.append("l=%s%+d" % (label, score))

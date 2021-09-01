@@ -1,7 +1,6 @@
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-from google.protobuf import json_format
 
 from recipe_engine import recipe_test_api
 from PB.go.chromium.org.luci.buildbucket.proto import (
@@ -113,7 +112,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             step_data.append(
                 self.step_data(
                     "%s.read build.proto.json%s" % (collect_step, suffix),
-                    self.m.file.read_text(json_format.MessageToJson(build)),
+                    self.m.file.read_proto(build),
                 )
             )
         ret = self.step_data(

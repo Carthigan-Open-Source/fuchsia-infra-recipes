@@ -10,7 +10,7 @@
     "cmd": [],
     "name": "jiri-manifests",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@manifests@[{'project': 'integration', 'lock_file': 'integration/jiri.lock', 'remote': 'sso://fuchsia/integration', 'manifest': 'other/dependency'}, {'project': 'integration', 'lock_file': 'integration/fuchsia/jiri.lock', 'remote': 'sso://fuchsia/integration', 'manifest': 'fuchsia/flower'}]@@@",
+      "@@@STEP_LOG_LINE@manifests@[{\"lock_file\": \"integration/jiri.lock\", \"manifest\": \"other/dependency\", \"project\": \"integration\", \"remote\": \"sso://fuchsia/integration\"}, {\"lock_file\": \"integration/fuchsia/jiri.lock\", \"manifest\": \"fuchsia/flower\", \"project\": \"integration\", \"remote\": \"sso://fuchsia/integration\"}]@@@",
       "@@@STEP_LOG_END@manifests@@@"
     ]
   },
@@ -661,7 +661,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/main%l=Commit-Queue+2,l=Code-Review+2"
+      "HEAD:refs/for/main%l=Code-Review+2,l=Commit-Queue+2"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

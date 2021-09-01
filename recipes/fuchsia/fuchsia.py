@@ -218,7 +218,7 @@ def run_build_steps(
             # properties doesn't work because all numbers get cast to floats,
             # which is lossy, so we convert to str.
             presentation.properties["child_build_id"] = str(build_id)
-        builds = api.subbuild.collect([build_id], presentation)
+        builds = api.subbuild.collect([build_id])
         output_build = builds[build_id].build_proto
 
     # Copy various output properties from the child build to the parent so that

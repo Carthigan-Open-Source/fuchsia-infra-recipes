@@ -229,7 +229,7 @@ class UploadApi(recipe_api.RecipeApi):
             assert (
                 len(search_tag) == 1
             ), "search_tag must contain one (key: value) pair to search for."
-            search_tag_key = search_tag.keys()[0]
+            search_tag_key = list(search_tag.keys())[0]
             search_tag_value = search_tag[search_tag_key]
             cipd_pins = self.m.cipd.search(
                 pkg_name, "%s:%s" % (search_tag_key, search_tag_value)

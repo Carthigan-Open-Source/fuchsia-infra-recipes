@@ -5,8 +5,6 @@
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
-from google.protobuf import json_format
-
 import re
 
 DEPS = [
@@ -64,11 +62,8 @@ def RunSteps(api):
     pkg_dir = staging_dir.join("cmake")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
-    json_manifest = json_format.MessageToJson(
-        manifest, preserving_proto_field_name=True
-    )
-    api.file.write_text(
-        "source manifest", pkg_dir.join("source_manifest.json"), json_manifest
+    api.file.write_proto(
+        "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
     )
 
     with api.macos_sdk(), api.context(cwd=build_dir):

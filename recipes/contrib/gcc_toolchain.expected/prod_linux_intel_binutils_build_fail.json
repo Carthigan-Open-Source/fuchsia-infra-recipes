@@ -1102,8 +1102,8 @@
     "name": "aarch64 gcc.test logs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@gcc.log@@@",
-      "@@@STEP_LOG_END@g++.log@@@"
+      "@@@STEP_LOG_END@g++.log@@@",
+      "@@@STEP_LOG_END@gcc.log@@@"
     ]
   },
   {
@@ -1309,10 +1309,10 @@
     "name": "x86_64 binutils.binutils build failure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@ld@@@",
+      "@@@STEP_LOG_END@binutils@@@",
       "@@@STEP_LOG_END@gas@@@",
       "@@@STEP_LOG_END@gold@@@",
-      "@@@STEP_LOG_END@binutils@@@"
+      "@@@STEP_LOG_END@ld@@@"
     ]
   },
   {

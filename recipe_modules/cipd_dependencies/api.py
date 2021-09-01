@@ -65,7 +65,7 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
         summary_pattern = (
             "package {} depends on %s {} with version {} but found {}"
         ) % dep_name
-        for package_name, key in package_dependencies.items():
+        for package_name, key in sorted(package_dependencies.items()):
             expected_version = (
                 "git_revision:{}".format(versions_dict[key])
                 if is_package

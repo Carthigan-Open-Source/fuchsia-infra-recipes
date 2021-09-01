@@ -29,7 +29,11 @@ class DisplayUtilApi(recipe_api.RecipeApi):
                 priority over step failures.
             StepFailure: One or more of input builds failed.
         """
-        builds = list(builds)
+        builds = sorted(
+            builds,
+            # Sort first by builder name, then by build ID.
+            key=lambda b: (b.builder.builder, b.id),
+        )
 
         failures = []
         infra_failures = []

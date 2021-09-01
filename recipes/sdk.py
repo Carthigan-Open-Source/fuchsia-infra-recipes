@@ -334,10 +334,9 @@ def RunSteps(api, props):
             set_swarming_parent_run_id=False,
         )
 
-    with api.step.nest("collect SDK subbuilds") as presentation:
+    with api.step.nest("collect SDK subbuilds"):
         sdk_builds = api.subbuild.collect(
             build_ids=[b.build_id for b in sdk_builds.values()],
-            presentation=presentation,
         )
 
     sdk_build_protos = [b.build_proto for b in sdk_builds.values()]
@@ -450,10 +449,9 @@ def RunSteps(api, props):
         api.python("run gn tests", test_workspace_dir.join("run.py"), timeout=60 * 60)
 
     if image_builds:
-        with api.step.nest("collect image subbuilds") as presentation:
+        with api.step.nest("collect image subbuilds"):
             image_builds = api.subbuild.collect(
                 build_ids=[b.build_id for b in image_builds.values()],
-                presentation=presentation,
             )
 
         # Display SDK builds status and show failures on UI, if any.

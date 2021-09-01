@@ -1102,8 +1102,8 @@
     "name": "aarch64 gcc.test logs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@gcc.log@@@",
-      "@@@STEP_LOG_END@g++.log@@@"
+      "@@@STEP_LOG_END@g++.log@@@",
+      "@@@STEP_LOG_END@gcc.log@@@"
     ]
   },
   {

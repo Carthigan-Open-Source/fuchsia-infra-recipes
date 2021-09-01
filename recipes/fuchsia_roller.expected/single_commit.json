@@ -266,7 +266,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 0\\nTestability-Review: reviewer@foo.com\\nChange-Id: IfakeAhash0\\n> > Fixed: 456\\nCC: watcher@foo.com\\nCommit-Queue: committer@foo.com\\nReviewed-by: reviewer@foo.com\\nReviewed-on: https://fuchsia-review.googlesource.com/fuchsia\\nSigned-off-by: signer@foo.com\\nFixed: 12345\\nBug: 12345\\nTested-by: tester@foo.com\\nAPI-Review: reviewer@foo.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 0\\n> > Fixed: 456\\nAPI-Review: reviewer@foo.com\\nBug: 12345\\nCC: watcher@foo.com\\nChange-Id: IfakeAhash0\\nCommit-Queue: committer@foo.com\\nFixed: 12345\\nReviewed-by: reviewer@foo.com\\nReviewed-on: https://fuchsia-review.googlesource.com/fuchsia\\nSigned-off-by: signer@foo.com\\nTestability-Review: reviewer@foo.com\\nTested-by: tester@foo.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"83a7614b3b60951511be50db1b9561daff4bb447\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -525,7 +525,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll fuchsia fake A msg 0\n> > Original-Fixed: 456\nOriginal-Reviewed-on: https://fuchsia-review.googlesource.com/fuchsia\nOriginal-Fixed: 12345\nOriginal-Bug: 12345\nOriginal-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\nBEGIN_FOOTER\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "[roll] Roll fuchsia fake A msg 0\n> > Original-Fixed: 456\nOriginal-Bug: 12345\nOriginal-Fixed: 12345\nOriginal-Reviewed-on: https://fuchsia-review.googlesource.com/fuchsia\nOriginal-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\nBEGIN_FOOTER\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a",
       "--author",
       "Fake A <fake_A@fuchsia.infra.roller.fake_0.email.com>"
@@ -541,7 +541,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/main%l=Commit-Queue+2,l=Code-Review+2"
+      "HEAD:refs/for/main%l=Code-Review+2,l=Commit-Queue+2"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

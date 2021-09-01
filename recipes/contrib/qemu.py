@@ -246,7 +246,7 @@ def configure(
         step_name,
         [src_dir.join("configure")]
         + flags
-        + ["%s=%s" % (k, v) for k, v in variables.items()],
+        + sorted("%s=%s" % (k, v) for k, v in variables.items()),
     )
 
 

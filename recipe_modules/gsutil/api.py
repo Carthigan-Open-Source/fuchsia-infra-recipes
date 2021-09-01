@@ -26,7 +26,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         options = kwargs.pop("options", {})
         options["software_update_check_period"] = 0
         if options:
-            for k, v in options.items():
+            for k, v in sorted(options.items()):
                 cmd_prefix.extend(["-o", "GSUtil:%s=%s" % (k, v)])
         if kwargs.pop("multithreaded", False):
             cmd_prefix.extend(["-m"])

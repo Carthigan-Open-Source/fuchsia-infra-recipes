@@ -27,7 +27,7 @@ def RunSteps(api, raise_on_failure):
     )
     api.display_util.display_builds(
         step_name="display builds",
-        builds=builds.values(),
+        builds=sorted(builds.values(), key=lambda b: b.id),
         raise_on_failure=raise_on_failure,
     )
 

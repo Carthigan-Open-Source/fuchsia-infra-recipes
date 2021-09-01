@@ -282,19 +282,19 @@
   },
   {
     "cmd": [],
-    "name": "collect tryjobs.display.foo.x64-debug",
+    "name": "collect tryjobs.display.foo.arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@",
+      "@@@STEP_LINK@2469135780@https://cr-buildbucket.appspot.com/build/2469135780@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect tryjobs.display.foo.arm64-debug",
+    "name": "collect tryjobs.display.foo.x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@2469135780@https://cr-buildbucket.appspot.com/build/2469135780@@@",
+      "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

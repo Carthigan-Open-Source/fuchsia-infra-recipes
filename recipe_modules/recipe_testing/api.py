@@ -425,10 +425,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 # top-level builds.
                 hide_in_gerrit=False,
             )
-        with self.m.step.nest("collect builds") as presentation:
+        with self.m.step.nest("collect builds"):
             results = self.m.subbuild.collect(
                 build_ids=[b.build_id for b in builds.values()],
-                presentation=presentation,
             )
             self.m.display_util.display_builds(
                 "check builds",

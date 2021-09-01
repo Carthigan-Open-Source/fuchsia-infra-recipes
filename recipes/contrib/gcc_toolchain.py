@@ -308,7 +308,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 ]
                             }
                             step_result = api.step("binutils build failure", cmd=None)
-                            for name, text in logs.items():
+                            for name, text in sorted(logs.items()):
                                 step_result.presentation.logs[name] = text
                             raise error
                         try:
@@ -328,7 +328,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 ]
                             }
                             step_result = api.step("binutils test failure", cmd=None)
-                            for name, text in logs.items():
+                            for name, text in sorted(logs.items()):
                                 step_result.presentation.logs[name] = text
                             raise error
                         binutils_make_step(
@@ -411,7 +411,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                     ]
                                 }
                                 step_result = api.step("test logs", cmd=None)
-                                for name, text in logs.items():
+                                for name, text in sorted(logs.items()):
                                     step_result.presentation.logs[name] = text
                         gcc_make_step(
                             "install",

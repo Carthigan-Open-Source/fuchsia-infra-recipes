@@ -59,7 +59,7 @@ def RunSteps(api, props):
             cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
             script_args += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
-        step_name = "run %s" % props.script
+        step_name = "run %s" % str(props.script)
         if props.script.endswith(".py"):
             # Run python scripts with vpython, rather than system Python, to
             # enable installation of packages via .vpython files.

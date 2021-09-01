@@ -140,8 +140,8 @@ def _get_builds(api, builder_names, affected_tests_only=False):
 
 
 def _collect_builds(api, build_ids, launched_by_led):
-    with api.step.nest("collect builds") as presentation:
-        builds = api.subbuild.collect(build_ids, presentation, launched_by_led)
+    with api.step.nest("collect builds"):
+        builds = api.subbuild.collect(build_ids, launched_by_led)
         return [build.build_proto for build in builds.values()]
 
 
@@ -300,8 +300,6 @@ def process_coverage(
     try:
         api.step("covargs", cmd)
     finally:
-        # TODO(phosek): remove this flag when debugging phase is over.
-        result = api.step.active_result
         api.archive.upload(temp_dir)
 
     # Upload the coverage report to the Chromium coverage service.

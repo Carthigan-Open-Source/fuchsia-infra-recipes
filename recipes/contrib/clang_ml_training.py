@@ -5,8 +5,6 @@
 
 from recipe_engine.recipe_api import Property
 
-import re
-
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
@@ -439,7 +437,7 @@ def RunSteps(
         # for platform in package_data[0]["platforms"]:
         #     if not platform in PLATFORM_TO_TARGET:
         #         continue
-        for platform in PLATFORM_TO_TARGET.keys():
+        for platform in sorted(PLATFORM_TO_TARGET.keys()):
             inliner_model_dir = api.path["start_dir"].join("inliner_model", platform)
             api.step(
                 "aot_compile for %s" % platform,

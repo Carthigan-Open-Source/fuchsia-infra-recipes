@@ -264,7 +264,7 @@ class FuchsiaTestResults(object):
             # If an output was important enough to present (meaning it's in _outputs),
             # we should upload it so it can be shown in Sponge, etc.
             with self._api.step.nest("move test outputs"):
-                for output in self._outputs:
+                for output in sorted(self._outputs):
                     dest = self.task_output_dir.join(output)
                     self._api.file.ensure_directory(
                         "mkdir", self._api.path.dirname(dest)
@@ -601,7 +601,7 @@ class Task(swarming_retry_api.TriggeredTask):
             if attempt.failure_reason:
                 presentation.step_summary_text = attempt.failure_reason
 
-            for log, data in attempt.logs.items():
+            for log, data in sorted(attempt.logs.items()):
                 presentation.logs[log] = data
 
             if attempt.test_results:

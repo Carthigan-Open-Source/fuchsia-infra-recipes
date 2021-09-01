@@ -188,7 +188,8 @@ class JiriApi(recipe_api.RecipeApi):
         Returns:
           A step to provide structured info on existing packages.
         """
-        cmd = ["package", "-json-output", self.m.json.output(leak_to=out)] + packages
+        cmd = ["package", "-json-output", self.m.json.output(leak_to=out)]
+        cmd.extend(packages)
 
         if test_data is None:
             test_data = [

@@ -31,7 +31,7 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
                 alphanumeric_only_commit = re.sub(r"\W+", "", commit)
                 footers["Change-Id"] = "I%s" % alphanumeric_only_commit
 
-            for key, value in footers.items():
+            for key, value in sorted(footers.items()):
                 message_lines.append("%s: %s" % (key, value))
 
             commits.append(

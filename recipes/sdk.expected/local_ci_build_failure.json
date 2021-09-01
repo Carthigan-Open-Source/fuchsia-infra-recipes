@@ -658,15 +658,6 @@
   },
   {
     "cmd": [],
-    "name": "display SDK subbuilds.sdk-core-linux-x64-build_only",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "display SDK subbuilds.sdk-core-linux-arm64-build_only",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -675,9 +666,18 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "display SDK subbuilds.sdk-core-linux-x64-build_only",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "2 builds failed:\n\n[sdk-core-linux-x64-build_only](https://cr-buildbucket.appspot.com/build/456)\n\n[sdk-core-linux-arm64-build_only](https://cr-buildbucket.appspot.com/build/123)"
+      "humanReason": "2 builds failed:\n\n[sdk-core-linux-arm64-build_only](https://cr-buildbucket.appspot.com/build/123)\n\n[sdk-core-linux-x64-build_only](https://cr-buildbucket.appspot.com/build/456)"
     },
     "name": "$result"
   }

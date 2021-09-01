@@ -8,8 +8,6 @@ from recipe_engine.recipe_api import Property
 from recipe_engine.config import Enum
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
-from google.protobuf import json_format
-
 import re
 
 DEPS = [
@@ -519,11 +517,8 @@ def RunSteps(
                 manifest,
             )
 
-        json_manifest = json_format.MessageToJson(
-            manifest, preserving_proto_field_name=True
-        )
-        api.file.write_text(
-            "source manifest", pkg_dir.join("source_manifest.json"), json_manifest
+        api.file.write_proto(
+            "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
         )
 
         # build clang+llvm

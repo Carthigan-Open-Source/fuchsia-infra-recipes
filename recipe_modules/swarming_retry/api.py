@@ -559,7 +559,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if tasks_by_id:
             results = self.m.swarming.collect(
                 "collect",
-                sorted(tasks_by_id.iterkeys()),
+                sorted(tasks_by_id.keys()),
                 output_dir=collect_output_dir,
                 eager=True,
                 verbose=True,

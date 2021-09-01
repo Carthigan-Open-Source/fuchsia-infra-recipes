@@ -3,7 +3,8 @@
 # found in the LICENSE file.
 
 import attr
-from google.protobuf import json_format
+
+import collections
 
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
@@ -182,7 +183,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             )
         return builds
 
-    def collect(self, build_ids, presentation, launched_by_led=None):
+    def collect(self, build_ids, launched_by_led=None):
         """Collects builds with the provided build_ids.
 
         Args:
@@ -198,10 +199,12 @@ class SubbuildApi(recipe_api.RecipeApi):
         if launched_by_led is None:
             launched_by_led = self.m.led.launched_by_led
         if launched_by_led:
-            builds = self._collect_from_led(build_ids, presentation)
+            builds = self._collect_from_led(build_ids)
         else:
             builds = self._collect_from_buildbucket(build_ids)
-        return builds
+        return collections.OrderedDict(
+            sorted(builds.items(), key=lambda item: (item[1].builder, item[0]))
+        )
 
     def get_property(self, build_proto, property_name):
         """Retrieve an output property from a subbuild's Build proto.
@@ -216,7 +219,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 "Subbuild did not set the %r output property" % property_name
             )
 
-    def _collect_from_led(self, task_ids, presentation):
+    def _collect_from_led(self, task_ids):
         swarming_results = self.m.swarming.collect(
             "collect", task_ids, output_dir=self.m.path["cleanup"]
         )
@@ -225,14 +228,9 @@ class SubbuildApi(recipe_api.RecipeApi):
             task_id = result.id
             # Led launch ensures this file is present in the task root dir.
             build_proto_path = result.output_dir.join("build.proto.json")
-            build_proto_json = self.m.file.read_text(
-                "read build.proto.json", build_proto_path
+            build_proto = self.m.file.read_proto(
+                "read build.proto.json", build_proto_path, build_pb2.Build, "JSONPB"
             )
-            build_proto = build_pb2.Build()
-            presentation.logs[
-                "%s-build.proto.json" % result.id
-            ] = build_proto_json.splitlines()
-            json_format.Parse(build_proto_json, build_proto)
             builds[task_id] = SubbuildResult(
                 builder=build_proto.builder.builder,
                 build_id=task_id,

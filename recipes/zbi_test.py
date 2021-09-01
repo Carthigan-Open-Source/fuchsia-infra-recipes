@@ -239,7 +239,7 @@ class Task(swarming_retry_api.TriggeredTask):
         step.presentation.step_summary_text = attempt.failure_reason
         step.presentation.links["task UI"] = attempt.task_ui_link
 
-        for log, data in attempt.logs.items():
+        for log, data in sorted(attempt.logs.items()):
             step.presentation.logs[log] = data
 
 
@@ -296,7 +296,9 @@ def RunSteps(api, props):
 
     tasks = []
     with api.step.nest("prepare tests"):
-        for zbi_test in build_results.gn_results.zbi_tests:
+        for zbi_test in sorted(
+            build_results.gn_results.zbi_tests, key=lambda t: t["name"]
+        ):
             name = zbi_test["name"]
             if zbi_test.get("disabled", False):
                 continue  # pragma: no cover
@@ -304,7 +306,7 @@ def RunSteps(api, props):
             specified = set(zbi_test.get("device_types", ["QEMU"]))
             device_types = allowed.intersection(specified)
 
-            for device_type in device_types:
+            for device_type in sorted(device_types):
                 task_name = "%s - %s" % (name, device_type)
                 with api.step.nest(task_name):
                     tasks.append(
@@ -323,9 +325,6 @@ def RunSteps(api, props):
                             device_type=device_type,
                         )
                     )
-
-    # Sort tasks by (test) name so they appear in a predictable order in the UI.
-    tasks.sort(key=lambda t: t.name)
 
     try:
         api.swarming_retry.run_and_present_tasks(

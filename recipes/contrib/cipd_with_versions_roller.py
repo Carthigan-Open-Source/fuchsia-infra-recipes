@@ -33,8 +33,6 @@ TODO(msteen@google.com): This contains a lot of legacy logic for rolling flutter
 itself. This is confusing and should probably get cleaned up.
 """
 
-import copy
-
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
@@ -51,6 +49,7 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
@@ -190,7 +189,7 @@ def RunSteps(
         # Import manifests
         with api.step.nest("jiri-manifests") as presentation:
             api.jiri.init(use_lock_file=True)
-            presentation.logs["manifests"] = str(manifests)
+            presentation.logs["manifests"] = api.json.dumps(manifests)
             for manifest_config in manifests:
                 api.jiri.import_manifest(
                     manifest=manifest_config["manifest"],

@@ -62,11 +62,8 @@ def RunSteps(api):
             for pin in pins:
                 directory.cipd_package[pin.package].instance_id = pin.instance_id
 
-    json_manifest = json_format.MessageToJson(
-        manifest, preserving_proto_field_name=True
-    )
-    api.file.write_text(
-        "source manifest", src_dir.join("source_manifest.json"), json_manifest
+    api.file.write_proto(
+        "source manifest", src_dir.join("source_manifest.json"), manifest, "JSONPB"
     )
 
     build_dir = api.path["start_dir"].join("ninja_build_dir")

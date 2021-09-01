@@ -122,7 +122,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake B msg 0\\nReviewed-on: https://go-review.googlesource.com/go\\nChange-Id: IfakeBhash0\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake B msg 0\\nChange-Id: IfakeBhash0\\nReviewed-on: https://go-review.googlesource.com/go\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"b1ee024dbfc9bcd28d50d3be3bc73998fe458b89\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",

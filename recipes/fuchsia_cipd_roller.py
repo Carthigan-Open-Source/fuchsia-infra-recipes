@@ -522,7 +522,7 @@ def RunSteps(
         changed_packages = []
         # We have to use the non-platform-specific packages here because those
         # are the names that are in the manifests.
-        for manifest, packages in unresolved_packages_by_manifest.items():
+        for manifest, packages in sorted(unresolved_packages_by_manifest.items()):
             if manifest_up_to_date(api, manifest, packages, candidate_versions):
                 continue
             changes = api.jiri.edit_manifest(

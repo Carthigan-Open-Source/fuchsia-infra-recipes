@@ -338,7 +338,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step(u'run run-tests.sh') (retcode: 1)"
+      "humanReason": "Step('run run-tests.sh') (retcode: 1)"
     },
     "name": "$result"
   }

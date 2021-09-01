@@ -886,7 +886,7 @@
   },
   {
     "cmd": [],
-    "name": "prepare tests.zbi-test-arm64 - QEMU",
+    "name": "prepare tests.zbi-test-arm64 - AEMU",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -904,248 +904,6 @@
       "[CLEANUP]/isolate_tmp_1/out/not-default"
     ],
     "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.ensure relative cwd",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[\n  {\n    \"cpu\": \"arm64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"qemu_kernel_label\": \"//build/images:qemu_kernel_override\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"timeout\": 60, \n    \"type\": \"zbi\"\n  }, \n  {\n    \"path\": \"zbi-test-arm64.bin\", \n    \"type\": \"bin\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_1/out/not-default/images.json"
-    ],
-    "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.write image manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@images.json@[@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"arm64\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"device_types\": [@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"QEMU\", @@@",
-      "@@@STEP_LOG_LINE@images.json@      \"AEMU\", @@@",
-      "@@@STEP_LOG_LINE@images.json@      \"DEVICE_TYPE\"@@@",
-      "@@@STEP_LOG_LINE@images.json@    ], @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zbi-test-arm64.zbi\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"qemu_kernel_label\": \"//build/images:qemu_kernel_override\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"success_string\": \"purple monkey dishwasher\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"timeout\": 60, @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  }, @@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zbi-test-arm64.bin\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  }@@@",
-      "@@@STEP_LOG_LINE@images.json@]@@@",
-      "@@@STEP_LOG_END@images.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "package",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia/third_party/qemu/${platform}"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "prepare tests.zbi-test-arm64 - QEMU.jiri package",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/qemu/${platform}/manifest\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/qemu/${platform}\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/qemu/${platform}\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[\n  {\n    \"cpu\": 4, \n    \"fvm_tool\": \"\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": true, \n    \"target\": \"arm64\", \n    \"type\": \"qemu\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_1/out/not-default/qemu.json"
-    ],
-    "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.write qemu config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@qemu.json@[@@@",
-      "@@@STEP_LOG_LINE@qemu.json@  {@@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 4, @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"fvm_tool\": \"\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"kvm\": true, @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"logfile\": \"../../serial_log.txt\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"memory\": 4096, @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"path\": \"./qemu/bin\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"serial\": true, @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"target\": \"arm64\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"type\": \"qemu\"@@@",
-      "@@@STEP_LOG_LINE@qemu.json@  }@@@",
-      "@@@STEP_LOG_LINE@qemu.json@]@@@",
-      "@@@STEP_LOG_END@qemu.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
-      "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.bin\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi-test-arm64.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi-test-arm64.zbi\"]}"
-    ],
-    "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.create tree of build artifacts",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.read infra revision",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
-      "@@@STEP_LOG_END@infra.sha1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/cas",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
-    ],
-    "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/cas.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
-      "-ensure-file",
-      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/cas.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
-      "archive",
-      "-cas-instance",
-      "projects/example-cas-server/instances/default_instance",
-      "-dump-digest",
-      "/path/to/tmp/",
-      "-paths",
-      "[CLEANUP]/isolate_tmp_1:."
-    ],
-    "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.isolate build artifacts",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[CLEANUP]/isolate_tmp_1"
-    ],
-    "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.remove isolate tree",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "prepare tests.zbi-test-arm64 - AEMU",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/isolate_tmp_2/out/not-default"
-    ],
-    "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - AEMU.ensure relative cwd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1160,7 +918,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": \"arm64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"qemu_kernel_label\": \"//build/images:qemu_kernel_override\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"timeout\": 60, \n    \"type\": \"zbi\"\n  }, \n  {\n    \"path\": \"zbi-test-arm64.bin\", \n    \"type\": \"bin\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_2/out/not-default/images.json"
+      "[CLEANUP]/isolate_tmp_1/out/not-default/images.json"
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - AEMU.write image manifest",
@@ -1224,7 +982,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": 4, \n    \"fvm_tool\": \"\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./aemu/bin\", \n    \"serial\": true, \n    \"target\": \"arm64\", \n    \"type\": \"aemu\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_2/out/not-default/qemu.json"
+      "[CLEANUP]/isolate_tmp_1/out/not-default/qemu.json"
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - AEMU.write qemu config",
@@ -1252,12 +1010,86 @@
       "-u",
       "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.bin\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/zbi-test-arm64.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/zbi-test-arm64.zbi\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.bin\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi-test-arm64.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi-test-arm64.zbi\"]}"
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - AEMU.create tree of build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - AEMU.read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "prepare tests.zbi-test-arm64 - AEMU.install infra/tools/luci/cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - AEMU.install infra/tools/luci/cas.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "-ensure-file",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - AEMU.install infra/tools/luci/cas.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -1269,7 +1101,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths",
-      "[CLEANUP]/isolate_tmp_2:."
+      "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - AEMU.isolate build artifacts",
@@ -1286,7 +1118,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_2"
+      "[CLEANUP]/isolate_tmp_1"
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - AEMU.remove isolate tree",
@@ -1311,7 +1143,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_3/out/not-default"
+      "[CLEANUP]/isolate_tmp_2/out/not-default"
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.ensure relative cwd",
@@ -1328,7 +1160,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": \"arm64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"name\": \"zbi-test-arm64\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"qemu_kernel_label\": \"//build/images:qemu_kernel_override\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"timeout\": 60, \n    \"type\": \"zbi\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/out/not-default/images.json"
+      "[CLEANUP]/isolate_tmp_2/out/not-default/images.json"
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.write image manifest",
@@ -1359,7 +1191,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/zbi-test-arm64.zbi\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/zbi-test-arm64.zbi\"]}"
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.create tree of build artifacts",
@@ -1376,7 +1208,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths",
-      "[CLEANUP]/isolate_tmp_3:."
+      "[CLEANUP]/isolate_tmp_2:."
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.isolate build artifacts",
@@ -1393,10 +1225,178 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_3"
+      "[CLEANUP]/isolate_tmp_2"
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.remove isolate tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "prepare tests.zbi-test-arm64 - QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/isolate_tmp_3/out/not-default"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - QEMU.ensure relative cwd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"cpu\": \"arm64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"qemu_kernel_label\": \"//build/images:qemu_kernel_override\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"timeout\": 60, \n    \"type\": \"zbi\"\n  }, \n  {\n    \"path\": \"zbi-test-arm64.bin\", \n    \"type\": \"bin\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_3/out/not-default/images.json"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - QEMU.write image manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@images.json@[@@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"device_types\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"QEMU\", @@@",
+      "@@@STEP_LOG_LINE@images.json@      \"AEMU\", @@@",
+      "@@@STEP_LOG_LINE@images.json@      \"DEVICE_TYPE\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zbi-test-arm64.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"qemu_kernel_label\": \"//build/images:qemu_kernel_override\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"success_string\": \"purple monkey dishwasher\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"timeout\": 60, @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zbi-test-arm64.bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }@@@",
+      "@@@STEP_LOG_LINE@images.json@]@@@",
+      "@@@STEP_LOG_END@images.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "package",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json",
+      "fuchsia/third_party/qemu/${platform}"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.jiri package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/qemu/${platform}/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/qemu/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/qemu/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"cpu\": 4, \n    \"fvm_tool\": \"\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": true, \n    \"target\": \"arm64\", \n    \"type\": \"qemu\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_3/out/not-default/qemu.json"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - QEMU.write qemu config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@qemu.json@[@@@",
+      "@@@STEP_LOG_LINE@qemu.json@  {@@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 4, @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"fvm_tool\": \"\", @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"kvm\": true, @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"logfile\": \"../../serial_log.txt\", @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"memory\": 4096, @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"path\": \"./qemu/bin\", @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"serial\": true, @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"target\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"type\": \"qemu\"@@@",
+      "@@@STEP_LOG_LINE@qemu.json@  }@@@",
+      "@@@STEP_LOG_LINE@qemu.json@]@@@",
+      "@@@STEP_LOG_END@qemu.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
+      "--link-json",
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.bin\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/zbi-test-arm64.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/zbi-test-arm64.zbi\"]}"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - QEMU.create tree of build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths",
+      "[CLEANUP]/isolate_tmp_3:."
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - QEMU.isolate build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/isolate_tmp_3"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - QEMU.remove isolate tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

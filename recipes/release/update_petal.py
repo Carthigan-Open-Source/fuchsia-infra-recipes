@@ -190,7 +190,9 @@ def RunSteps(api, props):
     ) as presentation:
         commit_message = COMMIT_MESSAGE.format(
             prefix=api.release._COMMIT_MESSAGE_PREFIX,
-            project_or_packages=props.target_project or ", ".join(found_package_names),
+            project_or_packages=(
+                props.target_project or ", ".join(sorted(found_package_names))
+            ),
             revision_or_version=props.revision or props.version,
             bug=props.bug,
         )
