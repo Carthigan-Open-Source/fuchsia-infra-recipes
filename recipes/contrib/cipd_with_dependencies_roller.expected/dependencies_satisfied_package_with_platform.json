@@ -293,8 +293,8 @@
     "name": "read versions",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@versions.json@{@@@",
-      "@@@STEP_LOG_LINE@versions.json@  \"engine_version\": \"engine_revision_abc\",@@@",
-      "@@@STEP_LOG_LINE@versions.json@  \"dart_version\": \"dart_version_abc\"@@@",
+      "@@@STEP_LOG_LINE@versions.json@  \"dart_version\": \"dart_version_abc\",@@@",
+      "@@@STEP_LOG_LINE@versions.json@  \"engine_version\": \"engine_revision_abc\"@@@",
       "@@@STEP_LOG_LINE@versions.json@}@@@",
       "@@@STEP_LOG_END@versions.json@@@"
     ]

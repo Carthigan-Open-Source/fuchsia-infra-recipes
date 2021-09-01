@@ -319,9 +319,9 @@
     "name": "read versions",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@versions.json@{@@@",
-      "@@@STEP_LOG_LINE@versions.json@  \"flutter_version\": \"flutter_version_xyz\",@@@",
-      "@@@STEP_LOG_LINE@versions.json@  \"engine_version\": \"engine_version_xyz\",@@@",
       "@@@STEP_LOG_LINE@versions.json@  \"dart_version\": \"dart_version_xyz\",@@@",
+      "@@@STEP_LOG_LINE@versions.json@  \"engine_version\": \"engine_version_xyz\",@@@",
+      "@@@STEP_LOG_LINE@versions.json@  \"flutter_version\": \"flutter_version_xyz\",@@@",
       "@@@STEP_LOG_LINE@versions.json@  \"skia_version\": \"skia_version_xyz\"@@@",
       "@@@STEP_LOG_LINE@versions.json@}@@@",
       "@@@STEP_LOG_END@versions.json@@@"
