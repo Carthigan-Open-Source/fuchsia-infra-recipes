@@ -731,7 +731,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 2 aggregated steps failed: Step('validate.main.star') (retcode: 1)"
+      "humanReason": "1 out of 2 aggregated steps failed: Step(u'validate.main.star') (retcode: 1)"
     },
     "name": "$result"
   }

@@ -23,7 +23,7 @@ def RunSteps(api):
             199887766554433221,
         ]
     )
-    build = list(builds.values())[0]
+    build = builds.values()[0]
     api.buildbucket_util.last_build(
         status=common_pb2.FAILURE,
     )
@@ -63,13 +63,8 @@ def RunSteps(api):
     truncated_summary = api.buildbucket_util.summary_message(
         original_summary, "(message truncated)", max_line_length=(5 * len(char)) - 1
     )
-    if hasattr(truncated_summary, "decode"):
-        # This should not fail (the summary should be valid UTF-8). This won't
-        # be necessary in py3 because strings are always UTF-8.
-        truncated_summary.decode("utf-8")
-    else:
-        assert isinstance(truncated_summary, str), type(truncated_summary)
-    api.step("summary", None).presentation.step_text = truncated_summary
+    # This should not fail (the summary should be valid UTF-8).
+    truncated_summary.decode("utf-8")
 
     # pylint: disable=pointless-statement
     api.buildbucket_util.is_tryjob

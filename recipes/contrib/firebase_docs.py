@@ -337,8 +337,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     project = api.file.read_json("read project.json", build_dir.join("project.json"))
 
     for target in ["lib", "bin"]:
-        hash_input = "topaz/target:%s" % target
-        hsh = hashlib.sha1(hash_input.encode()).hexdigest()
+        hsh = hashlib.sha1("topaz/target:%s" % target).hexdigest()
         cargo_path = build_dir.join("cargo", hsh, "Cargo.toml")
         api.path.mock_add_paths(cargo_path)
 
@@ -354,7 +353,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
             continue
 
         # TODO(tmandry): Find a way that doesn't involve duplicating this logic.
-        hsh = hashlib.sha1(target[2:].encode()).hexdigest()
+        hsh = hashlib.sha1(target[2:]).hexdigest()
         cargo_toml_path = build_dir.join("cargo", hsh, "Cargo.toml")
         if not api.path.exists(cargo_toml_path):
             skipped.append(target)

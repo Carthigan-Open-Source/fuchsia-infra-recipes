@@ -1109,10 +1109,14 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read package snapshot file",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@system.snapshot@@@"
-    ]
+    "name": "read package snapshot file"
+  },
+  {
+    "cmd": [
+      "cat",
+      "{\"build_id\": 8945511751514863184, \"snapshot\": \"\"}"
+    ],
+    "name": "write build_packages_entry_file"
   },
   {
     "cmd": [
@@ -1127,7 +1131,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "{\"build_id\": 8945511751514863184, \"snapshot\": \"\"}",
+      "[TMP_BASE]/system.snapshot.json",
       "gs://###fuchsia-build###/builds/8945511751514863184/system.snapshot.json"
     ],
     "infra_step": true,

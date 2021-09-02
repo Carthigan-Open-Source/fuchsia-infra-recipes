@@ -365,7 +365,7 @@
       "led",
       "edit",
       "-pa",
-      "$fuchsia/recipe_testing={\n  \"enabled\": true, \n  \"recipe_depth\": 1\n}"
+      "$fuchsia/recipe_testing={\n  \"enabled\": true, \n  \"recipeDepth\": 1\n}"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
@@ -412,7 +412,7 @@
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"$fuchsia/recipe_testing\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"enabled\": true,@@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"recipe_depth\": 1.0@@@",
+      "@@@STEP_LOG_LINE@proto.output@              \"recipeDepth\": 1.0@@@",
       "@@@STEP_LOG_LINE@proto.output@            },@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"recipe\": \"recipes\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
@@ -433,7 +433,7 @@
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
     "name": "get builders.fuchsia/try/recipes.led edit-recipe-bundle",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\", \n          \"builder\": \"fuchsia/try/recipes\", \n          \"project\": \"fuchsia\"\n        }, \n        \"create_time\": \"2018-05-25T23:50:17Z\", \n        \"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n        \"id\": \"8945511751514863184\", \n        \"infra\": {\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          }, \n          \"swarming\": {\n            \"priority\": 34500, \n            \"task_id\": \"100\"\n          }\n        }, \n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\", \n              \"host\": \"fuchsia-review.googlesource.com\", \n              \"patchset\": \"1337\", \n              \"project\": \"fuchsia\"\n            }\n          ], \n          \"gitiles_commit\": {\n            \"host\": \"chromium.googlesource.com\", \n            \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n            \"project\": \"fuchsia\", \n            \"ref\": \"refs/heads/main\"\n          }, \n          \"properties\": {\n            \"$fuchsia/recipe_testing\": {\n              \"enabled\": true, \n              \"recipe_depth\": 1.0\n            }, \n            \"recipe\": \"recipes\"\n          }\n        }\n      }\n    }, \n    \"name\": \"recipes-cq:fuchsia/try/recipes\"\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\", \n          \"builder\": \"fuchsia/try/recipes\", \n          \"project\": \"fuchsia\"\n        }, \n        \"create_time\": \"2018-05-25T23:50:17Z\", \n        \"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n        \"id\": \"8945511751514863184\", \n        \"infra\": {\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          }, \n          \"swarming\": {\n            \"priority\": 34500, \n            \"task_id\": \"100\"\n          }\n        }, \n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\", \n              \"host\": \"fuchsia-review.googlesource.com\", \n              \"patchset\": \"1337\", \n              \"project\": \"fuchsia\"\n            }\n          ], \n          \"gitiles_commit\": {\n            \"host\": \"chromium.googlesource.com\", \n            \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n            \"project\": \"fuchsia\", \n            \"ref\": \"refs/heads/main\"\n          }, \n          \"properties\": {\n            \"$fuchsia/recipe_testing\": {\n              \"enabled\": true, \n              \"recipeDepth\": 1.0\n            }, \n            \"recipe\": \"recipes\"\n          }\n        }\n      }\n    }, \n    \"name\": \"recipes-cq:fuchsia/try/recipes\"\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -475,7 +475,7 @@
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"$fuchsia/recipe_testing\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"enabled\": true,@@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"recipe_depth\": 1.0@@@",
+      "@@@STEP_LOG_LINE@proto.output@              \"recipeDepth\": 1.0@@@",
       "@@@STEP_LOG_LINE@proto.output@            },@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"recipe\": \"recipes\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
@@ -529,7 +529,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.launch.fuchsia/try/recipes (attempt 0).led launch",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\", \n          \"builder\": \"fuchsia/try/recipes\", \n          \"project\": \"fuchsia\"\n        }, \n        \"create_time\": \"2018-05-25T23:50:17Z\", \n        \"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n        \"id\": \"8945511751514863184\", \n        \"infra\": {\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          }, \n          \"swarming\": {\n            \"priority\": 34500, \n            \"task_id\": \"100\"\n          }\n        }, \n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\", \n              \"host\": \"fuchsia-review.googlesource.com\", \n              \"patchset\": \"1337\", \n              \"project\": \"fuchsia\"\n            }\n          ], \n          \"gitiles_commit\": {\n            \"host\": \"chromium.googlesource.com\", \n            \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n            \"project\": \"fuchsia\", \n            \"ref\": \"refs/heads/main\"\n          }, \n          \"properties\": {\n            \"$fuchsia/recipe_testing\": {\n              \"enabled\": true, \n              \"recipe_depth\": 1.0\n            }, \n            \"recipe\": \"recipes\"\n          }\n        }\n      }\n    }, \n    \"name\": \"recipes-cq:fuchsia/try/recipes\"\n  }, \n  \"cas_user_payload\": {\n    \"digest\": {\n      \"hash\": \"9095eb4fe66a5a67626c5af808e1298598a94bfc48e07c7232161b1128bac0be\", \n      \"size_bytes\": \"1337\"\n    }\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\", \n          \"builder\": \"fuchsia/try/recipes\", \n          \"project\": \"fuchsia\"\n        }, \n        \"create_time\": \"2018-05-25T23:50:17Z\", \n        \"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n        \"id\": \"8945511751514863184\", \n        \"infra\": {\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          }, \n          \"swarming\": {\n            \"priority\": 34500, \n            \"task_id\": \"100\"\n          }\n        }, \n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\", \n              \"host\": \"fuchsia-review.googlesource.com\", \n              \"patchset\": \"1337\", \n              \"project\": \"fuchsia\"\n            }\n          ], \n          \"gitiles_commit\": {\n            \"host\": \"chromium.googlesource.com\", \n            \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n            \"project\": \"fuchsia\", \n            \"ref\": \"refs/heads/main\"\n          }, \n          \"properties\": {\n            \"$fuchsia/recipe_testing\": {\n              \"enabled\": true, \n              \"recipeDepth\": 1.0\n            }, \n            \"recipe\": \"recipes\"\n          }\n        }\n      }\n    }, \n    \"name\": \"recipes-cq:fuchsia/try/recipes\"\n  }, \n  \"cas_user_payload\": {\n    \"digest\": {\n      \"hash\": \"9095eb4fe66a5a67626c5af808e1298598a94bfc48e07c7232161b1128bac0be\", \n      \"size_bytes\": \"1337\"\n    }\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

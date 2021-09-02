@@ -163,7 +163,7 @@ def filter_by_git_attrs(api, paths):
             # Use functools.partial instead of a lambda to avoid Pylint's
             # cell-var-from-loop warning.
             step_test_data=functools.partial(
-                api.raw_io.test_api.stream_output_text, mock_output
+                api.raw_io.test_api.stream_output, mock_output
             )
         )
         raw_records = step.stdout.strip("\0").split("\0")

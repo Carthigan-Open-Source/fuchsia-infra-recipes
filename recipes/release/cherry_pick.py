@@ -127,11 +127,10 @@ def RunSteps(api, props):
         # the first and only element in these cases. However, it is possible for
         # the project name to be duplicated, so we use the `target_remote`
         # property to disambiguate.
-        project_info = None
         for project_info in project_list:
             if api.sso.sso_to_https(project_info["remote"]) == props.target_remote:
                 break
-        if not project_info:
+        else:
             api.python.failing_step(
                 "invalid project input",
                 "project %s with remote %s is not in the checkout"
@@ -196,7 +195,7 @@ def RunSteps(api, props):
             )
             return
         for change_info in props.changes:
-            with api.step.nest(str(change_info.change_id)):
+            with api.step.nest(change_info.change_id):
                 base_revision = api.git.get_hash()
                 # Ensure revision is fetched.
                 api.git.fetch("origin", refspec=change_info.revision)

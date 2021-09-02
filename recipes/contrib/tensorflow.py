@@ -23,7 +23,7 @@ PLATFORMS_TO_TARGETS = {
     "mac-amd64": "darwin-x86_64",
     "windows-amd64": "windows-x86_64",
 }
-PLATFORMS = sorted(PLATFORMS_TO_TARGETS.keys())
+PLATFORMS = PLATFORMS_TO_TARGETS.keys()
 
 URL_TEMPLATE = "https://storage.googleapis.com/tensorflow/libtensorflow/libtensorflow-cpu-{0}-{1}.{2}"
 

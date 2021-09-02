@@ -14,7 +14,7 @@ def RunSteps(api):
         api.gitiles.log(url, ref, limit=10)
 
     data = api.gitiles.fetch(host="host.com", project="project", path="OWNERS")
-    assert data.decode() == "foobar"
+    assert data == "foobar"
 
 
 def GenTests(api):

@@ -73,9 +73,9 @@
       "led",
       "edit",
       "-p",
-      "integration_base_revision=\"abc123\"",
+      "parent_id=\"parentid\"",
       "-p",
-      "parent_id=\"parentid\""
+      "integration_base_revision=\"abc123\""
     ],
     "name": "launch builds.led edit",
     "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\", \n          \"builder\": \"builder-subbuild1\", \n          \"project\": \"fuchsia\"\n        }, \n        \"create_time\": \"2018-05-25T23:50:17Z\", \n        \"created_by\": \"user:commit-bot@chromium.org\", \n        \"id\": \"8945511751514863186\", \n        \"infra\": {\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863186\"\n          }, \n          \"swarming\": {\n            \"priority\": 30, \n            \"task_id\": \"fake-task-id-1\"\n          }\n        }, \n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\", \n              \"host\": \"chromium-review.googlesource.com\", \n              \"patchset\": \"7\", \n              \"project\": \"fuchsia\"\n            }\n          ]\n        }, \n        \"output\": {\n          \"properties\": {\n            \"test_orchestration_inputs_hash\": \"abc\"\n          }\n        }, \n        \"status\": \"SUCCESS\", \n        \"tags\": [\n          {\n            \"key\": \"cq_experimental\", \n            \"value\": \"false\"\n          }\n        ]\n      }\n    }\n  }\n}",
@@ -285,9 +285,9 @@
       "led",
       "edit",
       "-p",
-      "integration_base_revision=\"abc123\"",
+      "parent_id=\"parentid\"",
       "-p",
-      "parent_id=\"parentid\""
+      "integration_base_revision=\"abc123\""
     ],
     "name": "launch builds.led edit (2)",
     "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\", \n          \"builder\": \"builder-subbuild2\", \n          \"project\": \"fuchsia\"\n        }, \n        \"create_time\": \"2018-05-25T23:50:17Z\", \n        \"created_by\": \"user:commit-bot@chromium.org\", \n        \"id\": \"8945511751514863187\", \n        \"infra\": {\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863187\"\n          }, \n          \"swarming\": {\n            \"priority\": 30, \n            \"task_id\": \"fake-task-id-2\"\n          }\n        }, \n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\", \n              \"host\": \"chromium-review.googlesource.com\", \n              \"patchset\": \"7\", \n              \"project\": \"fuchsia\"\n            }\n          ]\n        }, \n        \"output\": {\n          \"properties\": {\n            \"test_orchestration_inputs_hash\": \"abc\"\n          }\n        }, \n        \"status\": \"SUCCESS\", \n        \"tags\": [\n          {\n            \"key\": \"cq_experimental\", \n            \"value\": \"false\"\n          }\n        ]\n      }\n    }\n  }\n}",

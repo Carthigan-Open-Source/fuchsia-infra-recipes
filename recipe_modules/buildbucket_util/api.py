@@ -159,15 +159,10 @@ def unicode_truncate(string, max_bytes):
     """
     chars = []
     byte_count = 0
-    if hasattr(string, "decode"):
-        # For compatibility with python 2.
-        chars = list(string.decode())
-    else:
-        chars = list(string)
-    for unicode_char in chars:
-        encoded = unicode_char.encode()
+    for unicode_char in string.decode("utf-8"):
+        encoded = unicode_char.encode("utf-8")
         if byte_count + len(encoded) > max_bytes:
             break
-        chars.append(encoded.decode())
+        chars.append(encoded)
         byte_count += len(encoded)
     return "".join(chars)

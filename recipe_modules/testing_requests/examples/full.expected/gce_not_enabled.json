@@ -28,8 +28,7 @@
     "cmd": [],
     "name": "task requests",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@requests@[]@@@",
-      "@@@STEP_LOG_END@requests@@@"
+      "@@@STEP_TEXT@[]@@@"
     ]
   },
   {

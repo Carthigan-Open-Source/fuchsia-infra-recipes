@@ -1585,7 +1585,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "unexpected malformed tests: ['//expected/valid/test']\nunexpected valid tests: []"
+      "humanReason": "unexpected malformed tests: set(['//expected/valid/test'])\nunexpected valid tests: []"
     },
     "name": "$result"
   }

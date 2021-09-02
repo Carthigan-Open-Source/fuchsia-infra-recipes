@@ -149,7 +149,7 @@ def RunSteps(
         # Import manifests
         with api.step.nest("jiri-manifests") as presentation:
             api.jiri.init(use_lock_file=True)
-            presentation.logs["manifests"] = api.json.dumps(manifests)
+            presentation.logs["manifests"] = str(manifests)
             for manifest_config in manifests:
                 api.jiri.import_manifest(
                     manifest=manifest_config["manifest"],

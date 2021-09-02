@@ -188,7 +188,7 @@ class ReasonConcurrentFailures(TreeClosureReason):
             repo_head_url=repo_head_url,
         )
         lines = textwrap.dedent(description).splitlines()
-        for builder, latest_build in sorted(self._failed_builds_by_builder.items()):
+        for builder, latest_build in self._failed_builds_by_builder.items():
             lines.append("- %s: %s" % (builder, build_link(latest_build)))
             if latest_build.summary_markdown:
                 lines.extend(formatted_summary_lines(latest_build))
@@ -318,7 +318,7 @@ def get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
         matched_builders = {}
         # We only consider the most recent build of each builder when checking
         # for concurrently failing builders.
-        for builder, latest_build in sorted(failing_builders.items()):
+        for builder, latest_build in failing_builders.items():
             failed_step = find_failed_step_match(latest_build, rule.failed_step_regexp)
             if failed_step:
                 matched_builders[builder] = latest_build
@@ -601,11 +601,7 @@ def GenTests(api):
                     "core.x64-asan",
                     [
                         failure(steps={"foo": "FAILURE"}),
-                        failure(
-                            steps=collections.OrderedDict(
-                                [("bar", "SUCCESS"), ("foo", "FAILURE")]
-                            )
-                        ),
+                        failure(steps={"bar": "SUCCESS", "foo": "FAILURE"}),
                     ],
                 ),
             ],
@@ -659,20 +655,13 @@ def GenTests(api):
     yield test(
         name="concurrent_failures",
         builder_history=collections.OrderedDict(
-            [
-                (
-                    "bringup.arm64-asan",
-                    [success()],
-                ),
-                (
-                    "core.arm64-asan",
-                    [failure(steps={"foo": "FAILURE"})],
-                ),
-                (
-                    "core.x64-asan",
-                    [failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})],
-                ),
-            ]
+            {
+                "bringup.arm64-asan": [success()],
+                "core.arm64-asan": [failure(steps={"foo": "FAILURE"})],
+                "core.x64-asan": [
+                    failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})
+                ],
+            },
         ),
         rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
         should_close_tree=True,
@@ -684,22 +673,15 @@ def GenTests(api):
     yield test(
         name="concurrent_failures_no_matched_step",
         builder_history=collections.OrderedDict(
-            [
-                (
-                    "bringup.arm64-asan",
-                    [failure()],
-                ),
-                (
-                    "core.arm64-asan",
-                    [failure(steps={"bar": "FAILURE"})],
-                ),
+            {
+                "bringup.arm64-asan": [failure()],
+                "core.arm64-asan": [failure(steps={"bar": "FAILURE"})],
                 # Only this builder has a failed step matching
                 # `failed_step_regexp`.
-                (
-                    "core.x64-asan",
-                    [failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})],
-                ),
-            ],
+                "core.x64-asan": [
+                    failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"}),
+                ],
+            },
         ),
         rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
         should_close_tree=False,

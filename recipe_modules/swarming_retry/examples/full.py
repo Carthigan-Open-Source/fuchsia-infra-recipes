@@ -151,7 +151,7 @@ class TriggeredTask(swarming_retry_api.TriggeredTask):
 def test_traceback_format_exc(api):
     try:
         raise AssertionError()
-    except AssertionError:
+    except:
         text = api.swarming_retry.traceback_format_exc()
     assert isinstance(text, str)
     assert "line " in text, repr(text)
@@ -161,7 +161,7 @@ def test_traceback_format_exc(api):
 
     try:
         raise AssertionError()
-    except AssertionError:
+    except:
         text = api.swarming_retry.traceback_format_exc()
     assert isinstance(text, str)
     assert "line " not in text, repr(text)
