@@ -81,7 +81,6 @@
       "test-project2",
       "-sdk"
     ],
-    "infra_step": true,
     "name": "test.launch tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

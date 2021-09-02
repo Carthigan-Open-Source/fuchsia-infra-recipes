@@ -58,7 +58,7 @@ class FxtApi(recipe_api.RecipeApi):
             args += ["-project", project]
         if sdk_mode:
             args.append("-sdk")
-        step = self(step_name, args, infra_step=True)
+        step = self(step_name, args)
         resp = step.json.output
         presentation = presentation or step.presentation
         presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]

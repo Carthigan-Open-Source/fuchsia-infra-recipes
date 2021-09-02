@@ -1274,7 +1274,6 @@
       "foo",
       "-sdk"
     ],
-    "infra_step": true,
     "name": "run tap tests.launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
