@@ -135,11 +135,11 @@
       "led",
       "edit",
       "-p",
-      "parent_id=\"led/user_example.com/abc123\"",
+      "affected_tests_only=false",
       "-p",
       "collect_coverage=false",
       "-p",
-      "affected_tests_only=false"
+      "parent_id=\"led/user_example.com/abc123\""
     ],
     "name": "build.led edit",
     "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"ci\", \n          \"builder\": \"builder-subbuild\", \n          \"project\": \"fuchsia\"\n        }, \n        \"create_time\": \"2018-05-25T23:50:17Z\", \n        \"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n        \"id\": \"8945511751514863184\", \n        \"infra\": {\n          \"resultdb\": {\n            \"invocation\": \"invocations/build:8945511751514863184\"\n          }, \n          \"swarming\": {\n            \"priority\": 30, \n            \"task_id\": \"fake-task-id-1\"\n          }\n        }, \n        \"input\": {\n          \"gitiles_commit\": {\n            \"host\": \"chromium.googlesource.com\", \n            \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n            \"project\": \"fuchsia\", \n            \"ref\": \"refs/heads/main\"\n          }\n        }, \n        \"output\": {\n          \"properties\": {\n            \"got_revision\": \"abcdef\", \n            \"integration-revision-count\": 1.0, \n            \"test_orchestration_inputs_digest\": \"abc\"\n          }\n        }, \n        \"status\": \"FAILURE\", \n        \"summary_markdown\": \"failed to build fuchsia\"\n      }\n    }\n  }\n}",

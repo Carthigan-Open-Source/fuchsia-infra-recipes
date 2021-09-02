@@ -80,7 +80,7 @@ def RunSteps(api, props):
         for relative_path in props.starlark_paths:
             abs_path = checkout_root.join(relative_path)
             api.step(
-                relative_path,
+                str(relative_path),
                 [lucicfg_path, "validate", "-strict", "-fail-on-warnings", abs_path],
             )
 

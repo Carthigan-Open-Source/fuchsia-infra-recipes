@@ -200,9 +200,9 @@
       "led",
       "edit",
       "-p",
-      "collect_coverage=true",
+      "affected_tests_only=false",
       "-p",
-      "affected_tests_only=false"
+      "collect_coverage=true"
     ],
     "name": "launch builders.led edit",
     "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\", \n          \"builder\": \"coverage-builder\", \n          \"project\": \"fuchsia\"\n        }\n      }\n    }\n  }\n}",
@@ -322,9 +322,9 @@
       "led",
       "edit",
       "-p",
-      "collect_coverage=true",
+      "affected_tests_only=false",
       "-p",
-      "affected_tests_only=false"
+      "collect_coverage=true"
     ],
     "name": "launch builders.led edit (2)",
     "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\", \n          \"builder\": \"coverage-builder2\", \n          \"project\": \"fuchsia\"\n        }\n      }\n    }\n  }\n}",
