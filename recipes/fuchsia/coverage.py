@@ -421,8 +421,8 @@ def process_coverage(
 
         if malformed_test_labels or unexpected_valid_tests:
             raise api.step.StepFailure(
-                "unexpected malformed tests: %s\nunexpected valid tests: %s"
-                % (str(malformed_test_labels), str(unexpected_valid_tests))
+                "unexpected malformed tests: %r\nunexpected valid tests: %r"
+                % (list(malformed_test_labels), list(unexpected_valid_tests))
             )
 
 

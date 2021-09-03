@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -169,7 +170,7 @@ def RunSteps(
 
     task_requests_data = [r.to_jsonish() for r in task_requests]
     step = api.step("task requests", None)
-    step.presentation.step_text = str(task_requests_data)
+    step.presentation.logs["requests"] = api.json.dumps(task_requests_data, indent=2)
 
 
 def assert_raises(expected_exception, func):

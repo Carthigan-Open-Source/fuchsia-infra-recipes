@@ -6,7 +6,6 @@
 import datetime
 import fnmatch
 
-from google.protobuf import json_format
 from google.protobuf import timestamp_pb2
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -30,7 +29,7 @@ class Build(swarming_retry_api.LedTask):
         self._led_data = self._led_data.then(
             "edit",
             "-pa",
-            "$fuchsia/recipe_testing=%s" % json_format.MessageToJson(properties),
+            "$fuchsia/recipe_testing=%s" % self._api.proto.encode(properties, "JSONPB"),
         )
 
 

@@ -1156,26 +1156,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if not self.m.path.exists(snapshot_path):
             return
 
-        # Upload a new table row for the system snapshot data generated during this build
-        snapshot = self.m.file.read_raw("read package snapshot file", snapshot_path)
-        build_packages_entry = {
-            "build_id": self.m.buildbucket.build.id,
-            "snapshot": snapshot,
-        }
-
-        basename = "system.snapshot.json"
-        build_packages_entry_file = self.m.path["tmp_base"].join(basename)
-
-        self.m.step(
-            "write build_packages_entry_file",
-            ["cat", self.m.json.input(build_packages_entry)],
-            stdout=self.m.raw_io.output_text(leak_to=build_packages_entry_file),
-        )
-
+        # Upload a system snapshot data to GCS.
+        snapshot = self.m.file.read_text("read package snapshot file", snapshot_path)
         self.m.upload.file_to_gcs(
-            source=build_packages_entry_file,
+            source=self.m.json.input(
+                {
+                    "build_id": self.m.buildbucket.build.id,
+                    "snapshot": snapshot,
+                }
+            ),
             bucket=gcs_bucket,
-            subpath=basename,
+            subpath="system.snapshot.json",
             namespace=build_id,
         )
 

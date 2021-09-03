@@ -113,7 +113,7 @@ class SubbuildApi(recipe_api.RecipeApi):
     def _launch_with_led(self, builder_names, properties):
         parent = self.m.buildbucket.build.builder
         edit_args = []
-        for k, v in properties.items():
+        for k, v in sorted(properties.items()):
             edit_args.extend(["-p", "%s=%s" % (k, self.m.json.dumps(v))])
         edit_cr_cl_arg = None
         bb_input = self.m.buildbucket.build_input

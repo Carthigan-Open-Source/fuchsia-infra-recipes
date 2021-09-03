@@ -528,7 +528,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step(u'apply 1 cherry-pick.Ia123b.cherry-pick conflict') (retcode: 1)"
+      "humanReason": "Step('apply 1 cherry-pick.Ia123b.cherry-pick conflict') (retcode: 1)"
     },
     "name": "$result"
   }
