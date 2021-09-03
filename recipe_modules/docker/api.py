@@ -123,25 +123,6 @@ class DockerApi(recipe_api.RecipeApi):
         """Clean up storage resources used by docker."""
         self("system", "prune", "-f", step_name="docker cleanup")
 
-    @property
-    def version(self):
-        """Returns Docker version installed or None if failed to detect."""
-        step = self(
-            "version",
-            stdout=self.m.raw_io.output_text(),
-            step_test_data=(
-                lambda: self.m.raw_io.test_api.stream_output_text("Version: 1.2.3")
-            ),
-        )
-        for line in step.stdout.splitlines():
-            line = line.strip().lower()
-            if line.startswith("version: "):
-                version = line[len("version: ") :]
-                step.presentation.step_text = version
-                return version
-        step.presentation.step_text = "unknown"
-        return None
-
     def run(
         self,
         server,
@@ -157,7 +138,7 @@ class DockerApi(recipe_api.RecipeApi):
 
         Args:
           server (str): Docker registry server.
-          project (str): Docekr registry project.
+          project (str): Docker registry project.
           image (str): Name of the image to run.
           cmd_args (seq[str]): Used to specify command to run in an image as a list of
               arguments. If not specified, then the default command embedded into

@@ -1,23 +1,6 @@
 [
   {
     "cmd": [
-      "docker",
-      "version"
-    ],
-    "name": "docker version",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@1.2.3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "log version",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@1.2.3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

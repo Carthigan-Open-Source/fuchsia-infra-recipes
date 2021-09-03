@@ -2,22 +2,15 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine.post_process import DoesNotRun, Filter
-
 DEPS = [
     "fuchsia/docker",
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
-    version = api.docker.version
-    if version:
-        api.step("log version", cmd=None).presentation.step_text = version
     api.docker.run(
         "gcr.io",
         "fuchsia-container-registry",
@@ -46,12 +39,3 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.status_check.test("example")
-
-    yield (
-        api.status_check.test("fail_get_version")
-        + api.override_step_data(
-            "docker version", api.raw_io.stream_output_text("Foo: bar")
-        )
-        + api.post_process(DoesNotRun, "log version")
-        + api.post_process(Filter("docker version"))
-    )
