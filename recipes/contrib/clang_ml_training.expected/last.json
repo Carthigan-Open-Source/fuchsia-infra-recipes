@@ -261,7 +261,7 @@
       "git",
       "checkout",
       "-f",
-      "d619f5a83779ea60beb2f2fd2ef0aec9b45d0664"
+      "16cba3833152400b405d0a1c5c303120eb96f77f"
     ],
     "cwd": "[START_DIR]/ml-compiler-opt",
     "infra_step": true,
@@ -330,6 +330,20 @@
     "name": "ml-compiler-opt.git.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "sed",
+      "-i",
+      "-e",
+      "3d",
+      "[START_DIR]/ml-compiler-opt/requirements.txt"
+    ],
+    "infra_step": true,
+    "name": "ml-compiler-opt.git.sed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -459,6 +473,7 @@
       "-dir",
       "[START_DIR]/model"
     ],
+    "cwd": "[START_DIR]/ml-compiler-opt",
     "env_prefixes": {
       "PYTHONPATH": [
         "[START_DIR]/ml-compiler-opt"
@@ -486,6 +501,7 @@
       "--gin_bindings=train_eval.warmstart_policy_dir=\"[START_DIR]/warmstart/saved_policy\"",
       "--gin_bindings=train_eval.num_iterations=300"
     ],
+    "cwd": "[START_DIR]/ml-compiler-opt",
     "env_prefixes": {
       "PYTHONPATH": [
         "[START_DIR]/ml-compiler-opt"
@@ -507,6 +523,7 @@
       "-paths",
       "[START_DIR]/model:."
     ],
+    "cwd": "[START_DIR]/ml-compiler-opt",
     "env_prefixes": {
       "PYTHONPATH": [
         "[START_DIR]/ml-compiler-opt"
@@ -539,6 +556,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/ml-compiler-opt",
     "env_prefixes": {
       "PYTHONPATH": [
         "[START_DIR]/ml-compiler-opt"
@@ -566,6 +584,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/ml-compiler-opt",
     "env_prefixes": {
       "PYTHONPATH": [
         "[START_DIR]/ml-compiler-opt"

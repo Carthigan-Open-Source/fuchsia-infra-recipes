@@ -77,7 +77,12 @@ def RunSteps(
             api.git.checkout(
                 "https://github.com/google/ml-compiler-opt",
                 path=ml_compiler_opt_dir,
-                ref="d619f5a83779ea60beb2f2fd2ef0aec9b45d0664",
+                ref="16cba3833152400b405d0a1c5c303120eb96f77f",
+            )
+            # TODO(phosek): Remove this once gym is removed as a dependency.
+            api.step(
+                "sed",
+                ["sed", "-i", "-e", "3d", ml_compiler_opt_dir.join("requirements.txt")],
             )
 
         compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
@@ -145,7 +150,7 @@ def RunSteps(
             pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux",
-                "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
+                "cRfnTYaepVtGDfQL7T9Y-ma4NvFkOY_8Sxs16dzh4_UC",
                 "linux",
             )
             pkgs.add_package(
@@ -165,6 +170,18 @@ def RunSteps(
             sdk_dir = cipd_dir.join("sdk")
             sysroot_dir = cipd_dir.join("linux")
 
+            venv_dir = api.path["start_dir"].join("tensorflow-venv")
+            tensorflow_path = api.python(
+                "get tensorflow",
+                api.resource("get_tensorflow.py"),
+                args=["-vpython-root", venv_dir],
+                stdout=api.raw_io.output(name="tensorflow-path", add_output_log=True),
+                step_test_data=lambda: api.raw_io.test_api.stream_output(
+                    "%s"
+                    % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
+                ),
+            ).stdout.strip()
+
             # Run CMake to configure Clang build.
             build_dir = llvm_dir.join("build")
             api.step(
@@ -182,8 +199,16 @@ def RunSteps(
                     "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
                     "-DFUCHSIA_SDK=%s" % cipd_dir.join("sdk"),
                     "-DTENSORFLOW_C_LIB_PATH=%s" % cipd_dir.join("libtensorflow"),
+                    "-DTF_PROTO_HEADERS=%s" % (tensorflow_path + "/include"),
                     "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
                     "-DCMAKE_FIND_ROOT_PATH=%s" % cipd_dir.join("libtensorflow"),
+                    "-DLLVM_STATIC_LINK_CXX_STDLIB=OFF",
+                    "-DLLVM_ENABLE_LIBCXX=OFF",
+                    "-DCMAKE_CXX_FLAGS=-stdlib=libstdc++",
+                    "-DCMAKE_SHARED_LINKER_FLAGS=-stdlib=libstdc++",
+                    "-DCMAKE_MODULE_LINKER_FLAGS=-stdlib=libstdc++",
+                    "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libstdc++",
+                    "-DCMAKE_SYSROOT=%s" % sysroot_dir,
                     "-C",
                     llvm_project_dir.join(
                         "clang",
@@ -221,7 +246,6 @@ def RunSteps(
                         "install-distribution",
                     ],
                 )
-            files = [clang_dir.join("bin", "clang"), clang_dir.join("bin", "llvm-size")]
             api.python(
                 "generate runtimes.json",
                 checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
@@ -241,13 +265,12 @@ def RunSteps(
                 test_data=["libtensorflow.so"],
             ):
                 api.file.copy("copy %s" % f, f, clang_dir.join("lib"))
-                files.append(clang_dir.join("lib", api.path.basename(f)))
 
             # Use the just built Clang toolchain to build Fuchsia.
             api.build.clang_toolchain_dir = clang_dir
 
             # Upload the Clang binaries to CAS.
-            clang_cas_digest = api.cas.archive("archive clang", clang_dir, *files)
+            clang_cas_digest = api.cas.archive("archive clang", clang_dir)
 
         with api.step.nest("corpus"):
             corpus_dir = api.path["start_dir"].join("corpus")
@@ -290,7 +313,7 @@ def RunSteps(
             corpus_cas_digest = api.cas.archive("archive corpus", corpus_dir)
 
         with api.step.nest("train"), api.context(
-            env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
+            cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
         ):
             default_trace_dir = api.path["start_dir"].join("default_trace")
 
@@ -308,6 +331,10 @@ def RunSteps(
                     "--sampling_rate=0.2",
                 ],
                 venv=api.resource("tensorflow.vpython"),
+            )
+
+            default_trace_cas_digest = api.cas.archive(
+                "archive default trace", default_trace_dir
             )
 
             warmstart_dir = api.path["start_dir"].join("warmstart")
@@ -358,7 +385,7 @@ def RunSteps(
             return
 
     with api.step.nest("train"), api.context(
-        env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
+        cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
     ):
         model_dir = api.path["start_dir"].join("model")
         api.cas.download("download model", model_cas_digest, model_dir)
