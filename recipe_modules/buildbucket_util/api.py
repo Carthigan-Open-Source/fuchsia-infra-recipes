@@ -102,7 +102,8 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             raw_text (str): Raw text to convert to summary message.
             truncation_message (str): Message to attach to end of summary message
                 if the message was truncated.
-            max_line_length (int): Truncate lines longer than this value.
+            max_line_length (int): Truncate lines containing more than this
+                number of bytes.
             truncate_length (int): Maximum length of the summary message.
             escape_markdown (bool): Whether to surround the summary in triple
                 backticks, causing it to render as raw monospace text in the
@@ -119,14 +120,11 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             )
         # Make space for the truncation message plus two newline characters.
         truncate_length -= len(truncation_message) + 2
-        # TODO(olivernewman): In Python 3 the length of a unicode character is
-        # always one regardless of how many bytes it contains, so we'll need to
-        # adjust max_line_length by `len(dots.encode())` to make it correct.
-        dots = "…"
+        dots = "..."
         truncated_line = False
         failure_lines = []
         for line in raw_text.rstrip().split("\n"):
-            if len(line) > max_line_length:
+            if len(line.encode("utf-8")) > max_line_length:
                 line = unicode_truncate(line, max_line_length - len(dots)) + dots
                 truncated_line = True
             failure_lines.append(line)
@@ -157,12 +155,19 @@ def unicode_truncate(string, max_bytes):
     The resulting string will have have len() <= max_bytes and will contain
     valid UTF-8.
     """
+    try:
+        # For compatibility with python 2, where iterating over a utf-8 encoded
+        # string yields every byte, rather than every unicode character.
+        original_chars = string.decode("utf-8")
+    except AttributeError:
+        original_chars = string
+
     chars = []
     byte_count = 0
-    for unicode_char in string.decode("utf-8"):
+    for unicode_char in original_chars:
         encoded = unicode_char.encode("utf-8")
-        if byte_count + len(encoded) > max_bytes:
-            break
-        chars.append(encoded)
         byte_count += len(encoded)
+        if byte_count > max_bytes:
+            break
+        chars.append(unicode_char)
     return "".join(chars)

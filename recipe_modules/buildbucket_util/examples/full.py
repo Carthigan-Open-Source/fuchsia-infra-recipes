@@ -23,7 +23,7 @@ def RunSteps(api):
             199887766554433221,
         ]
     )
-    build = builds.values()[0]
+    _, build = builds.popitem()
     api.buildbucket_util.last_build(
         status=common_pb2.FAILURE,
     )
@@ -59,12 +59,17 @@ def RunSteps(api):
     # a unicode char's bytes or else the string will no longer be valid utf-8
     # and passing it into a Build proto's summary_markdown field will fail.
     char = "😊"
+    char_byte_count = len(char.encode("utf-8"))
     original_summary = char * 10
+    truncation_message = "(message truncated)"
     truncated_summary = api.buildbucket_util.summary_message(
-        original_summary, "(message truncated)", max_line_length=(5 * len(char)) - 1
+        original_summary, truncation_message, max_line_length=(5 * char_byte_count) - 1
     )
-    # This should not fail (the summary should be valid UTF-8).
-    truncated_summary.decode("utf-8")
+    assert truncated_summary == "```\n%s...\n```\n\n%s" % (
+        char * 4,
+        truncation_message,
+    ), truncated_summary
+    api.step("summary", None).presentation.step_text = truncated_summary
 
     # pylint: disable=pointless-statement
     api.buildbucket_util.is_tryjob
