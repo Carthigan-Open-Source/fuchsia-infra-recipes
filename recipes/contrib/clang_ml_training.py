@@ -382,7 +382,7 @@ def RunSteps(
                     }
                 ),
                 project=api.buildbucket.build.builder.project,
-                jobs=["clang_ml_training"],
+                jobs=["clang-ml-training"],
             )
 
             return
@@ -437,7 +437,7 @@ def RunSteps(
                     }
                 ),
                 project=api.buildbucket.build.builder.project,
-                jobs=["clang_ml_training"],
+                jobs=["clang-ml-training"],
             )
             return
 
