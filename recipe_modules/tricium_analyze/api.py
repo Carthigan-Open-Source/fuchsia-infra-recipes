@@ -509,9 +509,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 )
 
     def _ClangFormat(self, filename):
-        with self._diff_format("ClangFormat", filename), self.m.step.nest(
-            "clang-format"
-        ):
+        with self._diff_format(
+            "ClangFormat",
+            filename,
+            cmd_format="fx format-code --changed-lines --files=%s",
+        ), self.m.step.nest("clang-format"):
             paths = self.m.git(
                 "get file diff",
                 "diff",
