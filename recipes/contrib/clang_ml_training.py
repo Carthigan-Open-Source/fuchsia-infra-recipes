@@ -175,10 +175,13 @@ def RunSteps(
                 "get tensorflow",
                 api.resource("get_tensorflow.py"),
                 args=["-vpython-root", venv_dir],
-                stdout=api.raw_io.output(name="tensorflow-path", add_output_log=True),
-                step_test_data=lambda: api.raw_io.test_api.stream_output(
-                    "%s"
-                    % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
+                stdout=api.raw_io.output_text(
+                    name="tensorflow-path", add_output_log=True
+                ),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    str(
+                        venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
+                    )
                 ),
             ).stdout.strip()
 
