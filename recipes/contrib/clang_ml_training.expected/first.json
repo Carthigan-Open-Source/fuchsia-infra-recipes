@@ -464,29 +464,6 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
-      "download",
-      "-cas-instance",
-      "projects/example-cas-server/instances/default_instance",
-      "-digest",
-      "e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
-      "-dir",
-      "[START_DIR]/model"
-    ],
-    "cwd": "[START_DIR]/ml-compiler-opt",
-    "env_prefixes": {
-      "PYTHONPATH": [
-        "[START_DIR]/ml-compiler-opt"
-      ]
-    },
-    "infra_step": true,
-    "name": "train.download model",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",

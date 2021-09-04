@@ -391,7 +391,8 @@ def RunSteps(
         cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
     ):
         model_dir = api.path["start_dir"].join("model")
-        api.cas.download("download model", model_cas_digest, model_dir)
+        if model_cas_digest:
+            api.cas.download("download model", model_cas_digest, model_dir)
 
         iterations += step_iterations
 
@@ -520,7 +521,6 @@ def GenTests(api):
             clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
-            model_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             iterations=0,
             step_iterations=100,
             total_iterations=300,
