@@ -413,6 +413,8 @@ def RunSteps(
                 '--gin_bindings=train_eval.warmstart_policy_dir="%s"'
                 % warmstart_dir.join("saved_policy"),
                 "--gin_bindings=train_eval.num_iterations=%d" % iterations,
+                # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
+                "--gin_bindings=train_eval.use_random_network_distillation=False",
             ],
             venv=api.resource("tensorflow.vpython"),
         )
