@@ -24,7 +24,7 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
-PUBLISH_VERSION = "git_revision:87d3aacce21965b6b200505355607930b39f324d"
+PUBLISH_VERSION = "git_revision:34bf1feebb8b8db9c26b23a7d029ef8576deae90"
 
 
 def RunSteps(api, props):
@@ -75,6 +75,7 @@ def RunSteps(api, props):
 
     successful_channels = []
     unsuccessful_channels = []
+    step_msg = "stop rollout" if props.stop_rollout else "propose release"
     for channel_info in props.channels:
         publish_tool = api.cipd.ensure_tool(
             str(props.publish_cipd_tool),
@@ -98,9 +99,16 @@ def RunSteps(api, props):
             cmd += ["-rollout-pct", props.rollout_pct]
         if props.urgent_update:
             cmd.append("-urgent-update")
+        if props.stop_rollout:
+            cmd.append("-stop-rollout")
         step = api.step(
-            "propose release for %s %s to %s"
-            % (channel_info.product_shortname, short_version, channel_info.channel),
+            "%s for %s %s to %s"
+            % (
+                step_msg,
+                channel_info.product_shortname,
+                short_version,
+                channel_info.channel,
+            ),
             cmd,
             infra_step=True,
             ok_ret=(0, 1),
@@ -110,7 +118,8 @@ def RunSteps(api, props):
             unsuccessful_channels.append(channel_info)
         else:
             step.presentation.links["proposal"] = step.json.output["proposal"]
-            successful_channels.append(channel_info)
+            if not props.stop_rollout:
+                successful_channels.append(channel_info)
 
     # TODO(fxbug.dev/72426): Remove this behavior once go/fday no longer depends
     # on it.
@@ -128,8 +137,8 @@ def RunSteps(api, props):
 
     if unsuccessful_channels:
         api.python.infra_failing_step(
-            "failed to publish to %s"
-            % pluralize("channel", len(unsuccessful_channels)),
+            "failed to %s for %s"
+            % (step_msg, pluralize("channel", len(unsuccessful_channels))),
             "see `propose release` stdouts for full failure details",
         )
 
@@ -264,6 +273,21 @@ def GenTests(api):
         )
         + api.step_data(
             "propose release for product 1.20210101.0.1 to channel",
+            api.json.output({"proposal": "http://releases/proposal"}),
+        )
+    )
+    yield (
+        api.status_check.test("stop_rollout")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel"}],
+            publish_cipd_tool="fuchsia/infra/publish",
+            publish_cipd_version="version:1",
+            release_version="1.20210101.0.1",
+            publish_host="publish.googleapis.com",
+            stop_rollout=True,
+        )
+        + api.step_data(
+            "stop rollout for product 1.20210101.0.1 to channel",
             api.json.output({"proposal": "http://releases/proposal"}),
         )
     )

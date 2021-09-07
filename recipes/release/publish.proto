@@ -44,4 +44,7 @@ message InputProperties {
 
   // CIPD package path of the publish tool.
   string publish_cipd_tool = 9;
+
+  // Whether to request to stop all updates to devices.
+  bool stop_rollout = 10;
 }
