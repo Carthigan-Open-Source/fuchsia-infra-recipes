@@ -311,6 +311,8 @@ def postprocess_build(
         )
 
     build_results.check_binary_sizes()
+    if spec.build.run_codesize:
+        build_results.generate_codesize_report()
 
     # In SDK subbuild mode, upload SDK archive and ninja targets to CAS.
     if spec.build.sdk_subbuild:
@@ -518,6 +520,7 @@ def GenTests(api):
         retry_task_on_test_failure=False,
         gce_mediator=None,
         incremental=False,
+        run_codesize=False,
         build_timeout_secs=0,
         # We rely on the buildbucket test API using this same
         # ID for ci_build_message and the builds returned by get().
@@ -559,6 +562,7 @@ def GenTests(api):
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
                     incremental=incremental,
+                    run_codesize=run_codesize,
                 ),
                 test=test_spec,
                 gcs_bucket=gcs_bucket,
@@ -627,6 +631,7 @@ def GenTests(api):
         test("default_cq", tryjob=True)
         + properties(
             gcs_bucket="fuchsia-infra",
+            run_codesize=True,
             run_tests=True,
             max_attempts_per_test=5,
             build_timeout_secs=120 * 60,

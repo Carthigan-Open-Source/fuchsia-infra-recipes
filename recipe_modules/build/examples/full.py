@@ -111,6 +111,8 @@ def RunSteps(
     except api.step.StepFailure:
         pass
 
+    build_results.generate_codesize_report()
+
     build_results.upload_tracing_data(
         gcs_bucket=artifact_gcs_bucket,
         namespace="namespace",

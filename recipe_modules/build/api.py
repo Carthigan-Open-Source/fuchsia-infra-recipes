@@ -161,6 +161,30 @@ class _FuchsiaBuildResults(object):
         return check_sizes_result.json.output, check_sizes_result.stderr
 
     @cached_property
+    def _codesize_report(self):
+        """The codesize report produced by the build.
+
+        Returns:
+            Tuple of (sizes dict, stdout str).
+        """
+        cmd = [
+            self.tool("codesize"),
+            "--checkout-dir",
+            self.checkout.root_dir,
+            "--build-dir",
+            self.build_dir,
+            "--json-output",
+            self._api.json.output(),
+        ]
+        codesize_result = self._api.step(
+            "codesize",
+            cmd,
+            step_test_data=lambda: self._api.json.test_api.output({"foo": 1}),
+            stderr=self._api.raw_io.output_text(),
+        )
+        return codesize_result.json.output, codesize_result.stderr
+
+    @cached_property
     def cts_artifacts(self):
         """The paths to CTS artifacts relative to the checkout root."""
         relpaths = self._api.file.read_json(
@@ -220,15 +244,24 @@ class _FuchsiaBuildResults(object):
         Raises:
           StepFailure if the size exceeds the maximum.
         """
-        # This property is read by the binary-size Gerrit plugin.
         with self._api.step.nest("check binary sizes") as presentation:
             sizes_json, size_checker_logs = self._binary_sizes
             presentation.logs["size_checker logs"] = size_checker_logs
             if sizes_json:
+                # This property is read by the binary-size Gerrit plugin.
                 presentation.properties["binary_sizes"] = sizes_json
             if self._size_check_failed:
                 presentation.logs["size_checker JSON output"] = sizes_json
                 raise self._api.step.StepFailure("binary size checks failed")
+
+    def generate_codesize_report(self):
+        """Generates a codesize report and presents the output JSON."""
+        with self._api.step.nest("generate codesize report") as presentation:
+            codesize_report, codesize_logs = self._codesize_report
+            presentation.logs["codesize logs"] = codesize_logs
+            # TODO(fxbug.dev/84202): Merge this report into the size_checker
+            # output once we confirm that codesize is working properly.
+            presentation.properties["codesize report"] = codesize_report
 
     def upload(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.

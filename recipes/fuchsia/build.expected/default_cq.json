@@ -154,6 +154,7 @@
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\", @@@",
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"fint_params/core.textproto\", @@@",
+      "@@@STEP_LOG_LINE@properties@      \"run_codesize\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"run_tests\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"stats_gcs_bucket\": \"fuchsia-infra\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 7200, @@@",
@@ -1828,6 +1829,34 @@
       "@@@STEP_LOG_LINE@size_checker logs@@@@",
       "@@@STEP_LOG_END@size_checker logs@@@",
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"component\": 1}@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate codesize report",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@codesize logs@@@@",
+      "@@@STEP_LOG_END@codesize logs@@@",
+      "@@@SET_BUILD_PROPERTY@codesize report@{\"foo\": 1}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/codesize",
+      "--checkout-dir",
+      "[START_DIR]/fuchsia",
+      "--build-dir",
+      "[START_DIR]/fuchsia/out/not-default",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "generate codesize report.codesize",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"foo\": 1@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {

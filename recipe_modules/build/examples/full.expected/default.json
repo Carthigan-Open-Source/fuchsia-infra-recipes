@@ -948,6 +948,34 @@
   },
   {
     "cmd": [],
+    "name": "generate codesize report",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@codesize logs@@@@",
+      "@@@STEP_LOG_END@codesize logs@@@",
+      "@@@SET_BUILD_PROPERTY@codesize report@{\"foo\": 1}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/codesize",
+      "--checkout-dir",
+      "[START_DIR]",
+      "--build-dir",
+      "[START_DIR]/out/not-default",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "generate codesize report.codesize",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"foo\": 1@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "extract ninja traces"
   },
   {

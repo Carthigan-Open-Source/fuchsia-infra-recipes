@@ -108,6 +108,9 @@ message Fuchsia {
 
     // Whether to perform an incremental build.
     bool incremental = 9;
+
+    // Whether to generate codesize report.
+    bool run_codesize = 10;
   }
 
   // Describes how to test Fuchsia.
