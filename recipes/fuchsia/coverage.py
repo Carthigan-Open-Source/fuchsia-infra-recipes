@@ -88,6 +88,11 @@ PROPERTIES = {
         help="A list of child build ids to process coverage on instead of launching new coverage builders",
         default=None,
     ),
+    "collect_absolute": Property(
+        kind=bool,
+        help="Whether to launch all coverage_builders and collect the absolute coverage report regardless of changed filetype",
+        default=False,
+    ),
 }
 
 # The property name for the list of test task ids run by a fuchsia builder.
@@ -116,7 +121,7 @@ def _get_output_property(build, property_name):
     return property_value
 
 
-def _get_builds(api, builder_names, affected_tests_only=False):
+def _get_builds(api, builder_names, affected_tests_only=False, collect_absolute=False):
     # TODO(fxb/9847): Instead of launching all builds, get existing builds
     # corresponding to same gerrit_change or gitiles_commit.
     builders_to_launch = list(builder_names)
@@ -124,7 +129,12 @@ def _get_builds(api, builder_names, affected_tests_only=False):
     with api.step.nest("launch builders") as presentation:
         properties = {
             "affected_tests_only": affected_tests_only,
-            "collect_coverage": True,
+            # The `collect_coverage` property tells the builder to use selective
+            # instrumentation if run on a gerrit change. Otherwise, it will do a
+            # fully instrumented build. Thus, we do not want to set this
+            # property to True if we want to collect absolute coverage
+            # regardless of the changed files.
+            "collect_coverage": not collect_absolute,
         }
         builds = api.subbuild.launch(
             builders_to_launch,
@@ -485,12 +495,13 @@ def RunSteps(
     affected_tests_only,
     artifact_gcs_bucket,
     child_build_ids,
+    collect_absolute,
 ):
     if not child_build_ids:
         with api.step.nest("get builders to launch") as pres:
             # For CTS coverage, we don't care about the changed files and always
             # want to launch the coverage builders.
-            launch_all = _is_cts_coverage(api)
+            launch_all = collect_absolute or _is_cts_coverage(api)
             builder_names = builders_by_filetype(api, coverage_builders, launch_all)
             if not builder_names:
                 pres.step_text = "no builders collect coverage for the changed files"
@@ -509,12 +520,13 @@ def RunSteps(
             api,
             builder_names,
             affected_tests_only=affected_tests_only,
+            collect_absolute=collect_absolute,
         )
     assert build_ids, "failed to get builds"
 
     checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
 
-    instrumentation_files = checkout.changed_files()
+    instrumentation_files = [] if collect_absolute else checkout.changed_files()
     if _is_cts_coverage(api):
         # Need to run api.build.gen() to generate profile source list.
         gn_results = api.build.gen(
@@ -950,5 +962,18 @@ def GenTests(api):
         + api.step_data(
             "check malformed binaries.read malformed binaries",
             api.file.read_text("valid_id"),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("collect_absolute", tryjob=True, patch_set=9)
+        + properties(collect_absolute=True)
+        + collect_steps
+        + api.subbuild.child_build_steps(
+            builds=[
+                coverage_build,
+            ],
+            launch_step="launch builders",
+            collect_step="collect builds",
         )
     )
