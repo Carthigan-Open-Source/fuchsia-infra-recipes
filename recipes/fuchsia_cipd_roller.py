@@ -116,6 +116,9 @@ PROPERTIES = {
         default=None,
         help="Notify option when pushing roll CL.",
     ),
+    "include_tryjobs": Property(
+        kind=Dict(), default=None, help="Extra tryjobs to include"
+    ),
 }
 
 COMMIT_MESSAGE_TITLE = (
@@ -472,6 +475,7 @@ def RunSteps(
     owners,
     test_multipliers,
     cl_notify_option,
+    include_tryjobs,
 ):
     if owners:
         owners_step = api.step("owners", None)
@@ -603,6 +607,7 @@ def RunSteps(
         dry_run=dry_run,
         force_submit=force_submit,
         roller_owners=owners,
+        include_tryjobs=include_tryjobs,
     )
     rolled = change and change.success
 

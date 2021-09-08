@@ -212,6 +212,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         cc_on_failure=None,
         bot_commit=False,
         roller_owners=(),
+        include_tryjobs=None,
     ):
         """Commit and attempt to submit local edits to a git repo.
 
@@ -300,6 +301,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             roller_owners (seq(str)): Emails of the owners of the auto-roller
                 that's creating this change. If set, the emails will be included in
                 a commit message footer for informational purposes.
+            include_tryjobs (dict(str, seq(str))): Extra tryjobs to include.
 
         Returns:
             A GerritChange corresponding to the roll CL created, or None if
@@ -347,6 +349,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             create_unique_id=create_unique_id,
             cc=cc,
             roller_owners=roller_owners,
+            include_tryjobs=include_tryjobs,
         )
 
         # If not setting Commit-Queue on upload we shouldn't try to clear it
@@ -490,6 +493,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         upstream_ref,
         cc,
         roller_owners,
+        include_tryjobs,
     ):
         """Creates a Gerrit change containing modified files under repo_dir.
 
@@ -571,6 +575,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
             )
             if no_tryjobs:
                 extra_footers.append("No-Try: true")
+            if include_tryjobs:
+                extra_footers.append(
+                    "Cq-Include-Trybots: "
+                    + ";".join(
+                        [
+                            "%s:%s" % (bucket, ",".join(builders))
+                            for bucket, builders in include_tryjobs.iteritems()
+                        ]
+                    )
+                )
             if len(commit_message.splitlines()) == 1:
                 # Make sure we have a blank line after the commit message title.
                 commit_message += "\n"

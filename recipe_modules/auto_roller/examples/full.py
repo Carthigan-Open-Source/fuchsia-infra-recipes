@@ -66,6 +66,9 @@ PROPERTIES = {
         default=False,
         help="Set Bot-Commit instead of Code-Review",
     ),
+    "include_tryjobs": Property(
+        kind=Dict(), default=None, help="Extra tryjobs to include"
+    ),
 }
 
 
@@ -81,6 +84,7 @@ def RunSteps(
     labels_to_set,
     labels_to_wait_on,
     bot_commit,
+    include_tryjobs,
 ):
     # Check out the repo.
     api.git.checkout(remote)
@@ -108,6 +112,7 @@ def RunSteps(
         cc_on_failure=["onfailure@example.com"],
         bot_commit=bot_commit,
         roller_owners=["foo@example.com", "bar@example.com"],
+        include_tryjobs=include_tryjobs,
     )
     if change:  # For code coverage.
         change.revision  # pylint: disable=pointless-statement
@@ -453,4 +458,14 @@ def GenTests(api):
         # same.
         + api.auto_roller.timeout(labels={"Verified": {}}, iteration=0)
         + api.auto_roller.failure(labels={"Verified": {"approved": {}}}, iteration=1)
+    )
+
+    # Set extra tryjobs to include in the dry run roll.
+    yield (
+        api.buildbucket_util.test("include_tryjobs")
+        + properties(
+            dry_run=True,
+            include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},
+        )
+        + api.auto_roller.dry_run_success()
     )
