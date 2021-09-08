@@ -11,12 +11,14 @@ DEPS = [
 
 
 def RunSteps(api):
+    remote = "sso://fuchsia/fuchsia/config"
+
     change = api.gerrit.create_change(
         "create change",
-        "fuchsia/config",
+        api.gerrit.project_from_remote_url(remote),
         "hello",
         "main",
-        host=api.gerrit.host_from_remote_url("sso://fuchsia/manifest"),
+        host=api.gerrit.host_from_remote_url(remote),
         topic="some-topic",
         test_data=api.json.test_api.output({"id": "some id"}),
     ).json.output

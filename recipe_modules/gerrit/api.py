@@ -101,13 +101,16 @@ class GerritApi(recipe_api.RecipeApi):
 
     def host_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit host."""
-        parsed_remote = urlparse(remote)
+        parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
         host = parsed_remote.netloc
         host_parts = host.split(".")
-        if parsed_remote.scheme == "sso" and len(host_parts) == 1:
-            host_parts.extend(["googlesource", "com"])
         host_parts[0] += "-review"
         return ".".join(host_parts)
+
+    def project_from_remote_url(self, remote):
+        """Given a git remote URL, returns the Gerrit project."""
+        parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
+        return parsed_remote.path.strip("/")
 
     @property
     def _gerrit_path(self):
