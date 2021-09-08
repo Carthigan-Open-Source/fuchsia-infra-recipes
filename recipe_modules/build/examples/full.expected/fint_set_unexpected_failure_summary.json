@@ -80,7 +80,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  \"failure_summary\": \"something failed\", @@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"failure_summary\": \"something failed\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"use_goma\": true@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"

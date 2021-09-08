@@ -381,10 +381,10 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@child build.proto@{@@@",
       "@@@STEP_LOG_LINE@child build.proto@  \"builder\": {@@@",
-      "@@@STEP_LOG_LINE@child build.proto@    \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@child build.proto@    \"builder\": \"child-builder\", @@@",
+      "@@@STEP_LOG_LINE@child build.proto@    \"bucket\": \"try\",@@@",
+      "@@@STEP_LOG_LINE@child build.proto@    \"builder\": \"child-builder\",@@@",
       "@@@STEP_LOG_LINE@child build.proto@    \"project\": \"fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@child build.proto@  }, @@@",
+      "@@@STEP_LOG_LINE@child build.proto@  },@@@",
       "@@@STEP_LOG_LINE@child build.proto@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@child build.proto@    \"properties\": {@@@",
       "@@@STEP_LOG_LINE@child build.proto@      \"recipe_bootstrap_enabled\": true@@@",
