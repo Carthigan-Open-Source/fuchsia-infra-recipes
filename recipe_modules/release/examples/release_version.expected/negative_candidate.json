@@ -18,7 +18,7 @@
   },
   {
     "failure": {
-      "humanReason": "Uncaught Exception: AssertionError(\"'candidate' value -1 does not match regex '[1-9][0-9]{0,9}'\",)"
+      "humanReason": "Uncaught Exception: AssertionError(''candidate' value -1 does not match regex '[1-9][0-9]{0,9}'')"
     },
     "name": "$result"
   }

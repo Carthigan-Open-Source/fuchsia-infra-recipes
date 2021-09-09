@@ -18,7 +18,7 @@
   },
   {
     "failure": {
-      "humanReason": "Uncaught Exception: AssertionError(\"'major' value -1 does not match regex '[0-9]{1,10}'\",)"
+      "humanReason": "Uncaught Exception: AssertionError(''major' value -1 does not match regex '[0-9]{1,10}'')"
     },
     "name": "$result"
   }

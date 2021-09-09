@@ -18,7 +18,7 @@
   },
   {
     "failure": {
-      "humanReason": "Uncaught Exception: AssertionError(\"'date' value 2019101920 does not match regex '[0-9]{8}'\",)"
+      "humanReason": "Uncaught Exception: AssertionError(''date' value 2019101920 does not match regex '[0-9]{8}'')"
     },
     "name": "$result"
   }
