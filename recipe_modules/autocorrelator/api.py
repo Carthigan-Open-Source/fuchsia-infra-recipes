@@ -4,12 +4,10 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import pluralize
+from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
 
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 
-AUTOCORRELATOR_PATH = "fuchsia/infra/autocorrelator/${platform}"
-AUTOCORRELATOR_VERSION = "git_revision:3b19be8ad77b1927378b00eaa4aa12bc24c27184"
 AUTOCORRELATOR_MAX_SUMMARY_SIZE = 750
 AUTOCORRELATOR_HEADER = "This failure may be a false rejection."
 AUTOCORRELATOR_FOOTER = "Original failure continues below."
@@ -244,6 +242,6 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         self.m.file.write_text("write summary markdown", path, str(summary_markdown))
         return path
 
-    @property
+    @cached_property
     def _autocorrelator_tool(self):
-        return self.m.cipd.ensure_tool(AUTOCORRELATOR_PATH, AUTOCORRELATOR_VERSION)
+        return self.m.ensure_tool("autocorrelator", self.resource("tool_manifest.json"))

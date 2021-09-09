@@ -1,0 +1,4 @@
+{
+	"path": "fuchsia/tools/jiri/${platform}",
+	"version": "git_revision:6fbf3e390ec99b6557340f55a6726bb74381ce95"
+}

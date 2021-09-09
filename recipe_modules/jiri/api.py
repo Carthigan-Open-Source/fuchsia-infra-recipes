@@ -4,8 +4,7 @@
 
 from recipe_engine import recipe_api
 
-# Pinned jiri version.
-JIRI_VERSION = "git_revision:6fbf3e390ec99b6557340f55a6726bb74381ce95"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class JiriApi(recipe_api.RecipeApi):
@@ -36,12 +35,6 @@ class JiriApi(recipe_api.RecipeApi):
 
     def __init__(self, *args, **kwargs):
         super(JiriApi, self).__init__(*args, **kwargs)
-        version = JIRI_VERSION
-        if self._test_data.enabled:
-            # Mock the version used by tests so that bumping the pinned version
-            # doesn't produce a massive expectation file diff.
-            version = "pinned-jiri-version"
-        self._jiri_version = version
 
     def __call__(self, *args, **kwargs):
         """Return a jiri command step."""
@@ -53,11 +46,9 @@ class JiriApi(recipe_api.RecipeApi):
         name = kwargs.pop("name", "jiri " + subcommand)
         return self.m.step(name, full_cmd, **kwargs)
 
-    @property
+    @cached_property
     def _jiri_executable(self):
-        return self.m.cipd.ensure_tool(
-            "fuchsia/tools/jiri/${platform}", self._jiri_version
-        )
+        return self.m.ensure_tool("jiri", self.resource("tool_manifest.json"))
 
     @property
     def _common_flags(self):

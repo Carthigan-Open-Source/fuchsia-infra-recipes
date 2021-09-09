@@ -6,8 +6,8 @@ from PB.recipe_modules.fuchsia.autocorrelator.properties import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/ensure_tool",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",

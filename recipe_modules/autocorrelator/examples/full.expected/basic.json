@@ -24,9 +24,38 @@
   },
   {
     "cmd": [],
-    "name": "check ci.install fuchsia/infra/autocorrelator",
+    "name": "check ci.ensure autocorrelator",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::autocorrelator]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "check ci.ensure autocorrelator.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/autocorrelator\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check ci.ensure autocorrelator.install path/to/autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -39,12 +68,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184"
+      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "check ci.install fuchsia/infra/autocorrelator.ensure package directory",
+    "name": "check ci.ensure autocorrelator.install path/to/autocorrelator.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -52,24 +81,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184",
+      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/infra/autocorrelator/${platform} git_revision:3b19be8ad77b1927378b00eaa4aa12bc24c27184",
+      "path/to/autocorrelator version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check ci.install fuchsia/infra/autocorrelator.ensure_installed",
+    "name": "check ci.ensure autocorrelator.install path/to/autocorrelator.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:3b1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/autocorrelator/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/autocorrelator\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -79,7 +108,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184/autocorrelator",
+      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-ci",
       "-base-commit",
       "foo",
@@ -131,7 +160,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184/autocorrelator",
+      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/foo.x64",
@@ -208,7 +237,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184/autocorrelator",
+      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/builder",
