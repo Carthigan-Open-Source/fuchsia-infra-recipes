@@ -28,10 +28,10 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Manifest project remote"),
-    "revision": Property(kind=str, help="Manifest project remote", default=None),
     "fint_params_paths": Property(
         kind=dict, help="Mapping from target arch to fint parameter file path"
     ),
+    "fuchsia_git_revision": Property(kind=str, help="Fuchsia revision", default=None),
     "clang_cas_digest": Property(kind=str, help="Clang CAS digest", default=None),
     "corpus_cas_digest": Property(
         kind=str, help="The Fuchsia corpus CAS digest", default=None
@@ -60,8 +60,8 @@ def RunSteps(
     api,
     manifest,
     remote,
-    revision,
     fint_params_paths,
+    fuchsia_git_revision,
     clang_cas_digest,
     corpus_cas_digest,
     warmstart_cas_digest,
@@ -106,7 +106,7 @@ def RunSteps(
         with api.context(cwd=checkout.root_dir):
             project_data = api.jiri.project(["fuchsia"]).json.output
             assert len(project_data) == 1
-            revision = project_data[0]["revision"]
+            fuchsia_git_revision = project_data[0]["revision"]
 
             package_data = api.jiri.package(
                 ["fuchsia/third_party/clang/${platform}"],
@@ -139,7 +139,7 @@ def RunSteps(
             llvm_project_dir = llvm_dir.join("llvm-project")
 
             with api.step.nest("git"), api.context(infra_steps=True):
-                revision = api.git.checkout(
+                api.git.checkout(
                     "https://llvm.googlesource.com/llvm-project",
                     path=llvm_project_dir,
                     ref=clang_version,
@@ -369,8 +369,8 @@ def RunSteps(
                     properties={
                         "manifest": manifest,
                         "remote": remote,
-                        "revision": revision,
                         "fint_params_paths": fint_params_paths,
+                        "fuchsia_git_revision": fuchsia_git_revision,
                         "clang_cas_digest": clang_cas_digest,
                         "corpus_cas_digest": corpus_cas_digest,
                         "warmstart_cas_digest": warmstart_cas_digest,
@@ -429,8 +429,8 @@ def RunSteps(
                     properties={
                         "manifest": manifest,
                         "remote": remote,
-                        "revision": revision,
                         "fint_params_paths": fint_params_paths,
+                        "fuchsia_git_revision": fuchsia_git_revision,
                         "clang_cas_digest": clang_cas_digest,
                         "corpus_cas_digest": corpus_cas_digest,
                         "warmstart_cas_digest": warmstart_cas_digest,
@@ -449,7 +449,7 @@ def RunSteps(
             "fuchsia/model/inlining",
             model_dir,
             [api.upload.DirectoryPath(model_dir)],
-            {"git_revision": revision},
+            {"git_revision": fuchsia_git_revision},
         )
 
     with api.step.nest("generate"):
@@ -494,7 +494,7 @@ def RunSteps(
                 "fuchsia/model/inlining/%s" % platform,
                 inliner_model_dir,
                 [api.upload.DirectoryPath(inliner_model_dir)],
-                {"git_revision": revision},
+                {"git_revision": fuchsia_git_revision},
             )
 
 
@@ -516,11 +516,11 @@ def GenTests(api):
         + api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
-            revision="a" * 40,
             fint_params_paths={
                 "arm64": "specs/clang-ml-training-arm64.fint.textproto",
                 "x64": "specs/clang-ml-training-x64.fint.textproto",
             },
+            fuchsia_git_revision="a" * 40,
             clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
@@ -535,11 +535,11 @@ def GenTests(api):
         + api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
-            revision="a" * 40,
             fint_params_paths={
                 "arm64": "fint_params/clang-ml-training-arm64.textproto",
                 "x64": "fint_params/clang-ml-training-x64.textproto",
             },
+            fuchsia_git_revision="a" * 40,
             clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
