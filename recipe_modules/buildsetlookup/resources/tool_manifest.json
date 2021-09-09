@@ -1,0 +1,4 @@
+{
+	"path": "fuchsia/infra/buildsetlookup/${platform}",
+	"version": "git_revision:6d396fabbcf4777d512466990d247bdde55c3e46"
+}

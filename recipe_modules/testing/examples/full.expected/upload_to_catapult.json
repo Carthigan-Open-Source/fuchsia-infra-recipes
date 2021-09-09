@@ -1195,9 +1195,38 @@
   },
   {
     "cmd": [],
-    "name": "upload Linux test results.upload benchmark.catapult_json.install fuchsia/infra/catapult",
+    "name": "upload Linux test results.upload benchmark.catapult_json.ensure catapult",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::catapult]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "upload Linux test results.upload benchmark.catapult_json.ensure catapult.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/catapult\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload Linux test results.upload benchmark.catapult_json.ensure catapult.install path/to/catapult",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1210,12 +1239,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/catapult/latest"
+      "[CACHE]/cipd/path/to/catapult/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "upload Linux test results.upload benchmark.catapult_json.install fuchsia/infra/catapult.ensure package directory",
+    "name": "upload Linux test results.upload benchmark.catapult_json.ensure catapult.install path/to/catapult.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1223,24 +1252,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/catapult/latest",
+      "[CACHE]/cipd/path/to/catapult/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/infra/catapult/${platform} latest",
+      "path/to/catapult version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload Linux test results.upload benchmark.catapult_json.install fuchsia/infra/catapult.ensure_installed",
+    "name": "upload Linux test results.upload benchmark.catapult_json.ensure catapult.install path/to/catapult.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/catapult/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/catapult\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1250,7 +1279,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/catapult/latest/catapult",
+      "[CACHE]/cipd/path/to/catapult/version%3Apinned-version/catapult",
       "upload",
       "-url",
       "https://chromeperf.appspot.com",

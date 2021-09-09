@@ -4,16 +4,15 @@
 
 from recipe_engine import recipe_api
 
-BQUPLOAD_CIPD_PATH = "infra/tools/bqupload/${platform}"
-BQUPLOAD_CIPD_VERSION = "git_revision:d85fe78f303c3e969f815121e17c8b08868039ef"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class BquploadApi(recipe_api.RecipeApi):
     """BquploadApi provides support for BigQuery upload."""
 
-    @property
+    @cached_property
     def _bqupload_tool(self):
-        return self.m.cipd.ensure_tool(BQUPLOAD_CIPD_PATH, BQUPLOAD_CIPD_VERSION)
+        return self.m.ensure_tool("bqupload", self.resource("tool_manifest.json"))
 
     def insert(self, step_name, project, dataset, table, rows, **kwargs):
         """Inserts rows into a BigQuery table.

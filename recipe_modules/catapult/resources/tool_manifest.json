@@ -1,0 +1,4 @@
+{
+	"path": "fuchsia/infra/catapult/${platform}",
+	"version": "latest"
+}

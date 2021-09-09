@@ -258,9 +258,38 @@
   },
   {
     "cmd": [],
-    "name": "lookup builds.install fuchsia/infra/buildsetlookup",
+    "name": "lookup builds.ensure buildsetlookup",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::buildsetlookup]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "lookup builds.ensure buildsetlookup.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/buildsetlookup\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup builds.ensure buildsetlookup.install path/to/buildsetlookup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -273,12 +302,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46"
+      "[CACHE]/cipd/path/to/buildsetlookup/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "lookup builds.install fuchsia/infra/buildsetlookup.ensure package directory",
+    "name": "lookup builds.ensure buildsetlookup.install path/to/buildsetlookup.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -286,24 +315,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46",
+      "[CACHE]/cipd/path/to/buildsetlookup/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/infra/buildsetlookup/${platform} git_revision:6d396fabbcf4777d512466990d247bdde55c3e46",
+      "path/to/buildsetlookup version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "lookup builds.install fuchsia/infra/buildsetlookup.ensure_installed",
+    "name": "lookup builds.ensure buildsetlookup.install path/to/buildsetlookup.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:6d3\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/buildsetlookup/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/buildsetlookup\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -320,7 +349,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46/buildsetlookup",
+      "[CACHE]/cipd/path/to/buildsetlookup/version%3Apinned-version/buildsetlookup",
       "-builder-id",
       "a/b/c",
       "-build-set",

@@ -4,8 +4,7 @@
 
 from recipe_engine import recipe_api
 
-BUILDSETLOOKUP_PATH = "fuchsia/infra/buildsetlookup/${platform}"
-BUILDSETLOOKUP_VERSION = "git_revision:6d396fabbcf4777d512466990d247bdde55c3e46"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class BuildSetLookupApi(recipe_api.RecipeApi):
@@ -69,6 +68,6 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                         )
                 return step.stdout
 
-    @property
+    @cached_property
     def _buildsetlookup_client(self):
-        return self.m.cipd.ensure_tool(BUILDSETLOOKUP_PATH, BUILDSETLOOKUP_VERSION)
+        return self.m.ensure_tool("buildsetlookup", self.resource("tool_manifest.json"))

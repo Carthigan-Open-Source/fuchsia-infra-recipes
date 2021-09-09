@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 CATAPULT_URL = "https://chromeperf.appspot.com"
 
 
@@ -26,9 +28,9 @@ class CatapultApi(recipe_api.RecipeApi):
         with self.m.context(infra_steps=True):
             return self.m.step(name, cmd, **kwargs)
 
-    @property
+    @cached_property
     def _catapult(self):
-        return self.m.cipd.ensure_tool("fuchsia/infra/catapult/${platform}", "latest")
+        return self.m.ensure_tool("catapult", self.resource("tool_manifest.json"))
 
     def upload(self, input_file, timeout=None, **kwargs):
         """Uploads performance JSON data to a dashboard.
