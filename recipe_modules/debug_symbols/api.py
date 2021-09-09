@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-DEBUGSYMS_VERSION = "git_revision:cd8fdd61ae1e1553987cdaffdf4ac1b9396dab66"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class DebugSymbolsApi(recipe_api.RecipeApi):
@@ -70,8 +70,6 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
                 args.extend(build_id_dirs)
                 self.m.step(bucket, args)
 
-    @property
+    @cached_property
     def _debugsyms_tool(self):
-        return self.m.cipd.ensure_tool(
-            "fuchsia/tools/debugsyms/${platform}", DEBUGSYMS_VERSION
-        )
+        return self.m.ensure_tool("debugsyms", self.resource("tool_manifest.json"))

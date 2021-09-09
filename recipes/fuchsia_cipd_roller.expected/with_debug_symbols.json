@@ -762,9 +762,39 @@
   },
   {
     "cmd": [],
-    "name": "preroll fetch and upload debug symbols.upload debug symbols.install fuchsia/tools/debugsyms",
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.ensure debugsyms",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::debug_symbols]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.ensure debugsyms.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/debugsyms\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.ensure debugsyms.install path/to/debugsyms",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -777,13 +807,13 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3Acd8fdd61ae1e1553987cdaffdf4ac1b9396dab66"
+      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "preroll fetch and upload debug symbols.upload debug symbols.install fuchsia/tools/debugsyms.ensure package directory",
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.ensure debugsyms.install path/to/debugsyms.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -791,9 +821,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3Acd8fdd61ae1e1553987cdaffdf4ac1b9396dab66",
+      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/tools/debugsyms/${platform} git_revision:cd8fdd61ae1e1553987cdaffdf4ac1b9396dab66",
+      "path/to/debugsyms version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -801,15 +831,15 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "preroll fetch and upload debug symbols.upload debug symbols.install fuchsia/tools/debugsyms.ensure_installed",
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.ensure debugsyms.install path/to/debugsyms.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:cd8\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/debugsyms/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/debugsyms\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -819,7 +849,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3Acd8fdd61ae1e1553987cdaffdf4ac1b9396dab66/debugsyms",
+      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version/debugsyms",
       "upload",
       "-bucket",
       "foo-bucket",
@@ -835,7 +865,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3Acd8fdd61ae1e1553987cdaffdf4ac1b9396dab66/debugsyms",
+      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version/debugsyms",
       "upload",
       "-bucket",
       "bar-bucket",
@@ -934,7 +964,37 @@
   },
   {
     "cmd": [],
-    "name": "install infra/tools/luci/gerrit"
+    "name": "ensure gerrit"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "ensure gerrit.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gerrit\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure gerrit.install path/to/gerrit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -946,13 +1006,13 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version"
+      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "install infra/tools/luci/gerrit.ensure package directory",
+    "name": "ensure gerrit.install path/to/gerrit.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -960,9 +1020,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version",
+      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version",
       "-ensure-file",
-      "infra/tools/luci/gerrit/${platform} pinned-gerrit-version",
+      "path/to/gerrit version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -970,15 +1030,15 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "install infra/tools/luci/gerrit.ensure_installed",
+    "name": "ensure gerrit.install path/to/gerrit.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-gerrit-ve\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gerrit\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -988,7 +1048,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
+      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version/gerrit",
       "change-query",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -1052,7 +1112,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
+      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version/gerrit",
       "change-detail",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -1094,7 +1154,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3Acd8fdd61ae1e1553987cdaffdf4ac1b9396dab66/debugsyms",
+      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version/debugsyms",
       "upload",
       "-bucket",
       "baz-bucket",

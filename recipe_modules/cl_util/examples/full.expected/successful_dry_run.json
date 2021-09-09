@@ -1,7 +1,36 @@
 [
   {
     "cmd": [],
-    "name": "install fuchsia/infra/cl-util"
+    "name": "ensure cl-util"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::cl_util]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure cl-util.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cl-util\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure cl-util.install path/to/cl-util",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -13,12 +42,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A72959a38896fc76d7fb2074f917ca2aa4b676776"
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "install fuchsia/infra/cl-util.ensure package directory",
+    "name": "ensure cl-util.install path/to/cl-util.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -26,24 +55,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A72959a38896fc76d7fb2074f917ca2aa4b676776",
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/infra/cl-util/${platform} git_revision:72959a38896fc76d7fb2074f917ca2aa4b676776",
+      "path/to/cl-util version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install fuchsia/infra/cl-util.ensure_installed",
+    "name": "ensure cl-util.install path/to/cl-util.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:729\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/cl-util/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cl-util\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -53,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A72959a38896fc76d7fb2074f917ca2aa4b676776/cl-util",
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version/cl-util",
       "create-cl",
       "-gerrit-host",
       "fuchsia-review.googlesource.com",
@@ -86,7 +115,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A72959a38896fc76d7fb2074f917ca2aa4b676776/cl-util",
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version/cl-util",
       "trigger-cq",
       "-gerrit-host",
       "fuchsia-review.googlesource.com",
@@ -500,7 +529,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A72959a38896fc76d7fb2074f917ca2aa4b676776/cl-util",
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version/cl-util",
       "abandon-cl",
       "-gerrit-host",
       "fuchsia-review.googlesource.com",

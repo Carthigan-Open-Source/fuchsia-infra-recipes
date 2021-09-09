@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-GSUTIL_CIPD_VERSION = "version:4.60"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class GSUtilApi(recipe_api.RecipeApi):
@@ -39,9 +39,9 @@ class GSUtilApi(recipe_api.RecipeApi):
             **kwargs
         )
 
-    @property
+    @cached_property
     def _gsutil_tool(self):
-        return self.m.cipd.ensure_tool("infra/3pp/tools/gsutil", GSUTIL_CIPD_VERSION)
+        return self.m.ensure_tool("gsutil", self.resource("tool_manifest.json"))
 
     @recipe_api.non_step
     def normalize(self, url):

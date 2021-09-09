@@ -1,0 +1,4 @@
+{
+	"path": "infra/tools/luci/gitiles/${platform}",
+	"version": "latest"
+}

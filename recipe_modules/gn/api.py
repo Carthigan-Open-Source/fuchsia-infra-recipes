@@ -4,8 +4,7 @@
 
 from recipe_engine import recipe_api
 
-GN_CIPD_PATH = "gn/gn/${platform}"
-GN_CIPD_VERSION = "git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class GNApi(recipe_api.RecipeApi):
@@ -19,8 +18,8 @@ class GNApi(recipe_api.RecipeApi):
 
     def __call__(self, *args, **kwargs):
         name = kwargs.pop("name", "gn " + args[0])
-        cmd = [self._gn_path()]
-        return self.m.step(name, cmd + list(args or []), **kwargs)
+        return self.m.step(name, [self._gn_path] + list(args or []), **kwargs)
 
+    @cached_property
     def _gn_path(self):
-        return self.m.cipd.ensure_tool(GN_CIPD_PATH, GN_CIPD_VERSION)
+        return self.m.ensure_tool("gn", self.resource("tool_manifest.json"))

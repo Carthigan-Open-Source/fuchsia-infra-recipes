@@ -120,9 +120,38 @@
   },
   {
     "cmd": [],
-    "name": "ensure goma base images.install infra/gcloud",
+    "name": "ensure goma base images.ensure gcloud",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gcloud]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure goma base images.ensure gcloud.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gcloud\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure goma base images.ensure gcloud.install path/to/gcloud",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -135,12 +164,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0"
+      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure goma base images.install infra/gcloud.ensure package directory",
+    "name": "ensure goma base images.ensure gcloud.install path/to/gcloud.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -148,24 +177,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0",
+      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version",
       "-ensure-file",
-      "infra/gcloud/${platform} version:266.0.0.chromium0",
+      "path/to/gcloud version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure goma base images.install infra/gcloud.ensure_installed",
+    "name": "ensure goma base images.ensure gcloud.install path/to/gcloud.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:266.0.0.\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gcloud/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gcloud\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -177,7 +206,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/lib/gcloud.py",
+      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
       "describe",
@@ -235,7 +264,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/lib/gcloud.py",
+      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
       "describe",
@@ -339,7 +368,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/lib/gcloud.py",
+      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
       "describe",
@@ -693,9 +722,39 @@
   },
   {
     "cmd": [],
-    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install infra/3pp/tools/gsutil",
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/goma",
+    "infra_step": true,
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gsutil\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.install path/to/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -708,13 +767,13 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60"
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version"
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install infra/3pp/tools/gsutil.ensure package directory",
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.install path/to/gsutil.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -722,9 +781,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version",
       "-ensure-file",
-      "infra/3pp/tools/gsutil version:4.60",
+      "path/to/gsutil version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -732,15 +791,15 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install infra/3pp/tools/gsutil.ensure_installed",
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.install path/to/gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.60----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gsutil\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -754,7 +813,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
@@ -779,7 +838,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
@@ -841,7 +900,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",
@@ -1146,7 +1205,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:27.500000Z",
       "-o",
@@ -1171,7 +1230,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:29.000000Z",
       "-o",
@@ -1233,7 +1292,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:30.500000Z",
       "-o",

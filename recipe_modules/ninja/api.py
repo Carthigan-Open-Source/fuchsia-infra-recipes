@@ -4,8 +4,7 @@
 
 from recipe_engine import recipe_api
 
-NINJA_CIPD_PATH = "infra/ninja/${platform}"
-NINJA_CIPD_VERSION = "version:1.9.0"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class NinjaApi(recipe_api.RecipeApi):
@@ -30,7 +29,7 @@ class NinjaApi(recipe_api.RecipeApi):
         """
         # Construct command for ninja
         ninja_command = [
-            self._ninja_path(),
+            self._ninja_path,
             "-C",
             build_dir,
         ]
@@ -85,5 +84,6 @@ class NinjaApi(recipe_api.RecipeApi):
 
         return ninja_step_result
 
+    @cached_property
     def _ninja_path(self):
-        return self.m.cipd.ensure_tool(NINJA_CIPD_PATH, NINJA_CIPD_VERSION)
+        return self.m.ensure_tool("ninja", self.resource("tool_manifest.json"))

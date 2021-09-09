@@ -4,7 +4,7 @@
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "recipe_engine/cipd",
+    "fuchsia/ensure_tool",
     "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",

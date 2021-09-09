@@ -11,7 +11,7 @@ class EnsureToolApi(recipe_api.RecipeApi):
     def __init__(self, *args, **kwargs):
         super(EnsureToolApi, self).__init__(*args, **kwargs)
 
-    def __call__(self, tool_name, manifest):
+    def __call__(self, tool_name, manifest, executable_path=None):
         with self.m.step.nest("ensure %s" % tool_name):
             data = self.m.file.read_json(
                 "read manifest",
@@ -21,4 +21,6 @@ class EnsureToolApi(recipe_api.RecipeApi):
                     "version": "version:pinned-version",
                 },
             )
-            return self.m.cipd.ensure_tool(data["path"], data["version"])
+            return self.m.cipd.ensure_tool(
+                data["path"], data["version"], executable_path=executable_path
+            )

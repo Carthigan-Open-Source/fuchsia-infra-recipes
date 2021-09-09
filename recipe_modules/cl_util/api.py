@@ -6,16 +6,13 @@ from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import pluralize
+from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
 
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
-
-CL_UTIL_PATH = "fuchsia/infra/cl-util/${platform}"
-CL_UTIL_VERSION = "git_revision:72959a38896fc76d7fb2074f917ca2aa4b676776"
 
 
 class CLUtilApi(recipe_api.RecipeApi):
@@ -246,6 +243,6 @@ class CLUtilApi(recipe_api.RecipeApi):
         ] + args
         return self.m.step(step_name, cmd, infra_step=infra_step)
 
-    @property
+    @cached_property
     def _cl_util_tool(self):
-        return self.m.cipd.ensure_tool(CL_UTIL_PATH, CL_UTIL_VERSION)
+        return self.m.ensure_tool("cl-util", self.resource("tool_manifest.json"))

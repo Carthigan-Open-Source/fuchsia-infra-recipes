@@ -489,9 +489,39 @@
   },
   {
     "cmd": [],
-    "name": "build goma-client.install gn/gn",
+    "name": "build goma-client.ensure gn",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gn]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/goma/client",
+    "infra_step": true,
+    "name": "build goma-client.ensure gn.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gn\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build goma-client.ensure gn.install path/to/gn",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -504,13 +534,13 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/gn/gn/git_revision%3A222ae505623476f08fd5db3544d7a9e6a0b50472"
+      "[CACHE]/cipd/path/to/gn/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/goma/client",
     "infra_step": true,
-    "name": "build goma-client.install gn/gn.ensure package directory",
+    "name": "build goma-client.ensure gn.install path/to/gn.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -518,9 +548,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/gn/gn/git_revision%3A222ae505623476f08fd5db3544d7a9e6a0b50472",
+      "[CACHE]/cipd/path/to/gn/version%3Apinned-version",
       "-ensure-file",
-      "gn/gn/${platform} git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472",
+      "path/to/gn version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -528,15 +558,15 @@
     ],
     "cwd": "[START_DIR]/goma/client",
     "infra_step": true,
-    "name": "build goma-client.install gn/gn.ensure_installed",
+    "name": "build goma-client.ensure gn.install path/to/gn.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:222\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"gn/gn/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gn\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -546,7 +576,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/gn/gn/git_revision%3A222ae505623476f08fd5db3544d7a9e6a0b50472/gn",
+      "[CACHE]/cipd/path/to/gn/version%3Apinned-version/gn",
       "--root=[START_DIR]/goma/client",
       "gen",
       "[START_DIR]/goma/client/out/Release",
@@ -560,9 +590,39 @@
   },
   {
     "cmd": [],
-    "name": "build goma-client.install infra/ninja",
+    "name": "build goma-client.ensure ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/goma/client",
+    "infra_step": true,
+    "name": "build goma-client.ensure ninja.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/ninja\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build goma-client.ensure ninja.install path/to/ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -575,13 +635,13 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/ninja/version%3A1.9.0"
+      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/goma/client",
     "infra_step": true,
-    "name": "build goma-client.install infra/ninja.ensure package directory",
+    "name": "build goma-client.ensure ninja.install path/to/ninja.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -589,9 +649,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/ninja/version%3A1.9.0",
+      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version",
       "-ensure-file",
-      "infra/ninja/${platform} version:1.9.0",
+      "path/to/ninja version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -599,15 +659,15 @@
     ],
     "cwd": "[START_DIR]/goma/client",
     "infra_step": true,
-    "name": "build goma-client.install infra/ninja.ensure_installed",
+    "name": "build goma-client.ensure ninja.install path/to/ninja.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/ninja\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -623,7 +683,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[CACHE]/cipd/infra/ninja/version%3A1.9.0/ninja",
+      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/goma/client/out/Release"
     ],

@@ -6,6 +6,8 @@ import base64
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 
 class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
@@ -19,9 +21,9 @@ class GitilesApi(recipe_api.RecipeApi):
 
         return self.m.utils.retry(run, max_attempts=max_attempts)
 
-    @property
+    @cached_property
     def _gitiles_path(self):
-        return self.m.cipd.ensure_tool("infra/tools/luci/gitiles/${platform}", "latest")
+        return self.m.ensure_tool("gitiles", self.resource("tool_manifest.json"))
 
     def log(self, url, treeish, limit=0, step_name=None, **kwargs):
         """Returns the most recent commits for treeish object.

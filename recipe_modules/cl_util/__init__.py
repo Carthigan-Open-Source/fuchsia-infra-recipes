@@ -4,8 +4,8 @@
 
 DEPS = [
     "fuchsia/display_util",
+    "fuchsia/ensure_tool",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/proto",
     "recipe_engine/step",
 ]

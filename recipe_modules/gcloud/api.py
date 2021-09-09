@@ -6,9 +6,6 @@ from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import cached_property
 
-# Pinned gcloud version.
-GCLOUD_VERSION = "version:266.0.0.chromium0"
-
 
 class GCloudApi(recipe_api.RecipeApi):
     """GCloudApi provides support for common gcloud operations."""
@@ -19,9 +16,9 @@ class GCloudApi(recipe_api.RecipeApi):
 
     @cached_property
     def _gcloud_executable(self):
-        gcloud_path = self.m.cipd.ensure_tool(
-            "infra/gcloud/${platform}",
-            GCLOUD_VERSION,
+        gcloud_path = self.m.ensure_tool(
+            "gcloud",
+            self.resource("tool_manifest.json"),
             executable_path="lib/gcloud.py",
         )
         return gcloud_path
