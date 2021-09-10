@@ -4,8 +4,7 @@
 
 from recipe_engine import recipe_api
 
-REPO_PATH = "fuchsia/infra/repo"
-REPO_VERSION = "git_revision:e58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class RepoApi(recipe_api.RecipeApi):
@@ -94,6 +93,6 @@ class RepoApi(recipe_api.RecipeApi):
                     )
             return snapshot
 
-    @property
+    @cached_property
     def _repo_tool(self):
-        return self.m.cipd.ensure_tool(REPO_PATH, REPO_VERSION)
+        return self.m.ensure_tool("repo", self.resource("tool_manifest.json"))

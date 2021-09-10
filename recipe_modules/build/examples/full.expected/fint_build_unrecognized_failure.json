@@ -942,9 +942,38 @@
   },
   {
     "cmd": [],
-    "name": "build.clang-crashreports.install fuchsia/tools/bsdtar",
+    "name": "build.clang-crashreports.ensure bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::tar]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.clang-crashreports.ensure bsdtar.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/bsdtar\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.clang-crashreports.ensure bsdtar.install path/to/bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -957,12 +986,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
+      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "build.clang-crashreports.install fuchsia/tools/bsdtar.ensure package directory",
+    "name": "build.clang-crashreports.ensure bsdtar.install path/to/bsdtar.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -970,24 +999,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
+      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/tools/bsdtar/${platform} latest",
+      "path/to/bsdtar version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.clang-crashreports.install fuchsia/tools/bsdtar.ensure_installed",
+    "name": "build.clang-crashreports.ensure bsdtar.install path/to/bsdtar.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/bsdtar\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -997,7 +1026,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version/bsdtar",
       "--create",
       "-f",
       "[CLEANUP]/reproducers_tmp_1/foo.tar.gz",

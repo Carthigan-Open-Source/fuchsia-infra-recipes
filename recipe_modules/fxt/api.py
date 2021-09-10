@@ -4,8 +4,7 @@
 
 from recipe_engine import recipe_api
 
-FXT_PATH = "fuchsia_internal/infra/fxt/${platform}"
-FXT_VERSION = "version:16"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class FxtApi(recipe_api.RecipeApi):
@@ -104,6 +103,6 @@ class FxtApi(recipe_api.RecipeApi):
             cmd.append("-use-staging-host")
         return self.m.step(step_name, cmd, infra_step=infra_step)
 
-    @property
+    @cached_property
     def _fxt_client(self):
-        return self.m.cipd.ensure_tool(FXT_PATH, FXT_VERSION)
+        return self.m.ensure_tool("fxt", self.resource("tool_manifest.json"))

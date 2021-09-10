@@ -858,9 +858,38 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.QEMU.run triage.install fuchsia/tools/bsdtar",
+    "name": "launch/collect.0.process results.QEMU.run triage.ensure bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::tar]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.run triage.ensure bsdtar.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/bsdtar\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.QEMU.run triage.ensure bsdtar.install path/to/bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
     ]
   },
   {
@@ -873,12 +902,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
+      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.run triage.install fuchsia/tools/bsdtar.ensure package directory",
+    "name": "launch/collect.0.process results.QEMU.run triage.ensure bsdtar.install path/to/bsdtar.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@6@@@"
+      "@@@STEP_NEST_LEVEL@7@@@"
     ]
   },
   {
@@ -886,24 +915,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
+      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/tools/bsdtar/${platform} latest",
+      "path/to/bsdtar version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.run triage.install fuchsia/tools/bsdtar.ensure_installed",
+    "name": "launch/collect.0.process results.QEMU.run triage.ensure bsdtar.install path/to/bsdtar.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_NEST_LEVEL@7@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/bsdtar\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -913,7 +942,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version/bsdtar",
       "--extract",
       "--verbose",
       "-f",

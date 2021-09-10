@@ -5,8 +5,8 @@
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
+    "fuchsia/ensure_tool",
     "fuchsia/gcloud",
-    "recipe_engine/cipd",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]

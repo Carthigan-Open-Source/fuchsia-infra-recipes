@@ -1114,9 +1114,38 @@
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.install fuchsia/third_party/kubectl",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.ensure kubectl",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::kubectl]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.ensure kubectl.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/kubectl\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.ensure kubectl.install path/to/kubectl",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1129,12 +1158,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.21.0-00"
+      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.install fuchsia/third_party/kubectl.ensure package directory",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.ensure kubectl.install path/to/kubectl.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -1142,24 +1171,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.21.0-00",
+      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/third_party/kubectl/${platform} version:1.21.0-00",
+      "path/to/kubectl version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.install fuchsia/third_party/kubectl.ensure_installed",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.ensure kubectl.install path/to/kubectl.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.21.0-0\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kubectl/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/kubectl\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1169,7 +1198,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.21.0-00/kubectl",
+      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version/kubectl",
       "patch",
       "-f",
       "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",

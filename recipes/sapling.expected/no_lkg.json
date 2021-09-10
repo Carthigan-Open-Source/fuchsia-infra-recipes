@@ -1,7 +1,36 @@
 [
   {
     "cmd": [],
-    "name": "install fuchsia/infra/lkg"
+    "name": "ensure lkg"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::lkg]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure lkg.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/lkg\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure lkg.install path/to/lkg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -13,12 +42,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/lkg/git_revision%3A22886bd1b229d02e28330e43b495bbeb86592ac4"
+      "[CACHE]/cipd/path/to/lkg/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "install fuchsia/infra/lkg.ensure package directory",
+    "name": "ensure lkg.install path/to/lkg.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -26,24 +55,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/lkg/git_revision%3A22886bd1b229d02e28330e43b495bbeb86592ac4",
+      "[CACHE]/cipd/path/to/lkg/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/infra/lkg/${platform} git_revision:22886bd1b229d02e28330e43b495bbeb86592ac4",
+      "path/to/lkg version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install fuchsia/infra/lkg.ensure_installed",
+    "name": "ensure lkg.install path/to/lkg.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:228\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/lkg/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/lkg\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -53,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/lkg/git_revision%3A22886bd1b229d02e28330e43b495bbeb86592ac4/lkg",
+      "[CACHE]/cipd/path/to/lkg/version%3Apinned-version/lkg",
       "build",
       "-builder",
       "//"
@@ -318,9 +347,38 @@
   },
   {
     "cmd": [],
-    "name": "file bugs.install fuchsia/infra/monorail",
+    "name": "file bugs.ensure monorail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::monorail]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "file bugs.ensure monorail.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/monorail\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "file bugs.ensure monorail.install path/to/monorail",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -333,12 +391,12 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/monorail/git_revision%3A8e034134591263b070e92593035f234088f4373c"
+      "[CACHE]/cipd/path/to/monorail/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "file bugs.install fuchsia/infra/monorail.ensure package directory",
+    "name": "file bugs.ensure monorail.install path/to/monorail.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -346,24 +404,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/monorail/git_revision%3A8e034134591263b070e92593035f234088f4373c",
+      "[CACHE]/cipd/path/to/monorail/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/infra/monorail/${platform} git_revision:8e034134591263b070e92593035f234088f4373c",
+      "path/to/monorail version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "file bugs.install fuchsia/infra/monorail.ensure_installed",
+    "name": "file bugs.ensure monorail.install path/to/monorail.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:8e0\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/monorail/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/monorail\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -373,7 +431,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/monorail/git_revision%3A8e034134591263b070e92593035f234088f4373c/monorail",
+      "[CACHE]/cipd/path/to/monorail/version%3Apinned-version/monorail",
       "new-issue",
       "-summary",
       "[sapling] Internal-only failures found in https://fxrev.dev/c/123456/2",

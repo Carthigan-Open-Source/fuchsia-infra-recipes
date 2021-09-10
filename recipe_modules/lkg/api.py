@@ -4,8 +4,7 @@
 
 from recipe_engine import recipe_api
 
-LKG_PATH = "fuchsia/infra/lkg/${platform}"
-LKG_VERSION = "git_revision:22886bd1b229d02e28330e43b495bbeb86592ac4"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class LKGApi(recipe_api.RecipeApi):
@@ -69,6 +68,6 @@ class LKGApi(recipe_api.RecipeApi):
             step_test_data=step_test_data,
         )
 
-    @property
+    @cached_property
     def _lkg_tool(self):
-        return self.m.cipd.ensure_tool(LKG_PATH, LKG_VERSION)
+        return self.m.ensure_tool("lkg", self.resource("tool_manifest.json"))

@@ -23,9 +23,39 @@
   },
   {
     "cmd": [],
-    "name": "checkout.install fuchsia/infra/repo",
+    "name": "checkout.ensure repo",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::repo]/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "name": "checkout.ensure repo.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/repo\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure repo.install path/to/repo",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -38,13 +68,13 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb"
+      "[CACHE]/cipd/path/to/repo/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
-    "name": "checkout.install fuchsia/infra/repo.ensure package directory",
+    "name": "checkout.ensure repo.install path/to/repo.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -52,9 +82,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb",
+      "[CACHE]/cipd/path/to/repo/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/infra/repo git_revision:e58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb",
+      "path/to/repo version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -62,15 +92,15 @@
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
-    "name": "checkout.install fuchsia/infra/repo.ensure_installed",
+    "name": "checkout.ensure repo.install path/to/repo.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e58\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/repo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/repo\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -80,7 +110,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb/repo",
+      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
       "init",
       "--manifest-url",
       "https://fuchsia.googlesource.com/foo",
@@ -96,7 +126,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb/repo",
+      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
       "sync"
     ],
     "cwd": "[START_DIR]/checkout",
@@ -142,7 +172,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb/repo",
+      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
       "list"
     ],
     "cwd": "[START_DIR]/checkout",

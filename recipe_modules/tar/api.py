@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 
 class TarApi(recipe_api.RecipeApi):
     """Provides steps to tar and untar files."""
@@ -14,10 +16,10 @@ class TarApi(recipe_api.RecipeApi):
         full_cmd = [self._bsdtar_path] + list(cmd)
         return self.m.step(step_name, full_cmd)
 
-    @property
+    @cached_property
     def _bsdtar_path(self):
         """Ensures that bsdtar is installed."""
-        return self.m.cipd.ensure_tool("fuchsia/tools/bsdtar/${platform}", "latest")
+        return self.m.ensure_tool("bsdtar", self.resource("tool_manifest.json"))
 
     def create(self, path, compression=None):
         """Returns TarArchive object that can be used to compress a set of files.

@@ -4,8 +4,7 @@
 
 from recipe_engine import recipe_api
 
-MONORAIL_PATH = "fuchsia/infra/monorail/${platform}"
-MONORAIL_VERSION = "git_revision:8e034134591263b070e92593035f234088f4373c"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class MonorailApi(recipe_api.RecipeApi):
@@ -46,6 +45,6 @@ class MonorailApi(recipe_api.RecipeApi):
         step.presentation.links["monorail link"] = link
         return link
 
-    @property
+    @cached_property
     def _monorail_tool(self):
-        return self.m.cipd.ensure_tool(MONORAIL_PATH, MONORAIL_VERSION)
+        return self.m.ensure_tool("monorail", self.resource("tool_manifest.json"))

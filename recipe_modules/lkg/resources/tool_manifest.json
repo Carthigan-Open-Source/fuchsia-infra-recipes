@@ -1,0 +1,4 @@
+{
+	"path": "fuchsia/infra/lkg/${platform}",
+	"version": "git_revision:22886bd1b229d02e28330e43b495bbeb86592ac4"
+}

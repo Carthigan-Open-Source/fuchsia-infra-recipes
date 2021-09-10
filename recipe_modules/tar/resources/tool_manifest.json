@@ -1,0 +1,4 @@
+{
+	"path": "fuchsia/tools/bsdtar/${platform}",
+	"version": "latest"
+}

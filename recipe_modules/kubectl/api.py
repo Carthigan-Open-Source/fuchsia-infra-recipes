@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-KUBECTL_VERSION = "version:1.21.0-00"
+from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class KubectlApi(recipe_api.RecipeApi):
@@ -26,12 +26,10 @@ class KubectlApi(recipe_api.RecipeApi):
         step_name = kwargs.pop("step_name", "kubectl %s" % args[0])
         return self.m.step(step_name, cmd + list(args), **kwargs)
 
-    @property
+    @cached_property
     def _kubectl_executable(self):
         self.m.gcloud.patch_gcloud_invoker()
-        return self.m.cipd.ensure_tool(
-            "fuchsia/third_party/kubectl/${platform}", KUBECTL_VERSION
-        )
+        return self.m.ensure_tool("kubectl", self.resource("tool_manifest.json"))
 
     @property
     def version(self):

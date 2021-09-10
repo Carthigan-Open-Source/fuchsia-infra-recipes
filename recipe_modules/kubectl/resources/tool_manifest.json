@@ -1,0 +1,4 @@
+{
+	"path": "fuchsia/third_party/kubectl/${platform}",
+	"version": "version:1.21.0-00"
+}
