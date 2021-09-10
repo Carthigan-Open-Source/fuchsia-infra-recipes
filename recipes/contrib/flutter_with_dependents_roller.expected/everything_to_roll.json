@@ -661,6 +661,8 @@
     "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/third_party/dart-pkg~main~I3551f14d756bcad4cb3622b69771006bd8ae2504@@@"
     ]
   },
@@ -907,6 +909,8 @@
     "name": "git push",
     "timeout": 180,
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I3551f14d756bcad4cb3622b69771006bd8ae2504@@@"
     ]
   },

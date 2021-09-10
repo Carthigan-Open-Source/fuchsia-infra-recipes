@@ -134,6 +134,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("successful_roll", execution_timeout=60 * 60)
         + properties(poll_timeout_secs=None)
+        + api.auto_roller.redirected_push("new-main")
         + api.auto_roller.success()
     )
 

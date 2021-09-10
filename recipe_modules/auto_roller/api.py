@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import enum
+import re
 import textwrap
 
 import attr
@@ -63,6 +64,16 @@ FAILURE_REASONS = {
     CQResult.TIMEOUT: "auto-roller timeout",
     CQResult.ABANDONED: "CL manually abandoned",
 }
+
+
+@attr.s
+class _ChangeId(object):
+    project = attr.ib(type=str)
+    branch = attr.ib(type=str)
+    id = attr.ib(type=str)
+
+    def __str__(self):
+        return "~".join((self.project, self.branch, self.id))
 
 
 @attr.s
@@ -570,7 +581,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
                     "CQ-Do-Not-Cancel-Tryjobs: true",
                     # Convert from a full change ID back to a partial change ID.
-                    "Change-Id: %s" % change_id.split("~")[-1],
+                    "Change-Id: %s" % change_id.id,
                 ]
             )
             if no_tryjobs:
@@ -604,6 +615,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             push_step = self._push(
                 upstream_ref, labels, notify_option=notify_option, cc=cc
             )
+            if "redirect" in push_step.presentation.logs:
+                upstream_ref = push_step.presentation.logs["redirect"]
+                change_id.branch = upstream_ref
 
             change = GerritChange(
                 api=self.m,
@@ -817,7 +831,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         Each Gerrit host only enforces change ID uniqueness per (repo, upstream_ref)
         combination, so a full change ID is required to uniquely identify a change.
         """
-        return "~".join([project, upstream_ref, change_id])
+        return _ChangeId(project, upstream_ref, change_id)
 
     def _push(self, upstream_ref, labels=None, notify_option=None, cc=None):
         labels = labels or {}
@@ -843,7 +857,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
         def do_push():
             # Gerrit sometimes rejects pushes with spurious "found private key"
             # errors, so we disable key checking.
-            return self.m.git.push(push_ref, options=["nokeycheck"], timeout=3 * 60)
+            step = self.m.git.push(
+                push_ref,
+                options=["nokeycheck"],
+                timeout=3 * 60,
+                stdout=self.m.raw_io.output_text(),
+            )
+            match = re.search(
+                r"Update redirected to refs/for/refs/heads/([-\w_]+)(%|\.)",
+                step.stdout,
+            )
+            if match:
+                step.presentation.logs["redirect"] = match.group(1)
+            step.presentation.logs["stdout"] = step.stdout
+            return step
 
         # Retry in case Gerrit backend replication delays cause the backend to
         # think that a recently restored CL is still closed.

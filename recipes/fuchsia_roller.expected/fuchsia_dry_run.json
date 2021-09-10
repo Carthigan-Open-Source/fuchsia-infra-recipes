@@ -662,6 +662,8 @@
     "name": "git push",
     "timeout": 180,
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
     ]
   },
