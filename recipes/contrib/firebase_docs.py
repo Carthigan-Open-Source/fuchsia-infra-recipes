@@ -71,7 +71,10 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("infra/nodejs/nodejs/${platform}", "latest")
         if "dartdoc" in generators:
-            pkgs.add_package("dart/dart-sdk/${platform}", "dev")
+            pkgs.add_package(
+                "dart/dart-sdk/${platform}",
+                "version:2.14.0-293.0.dev",
+            )
         api.cipd.ensure(cipd_dir, pkgs)
 
         # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
