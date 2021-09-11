@@ -110,12 +110,15 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                         if goos == "windows":
                             binary_name += ".exe"
                         binary_path = staging_dir.join(binary_name)
-                        args = (
-                            ["build", "-o", binary_path, "-gcflags=-trimpath=%s" % path]
-                            + (["-ldflags=-s -w"] if publish else [])
-                            + [pkg]
-                        )
-
+                        args = [
+                            "build",
+                            "-trimpath",
+                            "-o",
+                            binary_path,
+                            "-gcflags=-trimpath=%s" % path,
+                            "-ldflags=-s -w -buildid=",
+                            pkg,
+                        ]
                         # Build the package.
                         api.go(*args)
 

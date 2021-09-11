@@ -339,10 +339,11 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
       "-gcflags=-trimpath=path/to/tools",
-      "-ldflags=-s -w",
+      "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -463,10 +464,11 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
       "-gcflags=-trimpath=path/to/tools",
-      "-ldflags=-s -w",
+      "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -587,10 +589,11 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
       "-gcflags=-trimpath=path/to/tools",
-      "-ldflags=-s -w",
+      "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -711,10 +714,11 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc.exe",
       "-gcflags=-trimpath=path/to/tools",
-      "-ldflags=-s -w",
+      "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -816,10 +820,11 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
-      "-ldflags=-s -w",
+      "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -940,10 +945,11 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
-      "-ldflags=-s -w",
+      "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -1064,10 +1070,11 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
-      "-ldflags=-s -w",
+      "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
     "cwd": "[START_DIR]/path/to/tools",
