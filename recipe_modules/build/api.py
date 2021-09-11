@@ -173,8 +173,10 @@ class _FuchsiaBuildResults(object):
             self.checkout.root_dir,
             "--build-dir",
             self.build_dir,
-            "--json-output",
+            "--output",
             self._api.json.output(),
+            "--format",
+            "json",
         ]
         codesize_result = self._api.step(
             "codesize",

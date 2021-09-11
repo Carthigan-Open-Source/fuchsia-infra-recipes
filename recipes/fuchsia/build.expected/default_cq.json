@@ -1968,8 +1968,10 @@
       "[START_DIR]/fuchsia",
       "--build-dir",
       "[START_DIR]/fuchsia/out/not-default",
-      "--json-output",
-      "/path/to/tmp/json"
+      "--output",
+      "/path/to/tmp/json",
+      "--format",
+      "json"
     ],
     "name": "generate codesize report.codesize",
     "~followup_annotations": [
