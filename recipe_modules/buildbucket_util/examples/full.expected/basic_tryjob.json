@@ -126,7 +126,7 @@
     "cmd": [],
     "name": "summary",
     "~followup_annotations": [
-      "@@@STEP_TEXT@```<br/>\ud83d\ude0a\ud83d\ude0a\ud83d\ude0a\ud83d\ude0a...<br/>```<br/><br/>(message truncated)@@@"
+      "@@@STEP_TEXT@```<br/>\u2192\u2192\u2192...<br/>```<br/><br/>(message truncated)@@@"
     ]
   },
   {

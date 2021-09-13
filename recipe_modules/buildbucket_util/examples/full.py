@@ -58,7 +58,7 @@ def RunSteps(api):
     # Truncation should happen here, but the split must not be in the middle of
     # a unicode char's bytes or else the string will no longer be valid utf-8
     # and passing it into a Build proto's summary_markdown field will fail.
-    char = "😊"
+    char = "→"
     char_byte_count = len(char.encode("utf-8"))
     original_summary = char * 10
     truncation_message = "(message truncated)"
@@ -66,7 +66,7 @@ def RunSteps(api):
         original_summary, truncation_message, max_line_length=(5 * char_byte_count) - 1
     )
     assert truncated_summary == "```\n%s...\n```\n\n%s" % (
-        char * 4,
+        char * 3,
         truncation_message,
     ), truncated_summary
     api.step("summary", None).presentation.step_text = truncated_summary
