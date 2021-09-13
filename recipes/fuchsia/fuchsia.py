@@ -433,15 +433,12 @@ def GenTests(api):
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
-    def swarming_task_result(**kwargs):
-        return api.swarming.task_result(use_cas=True, **kwargs)
-
     def test_step_data(id="610", failure=False):
         shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]
         return download_step_data() + (
             api.testing.task_retry_step_data(
-                [swarming_task_result(id=id, name=shard_name, outputs=outputs)]
+                [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)]
             )
             + api.testing.test_step_data(shard_name=shard_name, failure=failure)
         )
@@ -626,7 +623,7 @@ def GenTests(api):
             # status.)
             + api.swarming_retry.collect_data(
                 [
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="500", name="Shard1", outputs=outputs, failure=True
                     )
                 ],
@@ -638,7 +635,7 @@ def GenTests(api):
             + api.swarming_retry.trigger_data("Shard1", "501", attempt=1, iteration=1)
             + api.swarming_retry.collect_data(
                 [
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="501", name="Shard1", outputs=outputs, failure=True
                     )
                 ],
@@ -648,7 +645,7 @@ def GenTests(api):
             # reached its max_attempts limit.  (The Swarming task returns a
             # success status but there are Fuchsia test failures.)
             + api.swarming_retry.collect_data(
-                [swarming_task_result(id="600", name="Shard2", outputs=outputs)],
+                [api.swarming.task_result(id="600", name="Shard2", outputs=outputs)],
                 iteration=2,
             )
             + api.testing.test_step_data(shard_name="Shard2", failure=True, iteration=2)
@@ -683,7 +680,7 @@ def GenTests(api):
             # status.)
             + api.swarming_retry.collect_data(
                 [
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="500", name="affected:Shard1", outputs=outputs, failure=True
                     )
                 ],
@@ -695,7 +692,7 @@ def GenTests(api):
             )
             + api.swarming_retry.collect_data(
                 [
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="501", name="affected:Shard1", outputs=outputs
                     )
                 ],
@@ -727,11 +724,19 @@ def GenTests(api):
             # Expectations for the Swarming "collect" steps.  The two tasks
             # complete in different invocations of "collect".
             + api.swarming_retry.collect_data(
-                [swarming_task_result(id=task_id1, name=shard_name, outputs=outputs)],
+                [
+                    api.swarming.task_result(
+                        id=task_id1, name=shard_name, outputs=outputs
+                    )
+                ],
                 iteration=0,
             )
             + api.swarming_retry.collect_data(
-                [swarming_task_result(id=task_id2, name=shard_name, outputs=outputs)],
+                [
+                    api.swarming.task_result(
+                        id=task_id2, name=shard_name, outputs=outputs
+                    )
+                ],
                 iteration=1,
             )
             # Expectations for the "process results" steps.

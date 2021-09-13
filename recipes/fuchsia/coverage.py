@@ -733,31 +733,28 @@ def RunSteps(
 
 
 def GenTests(api):
-    def swarming_task_result(**kwargs):
-        return api.swarming.task_result(use_cas=True, **kwargs)
-
     collect_steps = (
         api.step_data(
             "collect",
             api.swarming.collect(
                 [
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="610",
                         name="Linux",
                         outputs=["out/path/to/output/file"],
                     ),
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="710",
                         failure=True,
                         name="QEMU",
                         outputs=["out/path/to/output/file"],
                     ),
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="810",
                         name="QEMU-(2)",
                         outputs=["out/summary.json", "serial_log.txt"],
                     ),
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="910",
                         name="QEMU-(3)",
                         outputs=["out/summary.json"],

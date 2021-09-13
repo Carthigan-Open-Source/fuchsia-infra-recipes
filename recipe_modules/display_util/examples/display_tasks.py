@@ -46,9 +46,6 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    def swarming_task_result(**kwargs):
-        return api.swarming.task_result(use_cas=True, **kwargs)
-
     yield (
         api.status_check.test("test_infra_failure", status="infra_failure")
         + api.step_data(
@@ -58,10 +55,10 @@ def GenTests(api):
             "collect",
             api.swarming.collect(
                 [
-                    swarming_task_result(
+                    api.swarming.task_result(
                         id="0", name="task1", state=api.swarming.TaskState.KILLED
                     ),
-                    swarming_task_result(id="1", name="task2", failure=True),
+                    api.swarming.task_result(id="1", name="task2", failure=True),
                 ]
             ),
         )
@@ -75,8 +72,8 @@ def GenTests(api):
             "collect",
             api.swarming.collect(
                 [
-                    swarming_task_result(id="0", name="task1"),
-                    swarming_task_result(id="1", name="task2", failure=True),
+                    api.swarming.task_result(id="0", name="task1"),
+                    api.swarming.task_result(id="1", name="task2", failure=True),
                 ]
             ),
         )
@@ -86,6 +83,6 @@ def GenTests(api):
         + api.step_data("trigger tests", api.swarming.trigger(["task1"], initial_id=0))
         + api.step_data(
             "collect",
-            api.swarming.collect([swarming_task_result(id="0", name="task1")]),
+            api.swarming.collect([api.swarming.task_result(id="0", name="task1")]),
         )
     )
