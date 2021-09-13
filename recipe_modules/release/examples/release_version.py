@@ -2,8 +2,12 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
+from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
+
+from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
+
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/status_check",
@@ -40,37 +44,24 @@ def RunSteps(api, major, date, release, candidate):
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("pass")
-        + api.properties(major=0, date="20191019", release=0, candidate=1)
-    )
-    yield (
-        api.status_check.test("negative_major", status="infra_failure")
-        + api.properties(major=-1, date="20191019", release=0, candidate=1)
-        + api.expect_exception("AssertionError")
-    )
-    yield (
-        api.status_check.test("short_date", status="infra_failure")
-        + api.properties(major=0, date="2019", release=0, candidate=1)
-        + api.expect_exception("AssertionError")
-    )
-    yield (
-        api.status_check.test("long_date", status="infra_failure")
-        + api.properties(major=0, date="2019101920", release=0, candidate=1)
-        + api.expect_exception("AssertionError")
-    )
-    yield (
-        api.status_check.test("negative_release", status="infra_failure")
-        + api.properties(major=0, date="20191019", release=-1, candidate=1)
-        + api.expect_exception("AssertionError")
-    )
-    yield (
-        api.status_check.test("zero_candidate", status="infra_failure")
-        + api.properties(major=0, date="20191019", release=0, candidate=0)
-        + api.expect_exception("AssertionError")
-    )
-    yield (
-        api.status_check.test("negative_candidate", status="infra_failure")
-        + api.properties(major=0, date="20191019", release=0, candidate=-1)
-        + api.expect_exception("AssertionError")
-    )
+    def test(name, fail=False, major=0, date="20191019", release=0, candidate=1):
+        res = api.status_check.test(name, status="infra_failure" if fail else "success")
+        res += api.properties(
+            major=major, date=date, release=release, candidate=candidate
+        )
+        if fail:
+            res += api.expect_exception("AssertionError")
+        # Use DropExpectation to avoid generating expectation files, since the
+        # expectation files for this recipe would contain only stack traces.
+        # Stack traces are brittle because they include recipe file line
+        # numbers, and they're not very helpful to include in expectation files.
+        res += api.post_process(post_process.DropExpectation)
+        return res
+
+    yield test("pass")
+    yield test("negative_major", fail=True, major=-1)
+    yield test("short_date", fail=True, date="2019")
+    yield test("long_date", fail=True, date="2020191019209")
+    yield test("negative_release", fail=True, release=-1)
+    yield test("zero_candidate", fail=True, candidate=0)
+    yield test("negative_candidate", fail=True, candidate=-1)
