@@ -5,6 +5,8 @@
 
 from recipe_engine.recipe_api import Property
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/gerrit_auto_submit",
     "fuchsia/status_check",

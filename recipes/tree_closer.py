@@ -24,6 +24,7 @@ from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.tree_closer import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/gitiles",
@@ -670,7 +671,13 @@ def GenTests(api):
                 ),
                 (
                     "core.x64-asan",
-                    [failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})],
+                    [
+                        failure(
+                            steps=collections.OrderedDict(
+                                [("bar", "SUCCESS"), ("foo|x", "FAILURE")]
+                            )
+                        )
+                    ],
                 ),
             ]
         ),
@@ -697,7 +704,13 @@ def GenTests(api):
                 # `failed_step_regexp`.
                 (
                     "core.x64-asan",
-                    [failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})],
+                    [
+                        failure(
+                            steps=collections.OrderedDict(
+                                [("bar", "SUCCESS"), ("foo|x", "FAILURE")]
+                            )
+                        )
+                    ],
                 ),
             ],
         ),

@@ -158,6 +158,7 @@ def unicode_truncate(string, max_bytes):
     try:
         # For compatibility with python 2, where iterating over a utf-8 encoded
         # string yields every byte, rather than every unicode character.
+        # TODO(fxbug.dev/84595): Delete.
         original_chars = string.decode("utf-8")
     except AttributeError:
         original_chars = string

@@ -19,6 +19,8 @@ api.auto_roller.attempt_roll() which handles committing changes.
 
 from PB.recipes.fuchsia.third_party_repo_roller import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/gerrit",

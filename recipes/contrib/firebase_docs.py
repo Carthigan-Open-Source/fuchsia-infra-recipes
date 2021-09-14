@@ -346,7 +346,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
         api.path.mock_add_paths(cargo_path)
 
     skipped = []
-    for target, info in project["targets"].items():
+    for target, info in sorted(project["targets"].items()):
         # Look for Rust targets only.
         if "crate_root" not in info:
             continue

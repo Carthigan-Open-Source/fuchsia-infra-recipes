@@ -7,6 +7,8 @@ from future.moves.urllib.parse import urlparse
 
 from PB.recipes.fuchsia.run_script import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/gerrit",

@@ -592,7 +592,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     + ";".join(
                         [
                             "%s:%s" % (bucket, ",".join(builders))
-                            for bucket, builders in include_tryjobs.iteritems()
+                            for bucket, builders in include_tryjobs.items()
                         ]
                     )
                 )

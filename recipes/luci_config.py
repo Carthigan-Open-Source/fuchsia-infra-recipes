@@ -12,6 +12,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
 from PB.go.chromium.org.luci.cq.api.config.v2 import cq as cq_pb2
 from PB.recipes.fuchsia.luci_config import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",

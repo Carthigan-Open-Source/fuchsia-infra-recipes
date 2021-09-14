@@ -503,9 +503,22 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             # Prune the traceback so that the checked-in test expectations
             # don't contain source code line numbers, which often change.
             lines = text.splitlines()
+            # Convert exception name from
+            # "recipe_engine.recipe_api.InfraFailure" to just "InfraFailure" for
+            # backwards compatibility with Python 2.
+            # TODO(fxbug.dev/84595): Delete this hack once we no longer support
+            # Python 2.
+            last_line = lines[-1]
+            try:
+                exc_name, rest = last_line.split(":", 1)
+            except ValueError:  # No colon in the last line.
+                pass
+            else:
+                exc_name = exc_name.split(".")[-1]
+                last_line = "%s:%s" % (exc_name, rest)
             text = (
                 "%s\n... <traceback text omitted to simplify test expectations>\n%s"
-                % (lines[0], lines[-1])
+                % (lines[0], last_line)
             )
         return text
 

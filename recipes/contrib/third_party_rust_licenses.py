@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for checking licenses in the repo hosting third-party Rust crates."""
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/jiri",
     "fuchsia/status_check",

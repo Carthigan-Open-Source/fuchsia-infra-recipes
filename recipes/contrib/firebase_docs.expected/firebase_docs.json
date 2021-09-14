@@ -2699,23 +2699,6 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/tools/devshell/contrib/lib/rust/rustdoc.py",
-      "[START_DIR]/fuchsia/out/not-default/cargo/7440f0edc7287dad653f07356a851990cd36df25/Cargo.toml",
-      "--no-deps",
-      "--out-dir",
-      "[START_DIR]/fuchsia/out/not-default"
-    ],
-    "env": {
-      "FUCHSIA_BUILD_DIR": "[START_DIR]/fuchsia/out/not-default",
-      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
-    },
-    "name": "rustdoc.rustdoc //topaz/target:lib",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/tools/devshell/contrib/lib/rust/rustdoc.py",
       "[START_DIR]/fuchsia/out/not-default/cargo/153bb5a63ce27b3ef1024f12ca871ab7529a7fe6/Cargo.toml",
       "--no-deps",
       "--out-dir",
@@ -2726,6 +2709,23 @@
       "FUCHSIA_DIR": "[START_DIR]/fuchsia"
     },
     "name": "rustdoc.rustdoc //topaz/target:bin",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/tools/devshell/contrib/lib/rust/rustdoc.py",
+      "[START_DIR]/fuchsia/out/not-default/cargo/7440f0edc7287dad653f07356a851990cd36df25/Cargo.toml",
+      "--no-deps",
+      "--out-dir",
+      "[START_DIR]/fuchsia/out/not-default"
+    ],
+    "env": {
+      "FUCHSIA_BUILD_DIR": "[START_DIR]/fuchsia/out/not-default",
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
+    },
+    "name": "rustdoc.rustdoc //topaz/target:lib",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

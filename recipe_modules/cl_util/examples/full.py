@@ -6,6 +6,8 @@ from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
 from recipe_engine.recipe_api import Property
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/cl_util",
     "fuchsia/status_check",
