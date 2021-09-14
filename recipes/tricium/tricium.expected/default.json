@@ -1619,7 +1619,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"files\": [\n    {\n      \"path\": \"BUILD.gn\"\n    }, \n    {\n      \"path\": \"hello.go\"\n    }\n  ], \n  \"commitMessage\": \"[foo] Add tests\"\n}",
+      "{\n  \"commitMessage\": \"[foo] Add tests\",\n  \"files\": [\n    {\n      \"path\": \"BUILD.gn\"\n    },\n    {\n      \"path\": \"hello.go\"\n    }\n  ]\n}",
       "[START_DIR]/fuchsia/path/to/topaz/tricium/data/files.json"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/topaz",
@@ -1628,15 +1628,15 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@files.json@{@@@",
+      "@@@STEP_LOG_LINE@files.json@  \"commitMessage\": \"[foo] Add tests\",@@@",
       "@@@STEP_LOG_LINE@files.json@  \"files\": [@@@",
       "@@@STEP_LOG_LINE@files.json@    {@@@",
       "@@@STEP_LOG_LINE@files.json@      \"path\": \"BUILD.gn\"@@@",
-      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    },@@@",
       "@@@STEP_LOG_LINE@files.json@    {@@@",
       "@@@STEP_LOG_LINE@files.json@      \"path\": \"hello.go\"@@@",
       "@@@STEP_LOG_LINE@files.json@    }@@@",
-      "@@@STEP_LOG_LINE@files.json@  ], @@@",
-      "@@@STEP_LOG_LINE@files.json@  \"commitMessage\": \"[foo] Add tests\"@@@",
+      "@@@STEP_LOG_LINE@files.json@  ]@@@",
       "@@@STEP_LOG_LINE@files.json@}@@@",
       "@@@STEP_LOG_END@files.json@@@"
     ]
@@ -1831,7 +1831,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Format/GNFormat\\\", \\n\\\"path\\\": \\\"BUILD.gn\\\", \\n\\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=BUILD.gn\\\"\\n}\\n]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Format/GNFormat\\\",\\n\\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=BUILD.gn\\\",\\n\\\"path\\\": \\\"BUILD.gn\\\"\\n}\\n]\\n}\"@@@"
     ]
   },
   {
