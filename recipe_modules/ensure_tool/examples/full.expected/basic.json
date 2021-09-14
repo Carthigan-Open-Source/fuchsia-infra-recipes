@@ -81,6 +81,24 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"path\": \"path/to/tool\", \"version\": \"version:1\"}",
+      "[START_DIR]/tool_manifest.json"
+    ],
+    "infra_step": true,
+    "name": "write manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@tool_manifest.json@{\"path\": \"path/to/tool\", \"version\": \"version:1\"}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]
