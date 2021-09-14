@@ -406,6 +406,10 @@ def display_performance_results(
         display_step_name,
         perfcompare_tool_dir.join("perfcompare.py"),
         ["compare_perf"] + dirs_to_display,
+        # Set venv=True to specify using vpython for running
+        # perfcompare.py, so that perfcompare's .vpython file gets
+        # used for specifying Python and library versions.
+        venv=True,
     )
 
 
