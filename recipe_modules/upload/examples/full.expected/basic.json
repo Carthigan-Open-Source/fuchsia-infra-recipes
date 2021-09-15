@@ -211,32 +211,6 @@
     ]
   },
   {
-    "cmd": [
-      "rdb",
-      "stream",
-      "-var",
-      "board:x64.gni",
-      "-var",
-      "bucket:ci",
-      "-var",
-      "builder:builder",
-      "-var",
-      "product:core.gni",
-      "-new",
-      "-realm",
-      "project:ci",
-      "-include",
-      "--",
-      "resultdb",
-      "--output=[CLEANUP]",
-      "--summary=summary1.json",
-      "--summary=summary2.json",
-      "--tag=key1:var1",
-      "--tag=key2:var2"
-    ],
-    "name": "resultdb"
-  },
-  {
     "name": "$result"
   }
 ]

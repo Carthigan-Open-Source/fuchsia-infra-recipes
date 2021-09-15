@@ -243,13 +243,13 @@ class FuchsiaTestResults(object):
                 self._api.file.write_json(
                     "write %s" % TEST_SUMMARY_JSON, summary_path, self.summary
                 )
-                self._api.upload.test_results_to_resultdb(
-                    resultdb_bin_path=orchestration_inputs.resultdb,
-                    outputs_dir=self.results_dir,
-                    summary_filepaths=[summary_path],
-                    base_variant=resultdb_base_variant,
-                    tags=resultdb_tags,
-                )
+                if self._api.resultdb.enabled and orchestration_inputs.resultdb:
+                    self._upload_to_resultdb(
+                        summary_path,
+                        orchestration_inputs,
+                        resultdb_base_variant,
+                        resultdb_tags,
+                    )
             snapshot_zip = self.results_dir.join(
                 self._api.testing_requests.SNAPSHOT_NAME
             )
@@ -278,6 +278,27 @@ class FuchsiaTestResults(object):
 
             if upload_to_catapult:
                 self._api.upload.test_outputs_to_catapult(self.results_dir)
+
+    def _upload_to_resultdb(
+        self, summary_path, orchestration_inputs, base_variant, tags
+    ):
+        cmd = [orchestration_inputs.resultdb]
+        base_variant = base_variant.copy()
+        base_variant.update(
+            {
+                "bucket": self._api.buildbucket.build.builder.bucket,
+                "builder": self._api.buildbucket.build.builder.builder,
+            }
+        )
+        if self.results_dir:
+            cmd.append("--output=%s" % self.results_dir)
+        cmd.append("--summary=%s" % summary_path)
+        for tag in tags:
+            cmd.append("--tag=%s" % tag)
+        self._api.step(
+            "resultdb",
+            self._api.resultdb.wrap(cmd, base_variant=base_variant, include=True),
+        )
 
     def _upload_outputs(self, gcs_bucket):
         self._api.upload.directory_to_gcs(

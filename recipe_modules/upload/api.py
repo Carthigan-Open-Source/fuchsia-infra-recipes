@@ -136,41 +136,6 @@ class UploadApi(recipe_api.RecipeApi):
         with self.m.step.nest("upload %s" % basename):
             self.m.catapult.upload(input_file=filepath, timeout="60s")
 
-    def test_results_to_resultdb(
-        self, resultdb_bin_path, summary_filepaths, outputs_dir, base_variant, tags
-    ):
-        """Upload summary.json file contents to ResultDB.
-
-        Requires ResultDB enabled builders.
-
-        Args:
-            resultdb_bin_path: Absolute path to resultdb tool.
-            summary_filepaths: Array containing summary.json file paths.
-            outputs_dir: Path to directory that contains test output.
-                This value will be joined with "output_files" field in summary.json
-            base_variant: A dictionary containing variant tags to upload to resultdb
-            tags: Array containing "key:value" pairs to add to testcase and test suite
-        """
-        if self.m.resultdb.enabled and resultdb_bin_path and summary_filepaths:
-            cmd = [resultdb_bin_path]
-            base_variant = base_variant.copy()
-            base_variant.update(
-                {
-                    "bucket": self.m.buildbucket.build.builder.bucket,
-                    "builder": self.m.buildbucket.build.builder.builder,
-                }
-            )
-            if outputs_dir:
-                cmd.append("--output=%s" % outputs_dir)
-            for summary in summary_filepaths:
-                cmd.append("--summary=%s" % summary)
-            for tag in tags:
-                cmd.append("--tag=%s" % tag)
-            self.m.step(
-                "resultdb",
-                self.m.resultdb.wrap(cmd, base_variant=base_variant, include=True),
-            )
-
     def cipd_package(
         self,
         pkg_name,
