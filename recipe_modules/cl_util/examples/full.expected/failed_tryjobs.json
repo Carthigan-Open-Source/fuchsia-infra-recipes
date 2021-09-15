@@ -12,7 +12,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::cl_util]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "ensure cl-util.read manifest",

@@ -4,6 +4,7 @@
 
 """Recipe to autoroll tools into a recipes repository."""
 
+from PB.infra.tool_metadata import ToolMetadata
 from PB.recipes.fuchsia.recipe_tools_roller import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
@@ -136,12 +137,12 @@ def GenTests(api):
     )
     read_manifest_c = api.step_data(
         "read module_c/resources/tool_manifest.read manifest",
-        api.file.read_json(
-            {
-                "path": "path/to/tool",
-                "version": "version:pinned-version",
-                "do_not_autoroll": True,
-            }
+        api.file.read_proto(
+            ToolMetadata(
+                path="path/to/tool",
+                version="version:pinned-version",
+                do_not_autoroll=True,
+            ),
         ),
     )
     yield (

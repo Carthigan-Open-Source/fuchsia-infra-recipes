@@ -36,7 +36,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::lkg]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "resolve source revision.ensure lkg.read manifest",
@@ -159,7 +159,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,

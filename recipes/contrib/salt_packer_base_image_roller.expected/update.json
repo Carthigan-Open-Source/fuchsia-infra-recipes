@@ -365,7 +365,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "ensure gcloud.read manifest",
@@ -591,7 +591,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,

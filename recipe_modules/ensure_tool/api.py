@@ -2,12 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from collections import namedtuple
-
 from recipe_engine import recipe_api
 
-
-ToolMetadata = namedtuple("ToolMetadata", ["path", "version", "do_not_autoroll"])
+from PB.infra.tool_metadata import ToolMetadata
 
 
 class EnsureToolApi(recipe_api.RecipeApi):
@@ -22,24 +19,21 @@ class EnsureToolApi(recipe_api.RecipeApi):
 
         Args:
             tool_name (str): Name of tool to pass to test data.
-            manifest (Path): Path to tool manifest JSON which has keys "path"
-              and "version".
+            manifest (Path): Path to tool manifest jsonpb which can be parsed
+              into a ToolMetadata proto message.
 
         Returns:
             ToolMetadata: Tool metadata from manifest.
         """
-        metadata = self.m.file.read_json(
+        return self.m.file.read_proto(
             "read manifest",
             manifest_path,
-            test_data={
-                "path": "path/to/%s" % tool_name,
-                "version": "version:pinned-version",
-            },
-        )
-        return ToolMetadata(
-            metadata["path"],
-            metadata["version"],
-            metadata.get("do_not_autoroll", False),
+            ToolMetadata,
+            "JSONPB",
+            test_proto=ToolMetadata(
+                path="path/to/%s" % tool_name,
+                version="version:pinned-version",
+            ),
         )
 
     def write_tool_metadata(self, manifest_path, path, version, do_not_autoroll=False):
@@ -47,23 +41,22 @@ class EnsureToolApi(recipe_api.RecipeApi):
         Write a tool metadata to a manifest.
 
         Args:
-            manifest_path (Path): Path to tool manifest JSON to write.
+            manifest_path (Path): Path to tool manifest jsonpb to write.
             path (str): Tool CIPD path.
             version (str): Tool CIPD version.
             do_not_autoroll (bool): Whether to instruct autorollers to ignore
               the tool.
         """
-        data = {
-            "path": path,
-            "version": version,
-        }
-        # Don't write this entry by default.
-        if do_not_autoroll:
-            data["do_not_autoroll"] = True
-        self.m.file.write_json(
+        tool_metadata = ToolMetadata(
+            path=path,
+            version=version,
+            do_not_autoroll=do_not_autoroll,
+        )
+        self.m.file.write_proto(
             "write manifest",
             manifest_path,
-            data,
+            tool_metadata,
+            "JSONPB",
         )
 
     def __call__(self, tool_name, manifest_path, executable_path=None):

@@ -153,7 +153,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "cwd": "[CACHE]/incremental",
     "infra_step": true,
@@ -496,7 +496,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "upload checkout results.ensure gsutil.read manifest",
@@ -1266,7 +1266,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

@@ -149,7 +149,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "shard multiplied:fuchsia-0000.ensure jiri.read manifest",
@@ -1046,7 +1046,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::tar]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.multiplied:fuchsia-0000.run triage.ensure bsdtar.read manifest",
@@ -1424,7 +1424,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "upload multiplied:fuchsia-0000 test results.ensure gsutil.read manifest",

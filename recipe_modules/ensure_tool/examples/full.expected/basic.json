@@ -12,7 +12,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "ensure tool.read manifest",
@@ -89,7 +89,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "read manifest",
@@ -109,13 +109,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"do_not_autoroll\": true, \"path\": \"path/to/tool\", \"version\": \"new-version\"}",
+      "{\n  \"do_not_autoroll\": true,\n  \"path\": \"path/to/tool\",\n  \"version\": \"new-version\"\n}",
       "[START_DIR]/tool_manifest.json"
     ],
     "infra_step": true,
     "name": "write manifest",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@tool_manifest.json@{\"do_not_autoroll\": true, \"path\": \"path/to/tool\", \"version\": \"new-version\"}@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"do_not_autoroll\": true,@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/tool\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"new-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
       "@@@STEP_LOG_END@tool_manifest.json@@@"
     ]
   },

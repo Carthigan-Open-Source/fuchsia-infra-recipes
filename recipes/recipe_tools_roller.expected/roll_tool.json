@@ -359,7 +359,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/checkout/recipe_modules/module_a/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "read module_a/resources/tool_manifest.read manifest",
@@ -471,7 +471,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/checkout/recipe_modules/module_b/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "read module_b/resources/tool_manifest.read manifest",
@@ -578,14 +578,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"path\": \"path/to/tool\", \"version\": \"version:new-version-to-pin\"}",
+      "{\n  \"path\": \"path/to/tool\",\n  \"version\": \"version:new-version-to-pin\"\n}",
       "[START_DIR]/checkout/recipe_modules/module_b/resources/tool_manifest.json"
     ],
     "infra_step": true,
     "name": "ensure module_b/resources/tool_manifest is latest.write manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{\"path\": \"path/to/tool\", \"version\": \"version:new-version-to-pin\"}@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/tool\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:new-version-to-pin\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
       "@@@STEP_LOG_END@tool_manifest.json@@@"
     ]
   },
@@ -605,7 +608,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/checkout/recipe_modules/module_c/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "read module_c/resources/tool_manifest.read manifest",
@@ -715,7 +718,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
-      "/path/to/tmp/"
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
