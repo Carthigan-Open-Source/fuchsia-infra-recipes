@@ -1050,7 +1050,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             for f in files:
                 archive.add(f, crashreports_dir)
             archive.tar("create %s" % tgz_basename)
-            self.m.upload.file_to_gcs(
+            self.m.gsutil.upload_namespaced_file(
                 source=tgz_path,
                 bucket=gcs_bucket,
                 subpath=tgz_basename,
@@ -1085,7 +1085,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         with self.m.context(cwd=gn_results.build_dir):
             self.m.step("fuchsia buildstats", command)
 
-        self.m.upload.file_to_gcs(
+        self.m.gsutil.upload_namespaced_file(
             source=output_path,
             bucket=gcs_bucket,
             subpath=output_name,
@@ -1151,7 +1151,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     # Upload the public key to GCS.
                     # Note that RELEASE_PUBKEY_PATH should always exist because a
                     # signature should only be generated if RELEASE_PUBKEY_PATH exists.
-                    self.m.upload.file_to_gcs(
+                    self.m.gsutil.upload_namespaced_file(
                         source=RELEASE_PUBKEY_PATH,
                         bucket=gcs_bucket,
                         subpath=RELEASE_PUBKEY_FILENAME,
@@ -1159,7 +1159,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     )
 
             # Upload the archive
-            self.m.upload.file_to_gcs(
+            self.m.gsutil.upload_namespaced_file(
                 source=path,
                 bucket=gcs_bucket,
                 subpath=self.m.path.basename(path),
@@ -1193,7 +1193,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         # Upload a system snapshot data to GCS.
         snapshot = self.m.file.read_text("read package snapshot file", snapshot_path)
-        self.m.upload.file_to_gcs(
+        self.m.gsutil.upload_namespaced_file(
             source=self.m.json.input(
                 {
                     "build_id": self.m.buildbucket.build.id,
@@ -1289,7 +1289,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if result.retcode != 0:
             return
 
-        self.m.upload.directory_to_gcs(
+        self.m.gsutil.upload_namespaced_directory(
             source=blobstats_output_dir,
             bucket=gcs_bucket,
             subpath=dir_name,
@@ -1316,7 +1316,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("upload traces") as presentation:
             for filename, path in paths_to_upload:
-                step = self.m.upload.file_to_gcs(
+                step = self.m.gsutil.upload_namespaced_file(
                     source=path,
                     bucket=gcs_bucket,
                     subpath=filename,

@@ -98,199 +98,45 @@
       "-h",
       "x-custom-field:custom-value",
       "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-r",
-      "-n",
-      "[CLEANUP]/file",
-      "gs://example/path/to/file"
-    ],
-    "infra_step": true,
-    "name": "gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_LINK@file_link@https://storage.cloud.google.com/example/path/to/file@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-h",
-      "Cache-Control:no-cache",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
-      "-h",
-      "x-goog-meta-Remove-Me",
-      "-h",
-      "x-goog-meta-Test-Field:value",
-      "-h",
-      "x-custom-field:custom-value",
-      "-o",
       "GSUtil:parallel_composite_upload_threshold=50M",
       "-o",
       "GSUtil:software_update_check_period=0",
-      "-m",
       "cp",
+      "-n",
+      "example",
+      "gs://[CLEANUP]/file/builds/8945511751514863184/path/to/file"
+    ],
+    "infra_step": true,
+    "name": "upload path/to/file to [CLEANUP]/file",
+    "~followup_annotations": [
+      "@@@STEP_LINK@path/to/file@https://storage.googleapis.com/[CLEANUP]/file/builds/8945511751514863184/path/to/file@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-m",
+      "rsync",
+      "-r",
+      "-u",
       "-j",
       "html",
-      "[CLEANUP]/file",
-      "gs://example/path/to/file"
-    ],
-    "infra_step": true,
-    "name": "gsutil cp (2)",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/example/path/to/file@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://example/some/random/path/**",
-      "gs://example/staging"
-    ],
-    "infra_step": true,
-    "name": "gsutil cp (3)"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://example/path/to/file",
-      "[CLEANUP]/file"
-    ],
-    "infra_step": true,
-    "name": "gsutil download url"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://example/staging/to/file",
-      "[CLEANUP]/erang"
-    ],
-    "infra_step": true,
-    "name": "gsutil cp (4)"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "signurl",
-      "path/to/key",
       "example",
-      "path/to/file"
+      "gs://[CLEANUP]/dir/builds/8945511751514863184/subpath"
     ],
     "infra_step": true,
-    "name": "gsutil signurl"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "rm",
-      "gs://example/staging/to/file"
-    ],
-    "infra_step": true,
-    "name": "gsutil rm"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "ls",
-      "gs://example/foo"
-    ],
-    "infra_step": true,
-    "name": "gsutil ls"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-r",
-      "gs://example/path/to/file",
-      "gs://example/staging/to/file"
-    ],
-    "infra_step": true,
-    "name": "gsutil cp (5)",
+    "name": "upload subpath to [CLEANUP]/dir",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/example/staging/to/file@@@"
+      "@@@STEP_LINK@subpath@https://console.cloud.google.com/storage/browser/[CLEANUP]/dir/builds/8945511751514863184/subpath@@@"
     ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-r",
-      "gs://example/path/to/file",
-      "tmp/"
-    ],
-    "infra_step": true,
-    "name": "gsutil cp (6)"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cat",
-      "gs://example/foo"
-    ],
-    "infra_step": true,
-    "name": "gsutil cat"
   },
   {
     "cmd": [
@@ -303,19 +149,57 @@
       "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
-      "rsync",
+      "-m",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "-j",
       "html",
-      "[CLEANUP]/dir_to_upload",
-      "gs://example/path/to/dir"
+      "example",
+      "gs://[CLEANUP]/dir/builds/8945511751514863184/subpath"
     ],
     "infra_step": true,
-    "name": "gsutil rsync",
+    "name": "upload subpath to [CLEANUP]/dir (2)",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/example/path/to/dir@@@"
+      "@@@STEP_LINK@subpath@https://storage.cloud.google.com/[CLEANUP]/dir/builds/8945511751514863184/subpath@@@"
     ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-r",
+      "gs://example/foo",
+      "gs://example/bar"
+    ],
+    "infra_step": true,
+    "name": "gsutil cp",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/example/bar@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-r",
+      "gs://example/foo",
+      "tmp/"
+    ],
+    "infra_step": true,
+    "name": "gsutil cp (2)"
   },
   {
     "name": "$result"

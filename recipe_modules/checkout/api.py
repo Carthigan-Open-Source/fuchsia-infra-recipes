@@ -92,7 +92,7 @@ class _CheckoutResults(object):
         with self._api.context(cwd=self._root_dir):
             source_manifest = self._api.jiri.source_manifest()
         with self._api.step.nest("upload source manifest"):
-            self._api.upload.file_to_gcs(
+            self._api.gsutil.upload_namespaced_file(
                 source=self._api.json.input(source_manifest),
                 bucket=gcs_bucket,
                 subpath="source_manifest.json",
@@ -103,7 +103,7 @@ class _CheckoutResults(object):
         """Upload snapshot to a given GCS bucket."""
         assert gcs_bucket
         with self._api.step.nest("upload checkout results") as presentation:
-            self._api.upload.file_to_gcs(
+            self._api.gsutil.upload_namespaced_file(
                 source=self.snapshot_file,
                 bucket=gcs_bucket,
                 subpath=self._api.path.basename(self.snapshot_file),

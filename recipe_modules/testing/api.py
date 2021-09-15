@@ -301,7 +301,7 @@ class FuchsiaTestResults(object):
         )
 
     def _upload_outputs(self, gcs_bucket):
-        self._api.upload.directory_to_gcs(
+        self._api.gsutil.upload_namespaced_directory(
             source=self.task_output_dir,
             bucket=gcs_bucket,
             # Namespace to avoid collision across shards and attempts.

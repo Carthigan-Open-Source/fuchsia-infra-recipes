@@ -48,6 +48,85 @@ class GSUtilApi(recipe_api.RecipeApi):
         """Constructs a GS path from composite parts."""
         return "/".join(p.strip("/") for p in parts)
 
+    def upload_namespaced_file(
+        self,
+        source,
+        bucket,
+        subpath,
+        namespace=None,
+        metadata=None,
+        no_clobber=True,
+        unauthenticated_url=False,
+        **kwargs
+    ):
+        """Uploads a file to GCS under a subpath specific to the given build.
+
+        Will upload the file to:
+        gs://<bucket>/<build id>/<subpath or basename of file>
+
+        Args:
+            source (Path): A path to the file to upload.
+            bucket (str): The name of the GCS bucket to upload to.
+            subpath (str): The end of the destination path within the
+                build-specific subdirectory.
+            namespace (str or None): A unique ID for this build. Defaults to the
+                current build ID or led run ID.
+            metadata (dict): A dictionary of metadata values to upload along
+                with the file.
+            no_clobber (bool): Skip upload if destination path already exists in
+                GCS.
+            unauthenticated_url (bool): Whether to present a URL that requires
+                no authentication in the GCP web UI.
+        """
+        return self.upload(
+            bucket=bucket,
+            src=source,
+            dst=self._namespaced_gcs_path(namespace, subpath),
+            link_name=subpath,
+            metadata=metadata,
+            no_clobber=no_clobber,
+            unauthenticated_url=unauthenticated_url,
+            name="upload %s to %s" % (subpath, bucket),
+            **kwargs
+        )
+
+    def upload_namespaced_directory(
+        self, source, bucket, subpath, namespace=None, rsync=True, **kwargs
+    ):
+        """Uploads a directory to GCS under a subpath specific to the given build.
+
+        Will upload the directory to:
+        gs://<bucket>/<build id>/<subpath>
+
+        Args:
+            source (Path): A path to the file to upload.
+            bucket (str): The name of the GCS bucket to upload to.
+            subpath (str): The end of the destination path within the
+                build-specific subdirectory.
+            namespace (str or None): A unique ID for this build. Defaults to the
+                current build ID or led run ID.
+            rsync (bool): Whether to use rsync, which is idempotent but
+                sometimes less reliable.
+        """
+        func = self.upload
+        if rsync:
+            func = self.rsync
+        return func(
+            bucket=bucket,
+            src=source,
+            dst=self._namespaced_gcs_path(namespace, subpath),
+            link_name=subpath,
+            recursive=True,
+            multithreaded=True,
+            no_clobber=True,
+            name="upload %s to %s" % (subpath, bucket),
+            **kwargs
+        )
+
+    def _namespaced_gcs_path(self, namespace, relative_path):
+        namespace = namespace or self.m.buildbucket_util.id
+        return "builds/%s/%s" % (namespace, relative_path)
+
     def _http_url(self, bucket, dest, unauthenticated_url=False):
         if unauthenticated_url:
             base = "https://storage.googleapis.com/%s/%s"
@@ -186,13 +265,12 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     def download(self, src_bucket, src, dest, recursive=False, **kwargs):
         """Downloads gcs bucket file to local disk.
+
         Args:
             src_bucket (str): gcs bucket name.
             src (str): gcs file or path name.
             recursive (bool): bool to indicate to copy recursively.
             dest (str): local file path root to copy to.
-        Returns:
-            builder step.
         """
         args = ["cp"]
         if recursive:
