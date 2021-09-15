@@ -113,12 +113,25 @@ def test_cached_property():
     assert calls["calls"] == 1
 
 
+# Test that the interface of traceback_format_exc() stays the same
+# whether or not its test mode is enabled.  As a side effect, this
+# enables its test mode (prune_tracebacks_for_testing()).
+def test_traceback_format_exc(api):
+    try:
+        raise AssertionError()
+    except AssertionError:
+        text = api.utils.traceback_format_exc()
+    assert isinstance(text, str)
+    assert "line " not in text, repr(text)
+
+
 def RunSteps(api):
     test_retry(api)
     test_memoize(api)
     test_nice_duration()
     test_pluralize()
     test_cached_property()
+    test_traceback_format_exc(api)
 
 
 def GenTests(api):

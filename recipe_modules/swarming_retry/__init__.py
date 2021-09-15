@@ -5,6 +5,7 @@
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
+    "fuchsia/utils",
     "recipe_engine/context",
     "recipe_engine/step",
     "recipe_engine/swarming",

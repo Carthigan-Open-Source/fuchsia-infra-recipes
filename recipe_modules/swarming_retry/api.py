@@ -6,7 +6,6 @@
 from future.moves.urllib.parse import urlparse
 import gc
 import itertools
-import traceback
 
 import attr
 from recipe_engine import recipe_api
@@ -230,7 +229,7 @@ class TaskTracker(object):
             self._successes_got > 0 and self._failures_got > 0
         )
 
-    def process_result(self, attempt, result, traceback_format_exc):
+    def process_result(self, attempt, result):
         with self._api.step.nest(result.name):
             self._in_progress_attempts.remove(attempt)
             attempt.result = result
@@ -250,7 +249,7 @@ class TaskTracker(object):
                         e.name.split(self.name + ".")[-1],
                         e.exc_result.retcode,
                     )
-                trace_lines = traceback_format_exc().splitlines()
+                trace_lines = self._api.utils.traceback_format_exc().splitlines()
                 attempt.logs["exception"] = trace_lines
                 error_step.presentation.logs["exception"] = trace_lines
             if attempt.success:
@@ -442,12 +441,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     def __init__(self, module_props, *args, **kwargs):
         super(RetrySwarmingApi, self).__init__(*args, **kwargs)
         self._task_ids_seen = set()
-        self._prune_tracebacks = False
         self._aggressive_gc = module_props.get("aggressive_gc", False)
-
-    def prune_tracebacks_for_testing(self):
-        assert self._test_data.enabled
-        self._prune_tracebacks = True
 
     def run_and_present_tasks(self, tasks, **kwargs):
         tasks = self.run_tasks(tasks, **kwargs)
@@ -496,31 +490,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                     task_id not in self._task_ids_seen
                 ), "Duplicate task ID seen: %s" % repr(task_id)
                 self._task_ids_seen.add(task_id)
-
-    def traceback_format_exc(self):
-        text = traceback.format_exc()
-        if self._prune_tracebacks:
-            # Prune the traceback so that the checked-in test expectations
-            # don't contain source code line numbers, which often change.
-            lines = text.splitlines()
-            # Convert exception name from
-            # "recipe_engine.recipe_api.InfraFailure" to just "InfraFailure" for
-            # backwards compatibility with Python 2.
-            # TODO(fxbug.dev/84595): Delete this hack once we no longer support
-            # Python 2.
-            last_line = lines[-1]
-            try:
-                exc_name, rest = last_line.split(":", 1)
-            except ValueError:  # No colon in the last line.
-                pass
-            else:
-                exc_name = exc_name.split(".")[-1]
-                last_line = "%s:%s" % (exc_name, rest)
-            text = (
-                "%s\n... <traceback text omitted to simplify test expectations>\n%s"
-                % (lines[0], last_line)
-            )
-        return text
 
     def _launch_and_collect(self, tasks, collect_output_dir, summary_presentation):
         """Launch necessary tasks and process those that complete.
@@ -591,7 +560,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             with self.m.step.nest("process results") as process_results_presentation:
                 for result in completed_results:
                     task, attempt = tasks_by_id[result.id]
-                    task.process_result(attempt, result, self.traceback_format_exc)
+                    task.process_result(attempt, result)
 
                     if attempt.success:
                         passed_tasks.append((task, attempt))
