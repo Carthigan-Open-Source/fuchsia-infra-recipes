@@ -13,6 +13,9 @@ message InputProperties {
 
     // Channel to publish to.
     string channel = 2;
+
+    // Optional. Channel to switch devices to.
+    string switch_channel = 3;
   }
 
   // Channel(s) to publish to.

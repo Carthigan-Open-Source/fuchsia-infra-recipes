@@ -26,7 +26,7 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
-PUBLISH_VERSION = "git_revision:34bf1feebb8b8db9c26b23a7d029ef8576deae90"
+PUBLISH_VERSION = "git_revision:63457a4484399343d929808330001e3edea66451"
 
 
 def RunSteps(api, props):
@@ -103,6 +103,8 @@ def RunSteps(api, props):
             cmd.append("-urgent-update")
         if props.stop_rollout:
             cmd.append("-stop-rollout")
+        if channel_info.switch_channel:
+            cmd += ["-switch-channel", channel_info.switch_channel]
         step = api.step(
             "%s for %s %s to %s"
             % (
@@ -266,7 +268,13 @@ def GenTests(api):
     yield (
         api.status_check.test("publish_from_release_version")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
+            channels=[
+                {
+                    "product_shortname": "product",
+                    "channel": "channel",
+                    "switch_channel": "switch-channel",
+                }
+            ],
             publish_cipd_tool="fuchsia/infra/publish",
             publish_cipd_version="version:1",
             release_version="1.20210101.0.1",
