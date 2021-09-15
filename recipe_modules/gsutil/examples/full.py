@@ -59,23 +59,10 @@ def RunSteps(api):
 
     api.gsutil(
         "cp",
-        api.gsutil.normalize(
-            "https://storage.cloud.google.com/" + bucket + "/" + cloud_file
-        ),
+        "gs://%s/%s" % (bucket, cloud_file),
         local_file,
         name="gsutil download url",
     )
-
-    # Non-normalized URL.
-    try:
-        api.gsutil(
-            "cp",
-            api.gsutil.normalize("https://someotherservice.localhost"),
-            local_file,
-            name="gsutil download url",
-        )
-    except AssertionError:
-        pass
 
     new_cloud_file = "staging/to/file"
     new_local_file = api.path["cleanup"].join("erang")

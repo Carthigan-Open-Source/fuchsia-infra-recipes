@@ -44,20 +44,6 @@ class GSUtilApi(recipe_api.RecipeApi):
         return self.m.ensure_tool("gsutil", self.resource("tool_manifest.json"))
 
     @recipe_api.non_step
-    def normalize(self, url):
-        """Normalize a GS URL using the gs:// URL prefix."""
-        gs_prefix = "gs://"
-        # Defines the regex that matches a normalized URL.
-        for prefix in (
-            gs_prefix,
-            "https://storage.cloud.google.com/",
-            "https://storage.googleapis.com/",
-        ):
-            if url.startswith(prefix):
-                return gs_prefix + url[len(prefix) :]
-        raise AssertionError("%s cannot be normalized" % url)
-
-    @recipe_api.non_step
     def join(self, *parts):
         """Constructs a GS path from composite parts."""
         return "/".join(p.strip("/") for p in parts)
