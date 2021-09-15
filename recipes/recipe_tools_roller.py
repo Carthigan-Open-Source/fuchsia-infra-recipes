@@ -34,25 +34,31 @@ def RunSteps(api, props):
 
     # Find all tool manifests.
     modules_dir = checkout_root.join("recipe_modules")
-    tool_manifests = api.file.glob_paths(
+    tool_manifest_paths = api.file.glob_paths(
         "find tool manifests",
         modules_dir,
         "*/resources/tool_manifest.json",
     )
     # Ensure all tool manifests match the target ref.
-    for tool_manifest in tool_manifests:
+    for tool_manifest_path in tool_manifest_paths:
         # Get relpath with a stripped extension for a unique and valid step
         # name, which will look like "module/resource/tool_manifest".
         tool_manifest_relpath = api.path.relpath(
-            api.path.splitext(tool_manifest)[0],
+            api.path.splitext(tool_manifest_path)[0],
             modules_dir,
         )
+        with api.step.nest("read %s" % tool_manifest_relpath) as presentation:
+            tool_metadata = api.ensure_tool.get_tool_metadata(
+                "tool", tool_manifest_path
+            )
+            if tool_metadata.do_not_autoroll:
+                presentation.step_text = "autoroll disabled by manifest"
+                continue
         with api.step.nest("ensure %s is %s" % (tool_manifest_relpath, target_ref)):
-            path, version = api.ensure_tool.get_tool_metadata("tool", tool_manifest)
             # Use the tag prefix which is currently in the tool manifest.
-            tag_prefix = version.split(":", 1)[0]
-            current = api.cipd.describe(path, version)
-            target = api.cipd.describe(path, target_ref)
+            tag_prefix = tool_metadata.version.split(":", 1)[0]
+            current = api.cipd.describe(tool_metadata.path, tool_metadata.version)
+            target = api.cipd.describe(tool_metadata.path, target_ref)
             # Update the tool manifest to the most recent tag which starts with
             # the tag prefix.
             if current.pin.instance_id == target.pin.instance_id:
@@ -60,7 +66,10 @@ def RunSteps(api, props):
             tags = [t for t in target.tags if t.tag.startswith(tag_prefix)]
             most_recent_tag = max(tags, key=lambda t: t.registered_ts)
             api.ensure_tool.write_tool_metadata(
-                tool_manifest, path, most_recent_tag.tag
+                tool_manifest_path,
+                tool_metadata.path,
+                most_recent_tag.tag,
+                do_not_autoroll=tool_metadata.do_not_autoroll,
             )
 
     # TODO(fxbug.dev/84472): Parallelize roll attempts per tool manifest. The
@@ -87,6 +96,7 @@ def GenTests(api):
             [
                 "module_a/resources/tool_manifest.json",
                 "module_b/resources/tool_manifest.json",
+                "module_c/resources/tool_manifest.json",
             ]
         ),
     )
@@ -124,6 +134,16 @@ def GenTests(api):
             test_data_tags=["version:new-version-to-pin"],
         ),
     )
+    read_manifest_c = api.step_data(
+        "read module_c/resources/tool_manifest.read manifest",
+        api.file.read_json(
+            {
+                "path": "path/to/tool",
+                "version": "version:pinned-version",
+                "do_not_autoroll": True,
+            }
+        ),
+    )
     yield (
         api.buildbucket_util.test("roll_tool")
         + tool_manifests
@@ -132,5 +152,6 @@ def GenTests(api):
         + describe_target_a
         + describe_current_b
         + describe_target_b
+        + read_manifest_c
         + api.auto_roller.success()
     )

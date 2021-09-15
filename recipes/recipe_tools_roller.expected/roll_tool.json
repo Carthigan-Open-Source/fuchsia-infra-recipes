@@ -342,12 +342,13 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@glob@[START_DIR]/checkout/recipe_modules/module_a/resources/tool_manifest.json@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/checkout/recipe_modules/module_b/resources/tool_manifest.json@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/checkout/recipe_modules/module_c/resources/tool_manifest.json@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure module_a/resources/tool_manifest is latest"
+    "name": "read module_a/resources/tool_manifest"
   },
   {
     "cmd": [
@@ -361,7 +362,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure module_a/resources/tool_manifest is latest.read manifest",
+    "name": "read module_a/resources/tool_manifest.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -370,6 +371,10 @@
       "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
       "@@@STEP_LOG_END@tool_manifest.json@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure module_a/resources/tool_manifest is latest"
   },
   {
     "cmd": [
@@ -455,7 +460,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure module_b/resources/tool_manifest is latest"
+    "name": "read module_b/resources/tool_manifest"
   },
   {
     "cmd": [
@@ -469,7 +474,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure module_b/resources/tool_manifest is latest.read manifest",
+    "name": "read module_b/resources/tool_manifest.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -478,6 +483,10 @@
       "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
       "@@@STEP_LOG_END@tool_manifest.json@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure module_b/resources/tool_manifest is latest"
   },
   {
     "cmd": [
@@ -577,6 +586,36 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{\"path\": \"path/to/tool\", \"version\": \"version:new-version-to-pin\"}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "read module_c/resources/tool_manifest",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@autoroll disabled by manifest@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/recipe_modules/module_c/resources/tool_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read module_c/resources/tool_manifest.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"do_not_autoroll\": true,@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/tool\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
       "@@@STEP_LOG_END@tool_manifest.json@@@"
     ]
   },

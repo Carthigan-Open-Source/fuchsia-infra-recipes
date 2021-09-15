@@ -1,4 +1,5 @@
 {
 	"path": "infra/3pp/tools/gsutil",
-	"version": "version:4.60"
+	"version": "version:4.60",
+	"do_not_autoroll": true
 }

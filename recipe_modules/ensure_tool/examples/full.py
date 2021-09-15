@@ -12,9 +12,12 @@ DEPS = [
 
 
 def RunSteps(api):
-    tool_manifest = api.path["start_dir"].join("tool_manifest.json")
-    api.ensure_tool("ensure tool", tool_manifest)
-    api.ensure_tool.write_tool_metadata(tool_manifest, "path/to/tool", "version:1")
+    tool_manifest_path = api.path["start_dir"].join("tool_manifest.json")
+    api.ensure_tool("tool", tool_manifest_path)
+    tool_metadata = api.ensure_tool.get_tool_metadata("tool", tool_manifest_path)
+    api.ensure_tool.write_tool_metadata(
+        tool_manifest_path, tool_metadata.path, "new-version", do_not_autoroll=True
+    )
 
 
 def GenTests(api):
