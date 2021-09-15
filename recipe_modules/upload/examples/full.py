@@ -7,7 +7,6 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
-    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
 ]
@@ -17,11 +16,6 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 PROPERTIES = {
-    "upload_to_catapult": Property(
-        kind=bool,
-        help="Whether to upload perf data to catapult",
-        default=False,
-    ),
     "parent_build_id": Property(
         kind=int,
         help="Buildbucket ID of this build's parent build",
@@ -35,7 +29,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, upload_to_catapult, parent_build_id, rsync):
+def RunSteps(api, parent_build_id, rsync):
     gcs_bucket = "bucket"
     file_path = api.path["cleanup"].join("file-to-upload.txt")
     api.upload.file_to_gcs(
@@ -54,24 +48,13 @@ def RunSteps(api, upload_to_catapult, parent_build_id, rsync):
         rsync=rsync,
     )
 
-    if upload_to_catapult:
-        catapult_dir = api.path.mkdtemp("catapult")
-        catapult_file = catapult_dir.join("output.catapult_json")
-        api.file.write_json("write json", catapult_file, {})
-        deprecated_catapult_file = catapult_dir.join("deprecated.catapult_json")
-        api.file.write_json("write json", deprecated_catapult_file, {})
-        api.upload.test_outputs_to_catapult(catapult_dir)
-
 
 def GenTests(api):
     yield api.status_check.test("basic") + api.buildbucket.ci_build()
     yield (
-        api.status_check.test("upload_to_catapult")
-        + api.properties(upload_to_catapult=True, rsync=False)
-    )
-    yield (
         api.status_check.test("led_job")
         + api.properties(
+            rsync=False,
             **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
         )
     )

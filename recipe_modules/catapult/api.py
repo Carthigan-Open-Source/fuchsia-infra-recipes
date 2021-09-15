@@ -12,41 +12,40 @@ CATAPULT_URL = "https://chromeperf.appspot.com"
 class CatapultApi(recipe_api.RecipeApi):
     """CatapultApi provides support for the Catapult infra tool."""
 
-    FILE_PATTERN = "*.catapult_json"
-
     def __call__(self, subcommand, *flags, **kwargs):
         """Return a catapult command step.
 
         Args:
-          subcommand (str): The Catapult CLI command to run; e.g. 'make_histogram'
-            or 'update'
-          name (str): The name to use for this step.
+            subcommand (str): The Catapult CLI command to run; e.g.
+                'make_histogram' or 'update'.
+            flags (seq(str)): Flags to pass to the subcommand.
+            kwargs (dict): Passed through to api.step().
         """
         cmd = [self._catapult, subcommand]
         cmd.extend(flags)
-        name = kwargs.pop("name", "catapult " + subcommand)
         with self.m.context(infra_steps=True):
-            return self.m.step(name, cmd, **kwargs)
+            return self.m.step("catapult " + subcommand, cmd, **kwargs)
 
     @cached_property
     def _catapult(self):
         return self.m.ensure_tool("catapult", self.resource("tool_manifest.json"))
 
-    def upload(self, input_file, timeout=None, **kwargs):
-        """Uploads performance JSON data to a dashboard.
+    def upload_test_outputs(self, output_dir):
+        """Uploads test outputs to Catapult from a specified directory.
+
+        Uploads only Catapult HistogramSet JSON files with the expected catapult
+        extension (.catapult_json)
 
         Args:
-          input_file (Path): Full path to the input file to upload.
-          timeout (string): Optional request timeout duration string. e.g. 12s or
-            1m.
-          kwargs: Keyword arguments passed to the returned step.
-
-        Returns:
-          A step to execute the upload subcommand.
+            output_dir (Path): A directory containing catapult files produced by
+                the tests.
         """
-        args = ["upload", "-url", CATAPULT_URL]
-        if timeout:
-            args += ["-timeout", timeout]
-        args.append(input_file)
-
-        return self(*args, **kwargs)
+        for filepath in self.m.file.glob_paths(
+            "locate catapult files",
+            output_dir,
+            pattern=self.m.path.join("**", "*.catapult_json"),
+            test_data=["benchmark.catapult_json"],
+        ):
+            basename = self.m.path.basename(filepath)
+            with self.m.step.nest("upload %s" % basename):
+                self("upload", "-url", CATAPULT_URL, "-timeout", "60s", filepath)

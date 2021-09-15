@@ -6,9 +6,5 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/catapult",
     "fuchsia/gsutil",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/step",
 ]

@@ -277,7 +277,7 @@ class FuchsiaTestResults(object):
             self._upload_outputs(gcs_bucket)
 
             if upload_to_catapult:
-                self._api.upload.test_outputs_to_catapult(self.results_dir)
+                self._api.catapult.upload_test_outputs(self.results_dir)
 
     def _upload_to_resultdb(
         self, summary_path, orchestration_inputs, base_variant, tags

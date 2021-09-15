@@ -1,7 +1,32 @@
 [
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]",
+      "**/*.catapult_json"
+    ],
+    "infra_step": true,
+    "name": "locate catapult files",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
     "cmd": [],
-    "name": "ensure catapult"
+    "name": "upload benchmark.catapult_json"
+  },
+  {
+    "cmd": [],
+    "name": "upload benchmark.catapult_json.ensure catapult",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -15,9 +40,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "ensure catapult.read manifest",
+    "name": "upload benchmark.catapult_json.ensure catapult.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/catapult\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -27,9 +52,9 @@
   },
   {
     "cmd": [],
-    "name": "ensure catapult.install path/to/catapult",
+    "name": "upload benchmark.catapult_json.ensure catapult.install path/to/catapult",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -45,9 +70,9 @@
       "[CACHE]/cipd/path/to/catapult/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "ensure catapult.install path/to/catapult.ensure package directory",
+    "name": "upload benchmark.catapult_json.ensure catapult.install path/to/catapult.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -64,9 +89,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure catapult.install path/to/catapult.ensure_installed",
+    "name": "upload benchmark.catapult_json.ensure catapult.install path/to/catapult.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -83,34 +108,18 @@
   {
     "cmd": [
       "[CACHE]/cipd/path/to/catapult/version%3Apinned-version/catapult",
-      "help"
-    ],
-    "infra_step": true,
-    "name": "catapult help"
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/path/to/catapult/version%3Apinned-version/catapult",
       "upload",
       "-url",
       "https://chromeperf.appspot.com",
       "-timeout",
-      "30s",
-      "{}"
+      "60s",
+      "[START_DIR]/benchmark.catapult_json"
     ],
     "infra_step": true,
-    "name": "catapult upload"
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/path/to/catapult/version%3Apinned-version/catapult",
-      "upload",
-      "-url",
-      "https://chromeperf.appspot.com",
-      "{}"
-    ],
-    "infra_step": true,
-    "name": "catapult upload (2)"
+    "name": "upload benchmark.catapult_json.catapult upload",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

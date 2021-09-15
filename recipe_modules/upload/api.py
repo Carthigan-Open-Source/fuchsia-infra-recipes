@@ -83,26 +83,3 @@ class UploadApi(recipe_api.RecipeApi):
     def _absolute_gcs_path(self, namespace, relative_path):
         namespace = namespace or self.m.buildbucket_util.id
         return "builds/%s/%s" % (namespace, relative_path)
-
-    def test_outputs_to_catapult(self, output_dir):
-        """Uploads test outputs to Catapult from a specified directory.
-
-        Uploads only Catapult HistogramSet JSON files with the expected catapult
-        extension.
-
-        Args:
-          output_dir (Path): A directory containing catapult files produced by
-            the tests.
-        """
-        for filepath in self.m.file.glob_paths(
-            "locate catapult files",
-            output_dir,
-            pattern=self.m.path.join("**", self.m.catapult.FILE_PATTERN),
-            test_data=["benchmark.catapult_json"],
-        ):
-            self._upload_file_to_catapult(filepath)
-
-    def _upload_file_to_catapult(self, filepath):
-        basename = self.m.path.basename(filepath)
-        with self.m.step.nest("upload %s" % basename):
-            self.m.catapult.upload(input_file=filepath, timeout="60s")

@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/catapult",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",
     "fuchsia/tar",

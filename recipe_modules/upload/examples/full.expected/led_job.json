@@ -114,16 +114,16 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/dir-to-upload",
       "gs://bucket/builds/led/user_example.com/abc123/dest"
     ],
     "infra_step": true,
     "name": "upload dest to bucket (2)",
     "~followup_annotations": [
-      "@@@STEP_LINK@dest@https://console.cloud.google.com/storage/browser/bucket/builds/led/user_example.com/abc123/dest@@@"
+      "@@@STEP_LINK@dest@https://storage.cloud.google.com/bucket/builds/led/user_example.com/abc123/dest@@@"
     ]
   },
   {
