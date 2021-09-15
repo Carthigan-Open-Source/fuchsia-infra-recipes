@@ -10,6 +10,8 @@ from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 from PB.recipes.fuchsia.zbi_test import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/archive",
     "fuchsia/artifacts",

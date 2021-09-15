@@ -15,6 +15,8 @@ DEPS = [
 
 from recipe_engine.recipe_api import Property
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 PROPERTIES = {
     "upload_to_catapult": Property(
         kind=bool,

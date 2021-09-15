@@ -4,6 +4,8 @@
 
 from PB.recipe_modules.fuchsia.build.properties import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/archive",
     "fuchsia/bqupload",

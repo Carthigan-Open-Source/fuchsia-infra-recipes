@@ -4,6 +4,8 @@
 
 from RECIPE_MODULES.fuchsia.artifacts.api import TRANSIENT_ERROR_RETCODE
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",

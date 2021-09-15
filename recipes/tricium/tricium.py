@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for running Tricium analyzers."""
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 import functools
 
 from recipe_engine.config import ConfigGroup, ConfigList, List, Single

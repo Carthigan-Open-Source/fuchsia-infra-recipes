@@ -5,10 +5,7 @@
 
 from recipe_engine.recipe_api import Property
 
-COMMIT_MESSAGE = """\
-[gndoc] Update GN build arguments documentation
-
-"""
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -33,6 +30,11 @@ PROPERTIES = {
         kind=dict, help="Mapping from target arch to fint parameter file path"
     ),
 }
+
+COMMIT_MESSAGE = """\
+[gndoc] Update GN build arguments documentation
+
+"""
 
 
 def RunSteps(api, manifest, remote, fint_params_paths):

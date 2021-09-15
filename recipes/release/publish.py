@@ -8,6 +8,8 @@ from PB.recipes.fuchsia.release.publish import InputProperties
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/git",
     "fuchsia/release",

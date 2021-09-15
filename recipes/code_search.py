@@ -5,6 +5,8 @@
 
 from PB.recipes.fuchsia.code_search import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",

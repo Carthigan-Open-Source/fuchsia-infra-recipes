@@ -4,12 +4,13 @@
 
 from recipe_engine.recipe_api import Property
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/display_util",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
 ]
-
 
 PROPERTIES = {
     "raise_on_failure": Property(kind=bool, default=True),

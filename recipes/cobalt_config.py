@@ -11,6 +11,8 @@ from future.moves.urllib.parse import urlparse
 
 from PB.recipes.fuchsia.cobalt_config import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",

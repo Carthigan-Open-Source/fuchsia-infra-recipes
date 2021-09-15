@@ -10,6 +10,8 @@ recipe. See parent.py for details.
 
 from PB.recipes.fuchsia.recipe_bootstrap_test.child import InputProperties
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/status_check",
     "recipe_engine/properties",

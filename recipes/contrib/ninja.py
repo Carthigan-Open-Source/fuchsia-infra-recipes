@@ -7,6 +7,8 @@ from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
 from google.protobuf import json_format
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/archive",
     "fuchsia/git",
