@@ -9,11 +9,11 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -239,10 +239,10 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         test_data="2.0.0-edge." + revision + "\n",
     ).strip()
 
-    api.upload.cipd_package(
+    api.cipd_util.upload_package(
         "fuchsia/dart-sdk/" + cipd_platform,
         pkg_dir,
-        [api.upload.DirectoryPath(pkg_dir)],
+        [api.cipd_util.DirectoryPath(pkg_dir)],
         {"git_revision": revision},
         repository,
         extra_tags={"dart_sdk_version": dart_sdk_version},

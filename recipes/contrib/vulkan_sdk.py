@@ -8,8 +8,8 @@ import functools
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/cipd_util",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/archive",
     "recipe_engine/cipd",
     "recipe_engine/path",
@@ -46,10 +46,10 @@ def RunSteps(api, version):
                     platform
                 ]
             )
-            api.upload.cipd_package(
+            api.cipd_util.upload_package(
                 "fuchsia/third_party/vulkansdk/%s" % platform,
                 pkg_dir,
-                [api.upload.DirectoryPath(pkg_dir)],
+                [api.cipd_util.DirectoryPath(pkg_dir)],
                 {"version": version},
             )
 

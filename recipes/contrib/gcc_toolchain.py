@@ -12,13 +12,13 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/toolchain",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -461,10 +461,10 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
     # quicker and they are the ones that trigger the test builds using the
     # toolchain just built.
     if prod:
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             "fuchsia/third_party/gcc/${platform}",
             pkg_dir,
-            [api.upload.DirectoryPath(pkg_dir)],
+            [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": cipd_git_revision},
             repository=cipd_git_repository,
             extra_tags={"version": version},

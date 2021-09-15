@@ -10,7 +10,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -41,7 +41,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, repository, platform, clang_toolchain):
-    target_platform = platform or api.cipd_platform.name
+    target_platform = platform or api.cipd_util.platform_name
 
     with api.step.nest("cipd_packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")

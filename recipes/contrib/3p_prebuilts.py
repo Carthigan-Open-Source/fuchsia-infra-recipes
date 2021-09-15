@@ -24,9 +24,9 @@ DEPS = [
     "fuchsia/archive",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/jiri",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -104,10 +104,10 @@ def RunSteps(
         if api.buildbucket_util.is_tryjob:
             api.archive.upload(output_dir, step_name="isolate prebuilts")
         else:
-            api.upload.cipd_package(
+            api.cipd_util.upload_package(
                 pkg_name=cipd_pkg_name,
                 pkg_root=output_dir,
-                pkg_paths=[api.upload.DirectoryPath(output_dir)],
+                pkg_paths=[api.cipd_util.DirectoryPath(output_dir)],
                 search_tag={"git_revision": revision},
             )
 

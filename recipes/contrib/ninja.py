@@ -11,10 +11,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -140,15 +140,15 @@ def RunSteps(api):
 
     # Upload the installation to CAS.
     api.archive.upload(
-        build_dir, [api.upload.FilePath(ninja)], output_property="isolated"
+        build_dir, [api.cipd_util.FilePath(ninja)], output_property="isolated"
     )
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             "fuchsia/third_party/ninja/${platform}",
             build_dir,
-            [api.upload.FilePath(ninja)],
+            [api.cipd_util.FilePath(ninja)],
             {"git_revision": revision},
             repository=GIT_URL,
             extra_tags={"version": ninja_version},

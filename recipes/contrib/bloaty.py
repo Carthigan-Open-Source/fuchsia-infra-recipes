@@ -10,12 +10,11 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -40,7 +39,7 @@ def RunSteps(api, props):
     repo = props.repository or "https://fuchsia.googlesource.com/third_party/bloaty"
     api.build_input_resolver.resolve(default_project_url=repo)
     api.goma.ensure()
-    target_platform = str(props.platform) or api.cipd_platform.name
+    target_platform = str(props.platform) or api.cipd_util.platform_name
 
     checkout_root = api.path["start_dir"].join("bloaty_src")
     with api.step.nest("checkout"), api.context(infra_steps=True):
@@ -78,10 +77,10 @@ def RunSteps(api, props):
             api.step("test", [cipd_dir.join("ninja"), "test"])
 
     if not api.buildbucket_util.is_tryjob:
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             pkg_name="fuchsia/third_party/bloaty/" + target_platform,
             pkg_root=build_dir,
-            pkg_paths=[api.upload.FilePath(build_dir.join("bloaty"))],
+            pkg_paths=[api.cipd_util.FilePath(build_dir.join("bloaty"))],
             search_tag={"git_revision": revision},
             repository=repo,
         )

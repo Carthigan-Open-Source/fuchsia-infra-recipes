@@ -11,10 +11,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -83,10 +83,10 @@ def RunSteps(api, remote, bin_name, cipd_package, dry_run, features):
     if dry_run:
         api.archive.upload(install_dir, output_property="isolated")
     else:
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             cipd_package,
             install_dir,
-            [api.upload.DirectoryPath(install_dir)],
+            [api.cipd_util.DirectoryPath(install_dir)],
             {"git_revision": revision},
         )
 

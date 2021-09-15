@@ -8,7 +8,6 @@ DEPS = [
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
 ]
@@ -55,21 +54,6 @@ def RunSteps(api, upload_to_catapult, parent_build_id, rsync):
         rsync=rsync,
     )
 
-    upload_paths = [
-        api.upload.DirectoryPath(dir_path),
-        api.upload.FilePath(dir_path.join("my_file")),
-    ]
-
-    pkg_name = "fuchsia/foo/${platform}"
-    api.upload.cipd_package(
-        pkg_name,
-        dir_path,
-        upload_paths,
-        {"git_revision": "abc1234"},
-        "tools",
-        extra_tags={"version": "abc1234", "extra_tag": "value"},
-    )
-
     if upload_to_catapult:
         catapult_dir = api.path.mkdtemp("catapult")
         catapult_file = catapult_dir.join("output.catapult_json")
@@ -80,14 +64,7 @@ def RunSteps(api, upload_to_catapult, parent_build_id, rsync):
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("basic")
-        + api.step_data(
-            "cipd.cipd search fuchsia/foo/${platform} git_revision:" + "abc1234",
-            api.json.output({"result": []}),
-        )
-        + api.buildbucket.ci_build()
-    )
+    yield api.status_check.test("basic") + api.buildbucket.ci_build()
     yield (
         api.status_check.test("upload_to_catapult")
         + api.properties(upload_to_catapult=True, rsync=False)
@@ -98,4 +75,4 @@ def GenTests(api):
             **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
         )
     )
-    yield (api.status_check.test("child_build") + api.properties(parent_build_id=1234))
+    yield api.status_check.test("child_build") + api.properties(parent_build_id=1234)

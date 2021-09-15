@@ -9,11 +9,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -112,10 +111,10 @@ def RunSteps(api, platform):
     api.archive.upload(pkg_dir, output_property="isolated")
 
     if is_prod:
-        api.upload.cipd_package(
-            "fuchsia/third_party/aemu/%s" % (platform or api.cipd_platform.name),
+        api.cipd_util.upload_package(
+            "fuchsia/third_party/aemu/%s" % (platform or api.cipd_util.platform_name),
             pkg_dir,
-            [api.upload.DirectoryPath(pkg_dir)],
+            [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
             repository=repository,
         )

@@ -11,9 +11,9 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/jiri",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/cipd",
@@ -447,10 +447,10 @@ def RunSteps(
             )
             return
 
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             "fuchsia/model/inlining",
             model_dir,
-            [api.upload.DirectoryPath(model_dir)],
+            [api.cipd_util.DirectoryPath(model_dir)],
             {"git_revision": fuchsia_git_revision},
         )
 
@@ -492,10 +492,10 @@ def RunSteps(
 
             api.cas.archive("archive %s" % platform, inliner_model_dir)
 
-            api.upload.cipd_package(
+            api.cipd_util.upload_package(
                 "fuchsia/model/inlining/%s" % platform,
                 inliner_model_dir,
-                [api.upload.DirectoryPath(inliner_model_dir)],
+                [api.cipd_util.DirectoryPath(inliner_model_dir)],
                 {"git_revision": fuchsia_git_revision},
             )
 

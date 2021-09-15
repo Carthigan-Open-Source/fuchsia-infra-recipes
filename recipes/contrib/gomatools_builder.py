@@ -8,11 +8,11 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
+    "fuchsia/cipd_util",
     "fuchsia/docker",
     "fuchsia/git",
     "fuchsia/go",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -131,10 +131,10 @@ def RunSteps(
     # Upload gomatools to CIPD
     pkg_dir = go_path_dir.join("bin")
     if not dry_run:
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             package_prefix + "/gomatools/linux-amd64",
             pkg_dir,
-            [api.upload.DirectoryPath(pkg_dir)],
+            [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": git_revision},
             repository,
         )

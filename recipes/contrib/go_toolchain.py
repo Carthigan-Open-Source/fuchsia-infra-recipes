@@ -9,11 +9,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/go",
     "fuchsia/macos_sdk",
-    "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -54,7 +53,7 @@ FUCHSIA_THIRD_PARTY_GO_REPO = "https://fuchsia.googlesource.com/third_party/go"
 
 
 def RunSteps(api, platform):
-    host_platform = api.cipd_platform.name
+    host_platform = api.cipd_util.platform_name
     target_platform = platform or host_platform
 
     go_dir = api.path["start_dir"].join("go")
@@ -96,10 +95,10 @@ def RunSteps(api, platform):
     ).strip()
     assert go_version, "Cannot determine Go version"
 
-    api.upload.cipd_package(
+    api.cipd_util.upload_package(
         "fuchsia/go/" + target_platform,
         go_dir,
-        [api.upload.DirectoryPath(go_dir)],
+        [api.cipd_util.DirectoryPath(go_dir)],
         {"git_revision": revision},
         repository=FUCHSIA_THIRD_PARTY_GO_REPO,
         extra_tags={"version": go_version},

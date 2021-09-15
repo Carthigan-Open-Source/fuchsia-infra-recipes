@@ -76,6 +76,7 @@ DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/cl_util",
     "fuchsia/display_util",
     "fuchsia/fxt",
@@ -88,7 +89,6 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/subbuild",
     "fuchsia/tar",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -526,10 +526,10 @@ def RunSteps(api, props):
 
         # Upload GN SDK CIPD.
         if props.is_release_version:
-            api.upload.cipd_package(
+            api.cipd_util.upload_package(
                 "%s/sdk/gn/${platform}" % props.cipd_root,
                 gn_sdk_dir,
-                [api.upload.DirectoryPath(gn_sdk_dir)],
+                [api.cipd_util.DirectoryPath(gn_sdk_dir)],
                 {"git_revision": revision},
                 repository=None,
                 refs=update_refs,
@@ -626,10 +626,10 @@ def upload_core(
 
         # Upload the SDK to CIPD as well.
         if cipd_pkg_name:
-            api.upload.cipd_package(
+            api.cipd_util.upload_package(
                 cipd_pkg_name,
                 sdk_dir,
-                [api.upload.DirectoryPath(sdk_dir)],
+                [api.cipd_util.DirectoryPath(sdk_dir)],
                 {"git_revision": revision},
                 repository=None,
                 refs=update_refs,

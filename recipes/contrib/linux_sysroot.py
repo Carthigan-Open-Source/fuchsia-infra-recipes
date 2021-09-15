@@ -12,7 +12,7 @@ DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/upload",
+    "fuchsia/cipd_util",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -55,10 +55,10 @@ def RunSteps(api, manifest, remote, fint_params_path):
 
     commit = bb_build.input.gitiles_commit
     repository = "https://%s/%s" % (commit.host, commit.project)
-    api.upload.cipd_package(
+    api.cipd_util.upload_package(
         PACKAGE,
         sysroot_dir,
-        [api.upload.DirectoryPath(sysroot_dir)],
+        [api.cipd_util.DirectoryPath(sysroot_dir)],
         search_tag={"git_revision": commit.id},
         repository=repository,
     )

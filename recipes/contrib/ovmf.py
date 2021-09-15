@@ -13,9 +13,9 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -47,10 +47,10 @@ def RunSteps(api):
     api.file.copy("relocate License", checkout_dir.join("License.txt"), ovmf_bin_dir)
 
     if not api.buildbucket_util.is_tryjob:
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             "fuchsia/firmware/ovmf/amd64",
             ovmf_bin_dir,
-            [api.upload.DirectoryPath(ovmf_bin_dir)],
+            [api.cipd_util.DirectoryPath(ovmf_bin_dir)],
             {"git_revision": revision},
             repository=edk2_repo,
         )

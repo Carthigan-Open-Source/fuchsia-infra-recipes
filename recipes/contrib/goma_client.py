@@ -8,12 +8,12 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/gn",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -166,10 +166,10 @@ def RunSteps(api, repository, revision, dry_run):
     # Upload to CIPD
     if not dry_run:
         pkg_dir = build_dir.join("goma-%s" % api.platform.name)
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             GOMA_CLIENT_CIPD_PATH,
             pkg_dir,
-            [api.upload.DirectoryPath(pkg_dir)],
+            [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
             repository,
         )

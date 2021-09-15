@@ -12,10 +12,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 DEPS = [
     "fuchsia/archive",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/go",
     "fuchsia/jiri",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -134,7 +134,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                             cipd_dir = gitiles_commit.host.split(".")[0].replace(
                                 "-", "_"
                             )
-                            api.upload.cipd_package(
+                            api.cipd_util.upload_package(
                                 "%s/%s/%s/%s"
                                 % (
                                     cipd_dir,
@@ -143,7 +143,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                                     platform,
                                 ),
                                 staging_dir,
-                                [api.upload.FilePath(binary_path)],
+                                [api.cipd_util.FilePath(binary_path)],
                                 {"git_revision": revision},
                                 repository=remote,
                             )

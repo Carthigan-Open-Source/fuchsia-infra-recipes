@@ -11,10 +11,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -131,10 +131,10 @@ def RunSteps(api):
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             "fuchsia/third_party/cmake/${platform}",
             pkg_dir,
-            [api.upload.DirectoryPath(pkg_dir)],
+            [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
             repository=GIT_URL,
             extra_tags={"version": cmake_version},

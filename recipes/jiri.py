@@ -12,11 +12,11 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/go",
     "fuchsia/gsutil",
     "fuchsia/jiri",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -92,10 +92,10 @@ def RunSteps(api, project, manifest, remote):
                     api.go(*args)
 
                     if not api.buildbucket_util.is_tryjob:
-                        api.upload.cipd_package(
+                        api.cipd_util.upload_package(
                             "fuchsia/tools/jiri/%s" % platform,
                             staging_dir,
-                            [api.upload.FilePath(staging_dir.join("jiri"))],
+                            [api.cipd_util.FilePath(staging_dir.join("jiri"))],
                             {"git_revision": revision},
                             repository=remote,
                         )

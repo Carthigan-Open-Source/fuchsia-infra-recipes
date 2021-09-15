@@ -8,7 +8,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/catapult",
     "fuchsia/gsutil",
-    "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/step",

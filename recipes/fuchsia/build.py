@@ -23,6 +23,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/experimental",
     "fuchsia/fuchsia",
     "fuchsia/gce",
@@ -32,7 +33,6 @@ DEPS = [
     "fuchsia/swarming_retry",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -328,7 +328,7 @@ def postprocess_build(
         ]
         for ninja_target in sdk_ninja_targets:
             upload_paths.append(
-                api.upload.FilePath(
+                api.cipd_util.FilePath(
                     build_results.build_dir.join(*ninja_target.split("/"))
                 )
             )

@@ -13,14 +13,13 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 DEPS = [
     "fuchsia/archive",
     "fuchsia/buildbucket_util",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/toolchain",
-    "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -65,7 +64,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
     if not revision:
         revision = api.git.get_remote_branch_head(repository, branch)
 
-    host_platform = api.cipd_platform.name
+    host_platform = api.cipd_util.platform_name
 
     use_breakpad = host_platform == "linux-amd64"
 
@@ -265,10 +264,10 @@ def RunSteps(api, repository, branch, revision, package, builders):
     version = m.group(1)
 
     if not api.buildbucket_util.is_tryjob:
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             "fuchsia/third_party/%s/${platform}" % package,
             pkg_dir,
-            [api.upload.DirectoryPath(pkg_dir)],
+            [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
             repository=repository,
             extra_tags={"version": version},

@@ -10,12 +10,11 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -52,7 +51,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
     if not revision:
         revision = api.git.get_remote_branch_head(repository, branch)
 
-    host_platform = api.cipd_platform.name
+    host_platform = api.cipd_util.platform_name
     target_platform = platform or host_platform
 
     with api.step.nest("ensure_packages"):
@@ -692,10 +691,10 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
 
     if prod:
         # Upload the installation to CIPD for production builds.
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             "fuchsia/third_party/qemu/" + platform,
             install_dir,
-            [api.upload.DirectoryPath(install_dir)],
+            [api.cipd_util.DirectoryPath(install_dir)],
             {"git_revision": revision},
             repository=repository,
         )

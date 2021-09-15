@@ -8,9 +8,9 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -81,10 +81,10 @@ def RunSteps(api, url, ref):
             api.step("build", ["make", api.path.join(*dump_syms_relpath)])
 
     # Create a cipd package definition and then register the package.
-    api.upload.cipd_package(
+    api.cipd_util.upload_package(
         "fuchsia/tools/breakpad/${platform}",
         build_dir,
-        [api.upload.FilePath(dump_syms_file)],
+        [api.cipd_util.FilePath(dump_syms_file)],
         {"git_revision": revision},
         repository=url,
     )

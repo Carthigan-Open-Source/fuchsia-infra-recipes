@@ -61,7 +61,7 @@ class ArchiveApi(recipe_api.RecipeApi):
             output_property (str): The name of the output property to set with
                 the digest.
         """
-        upload_paths = upload_paths or [self.m.upload.DirectoryPath(staging_dir)]
+        upload_paths = upload_paths or [self.m.cipd_util.DirectoryPath(staging_dir)]
 
         # TODO(fxbug.dev/62939): The two codepaths below mirror what was in
         # upload_isolated before the migration happened so that step names stay

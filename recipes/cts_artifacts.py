@@ -14,7 +14,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/upload",
+    "fuchsia/cipd_util",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
 ]
@@ -35,10 +35,10 @@ def RunSteps(api, props):
 
     revision = str(api.buildbucket.build.input.gitiles_commit.id)
     assert revision
-    api.upload.cipd_package(
+    api.cipd_util.upload_package(
         props.cipd_package,
         build_results.build_dir,
-        [api.upload.FilePath(f) for f in build_results.cts_artifacts],
+        [api.cipd_util.FilePath(f) for f in build_results.cts_artifacts],
         {"git_revision": revision},
         repository=props.remote,
         step_name="upload cts artifacts to cipd",

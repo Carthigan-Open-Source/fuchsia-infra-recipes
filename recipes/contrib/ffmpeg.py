@@ -11,9 +11,9 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/jiri",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -104,10 +104,10 @@ def RunSteps(api, props):
     with api.context(infra_steps=True):
         project = checkout.project("third_party/ffmpeg")
 
-    api.upload.cipd_package(
+    api.cipd_util.upload_package(
         "fuchsia/lib/ffmpeg/fuchsia",
         pkg_dir,
-        [api.upload.DirectoryPath(pkg_dir)],
+        [api.cipd_util.DirectoryPath(pkg_dir)],
         {"git_revision": project["revision"]},
         repository=project["remote"],
     )

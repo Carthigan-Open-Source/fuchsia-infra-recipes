@@ -12,14 +12,13 @@ import re
 
 DEPS = [
     "fuchsia/archive",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/toolchain",
-    "fuchsia/upload",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -278,7 +277,7 @@ def RunSteps(
         if not do_2stage:
             enable_assertions = True
 
-    host_platform = api.cipd_platform.name
+    host_platform = api.cipd_util.platform_name
     target_platform = platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
@@ -853,10 +852,10 @@ def RunSteps(
 
     if api.buildbucket.builder_id.bucket == "prod":
         # The published package has the same name for every platform.
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             "fuchsia/third_party/clang/%s" % target_platform,
             pkg_dir,
-            [api.upload.DirectoryPath(pkg_dir)],
+            [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
             repository=repository,
             extra_tags={"version": clang_version},

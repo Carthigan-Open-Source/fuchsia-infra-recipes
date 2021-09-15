@@ -8,10 +8,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 DEPS = [
     "fuchsia/archive",
     "fuchsia/buildbucket_util",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -92,13 +92,13 @@ def RunSteps(api):
         fastboot = out_bin_dir.join("fastboot")
         api.step("build fastboot", [soong_ui_script, "--make-mode", fastboot])
 
-    upload_paths = [api.upload.FilePath(fastboot)]
+    upload_paths = [api.cipd_util.FilePath(fastboot)]
     if api.buildbucket_util.is_tryjob:
         api.archive.upload(
             out_bin_dir, upload_paths=upload_paths, output_property="isolated"
         )
     else:
-        api.upload.cipd_package(
+        api.cipd_util.upload_package(
             FASTBOOT_CIPD_PKG,
             out_bin_dir,
             upload_paths,

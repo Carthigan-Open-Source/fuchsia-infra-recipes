@@ -10,10 +10,9 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -246,10 +245,10 @@ def build(
     if api.buildbucket.builder_id.bucket == "ci":
         api.archive.upload(install_dir, output_property="isolated")
     if api.buildbucket.builder_id.bucket == "prod":
-        api.upload.cipd_package(
-            "fuchsia/third_party/%s/%s" % (name, api.cipd_platform.name),
+        api.cipd_util.upload_package(
+            "fuchsia/third_party/%s/%s" % (name, api.cipd_util.platform_name),
             install_dir,
-            [api.upload.DirectoryPath(install_dir)],
+            [api.cipd_util.DirectoryPath(install_dir)],
             {"version": version},
         )
 

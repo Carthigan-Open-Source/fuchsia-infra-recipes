@@ -11,13 +11,12 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/nullcontext",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -110,7 +109,7 @@ def RunSteps(api, repository, revision, platform, version, components):
         repository = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
         revision = gitiles_commit.id
 
-    host_platform = api.cipd_platform.name
+    host_platform = api.cipd_util.platform_name
     platform = platform or host_platform
 
     with api.step.nest("ensure_packages"):
@@ -307,10 +306,10 @@ def RunSteps(api, repository, revision, platform, version, components):
 
     api.archive.upload(pkg_dir)
 
-    api.upload.cipd_package(
+    api.cipd_util.upload_package(
         "fuchsia/third_party/llvm/%s" % platform,
         pkg_dir,
-        [api.upload.DirectoryPath(pkg_dir)],
+        [api.cipd_util.DirectoryPath(pkg_dir)],
         {"git_revision": revision},
         repository=repository,
         extra_tags={"version": llvm_version},

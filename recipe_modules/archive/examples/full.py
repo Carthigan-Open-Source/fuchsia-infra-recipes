@@ -6,8 +6,8 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
+    "fuchsia/cipd_util",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/path",
 ]
 
@@ -19,8 +19,8 @@ def RunSteps(api):
     tree.register_link(target=temp_file, linkname=tree.root.join("temp"))
     tree.create_links("create links")
     upload_paths = [
-        api.upload.DirectoryPath(tree.root),
-        api.upload.FilePath(tree.root.join("my_file")),
+        api.cipd_util.DirectoryPath(tree.root),
+        api.cipd_util.FilePath(tree.root.join("my_file")),
     ]
     api.archive.upload(tree.root)
     api.archive.upload(tree.root, upload_paths, output_property="digest")

@@ -10,10 +10,9 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
-    "fuchsia/cipd_platform",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -120,10 +119,10 @@ def RunSteps(api, props):
     if props.dry_run:
         api.archive.upload(install_dir, output_property="isolated")
     else:
-        api.upload.cipd_package(
-            "fuchsia/third_party/jq/%s" % api.cipd_platform.name,
+        api.cipd_util.upload_package(
+            "fuchsia/third_party/jq/%s" % api.cipd_util.platform_name,
             install_dir,
-            [api.upload.DirectoryPath(install_dir)],
+            [api.cipd_util.DirectoryPath(install_dir)],
             {"git_revision": revision},
         )
 

@@ -11,9 +11,9 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/gsutil",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -46,10 +46,10 @@ def upload_to_cipd(api, tool, path, remote, revision):
     assert tool.cipd_package.endswith("/${platform}"), (
         "package %s must have a ${platform} suffix" % tool.cipd_package
     )
-    api.upload.cipd_package(
+    api.cipd_util.upload_package(
         tool.cipd_package,
         api.path.abs_to_path(api.path.dirname(path)),
-        [api.upload.FilePath(path)],
+        [api.cipd_util.FilePath(path)],
         {"git_revision": revision},
         repository=remote,
         install_mode=None,

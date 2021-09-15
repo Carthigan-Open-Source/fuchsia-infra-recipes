@@ -6,8 +6,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/cipd_util",
     "fuchsia/status_check",
-    "fuchsia/upload",
     "recipe_engine/archive",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -42,10 +42,10 @@ def RunSteps(api, version):
             pkg_dir = api.path["start_dir"].join("libtensorflow-%s" % platform)
             api.archive.extract("extract libtensorflow", pkg_file, pkg_dir)
 
-            api.upload.cipd_package(
+            api.cipd_util.upload_package(
                 "fuchsia/third_party/libtensorflow/%s" % platform,
                 pkg_dir,
-                [api.upload.DirectoryPath(pkg_dir)],
+                [api.cipd_util.DirectoryPath(pkg_dir)],
                 {"version": version},
             )
 
