@@ -1,4 +1,4 @@
 {
-	"path": "gn/gn/${platform}",
-	"version": "git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472"
+  "path": "gn/gn/${platform}",
+  "version": "git_revision:de86ec4176235871a7cb335756987e41246dae4a"
 }
