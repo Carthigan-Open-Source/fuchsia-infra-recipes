@@ -139,8 +139,8 @@ def RunSteps(api, props):
                 "project %s with remote %s is not in the checkout"
                 % (props.target_project, props.target_remote),
             )
-        # Run integrity check: ensure `revision` is equivalent to the current
-        # revision for `change_id`.
+        # Run integrity checks: ensure `revision` is equivalent to the current
+        # revision for `change_id`, and ensure that the change is approved.
         gerrit_host = api.jiri.read_manifest_element(
             project_info["manifest"], "project", props.target_project
         )["gerrithost"]
@@ -150,7 +150,18 @@ def RunSteps(api, props):
                 change_id=change_info.change_id,
                 host=urlparse(gerrit_host).netloc,
                 query_params=["CURRENT_REVISION"],
-                test_data=api.json.test_api.output({"current_revision": "foo"}),
+                test_data=api.json.test_api.output(
+                    {
+                        "current_revision": "foo",
+                        "labels": {
+                            "Code-Review": {
+                                "approved": {
+                                    "email": "approver@google.com",
+                                }
+                            },
+                        },
+                    }
+                ),
             ).json.output
             change_revision = change_details["current_revision"]
             change_info.change_url = "%s/c/%s/+/%s" % (
@@ -158,6 +169,18 @@ def RunSteps(api, props):
                 props.target_project,
                 change_info.change_id,
             )
+            # TODO(atyfto): Restrict this further by checking for whether the
+            # change is submittable. We do not yet want to enforce this because
+            # it will disallow cherry-picking already-merged CLs e.g. from main.
+            if (
+                not change_details.get("labels", {})
+                .get("Code-Review", {})
+                .get("approved")
+            ):
+                api.python.failing_step(
+                    "change is not approved",
+                    "%s does not have Code-Review approval" % change_info.change_url,
+                )
             if change_info.revision != change_revision:
                 api.python.failing_step(
                     "revision integrity check failed",
@@ -314,6 +337,10 @@ def GenTests(api):
         },
         nesting="get project info",
     )
+    no_code_review = api.step_data(
+        "get project info.get change details",
+        api.json.output({"current_revision": "foo"}),
+    )
     project_branch_does_not_exist = api.step_data(
         "apply 1 cherry-pick.check project branch exists", empty_output
     )
@@ -410,6 +437,24 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + project_info
+    )
+
+    yield (
+        api.status_check.test("no_code_review", status="failure")
+        + api.properties(
+            changes=default_changes,
+            bug=default_bug,
+            target_project=default_target_project,
+            target_remote=default_target_remote,
+            target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+        )
+        + branch_version
+        + version_does_not_exist
+        + project_info
+        + no_code_review
     )
 
     yield (
