@@ -61,6 +61,7 @@ PROPERTIES = {
     "zircon_args": Property(
         kind=list, help="kernel command-line arguments", default=[]
     ),
+    "use_ffx": Property(kind=bool, help="Whether to enable using ffx", default=False),
 }
 
 
@@ -75,6 +76,7 @@ def RunSteps(
     zircon_args,
     pool,
     product,
+    use_ffx,
 ):
     unit_tests(api)
 
@@ -131,6 +133,7 @@ def RunSteps(
             cloud_project="gcem-cloud-project",
             machine_shape="n2-standard-4",
         ),
+        use_ffx=use_ffx,
     )
 
     shards = (
@@ -168,6 +171,7 @@ def RunSteps(
         gcem_host=test_spec.gce_mediator.endpoint,
         gcem_cloud_project=test_spec.gce_mediator.cloud_project,
         gcem_machine_shape=test_spec.gce_mediator.machine_shape,
+        use_ffx=test_spec.use_ffx,
     )
 
     task_requests_data = [r.to_jsonish() for r in task_requests]
@@ -294,7 +298,7 @@ def GenTests(api):
         variants=["host-asan", "asan"],
     )
 
-    yield test("aemu") + api.properties(**{"device_type": "AEMU"})
+    yield test("aemu") + api.properties(**{"device_type": "AEMU", "use_ffx": True})
 
     yield test("gce_not_enabled") + api.properties(
         **{"device_type": "GCE", "pool": "fuchsia.dev.tests"}

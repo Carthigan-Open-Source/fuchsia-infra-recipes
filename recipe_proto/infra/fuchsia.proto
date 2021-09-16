@@ -214,6 +214,9 @@ message Fuchsia {
       string machine_shape = 3;
     }
     GCEMediator gce_mediator = 23;
+
+    // Whether to enable using ffx in infra.
+    bool use_ffx = 24;
   }
 
   // Describes how to test Fuchsia in external infrastructures.

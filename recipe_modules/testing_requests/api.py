@@ -51,6 +51,7 @@ class TaskRequester(object):
     _gcem_cloud_project = attr.ib(type=str, default=None)
     _gcem_host = attr.ib(type=str, default=None)
     _gcem_machine_shape = attr.ib(type=str, default=None)
+    _use_ffx = attr.ib(type=bool, default=False)
 
     def testrunner_request(self, shard, build_results):
         """Returns a swarming.TaskRequest that uses `testrunner` to run tests.
@@ -85,6 +86,7 @@ class TaskRequester(object):
             "ensure relative cwd", task_input_tree.root.join(relative_cwd)
         )
 
+        task_input_tools = ["testrunner"]
         test_manifest = "tests.json"
         self._api.file.write_json(
             "write test manifest",
@@ -112,9 +114,11 @@ class TaskRequester(object):
             cmd.append("-use-runtests")
         if self._per_test_timeout_secs:
             cmd.extend(["-per-test-timeout", "%ds" % self._per_test_timeout_secs])
+        if self._use_ffx:
+            cmd.extend(["-ffx", "./ffx"])
+            task_input_tools.append("ffx")
         cmd.append(test_manifest)
 
-        task_input_tools = ["testrunner"]
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
         if test_bot_cpu == "x64":
@@ -483,6 +487,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         gcem_host=None,
         gcem_cloud_project=None,
         gcem_machine_shape=None,
+        use_ffx=False,
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
@@ -513,6 +518,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           gcem_host (str): The endpoint the GCE Mediator can be found at.
           gcem_cloud_project (str): The cloud project the Mediator should create VMs in.
           gcem_machine_shape (str): The machine shape the Mediator should create.
+          use_ffx (bool): Whether to enable using ffx in infra.
         """
         # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
         # into QEMU, in which case we are unable to supply the key at pave-time (as
@@ -550,6 +556,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             gcem_host=gcem_host,
             gcem_cloud_project=gcem_cloud_project,
             gcem_machine_shape=gcem_machine_shape,
+            use_ffx=use_ffx,
         )
         task_requests = []
         for s in shards:
