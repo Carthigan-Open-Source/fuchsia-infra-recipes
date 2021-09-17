@@ -1590,40 +1590,16 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "collect all profiles"
-  },
-  {
     "cmd": [
       "python",
       "-u",
-      "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
-      "--source_dir",
-      "[CLEANUP]/610_tmp_1/test_results",
-      "--dest_dir",
-      "[CLEANUP]/all_profiles_tmp_1"
+      "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
+      "--link-json",
+      "{\"[CLEANUP]/610_tmp_1/test_results\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-Linux\"], \"[CLEANUP]/810_tmp_1/test_results\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-QEMU-(2)\"], \"[CLEANUP]/coverage-builder-QEMU-(2)-symbolizer-output.json\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-QEMU-(2)-symbolizer-output.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/covargs\": [\"[CLEANUP]/covargs_inputs_tmp_1/covargs\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-cov\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-cov\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-profdata\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-profdata\"], \"[START_DIR]/clang/bin/llvm-profdata\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-profdata5\"]}"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
-    "name": "collect all profiles.copy profiles",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
-      "--source_dir",
-      "[CLEANUP]/810_tmp_1/test_results",
-      "--dest_dir",
-      "[CLEANUP]/all_profiles_tmp_1"
-    ],
-    "cwd": "[START_DIR]/fuchsia/out/not-default",
-    "name": "collect all profiles.copy profiles (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "infra_step": true,
+    "name": "create tree of covargs inputs"
   },
   {
     "cmd": [
@@ -1634,11 +1610,11 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths",
-      "[CLEANUP]/all_profiles_tmp_1:."
+      "[CLEANUP]/covargs_inputs_tmp_1:."
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
-    "name": "upload all profiles",
+    "name": "upload covargs inputs",
     "~followup_annotations": [
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]

@@ -222,6 +222,7 @@ def process_coverage(
     gcs_bucket,
     build_dir,
     absolute_coverage_args,
+    covargs_inputs_tree,
     instrumentation_files=[],
     build_ids_to_labels={},
     malformed_tests_allowlist=[],
@@ -259,6 +260,16 @@ def process_coverage(
         "git_revision:f5603aa050cefff9052e9085920f3aa2d1d31b86",
     )
     ensured = api.cipd.ensure(cipd_dir, pkgs)
+    llvm_profdata5 = cipd_dir.join("bin", "llvm-profdata")
+
+    covargs_inputs_tree.register_link(
+        target=llvm_profdata5, linkname=covargs_inputs_tree.root.join("llvm-profdata5")
+    )
+    for tool in [covargs_path, llvm_profdata, llvm_cov]:
+        covargs_inputs_tree.register_link(
+            target=tool,
+            linkname=covargs_inputs_tree.root.join(api.path.basename(tool)),
+        )
 
     cmd = [
         # For debugging covargs changes, replace `covargs_path` with
@@ -274,7 +285,7 @@ def process_coverage(
         "-output-dir",
         llvm_output_dir,
         "-llvm-profdata",
-        "%s=%d" % (cipd_dir.join("bin", "llvm-profdata"), 5),
+        "%s=%d" % (llvm_profdata5, 5),
         "-llvm-profdata",
         llvm_profdata,
         "-llvm-cov",
@@ -630,7 +641,7 @@ def RunSteps(
     api.artifacts.gcs_bucket = artifact_gcs_bucket
     summary_files = []
     symbolizer_output_files = []
-    build_result_dirs = []
+    covargs_inputs_tree = api.archive.tree(api.path.mkdtemp("covargs_inputs"))
     for build in builds:
         task_ids = _get_output_property(build, TASK_IDS_PROPERTY)
         if not task_ids:
@@ -674,13 +685,24 @@ def RunSteps(
                         json_output=symbolizer_json_output,
                     )
                     symbolizer_output_files.append(symbolizer_json_output)
+                    covargs_inputs_tree.register_link(
+                        target=symbolizer_json_output,
+                        linkname=covargs_inputs_tree.root.join(
+                            api.path.basename(symbolizer_json_output)
+                        ),
+                    )
 
                 results_dir = api.testing.extract_test_results(
                     step_name="extract",
                     task_result=result,
                 )
-                build_result_dirs.append(results_dir)
                 summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))
+                covargs_inputs_tree.register_link(
+                    target=results_dir,
+                    linkname=covargs_inputs_tree.root.join(
+                        "%s-%s" % (build.builder.builder, result.name)
+                    ),
+                )
 
     if not summary_files:
         raise api.step.StepFailure("no summary files could be retrieved")
@@ -705,31 +727,16 @@ def RunSteps(
                 gcs_bucket=artifact_gcs_bucket,
                 build_dir=build_dir,
                 absolute_coverage_args=absolute_coverage_args,
+                covargs_inputs_tree=covargs_inputs_tree,
                 instrumentation_files=instrumentation_files,
                 build_ids_to_labels=build_ids_to_labels,
                 malformed_tests_allowlist=malformed_tests_allowlist,
             )
         finally:
-            all_profiles_dir = api.path.mkdtemp("all_profiles")
-            with api.step.nest("collect all profiles"):
-                # Copy test results from all tasks into one directory.
-                # Note: Files with the same name such as the summary.json will
-                # be overwritten with the one from the last results_dir
-                # processed. However, this should be fine since the main purpose
-                # of this step is to gather all the profiles in one place, so
-                # other files can be ignored.
-                for results_dir in build_result_dirs:
-                    api.python(
-                        "copy profiles",
-                        api.resource("copy_sources.py"),
-                        [
-                            "--source_dir",
-                            results_dir,
-                            "--dest_dir",
-                            all_profiles_dir,
-                        ],
-                    )
-            api.archive.upload(all_profiles_dir, step_name="upload all profiles")
+            covargs_inputs_tree.create_links("create tree of covargs inputs")
+            api.archive.upload(
+                covargs_inputs_tree.root, step_name="upload covargs inputs"
+            )
 
 
 def GenTests(api):
