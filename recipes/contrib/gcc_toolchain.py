@@ -282,6 +282,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                     binutils_dir.join("configure"),
                                     "--with-pkgversion=%s" % binutils_pkgversion,
                                     "--enable-deterministic-archives",  # more deterministic builds
+                                    "--enable-textrel-check=error",
                                     "--enable-targets=%s" % enable_targets,
                                 ]
                                 + common_args,
