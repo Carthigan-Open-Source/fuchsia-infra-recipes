@@ -15,8 +15,13 @@ DEPS = [
 def RunSteps(api):
     dir_path = api.path["cleanup"].join("dir-to-upload")
     tree = api.archive.tree(dir_path)
-    temp_file = api.path.mkstemp()
-    tree.register_link(target=temp_file, linkname=tree.root.join("temp"))
+    temp_dir = api.path.mkdtemp()
+    tree.register_link(
+        target=temp_dir.join("path", "to", "file"), linkname=tree.root.join("temp")
+    )
+    tree.register_link(
+        target=temp_dir.join("path/to/file"), linkname=tree.root.join("temp2")
+    )
     tree.create_links("create links")
     upload_paths = [
         api.cipd_util.DirectoryPath(tree.root),

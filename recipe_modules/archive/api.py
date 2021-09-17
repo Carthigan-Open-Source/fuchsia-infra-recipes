@@ -16,6 +16,7 @@ class ArchiveTree(object):
     def __init__(self, root, api):
         """See ArchiveApi.tree for the public constructor."""
         self._tree = api.archive.hardlink_tree(root)
+        self._api = api
 
     @property
     def root(self):
@@ -24,7 +25,10 @@ class ArchiveTree(object):
 
     def register_link(self, target, linkname):
         """Registers a pair of paths to link."""
-        self._tree.register_link(target, linkname)
+        self._tree.register_link(
+            self._api.path.abs_to_path(self._api.path.realpath(target)),
+            linkname,
+        )
 
     def create_links(self, name):
         """Creates all registered links on disk."""
