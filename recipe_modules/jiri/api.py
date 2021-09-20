@@ -325,6 +325,31 @@ class JiriApi(recipe_api.RecipeApi):
 
         return self(*cmd, **kwargs)
 
+    def get_import_revision(
+        self, import_name, manifest=".jiri_manifest", test_data=None
+    ):
+        """Return the git revision of the given import.
+
+        Args:
+          import_name (str): The name of the import to get the version of.
+          manifest (str): The path to the manifest, relative to jiri root.
+
+        Returns:
+          A git revision.
+        """
+        cmd = [
+            "manifest",
+            "-element",
+            import_name,
+            '-template="{{.Revision}}"',
+            manifest,
+        ]
+        return self(
+            *cmd,
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data)
+        ).stdout.strip()
+
     def edit_manifest(
         self,
         manifest,

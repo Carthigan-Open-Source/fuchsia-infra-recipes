@@ -68,6 +68,9 @@ def RunSteps(api, override):
             timeout=10 * 60,
         )
 
+    # Get the revision of the imported manifest.
+    api.jiri.get_import_revision("manifest")
+
     # Edit manifest.
     api.jiri.edit_manifest(
         "minimal",

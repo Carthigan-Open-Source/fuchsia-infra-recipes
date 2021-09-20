@@ -181,6 +181,20 @@
   {
     "cmd": [
       "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-element",
+      "manifest",
+      "-template=\"{{.Revision}}\"",
+      ".jiri_manifest"
+    ],
+    "name": "jiri manifest"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
       "edit",
       "-vv",
       "-time",
