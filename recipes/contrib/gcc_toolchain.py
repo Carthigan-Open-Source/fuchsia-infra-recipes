@@ -12,18 +12,17 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/archive",
+    "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/nullcontext",
-    "fuchsia/status_check",
     "fuchsia/toolchain",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -487,116 +486,98 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 def GenTests(api):
     binutils_revision = "3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f"
     gcc_revision = "4b5e15daff8b54440e3fda451c318ad31e532fab"
-    cipd_revision = ",".join([gcc_revision, binutils_revision])
-    if RECIPE_SALT:  # pragma: no cover
-        cipd_revision += ",%s" % RECIPE_SALT
 
-    for bucket in ("ci", "prod"):
-        for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
-
-            def test(name, git_repo=GCC_GIT, revision=gcc_revision, fail=False):
-                # The point of this helper is to capture the loop variables.
-                # pylint: disable=cell-var-from-loop
-                result = (
-                    api.status_check.test(
-                        "%s_%s" % (bucket, name),
-                        status="failure" if fail else "success",
-                    )
-                    + api.buildbucket.ci_build(
-                        project="fuchsia",
-                        bucket=bucket,
-                        git_repo=git_repo,
-                        revision=revision,
-                    )
-                    + api.platform.name(platform)
-                    + api.platform.arch(arch)
-                    + api.platform.bits(64)
-                    + api.properties(InputProperties(builders=["foo-arm64", "foo-x64"]))
-                )
-                # pylint: disable=cell-var-from-loop
-                if (
-                    bucket == "ci"
-                    and not fail
-                    and platform == "linux"
-                    and arch == "intel"
-                ):
-                    result += api.git.get_remote_branch_head("git ls-remote", "b" * 40)
-                return result
-
-            yield (
-                test("%s_%s" % (platform, arch))
-                + api.step_data(
-                    "binutils-gdb.git rev-parse",
-                    api.raw_io.stream_output_text(binutils_revision),
-                )
-                + api.step_data(
-                    "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
-                )
+    def test(
+        name,
+        platform="linux",
+        arch="intel",
+        bucket="ci",
+        git_repo=GCC_GIT,
+        revision=gcc_revision,
+        fail=False,
+    ):
+        # The point of this helper is to capture the loop variables.
+        # pylint: disable=cell-var-from-loop
+        result = (
+            api.buildbucket_util.test(
+                name,
+                bucket=bucket,
+                git_repo=git_repo,
+                revision=revision,
+                status="failure" if fail else "success",
             )
-            for salt in ["", 999] + ([RECIPE_SALT] if RECIPE_SALT else []):
-                salt = "%s" % salt
-                if bucket == "prod":
-                    yield (
-                        test("%s_%s_new%s" % (platform, arch, salt))
-                        + api.step_data(
-                            "binutils-gdb.git rev-parse",
-                            api.raw_io.stream_output_text(binutils_revision),
-                        )
-                        + api.step_data(
-                            "gcc.git rev-parse",
-                            api.raw_io.stream_output_text(gcc_revision),
-                        )
-                        + api.step_data(
-                            "cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:"
-                            + cipd_revision,
-                            api.json.output({"result": []}),
-                        )
-                        + api.step_data("gcc version", api.file.read_text("7.1.2\n"))
-                    )
-                yield (
-                    test(
-                        "%s_%s_binutils_configure_fail%s" % (platform, arch, salt),
-                        git_repo=BINUTILS_GIT,
-                        revision=binutils_revision,
-                        fail=True,
-                    )
-                    + api.step_data(
-                        "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
-                    )
-                    + api.step_data("x86_64 binutils.configure", retcode=1)
-                )
-                yield (
-                    test(
-                        "%s_%s_binutils_build_fail%s" % (platform, arch, salt),
-                        git_repo=BINUTILS_GIT,
-                        revision=binutils_revision,
-                        fail=True,
-                    )
-                    + api.step_data(
-                        "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
-                    )
-                    + api.step_data("x86_64 binutils.build", retcode=1)
-                )
-                yield (
-                    test(
-                        "%s_%s_binutils_test_fail%s" % (platform, arch, salt),
-                        git_repo=BINUTILS_GIT,
-                        revision=binutils_revision,
-                        fail=True,
-                    )
-                    + api.step_data(
-                        "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
-                    )
-                    + api.step_data("x86_64 binutils.test", retcode=1)
-                )
-                if platform != "mac":
-                    yield (
-                        test(
-                            "%s_%s_gcc_test_fail%s" % (platform, arch, salt), fail=True
-                        )
-                        + api.step_data(
-                            "binutils-gdb.git rev-parse",
-                            api.raw_io.stream_output_text(binutils_revision),
-                        )
-                        + api.step_data("aarch64 gcc.test", retcode=1)
-                    )
+            + api.platform.name(platform)
+            + api.platform.arch(arch)
+            + api.platform.bits(64)
+            + api.properties(InputProperties(builders=["foo-arm64", "foo-x64"]))
+        )
+        # pylint: disable=cell-var-from-loop
+        if bucket == "ci" and not fail and platform == "linux" and arch == "intel":
+            result += api.git.get_remote_branch_head("git ls-remote", "b" * 40)
+        return result
+
+    for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
+        yield (
+            test("%s_%s" % (platform, arch), platform, arch)
+            + api.step_data(
+                "binutils-gdb.git rev-parse",
+                api.raw_io.stream_output_text(binutils_revision),
+            )
+            + api.step_data(
+                "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
+            )
+        )
+    yield (
+        test("prod", bucket="prod")
+        + api.step_data(
+            "binutils-gdb.git rev-parse",
+            api.raw_io.stream_output_text(binutils_revision),
+        )
+        + api.step_data(
+            "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
+        )
+    )
+    yield (
+        test(
+            "binutils_configure_fail",
+            git_repo=BINUTILS_GIT,
+            revision=binutils_revision,
+            fail=True,
+        )
+        + api.step_data(
+            "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
+        )
+        + api.step_data("x86_64 binutils.configure", retcode=1)
+    )
+    yield (
+        test(
+            "binutils_build_fail",
+            git_repo=BINUTILS_GIT,
+            revision=binutils_revision,
+            fail=True,
+        )
+        + api.step_data(
+            "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
+        )
+        + api.step_data("x86_64 binutils.build", retcode=1)
+    )
+    yield (
+        test(
+            "binutils_test_fail",
+            git_repo=BINUTILS_GIT,
+            revision=binutils_revision,
+            fail=True,
+        )
+        + api.step_data(
+            "gcc.git rev-parse", api.raw_io.stream_output_text(gcc_revision)
+        )
+        + api.step_data("x86_64 binutils.test", retcode=1)
+    )
+    yield (
+        test("gcc_test_fail", fail=True)
+        + api.step_data(
+            "binutils-gdb.git rev-parse",
+            api.raw_io.stream_output_text(binutils_revision),
+        )
+        + api.step_data("aarch64 gcc.test", retcode=1)
+    )
