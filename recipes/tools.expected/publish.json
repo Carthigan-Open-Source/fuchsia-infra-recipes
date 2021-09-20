@@ -636,6 +636,108 @@
   },
   {
     "cmd": [],
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-trimpath",
+      "-o",
+      "[CLEANUP]/staging_tmp_1/renamed_gndoc.exe",
+      "-gcflags=-trimpath=path/to/tools",
+      "-ldflags=-s -w -buildid=",
+      "go.fuchsia.dev/tools/cmd/gndoc"
+    ],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "windows",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"renamed_gndoc.exe\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/windows-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/gndoc.cipd",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "windows"
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.cipd.build fuchsia/tools/gndoc/windows-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/windows-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/tools/gndoc/windows-amd64",
+      "-tag",
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "windows"
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.cipd.cipd search fuchsia/tools/gndoc/windows-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/tools/gndoc/windows-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.cipd.package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "go.fuchsia.dev/tools/symbolizer/cmd"
   },
   {

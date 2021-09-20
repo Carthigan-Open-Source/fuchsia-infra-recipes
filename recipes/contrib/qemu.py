@@ -712,21 +712,6 @@ def GenTests(api):
             + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
             + api.post_process(StatusSuccess)
         )
-        yield (
-            api.status_check.test(platform + "_new")
-            + api.platform.name(platform)
-            + api.git.get_remote_branch_head("git ls-remote", revision)
-            + api.properties(platform=platform + "-amd64")
-            + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
-            + api.step_data(
-                "qemu.cipd.cipd search fuchsia/third_party/qemu/"
-                + platform
-                + "-amd64 "
-                + "git_revision:deadbeef",
-                api.cipd.example_search("fuchsia/qemu/" + platform + "-amd64 ", []),
-            )
-            + api.post_process(StatusSuccess)
-        )
     yield (
         api.status_check.test("linux_arm64")
         + api.platform.name("linux")

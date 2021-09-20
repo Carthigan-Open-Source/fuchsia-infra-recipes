@@ -16,12 +16,9 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/status_check",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -57,24 +54,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    revision = "abc123"
-    revision_data = api.step_data(
-        "checkout edk2.git rev-parse", api.raw_io.stream_output_text(revision)
-    )
-
-    yield (
-        api.status_check.test("not_yet_built_for_current_revision")
-        + revision_data
-        + api.override_step_data(
-            "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s" % revision,
-            api.json.output({"result": []}),
-        )
-    )
-    yield (
-        api.status_check.test("already_built_for_current_revision")
-        + revision_data
-        + api.override_step_data(
-            "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s" % revision,
-            api.cipd.example_search("fuchsia/firmware/ovmf/amd64"),
-        )
-    )
+    yield api.status_check.test("basic")

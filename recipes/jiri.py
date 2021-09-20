@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Jiri."""
 
-import functools
-
 from recipe_engine.recipe_api import Property
 
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
@@ -19,7 +17,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -110,18 +107,6 @@ def RunSteps(api, project, manifest, remote):
 
 
 def GenTests(api):
-    cipd_search_step_data = []
-    for goos, goarch in GO_OS_ARCH:
-        platform = "%s-%s" % (goos.replace("darwin", "mac"), goarch)
-        cipd_search_step_data.append(
-            api.step_data(
-                "{0}.cipd.cipd search fuchsia/tools/jiri/{0} git_revision:{1}".format(
-                    platform, api.jiri.example_revision
-                ),
-                api.json.output({"result": []}),
-            )
-        )
-
     yield (
         api.status_check.test("ci")
         + api.buildbucket.ci_build(
@@ -135,20 +120,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("ci_new")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/jiri",
-            revision=api.jiri.example_revision,
-        )
-        + api.properties(
-            project="jiri",
-            manifest="jiri",
-            remote="https://fuchsia.googlesource.com/manifest",
-        )
-        + functools.reduce(lambda a, b: a + b, cipd_search_step_data)
-    )
-    yield (
-        api.status_check.test("cq_try")
+        api.status_check.test("cq")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/jiri")
         + api.properties(
             project="jiri",

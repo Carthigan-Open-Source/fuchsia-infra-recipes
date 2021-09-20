@@ -260,23 +260,6 @@ def GenTests(api):
             )
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
         )
-        yield (
-            api.status_check.test(platform + "_new")
-            + api.platform.name(platform)
-            + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
-            + api.step_data(
-                "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
-            )
-            + api.step_data(
-                "cipd.cipd search fuchsia/dart-sdk/"
-                + platform
-                + "-amd64 "
-                + "git_revision:"
-                + revision,
-                api.json.output({"result": []}),
-            )
-            + api.step_data("gclient sync", api.json.output({"solutions": {}}))
-        )
     for host_os, host_cpu, cipd_host_cpu in [("linux", "arm64", "arm64")]:
         cipd_platform = host_os + "-" + cipd_host_cpu
         yield (
@@ -286,13 +269,6 @@ def GenTests(api):
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
             + api.step_data(
                 "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
-            )
-            + api.step_data(
-                "cipd.cipd search fuchsia/dart-sdk/"
-                + cipd_platform
-                + " git_revision:"
-                + revision,
-                api.json.output({"result": []}),
             )
             + api.step_data("gclient sync", api.json.output({"solutions": {}}))
         )

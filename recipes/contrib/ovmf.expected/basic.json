@@ -379,11 +379,11 @@
       "search",
       "fuchsia/firmware/ovmf/amd64",
       "-tag",
-      "git_revision:abc123",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:abc123",
+    "name": "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

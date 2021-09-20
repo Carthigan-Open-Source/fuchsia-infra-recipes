@@ -12,10 +12,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
-    "fuchsia/jiri",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -131,21 +127,9 @@ def GenTests(api):
         )
 
     yield (
-        api.status_check.test("default")
-        + properties()
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/third_party/ffmpeg"
-        )
-        + api.step_data(
-            "cipd.cipd search fuchsia/lib/ffmpeg/fuchsia git_revision:%s"
-            % api.jiri.example_revision,
-            api.cipd.example_search("fuchsia/lib/ffmpeg/fuchsia", []),
-        )
+        api.buildbucket_util.test("default", repo="third_party/ffmpeg") + properties()
     )
     yield (
-        api.status_check.test("cq")
+        api.buildbucket_util.test("cq", tryjob=True, repo="third_party/ffmpeg")
         + properties()
-        + api.buildbucket.try_build(
-            git_repo="https://fuchsia.googlesource.com/third_party/ffmpeg"
-        )
     )

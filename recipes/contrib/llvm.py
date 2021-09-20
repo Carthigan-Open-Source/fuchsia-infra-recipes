@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -320,35 +319,17 @@ def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     for platform in PLATFORMS:
         yield (
-            api.status_check.test(platform.replace("-", "_") + "_existing_pkg")
+            api.status_check.test(platform.replace("-", "_"))
             + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
             + api.properties(platform=platform)
             + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
-        )
-        yield (
-            api.status_check.test(platform.replace("-", "_") + "_new_revision")
-            + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
-            + api.properties(platform=platform)
-            + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
-            + api.step_data(
-                "cipd.cipd search fuchsia/third_party/llvm/%s " % platform
-                + "git_revision:"
-                + revision,
-                api.json.output({"result": []}),
-            )
         )
     yield (
-        api.status_check.test("linux_arm64")
+        api.status_check.test("linux_arm64_host")
         + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
         + api.platform.name("linux")
         + api.platform.arch("arm")
         + api.platform.bits(64)
         + api.properties(platform="linux-arm64")
         + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
-        + api.step_data(
-            "cipd.cipd search fuchsia/third_party/llvm/%s " % "linux-arm64"
-            + "git_revision:"
-            + revision,
-            api.json.output({"result": []}),
-        )
     )

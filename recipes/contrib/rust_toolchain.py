@@ -302,20 +302,6 @@ def GenTests(api):
                     + api.git.get_remote_branch_head("git ls-remote", revision)
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
                 )
-                yield (
-                    api.status_check.test("%s_%s_%s_new" % (package, arch, platform))
-                    + api.platform.name(platform)
-                    + api.platform.arch(arch)
-                    + api.properties(package=package, builders=builders)
-                    + api.git.get_remote_branch_head("git ls-remote", revision)
-                    + api.step_data("generate runtime spec", stdout=api.json.output([]))
-                    + api.step_data(
-                        "cipd.cipd search fuchsia/third_party/%s/${platform} " % package
-                        + "git_revision:"
-                        + revision,
-                        api.json.output({"result": []}),
-                    )
-                )
     yield (
         api.status_check.test("failing_tests")
         + api.platform.name("linux")

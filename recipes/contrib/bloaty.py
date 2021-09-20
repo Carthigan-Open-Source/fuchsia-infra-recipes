@@ -14,8 +14,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -142,31 +140,12 @@ def cmake(api, cipd_dir, checkout_root, platform, step_name="cmake"):
 
 
 def GenTests(api):
-    for platform in ["linux", "mac"]:
-        yield (
-            api.status_check.test(platform + "_ci_success")
-            + api.buildbucket.ci_build(
-                git_repo="https://fuchsia.googlesource.com/third_party/bloaty",
-                revision="deadbeef",
-            )
-            + api.platform.name(platform)
-            + api.properties(platform=platform + "-amd64")
-            + api.step_data(
-                "cipd.cipd search fuchsia/third_party/bloaty/"
-                + platform
-                + "-amd64 "
-                + "git_revision:deadbeef",
-                api.cipd.example_search(
-                    "fuchsia/third_party/bloaty/" + platform + "-amd64 ", []
-                ),
-            )
-        )
-        yield (
-            api.status_check.test(platform + "_try_success")
-            + api.buildbucket.try_build(
-                project="bloaty",
-                git_repo="https://fuchsia.googlesource.com/third_party/bloaty",
-            )
-            + api.platform.name(platform)
-            + api.properties(platform=platform + "-amd64")
-        )
+    yield (
+        api.buildbucket_util.test("linux_ci", repo="third_party/bloaty")
+        + api.properties(platform="linux-amd64")
+    )
+    yield (
+        api.buildbucket_util.test("mac_try", tryjob=True, repo="third_party/bloaty")
+        + api.platform.name("mac")
+        + api.properties(platform="mac-amd64")
+    )

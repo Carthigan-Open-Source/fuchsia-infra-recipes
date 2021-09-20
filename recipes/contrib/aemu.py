@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/python",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -122,7 +121,7 @@ def RunSteps(api, platform):
 
 def GenTests(api):
     yield (
-        api.status_check.test("cipd_pkg_exists")
+        api.status_check.test("linux")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="prod",
@@ -144,7 +143,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("aarch64_cipd_pkg_exists")
+        api.status_check.test("aarch64")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="prod",
@@ -152,22 +151,4 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.properties(platform="linux-arm64")
-    )
-
-    yield (
-        api.status_check.test("cipd_pkg_new")
-        + api.buildbucket.ci_build(
-            project="fuchsia",
-            bucket="prod",
-            git_repo="https://android.googlesource.com/platform/external/qemu/",
-            revision="a" * 40,
-        )
-        + api.step_data("git rev-parse", api.raw_io.stream_output_text("a" * 40))
-        + api.platform.name("linux")
-        + api.step_data(
-            "cipd.cipd search fuchsia/third_party/aemu/linux-amd64 "
-            + "git_revision:"
-            + "a" * 40,
-            api.cipd.example_search("fuchsia/third_party/aemu/linux-amd64", []),
-        )
     )

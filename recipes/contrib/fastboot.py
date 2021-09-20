@@ -18,7 +18,6 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -109,30 +108,20 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    revision = "a" * 40
-    ci_build = api.buildbucket.ci_build(
-        project="android",
-        bucket="ci",
-        git_repo="https://android.googlesource.com/platform/system/core",
-        revision=revision,
-    )
-    try_build = api.buildbucket.try_build(
-        project="android",
-        bucket="try",
-        git_repo="https://android.googlesource.com/platform/system/core",
-        revision=revision,
-    )
-
-    yield api.status_check.test("mac") + try_build + api.platform.name("mac")
-
-    yield api.status_check.test("ci_cipd_pkg_exists") + ci_build
-
     yield (
-        api.status_check.test("ci_cipd_pkg_new")
-        + ci_build
-        + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
-        + api.step_data(
-            "cipd.cipd search %s git_revision:%s" % (FASTBOOT_CIPD_PKG, revision),
-            api.cipd.example_search(FASTBOOT_CIPD_PKG, []),
+        api.status_check.test("mac")
+        + api.platform.name("mac")
+        + api.buildbucket.try_build(
+            project="android",
+            bucket="try",
+            git_repo="https://android.googlesource.com/platform/system/core",
+        )
+    )
+    yield (
+        api.status_check.test("linux")
+        + api.buildbucket.ci_build(
+            project="android",
+            bucket="ci",
+            git_repo="https://android.googlesource.com/platform/system/core",
         )
     )

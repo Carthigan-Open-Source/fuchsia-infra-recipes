@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building and publishing tools."""
 
-import functools
-
 from recipe_engine.recipe_api import Property
 
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
@@ -18,7 +16,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -162,21 +159,9 @@ def GenTests(api):
     list_step_data = api.step_data(
         "go list", stdout=api.raw_io.output_text("\n".join(list_entries))
     )
-    cipd_search_step_data = []
-    for goos, goarch in GO_OS_ARCH:
-        for pkg in packages:
-            platform = "%s-%s" % (goos.replace("darwin", "mac"), goarch)
-            cipd_search_step_data.append(
-                api.step_data(
-                    "{0}.{1}.cipd.cipd search fuchsia/tools/{2}/{1} git_revision:{3}".format(
-                        pkg, platform, tool_name(pkg), api.jiri.example_revision
-                    ),
-                    api.json.output({"result": []}),
-                )
-            )
 
     yield (
-        api.status_check.test("publish_new_pkg")
+        api.status_check.test("publish")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/tools",
             revision=api.jiri.example_revision,
@@ -187,23 +172,6 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/tools",
             output_name_map=output_name_map,
             extra_arch_map=extra_arch_map,
-            publish=True,
-        )
-        + list_step_data
-        + functools.reduce(lambda a, b: a + b, cipd_search_step_data)
-    )
-
-    yield (
-        api.status_check.test("publish_existing_pkg")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/tools",
-            revision=api.jiri.example_revision,
-        )
-        + api.properties(
-            project="tools",
-            manifest="tools",
-            remote="https://fuchsia.googlesource.com/tools",
-            output_name_map=output_name_map,
             publish=True,
         )
         + list_step_data

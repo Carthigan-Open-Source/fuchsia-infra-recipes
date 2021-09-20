@@ -25,10 +25,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
-    "fuchsia/jiri",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -120,13 +116,6 @@ def GenTests(api):
         packing_script="generate.sh",
         cipd_pkg_name="fuchsia/third_party/foo",
     )
-    tryjob = api.buildbucket.try_build()
-    ci = api.buildbucket.ci_build()
 
-    yield api.status_check.test("try") + properties + tryjob
-    yield api.status_check.test("ci_cipd_up_to_date") + properties + ci
-    yield api.status_check.test("ci_cipd_new") + properties + ci + api.step_data(
-        "fuchsia/third_party/foo.cipd.cipd search fuchsia/third_party/foo git_revision:%s"
-        % api.jiri.example_revision,
-        api.cipd.example_search("fuchsia/third_party/foo", []),
-    )
+    yield api.buildbucket_util.test("try", tryjob=True) + properties
+    yield api.buildbucket_util.test("ci") + properties

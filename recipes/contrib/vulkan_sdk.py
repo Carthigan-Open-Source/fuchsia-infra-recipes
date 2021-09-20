@@ -3,17 +3,13 @@
 # found in the LICENSE file.
 """Recipe for downloading and packaging Vulkan SDK."""
 
-import functools
-
 from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/status_check",
     "recipe_engine/archive",
-    "recipe_engine/cipd",
     "recipe_engine/path",
-    "recipe_engine/properties",
     "recipe_engine/step",
     "recipe_engine/url",
 ]
@@ -55,19 +51,4 @@ def RunSteps(api, version):
 
 
 def GenTests(api):
-    version = "1.2.30.4"
-    cipd_search_step_data = []
-    for platform in PLATFORMS:
-        pkg_name = "fuchsia/third_party/vulkansdk/" + platform
-        cipd_search_step_data.append(
-            api.step_data(
-                platform + ".cipd.cipd search " + pkg_name + " version:" + version,
-                api.cipd.example_search(pkg_name + platform, []),
-            )
-        )
-    yield (
-        api.status_check.test("existing")
-        + api.properties(version=version)
-        + functools.reduce(lambda a, b: a + b, cipd_search_step_data)
-    )
-    yield api.status_check.test("new") + api.properties(version=version)
+    yield api.status_check.test("basic")

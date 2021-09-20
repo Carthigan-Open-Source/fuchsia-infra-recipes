@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/go",
     "fuchsia/macos_sdk",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -113,12 +112,5 @@ def GenTests(api):
         "checkout.remote": "https://fuchsia.googlesource.com/third_party/go",
     }
 
-    yield (api.buildbucket_util.test("cq", tryjob=True) + api.properties(**properties))
-    yield (
-        api.buildbucket_util.test("ci", tryjob=False)
-        + api.properties(**properties)
-        + api.step_data(
-            "cipd.cipd search fuchsia/go/linux-amd64 git_revision:deadbeef",
-            api.cipd.example_search("fuchsia/go/linux-amd64", []),
-        )
-    )
+    yield api.buildbucket_util.test("cq", tryjob=True) + api.properties(**properties)
+    yield api.buildbucket_util.test("ci", tryjob=False) + api.properties(**properties)

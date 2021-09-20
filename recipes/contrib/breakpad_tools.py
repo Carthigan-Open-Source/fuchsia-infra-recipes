@@ -91,16 +91,9 @@ def RunSteps(api, url, ref):
 
 
 def GenTests(api):
-    revision = "9eac2058b70615519b2c4d8c6bdbfca1bd079e39"
-    refs_data = api.git.get_remote_branch_head("git ls-remote", revision)
-    yield (api.status_check.test("default") + refs_data)
     yield (
-        api.status_check.test("new_version")
-        + refs_data
-        + api.step_data(
-            "cipd.cipd search fuchsia/tools/breakpad/${platform} "
-            + "git_revision:"
-            + revision,
-            api.json.output({"result": []}),
+        api.status_check.test("default")
+        + api.git.get_remote_branch_head(
+            "git ls-remote", "9eac2058b70615519b2c4d8c6bdbfca1bd079e39"
         )
     )
