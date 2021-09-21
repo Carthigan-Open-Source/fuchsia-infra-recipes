@@ -1,0 +1,487 @@
+# Copyright 2021 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""Recipe for building binutils-gdb package."""
+
+import pipes
+import re
+
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
+DEPS = [
+    "fuchsia/archive",
+    "fuchsia/buildbucket_util",
+    "fuchsia/cipd_util",
+    "fuchsia/git",
+    "fuchsia/goma",
+    "fuchsia/macos_sdk",
+    "fuchsia/nullcontext",
+    "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
+    "recipe_engine/context",
+    "recipe_engine/file",
+    "recipe_engine/path",
+    "recipe_engine/platform",
+    "recipe_engine/raw_io",
+    "recipe_engine/step",
+]
+
+PROPERTIES = {}
+
+BINUTILS_GIT = "https://gnu.googlesource.com/binutils-gdb"
+BINUTILS_REF = "HEAD"
+
+# Bump this number whenever changing this recipe in ways that affect the
+# package built without also changing any upstream revision pin.
+# TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
+RECIPE_SALT = ""
+
+
+def RunSteps(api):
+    use_goma = api.platform.arch != "arm"
+    # TODO(mcgrathr): temporarily disable goma while working on some bugs
+    use_goma = False
+    if use_goma:  # pragma: no cover
+        api.goma.ensure()
+        compile_jobs = api.goma.jobs
+        goma_context = api.goma.build_with_goma
+    else:
+        compile_jobs = api.platform.cpu_count
+        goma_context = api.nullcontext
+
+    run_tests = api.platform.name == "linux"  # Mac doesn't have dejagnu.
+    # TODO(mcgrathr): gold and gdb test suites not happy.  Maybe care later.
+    run_tests = False
+
+    prod = api.buildbucket.builder_id.bucket == "prod"
+
+    binutils_dir = api.path["start_dir"].join("binutils-gdb")
+    git_url = BINUTILS_GIT
+    git_ref = BINUTILS_REF
+
+    gitiles_commit = api.buildbucket.build_input.gitiles_commit
+    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+        git_url = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
+        git_ref = gitiles_commit.id
+
+    with api.context(infra_steps=True):
+        binutils_revision = api.git.checkout(git_url, binutils_dir, git_ref)
+        binutils_pkgversion = "%s %s" % (git_url, binutils_revision)
+
+    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+        pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+        pkgs.add_package("fuchsia/third_party/libtool/${platform}", "version:2.4.6")
+        pkgs.add_package("fuchsia/third_party/pkg-config/${platform}", "version:0.29.2")
+        pkgs.add_package("fuchsia/third_party/bison/${platform}", "version:3.7")
+        pkgs.add_package("fuchsia/third_party/flex/${platform}", "version:2.6.4")
+        pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
+        for pkg, version in [
+            ("gmp", "6.2.1"),
+            ("mpfr", "4.1.0"),
+            ("expat", "2.4.1"),
+            ("babeltrace2", "2.0.3"),
+            ("ncurses", "6.2"),
+        ]:
+            pkgs.add_package(
+                "fuchsia/third_party/source/" + pkg,
+                "version:" + version,
+                "source/" + pkg,
+            )
+        if api.platform.name == "linux":
+            pkgs.add_package("fuchsia/sysroot/${platform}", "latest")
+        cipd_dir = api.path["start_dir"].join("cipd")
+        api.cipd.ensure(cipd_dir, pkgs)
+
+    # This is a no-op on non-Mac.  Do it just once around all the logic that
+    # needs any xcode bits.  Doing it multiple times separately seems to
+    # produce anomalous results.
+    with api.macos_sdk():
+
+        if api.platform.name == "linux":
+            host_sysroot = cipd_dir
+        elif api.platform.name == "mac":
+            step_result = api.step(
+                "xcrun",
+                ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
+                stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    "/some/xcode/path"
+                ),
+            )
+            host_sysroot = step_result.stdout.strip()
+            # Log ld versions because it's been a bug issue in the past.
+            api.step("/usr/bin/ld -v", ["/usr/bin/ld", "-v"])
+        else:  # pragma: no cover
+            assert False, "what platform?"
+
+        staging_dir = api.path["start_dir"].join("staging")
+        pkg_name = "binutils-gdb-%s" % api.platform.name.replace("mac", "darwin")
+        pkg_dir = staging_dir.join(pkg_name)
+        api.file.ensure_directory("create pkg dir", pkg_dir)
+
+        # Some of the makefile logic splits $CC at its first word and injects
+        # a switch there.  So make $CC and $CXX be single words by writing
+        # little scripts.  Autoconf does some checks with CPPFLAGS but not
+        # CFLAGS and other checks with CFLAGS but not CPPFLAGS.  The sysroot
+        # is necessary for all cases, so fold that into the script too so it's
+        # impossible to omit it in any $CC or $CXX invocation.
+        cc_path = staging_dir.join("host-cc")
+        cxx_path = staging_dir.join("host-cxx")
+        gomacc_path = api.goma.goma_dir.join("gomacc") if use_goma else ""
+        for script, compiler in [(cc_path, "clang"), (cxx_path, "clang++")]:
+            compiler_path = cipd_dir.join("bin", compiler)
+            if api.platform.name == "mac" and compiler == "clang++":
+                # Our host toolchain for Mac provides static libc++ but doesn't
+                # know how to link it in by itself.  Things in LIBS or LDFLAGS
+                # get put onto `ar` command lines for static libraries, which
+                # doesn't go well.  A link input on non-linking clang++ command
+                # lines is useless though harmless, but it generates a lot of
+                # warning noise that makes the build logs hard to read and slow
+                # to collect.  So the wrapper script tries to add it only to
+                # linking command lines.
+                script_text = """#!/bin/sh
+extra=(-nostdlib++ %s)
+for arg; do
+  case "$arg" in
+  -[cE])
+    extra=()
+    break
+    ;;
+  esac
+done
+exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
+""" % (
+                    cipd_dir.join("lib", "libc++.a"),
+                    gomacc_path,
+                    compiler_path,
+                    host_sysroot,
+                )
+            else:
+                script_text = """#!/bin/sh
+exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
+""" % (
+                    gomacc_path,
+                    compiler_path,
+                    host_sysroot,
+                )
+            api.file.write_text(
+                "write %s script" % api.path.basename(script), script, script_text
+            )
+            api.step(
+                "make %s executable" % api.path.basename(script),
+                ["chmod", "+x", script],
+            )
+
+        lib_install_dir = api.path["start_dir"].join("libs")
+        host_cflags = "-O3"
+        if api.platform.name != "mac":
+            # LTO works for binutils on Linux but fails on macOS.
+            host_cflags += " -flto"
+        host_compiler_args = {
+            "CC": "%s" % cc_path,
+            "CXX": "%s" % cxx_path,
+            "CFLAGS": host_cflags,
+            "CXXFLAGS": host_cflags,
+            "CPPFLAGS": "-I%s" % lib_install_dir.join("include"),
+            "LDFLAGS": "-L%s" % lib_install_dir.join("lib"),
+            "M4": "%s" % cipd_dir.join("bin", "m4"),
+        }
+
+        if api.platform.name.startswith("linux"):
+            host_compiler_args.update(
+                {
+                    "AR": cipd_dir.join("bin", "llvm-ar"),
+                    "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
+                    "NM": cipd_dir.join("bin", "llvm-nm"),
+                    "STRIP": cipd_dir.join("bin", "llvm-strip"),
+                    "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
+                }
+            )
+
+        if api.platform.name != "mac":
+            # Always link libc++ statically in case a shared library is available.
+            host_compiler_args["CXXFLAGS"] += " -static-libstdc++"
+
+        host_compiler_args = sorted(
+            "%s=%s" % item for item in host_compiler_args.items()
+        )
+
+        with goma_context(), api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
+
+            lib_install_dir = api.path["start_dir"].join("libs")
+            api.file.ensure_directory("create libs dir", lib_install_dir)
+
+            def build_lib(name, configure_args=[]):
+                with api.step.nest(name):
+                    src_dir = cipd_dir.join("source", name)
+                    build_dir = api.path["start_dir"].join(name)
+                    api.file.ensure_directory(name, build_dir)
+                    with api.context(cwd=build_dir):
+                        api.step(
+                            "configure",
+                            [
+                                src_dir.join("configure"),
+                                "--prefix=",
+                                "--disable-silent-rules",
+                                "--disable-dependency-tracking",
+                                "--enable-static",
+                                "--disable-shared",
+                            ]
+                            + host_compiler_args
+                            + configure_args,
+                        )
+                        api.step("build", ["make", "-j%d" % compile_jobs, "V=1"])
+                        api.step(
+                            "install",
+                            ["make", "install", "DESTDIR=%s" % lib_install_dir],
+                        )
+
+            build_lib("gmp")
+            build_lib("mpfr", ["--with-gmp=%s" % lib_install_dir])
+            build_lib("expat")
+            # TODO(mcgrathr): build_lib("babeltrace2")
+            build_lib(
+                "ncurses",
+                [
+                    "--enable-pc-files",
+                    "--enable-sigwinch",
+                    "--enable-widec",
+                    "--without-gpm",
+                    "--without-progs",
+                    "--without-cxx-binding",
+                    "--disable-db-install",
+                ],
+            )
+
+            binutils_build_dir = staging_dir.join("build_dir")
+            api.file.ensure_directory("create build dir", binutils_build_dir)
+            with api.context(cwd=binutils_build_dir):
+                try:
+                    api.step(
+                        "configure",
+                        [
+                            binutils_dir.join("configure"),
+                            "--with-pkgversion=%s" % binutils_pkgversion,
+                            "--disable-silent-rules",
+                            # We're building a relocatable package.
+                            "--prefix=",
+                            "--enable-static",
+                            # Support everything we can.
+                            "--enable-targets=all",
+                            "--enable-gold",
+                            # Within reason.
+                            "--disable-sim",
+                            # Explicitly enable things so the build fails if
+                            # autodetection doesn't find needed libraries.
+                            "--enable-tui",
+                            "--with-libgmp-prefix=%s" % lib_install_dir,
+                            "--with-libgmp-libtype=static",
+                            "--with-mpfr",
+                            "--with-libmpfr-prefix=%s" % lib_install_dir,
+                            "--with-libmpfr-libtype=static",
+                            "--with-expat",
+                            "--with-libexpat-prefix=%s" % lib_install_dir,
+                            "--with-libexpat-type=static",
+                            # TODO(mcgrathr): "--with-babeltrace",
+                            "--with-libbabeltrace-prefix=%s" % lib_install_dir,
+                            "--with-libbabeltrace-type=static",
+                            # Good defaults for the tools.
+                            "--enable-deterministic-archives",
+                            "--enable-textrel-check=error",
+                            # Enable plugins and threading for Gold.  This also
+                            # happens to make it explicitly link in -lpthread and
+                            # -dl, which are required by host_clang's static
+                            # libc++.
+                            "--enable-plugins",
+                            "--enable-threads",
+                            # Ignore Clang warnings.
+                            "--disable-werror",
+                            # No need for localization, so minimize deps.
+                            "--disable-nls",
+                            "--with-included-gettext",
+                            # Some weird issues probably Clang-related.
+                            "--disable-unit-tests",
+                        ]
+                        + host_compiler_args,
+                    )
+                except api.step.StepFailure as error:
+                    log = api.file.read_text(
+                        "config.log", binutils_build_dir.join("config.log")
+                    ).splitlines()
+                    step_result = api.step("binutils configure failure", cmd=None)
+                    step_result.presentation.logs["config.log"] = log
+                    raise error
+
+                def binutils_make_step(name, jobs, *make_args):
+                    cmd = ["make", "-j%s" % jobs, "V=1"] + list(make_args)
+                    # As of 2.32, gold/testsuite/Makefile.am unconditionally edits
+                    # in a -B.../ switch to make the compiler use the just-built
+                    # gold as the linker for test suite binaries.  This is wrong
+                    # when building a cross-linker.  Force it to a no-op on the
+                    # make command line to work around the bug.  TODO(mcgrathr):
+                    # Drop this when we roll to a binutils that has this fixed
+                    # upstream.
+                    cmd.append("MAKEOVERRIDES=editcc=-eb")
+                    return api.step(name, cmd)
+
+                try:
+                    binutils_make_step("build", compile_jobs, "all")
+                except api.step.StepFailure as error:
+                    logs = {}
+                    for subdir in [
+                        "gas",
+                        "gnulib",
+                        "binutils",
+                        "ld",
+                        "gold",
+                        "gdb",
+                    ]:
+                        try:
+                            log_file = "/".join([subdir, "config.log"])
+                            logs[log_file] = api.file.read_text(
+                                log_file,
+                                binutils_build_dir.join(subdir, "config.log"),
+                            ).splitlines()
+                        except:  # pragma: no cover
+                            pass
+                    step_result = api.step("binutils build failure", cmd=None)
+                    for name, text in sorted(logs.items()):
+                        step_result.presentation.logs[name] = text
+                    raise error
+
+                if run_tests:  # pragma: no cover
+                    try:
+                        binutils_make_step(
+                            "test", api.platform.cpu_count, "-k", "check"
+                        )
+                    except api.step.StepFailure as error:
+                        logs = {}
+                        for l in [
+                            ("gas", "testsuite", "gas.log"),
+                            ("binutils", "binutils.log"),
+                            ("ld", "ld.log"),
+                            ("gold", "testsuite", "test-suite.log"),
+                            ("gdb", "testsuite", "gdb.log"),
+                        ]:
+                            try:
+                                logs[l[0]] = api.file.read_text(
+                                    "/".join(l), binutils_build_dir.join(*l)
+                                ).splitlines()
+                            except:
+                                pass
+                        step_result = api.step("binutils test failure", cmd=None)
+                        for name, text in sorted(logs.items()):
+                            step_result.presentation.logs[name] = text
+                        raise error
+
+                binutils_make_step(
+                    "install", 1, "install-strip", "DESTDIR=%s" % pkg_dir
+                )
+
+    binutils_version = api.file.read_text(
+        "binutils version",
+        binutils_dir.join("bfd", "version.m4"),
+        test_data="m4_define([BFD_VERSION], [2.27.0])",
+    )
+    m = re.match(r"m4_define\(\[BFD_VERSION\], \[([^]]+)\]\)", binutils_version)
+    assert m and m.group(1), (
+        "bfd/version.m4 has unexpected format: %r" % binutils_version
+    )
+    binutils_version = m.group(1)
+
+    # Copy the license file to the canonical name at the root of the package.
+    api.file.copy(
+        "copy license file", binutils_dir.join("COPYING3"), pkg_dir.join("LICENSE")
+    )
+
+    cipd_git_repository = BINUTILS_GIT
+    cipd_git_revision = binutils_revision
+
+    # Add a bogus "salt" repository/revision to represent recipe changes when
+    # the upstream revisions haven't changed.  Bump this number whenever
+    # changing this recipe in ways that affect the package built without also
+    # changing any upstream revision pin.
+    # TODO(crbug.com/947158): Replace this with the recipes repo/rev when
+    # infra makes that available here.
+    if RECIPE_SALT:  # pragma: no cover
+        cipd_git_repository += ",<salt>"
+        cipd_git_revision += ",%s" % RECIPE_SALT
+
+    digest = api.archive.upload(pkg_dir, output_property="isolated")
+
+    # The prod builders actually publish to CIPD.
+    if prod:
+        api.cipd_util.upload_package(
+            "fuchsia/third_party/binutils-gdb/${platform}",
+            pkg_dir,
+            [api.cipd_util.DirectoryPath(pkg_dir)],
+            {"git_revision": cipd_git_revision},
+            repository=cipd_git_repository,
+            extra_tags={"version": binutils_version},
+        )
+
+
+def GenTests(api):
+    binutils_revision = "3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f"
+
+    def test(
+        name,
+        platform="linux",
+        arch="intel",
+        bucket="ci",
+        git_repo=BINUTILS_GIT,
+        revision=binutils_revision,
+        fail=False,
+    ):
+        # The point of this helper is to capture the loop variables.
+        # pylint: disable=cell-var-from-loop
+        result = (
+            api.buildbucket_util.test(
+                name,
+                bucket=bucket,
+                git_repo=git_repo,
+                revision=revision,
+                status="failure" if fail else "success",
+            )
+            + api.platform.name(platform)
+            + api.platform.arch(arch)
+            + api.platform.bits(64)
+        )
+        # pylint: disable=cell-var-from-loop
+        return result
+
+    for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
+        yield (
+            test("%s_%s" % (platform, arch), platform, arch)
+            + api.step_data(
+                "git rev-parse",
+                api.raw_io.stream_output_text(binutils_revision),
+            )
+        )
+    yield (
+        test("prod", bucket="prod")
+        + api.step_data(
+            "git rev-parse",
+            api.raw_io.stream_output_text(binutils_revision),
+        )
+    )
+    yield (
+        test(
+            "configure_fail",
+            git_repo=BINUTILS_GIT,
+            revision=binutils_revision,
+            fail=True,
+        )
+        + api.step_data("configure", retcode=1)
+    )
+    yield (
+        test(
+            "build_fail",
+            git_repo=BINUTILS_GIT,
+            revision=binutils_revision,
+            fail=True,
+        )
+        + api.step_data("build", retcode=1)
+    )

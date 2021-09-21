@@ -1,0 +1,1101 @@
+[
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/binutils-gdb"
+    ],
+    "infra_step": true,
+    "name": "makedirs"
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "git init"
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://gnu.googlesource.com/binutils-gdb"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "git remote"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "set fetch.uriprotocols"
+  },
+  {
+    "cmd": [],
+    "name": "cache"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "cache.write guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/gnu.googlesource.com-binutils--gdb"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "infra_step": true,
+    "name": "cache.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://gnu.googlesource.com/binutils-gdb"
+    ],
+    "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "infra_step": true,
+    "name": "cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "infra_step": true,
+    "name": "cache.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "infra_step": true,
+    "name": "cache.replace fetch configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "infra_step": true,
+    "name": "cache.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/binutils-gdb/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/gnu.googlesource.com-binutils--gdb/objects\n",
+      "[START_DIR]/binutils-gdb/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/gnu.googlesource.com-binutils--gdb/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "cache.remove guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "git fetch"
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "git checkout"
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "git rev-parse"
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "git clean"
+  },
+  {
+    "cmd": [],
+    "name": "submodule"
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure_packages"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/flex/${platform} version:2.6.4\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/sysroot/${platform} latest\n@Subdir source/babeltrace2\nfuchsia/third_party/source/babeltrace2 version:2.0.3\n@Subdir source/expat\nfuchsia/third_party/source/expat version:2.4.1\n@Subdir source/gmp\nfuchsia/third_party/source/gmp version:6.2.1\n@Subdir source/mpfr\nfuchsia/third_party/source/mpfr version:4.1.0\n@Subdir source/ncurses\nfuchsia/third_party/source/ncurses version:6.2",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_packages.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sysroot/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.7-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/bison/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.6.4---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/flex/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.4.6---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/libtool/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.4.18--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/m4/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.3-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/make/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.29.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/pkg-config/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"source/babeltrace2\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.0.3---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/babeltrace2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"source/expat\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.4.1---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/expat\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"source/gmp\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:6.2.1---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/gmp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"source/mpfr\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.1.0---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/mpfr\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"source/ncurses\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:6.2-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/ncurses\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/binutils-gdb-linux"
+    ],
+    "infra_step": true,
+    "name": "create pkg dir"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec  [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
+      "[START_DIR]/staging/host-cc"
+    ],
+    "infra_step": true,
+    "name": "write host-cc script",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@host-cc@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@host-cc@exec  [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
+      "@@@STEP_LOG_END@host-cc@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[START_DIR]/staging/host-cc"
+    ],
+    "name": "make host-cc executable"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
+      "[START_DIR]/staging/host-cxx"
+    ],
+    "infra_step": true,
+    "name": "write host-cxx script",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@host-cxx@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@host-cxx@exec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
+      "@@@STEP_LOG_END@host-cxx@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[START_DIR]/staging/host-cxx"
+    ],
+    "name": "make host-cxx executable"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/libs"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "create libs dir"
+  },
+  {
+    "cmd": [],
+    "name": "gmp"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/gmp"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "gmp.gmp",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/source/gmp/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "--enable-static",
+      "--disable-shared",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/staging/host-cc",
+      "CFLAGS=-O3 -flto",
+      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CXX=[START_DIR]/staging/host-cxx",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "LDFLAGS=-L[START_DIR]/libs/lib",
+      "M4=[START_DIR]/cipd/bin/m4",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/gmp",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "gmp.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8",
+      "V=1"
+    ],
+    "cwd": "[START_DIR]/gmp",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "gmp.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/libs"
+    ],
+    "cwd": "[START_DIR]/gmp",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "gmp.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "mpfr"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/mpfr"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "mpfr.mpfr",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/source/mpfr/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "--enable-static",
+      "--disable-shared",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/staging/host-cc",
+      "CFLAGS=-O3 -flto",
+      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CXX=[START_DIR]/staging/host-cxx",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "LDFLAGS=-L[START_DIR]/libs/lib",
+      "M4=[START_DIR]/cipd/bin/m4",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "--with-gmp=[START_DIR]/libs"
+    ],
+    "cwd": "[START_DIR]/mpfr",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "mpfr.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8",
+      "V=1"
+    ],
+    "cwd": "[START_DIR]/mpfr",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "mpfr.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/libs"
+    ],
+    "cwd": "[START_DIR]/mpfr",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "mpfr.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "expat"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/expat"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "expat.expat",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/source/expat/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "--enable-static",
+      "--disable-shared",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/staging/host-cc",
+      "CFLAGS=-O3 -flto",
+      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CXX=[START_DIR]/staging/host-cxx",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "LDFLAGS=-L[START_DIR]/libs/lib",
+      "M4=[START_DIR]/cipd/bin/m4",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/expat",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "expat.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8",
+      "V=1"
+    ],
+    "cwd": "[START_DIR]/expat",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "expat.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/libs"
+    ],
+    "cwd": "[START_DIR]/expat",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "expat.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ncurses"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/ncurses"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "ncurses.ncurses",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/source/ncurses/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "--enable-static",
+      "--disable-shared",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/staging/host-cc",
+      "CFLAGS=-O3 -flto",
+      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CXX=[START_DIR]/staging/host-cxx",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "LDFLAGS=-L[START_DIR]/libs/lib",
+      "M4=[START_DIR]/cipd/bin/m4",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "--enable-pc-files",
+      "--enable-sigwinch",
+      "--enable-widec",
+      "--without-gpm",
+      "--without-progs",
+      "--without-cxx-binding",
+      "--disable-db-install"
+    ],
+    "cwd": "[START_DIR]/ncurses",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "ncurses.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8",
+      "V=1"
+    ],
+    "cwd": "[START_DIR]/ncurses",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "ncurses.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/libs"
+    ],
+    "cwd": "[START_DIR]/ncurses",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "ncurses.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/build_dir"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "create build dir"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/binutils-gdb/configure",
+      "--with-pkgversion=https://gnu.googlesource.com/binutils-gdb deadbeef",
+      "--disable-silent-rules",
+      "--prefix=",
+      "--enable-static",
+      "--enable-targets=all",
+      "--enable-gold",
+      "--disable-sim",
+      "--enable-tui",
+      "--with-libgmp-prefix=[START_DIR]/libs",
+      "--with-libgmp-libtype=static",
+      "--with-mpfr",
+      "--with-libmpfr-prefix=[START_DIR]/libs",
+      "--with-libmpfr-libtype=static",
+      "--with-expat",
+      "--with-libexpat-prefix=[START_DIR]/libs",
+      "--with-libexpat-type=static",
+      "--with-libbabeltrace-prefix=[START_DIR]/libs",
+      "--with-libbabeltrace-type=static",
+      "--enable-deterministic-archives",
+      "--enable-textrel-check=error",
+      "--enable-plugins",
+      "--enable-threads",
+      "--disable-werror",
+      "--disable-nls",
+      "--with-included-gettext",
+      "--disable-unit-tests",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/staging/host-cc",
+      "CFLAGS=-O3 -flto",
+      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CXX=[START_DIR]/staging/host-cxx",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "LDFLAGS=-L[START_DIR]/libs/lib",
+      "M4=[START_DIR]/cipd/bin/m4",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "configure"
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8",
+      "V=1",
+      "all",
+      "MAKEOVERRIDES=editcc=-eb"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "name": "build",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/gas/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "gas/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/gnulib/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "gnulib/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/binutils/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "binutils/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/ld/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "ld/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/gold/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "gold/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/gdb/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "gdb/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "binutils build failure",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@binutils&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@gas&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@gdb&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@gnulib&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@gold&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@ld&#x2f;config.log@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('build') (retcode: 1)"
+    },
+    "name": "$result"
+  }
+]
