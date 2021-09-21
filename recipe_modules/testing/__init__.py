@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/catapult",
+    "fuchsia/experimental",
     "fuchsia/gsutil",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",

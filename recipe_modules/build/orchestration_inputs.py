@@ -80,7 +80,12 @@ class _TestOrchestrationInputs(object):
 
     @classmethod
     def from_build_results(
-        cls, api, build_results, task_requests, include_generated_sources=False
+        cls,
+        api,
+        build_results,
+        task_requests,
+        include_generated_sources=False,
+        use_old_symbolizer=False,
     ):
         kwargs = dict(
             api=api,
@@ -98,6 +103,10 @@ class _TestOrchestrationInputs(object):
             if tool_kwargs is None:
                 continue
             kwargs[attrib.name] = build_results.tool(**tool_kwargs)
+        # TODO(fxbug.dev/84967): Remove when not needed.
+        if use_old_symbolizer:
+            kwargs["symbolizer_tool"] = build_results.tool("symbolize")
+
         return cls(**kwargs)
 
     @classmethod

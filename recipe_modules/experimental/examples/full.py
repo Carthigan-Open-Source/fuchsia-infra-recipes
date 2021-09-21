@@ -17,6 +17,7 @@ def RunSteps(api):
     assert api.experimental.resultstore
     assert api.experimental.partial_checkout
     assert api.experimental.test_on_gce
+    assert api.experimental.use_old_symbolizer
 
 
 def GenTests(api):
@@ -26,6 +27,7 @@ def GenTests(api):
                 "experimental.resultstore": True,
                 "experimental.partial_checkout": True,
                 "experimental.test_on_gce": True,
+                "experimental.use_old_symbolizer": True,
             }
         )
     )

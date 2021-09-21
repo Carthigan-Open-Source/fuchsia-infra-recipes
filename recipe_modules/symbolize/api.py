@@ -22,6 +22,9 @@ class SymbolizeApi(recipe_api.RecipeApi):
         debug_symbol_url=None,
         symbolizer_output=None,
         json_output=None,
+        use_old_symbolizer=False,
+        llvm_symbolizer=None,
+        level="debug",
     ):
         """Invokes zircon's symbolization script to symbolize the given data.
 
@@ -33,6 +36,11 @@ class SymbolizeApi(recipe_api.RecipeApi):
           symbolizer_output (Path): The path to save the symbolizer stdout to.
           json_output (Path): The path to save the symbolizer json trigger
             information to.
+          use_old_symbolizer (bool): Whether the symbolizer_tool is the old
+            symbolizer. If True, llvm_symbolizer must also be provided.
+          llvm_symbolizer (Path): The path to the llvm_symbolizer tool needed
+            for the old symbolizer.
+          level (String): Debug level passed to the old symbolize tool.
 
         Returns:
           Symbolizer output, split into lines.
@@ -42,6 +50,17 @@ class SymbolizeApi(recipe_api.RecipeApi):
         ), "one of a build-id directory or debug_symbol_url must be supplied"
 
         symbolizer_cmd = [symbolizer_tool]
+
+        # TODO(fxbug.dev/84967): Remove when not needed.
+        if use_old_symbolizer:
+            assert llvm_symbolizer
+            # Value of llvm-symbolizer-restart-interval chosen to avoid running
+            # out of memory on 1-core GCE VMs.
+            # TODO(fxbug.dev/42018): Remove restart flag when fixed.
+            symbolizer_cmd.extend(["--llvm-symbolizer-restart-interval", "2"])
+            symbolizer_cmd.extend(["--llvm-symbolizer", llvm_symbolizer])
+            if level:
+                symbolizer_cmd.extend(["--level", level])
 
         for build_id_dir in build_id_dirs:
             symbolizer_cmd.extend(["--build-id-dir", build_id_dir])
@@ -57,7 +76,10 @@ class SymbolizeApi(recipe_api.RecipeApi):
             # We intentionally avoid using a json output placeholder here because
             # doing so would require loading the entire (possibly massive) symbolizer
             # output json into memory, which can cause OOMs.
-            symbolizer_cmd.extend(["--dumpfile-output", json_output])
+            if use_old_symbolizer:
+                symbolizer_cmd.extend(["--json-output", json_output])
+            else:
+                symbolizer_cmd.extend(["--dumpfile-output", json_output])
 
         try:
             return self.m.step(

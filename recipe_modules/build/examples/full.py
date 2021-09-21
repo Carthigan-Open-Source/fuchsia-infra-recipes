@@ -53,6 +53,9 @@ PROPERTIES = {
     "incremental": Property(
         kind=bool, help="Whether to build incrementally", default=False
     ),
+    "use_old_symbolizer": Property(
+        kind=bool, help="Whether to use the old symbolizer", default=False
+    ),
 }
 
 
@@ -65,6 +68,7 @@ def RunSteps(
     extract_artifacts,
     sdk_id,
     incremental,
+    use_old_symbolizer,
 ):
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
@@ -150,7 +154,10 @@ def RunSteps(
         )
         test_orchestration_inputs = (
             api.build.test_orchestration_inputs_from_build_results(
-                build_results, task_requests, include_generated_sources=True
+                build_results,
+                task_requests,
+                include_generated_sources=True,
+                use_old_symbolizer=use_old_symbolizer,
             )
         )
         test_orchestration_inputs.upload()
@@ -266,7 +273,21 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("extract_artifacts")
-        + api.properties(**{"extract_artifacts": True})
+        + api.properties(extract_artifacts=True)
+        + api.testing_requests.task_requests_step_data(
+            [api.swarming.example_task_request_jsonish()],
+            "download test orchestration inputs.load task requests",
+        )
+        + api.step_data(
+            "download test orchestration inputs.load triage sources",
+            api.file.read_json(["config.triage", "other/config.triage"]),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        api.buildbucket_util.test("use_old_symbolizer")
+        + api.properties(extract_artifacts=True, use_old_symbolizer=True)
         + api.testing_requests.task_requests_step_data(
             [api.swarming.example_task_request_jsonish()],
             "download test orchestration inputs.load task requests",

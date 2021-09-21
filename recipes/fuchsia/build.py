@@ -424,6 +424,7 @@ def postprocess_build(
                 v in build_results.set_metadata.variants
                 for v in ["coverage", "coverage-rust", "coverage-sdk", "profile"]
             ),
+            use_old_symbolizer=api.experimental.use_old_symbolizer,
         )
         orchestration_inputs_digest = orchestration_inputs.upload()
         step_result = api.step("logging orchestration_inputs_hash", cmd=None)

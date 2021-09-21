@@ -22,11 +22,20 @@ class ExperimentalApi(recipe_api.RecipeApi):
     in production, it should be deleted from this module.
     """
 
-    def __init__(self, resultstore, partial_checkout, test_on_gce, *args, **kwargs):
+    def __init__(
+        self,
+        resultstore,
+        partial_checkout,
+        test_on_gce,
+        use_old_symbolizer,
+        *args,
+        **kwargs
+    ):
         super(ExperimentalApi, self).__init__(*args, **kwargs)
         self._resultstore = resultstore
         self._partial_checkout = partial_checkout
         self._test_on_gce = test_on_gce
+        self._use_old_symbolizer = use_old_symbolizer
 
     # fxbug.dev/9714
     @property
@@ -42,3 +51,8 @@ class ExperimentalApi(recipe_api.RecipeApi):
     @property
     def test_on_gce(self):
         return self._test_on_gce
+
+    # fxbug.dev/84967
+    @property
+    def use_old_symbolizer(self):
+        return self._use_old_symbolizer
