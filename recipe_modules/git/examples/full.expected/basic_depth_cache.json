@@ -1099,6 +1099,16 @@
     "name": "remove section (2)"
   },
   {
+    "cmd": [
+      "git",
+      "rev-list",
+      "--count",
+      "foo..bar"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git rev-list --count"
+  },
+  {
     "name": "$result"
   }
 ]

@@ -759,6 +759,16 @@
     "name": "remove section"
   },
   {
+    "cmd": [
+      "git",
+      "rev-list",
+      "--count",
+      "foo..bar"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git rev-list --count"
+  },
+  {
     "cmd": [],
     "name": "snap branch"
   },

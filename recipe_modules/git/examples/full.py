@@ -213,6 +213,9 @@ def RunSteps(
 
         api.git.config_remove_section(section="feature.experimental")
 
+        # Count the number of revisions between two arbitrary revisions.
+        api.git.rev_list_count("foo", "bar", test_data="4")
+
     assert api.git.read_commit_footer("Foo\n\nBar: Iabc", "Bar") == "Iabc"
     assert api.git.read_commit_footer("Foo\n\nBar: 123", "No-Such-Footer") is None
 

@@ -189,6 +189,26 @@ class GitApi(recipe_api.RecipeApi):
             step_name, "rev-parse", ref, stdout=self.m.raw_io.output_text(), **kwargs
         ).stdout.strip()
 
+    def rev_list_count(
+        self, rev1, rev2, step_name="git rev-list --count", test_data=None
+    ):
+        """Return the number of revisions between rev1 and rev2.
+
+        Args:
+          rev1 (str): The first git revision.
+          rev2 (str): The second git revision.
+        """
+        num_revisions = self(
+            step_name,
+            "rev-list",
+            "--count",
+            "{rev1}..{rev2}".format(rev1=rev1, rev2=rev2),
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
+        ).stdout.strip()
+
+        return int(num_revisions)
+
     def hash_object(self, hash_input, step_name="git hash-object", step_test_data=None):
         """Compute object ID.
 
