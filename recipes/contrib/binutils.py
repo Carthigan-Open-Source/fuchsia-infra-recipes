@@ -28,8 +28,8 @@ DEPS = [
 
 PROPERTIES = {}
 
-BINUTILS_GIT = "https://gnu.googlesource.com/binutils-gdb"
-BINUTILS_REF = "HEAD"
+BINUTILS_PROJECT = "binutils-gdb"
+BINUTILS_GIT = "https://gnu.googlesource.com/" + BINUTILS_PROJECT
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
@@ -56,16 +56,14 @@ def RunSteps(api):
     prod = api.buildbucket.builder_id.bucket == "prod"
 
     binutils_dir = api.path["start_dir"].join("binutils-gdb")
-    git_url = BINUTILS_GIT
-    git_ref = BINUTILS_REF
-
-    gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
-        git_url = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
-        git_ref = gitiles_commit.id
-
     with api.context(infra_steps=True):
-        binutils_revision = api.git.checkout(git_url, binutils_dir, git_ref)
+        binutils_revision = api.git.checkout_from_build_input(
+            binutils_dir, BINUTILS_GIT
+        )
+        git_url = api.git.get_remote_url(
+            "origin",
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(BINUTILS_GIT),
+        )
         binutils_pkgversion = "%s %s" % (git_url, binutils_revision)
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):

@@ -292,6 +292,15 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url"
+    ],
+    "infra_step": true,
+    "name": "set config"
+  },
+  {
     "cmd": [],
     "name": "ensure_packages"
   },
