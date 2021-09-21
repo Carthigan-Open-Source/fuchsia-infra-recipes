@@ -103,6 +103,9 @@ message InputProperties {
 
     // Whether to use staging host for RPCs.
     bool use_staging_host = 2;
+
+    // How long to wait for external tests to finish.
+    int32 timeout_secs = 3;
   }
 
   // Path to a fint parameters file within the fuchsia checkout. If set will use
