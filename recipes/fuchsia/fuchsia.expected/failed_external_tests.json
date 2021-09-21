@@ -51,7 +51,8 @@
       "@@@STEP_LOG_LINE@properties@      \"system_image\": \"core-x64\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"tap_projects\": [@@@",
       "@@@STEP_LOG_LINE@properties@        \"fuchsia.tests\"@@@",
-      "@@@STEP_LOG_LINE@properties@      ]@@@",
+      "@@@STEP_LOG_LINE@properties@      ], @@@",
+      "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 3600@@@",
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  }@@@",
       "@@@STEP_LOG_LINE@properties@}@@@",
@@ -372,7 +373,9 @@
       "[CACHE]/cipd/path/to/fxt/version%3Apinned-version/fxt",
       "monitor",
       "-request-id",
-      "test-id"
+      "test-id",
+      "-timeout",
+      "3600"
     ],
     "name": "run external tests.monitor",
     "~followup_annotations": [

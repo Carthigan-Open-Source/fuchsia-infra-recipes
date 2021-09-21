@@ -271,7 +271,11 @@ def run_tap_tests(api, presentation, sdk_id, bucket, tap_testing):
         presentation=presentation,
     )
     try:
-        api.fxt.monitor(step_name="monitor", request_id=resp["request_id"])
+        api.fxt.monitor(
+            step_name="monitor",
+            request_id=resp["request_id"],
+            timeout_secs=tap_testing.timeout_secs,
+        )
     finally:
         api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
 
@@ -841,7 +845,9 @@ def GenTests(api):
         + api.fxt.monitor("run tap tests.monitor", success=True)
         + api.properties(
             tap_testing=InputProperties.TapTesting(
-                tap_projects=["foo"], use_staging_host=False
+                tap_projects=["foo"],
+                use_staging_host=False,
+                timeout_secs=60 * 60,
             ),
         )
     )

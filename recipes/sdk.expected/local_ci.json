@@ -1407,7 +1407,9 @@
       "[CACHE]/cipd/path/to/fxt/version%3Apinned-version/fxt",
       "monitor",
       "-request-id",
-      "test-id"
+      "test-id",
+      "-timeout",
+      "3600"
     ],
     "name": "run tap tests.monitor",
     "~followup_annotations": [

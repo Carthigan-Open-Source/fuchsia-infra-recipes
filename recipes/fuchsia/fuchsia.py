@@ -340,7 +340,11 @@ def run_external_test_steps(api, presentation, spec):
         presentation=presentation,
     )
     try:
-        api.fxt.monitor(step_name="monitor", request_id=resp["request_id"])
+        api.fxt.monitor(
+            step_name="monitor",
+            request_id=resp["request_id"],
+            timeout_secs=spec.external_tests.timeout_secs,
+        )
     finally:
         api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
 
@@ -486,6 +490,7 @@ def GenTests(api):
             external_tests_spec = Fuchsia.ExternalTests(
                 system_image="core-x64",
                 tap_projects=["fuchsia.tests"],
+                timeout_secs=60 * 60,
             )
         return api.properties(
             spec=Fuchsia(

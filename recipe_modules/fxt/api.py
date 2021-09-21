@@ -64,17 +64,20 @@ class FxtApi(recipe_api.RecipeApi):
         presentation.links["tests"] = "http://test/%s" % resp["request_id"]
         return resp
 
-    def monitor(self, step_name, request_id):
+    def monitor(self, step_name, request_id, timeout_secs=40 * 60):
         """Monitor external tests.
 
         Args:
           step_name (str): Name of the step.
           request_id (str): Launch request identifier.
+          timeout_secs (int): How long to wait for external tests to finish.
         """
         args = [
             "monitor",
             "-request-id",
             request_id,
+            "-timeout",
+            timeout_secs,
         ]
         try:
             self(step_name, args)

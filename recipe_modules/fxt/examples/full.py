@@ -22,12 +22,16 @@ def RunSteps(api):
             sdk_mode=True,
             presentation=presentation,
         )
-        api.fxt.monitor("monitor tests", request_id=resp["request_id"])
+        api.fxt.monitor(
+            "monitor tests",
+            request_id=resp["request_id"],
+        )
         api.fxt.cleanup("cleanup workspace", workspace=resp["workspace"])
 
         api.fxt.use_staging_host = True
         api.fxt.monitor(
-            "monitor tests using staging host", request_id=resp["request_id"]
+            "monitor tests using staging host",
+            request_id=resp["request_id"],
         )
 
 

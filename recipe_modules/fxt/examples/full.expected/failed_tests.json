@@ -126,7 +126,9 @@
       "[CACHE]/cipd/path/to/fxt/version%3Apinned-version/fxt",
       "monitor",
       "-request-id",
-      "test-id"
+      "test-id",
+      "-timeout",
+      "2400"
     ],
     "name": "test.monitor tests",
     "~followup_annotations": [
