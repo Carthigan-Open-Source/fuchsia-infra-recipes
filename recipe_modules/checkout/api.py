@@ -354,6 +354,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
         incremental_build=False,
+        min_rebase_distance=0,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -382,6 +383,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             timeout_secs (int): A timeout to assign to each Jiri operation.
             incremental_build (bool): Whether or not this checkout will be
                 used for an incremental build.
+            min_rebase_distance (int): The minimum number of revisions needed
+                between the cached checkout revision and HEAD to trigger a
+                rebase to HEAD. Ignored if incremental_build is False.
         """
         assert manifest, "'manifest' must be set"
         assert remote, "'remote' must be set"
@@ -483,16 +487,30 @@ class CheckoutApi(recipe_api.RecipeApi):
             # change, just checkout the manifest repository at HEAD.
             base_manifest_revision = self._resolve_branch_head(remote, "main")
 
-        self.m.jiri.init(
-            directory=path, attributes=attributes, skip_partial=skip_partial
-        )
-        self.m.jiri.import_manifest(
-            manifest,
-            remote,
-            name=project,
-            revision=base_manifest_revision,
-            overwrite=incremental_build,
-        )
+        # Compute the distance (in revisions) to the cache's manifest revision.
+        # Is None if there is no checkout cached.
+        cache_distance = float("inf")
+        if min_rebase_distance and incremental_build:
+            cached_revision = self._resolve_cached_revision(project)
+            if cached_revision:
+                cache_distance = self.m.git.rev_list_count(
+                    cached_revision, base_manifest_revision, test_data="5"
+                )
+
+        # Only reimport the manifest if:
+        # 1. There is no cache.
+        # 2. The cache is "too old, as specified by the min_rebase_distance.
+        if cache_distance > min_rebase_distance:
+            self.m.jiri.init(
+                directory=path, attributes=attributes, skip_partial=skip_partial
+            )
+            self.m.jiri.import_manifest(
+                manifest,
+                remote,
+                name=project,
+                revision=base_manifest_revision,
+                overwrite=incremental_build,
+            )
 
         for override in overrides:
             self.m.jiri.override(**override)
@@ -507,12 +525,15 @@ class CheckoutApi(recipe_api.RecipeApi):
         # not run hooks or fetch packages until after all patches are applied,
         # since applying a patch to the manifest repository could update the
         # versions of the packages we need to fetch.
-        self.m.jiri.update(
-            run_hooks=False,
-            fetch_packages=False,
-            timeout=timeout_secs,
-            gc=incremental_build,
-        )
+        # We only run this update if we don't have a cache or if the cache is
+        # too old, as specified by the min_rebase_distance.
+        if cache_distance > min_rebase_distance:
+            self.m.jiri.update(
+                run_hooks=False,
+                fetch_packages=False,
+                timeout=timeout_secs,
+                gc=incremental_build,
+            )
 
         for p in patches:
             is_manifest_patch = project == p["project"]
@@ -581,6 +602,14 @@ class CheckoutApi(recipe_api.RecipeApi):
                 "project %r is not present in the checkout" % project_name
             )
         return output[0]
+
+    def _resolve_cached_revision(self, project):
+        """Return the revision of the project in the cache (if one exists).
+
+        Args:
+          project (str): The name of the project to look in the cache for.
+        """
+        return self.m.jiri.get_import_revision(project, test_data="foobar")
 
     def _resolve_branch_head(self, remote, branch):
         """Return the hash of the commit currently at the tip of a branch.

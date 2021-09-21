@@ -52,11 +52,23 @@ PROPERTIES = {
         help="Whether or not checkout will be used for an incremental build",
         default=False,
     ),
+    "min_rebase_distance": Property(
+        kind=int,
+        help="Age of cache (in revisions) at which point we rebase to HEAD",
+        default=0,
+    ),
 }
 
 
 def RunSteps(
-    api, project, remote, manifest, is_release_version, attributes, incremental_build
+    api,
+    project,
+    remote,
+    manifest,
+    is_release_version,
+    attributes,
+    incremental_build,
+    min_rebase_distance,
 ):
     checkout_spec = Fuchsia.Checkout(
         project=project,
@@ -66,7 +78,9 @@ def RunSteps(
         attributes=attributes,
     )
     checkout = api.checkout.from_spec(
-        checkout_spec, incremental_build=incremental_build
+        checkout_spec,
+        incremental_build=incremental_build,
+        min_rebase_distance=min_rebase_distance,
     )
     assert checkout.root_dir
     assert checkout.snapshot_file
@@ -331,6 +345,12 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("incremental_build_checkout", tryjob=False)
         + api.properties(incremental_build=True)
+        + api.checkout.source_info(source_info)
+    )
+
+    yield (
+        api.buildbucket_util.test("min_rebase_distance_checkout")
+        + api.properties(incremental_build=True, min_rebase_distance=10)
         + api.checkout.source_info(source_info)
     )
 
