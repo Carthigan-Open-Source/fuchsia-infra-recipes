@@ -435,9 +435,7 @@ def GenTests(api):
         revision=binutils_revision,
         fail=False,
     ):
-        # The point of this helper is to capture the loop variables.
-        # pylint: disable=cell-var-from-loop
-        result = (
+        return (
             api.buildbucket_util.test(
                 name,
                 bucket=bucket,
@@ -449,8 +447,6 @@ def GenTests(api):
             + api.platform.arch(arch)
             + api.platform.bits(64)
         )
-        # pylint: disable=cell-var-from-loop
-        return result
 
     for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
         yield (

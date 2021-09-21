@@ -496,8 +496,6 @@ def GenTests(api):
         revision=gcc_revision,
         fail=False,
     ):
-        # The point of this helper is to capture the loop variables.
-        # pylint: disable=cell-var-from-loop
         result = (
             api.buildbucket_util.test(
                 name,
@@ -511,7 +509,6 @@ def GenTests(api):
             + api.platform.bits(64)
             + api.properties(InputProperties(builders=["foo-arm64", "foo-x64"]))
         )
-        # pylint: disable=cell-var-from-loop
         if bucket == "ci" and not fail and platform == "linux" and arch == "intel":
             result += api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         return result
