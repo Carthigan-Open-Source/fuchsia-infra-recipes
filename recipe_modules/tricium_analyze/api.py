@@ -532,6 +532,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     "-p1",
                     "-i",
                     "-style=file",
+                    "-fallback-style=Google",
                     "-sort-includes",
                     "-binary",
                     self._build_results.tool("clang-format"),
