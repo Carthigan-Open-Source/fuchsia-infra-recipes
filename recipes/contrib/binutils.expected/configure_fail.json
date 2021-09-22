@@ -537,6 +537,7 @@
       "config",
       "remote.origin.url"
     ],
+    "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -563,7 +564,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/flex/${platform} version:2.6.4\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/sysroot/${platform} latest\n@Subdir source/babeltrace2\nfuchsia/third_party/source/babeltrace2 version:2.0.3\n@Subdir source/expat\nfuchsia/third_party/source/expat version:2.4.1\n@Subdir source/gmp\nfuchsia/third_party/source/gmp version:6.2.1\n@Subdir source/mpfr\nfuchsia/third_party/source/mpfr version:4.1.0\n@Subdir source/ncurses\nfuchsia/third_party/source/ncurses version:6.2",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/flex/${platform} version:2.6.4\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/third_party/sysroot/linux latest\n@Subdir source/babeltrace2\nfuchsia/third_party/source/babeltrace2 version:2.0.3\n@Subdir source/expat\nfuchsia/third_party/source/expat version:2.4.1\n@Subdir source/gmp\nfuchsia/third_party/source/gmp version:6.2.1\n@Subdir source/mpfr\nfuchsia/third_party/source/mpfr version:4.1.0\n@Subdir source/ncurses\nfuchsia/third_party/source/ncurses version:6.2",
       "-max-threads",
       "0",
       "-json-output",
@@ -588,10 +589,6 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sysroot/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.7-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/bison/resolved-platform\"@@@",
@@ -619,6 +616,10 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.29.2--\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/pkg-config/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/linux\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"source/babeltrace2\": [@@@",

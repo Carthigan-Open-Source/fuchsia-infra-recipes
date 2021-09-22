@@ -537,6 +537,7 @@
       "config",
       "remote.origin.url"
     ],
+    "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {

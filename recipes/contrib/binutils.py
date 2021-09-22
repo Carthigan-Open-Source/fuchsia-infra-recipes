@@ -30,6 +30,7 @@ PROPERTIES = {}
 
 BINUTILS_PROJECT = "binutils-gdb"
 BINUTILS_GIT = "https://gnu.googlesource.com/" + BINUTILS_PROJECT
+BINUTILS_REF = "HEAD"
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
@@ -58,12 +59,15 @@ def RunSteps(api):
     binutils_dir = api.path["start_dir"].join("binutils-gdb")
     with api.context(infra_steps=True):
         binutils_revision = api.git.checkout_from_build_input(
-            binutils_dir, BINUTILS_GIT
+            binutils_dir, BINUTILS_GIT, fallback_ref=BINUTILS_REF
         )
-        git_url = api.git.get_remote_url(
-            "origin",
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(BINUTILS_GIT),
-        )
+        with api.context(cwd=binutils_dir):
+            git_url = api.git.get_remote_url(
+                "origin",
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    BINUTILS_GIT
+                ),
+            )
         binutils_pkgversion = "%s %s" % (git_url, binutils_revision)
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
@@ -88,7 +92,7 @@ def RunSteps(api):
                 "source/" + pkg,
             )
         if api.platform.name == "linux":
-            pkgs.add_package("fuchsia/sysroot/${platform}", "latest")
+            pkgs.add_package("fuchsia/third_party/sysroot/linux", "latest")
         cipd_dir = api.path["start_dir"].join("cipd")
         api.cipd.ensure(cipd_dir, pkgs)
 
