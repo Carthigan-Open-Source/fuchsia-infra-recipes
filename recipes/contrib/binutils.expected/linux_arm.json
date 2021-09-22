@@ -793,6 +793,58 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nshift\nexec [START_DIR]/cipd/usr/bin/aarch64-linux-gnu-python3-config \"$@\"\n",
+      "[START_DIR]/cipd/bin/python-config-wrapper"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write python-config-wrapper script",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@python-config-wrapper@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@python-config-wrapper@shift@@@",
+      "@@@STEP_LOG_LINE@python-config-wrapper@exec [START_DIR]/cipd/usr/bin/aarch64-linux-gnu-python3-config \"$@\"@@@",
+      "@@@STEP_LOG_END@python-config-wrapper@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[START_DIR]/cipd/bin/python-config-wrapper"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "make python-config-wrapper executable"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
@@ -868,7 +920,7 @@
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3 -flto",
-      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -flto -static-libstdc++",
       "LDFLAGS=-L[START_DIR]/libs/lib",
@@ -1009,7 +1061,7 @@
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3 -flto",
-      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -flto -static-libstdc++",
       "LDFLAGS=-L[START_DIR]/libs/lib",
@@ -1151,7 +1203,7 @@
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3 -flto",
-      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -flto -static-libstdc++",
       "LDFLAGS=-L[START_DIR]/libs/lib",
@@ -1292,7 +1344,7 @@
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3 -flto",
-      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -flto -static-libstdc++",
       "LDFLAGS=-L[START_DIR]/libs/lib",
@@ -1307,7 +1359,9 @@
       "--without-gpm",
       "--without-progs",
       "--without-cxx-binding",
-      "--disable-db-install"
+      "--disable-db-install",
+      "--with-terminfo-dirs=/usr/share/terminfo:/usr/lib/terminfo",
+      "--with-default-terminfo-dir=/usr/share/terminfo"
     ],
     "cwd": "[START_DIR]/ncurses",
     "env_prefixes": {
@@ -1441,7 +1495,7 @@
       "--with-expat",
       "--with-libexpat-prefix=[START_DIR]/libs",
       "--with-libexpat-type=static",
-      "--with-python=[START_DIR]/cipd/usr/bin/aarch64-linux-gnu-python3-config",
+      "--with-python=[START_DIR]/cipd/bin/python-config-wrapper",
       "--with-libbabeltrace-prefix=[START_DIR]/libs",
       "--with-libbabeltrace-type=static",
       "--enable-deterministic-archives",
@@ -1455,7 +1509,7 @@
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3 -flto",
-      "CPPFLAGS=-I[START_DIR]/libs/include",
+      "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -flto -static-libstdc++",
       "LDFLAGS=-L[START_DIR]/libs/lib",
@@ -1494,6 +1548,9 @@
       "MAKEOVERRIDES=editcc=-eb"
     ],
     "cwd": "[START_DIR]/staging/build_dir",
+    "env": {
+      "CPPFLAGS": "-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"

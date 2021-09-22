@@ -186,10 +186,15 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
             "CXX": "%s" % cxx_path,
             "CFLAGS": host_cflags,
             "CXXFLAGS": host_cflags,
-            "CPPFLAGS": "-I%s" % lib_install_dir.join("include"),
+            "CPPFLAGS": "-I%s -I%s"
+            % (
+                lib_install_dir.join("include"),
+                lib_install_dir.join("include", "ncursesw"),
+            ),
             "LDFLAGS": "-L%s" % lib_install_dir.join("lib"),
             "M4": "%s" % cipd_dir.join("bin", "m4"),
         }
+        host_compiler_env = {"CPPFLAGS": host_compiler_args["CPPFLAGS"]}
 
         if api.platform.name.startswith("linux"):
             host_compiler_args.update(
@@ -201,12 +206,27 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
                     "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
                 }
             )
-            with_python = cipd_dir.join(
-                "usr",
-                "bin",
-                "%s-linux-gnu-python3-config"
-                % {"arm": "aarch64", "intel": "x86_64"}[api.platform.arch],
+
+            python_wrapper_path = cipd_dir.join("bin", "python-config-wrapper")
+            api.file.write_text(
+                "write python-config-wrapper script",
+                python_wrapper_path,
+                """#!/bin/sh
+shift
+exec %s "$@"
+"""
+                % cipd_dir.join(
+                    "usr",
+                    "bin",
+                    "%s-linux-gnu-python3-config"
+                    % {"arm": "aarch64", "intel": "x86_64"}[api.platform.arch],
+                ),
             )
+            api.step(
+                "make python-config-wrapper executable",
+                ["chmod", "+x", python_wrapper_path],
+            )
+            with_python = python_wrapper_path
         else:
             with_python = "yes"
 
@@ -262,6 +282,8 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
                     "--without-progs",
                     "--without-cxx-binding",
                     "--disable-db-install",
+                    "--with-terminfo-dirs=/usr/share/terminfo:/usr/lib/terminfo",
+                    "--with-default-terminfo-dir=/usr/share/terminfo",
                 ],
             )
 
@@ -338,7 +360,8 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
                     return api.step(name, cmd)
 
                 try:
-                    binutils_make_step("build", compile_jobs, "all")
+                    with api.context(env=host_compiler_env):
+                        binutils_make_step("build", compile_jobs, "all")
                 except api.step.StepFailure as error:
                     logs = {}
                     for subdir in [
