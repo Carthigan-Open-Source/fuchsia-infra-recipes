@@ -32,9 +32,10 @@ version. This is safe as the fuchsia dart 3p hash will be bumped only on a
 successful roll of all the other dependencies.
 """
 
-
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
+
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/auto_roller",

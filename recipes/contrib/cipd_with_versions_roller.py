@@ -36,6 +36,8 @@ itself. This is confusing and should probably get cleaned up.
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",

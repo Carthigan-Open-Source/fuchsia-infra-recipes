@@ -10,6 +10,8 @@ from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
 import re
 
+PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+
 DEPS = [
     "fuchsia/archive",
     "fuchsia/cipd_util",
