@@ -16,6 +16,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure toolchain.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -55,6 +67,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure gomatools.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -85,6 +109,18 @@
       "--platform=linux-amd64",
       "--platform=mac-amd64"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "preprocess toolchain.preprocess clang",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -96,6 +132,18 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/archive.py"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "preprocess toolchain.pack toolchain package for linux-amd64",
     "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/linux-amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/clang-linux-amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/linux-amd64\"}",
     "~followup_annotations": [
@@ -108,6 +156,18 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/archive.py"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "preprocess toolchain.pack toolchain package for mac-amd64",
     "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/mac-amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/clang-mac-amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/mac-amd64\"}",
     "~followup_annotations": [
@@ -137,6 +197,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure goma base images.ensure gcloud.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -167,6 +239,18 @@
       "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure goma base images.ensure gcloud.install path/to/gcloud.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -186,6 +270,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure goma base images.ensure gcloud.install path/to/gcloud.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -212,6 +308,18 @@
       "describe",
       "gcr.io/goma-fuchsia/fuchsia_linux/base"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/base",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -227,6 +335,18 @@
       "describe",
       "gcr.io/goma-fuchsia/fuchsia_linux/runtime"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/runtime",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -238,6 +358,18 @@
       "pull",
       "gcr.io/goma-fuchsia/fuchsia_linux/runtime"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure goma base images.docker pull",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -250,6 +382,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/runtime",
       "toolchain/runtime"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure goma base images.docker tag",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -265,6 +409,18 @@
       "describe",
       "gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -276,6 +432,18 @@
       "pull",
       "gcr.io/goma-fuchsia/fuchsia_linux/base"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull base"
   },
   {
@@ -285,6 +453,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/base",
       "base"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag base"
   },
   {
@@ -310,6 +490,18 @@
       "[CLEANUP]/goma/Dockerfile_fuchsia_toolchain_linux_amd64"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.copy dockerfile",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -326,6 +518,18 @@
       "[CLEANUP]/goma/setup"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.remove existing setup file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -343,6 +547,18 @@
       "[CLEANUP]/goma/setup"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.copy toolchain setup file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -360,6 +576,18 @@
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.docker build gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -372,6 +600,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-amd64"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.docker push",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -384,6 +624,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-amd64:20120514_125321"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.docker push (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -408,6 +660,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.remove descriptors directory if it already exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -425,6 +689,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.remove sha256 directory if it already exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -437,6 +713,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-amd64:latest"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.pull docker image gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-amd64:latest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -449,6 +737,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-amd64:latest"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.docker create",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -469,6 +769,18 @@
       "[CLEANUP]/goma/"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.copy file from container .copy /var/cache/goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -482,6 +794,18 @@
       "[CLEANUP]/goma/"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.copy file from container .copy /etc/goma/descriptors",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -495,6 +819,18 @@
       ""
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.remove  container",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -513,6 +849,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.rename cmdstorage",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -530,6 +878,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.remove dockerfile if it exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -548,6 +908,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.copy dockerfile",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -563,6 +935,18 @@
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.docker build gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-amd64_test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -575,6 +959,18 @@
       "fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-linux-amd64_test"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.docker run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -600,6 +996,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -631,6 +1039,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.install path/to/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -651,6 +1071,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.install path/to/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
@@ -686,6 +1118,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -711,6 +1155,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.gsutil cp (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -729,6 +1185,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.remove seq file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -747,6 +1215,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.write seq file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -772,6 +1252,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.gsutil cp (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -801,6 +1293,18 @@
       "[CLEANUP]/goma/Dockerfile_fuchsia_toolchain_mac_amd64"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.copy dockerfile",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -817,6 +1321,18 @@
       "[CLEANUP]/goma/setup"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.remove existing setup file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -834,6 +1350,18 @@
       "[CLEANUP]/goma/setup"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.copy toolchain setup file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -851,6 +1379,18 @@
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.docker build gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -863,6 +1403,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-mac-amd64"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.docker push",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -875,6 +1427,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-mac-amd64:20120514_125321"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.docker push (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -899,6 +1463,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.remove descriptors directory if it already exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -916,6 +1492,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.remove sha256 directory if it already exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -928,6 +1516,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-mac-amd64:latest"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.pull docker image gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-mac-amd64:latest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -940,6 +1540,18 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-mac-amd64:latest"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.docker create",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -960,6 +1572,18 @@
       "[CLEANUP]/goma/"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.copy file from container .copy /var/cache/goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -973,6 +1597,18 @@
       "[CLEANUP]/goma/"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.copy file from container .copy /etc/goma/descriptors",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -986,6 +1622,18 @@
       ""
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.remove  container",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1004,6 +1652,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.rename cmdstorage",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1021,6 +1681,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.remove dockerfile if it exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1039,6 +1711,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.copy dockerfile",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1054,6 +1738,18 @@
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.docker build gcr.io/goma-fuchsia/fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-mac-amd64_test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1066,6 +1762,18 @@
       "fuchsia_linux/clang-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-mac-amd64_test"
     ],
     "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.docker run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1090,6 +1798,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1115,6 +1835,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.gsutil cp (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1133,6 +1865,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.remove seq file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1151,6 +1895,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.write seq file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1176,6 +1932,18 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.gsutil cp (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1189,6 +1957,18 @@
       "prune",
       "-f"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "docker cleanup"
   },
   {

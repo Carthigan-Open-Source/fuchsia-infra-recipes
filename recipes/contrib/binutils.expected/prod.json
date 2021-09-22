@@ -12,6 +12,18 @@
       "[START_DIR]/binutils-gdb"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "makedirs"
   },
   {
@@ -21,6 +33,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git init"
   },
   {
@@ -33,6 +57,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git remote"
   },
   {
@@ -44,6 +80,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "set fetch.uriprotocols"
   },
   {
@@ -63,6 +111,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -83,6 +143,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -96,6 +168,18 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -110,6 +194,18 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -124,6 +220,18 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -140,6 +248,18 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -155,6 +275,18 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -174,6 +306,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -192,6 +336,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -211,6 +367,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.remove guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -225,6 +393,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git fetch"
   },
   {
@@ -236,6 +416,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git checkout"
   },
   {
@@ -246,6 +438,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git rev-parse"
   },
   {
@@ -258,6 +462,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git clean"
   },
   {
@@ -272,6 +488,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -286,6 +514,18 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -298,6 +538,18 @@
       "remote.origin.url"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "set config"
   },
   {
@@ -318,6 +570,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure_packages.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -405,6 +669,18 @@
       "[START_DIR]/staging/binutils-gdb-linux"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "create pkg dir"
   },
   {
@@ -419,6 +695,18 @@
       "[START_DIR]/staging/host-cc"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "write host-cc script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cc@#!/bin/sh@@@",
@@ -432,6 +720,18 @@
       "+x",
       "[START_DIR]/staging/host-cc"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "make host-cc executable"
   },
   {
@@ -446,6 +746,18 @@
       "[START_DIR]/staging/host-cxx"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "write host-cxx script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cxx@#!/bin/sh@@@",
@@ -459,6 +771,18 @@
       "+x",
       "[START_DIR]/staging/host-cxx"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "make host-cxx executable"
   },
   {
@@ -479,6 +803,18 @@
       ]
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "create libs dir"
   },
   {
@@ -503,6 +839,18 @@
       ]
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "gmp.gmp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -535,6 +883,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "gmp.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -552,6 +912,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "gmp.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -568,6 +940,18 @@
       "PATH": [
         "[START_DIR]/cipd/bin"
       ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "gmp.install",
     "~followup_annotations": [
@@ -596,6 +980,18 @@
       ]
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "mpfr.mpfr",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -629,6 +1025,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "mpfr.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -646,6 +1054,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "mpfr.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -662,6 +1082,18 @@
       "PATH": [
         "[START_DIR]/cipd/bin"
       ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "mpfr.install",
     "~followup_annotations": [
@@ -690,6 +1122,18 @@
       ]
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "expat.expat",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -722,6 +1166,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "expat.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -739,6 +1195,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "expat.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -755,6 +1223,18 @@
       "PATH": [
         "[START_DIR]/cipd/bin"
       ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "expat.install",
     "~followup_annotations": [
@@ -783,6 +1263,18 @@
       ]
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ncurses.ncurses",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -822,6 +1314,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ncurses.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -839,6 +1343,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ncurses.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -855,6 +1371,18 @@
       "PATH": [
         "[START_DIR]/cipd/bin"
       ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "ncurses.install",
     "~followup_annotations": [
@@ -879,6 +1407,18 @@
       ]
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "create build dir"
   },
   {
@@ -929,6 +1469,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "configure"
   },
   {
@@ -944,6 +1496,18 @@
       "PATH": [
         "[START_DIR]/cipd/bin"
       ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "build"
   },
@@ -962,6 +1526,18 @@
         "[START_DIR]/cipd/bin"
       ]
     },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "install"
   },
   {
@@ -976,6 +1552,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "binutils version",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@version.m4@m4_define([BFD_VERSION], [2.27.0])@@@",
@@ -994,6 +1582,18 @@
       "[START_DIR]/staging/binutils-gdb-linux/LICENSE"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "copy license file"
   },
   {
@@ -1015,6 +1615,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cas.read infra revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1042,6 +1654,18 @@
       "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cas.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1061,6 +1685,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cas.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -1089,6 +1725,18 @@
       "[START_DIR]/staging/binutils-gdb-linux:."
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1112,6 +1760,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cipd.build fuchsia/third_party/binutils-gdb/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1134,6 +1794,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cipd.cipd search fuchsia/third_party/binutils-gdb/${platform} git_revision:3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

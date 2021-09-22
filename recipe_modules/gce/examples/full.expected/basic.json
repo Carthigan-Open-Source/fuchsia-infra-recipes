@@ -16,6 +16,17 @@
       "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "install fuchsia/gce_mediator/client/gcem_client.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -35,6 +46,17 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "install fuchsia/gce_mediator/client/gcem_client.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -66,6 +88,17 @@
       "-gcs-path",
       "https://storage.googleapis.com/fuchsia-artifacts/builds/123456789/images/images/disk.tar.gz"
     ],
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "create GCE image",
     "timeout": 300
   },
@@ -81,6 +114,17 @@
       "[CLEANUP]/tmp_tmp_1/gce.json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "write gce config",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@gce.json@[@@@",

@@ -87,6 +87,18 @@
       "cr-buildbucket.appspot.com"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.schedule",
     "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder-subbuild\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}, \"properties\": {\"affected_tests_only\": false, \"collect_coverage\": false, \"parent_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
@@ -172,6 +184,18 @@
       "8945511751514863184"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.collect.wait",
     "timeout": 86400,
     "~followup_annotations": [
@@ -186,6 +210,18 @@
       "cr-buildbucket.appspot.com"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.collect.get",
     "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra.swarming.taskId,input,number,output,startTime,status,summaryMarkdown,updateTime\", \"id\": \"8945511751514863184\"}}]}",
     "~followup_annotations": [
@@ -272,6 +308,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.download test orchestration inputs.read infra revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -299,6 +347,18 @@
       "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.download test orchestration inputs.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -318,6 +378,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.download test orchestration inputs.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -346,6 +418,18 @@
       "[CLEANUP]/test-orchestration-inputs_tmp_1"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.download test orchestration inputs.download test orchestration inputs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -363,6 +447,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.download test orchestration inputs.load task requests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -489,6 +585,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.download test orchestration inputs.load fint set metadata",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -513,6 +621,18 @@
       "--recursive"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.download test orchestration inputs.load generated sources",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -533,6 +653,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build.download test orchestration inputs.load triage sources",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -590,6 +722,18 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.launch.Shard1 (attempt 0).install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -609,6 +753,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.launch.Shard1 (attempt 0).install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
@@ -637,6 +793,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.launch.Shard1 (attempt 0).trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -734,6 +902,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.launch.Shard2 (attempt 0).trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -829,6 +1009,18 @@
       "600"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -887,6 +1079,18 @@
       "[CLEANUP]/500_tmp_1"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -903,6 +1107,18 @@
       "[CACHE]/symbol"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
     "timeout": 300,
@@ -923,6 +1139,18 @@
       "[CLEANUP]/500_tmp_2/test_results"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.create test results dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -940,6 +1168,18 @@
       "[CLEANUP]/500_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -960,6 +1200,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.tefmocheck",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -991,6 +1243,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.run triage.ensure bsdtar.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@6@@@",
@@ -1021,6 +1285,18 @@
       "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.run triage.ensure bsdtar.install path/to/bsdtar.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@7@@@"
@@ -1040,6 +1316,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.run triage.ensure bsdtar.install path/to/bsdtar.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@7@@@",
@@ -1067,6 +1355,18 @@
       "[CLEANUP]/snapshot_tmp_1"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.run triage.extract snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -1081,6 +1381,18 @@
       "[CLEANUP]/snapshot_tmp_1"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.0.process results.Shard1.run triage.triage",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -1145,6 +1457,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.launch.Shard1 (attempt 1).trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -1240,6 +1564,18 @@
       "600"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -1298,6 +1634,18 @@
       "[CLEANUP]/501_tmp_1"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.process results.Shard1.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -1314,6 +1662,18 @@
       "[CACHE]/symbol"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.process results.Shard1.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
     "timeout": 300,
@@ -1334,6 +1694,18 @@
       "[CLEANUP]/501_tmp_2/test_results"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.process results.Shard1.create test results dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1351,6 +1723,18 @@
       "[CLEANUP]/501_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.process results.Shard1.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1371,6 +1755,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.process results.Shard1.tefmocheck",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1394,6 +1790,18 @@
       "[CLEANUP]/snapshot_tmp_2"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.process results.Shard1.run triage.extract snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -1408,6 +1816,18 @@
       "[CLEANUP]/snapshot_tmp_2"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.1.process results.Shard1.run triage.triage",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -1454,6 +1874,18 @@
       "600"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -1512,6 +1944,18 @@
       "[CLEANUP]/600_tmp_1"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -1528,6 +1972,18 @@
       "[CACHE]/symbol"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
     "timeout": 300,
@@ -1547,6 +2003,18 @@
       "[CLEANUP]/600_tmp_2/test_results"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.extract results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1563,6 +2031,18 @@
       "[CLEANUP]/600_tmp_2/test_results"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -1586,6 +2066,18 @@
       "[CLEANUP]/600_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1608,6 +2100,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.tefmocheck",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1625,6 +2129,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.read goodbye.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1642,6 +2158,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.read hello/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1659,6 +2187,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.read goodbye/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1682,6 +2222,18 @@
       "[CLEANUP]/snapshot_tmp_3"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.run triage.extract snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -1696,6 +2248,18 @@
       "[CLEANUP]/snapshot_tmp_3"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "launch/collect.2.process results.Shard2.run triage.triage",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -1874,6 +2438,18 @@
       "[CLEANUP]/swarming_tmp_1/500/snapshot.zip"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard1 test results.move snapshot to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1905,6 +2481,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard1 test results.ensure gsutil.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1935,6 +2523,18 @@
       "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard1 test results.ensure gsutil.install path/to/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1954,6 +2554,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard1 test results.ensure gsutil.install path/to/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -1989,6 +2601,18 @@
       "gs://gcs-bucket/builds/8945511751514863184/Shard1/500"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard1 test results.upload Shard1/500 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -2014,6 +2638,18 @@
       "[CLEANUP]/swarming_tmp_1/501/snapshot.zip"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard1 test results (2).move snapshot to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2045,6 +2681,18 @@
       "gs://gcs-bucket/builds/8945511751514863184/Shard1/501"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard1 test results (2).upload Shard1/501 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -2070,6 +2718,18 @@
       "[CLEANUP]/swarming_tmp_1/600/summary.json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -2105,6 +2765,18 @@
       "--tag=swarming_bot_id:vm-123"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2122,6 +2794,18 @@
       "[CLEANUP]/swarming_tmp_1/600/snapshot.zip"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.move snapshot to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2147,6 +2831,18 @@
       "[CLEANUP]/swarming_tmp_1/600"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.move test outputs.mkdir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2164,6 +2860,18 @@
       "[CLEANUP]/swarming_tmp_1/600/goodbye.txt"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.move test outputs.mv",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2182,6 +2890,18 @@
       "[CLEANUP]/swarming_tmp_1/600/goodbye"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.move test outputs.mkdir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2199,6 +2919,18 @@
       "[CLEANUP]/swarming_tmp_1/600/goodbye/stdio.txt"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.move test outputs.mv (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2217,6 +2949,18 @@
       "[CLEANUP]/swarming_tmp_1/600/hello"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.move test outputs.mkdir (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2234,6 +2978,18 @@
       "[CLEANUP]/swarming_tmp_1/600/hello/stdio.txt"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.move test outputs.mv (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2258,6 +3014,18 @@
       "gs://gcs-bucket/builds/8945511751514863184/Shard2/600"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "upload test results.upload Shard2 test results.upload Shard2/600 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

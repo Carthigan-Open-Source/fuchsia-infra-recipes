@@ -16,6 +16,18 @@
       "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "install fuchsia/third_party/repo.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -35,6 +47,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "install fuchsia/third_party/repo.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -64,6 +88,18 @@
       "[START_DIR]/android/src"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure source directory"
   },
   {
@@ -76,6 +112,18 @@
       "platform-tools-31.0.2"
     ],
     "cwd": "[START_DIR]/android/src",
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "repo init"
   },
   {
@@ -85,6 +133,18 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/android/src",
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "repo sync"
   },
   {
@@ -103,6 +163,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "disable case-sensitivity check.read in build/soong/ui/build/build.go",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -124,6 +196,18 @@
       "[START_DIR]/android/src/build/soong/ui/build/build.go"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "disable case-sensitivity check.write back to build/soong/ui/build/build.go",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -140,6 +224,18 @@
       "remote.aosp.url"
     ],
     "cwd": "[START_DIR]/android/src/system/core/fastboot",
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "set config"
   },
   {
@@ -149,6 +245,18 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/android/src/system/core/fastboot",
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git rev-parse"
   },
   {
@@ -175,6 +283,18 @@
       "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -194,6 +314,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -222,6 +354,18 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure XCode 12b5025f.install XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -235,6 +379,18 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure XCode 12b5025f.select XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -250,6 +406,18 @@
     "env": {
       "OUT_DIR": "[CLEANUP]/fastboot_tmp_1/out"
     },
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build fastboot"
   },
   {
@@ -259,6 +427,18 @@
       "--reset"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "reset XCode"
   },
   {
@@ -280,6 +460,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cas.read infra revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -307,6 +499,18 @@
       "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cas.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -326,6 +530,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cas.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -354,6 +570,18 @@
       "[CLEANUP]/fastboot_tmp_1/out/host/darwin-x86/bin:fastboot"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "android:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

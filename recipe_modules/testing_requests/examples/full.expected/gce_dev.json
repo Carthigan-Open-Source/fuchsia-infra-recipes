@@ -11,6 +11,17 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "read tool_paths manifest",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
@@ -41,6 +52,17 @@
       "[CLEANUP]/isolate_tmp_1/out/not-default"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.ensure relative cwd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -58,6 +80,17 @@
       "[CLEANUP]/isolate_tmp_1/out/not-default/tests.json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.write test manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -84,6 +117,17 @@
       "[CLEANUP]/isolate_tmp_1/out/not-default/gce.json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.write gce config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -109,6 +153,17 @@
       "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/testrunner\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/path/to/a/dep\"]}"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.create tree of build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -126,6 +181,17 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.read infra revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -153,6 +219,17 @@
       "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -172,6 +249,17 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -200,6 +288,17 @@
       "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -217,6 +316,17 @@
       "[CLEANUP]/isolate_tmp_1"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.remove isolate tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -230,6 +340,7 @@
       "@@@STEP_LOG_LINE@requests@  {@@@",
       "@@@STEP_LOG_LINE@requests@    \"name\": \"NAME\", @@@",
       "@@@STEP_LOG_LINE@requests@    \"priority\": \"200\", @@@",
+      "@@@STEP_LOG_LINE@requests@    \"realm\": \":\", @@@",
       "@@@STEP_LOG_LINE@requests@    \"service_account\": \"foo@bar.com\", @@@",
       "@@@STEP_LOG_LINE@requests@    \"tags\": [@@@",
       "@@@STEP_LOG_LINE@requests@      \"board:boards/bar.gni\", @@@",

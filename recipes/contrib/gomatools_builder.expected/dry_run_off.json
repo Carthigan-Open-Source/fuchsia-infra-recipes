@@ -12,6 +12,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure_installed",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -40,6 +52,18 @@
       "[START_DIR]/go/src/go.chromium.org/goma/server"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "makedirs"
   },
   {
@@ -48,6 +72,18 @@
       "init"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git init"
   },
   {
@@ -59,6 +95,18 @@
       "https://chromium.googlesource.com/infra/goma/server"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git remote"
   },
   {
@@ -69,6 +117,18 @@
       "https"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "set fetch.uriprotocols"
   },
   {
@@ -88,6 +148,18 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -108,6 +180,18 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -120,6 +204,18 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -133,6 +229,18 @@
       "https://chromium.googlesource.com/infra/goma/server"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -146,6 +254,18 @@
       "https"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -161,6 +281,18 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -175,6 +307,18 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -194,6 +338,18 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -212,6 +368,18 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -231,6 +399,18 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cache.remove guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -245,6 +425,18 @@
       "main"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git fetch"
   },
   {
@@ -255,6 +447,18 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git checkout"
   },
   {
@@ -264,6 +468,18 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git rev-parse"
   },
   {
@@ -275,6 +491,18 @@
       "-x"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git clean"
   },
   {
@@ -288,6 +516,18 @@
       "sync"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -301,6 +541,18 @@
       "--init"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -321,6 +573,18 @@
       "[START_DIR]/go/src/go.chromium.org/goma/server/cmd"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build gomatools.list gomatools binaries",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -358,6 +622,18 @@
       "GOPATH": "[START_DIR]/go"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build gomatools.ensure go.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -389,6 +665,18 @@
       "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build gomatools.build auth_server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -408,6 +696,18 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "build gomatools.build setup_cmd",
     "~followup_annotations": [
@@ -431,6 +731,18 @@
       "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build gomatools.build windows wrapper",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -451,6 +763,18 @@
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server/proto",
     "env": {
       "GOPATH": "[START_DIR]/go"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "build gomatools.generate service_descriptor.pb",
     "~followup_annotations": [
@@ -474,6 +798,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cipd.build fuchsia_internal/third_party/goma/server/gomatools/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -496,6 +832,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cipd.cipd search fuchsia_internal/third_party/goma/server/gomatools/linux-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -533,6 +881,18 @@
       "[START_DIR]/go/Dockerfile.server-base"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "copy docker files.copy Dockerfile server-base",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -550,6 +910,18 @@
       "[START_DIR]/go/Dockerfile.server"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "copy docker files.copy Dockerfile server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -567,6 +939,18 @@
       "[START_DIR]/go/Dockerfile.frontend"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "copy docker files.copy Dockerfile frontend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -584,6 +968,18 @@
       "[START_DIR]/go/Dockerfile.gomatools"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "copy docker files.copy Dockerfile gomatools",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -602,6 +998,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build goma-server-base",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -621,6 +1029,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/auth-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -633,6 +1053,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/auth-server"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/auth-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -645,6 +1077,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/auth-server:git_revision_deadbeef"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/auth-server:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -664,6 +1108,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/cache-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -676,6 +1132,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/cache-server"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/cache-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -688,6 +1156,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/cache-server:git_revision_deadbeef"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/cache-server:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -707,6 +1187,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/cmd-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -719,6 +1211,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/cmd-server"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/cmd-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -731,6 +1235,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/cmd-server:git_revision_deadbeef"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/cmd-server:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -750,6 +1266,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/execlog-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -762,6 +1290,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/execlog-server"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/execlog-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -774,6 +1314,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/execlog-server:git_revision_deadbeef"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/execlog-server:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -793,6 +1345,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/exec-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -805,6 +1369,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/exec-server"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/exec-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -817,6 +1393,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/exec-server:git_revision_deadbeef"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/exec-server:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -836,6 +1424,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/file-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -848,6 +1448,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/file-server"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/file-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -860,6 +1472,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/file-server:git_revision_deadbeef"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/file-server:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -879,6 +1503,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/frontend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -891,6 +1527,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/frontend"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/frontend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -903,6 +1551,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/frontend:git_revision_deadbeef"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/frontend:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -922,6 +1582,18 @@
       "[START_DIR]/go"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/gomatools",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -934,6 +1606,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/gomatools"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/gomatools",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -946,6 +1630,18 @@
       "gcr.io/fuchsia-toolchain-images-gcr/gomatools:git_revision_deadbeef"
     ],
     "cwd": "[START_DIR]/go",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/gomatools:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

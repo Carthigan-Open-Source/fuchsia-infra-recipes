@@ -15,6 +15,18 @@
       "{\"builder\": {\"bucket\": \"source-bucket\", \"builder\": \"source-builder-flaky\", \"project\": \"fuchsia\"}, \"status\": \"ENDED_MASK\"}"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "buildbucket.search",
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text@@@"

@@ -15,6 +15,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure gcloud.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -45,6 +57,18 @@
       "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure gcloud.install path/to/gcloud.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -64,6 +88,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "ensure gcloud.install path/to/gcloud.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -90,6 +126,18 @@
       "project",
       "goma-fuchsia"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "gcloud config"
   },
   {
@@ -98,6 +146,18 @@
       "pull",
       "gcr.io/cxx-compiler-service/auth-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull auth-server from upstream"
   },
   {
@@ -107,6 +167,18 @@
       "gcr.io/cxx-compiler-service/auth-server",
       "gcr.io/goma-fuchsia/auth-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag auth-server"
   },
   {
@@ -116,6 +188,18 @@
       "gcr.io/cxx-compiler-service/auth-server:latest",
       "gcr.io/goma-fuchsia/auth-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag auth-server with timestamp"
   },
   {
@@ -124,6 +208,18 @@
       "push",
       "gcr.io/goma-fuchsia/auth-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push auth-server"
   },
   {
@@ -132,6 +228,18 @@
       "push",
       "gcr.io/goma-fuchsia/auth-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push auth-server with timestamp"
   },
   {
@@ -140,6 +248,18 @@
       "pull",
       "gcr.io/cxx-compiler-service/cache-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull cache-server from upstream"
   },
   {
@@ -149,6 +269,18 @@
       "gcr.io/cxx-compiler-service/cache-server",
       "gcr.io/goma-fuchsia/cache-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag cache-server"
   },
   {
@@ -158,6 +290,18 @@
       "gcr.io/cxx-compiler-service/cache-server:latest",
       "gcr.io/goma-fuchsia/cache-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag cache-server with timestamp"
   },
   {
@@ -166,6 +310,18 @@
       "push",
       "gcr.io/goma-fuchsia/cache-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push cache-server"
   },
   {
@@ -174,6 +330,18 @@
       "push",
       "gcr.io/goma-fuchsia/cache-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push cache-server with timestamp"
   },
   {
@@ -182,6 +350,18 @@
       "pull",
       "gcr.io/cxx-compiler-service/cmd-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull cmd-server from upstream"
   },
   {
@@ -191,6 +371,18 @@
       "gcr.io/cxx-compiler-service/cmd-server",
       "gcr.io/goma-fuchsia/cmd-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag cmd-server"
   },
   {
@@ -200,6 +392,18 @@
       "gcr.io/cxx-compiler-service/cmd-server:latest",
       "gcr.io/goma-fuchsia/cmd-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag cmd-server with timestamp"
   },
   {
@@ -208,6 +412,18 @@
       "push",
       "gcr.io/goma-fuchsia/cmd-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push cmd-server"
   },
   {
@@ -216,6 +432,18 @@
       "push",
       "gcr.io/goma-fuchsia/cmd-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push cmd-server with timestamp"
   },
   {
@@ -224,6 +452,18 @@
       "pull",
       "gcr.io/cxx-compiler-service/exec-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull exec-server from upstream"
   },
   {
@@ -233,6 +473,18 @@
       "gcr.io/cxx-compiler-service/exec-server",
       "gcr.io/goma-fuchsia/exec-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag exec-server"
   },
   {
@@ -242,6 +494,18 @@
       "gcr.io/cxx-compiler-service/exec-server:latest",
       "gcr.io/goma-fuchsia/exec-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag exec-server with timestamp"
   },
   {
@@ -250,6 +514,18 @@
       "push",
       "gcr.io/goma-fuchsia/exec-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push exec-server"
   },
   {
@@ -258,6 +534,18 @@
       "push",
       "gcr.io/goma-fuchsia/exec-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push exec-server with timestamp"
   },
   {
@@ -266,6 +554,18 @@
       "pull",
       "gcr.io/cxx-compiler-service/execlog-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull execlog-server from upstream"
   },
   {
@@ -275,6 +575,18 @@
       "gcr.io/cxx-compiler-service/execlog-server",
       "gcr.io/goma-fuchsia/execlog-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag execlog-server"
   },
   {
@@ -284,6 +596,18 @@
       "gcr.io/cxx-compiler-service/execlog-server:latest",
       "gcr.io/goma-fuchsia/execlog-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag execlog-server with timestamp"
   },
   {
@@ -292,6 +616,18 @@
       "push",
       "gcr.io/goma-fuchsia/execlog-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push execlog-server"
   },
   {
@@ -300,6 +636,18 @@
       "push",
       "gcr.io/goma-fuchsia/execlog-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push execlog-server with timestamp"
   },
   {
@@ -308,6 +656,18 @@
       "pull",
       "gcr.io/cxx-compiler-service/file-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull file-server from upstream"
   },
   {
@@ -317,6 +677,18 @@
       "gcr.io/cxx-compiler-service/file-server",
       "gcr.io/goma-fuchsia/file-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag file-server"
   },
   {
@@ -326,6 +698,18 @@
       "gcr.io/cxx-compiler-service/file-server:latest",
       "gcr.io/goma-fuchsia/file-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag file-server with timestamp"
   },
   {
@@ -334,6 +718,18 @@
       "push",
       "gcr.io/goma-fuchsia/file-server"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push file-server"
   },
   {
@@ -342,6 +738,18 @@
       "push",
       "gcr.io/goma-fuchsia/file-server:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push file-server with timestamp"
   },
   {
@@ -350,6 +758,18 @@
       "pull",
       "gcr.io/cxx-compiler-service/frontend"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull frontend from upstream"
   },
   {
@@ -359,6 +779,18 @@
       "gcr.io/cxx-compiler-service/frontend",
       "gcr.io/goma-fuchsia/frontend"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag frontend"
   },
   {
@@ -368,6 +800,18 @@
       "gcr.io/cxx-compiler-service/frontend:latest",
       "gcr.io/goma-fuchsia/frontend:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag frontend with timestamp"
   },
   {
@@ -376,6 +820,18 @@
       "push",
       "gcr.io/goma-fuchsia/frontend"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push frontend"
   },
   {
@@ -384,6 +840,18 @@
       "push",
       "gcr.io/goma-fuchsia/frontend:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push frontend with timestamp"
   },
   {
@@ -392,6 +860,18 @@
       "pull",
       "gcr.io/cxx-compiler-service/gomatools"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "pull gomatools from upstream"
   },
   {
@@ -401,6 +881,18 @@
       "gcr.io/cxx-compiler-service/gomatools",
       "gcr.io/goma-fuchsia/gomatools"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag gomatools"
   },
   {
@@ -410,6 +902,18 @@
       "gcr.io/cxx-compiler-service/gomatools:latest",
       "gcr.io/goma-fuchsia/gomatools:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "tag gomatools with timestamp"
   },
   {
@@ -418,6 +922,18 @@
       "push",
       "gcr.io/goma-fuchsia/gomatools"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push gomatools"
   },
   {
@@ -426,6 +942,18 @@
       "push",
       "gcr.io/goma-fuchsia/gomatools:20120514_125321"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "push gomatools with timestamp"
   },
   {

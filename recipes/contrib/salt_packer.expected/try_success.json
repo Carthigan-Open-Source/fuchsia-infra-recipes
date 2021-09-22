@@ -22,6 +22,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "resolve base commit.ensure gerrit.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -52,6 +64,18 @@
       "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "resolve base commit.ensure gerrit.install path/to/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -71,6 +95,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "resolve base commit.ensure gerrit.install path/to/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -99,6 +135,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "resolve base commit.get gerrit details",
     "timeout": 600,
     "~followup_annotations": [
@@ -123,6 +171,18 @@
       "refs/heads/main"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "resolve base commit.git ls-remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -152,6 +212,18 @@
       "[START_DIR]/salt"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -163,6 +235,18 @@
       "init"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -177,6 +261,18 @@
       "https://fuchsia.googlesource.com/infra/salt"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -190,6 +286,18 @@
       "https"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -215,6 +323,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -235,6 +355,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -247,6 +379,18 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -260,6 +404,18 @@
       "https://fuchsia.googlesource.com/infra/salt"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -273,6 +429,18 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -288,6 +456,18 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -302,6 +482,18 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -321,6 +513,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -339,6 +543,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -358,6 +574,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.cache.remove guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -372,6 +600,18 @@
       "main"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -385,6 +625,18 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -397,6 +649,18 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -411,6 +675,18 @@
       "-x"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -430,6 +706,18 @@
       "sync"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -443,6 +731,18 @@
       "--init"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.fetch refs/heads/main.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -461,6 +761,18 @@
       "[START_DIR]/salt"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -474,6 +786,18 @@
       "remote.origin"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.remove section",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -488,6 +812,18 @@
       "https://fuchsia.googlesource.com/infra/salt"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -501,6 +837,18 @@
       "https"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -526,6 +874,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -546,6 +906,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -558,6 +930,18 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -571,6 +955,18 @@
       "https://fuchsia.googlesource.com/infra/salt"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -584,6 +980,18 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -599,6 +1007,18 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -613,6 +1033,18 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -632,6 +1064,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -650,6 +1094,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -669,6 +1125,18 @@
     ],
     "cwd": "[START_DIR]/salt",
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.cache.remove guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -683,6 +1151,18 @@
       "refs/changes/56/123456/7"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -696,6 +1176,18 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -708,6 +1200,18 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -722,6 +1226,18 @@
       "-x"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -741,6 +1257,18 @@
       "sync"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -754,6 +1282,18 @@
       "--init"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -767,6 +1307,18 @@
       "deadbeef"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "checkout.git rebase",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -780,6 +1332,18 @@
       "deadbeef"
     ],
     "cwd": "[START_DIR]/salt",
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "git rev-parse"
   },
   {
@@ -794,6 +1358,18 @@
       "CHECKPOINT_DISABLE": "1",
       "PACKER_LOG": "1",
       "PACKER_NO_COLOR": "1"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "packer validate"
   },
@@ -814,6 +1390,18 @@
       "PACKER_NO_COLOR": "1"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "load packer template",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@template.json@{@@@",
@@ -853,6 +1441,18 @@
       "CHECKPOINT_DISABLE": "1",
       "PACKER_LOG": "1",
       "PACKER_NO_COLOR": "1"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "infra/salt:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "pass.packer build",
     "~followup_annotations": [
