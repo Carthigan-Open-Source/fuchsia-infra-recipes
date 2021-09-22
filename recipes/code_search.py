@@ -80,11 +80,13 @@ def RunSteps(api, props):
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git.push(
-                "HEAD:main",
-                options=["nokeycheck", "skip-validation"],
-                dryrun=props.dry_run,
-            )
+            # Skip pushing entirely instead of setting --dry-run because a dry
+            # run push may fail if it races with a production build.
+            if not props.dry_run:
+                api.git.push(
+                    "HEAD:main",
+                    options=["nokeycheck", "skip-validation"],
+                )
 
 
 def GenTests(api):

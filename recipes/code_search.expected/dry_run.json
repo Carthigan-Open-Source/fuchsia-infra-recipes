@@ -643,21 +643,6 @@
     "name": "git commit"
   },
   {
-    "cmd": [
-      "git",
-      "push",
-      "--dry-run",
-      "--push-option",
-      "nokeycheck",
-      "--push-option",
-      "skip-validation",
-      "origin",
-      "HEAD:main"
-    ],
-    "cwd": "[START_DIR]/fuchsia/super",
-    "name": "git push"
-  },
-  {
     "name": "$result"
   }
 ]
