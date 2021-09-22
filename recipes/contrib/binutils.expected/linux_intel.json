@@ -1441,6 +1441,7 @@
       "--with-expat",
       "--with-libexpat-prefix=[START_DIR]/libs",
       "--with-libexpat-type=static",
+      "--with-python=[START_DIR]/cipd/usr/bin/x86_64-linux-gnu-python3-config",
       "--with-libbabeltrace-prefix=[START_DIR]/libs",
       "--with-libbabeltrace-type=static",
       "--enable-deterministic-archives",

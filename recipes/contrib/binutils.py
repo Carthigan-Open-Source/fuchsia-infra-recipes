@@ -201,6 +201,14 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
                     "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
                 }
             )
+            with_python = cipd_dir.join(
+                "usr",
+                "bin",
+                "%s-linux-gnu-python3-config"
+                % {"arm": "aarch64", "intel": "x86_64"}[api.platform.arch],
+            )
+        else:
+            with_python = "yes"
 
         if api.platform.name != "mac":
             # Always link libc++ statically in case a shared library is available.
@@ -286,6 +294,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
                             "--with-expat",
                             "--with-libexpat-prefix=%s" % lib_install_dir,
                             "--with-libexpat-type=static",
+                            "--with-python=%s" % with_python,
                             # TODO(mcgrathr): "--with-babeltrace",
                             "--with-libbabeltrace-prefix=%s" % lib_install_dir,
                             "--with-libbabeltrace-type=static",
