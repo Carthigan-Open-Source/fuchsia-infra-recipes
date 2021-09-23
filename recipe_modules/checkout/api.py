@@ -245,6 +245,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote=checkout_spec.remote,
             attributes=checkout_spec.attributes,
             is_release_version=checkout_spec.is_release_version,
+            min_rebase_distance=checkout_spec.min_rebase_distance,
             **kwargs
         )
 

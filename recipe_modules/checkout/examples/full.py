@@ -76,11 +76,11 @@ def RunSteps(
         manifest=manifest,
         is_release_version=is_release_version,
         attributes=attributes,
+        min_rebase_distance=min_rebase_distance,
     )
     checkout = api.checkout.from_spec(
         checkout_spec,
         incremental_build=incremental_build,
-        min_rebase_distance=min_rebase_distance,
     )
     assert checkout.root_dir
     assert checkout.snapshot_file
