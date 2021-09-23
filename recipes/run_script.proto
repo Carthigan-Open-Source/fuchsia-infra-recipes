@@ -10,30 +10,20 @@ message InputProperties {
   // Remote URL of repository to checkout.
   string remote = 1;
 
-  // Path relative to root of checkout of the script to run.
-  string script = 2;
-
   // Whether to checkout `remote` with the repo tool instead of with git.
-  bool checkout_with_repo = 3;
-
-  // Whether to upload package(s) to CIPD based on the .yaml(s) emitted by the
-  // script.
-  bool upload_to_cipd = 4;
-
-  // Additional arguments to pass to script.
-  repeated string script_args = 5;
+  bool checkout_with_repo = 2;
 
   // Ref to checkout as fallback if build input does not match remote.
-  string fallback_ref = 6;
+  string fallback_ref = 3;
 
   // Set tags on CIPD package(s) based on repo snapshot.
-  bool set_repo_tags = 7;
+  bool set_repo_tags = 4;
 
   // Whether to attempt a roll after the script updates the checkout.
-  bool attempt_roll = 8;
+  bool attempt_roll = 5;
 
   // Properties for roll attempt.
-  RollProperties roll_props = 9;
+  RollProperties roll_props = 6;
 
   message RollProperties {
     // Whether to commit untracked files.
@@ -45,10 +35,10 @@ message InputProperties {
 
   // Whether to expect JSON-style CIPD .yaml manifest. TODO(atyfto): Remove this
   // option after transitioning all users to JSON-style.
-  bool use_json_cipd_yaml_manifest = 10;
+  bool use_json_cipd_yaml_manifest = 7;
 
   // Parameter used to support multiple sequential script execution
-  repeated ScriptConfig script_configs = 11;
+  repeated ScriptConfig script_configs = 8;
 }
 
 message ScriptConfig {

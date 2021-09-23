@@ -53,14 +53,6 @@ def RunSteps(api, props):
         script_configs = []
         if props.script_configs:
             script_configs = props.script_configs
-        if props.script:
-            script_configs.append(
-                ScriptConfig(
-                    script=props.script,
-                    script_args=props.script_args,
-                    upload_to_cipd=props.upload_to_cipd,
-                )
-            )
 
         for script_config in script_configs:
             process_script(api, script_config, props, checkout_dir)
@@ -185,17 +177,28 @@ def GenTests(api):
 
     yield (
         api.status_check.test("ci")
-        + api.properties(script="run-tests.sh", remote=remote)
+        + api.properties(
+            script_configs=[
+                {
+                    "script": "run-tests.sh",
+                }
+            ],
+            remote=remote,
+        )
         + api.buildbucket.ci_build(git_repo=remote)
     )
 
     yield (
         api.status_check.test("ci_with_repo")
         + api.properties(
-            script="run-tests.sh",
+            script_configs=[
+                {
+                    "script": "run-tests.sh",
+                    "upload_to_cipd": True,
+                }
+            ],
             remote=remote,
             checkout_with_repo=True,
-            upload_to_cipd=True,
             set_repo_tags=True,
         )
         + api.buildbucket.ci_build(git_repo=remote)
@@ -204,17 +207,6 @@ def GenTests(api):
 
     yield (
         api.status_check.test("sso")
-        + api.properties(
-            script="run-tests.py",
-            remote=sso_remote,
-            checkout_with_repo=True,
-            script_args=["-flag", "flagval"],
-        )
-        + api.buildbucket.ci_build(git_repo=remote)
-    )
-
-    yield (
-        api.status_check.test("sso_script_parameters")
         + api.properties(
             script_configs=[
                 {
@@ -238,16 +230,28 @@ def GenTests(api):
 
     yield (
         api.status_check.test("ci_upload")
-        + api.properties(script="build-pkg.sh", remote=remote, upload_to_cipd=True)
+        + api.properties(
+            remote=remote,
+            script_configs=[
+                {
+                    "script": "build-pkg.sh",
+                    "upload_to_cipd": True,
+                }
+            ],
+        )
         + api.buildbucket.ci_build(git_repo=remote)
     )
 
     yield (
         api.status_check.test("use_json_cipd_manifest")
         + api.properties(
-            script="build-pkg.sh",
+            script_configs=[
+                {
+                    "script": "build-pkg.sh",
+                    "upload_to_cipd": True,
+                }
+            ],
             remote=remote,
-            upload_to_cipd=True,
             use_json_cipd_yaml_manifest=True,
         )
         + api.buildbucket.ci_build(git_repo=remote)
@@ -255,24 +259,53 @@ def GenTests(api):
 
     yield (
         api.status_check.test("cq")
-        + api.properties(script="run-tests.sh", remote=remote)
+        + api.properties(
+            script_configs=[
+                {
+                    "script": "run-tests.sh",
+                }
+            ],
+            remote=remote,
+        )
         + api.buildbucket.try_build(git_repo=remote)
     )
 
     yield (
         api.status_check.test("script_failed", status="failure")
-        + api.properties(script="run-tests.sh", remote=remote)
+        + api.properties(
+            script_configs=[
+                {
+                    "script": "run-tests.sh",
+                }
+            ],
+            remote=remote,
+        )
         + api.buildbucket.ci_build(git_repo=remote)
         + api.step_data("run run-tests.sh", retcode=1)
     )
 
     yield (
         api.status_check.test("no_buildbucket_input")
-        + api.properties(script="run-tests.sh", remote=remote)
+        + api.properties(
+            script_configs=[
+                {
+                    "script": "run-tests.sh",
+                }
+            ],
+            remote=remote,
+        )
     )
 
     yield (
         api.status_check.test("attempt_roll")
-        + api.properties(script="update.sh", remote=remote, attempt_roll=True)
+        + api.properties(
+            script_configs=[
+                {
+                    "script": "update.sh",
+                }
+            ],
+            remote=remote,
+            attempt_roll=True,
+        )
         + api.auto_roller.success()
     )
