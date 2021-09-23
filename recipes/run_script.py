@@ -5,7 +5,7 @@
 
 from future.moves.urllib.parse import urlparse
 
-from PB.recipes.fuchsia.run_script import InputProperties
+from PB.recipes.fuchsia.run_script import InputProperties, ScriptConfig
 
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
@@ -50,44 +50,62 @@ def RunSteps(api, props):
             )
 
     with api.context(cwd=checkout_dir):
-        script_args = list(props.script_args)
-        if props.upload_to_cipd:
-            # Script must emit a newline-separated txt file of CIPD yaml paths,
-            # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
-            # working dir i.e. the checkout dir.
-            assert (
-                api.buildbucket.build.input.gitiles_commit.project
-            ), "we should only be uploading in CI"
-            cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
-            script_args += ["--cipd-yaml-manifest", cipd_yaml_manifest]
+        script_configs = []
+        if props.script_configs:
+            script_configs = props.script_configs
+        if props.script:
+            script_configs.append(
+                ScriptConfig(
+                    script=props.script,
+                    script_args=props.script_args,
+                    upload_to_cipd=props.upload_to_cipd,
+                )
+            )
 
-        step_name = "run %s" % str(props.script)
-        if props.script.endswith(".py"):
-            # Run python scripts with vpython, rather than system Python, to
-            # enable installation of packages via .vpython files.
-            api.python(step_name, props.script, script_args, venv=True)
-        else:
-            api.step(step_name, [props.script] + script_args)
+        for script_config in script_configs:
+            process_script(api, script_config, props, checkout_dir)
 
         if props.attempt_roll:
             change = api.auto_roller.attempt_roll(
                 api.gerrit.host_from_remote_url(props.remote),
                 gerrit_project=urlparse(props.remote).path.lstrip("/"),
                 repo_dir=checkout_dir,
-                commit_message='Run "%s"' % props.script,
+                commit_message='Run "%s"'
+                % ",".join([config.script for config in script_configs]),
                 commit_untracked=props.roll_props.commit_untracked_files,
                 dry_run=props.roll_props.dry_run,
             )
             return api.auto_roller.raw_result(change)
 
-        if props.upload_to_cipd:
-            upload_to_cipd(
-                api,
-                checkout_dir,
-                cipd_yaml_manifest,
-                set_repo_tags=props.set_repo_tags,
-                use_json_cipd_yaml_manifest=props.use_json_cipd_yaml_manifest,
-            )
+
+def process_script(api, script_config, props, checkout_dir):
+    script_args = list(script_config.script_args)
+    if script_config.upload_to_cipd:
+        # Script must emit a newline-separated txt file of CIPD yaml paths,
+        # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
+        # working dir i.e. the checkout dir.
+        assert (
+            api.buildbucket.build.input.gitiles_commit.project
+        ), "we should only be uploading in CI"
+        cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
+        script_args += ["--cipd-yaml-manifest", cipd_yaml_manifest]
+
+    step_name = "run %s" % str(script_config.script)
+    if script_config.script.endswith(".py"):
+        # Run python scripts with vpython, rather than system Python, to
+        # enable installation of packages via .vpython files.
+        api.python(step_name, script_config.script, script_args, venv=True)
+    else:
+        api.step(step_name, [script_config.script] + script_args)
+
+    if script_config.upload_to_cipd:
+        upload_to_cipd(
+            api,
+            checkout_dir,
+            cipd_yaml_manifest,
+            set_repo_tags=props.set_repo_tags,
+            use_json_cipd_yaml_manifest=props.use_json_cipd_yaml_manifest,
+        )
 
 
 def upload_to_cipd(
@@ -193,6 +211,29 @@ def GenTests(api):
             script_args=["-flag", "flagval"],
         )
         + api.buildbucket.ci_build(git_repo=remote)
+    )
+
+    yield (
+        api.status_check.test("sso_script_parameters")
+        + api.properties(
+            script_configs=[
+                {
+                    "script": "run-tests.py",
+                    "script_args": ["-flag", "val"],
+                    "upload_to_cipd": False,
+                },
+                {
+                    "script": "run-tests2.py",
+                    "script_args": ["-flag", "val"],
+                    "upload_to_cipd": True,
+                },
+            ],
+            remote=sso_remote,
+            checkout_with_repo=True,
+            attempt_roll=True,
+        )
+        + api.buildbucket.ci_build(git_repo=remote)
+        + api.auto_roller.success()
     )
 
     yield (

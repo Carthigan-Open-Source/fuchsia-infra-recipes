@@ -46,4 +46,19 @@ message InputProperties {
   // Whether to expect JSON-style CIPD .yaml manifest. TODO(atyfto): Remove this
   // option after transitioning all users to JSON-style.
   bool use_json_cipd_yaml_manifest = 10;
+
+  // Parameter used to support multiple sequential script execution
+  repeated ScriptConfig script_configs = 11;
+}
+
+message ScriptConfig {
+  // Path relative to root of checkout of the script to run.
+  string script = 1;
+
+  // Additional arguments to pass to script.
+  repeated string script_args = 2;
+
+  // Whether to upload package(s) to CIPD based on the .yaml(s) emitted by the
+  // script.
+  bool upload_to_cipd = 3;
 }
