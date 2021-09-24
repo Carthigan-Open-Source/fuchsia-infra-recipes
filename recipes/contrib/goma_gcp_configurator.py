@@ -12,12 +12,12 @@ DEPS = [
     "fuchsia/gcloud",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/jsonutil",
     "fuchsia/kubectl",
     "fuchsia/status_check",
     "fuchsia/yaml",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -206,7 +206,10 @@ def get_region_for_cluster(api, goma_config_dir, cluster):
         raise api.step.StepFailure(
             "unknown cluster name %s" % cluster
         )  # pragma no cover
-    return api.yaml.retrieve_field(storage_yaml, "region")
+    data = api.yaml.read_file(
+        "read storage.yaml", storage_yaml, test_data={"region": "us-central"}
+    )
+    return api.jsonutil.retrieve_nested_field(data, "region")
 
 
 def gen_configmap_memorystore(api, config_dir, cluster_project, cluster):
@@ -595,32 +598,20 @@ def config_cluster(
 
 
 def GenTests(api):
-    dry_run_properties = api.properties(
-        repository="https://fuchsia.googlesource.com/infra/config",
-        config_root="goma",
-        toolchain_project="goma-fuchsia",
-        cluster_project="goma-fuchsia",
-        tag="latest",
-        dry_run=True,
+    def properties(**kwargs):
+        props = {
+            "repository": "https://fuchsia.googlesource.com/infra/config",
+            "config_root": "goma",
+            "toolchain_project": "goma-fuchsia",
+            "cluster_project": "goma-fuchsia",
+            "tag": "latest",
+            "dry_run": False,
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    yield api.status_check.test("default") + properties()
+    yield api.status_check.test("dry_run") + properties(dry_run=True)
+    yield api.status_check.test("change_id_collision") + properties() + api.step_data(
+        "git push", retcode=1
     )
-    default_properties = api.properties(
-        repository="https://fuchsia.googlesource.com/infra/config",
-        config_root="goma",
-        toolchain_project="goma-fuchsia",
-        cluster_project="goma-fuchsia",
-        tag="latest",
-        dry_run=False,
-    )
-
-    region_step_data = api.step_data(
-        "configurate goma GCP backend.generate memory store.load yaml [START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml",
-        stdout=api.json.output({"region": "us-central"}),
-    )
-
-    yield api.status_check.test("dry_run") + dry_run_properties + region_step_data
-
-    yield api.status_check.test("default") + default_properties + region_step_data
-
-    yield api.status_check.test(
-        "change_id_collision"
-    ) + default_properties + api.step_data("git push", retcode=1) + region_step_data

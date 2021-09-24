@@ -646,7 +646,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "load yaml [START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml",
+    "name": "read storage.yaml",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"region\": \"us-central\"@@@",

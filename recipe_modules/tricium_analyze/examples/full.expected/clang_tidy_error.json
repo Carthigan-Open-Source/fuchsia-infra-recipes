@@ -3055,7 +3055,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[fuchsia::tricium_analyze]/resources/parse_yaml.py",
+      "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
       "[CLEANUP]/clang_tidy_fixes.yaml"
     ],
     "luci_context": {
@@ -3070,12 +3070,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "analyze path/to/file.cpp.clang-tidy.load yaml",
+    "name": "analyze path/to/file.cpp.clang-tidy.load clang_tidy_fixes.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@"
+      "@@@STEP_LOG_LINE@json.output@null@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {

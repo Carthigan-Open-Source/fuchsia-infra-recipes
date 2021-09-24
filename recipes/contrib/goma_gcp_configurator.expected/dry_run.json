@@ -1246,7 +1246,7 @@
       "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
       "[START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml"
     ],
-    "name": "configurate goma GCP backend.generate memory store.load yaml [START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml",
+    "name": "configurate goma GCP backend.generate memory store.read storage.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

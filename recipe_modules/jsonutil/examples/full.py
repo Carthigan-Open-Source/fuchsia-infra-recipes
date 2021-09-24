@@ -28,6 +28,10 @@ def RunSteps(api):
     else:  # pragma: no cover
         assert False, "expected permissive_loads to raise StepFailure"
 
+    assert api.jsonutil.retrieve_nested_field({"a": {"b": "c"}}, "b") == "c"
+    assert api.jsonutil.retrieve_nested_field(["a", "b", {"c": "d"}], "c") == "d"
+    assert api.jsonutil.retrieve_nested_field(["a", "b", {"c": "d"}], "d") is None
+
 
 def GenTests(api):
-    yield api.status_check.test("extract_json_from_text")
+    yield api.status_check.test("basic")

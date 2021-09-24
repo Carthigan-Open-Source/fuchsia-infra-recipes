@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/docker",
     "fuchsia/gcloud",
     "fuchsia/git",
+    "fuchsia/jsonutil",
     "fuchsia/kubectl",
     "fuchsia/status_check",
     "fuchsia/yaml",
@@ -19,7 +20,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -97,7 +97,10 @@ def get_region_for_cluster(api, goma_config_dir, cluster):
         raise api.step.StepFailure(
             "unknown cluster name %s" % cluster
         )  # pragma no cover
-    return api.yaml.retrieve_field(storage_yaml, "region")
+    data = api.yaml.read_file(
+        "read storage.yaml", storage_yaml, test_data={"region": "us-central"}
+    )
+    return api.jsonutil.retrieve_nested_field(data, "region")
 
 
 def generate_yaml_from_template(
@@ -235,6 +238,7 @@ def RunSteps(
             "--format=get(address)",
             step_name="get addr",
             stdout=api.raw_io.output_text(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text("test"),
         ).stdout.strip()
         if not addr:
             raise api.step.InfraFailure(
@@ -323,58 +327,15 @@ def GenTests(api):
         deploy_endpoint=True,
     )
 
-    force_update_properties = api.properties(
-        repository="https://fuchsia.googlesource.com/infra/config",
-        config_root="goma",
-        domain="gcr.io",
-        project="goma-fuchsia",
-        cluster="rbe-dev",
-        gke_operation="create",
-        deploy_endpoint=True,
-    )
-
-    default_service_account_properties = api.properties(
-        repository="https://fuchsia.googlesource.com/infra/config",
-        config_root="goma",
-        domain="gcr.io",
-        project="goma-fuchsia",
-        cluster="rbe-dev",
-        gke_operation="create",
-        deploy_endpoint=True,
-    )
-
-    region_step_data = api.step_data(
-        "load yaml [START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml",
-        stdout=api.json.output({"region": "us-central"}),
-    )
-
     yield api.status_check.test(
         "default"
-    ) + default_properties + api.override_step_data(
-        "get addr", api.raw_io.stream_output_text("test")
-    ) + api.buildbucket.try_build(
+    ) + default_properties + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
-    ) + region_step_data
+    )
     yield api.status_check.test(
         "deploy_ssl"
-    ) + default_properties + region_step_data + api.override_step_data(
-        "get addr", api.raw_io.stream_output_text("test")
-    ) + api.override_step_data(
+    ) + default_properties + api.override_step_data(
         "kubectl get ngnix secret", retcode=1
-    ) + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    )
-    yield api.status_check.test(
-        "force_update"
-    ) + force_update_properties + region_step_data + api.override_step_data(
-        "get addr", api.raw_io.stream_output_text("test")
-    ) + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    )
-    yield api.status_check.test(
-        "default_service_account"
-    ) + default_service_account_properties + region_step_data + api.override_step_data(
-        "get addr", api.raw_io.stream_output_text("test")
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )

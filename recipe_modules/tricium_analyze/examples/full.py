@@ -295,7 +295,7 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze path/to/file.cpp.clang-tidy.load yaml",
+            "analyze path/to/file.cpp.clang-tidy.load clang_tidy_fixes.yaml",
             stdout=api.json.output(clang_tidy_errors_json),
         )
     )
@@ -321,7 +321,7 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze path/to/file.cpp.clang-tidy.load yaml",
+            "analyze path/to/file.cpp.clang-tidy.load clang_tidy_fixes.yaml",
             stdout=api.json.output(clang_tidy_errors_json_bad_offset),
         )
     )

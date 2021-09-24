@@ -863,12 +863,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.m.path.mock_add_paths(warnings_file)
         if not self.m.path.exists(warnings_file):
             return {}  # pragma: no cover
-        parsed_results = self.m.python(
-            "load yaml",
-            self.resource("parse_yaml.py"),
-            args=[warnings_file],
-            stdout=self.m.json.output(),
-        ).stdout
+        parsed_results = self.m.yaml.read_file(
+            "load %s" % self.m.path.basename(warnings_file), warnings_file
+        )
         if not parsed_results:
             return {}
         all_warnings = {}

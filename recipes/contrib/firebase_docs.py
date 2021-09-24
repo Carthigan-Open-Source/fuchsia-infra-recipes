@@ -15,11 +15,11 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/status_check",
+    "fuchsia/yaml",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
@@ -191,13 +191,9 @@ def gen_dartdoc(api, checkout_root, out_dir, docs_dir, cipd_dir, output_name, dr
         if not api.path.exists(pubspec_path):
             continue
 
-        pubspec = api.python(
-            "load %s pubspec.yaml" % package,
-            api.resource("parse_yaml.py"),
-            args=[pubspec_path],
-            stdout=api.json.output(),
-        ).stdout
-
+        pubspec = api.yaml.read_file(
+            "load pubspec.yaml", pubspec_path, test_data={"name": "fuchsia"}
+        )
         if not pubspec or pubspec["name"] != package:
             continue  # pragma: no cover
 
@@ -493,10 +489,6 @@ def GenTests(api):
     base = (
         api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/topaz")
         + api.properties(fint_params_path="specs/firebase-docs.textproto")
-        + api.step_data(
-            "dartdoc.load fuchsia pubspec.yaml",
-            stdout=api.json.output({"name": "fuchsia"}),
-        )
         + api.step_data(
             "dartdoc.list fuchsia packages", api.file.listdir(["fuchsia.dart"])
         )
