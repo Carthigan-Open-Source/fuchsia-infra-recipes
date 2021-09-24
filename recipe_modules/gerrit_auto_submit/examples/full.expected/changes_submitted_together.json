@@ -1,8 +1,6 @@
 [
   {
     "cmd": [
-      "python",
-      "-u",
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
       "fuchsia-stem-status.appspot.com",
       "get"

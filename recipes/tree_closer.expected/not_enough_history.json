@@ -23,8 +23,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
       "example.com",
       "get"

@@ -52,10 +52,9 @@ class TreeStatusApi(recipe_api.RecipeApi):
         Returns:
             A `TreeStatus` corresponding to the current state of the tree.
         """
-        step = self.m.python(
+        step = self.m.step(
             "get current tree status",
-            self._tree_status_script,
-            [hostname, "get"],
+            [self._tree_status_script, hostname, "get"],
             stdout=self.m.json.output(),
             step_test_data=lambda: self.m.json.test_api.output_stream(
                 {"general_state": State.OPEN.value, "date": "2020-12-01 23:07:06.234"}
@@ -75,10 +74,10 @@ class TreeStatusApi(recipe_api.RecipeApi):
                 tree status page.
             message (str): Message to set as the tree status.
         """
-        return self.m.python(
+        return self.m.step(
             "close tree",
-            self._tree_status_script,
             [
+                self._tree_status_script,
                 hostname,
                 "set",
                 message,

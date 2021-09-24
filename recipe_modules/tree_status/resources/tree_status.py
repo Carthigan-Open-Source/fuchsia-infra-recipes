@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
@@ -16,15 +16,15 @@ Update tree status:
 
 import argparse
 import contextlib
-import httplib
-import urllib
+import http.client
+import urllib.parse
 
 
 def main():
     parser = argparse.ArgumentParser(description="Get and set tree status.")
     parser.add_argument("hostname", help="Hostname for the status page")
 
-    subparsers = parser.add_subparsers(help="Subcommands")
+    subparsers = parser.add_subparsers(help="Subcommands", required=True)
 
     get_parser = subparsers.add_parser("get", help="Get the tree status")
     get_parser.set_defaults(func=get_status)
@@ -44,7 +44,7 @@ def main():
 
 
 def get_status(args):
-    print make_request(args.hostname, "/current?format=json")
+    print(make_request(args.hostname, "/current?format=json"))
 
 
 def set_status(args):
@@ -53,21 +53,21 @@ def set_status(args):
         "username": args.username,
         "password": args.password,
     }
-    print make_request(args.hostname, "/status", "POST", params)
+    print(make_request(args.hostname, "/status", "POST", params))
 
 
 def make_request(url, path, method="GET", params=None):
     # Pylint can't tell that `closing()` returns the same thing as the function
     # that it wraps.
     # pylint: disable=no-member
-    with contextlib.closing(httplib.HTTPSConnection(url)) as conn:
-        conn.request(method, path, urllib.urlencode(params) if params else "")
+    with contextlib.closing(http.client.HTTPSConnection(url)) as conn:
+        conn.request(method, path, urllib.parse.urlencode(params) if params else "")
         response = conn.getresponse()
         if response.status >= 300:
             raise Exception(
                 "bad response status %d: %s" % (response.status, response.reason)
             )
-        return response.read()
+        return response.read().decode()
     # pylint: enable=no-member
 
 
