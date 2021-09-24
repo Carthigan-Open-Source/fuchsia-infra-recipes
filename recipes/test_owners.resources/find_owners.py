@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
@@ -29,7 +29,7 @@ BUG_COMPONENT_REGEX = re.compile(r"^# COMPONENT: (\S+)$")
 def main():
     args = sys.argv[1:]
     if len(args) != 2:
-        print "Usage: %s <input path> <output path>" % sys.argv[0]
+        print("Usage: %s <input path> <output path>" % sys.argv[0])
         sys.exit(1)
 
     input_path, output_path = args[0], args[1]
