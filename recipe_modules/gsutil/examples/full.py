@@ -47,6 +47,9 @@ def RunSteps(api):
 
     api.gsutil.unauthenticated_url("https://storage.cloud.google.com/foo/bar")
 
+    dir_url = api.gsutil.namespaced_directory_url("bucket", "foo")
+    assert dir_url.endswith("builds/8945511751514863184/foo"), dir_url
+
 
 def GenTests(api):
     yield api.buildbucket_util.test("basic")

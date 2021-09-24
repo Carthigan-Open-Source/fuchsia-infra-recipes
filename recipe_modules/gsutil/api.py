@@ -141,6 +141,12 @@ class GSUtilApi(recipe_api.RecipeApi):
             self.m.url.quote(dest),
         )
 
+    def namespaced_directory_url(self, bucket, subpath="", namespace=None):
+        return self._directory_listing_url(
+            bucket,
+            self._namespaced_gcs_path(namespace, subpath),
+        )
+
     @staticmethod
     def _get_metadata_field(name, provider_prefix=None):
         """Returns: (str) the metadata field to use with Google Storage
