@@ -362,7 +362,7 @@ exec %s "$@"
                 try:
                     with api.context(env=host_compiler_env):
                         binutils_make_step("build", compile_jobs, "all")
-                except api.step.StepFailure as error:
+                finally:
                     logs = {}
                     for subdir in [
                         "gas",
@@ -380,10 +380,9 @@ exec %s "$@"
                             ).splitlines()
                         except:  # pragma: no cover
                             pass
-                    step_result = api.step("binutils build failure", cmd=None)
+                    step_result = api.step("binutils config.log files", cmd=None)
                     for name, text in sorted(logs.items()):
                         step_result.presentation.logs[name] = text
-                    raise error
 
                 if run_tests:  # pragma: no cover
                     try:

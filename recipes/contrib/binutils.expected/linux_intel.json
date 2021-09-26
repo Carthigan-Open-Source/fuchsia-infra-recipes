@@ -1572,6 +1572,228 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/gas/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gas/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/gnulib/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gnulib/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/binutils/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "binutils/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/ld/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ld/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/gold/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gold/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/build_dir/gdb/config.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gdb/config.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@config.log@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "binutils config.log files",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@binutils&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@gas&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@gdb&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@gnulib&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@gold&#x2f;config.log@@@",
+      "@@@STEP_LOG_END@ld&#x2f;config.log@@@"
+    ]
+  },
+  {
+    "cmd": [
       "make",
       "-j1",
       "V=1",

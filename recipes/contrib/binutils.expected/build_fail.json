@@ -1785,7 +1785,7 @@
   },
   {
     "cmd": [],
-    "name": "binutils build failure",
+    "name": "binutils config.log files",
     "~followup_annotations": [
       "@@@STEP_LOG_END@binutils&#x2f;config.log@@@",
       "@@@STEP_LOG_END@gas&#x2f;config.log@@@",
