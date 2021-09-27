@@ -26,7 +26,7 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
-PUBLISH_VERSION = "git_revision:63457a4484399343d929808330001e3edea66451"
+PUBLISH_VERSION = "git_revision:7cfdef2e38fa0370c7d04d14be721b31a1217822"
 
 
 def RunSteps(api, props):

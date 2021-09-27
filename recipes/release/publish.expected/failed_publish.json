@@ -166,7 +166,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A63457a4484399343d929808330001e3edea66451"
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A7cfdef2e38fa0370c7d04d14be721b31a1217822"
     ],
     "infra_step": true,
     "name": "install fuchsia/infra/publish.ensure package directory",
@@ -179,9 +179,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A63457a4484399343d929808330001e3edea66451",
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A7cfdef2e38fa0370c7d04d14be721b31a1217822",
       "-ensure-file",
-      "fuchsia/infra/publish git_revision:63457a4484399343d929808330001e3edea66451",
+      "fuchsia/infra/publish git_revision:7cfdef2e38fa0370c7d04d14be721b31a1217822",
       "-max-threads",
       "0",
       "-json-output",
@@ -195,7 +195,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:634\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:7cf\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/publish\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -206,7 +206,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A63457a4484399343d929808330001e3edea66451/publish",
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A7cfdef2e38fa0370c7d04d14be721b31a1217822/publish",
       "release",
       "-product-shortname",
       "product",
@@ -228,7 +228,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A63457a4484399343d929808330001e3edea66451/publish",
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A7cfdef2e38fa0370c7d04d14be721b31a1217822/publish",
       "release",
       "-product-shortname",
       "product",
