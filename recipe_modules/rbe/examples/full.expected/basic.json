@@ -19,6 +19,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "setup remote execution.start reproxy",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -38,6 +50,18 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "build"
   },
@@ -61,6 +85,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution.stop reproxy",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -88,6 +124,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution.read bootstrap.WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -117,6 +165,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution.read rbe_metrics.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -146,6 +206,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution.read reproxy.WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -175,6 +247,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution.read reproxy_outerr.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -204,11 +288,268 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution.read rewrapper.WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@rewrapper.WARNING@test log@@@",
       "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/rbe_metrics.pb",
+      "/path/to/tmp/pb"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution.read rbe_metrics.pb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@environment {@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@  key: \"bar\"@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@  value: \"42\"@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@}@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@environment {@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@  key: \"foo\"@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@  value: \"false\"@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@}@@@",
+      "@@@STEP_LOG_END@rbe_metrics.pb@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution.ensure bqupload",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution.ensure bqupload.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/bqupload\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution.ensure bqupload.install path/to/bqupload",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution.ensure bqupload.install path/to/bqupload.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/bqupload version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution.ensure bqupload.install path/to/bqupload.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/bqupload\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version/bqupload",
+      "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics",
+      "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution.upload metrics",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"environment\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"bar\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"42\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }, @@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"false\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -232,6 +573,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "setup remote execution (2).start reproxy",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -251,6 +604,18 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
     },
     "name": "build (2)"
   },
@@ -275,6 +640,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution (2).stop reproxy",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -302,6 +679,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution (2).read bootstrap.WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -331,6 +720,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution (2).read rbe_metrics.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -360,6 +761,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution (2).read reproxy.WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -389,6 +802,18 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution (2).read reproxy_outerr.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -418,11 +843,118 @@
       "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "teardown remote execution (2).read rewrapper.WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@rewrapper.WARNING@test log@@@",
       "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/rbe_metrics.pb",
+      "/path/to/tmp/pb"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (2).read rbe_metrics.pb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@environment {@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@  key: \"bar\"@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@  value: \"42\"@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@}@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@environment {@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@  key: \"foo\"@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@  value: \"false\"@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.pb@}@@@",
+      "@@@STEP_LOG_END@rbe_metrics.pb@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version/bqupload",
+      "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics",
+      "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:23Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (2).upload metrics",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"environment\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"bar\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"42\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }, @@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"false\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {

@@ -7,10 +7,14 @@ from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
+    "fuchsia/bqupload",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties

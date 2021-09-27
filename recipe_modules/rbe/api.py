@@ -5,6 +5,9 @@
 from contextlib import contextmanager
 
 from recipe_engine import recipe_api
+from google.protobuf import json_format
+from PB.recipe_modules.fuchsia.rbe import rbe_metrics
+from PB.go.fuchsia.dev.foundry_x.re_client.api.stats import stats as stats_pb2
 
 
 class RbeApi(recipe_api.RecipeApi):
@@ -152,3 +155,60 @@ class RbeApi(recipe_api.RecipeApi):
                             path,
                             test_data="test log",
                         )
+
+                self._upload_metrics(working_dir=working_dir)
+
+    def _upload_metrics(self, working_dir):
+        if not (self.m.buildbucket.builder_name and self.m.buildbucket.build.id):
+            # Skip the upload if it does not have build input information.
+            return
+
+        bq_pb = rbe_metrics.RbeMetrics()
+        bq_pb.build_id = self.m.buildbucket.build.id
+        bq_pb.builder_name = self.m.buildbucket.builder_name
+        bq_pb.created_at.FromDatetime(self.m.time.utcnow())
+        bq_pb.instance = self._instance
+
+        path = self.m.path.join(working_dir, "rbe_metrics.pb")
+        self.m.path.mock_add_paths(path)
+        if not self.m.path.exists(path):  # pragma: no cover
+            return
+
+        stats = self.m.file.read_proto(
+            "read rbe_metrics.pb",
+            path,
+            stats_pb2.Stats,
+            codec="BINARY",
+            test_proto=stats_pb2.Stats(
+                environment=dict(
+                    foo="false",
+                    bar="42",
+                )
+            ),
+        )
+
+        bq_pb.stats.CopyFrom(stats)
+
+        bq_json_dict = json_format.MessageToDict(
+            message=bq_pb, preserving_proto_field_name=True
+        )
+
+        # "environment" is a map field and gets serialized to a JSON map.
+        # Unfortunately, this is incompatible with the corresponding BQ schema,
+        # which is a repeated field and thus expects a JSON array.
+        envs = bq_pb.stats.environment
+        bq_json_dict["stats"]["environment"] = [
+            {"key": k, "value": v} for k, v in sorted(envs.items())
+        ]
+
+        step_result = self.m.bqupload.insert(
+            step_name="upload metrics",
+            project="fuchsia-engprod-metrics-prod",
+            dataset="metrics",
+            table="rbe_client_metrics",
+            rows=[bq_json_dict],
+        )
+
+        step_result.presentation.logs["json.output"] = self.m.json.dumps(
+            bq_json_dict["stats"], indent=4
+        ).splitlines()

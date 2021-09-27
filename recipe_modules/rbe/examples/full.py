@@ -9,6 +9,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 DEPS = [
     "fuchsia/rbe",
     "fuchsia/status_check",
+    "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -30,7 +31,10 @@ def RunSteps(api):
 def GenTests(api):
     def rbe_properties(**kwargs):
         kwargs.setdefault("instance", "projects/fuchsia-infra/instance/default")
-        return api.properties(**{"$fuchsia/rbe": InputProperties(**kwargs)})
+        props = api.properties(
+            **{"$fuchsia/rbe": InputProperties(**kwargs)}
+        ) + api.buildbucket.try_build(project="test", builder="test")
+        return props
 
     yield (api.status_check.test("basic") + rbe_properties())
 
