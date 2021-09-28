@@ -6,7 +6,7 @@
 from recipe_engine.recipe_api import Property
 from string import Template
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/gcloud",

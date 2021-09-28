@@ -19,7 +19,7 @@ api.auto_roller.attempt_roll() which handles committing changes.
 
 from PB.recipes.fuchsia.third_party_repo_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -229,8 +229,6 @@ def resolve_new_revision(api, repo):
 
 
 def GenTests(api):
-    DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
-
     def properties(**kwargs):
         props = dict(
             project="integration",

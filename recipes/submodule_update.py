@@ -9,7 +9,7 @@ from PB.recipes.fuchsia.submodule_update import InputProperties
 from PB.recipe_engine import result
 from PB.go.chromium.org.luci.buildbucket.proto import common
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/buildbucket_util",

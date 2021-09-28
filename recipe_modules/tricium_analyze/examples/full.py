@@ -8,7 +8,7 @@ import textwrap
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import List
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/checkout",

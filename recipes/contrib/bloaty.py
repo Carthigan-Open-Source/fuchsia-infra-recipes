@@ -5,7 +5,7 @@
 
 from PB.recipes.fuchsia.contrib.bloaty import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/build_input_resolver",

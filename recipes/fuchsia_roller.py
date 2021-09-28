@@ -8,7 +8,7 @@ from future.moves.urllib.parse import urlparse
 import re
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",

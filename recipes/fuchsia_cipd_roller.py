@@ -11,7 +11,7 @@ from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.utils import memoize
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",

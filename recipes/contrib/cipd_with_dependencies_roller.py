@@ -9,13 +9,13 @@ validate the correct versions are already in the tree. If all the
 dependencies are satisfied then the new CIPD package is rolled if not it
 will just present a message notifying is waiting for a given version.
 """
-import copy
+
 import re
 
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",
