@@ -9,7 +9,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.infra.fuchsia import Fuchsia
 from PB.recipes.fuchsia.fuchsia.build import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 # These represent the location of the CAS digest in the output of this
 # recipe when building SDK archives. Must be kept in sync with sdk.py.

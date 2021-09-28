@@ -9,7 +9,7 @@
 
 from PB.recipes.fuchsia.fuchsia.determinism_check import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/build",

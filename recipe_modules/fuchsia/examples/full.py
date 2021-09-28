@@ -4,7 +4,7 @@
 
 from PB.infra.fuchsia import Fuchsia
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/buildbucket_util",

@@ -6,7 +6,7 @@
 
 from PB.recipes.fuchsia.release.milestone_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",

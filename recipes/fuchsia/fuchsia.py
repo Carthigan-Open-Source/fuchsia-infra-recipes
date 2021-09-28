@@ -35,7 +35,7 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 )
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/archive",
