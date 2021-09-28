@@ -212,7 +212,7 @@
       "@@@STEP_LOG_LINE@properties@        \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@properties@      }, @@@",
       "@@@STEP_LOG_LINE@properties@      \"createTime\": \"2018-05-25T23:50:17Z\", @@@",
-      "@@@STEP_LOG_LINE@properties@      \"createdBy\": \"user:commit-bot@chromium.org\", @@@",
+      "@@@STEP_LOG_LINE@properties@      \"createdBy\": \"project:fuchsia\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"executionTimeout\": \"36000s\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"id\": \"8945511751514863184\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"infra\": {@@@",
