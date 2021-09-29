@@ -50,9 +50,6 @@ PROPERTIES = {
         kind=bool, help="Whether to extract the test input artifacts", default=False
     ),
     "sdk_id": Property(kind=str, help="sdk_id to set in GN", default="sdk-id"),
-    "incremental": Property(
-        kind=bool, help="Whether to build incrementally", default=False
-    ),
     "use_old_symbolizer": Property(
         kind=bool, help="Whether to use the old symbolizer", default=False
     ),
@@ -67,7 +64,6 @@ def RunSteps(
     release_version,
     extract_artifacts,
     sdk_id,
-    incremental,
     use_old_symbolizer,
 ):
     checkout_root = api.path["start_dir"]
@@ -83,7 +79,6 @@ def RunSteps(
         checkout,
         fint_params_path="infra/specs/fint-params.textproto",
         gcs_bucket=gcs_bucket,
-        incremental=incremental,
         sdk_id=sdk_id,
         stats_gcs_bucket=gcs_bucket,
         upload_namespace="namespace",
@@ -364,15 +359,6 @@ def GenTests(api):
         api.buildbucket_util.test("upload_buildstats_failure")
         + api.step_data(
             "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
-        )
-        + api.build.create_shards()
-    )
-
-    # Test incremental build.
-    yield (
-        api.buildbucket_util.test("incremental_build")
-        + api.properties(
-            incremental=True,
         )
         + api.build.create_shards()
     )

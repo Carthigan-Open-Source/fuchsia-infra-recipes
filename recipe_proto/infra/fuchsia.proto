@@ -18,14 +18,14 @@ option(luci.file_metadata) = {
 ;
 
 // Fuchsia fully describes how to execute a Fuchsia CI/CQ task. It defines the
-// schema used by the specs that are consumed by the fuchsia recipes.
+// schema used by the properties that are consumed by the fuchsia recipes.
 //
-// WARNING: This message's schema is used for deserializing textproto spec
-// files. Many of the backwards-compatibility guarantees provided by protobufs
-// only apply when using binary encoding, not when using textprotos.
-// For example, renaming a field or marking a field as "reserved" in this
-// message will break deserialization of any textprotos that have that field
-// set. Be very careful when making changes to fields in this message.
+// WARNING: This message's schema is used for deserializing jsonpb properties.
+// Many of the backwards-compatibility guarantees provided by protobufs only
+// apply when using binary encoding, not when using JSON.  For example, renaming
+// a field or marking a field as "reserved" in this message will break
+// deserialization of any JSON protos that have that field set. Be very careful
+// when making changes to fields in this message.
 message Fuchsia {
   // (required) How to obtain the Fuchsia build inputs. See Checkout docs.
   Checkout checkout = 1;
@@ -111,6 +111,9 @@ message Fuchsia {
     int32 timeout_secs = 8;
 
     // Whether to perform an incremental build.
+    // TODO(olivernewman): This field no longer affects the behavior of the
+    // `build` recipe module, only the `checkout` recipe module. Replace it with
+    // an appropriately named `Checkout` field.
     bool incremental = 9;
 
     // Whether to generate codesize report.

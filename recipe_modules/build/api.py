@@ -11,7 +11,6 @@
 # pylint: disable=unsubscriptable-object
 
 import copy
-import difflib
 
 import attr
 from google.protobuf import json_format as jsonpb
@@ -77,17 +76,7 @@ class NoSuchTool(Exception):
 
 @attr.s
 class _FuchsiaBuildResults(object):
-    """Represents a completed build of Fuchsia.
-
-    Attributes:
-        archives: Mapping between the canonical name of an archive produced by the Fuchsia
-            build to the absolute path to that archive on the local disk.
-        checkout: The Fuchsia checkout.
-        build_dir: The directory where Fuchsia build artifacts may be found.
-        images: Mapping between the canonical name of an image produced by the Fuchsia
-            build to its path relative to the fuchsia build directory.
-        gn_results: GN gen step results
-    """
+    """Represents the outputs of a completed build of Fuchsia."""
 
     _api = attr.ib()
     checkout = attr.ib()
@@ -269,10 +258,10 @@ class _FuchsiaBuildResults(object):
         """Uploads artifacts from the build to Google Cloud Storage.
 
         Args:
-          gcs_bucket (str): GCS bucket name to upload build results to.
-          is_release_version (bool): True if checkout is a release version.
-          namespace (str|None): A unique namespace for the GCS upload location;
-            if None, the current build's ID is used.
+            gcs_bucket (str): GCS bucket name to upload build results to.
+            is_release_version (bool): True if checkout is a release version.
+            namespace (str|None): A unique namespace for the GCS upload
+                location; if None, the current build's ID is used.
         """
         assert gcs_bucket
         with self._api.step.nest("upload build results"):
@@ -285,9 +274,9 @@ class _FuchsiaBuildResults(object):
         """Uploads GN and ninja tracing results for this build to GCS.
 
         Args:
-          gcs_bucket (str): GCS bucket name to upload build results to.
-          namespace (str|None): A unique namespace for the GCS upload location;
-            if None, the current build's ID is used.
+            gcs_bucket (str): GCS bucket name to upload build results to.
+            namespace (str|None): A unique namespace for the GCS upload
+                location; if None, the current build's ID is used.
         """
         assert gcs_bucket
         self._api.build._upload_tracing_data(self, gcs_bucket, namespace)
@@ -583,7 +572,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         fint_params_path,
         build_dir=None,
         collect_coverage=False,
-        incremental=False,
         sdk_id=None,
         **kwargs
     ):
@@ -599,7 +587,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_dir (Path): The build output directory.
             collect_coverage (bool): Whether to build for collecting
                 coverage.
-            incremental (bool): Whether or not to build incrementally.
             sdk_id (str): If specified, set sdk_id in GN.
             **kwargs (dict): Passed through to _build().
 
@@ -1341,7 +1328,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         Args:
             build_results (_FuchsiaBuildResults): The results of the build.
-            build_dir (Path): The build output directory.
             trace_name (str): The name of the trace file.
         """
         trace = self.m.path.mkdtemp("ninja-trace").join(trace_name)

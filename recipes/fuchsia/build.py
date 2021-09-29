@@ -203,7 +203,6 @@ def run_build_steps(
         allow_dirty=without_cl,
         collect_coverage=collect_coverage,
         gcs_bucket=spec.gcs_bucket,
-        incremental=spec.build.incremental,
         sdk_id=sdk_id,
         stats_gcs_bucket=spec.build.stats_gcs_bucket,
         timeout_secs=spec.build.timeout_secs or 90 * 60,
@@ -523,7 +522,6 @@ def GenTests(api):
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         gce_mediator=None,
-        incremental=False,
         run_codesize=False,
         build_timeout_secs=0,
         # We rely on the buildbucket test API using this same
@@ -565,7 +563,6 @@ def GenTests(api):
                     stats_gcs_bucket=gcs_bucket,
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
-                    incremental=incremental,
                     run_codesize=run_codesize,
                 ),
                 test=test_spec,
@@ -765,14 +762,4 @@ def GenTests(api):
                 "commit_dist": 0,
             },
         )
-    )
-
-    yield (
-        test("incremental_build", tryjob=False)
-        + properties(
-            gcs_bucket="fuchsia-infra",
-            run_tests=True,
-            incremental=True,
-        )
-        + api.build.create_shards()
     )
