@@ -62,14 +62,10 @@ PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
     "fint_params_path": Property(
-        kind=str,
-        help="Path to a fint params file",
-        default=None,
+        kind=str, help="Path to a fint params file", default=None,
     ),
     "artifact_gcs_bucket": Property(
-        kind=str,
-        help="GCS bucket to upload build artifacts to",
-        default=None,
+        kind=str, help="GCS bucket to upload build artifacts to", default=None,
     ),
     "coverage_builders": Property(
         kind=Dict(),
@@ -82,9 +78,7 @@ PROPERTIES = {
         default=None,
     ),
     "affected_tests_only": Property(
-        kind=bool,
-        help="Whether to only run affected tests",
-        default=False,
+        kind=bool, help="Whether to only run affected tests", default=False,
     ),
     "child_build_ids": Property(
         kind=List(str),
@@ -109,6 +103,8 @@ COVERAGE_REPORT_NAME = "index.html"
 COVERAGE_DATA_JSON = "coverage.json"
 CTS_COVERAGE_BUILDER = "fuchsia-cts-coverage"
 SDK_SOURCE_LIST = "sdk_source_set_list.json"
+FIDL_API_MAPPING_LIST = "fidl_mangled_to_api_mapping.json"
+
 
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:346843315"
@@ -373,11 +369,7 @@ def process_coverage(
         upload_incremental(api, test_coverage, build_dir)
     elif absolute_coverage_args and not _is_cts_coverage(api):
         upload_absolute(
-            api,
-            test_coverage,
-            absolute_coverage_args,
-            build_dir,
-            gitiles_commit,
+            api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit,
         )
 
     # Upload the coverage report to our own bucket.
@@ -393,6 +385,11 @@ def process_coverage(
             api.file.move(
                 "move source list to output dir",
                 checkout_root.join(build_dir, SDK_SOURCE_LIST),
+                output_dir,
+            )
+            api.file.move(
+                "move FIDL API mapping list to output dir",
+                checkout_root.join(build_dir, FIDL_API_MAPPING_LIST),
                 output_dir,
             )
         # As mentioned in the comment about llvm_output_dir, copy style.css to
@@ -425,8 +422,7 @@ def process_coverage(
 
     with api.step.nest("check malformed binaries"):
         malformed = api.file.read_text(
-            "read malformed binaries",
-            temp_dir.join("malformed_binaries.txt"),
+            "read malformed binaries", temp_dir.join("malformed_binaries.txt"),
         ).splitlines()
         malformed_test_labels = {
             # The labels are in the form of //path/to/target($toolchain). Strip
@@ -544,8 +540,7 @@ def RunSteps(
     if _is_cts_coverage(api):
         # Need to run api.build.gen() to generate profile source list.
         gn_results = api.build.gen(
-            checkout=checkout,
-            fint_params_path=fint_params_path,
+            checkout=checkout, fint_params_path=fint_params_path,
         )
         profile_source_list = api.file.read_json(
             "read profile source list",
@@ -616,9 +611,7 @@ def RunSteps(
         api.artifacts.gcs_bucket = _get_output_property(build, "artifact_gcs_bucket")
         api.artifacts.namespace = build.id
         api.artifacts.download(
-            "get build-ids.json",
-            "build-ids.json",
-            build_ids_file,
+            "get build-ids.json", "build-ids.json", build_ids_file,
         )
         build_ids_json = api.file.read_json(
             "read build-ids.json",
@@ -651,9 +644,7 @@ def RunSteps(
             continue
         # All tasks should have been completed, so there's no need to have a timeout.
         results = api.swarming.collect(
-            "collect",
-            list(task_ids),
-            output_dir=api.path.mkdtemp("swarming"),
+            "collect", list(task_ids), output_dir=api.path.mkdtemp("swarming"),
         )
         for result in results:
             if not result.success:
@@ -698,8 +689,7 @@ def RunSteps(
                     )
 
                 results_dir = api.testing.extract_test_results(
-                    step_name="extract",
-                    task_result=result,
+                    step_name="extract", task_result=result,
                 )
                 summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))
                 covargs_inputs_tree.register_link(
@@ -751,9 +741,7 @@ def GenTests(api):
             api.swarming.collect(
                 [
                     api.swarming.task_result(
-                        id="610",
-                        name="Linux",
-                        outputs=["out/path/to/output/file"],
+                        id="610", name="Linux", outputs=["out/path/to/output/file"],
                     ),
                     api.swarming.task_result(
                         id="710",
@@ -767,9 +755,7 @@ def GenTests(api):
                         outputs=["out/summary.json", "serial_log.txt"],
                     ),
                     api.swarming.task_result(
-                        id="910",
-                        name="QEMU-(3)",
-                        outputs=["out/summary.json"],
+                        id="910", name="QEMU-(3)", outputs=["out/summary.json"],
                     ),
                 ]
             ),
@@ -821,9 +807,7 @@ def GenTests(api):
     coverage_build_without_tasks = api.subbuild.ci_build_message(
         build_id=8945511751514863185,
         builder="coverage-builder2",
-        output_props={
-            "test_orchestration_inputs_digest": "abc",
-        },
+        output_props={"test_orchestration_inputs_digest": "abc",},
         status="SUCCESS",
     )
     coverage_build_with_infra_failure = api.subbuild.ci_build_message(
@@ -833,9 +817,7 @@ def GenTests(api):
     )
     coverage_build_with_infra_failure.summary_markdown = "raised infra failure"
     coverage_build_with_failure = api.subbuild.ci_build_message(
-        build_id=8945511751514863187,
-        builder="coverage-builder4",
-        status="FAILURE",
+        build_id=8945511751514863187, builder="coverage-builder4", status="FAILURE",
     )
     coverage_build_with_failure.summary_markdown = "failed to build fuchsia"
     coverage_build_with_no_affected_tests = api.subbuild.ci_build_message(
@@ -980,9 +962,7 @@ def GenTests(api):
         + properties(collect_absolute=True)
         + collect_steps
         + api.subbuild.child_build_steps(
-            builds=[
-                coverage_build,
-            ],
+            builds=[coverage_build,],
             launch_step="launch builders",
             collect_step="collect builds",
         )
