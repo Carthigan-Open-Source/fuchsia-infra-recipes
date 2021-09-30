@@ -572,6 +572,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         fint_params_path,
         build_dir=None,
         collect_coverage=False,
+        incremental=False,
         sdk_id=None,
         **kwargs
     ):
@@ -587,13 +588,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_dir (Path): The build output directory.
             collect_coverage (bool): Whether to build for collecting
                 coverage.
+            incremental (bool): Whether or not to build incrementally.
             sdk_id (str): If specified, set sdk_id in GN.
             **kwargs (dict): Passed through to _build().
 
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        with self.m.step.nest("build") as presentation, self.m.macos_sdk():
+        if incremental:
+            cache_ctx = lambda: self.m.cache.guard("incremental")
+        else:
+            cache_ctx = self.m.nullcontext
+
+        with self.m.step.nest("build") as presentation, cache_ctx(), self.m.macos_sdk():
             fint_params = self.m.file.read_text(
                 "read fint params",
                 checkout.root_dir.join(fint_params_path),
