@@ -527,7 +527,7 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:21.500000\"",
+      "-X \"go.fuchsia.dev/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:21.500000\"",
       "./cmd/jiri"
     ],
     "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
@@ -870,7 +870,7 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:24.500000\"",
+      "-X \"go.fuchsia.dev/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:24.500000\"",
       "./cmd/jiri"
     ],
     "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
@@ -1063,7 +1063,7 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:27.500000\"",
+      "-X \"go.fuchsia.dev/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"go.fuchsia.dev/jiri/version.BuildTime=2012-05-14T12:53:27.500000\"",
       "./cmd/jiri"
     ],
     "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",

@@ -75,9 +75,9 @@ def RunSteps(api, project, manifest, remote):
                         build_time = api.time.utcnow().isoformat()
                         ldflags = " ".join(
                             [
-                                '-X "fuchsia.googlesource.com/jiri/version.GitCommit=%s"'
+                                '-X "go.fuchsia.dev/jiri/version.GitCommit=%s"'
                                 % revision,
-                                '-X "fuchsia.googlesource.com/jiri/version.BuildTime=%s"'
+                                '-X "go.fuchsia.dev/jiri/version.BuildTime=%s"'
                                 % build_time,
                             ]
                         )
