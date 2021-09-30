@@ -422,7 +422,7 @@ def postprocess_build(
             task_requests,
             include_generated_sources=any(
                 v in build_results.set_metadata.variants
-                for v in ["coverage", "coverage-rust", "coverage-sdk", "profile"]
+                for v in ["coverage", "coverage-rust", "coverage-cts", "profile"]
             ),
             use_old_symbolizer=api.experimental.use_old_symbolizer,
         )
