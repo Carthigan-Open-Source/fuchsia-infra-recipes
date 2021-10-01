@@ -542,7 +542,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # infra-related. If we got here, we're already able to talk to Gerrit
             # successfully, so any errors are likely merge conflicts.
             with self.m.context(infra_steps=False):
-                patch_base_revision = self._apply_patch(
+                self._apply_patch(
                     path,
                     p["ref"],
                     p["project"],
@@ -551,10 +551,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                     is_manifest_patch,
                     timeout_secs,
                 )
-                # Emit the revision that we rebased the patch change on top of,
-                # which will always be head of the patch's target branch at this
-                # moment in time.
-                p["base_revision"] = patch_base_revision
 
         # Run hooks and fetch CIPD packages separately from `jiri update` to get
         # timing information. We want to fetch packages only *after* any gerrit
@@ -604,7 +600,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
         if not output:
             raise self.m.jiri.NoSuchProjectError(
-                "project %r is not present in the checkout" % str(project_name)
+                "project %r is not present in the checkout" % project_name
             )
         return output[0]
 
@@ -648,18 +644,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             rebase_branch=rebase_branch,
         )
 
-        rel_project_dir = self.project(patch_project)["relativePath"]
-        project_dir = self.m.context.cwd.join(rel_project_dir)
-        with self.m.context(cwd=project_dir):
-            # Resolve the revision that we patched on top of, which is the tip
-            # of the target branch at this moment in time.
-            patch_base_revision = self.m.git.rev_parse(
-                "origin/%s" % rebase_branch,
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                    "abc123"
-                ),
-            )
-
         # Handle patches.json, if present.
         self._apply_patchfile(path, gerrit_change, rebase_branch)
 
@@ -678,9 +662,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         # sufficient to log just the parent commit, because checking out a CL
         # at the top of a stack of open CLs will also check out and rebase all
         # the parent CLs on top of main).
-        with self.m.context(cwd=project_dir):
-            self.m.git.log(depth=10)
-        return patch_base_revision
+        project_dir = self.project(patch_project)["path"]
+        self.m.git.log(directory=project_dir, depth=10)
 
     def _apply_patchfile(self, path, gerrit_change, rebase_branch):
         """Parses and applies the PatchFile for the given gerrit change."""
@@ -716,9 +699,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # If the patch pulls in a project that's not in the workspace already, the patch
             # would not affect this build / test run.  Skip this patch.
             try:
-                self.project(
-                    patch_input.project, name="jiri project %s" % patch_input.project
-                )
+                self.project(patch_input.project)
             except self.m.jiri.NoSuchProjectError:
                 warning = (
                     "warning: skipping patch for %s which is not in the checkout"

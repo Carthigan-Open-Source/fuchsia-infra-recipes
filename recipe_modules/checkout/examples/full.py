@@ -307,7 +307,7 @@ def GenTests(api):
                 }
             ]
         )
-        + api.step_data("checkout.jiri project topaz", api.json.output([]))
+        + api.step_data("checkout.jiri project", api.json.output([]))
     )
 
     yield (
