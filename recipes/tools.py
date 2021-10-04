@@ -84,10 +84,10 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
         project_info = api.checkout.project(project)
 
     revision = project_info["revision"]
-    path = project_info["path"]
+    project_dir = api.path.abs_to_path(project_info["path"])
     staging_dir = api.path.mkdtemp("staging")
 
-    with api.context(cwd=api.path["start_dir"].join(path)):
+    with api.context(cwd=project_dir):
         # Build everything before running tests. Otherwise `go test` will itself
         # do the building and a build error might confusingly be presented as a
         # test error.
@@ -114,7 +114,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                             "-trimpath",
                             "-o",
                             binary_path,
-                            "-gcflags=-trimpath=%s" % path,
+                            "-gcflags=-trimpath=%s" % project_dir,
                             "-ldflags=-s -w -buildid=",
                             pkg,
                         ]

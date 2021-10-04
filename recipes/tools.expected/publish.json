@@ -397,7 +397,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -434,7 +434,7 @@
       "-v",
       "./..."
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -460,7 +460,7 @@
       "-race",
       "./..."
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -486,7 +486,7 @@
       "{{ .ImportPath  }},{{ .Name }}",
       "./..."
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -526,7 +526,7 @@
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -569,7 +569,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -608,7 +608,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -664,7 +664,7 @@
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
@@ -707,7 +707,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -746,7 +746,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -802,7 +802,7 @@
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",
@@ -845,7 +845,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -884,7 +884,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -940,7 +940,7 @@
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "windows",
@@ -983,7 +983,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "windows"
@@ -1022,7 +1022,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "windows"
@@ -1082,7 +1082,7 @@
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -1125,7 +1125,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1164,7 +1164,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1220,7 +1220,7 @@
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
@@ -1263,7 +1263,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1302,7 +1302,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1358,7 +1358,7 @@
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",
@@ -1401,7 +1401,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -1440,7 +1440,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/[START_DIR]/tools",
+    "cwd": "[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"

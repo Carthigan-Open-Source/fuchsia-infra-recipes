@@ -513,7 +513,7 @@
       "https://fuchsia.googlesource.com/test-project",
       "releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.check project branch exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -526,7 +526,7 @@
       "origin",
       "HEAD:refs/heads/releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.initialize project branch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -546,7 +546,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -559,7 +559,7 @@
       "origin",
       "foo"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -571,7 +571,7 @@
       "cherry-pick",
       "foo"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.git cherry-pick",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -584,7 +584,7 @@
       "-u",
       "import sys; sys.exit(1)"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.cherry-pick conflict",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

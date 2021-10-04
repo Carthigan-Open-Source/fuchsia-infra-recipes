@@ -36,6 +36,7 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/json",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
@@ -193,7 +194,7 @@ def RunSteps(api, props):
     git_subcmd = "revert" if props.revert_mode else "cherry-pick"
     with api.step.nest(
         "apply %s" % pluralize(git_subcmd, len(props.changes))
-    ), api.context(cwd=checkout.root_dir.join(project_info["path"])):
+    ), api.context(cwd=api.path.abs_to_path(project_info["path"])):
         commit_msgs = []
         # If the project branch doesn't already exist, initialize it. This
         # ensures that even if the cherry-pick has a merge conflict, the

@@ -110,7 +110,7 @@ def RunSteps(
                 )
                 api.tricium_analyze.yapf = cipd_dir.join("yapf")
 
-    project_dir = checkout.root_dir.join(checkout.project(project_name)["path"])
+    project_dir = api.path.abs_to_path(checkout.project(project_name)["path"])
 
     api.tricium_analyze.check_commit_message()
 

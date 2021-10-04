@@ -22,6 +22,7 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -45,12 +46,12 @@ def RunSteps(api, props):
             test_data=[
                 {
                     "name": "cobalt-registry",
-                    "path": "local/path/to/cobalt-registry",
+                    "path": str(checkout.root_dir.join("cobalt-registry")),
                     "remote": "https://fuchsia.googlesource.com/cobalt-registry",
                 },
                 {
                     "name": "cobalt-registry",
-                    "path": "other/local/path/to/cobalt-registry",
+                    "path": str(checkout.root_dir.join("other/cobalt-registry")),
                     "remote": "https://not-fuchsia.googlesource.com/cobalt-registry",
                 },
             ],
@@ -75,7 +76,7 @@ def RunSteps(api, props):
 
     for cobalt_config_project in cobalt_config_projects:
         # Root of the config repo as checked out by the manifest.
-        config_src_dir = checkout.root_dir.join(cobalt_config_project["path"])
+        config_src_dir = api.path.abs_to_path(cobalt_config_project["path"])
 
         config_parser_bin = build_results.tool("config_parser")
         # Run config_parser on the config repo checkout.

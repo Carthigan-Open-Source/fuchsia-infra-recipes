@@ -572,12 +572,12 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"cobalt-registry\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"local/path/to/cobalt-registry\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/cobalt-registry\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/cobalt-registry\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"cobalt-registry\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"other/local/path/to/cobalt-registry\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/other/cobalt-registry\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://not-fuchsia.googlesource.com/cobalt-registry\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -1810,7 +1810,7 @@
       "--output_file",
       "[START_DIR]/fuchsia/new_config",
       "--config_dir",
-      "[START_DIR]/fuchsia/local/path/to/cobalt-registry",
+      "[START_DIR]/fuchsia/cobalt-registry",
       "--allow_empty_output",
       "--privacy_encoding_params_file",
       "[START_DIR]/fuchsia/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params"
@@ -1835,7 +1835,7 @@
       "checkout",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/fuchsia/local/path/to/cobalt-registry",
+    "cwd": "[START_DIR]/fuchsia/cobalt-registry",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1856,7 +1856,7 @@
       "--output_file",
       "[START_DIR]/fuchsia/old_config",
       "--config_dir",
-      "[START_DIR]/fuchsia/local/path/to/cobalt-registry",
+      "[START_DIR]/fuchsia/cobalt-registry",
       "--allow_empty_output",
       "--privacy_encoding_params_file",
       "[START_DIR]/fuchsia/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params",
@@ -1882,7 +1882,7 @@
       "checkout",
       "-"
     ],
-    "cwd": "[START_DIR]/fuchsia/local/path/to/cobalt-registry",
+    "cwd": "[START_DIR]/fuchsia/cobalt-registry",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1904,7 +1904,7 @@
       "-s",
       "--format=%b"
     ],
-    "cwd": "[START_DIR]/fuchsia/local/path/to/cobalt-registry",
+    "cwd": "[START_DIR]/fuchsia/cobalt-registry",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1949,7 +1949,7 @@
       "--output_file",
       "[START_DIR]/fuchsia/new_config",
       "--config_dir",
-      "[START_DIR]/fuchsia/other/local/path/to/cobalt-registry",
+      "[START_DIR]/fuchsia/other/cobalt-registry",
       "--allow_empty_output",
       "--privacy_encoding_params_file",
       "[START_DIR]/fuchsia/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params"
@@ -1974,7 +1974,7 @@
       "checkout",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/fuchsia/other/local/path/to/cobalt-registry",
+    "cwd": "[START_DIR]/fuchsia/other/cobalt-registry",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1995,7 +1995,7 @@
       "--output_file",
       "[START_DIR]/fuchsia/old_config",
       "--config_dir",
-      "[START_DIR]/fuchsia/other/local/path/to/cobalt-registry",
+      "[START_DIR]/fuchsia/other/cobalt-registry",
       "--allow_empty_output",
       "--privacy_encoding_params_file",
       "[START_DIR]/fuchsia/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params",
@@ -2021,7 +2021,7 @@
       "checkout",
       "-"
     ],
-    "cwd": "[START_DIR]/fuchsia/other/local/path/to/cobalt-registry",
+    "cwd": "[START_DIR]/fuchsia/other/cobalt-registry",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -2043,7 +2043,7 @@
       "-s",
       "--format=%b"
     ],
-    "cwd": "[START_DIR]/fuchsia/other/local/path/to/cobalt-registry",
+    "cwd": "[START_DIR]/fuchsia/other/cobalt-registry",
     "luci_context": {
       "realm": {
         "name": "project:ci"

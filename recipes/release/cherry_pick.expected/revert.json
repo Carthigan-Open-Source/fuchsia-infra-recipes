@@ -510,7 +510,7 @@
       "https://fuchsia.googlesource.com/test-project",
       "releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 revert.check project branch exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -529,7 +529,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 revert.Ia123b.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -542,7 +542,7 @@
       "origin",
       "foo"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 revert.Ia123b.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -554,7 +554,7 @@
       "revert",
       "foo"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 revert.Ia123b.git revert",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -569,7 +569,7 @@
       "--no-patch",
       "--oneline"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 revert.Ia123b.get commit msg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -585,7 +585,7 @@
       "origin",
       "HEAD:refs/heads/releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 revert.git push",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -597,7 +597,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 revert.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

@@ -967,7 +967,7 @@
       "--ignore-submodules=all",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1001,7 +1001,7 @@
       "BUILD.gn",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1044,10 +1044,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz/BUILD.gn",
+      "[START_DIR]/fuchsia/topaz/BUILD.gn",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1077,7 +1077,7 @@
       "--",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1103,10 +1103,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz/hello.go",
+      "[START_DIR]/fuchsia/topaz/hello.go",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1136,7 +1136,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1169,7 +1169,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1203,7 +1203,7 @@
       "-s",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1232,7 +1232,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1259,7 +1259,7 @@
       "--hard",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"

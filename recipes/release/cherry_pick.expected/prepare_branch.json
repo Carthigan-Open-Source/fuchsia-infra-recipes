@@ -510,7 +510,7 @@
       "https://fuchsia.googlesource.com/test-project",
       "releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.check project branch exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -522,7 +522,7 @@
       "-u",
       "import sys; sys.exit(0)"
     ],
-    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.project branch prepared",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
