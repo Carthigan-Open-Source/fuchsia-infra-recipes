@@ -3363,7 +3363,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/ffmpeg\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/third_party/ffmpeg\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/third_party/ffmpeg\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"third_party/ffmpeg\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/third_party/ffmpeg\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",

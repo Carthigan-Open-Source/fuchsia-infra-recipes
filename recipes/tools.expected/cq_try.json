@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"tools\", \"manifest_remote\": \"https://fuchsia.googlesource.com/tools\", \"patches\": [{\"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"tools\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"tools\", \"manifest_remote\": \"https://fuchsia.googlesource.com/tools\", \"patches\": [{\"base_revision\": \"abc123\", \"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"tools\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
     ]
   },
   {
@@ -548,6 +548,72 @@
   },
   {
     "cmd": [
+      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json",
+      "tools"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"tools\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/tools\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"tools\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/tools\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "origin/main"
+    ],
+    "cwd": "[START_DIR]/tools",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -670,55 +736,12 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "tools"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
-      "-C",
-      "path/to/tools",
       "log",
       "-n",
       "10"
     ],
+    "cwd": "[START_DIR]/tools",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -801,7 +824,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/tools\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -827,7 +850,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -864,7 +887,7 @@
       "-v",
       "./..."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -890,7 +913,7 @@
       "-race",
       "./..."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -916,7 +939,7 @@
       "{{ .ImportPath  }},{{ .Name }}",
       "./..."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -952,11 +975,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -998,7 +1021,7 @@
       "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1042,7 +1065,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1078,7 +1101,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1123,7 +1146,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1161,11 +1184,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
@@ -1207,7 +1230,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1245,11 +1268,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",
@@ -1291,7 +1314,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -1333,11 +1356,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -1379,7 +1402,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -1417,11 +1440,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
@@ -1463,7 +1486,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1501,11 +1524,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",
@@ -1547,7 +1570,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"

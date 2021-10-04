@@ -338,7 +338,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"test-project/manifest\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"test-project\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/test-project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/integration/test-project\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"test-project\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/test-project\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -510,7 +510,7 @@
       "https://fuchsia.googlesource.com/test-project",
       "releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.check project branch exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -529,7 +529,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -542,7 +542,7 @@
       "origin",
       "foo"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -554,7 +554,7 @@
       "cherry-pick",
       "foo"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.git cherry-pick",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -569,7 +569,7 @@
       "--no-patch",
       "--oneline"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.get commit msg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -585,7 +585,7 @@
       "origin",
       "HEAD:refs/heads/releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.git push",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -597,7 +597,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

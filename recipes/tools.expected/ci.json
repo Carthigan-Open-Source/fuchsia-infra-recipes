@@ -371,7 +371,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/tools\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -397,7 +397,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -434,7 +434,7 @@
       "-v",
       "./..."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -460,7 +460,7 @@
       "-race",
       "./..."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -486,7 +486,7 @@
       "{{ .ImportPath  }},{{ .Name }}",
       "./..."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -522,11 +522,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -568,7 +568,7 @@
       "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -612,7 +612,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -648,7 +648,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -693,7 +693,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -731,11 +731,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
@@ -777,7 +777,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -815,11 +815,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",
@@ -861,7 +861,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"
@@ -903,11 +903,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -949,7 +949,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux"
@@ -987,11 +987,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
@@ -1033,7 +1033,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux"
@@ -1071,11 +1071,11 @@
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
-      "-gcflags=-trimpath=path/to/tools",
+      "-gcflags=-trimpath=[START_DIR]/tools",
       "-ldflags=-s -w -buildid=",
       "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",
@@ -1117,7 +1117,7 @@
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
-    "cwd": "[START_DIR]/path/to/tools",
+    "cwd": "[START_DIR]/[START_DIR]/tools",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin"

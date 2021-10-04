@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"flower\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": [{\"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"topaz\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"flower\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": [{\"base_revision\": \"abc123\", \"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"topaz\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
     ]
   },
   {
@@ -563,6 +563,73 @@
   },
   {
     "cmd": [
+      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json",
+      "topaz"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "origin/main"
+    ],
+    "cwd": "[START_DIR]/fuchsia/topaz",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -596,57 +663,12 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "topaz"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"topaz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/topaz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"topaz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/topaz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
-      "-C",
-      "path/to/topaz",
       "log",
       "-n",
       "10"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -821,7 +843,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"topaz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/topaz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"topaz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/topaz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -899,7 +921,7 @@
       "--ignore-submodules=all",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -933,7 +955,7 @@
       "hello.go",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -987,7 +1009,7 @@
       "[START_DIR]/fuchsia/fint_params/tricium.textproto",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1241,7 +1263,7 @@
       "[START_DIR]/fuchsia/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1272,7 +1294,7 @@
       "[START_DIR]/fuchsia/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1311,7 +1333,7 @@
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -1355,7 +1377,7 @@
       "--re_proxy=[START_DIR]/fuchsia/out/not-default/linux_x64/reproxy",
       "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1395,7 +1417,7 @@
       "-context",
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"topaz/foo.cc\"\n}\nchanged_files {\n  path: \"topaz/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1452,7 +1474,7 @@
       "--shutdown",
       "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1494,7 +1516,7 @@
       "[CLEANUP]/rbe_tmp_1/bootstrap.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1538,7 +1560,7 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.txt",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1582,7 +1604,7 @@
       "[CLEANUP]/rbe_tmp_1/reproxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1626,7 +1648,7 @@
       "[CLEANUP]/rbe_tmp_1/reproxy_outerr.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1670,7 +1692,7 @@
       "[CLEANUP]/rbe_tmp_1/rewrapper.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1714,7 +1736,7 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.pb",
       "/path/to/tmp/pb"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1772,7 +1794,7 @@
       "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1827,7 +1849,7 @@
       "0777",
       "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1871,7 +1893,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1919,7 +1941,7 @@
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1978,7 +2000,7 @@
       "jsonstatus",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/jsonstatus"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2026,7 +2048,7 @@
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2063,7 +2085,7 @@
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2104,7 +2126,7 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2140,7 +2162,7 @@
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2178,7 +2200,7 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2211,7 +2233,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2280,7 +2302,7 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2311,10 +2333,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/path/to/topaz/hello.go",
+      "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz/hello.go",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2344,7 +2366,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2370,10 +2392,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/path/to/topaz/BUILD.gn",
+      "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz/BUILD.gn",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2403,7 +2425,7 @@
       "--",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2439,7 +2461,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2474,7 +2496,7 @@
       "-s",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2508,7 +2530,7 @@
       "--",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2541,7 +2563,7 @@
       "format",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2570,7 +2592,7 @@
       "--",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2597,7 +2619,7 @@
       "--hard",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/[START_DIR]/fuchsia/topaz",
     "luci_context": {
       "realm": {
         "name": "project:try"

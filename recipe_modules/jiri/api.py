@@ -110,10 +110,10 @@ class JiriApi(recipe_api.RecipeApi):
           out (str): Path to write json results to, with the following schema:
             [
               {
-                "name": "zircon",
-                "path": "local/path/to/zircon",
-                "relativePath": "zircon",
-                "remote": "https://fuchsia.googlesource.com/zircon",
+                "name": "foo",
+                "path": "/absolute/path/to/checkout/foo",
+                "relativePath": "foo",
+                "remote": "https://fuchsia.googlesource.com/foo",
                 "revision": "af8fd6138748bc11d31a5bde3303cdc19c7e04e9",
                 "current_branch": "main",
                 "branches": [
@@ -138,12 +138,13 @@ class JiriApi(recipe_api.RecipeApi):
         cmd.extend(projects)
 
         if test_data is None:
+            cwd = self.m.context.cwd or self.m.path["start_dir"]
             test_data = [
                 {
                     "name": p,
                     # Specify a path under start_dir to satisfy consumers that expect a
                     # "realistic" path, such as LUCI's PathApi.abs_to_path.
-                    "path": self.m.path.join("path", "to", p),
+                    "path": str(cwd.join(p)),
                     "relativePath": p,
                     "remote": "https://fuchsia.googlesource.com/" + p,
                     "revision": "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
