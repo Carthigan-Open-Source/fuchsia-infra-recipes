@@ -449,9 +449,8 @@ def RunSteps(
                     "-DCMAKE_RANLIB={ranlib}",
                     "-DCMAKE_READELF={readelf}",
                     "-DCMAKE_STRIP={strip}",
-                    # TODO(phosek): reenable once we update the host toolchain
-                    # "-DCMAKE_RC_COMPILER={rc}",
-                    # "-DCMAKE_MT={mt}",
+                    "-DCMAKE_RC_COMPILER={rc}",
+                    "-DCMAKE_MT={mt}",
                 ],
             }[api.platform.name]
         )
@@ -694,6 +693,7 @@ def RunSteps(
         with api.step.nest("clang"), api.context(
             cwd=build_dir, env_prefixes=env_prefixes
         ):
+
             api.step(
                 "configure",
                 [cipd_dir.join("bin", "cmake")]
