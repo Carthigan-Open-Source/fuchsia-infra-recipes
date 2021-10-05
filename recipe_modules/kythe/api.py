@@ -25,7 +25,7 @@ class KytheApi(recipe_api.RecipeApi):
         with self.m.step.nest("ensure kythe"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("fuchsia/third_party/kythe", "version:1.0.2", "kythe")
+                pkgs.add_package("fuchsia/third_party/kythe", "version:1.0.3", "kythe")
                 pkgs.add_package(
                     "fuchsia/third_party/kythe-libs/linux-amd64", "latest", "kythe-libs"
                 )
