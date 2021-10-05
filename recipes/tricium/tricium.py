@@ -12,9 +12,9 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
-    "fuchsia/status_check",
     "fuchsia/tricium_analyze",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -205,10 +205,6 @@ index e684c1e..a76a10e 100644
             api.raw_io.stream_output_text(DIFF.format(filename)),
         )
 
-    try_build = api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/topaz"
-    )
-
     def properties(cipd_packages=(), **kwargs):
         defaults = dict(
             manifest="flower",
@@ -224,8 +220,7 @@ index e684c1e..a76a10e 100644
         return api.properties(**defaults)
 
     yield (
-        api.status_check.test("default")
-        + try_build
+        api.buildbucket_util.test("default", tryjob=True)
         + properties(
             analyses=["ClangFormat", "GNFormat"], luci_analyzers=["Spellchecker"]
         )
@@ -235,8 +230,7 @@ index e684c1e..a76a10e 100644
     )
 
     yield (
-        api.status_check.test("with_cipd_packages")
-        + try_build
+        api.buildbucket_util.test("with_cipd_packages", tryjob=True)
         + properties(
             analyses=["GoFmt"],
             cipd_packages=[
@@ -253,8 +247,7 @@ index e684c1e..a76a10e 100644
     )
 
     yield (
-        api.status_check.test("attribute_disable")
-        + try_build
+        api.buildbucket_util.test("attribute_disable", tryjob=True)
         + properties(analyses=["ClangFormat", "GNFormat"])
         + changed_files_data(["BUILD.gn", "hello.go"])
         + api.step_data(
@@ -268,8 +261,7 @@ index e684c1e..a76a10e 100644
     # Even if running one analysis fails, we should still run the other
     # analyses and write their results before failing the build.
     yield (
-        api.status_check.test("one_analysis_fails", status="failure")
-        + try_build
+        api.buildbucket_util.test("one_analysis_fails", tryjob=True, status="failure")
         + properties(analyses=["GNFormat", "GoFmt"])
         + changed_files_data(["hello.go", "BUILD.gn"])
         + change_diff_data("BUILD.gn")

@@ -7,7 +7,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"fuchsia/topaz/topaz\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"flower\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -25,7 +25,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -52,7 +52,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -89,7 +89,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -132,7 +132,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -164,7 +164,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -207,7 +207,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -233,14 +233,14 @@
       "integration",
       "-revision",
       "h3ll0",
-      "fuchsia/topaz/topaz",
+      "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -263,15 +263,15 @@
       "-time",
       "-j=8",
       "-revision",
-      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-      "topaz",
-      "https://fuchsia.googlesource.com/topaz"
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -301,7 +301,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -333,7 +333,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -363,7 +363,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -396,7 +396,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -425,7 +425,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -455,7 +455,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -485,7 +485,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -507,12 +507,12 @@
       "describe",
       "--tags",
       "--exact-match",
-      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -534,7 +534,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -556,7 +556,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -579,7 +579,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -609,7 +609,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -620,7 +620,7 @@
       }
     },
     "name": "launch image subbuilds.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"###SDK_IMAGE_BUILDER###\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"sdk_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"###OTHER_SDK_IMAGE_BUILDER###\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"sdk_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"###SDK_IMAGE_BUILDER###\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"sdk_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"###OTHER_SDK_IMAGE_BUILDER###\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"sdk_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -653,16 +653,16 @@
       "@@@STEP_LOG_LINE@request@    {@@@",
       "@@@STEP_LOG_LINE@request@      \"scheduleBuild\": {@@@",
       "@@@STEP_LOG_LINE@request@        \"builder\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"bucket\": \"###global-integration-bucket###\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"bucket\": \"ci\", @@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": \"###SDK_IMAGE_BUILDER###\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"project\": \"project\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"experimental\": \"NO\", @@@",
       "@@@STEP_LOG_LINE@request@        \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", @@@",
       "@@@STEP_LOG_LINE@request@        \"gitilesCommit\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"host\": \"fuchsia.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"project\": \"topaz\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/release\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
@@ -688,16 +688,16 @@
       "@@@STEP_LOG_LINE@request@    {@@@",
       "@@@STEP_LOG_LINE@request@      \"scheduleBuild\": {@@@",
       "@@@STEP_LOG_LINE@request@        \"builder\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"bucket\": \"###global-integration-bucket###\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"bucket\": \"ci\", @@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": \"###OTHER_SDK_IMAGE_BUILDER###\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"project\": \"project\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"experimental\": \"NO\", @@@",
       "@@@STEP_LOG_LINE@request@        \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", @@@",
       "@@@STEP_LOG_LINE@request@        \"gitilesCommit\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"host\": \"fuchsia.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"project\": \"topaz\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/release\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
@@ -745,7 +745,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -756,7 +756,7 @@
       }
     },
     "name": "launch SDK subbuilds.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"builder-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"parent_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133d\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"builder-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"parent_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder-arm64-build_only\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"parent_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133d\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder-x64-build_only\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"parent_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -789,16 +789,16 @@
       "@@@STEP_LOG_LINE@request@    {@@@",
       "@@@STEP_LOG_LINE@request@      \"scheduleBuild\": {@@@",
       "@@@STEP_LOG_LINE@request@        \"builder\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"bucket\": \"###global-integration-bucket###\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"bucket\": \"ci\", @@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": \"builder-arm64-build_only\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"project\": \"project\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"experimental\": \"NO\", @@@",
       "@@@STEP_LOG_LINE@request@        \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", @@@",
       "@@@STEP_LOG_LINE@request@        \"gitilesCommit\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"host\": \"fuchsia.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"project\": \"topaz\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/release\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
@@ -824,16 +824,16 @@
       "@@@STEP_LOG_LINE@request@    {@@@",
       "@@@STEP_LOG_LINE@request@      \"scheduleBuild\": {@@@",
       "@@@STEP_LOG_LINE@request@        \"builder\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"bucket\": \"###global-integration-bucket###\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"bucket\": \"ci\", @@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": \"builder-x64-build_only\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"project\": \"project\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"experimental\": \"NO\", @@@",
       "@@@STEP_LOG_LINE@request@        \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", @@@",
       "@@@STEP_LOG_LINE@request@        \"gitilesCommit\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"host\": \"fuchsia.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"project\": \"topaz\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/release\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
@@ -888,7 +888,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -914,7 +914,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1070,7 +1070,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1099,7 +1099,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1138,7 +1138,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1169,7 +1169,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1209,7 +1209,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1246,7 +1246,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1275,7 +1275,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1308,7 +1308,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1340,7 +1340,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1369,7 +1369,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1398,7 +1398,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1423,7 +1423,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1450,7 +1450,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1487,7 +1487,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1532,7 +1532,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1568,7 +1568,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1604,7 +1604,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1631,7 +1631,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1672,7 +1672,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1698,7 +1698,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1860,7 +1860,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1902,7 +1902,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1933,7 +1933,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1975,7 +1975,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2007,7 +2007,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2046,7 +2046,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2078,7 +2078,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2113,7 +2113,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2149,7 +2149,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2191,7 +2191,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2222,7 +2222,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2260,7 +2260,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2297,7 +2297,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2325,7 +2325,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2358,7 +2358,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2388,7 +2388,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2423,7 +2423,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2461,7 +2461,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2489,13 +2489,13 @@
       "search",
       "fuchsia/sdk/core/${platform}",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2505,7 +2505,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload core.cipd.cipd search fuchsia/sdk/core/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "upload core.cipd.cipd search fuchsia/sdk/core/${platform} git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2548,7 +2548,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2586,7 +2586,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2614,13 +2614,13 @@
       "search",
       "fuchsia/sdk/gn/${platform}",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "luci_context": {
       "realm": {
-        "name": "project:###global-integration-bucket###"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -2630,7 +2630,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish gn sdk.cipd.cipd search fuchsia/sdk/gn/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "publish gn sdk.cipd.cipd search fuchsia/sdk/gn/${platform} git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

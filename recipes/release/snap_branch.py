@@ -47,19 +47,19 @@ PROPERTIES = InputProperties
 SNAP_MESSAGE = "{prefix} Snap to {revision}"
 PETALS_TEST_DATA_TEMPLATE = [
     {
-        "name": "topaz",
-        "path": "{start_dir}/local/path/to/topaz",
-        "remote": "https://fuchsia.googlesource.com/topaz",
+        "name": "foo",
+        "path": "{start_dir}/local/path/to/foo",
+        "remote": "https://fuchsia.googlesource.com/foo",
         "revision": "snapme",
-        "manifest": "local/path/to/topaz/manifest",
+        "manifest": "local/path/to/foo/manifest",
     },
     {
-        "name": "cobalt",
-        "path": "{start_dir}/local/path/to/cobalt",
-        "remote": "https://fuchsia.googlesource.com/cobalt",
+        "name": "bar",
+        "path": "{start_dir}/local/path/to/bar",
+        "remote": "https://fuchsia.googlesource.com/bar",
         # Simulate revision that does not need snapping.
         "revision": "deadbeef",
-        "manifest": "local/path/to/cobalt/manifest",
+        "manifest": "local/path/to/bar/manifest",
     },
     {
         # This should always be skipped.

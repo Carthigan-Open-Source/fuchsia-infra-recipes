@@ -86,13 +86,11 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/release",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "fuchsia/subbuild",
     "fuchsia/tar",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -646,54 +644,20 @@ def GenTests(api):
         build.output.properties[SDK_ARCHIVE_OUTPUT_KEY] = "###HASH###"
         return build
 
-    revision = api.jiri.example_revision
-
-    default_properties = api.properties(
-        gcs_bucket="fuchsia",
-        sdk_name="core",
-        cipd_root="fuchsia",
-        is_release_version=False,
-        subbuild_collect_timeout_secs=3600,
-        fint_params_path="fint_params/sdk.textproto",
-    )
-
-    topaz_properties = default_properties + api.properties(
-        project="integration",
-        manifest="fuchsia/topaz/topaz",
-        remote="https://fuchsia.googlesource.com/integration",
-    )
-
-    topaz_local_ci = (
-        topaz_properties
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/topaz",
-            revision=revision,
-        )
-        + api.properties(revision=revision)
-    )
-
-    topaz_global_ci = (
-        topaz_properties
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/topaz",
-            revision=revision,
-            bucket="###global-integration-bucket###",
-        )
-        + api.properties(revision=revision)
-    )
-
-    topaz_release_ci = (
-        topaz_properties
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/topaz",
-            git_ref="refs/heads/release",
-            revision=revision,
-            bucket="###global-integration-bucket###",
-        )
-        + api.properties(revision=revision)
-    )
-
-    topaz_local_cq = topaz_properties + api.buildbucket.try_build()
+    def properties(**kwargs):
+        props = {
+            "gcs_bucket": "fuchsia",
+            "sdk_name": "core",
+            "cipd_root": "fuchsia",
+            "is_release_version": False,
+            "subbuild_collect_timeout_secs": 3600,
+            "fint_params_path": "fint_params/sdk.textproto",
+            "manifest": "flower",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": api.jiri.example_revision,
+        }
+        props.update(kwargs)
+        return api.properties(**props)
 
     ci_subbuilds = api.subbuild.child_build_steps(
         builds=[
@@ -801,17 +765,20 @@ def GenTests(api):
         collect_step="collect image subbuilds",
     )
 
-    tags = [
-        "releases/0.20191019.0.1",
-        "releases/0.20191018.0.1",
-    ]
     describe = api.release.ref_to_release_version("releases/0.20191018.0.1")
     ref_settings = [
         {"branch": "refs/heads/main", "update_ref": "latest"},
     ]
     release_versions = api.step_data(
         "get release versions on h3ll0",
-        api.raw_io.stream_output_text("\n".join(tags)),
+        api.raw_io.stream_output_text(
+            "\n".join(
+                [
+                    "releases/0.20191019.0.1",
+                    "releases/0.20191018.0.1",
+                ]
+            )
+        ),
     )
     no_release_versions = api.step_data(
         "get release versions on h3ll0", api.raw_io.stream_output_text("")
@@ -830,9 +797,16 @@ def GenTests(api):
         },
     ]
 
+    yield api.buildbucket_util.test("cq", tryjob=True) + properties() + cq_subbuilds
     yield (
-        api.status_check.test("local_ci")
-        + topaz_local_ci
+        api.buildbucket_util.test("tap_testing")
+        + properties(
+            tap_testing=InputProperties.TapTesting(
+                tap_projects=["foo"],
+                use_staging_host=False,
+                timeout_secs=60 * 60,
+            ),
+        )
         + ci_subbuilds
         + api.fxt.launch(
             "run tap tests.launch",
@@ -843,37 +817,10 @@ def GenTests(api):
             },
         )
         + api.fxt.monitor("run tap tests.monitor", success=True)
-        + api.properties(
-            tap_testing=InputProperties.TapTesting(
-                tap_projects=["foo"],
-                use_staging_host=False,
-                timeout_secs=60 * 60,
-            ),
-        )
-    )
-    yield (api.status_check.test("local_cq") + topaz_local_cq + cq_subbuilds)
-    yield (
-        api.status_check.test("local_ci_mac")
-        + topaz_local_ci
-        + api.platform.name("mac")
-        + ci_subbuilds
     )
     yield (
-        api.status_check.test("global_ci")
-        + topaz_global_ci
-        + ci_subbuilds
-        + api.cl_util.create_cl(
-            "run external tests.create CL",
-            test_data=gerrit_pb2.ChangeInfo(
-                number=123456,
-                current_revision="foo",
-                revisions={"foo": gerrit_pb2.RevisionInfo(number=1)},
-            ),
-        )
-        + api.cl_util.collect_tryjobs(
-            "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
-        )
-        + api.properties(
+        api.buildbucket_util.test("external_testing")
+        + properties(
             ref_settings=ref_settings,
             external_testing=InputProperties.ExternalTesting(
                 gerrit_host="chromium-review.googlesource.com",
@@ -887,6 +834,18 @@ def GenTests(api):
                 tryjobs_wait_secs=180,
             ),
         )
+        + ci_subbuilds
+        + api.cl_util.create_cl(
+            "run external tests.create CL",
+            test_data=gerrit_pb2.ChangeInfo(
+                number=123456,
+                current_revision="foo",
+                revisions={"foo": gerrit_pb2.RevisionInfo(number=1)},
+            ),
+        )
+        + api.cl_util.collect_tryjobs(
+            "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
+        )
     )
     tryjob_msgs = [
         api.buildbucket.try_build_message(
@@ -896,8 +855,22 @@ def GenTests(api):
         ),
     ]
     yield (
-        api.status_check.test("explicit_tryjobs")
-        + topaz_global_ci
+        api.buildbucket_util.test("explicit_tryjobs")
+        + properties(
+            ref_settings=ref_settings,
+            external_testing=InputProperties.ExternalTesting(
+                gerrit_host="chromium-review.googlesource.com",
+                gerrit_project="chromium/src",
+                bucket_filepath="build/fuchsia/sdk-bucket.txt",
+                version_filepath="build/fuchsia/sdk.version",
+                version_list_filepath="build/fuchsia/sdk.list",
+                version_list_contents="sdk.version",
+                timeout_secs=7200,
+                tryjobs=["chromium/try/fuchsia_x64"],
+                trigger_tryjobs=True,
+                tryjobs_wait_secs=180,
+            ),
+        )
         + ci_subbuilds
         + api.cl_util.create_cl(
             "run external tests.create CL",
@@ -913,38 +886,24 @@ def GenTests(api):
         + api.cl_util.collect_tryjobs(
             "run external tests.collect tryjobs", tryjob_msgs=tryjob_msgs
         )
-        + api.properties(
-            ref_settings=ref_settings,
-            external_testing=InputProperties.ExternalTesting(
-                gerrit_host="chromium-review.googlesource.com",
-                gerrit_project="chromium/src",
-                bucket_filepath="build/fuchsia/sdk-bucket.txt",
-                version_filepath="build/fuchsia/sdk.version",
-                version_list_filepath="build/fuchsia/sdk.list",
-                version_list_contents="sdk.version",
-                timeout_secs=7200,
-                tryjobs=["chromium/try/fuchsia_x64"],
-                trigger_tryjobs=True,
-                tryjobs_wait_secs=180,
-            ),
-        )
     )
     yield (
-        api.status_check.test("release_ci")
-        + topaz_release_ci
-        + ci_subbuilds
-        + ci_image_builds
-        + api.properties(
+        api.buildbucket_util.test("release_ci", git_ref="refs/heads/release")
+        + properties(
             is_release_version=True,
             companion_images=companion_images,
             ref_settings=ref_settings,
         )
+        + ci_subbuilds
+        + ci_image_builds
         + describe
         + release_versions
     )
     yield (
-        api.status_check.test("release_ci_no_update_ref")
-        + topaz_release_ci
+        api.buildbucket_util.test(
+            "release_ci_no_update_ref", git_ref="refs/heads/release"
+        )
+        + properties()
         + ci_subbuilds
         + ci_image_builds
         + api.properties(
@@ -956,43 +915,24 @@ def GenTests(api):
         + no_release_versions
     )
     yield (
-        api.status_check.test("local_ci_build_failure", status="failure")
-        + topaz_global_ci
+        api.buildbucket_util.test("subbuild_build_failure", status="failure")
+        + properties()
         + ci_subbuilds_failure
     )
     yield (
-        api.status_check.test("local_ci_infra_failure", status="infra_failure")
-        + topaz_global_ci
+        api.buildbucket_util.test("subbuild_infra_failure", status="infra_failure")
+        + properties()
         + ci_subbuilds_infra_failure
     )
     yield (
-        api.status_check.test("release_ci_image_failure", status="failure")
-        + topaz_global_ci
+        api.buildbucket_util.test("release_ci_image_failure", status="failure")
+        + properties(
+            is_release_version=True,
+            companion_images=companion_images,
+            ref_settings=ref_settings,
+        )
         + ci_subbuilds
         + ci_image_builds_failure
-        + api.properties(
-            is_release_version=True,
-            companion_images=companion_images,
-            ref_settings=ref_settings,
-        )
-        + describe
-        + release_versions
-    )
-    yield (
-        api.status_check.test("release_ci_new_upload")
-        + topaz_release_ci
-        + api.step_data(
-            "upload core.cipd.cipd search fuchsia/sdk/core/${platform} "
-            + "git_revision:%s" % revision,
-            api.json.output({"result": []}),
-        )
-        + ci_subbuilds
-        + ci_image_builds
-        + api.properties(
-            is_release_version=True,
-            companion_images=companion_images,
-            ref_settings=ref_settings,
-        )
         + describe
         + release_versions
     )

@@ -616,17 +616,17 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"local/path/to/topaz/manifest\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"topaz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/local/path/to/topaz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"local/path/to/foo/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/local/path/to/foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/foo\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"snapme\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"local/path/to/cobalt/manifest\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"cobalt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/local/path/to/cobalt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/cobalt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"local/path/to/bar/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"bar\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/local/path/to/bar\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/bar\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -645,7 +645,7 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://fuchsia.googlesource.com/topaz",
+      "https://fuchsia.googlesource.com/foo",
       "releases/targetbranch"
     ],
     "infra_step": true,
@@ -656,7 +656,7 @@
   },
   {
     "cmd": [],
-    "name": "snap petals.snap topaz",
+    "name": "snap petals.snap foo",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -671,11 +671,11 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/local/path/to/topaz"
+      "[START_DIR]/local/path/to/foo"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.makedirs",
+    "name": "snap petals.snap foo.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -685,9 +685,9 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git init",
+    "name": "snap petals.snap foo.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -698,11 +698,11 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/topaz"
+      "https://fuchsia.googlesource.com/foo"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git remote",
+    "name": "snap petals.snap foo.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -714,16 +714,16 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.set fetch.uriprotocols",
+    "name": "snap petals.snap foo.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "snap petals.snap topaz.cache",
+    "name": "snap petals.snap foo.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -739,9 +739,9 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.write guard file",
+    "name": "snap petals.snap foo.cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
@@ -757,11 +757,11 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-topaz"
+      "[CACHE]/git/fuchsia.googlesource.com-foo"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.makedirs",
+    "name": "snap petals.snap foo.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -772,9 +772,9 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-topaz",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.git init",
+    "name": "snap petals.snap foo.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -784,11 +784,11 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/topaz"
+      "https://fuchsia.googlesource.com/foo"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-topaz",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.remote set-url",
+    "name": "snap petals.snap foo.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -800,9 +800,9 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-topaz",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.set fetch.uriprotocols",
+    "name": "snap petals.snap foo.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -816,9 +816,9 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-topaz",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.replace fetch configs",
+    "name": "snap petals.snap foo.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -831,9 +831,9 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-topaz",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.git fetch",
+    "name": "snap petals.snap foo.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -848,11 +848,11 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/local/path/to/topaz/.git/objects/info"
+      "[START_DIR]/local/path/to/foo/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.makedirs object/info",
+    "name": "snap petals.snap foo.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -865,15 +865,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-topaz/objects\n",
-      "[START_DIR]/local/path/to/topaz/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-foo/objects\n",
+      "[START_DIR]/local/path/to/foo/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.alternates",
+    "name": "snap petals.snap foo.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-topaz/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-foo/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -887,9 +887,9 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.cache.remove guard file",
+    "name": "snap petals.snap foo.cache.remove guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -902,9 +902,9 @@
       "origin",
       "releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git fetch",
+    "name": "snap petals.snap foo.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -916,9 +916,9 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git checkout",
+    "name": "snap petals.snap foo.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -929,9 +929,9 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git rev-parse",
+    "name": "snap petals.snap foo.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -944,16 +944,16 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git clean",
+    "name": "snap petals.snap foo.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "snap petals.snap topaz.submodule",
+    "name": "snap petals.snap foo.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -964,9 +964,9 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.submodule.git submodule sync",
+    "name": "snap petals.snap foo.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -978,9 +978,9 @@
       "update",
       "--init"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.submodule.git submodule update",
+    "name": "snap petals.snap foo.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -991,9 +991,9 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git rev-parse (2)",
+    "name": "snap petals.snap foo.git rev-parse (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1006,9 +1006,9 @@
       "tmp_branch",
       "origin/releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git checkout (2)",
+    "name": "snap petals.snap foo.git checkout (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1020,9 +1020,9 @@
       "--hard",
       "snapme"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git reset",
+    "name": "snap petals.snap foo.git reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1037,9 +1037,9 @@
       "--message",
       "[release] Snap to snapme"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap topaz.git merge",
+    "name": "snap petals.snap foo.git merge",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1050,7 +1050,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.git rev-parse",
     "~followup_annotations": [
@@ -1086,8 +1086,8 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "topaz=deadbeef",
-      "local/path/to/topaz/manifest"
+      "foo=deadbeef",
+      "local/path/to/foo/manifest"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1099,10 +1099,10 @@
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"foo\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"deadbeef\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/foo\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
@@ -1115,7 +1115,7 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://fuchsia.googlesource.com/cobalt",
+      "https://fuchsia.googlesource.com/bar",
       "releases/targetbranch"
     ],
     "infra_step": true,
@@ -1126,7 +1126,7 @@
   },
   {
     "cmd": [],
-    "name": "snap petals.snap cobalt",
+    "name": "snap petals.snap bar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1141,11 +1141,11 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/local/path/to/cobalt"
+      "[START_DIR]/local/path/to/bar"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.makedirs",
+    "name": "snap petals.snap bar.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1155,9 +1155,9 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.git init",
+    "name": "snap petals.snap bar.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1168,11 +1168,11 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/cobalt"
+      "https://fuchsia.googlesource.com/bar"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.git remote",
+    "name": "snap petals.snap bar.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1184,16 +1184,16 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.set fetch.uriprotocols",
+    "name": "snap petals.snap bar.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "snap petals.snap cobalt.cache",
+    "name": "snap petals.snap bar.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1209,9 +1209,9 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.write guard file",
+    "name": "snap petals.snap bar.cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
@@ -1227,11 +1227,11 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-cobalt"
+      "[CACHE]/git/fuchsia.googlesource.com-bar"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.makedirs",
+    "name": "snap petals.snap bar.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1242,9 +1242,9 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-cobalt",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.git init",
+    "name": "snap petals.snap bar.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1254,11 +1254,11 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/cobalt"
+      "https://fuchsia.googlesource.com/bar"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-cobalt",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.remote set-url",
+    "name": "snap petals.snap bar.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1270,9 +1270,9 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-cobalt",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.set fetch.uriprotocols",
+    "name": "snap petals.snap bar.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1286,9 +1286,9 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-cobalt",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.replace fetch configs",
+    "name": "snap petals.snap bar.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1301,9 +1301,9 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-cobalt",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.git fetch",
+    "name": "snap petals.snap bar.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1318,11 +1318,11 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/local/path/to/cobalt/.git/objects/info"
+      "[START_DIR]/local/path/to/bar/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.makedirs object/info",
+    "name": "snap petals.snap bar.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1335,15 +1335,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-cobalt/objects\n",
-      "[START_DIR]/local/path/to/cobalt/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-bar/objects\n",
+      "[START_DIR]/local/path/to/bar/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.alternates",
+    "name": "snap petals.snap bar.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-cobalt/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-bar/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -1357,9 +1357,9 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.cache.remove guard file",
+    "name": "snap petals.snap bar.cache.remove guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1372,9 +1372,9 @@
       "origin",
       "releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.git fetch",
+    "name": "snap petals.snap bar.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1386,9 +1386,9 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.git checkout",
+    "name": "snap petals.snap bar.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1399,9 +1399,9 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.git rev-parse",
+    "name": "snap petals.snap bar.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1414,16 +1414,16 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.git clean",
+    "name": "snap petals.snap bar.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "snap petals.snap cobalt.submodule",
+    "name": "snap petals.snap bar.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1434,9 +1434,9 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.submodule.git submodule sync",
+    "name": "snap petals.snap bar.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1448,9 +1448,9 @@
       "update",
       "--init"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.submodule.git submodule update",
+    "name": "snap petals.snap bar.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1461,9 +1461,9 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap cobalt.git rev-parse (2)",
+    "name": "snap petals.snap bar.git rev-parse (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1474,7 +1474,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/local/path/to/cobalt",
+    "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.git rev-parse (2)",
     "~followup_annotations": [
@@ -1488,7 +1488,7 @@
       "origin",
       "HEAD:refs/heads/releases/targetbranch"
     ],
-    "cwd": "[START_DIR]/local/path/to/topaz",
+    "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.push commit",
     "~followup_annotations": [

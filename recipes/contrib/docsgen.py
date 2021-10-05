@@ -37,7 +37,7 @@ PROPERTIES = {
     "generators": Property(
         kind=List(str), help="Packages to build", default=GENERATORS
     ),
-    "manifest": Property(kind=str, help="Jiri manifest to use", default="topaz/topaz"),
+    "manifest": Property(kind=str, help="Jiri manifest to use"),
     "output_name": Property(
         kind=str,
         help="Name of top-level output reference-docs directory",
@@ -130,7 +130,7 @@ def gen_dartdoc(api, build_dir, output_name, dry_run):
 def GenTests(api):
     yield (
         api.buildbucket_util.test("docsgen")
-        + api.properties(fint_params_path="docsgen.textproto")
+        + api.properties(fint_params_path="docsgen.textproto", manifest="flower")
         + api.step_data(
             "dartdoc.read generated_docs.json",
             api.file.read_json({"output_path": "fake_path", "dartdoc_zip": ""}),

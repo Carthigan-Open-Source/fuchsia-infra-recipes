@@ -272,7 +272,7 @@
       "-enable-package-lock=True",
       "-output",
       "[CLEANUP]",
-      "topaz/topaz"
+      "minimal"
     ],
     "name": "jiri resolve",
     "~followup_annotations": [

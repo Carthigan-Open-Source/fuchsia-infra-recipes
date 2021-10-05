@@ -822,7 +822,7 @@
       "-enable-package-lock=True",
       "-output",
       "jiri.lock",
-      "manifest/topaz"
+      "manifest/foo"
     ],
     "cwd": "[START_DIR]/integration",
     "name": "jiri resolve",

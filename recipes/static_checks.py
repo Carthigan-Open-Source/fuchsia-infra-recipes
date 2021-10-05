@@ -25,7 +25,7 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use. Should include //topaz"),
+    "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
     "check_licenses_configs": Property(
         kind=List(str),

@@ -186,7 +186,7 @@ go: extracting golang.org/x/text v0.3.2
         {
             "category": "fidl-lint/vector-bounds-not-specified",
             "message": "Specify bounds for vector",
-            "path": "topaz/app/term/term.fidl",
+            "path": "src/foo.fidl",
             "start_line": 29,
             "start_char": 14,
             "end_line": 29,
@@ -265,7 +265,7 @@ go: extracting golang.org/x/text v0.3.2
     }
 
     try_build = api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/topaz", patch_set=3
+        git_repo="https://fuchsia.googlesource.com/fuchsia", patch_set=3
     )
 
     yield (
@@ -523,9 +523,6 @@ go: extracting golang.org/x/text v0.3.2
         api.status_check.test("valid_commit_tag")
         + try_build
         + api.properties(enabled_analyzers=["CommitTag"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )

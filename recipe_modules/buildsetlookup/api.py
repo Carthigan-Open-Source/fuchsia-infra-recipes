@@ -29,7 +29,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
             'fuchsia/ci/core.x64-release'.
           buildset (str): A fully-qualified buildbucket V2 buildset tag,
             consisting of commit/gitiles/<host>/<repo>/+/<commit ID>.  For example:
-            'commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53'.
+            'commit/gitiles/fuchsia.googlesource.com/foo/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53'.
           build_status (int): The expected buildbucket status code of the build. If
             None, use tool's default (12, SUCCESS).
           leak_to (Path): If leak_to is provided, it must be a Path object. This path will be used in

@@ -351,7 +351,7 @@ def GenTests(api):
             project="integration",
             manifest="fuchsia/minimal",
             remote="sso://integration",
-            lockfiles=["manifest/topaz=jiri.lock"],
+            lockfiles=["manifest/foo=jiri.lock"],
         )
         + crashpad_check_data
         + crashpad_log_data

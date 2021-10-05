@@ -659,7 +659,7 @@
       "@@@STEP_LOG_LINE@patches.json@[@@@",
       "@@@STEP_LOG_LINE@patches.json@  {@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"host\": \"https://fuchsia-review.googlesource.com\",@@@",
-      "@@@STEP_LOG_LINE@patches.json@    \"project\": \"topaz\",@@@",
+      "@@@STEP_LOG_LINE@patches.json@    \"project\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/cc/aabbcc/1\"@@@",
       "@@@STEP_LOG_LINE@patches.json@  }@@@",
       "@@@STEP_LOG_LINE@patches.json@]@@@",
@@ -675,7 +675,7 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "topaz"
+      "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
@@ -690,7 +690,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.jiri project topaz",
+    "name": "checkout.jiri project foo",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",
@@ -699,7 +699,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.warning: skipping patch for topaz which is not in the checkout",
+    "name": "checkout.warning: skipping patch for foo which is not in the checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -12,11 +12,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
-    "fuchsia/status_check",
     "fuchsia/yaml",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -40,7 +39,7 @@ PROPERTIES = {
     "generators": Property(
         kind=List(str), help="Packages to build", default=GENERATORS
     ),
-    "manifest": Property(kind=str, help="Jiri manifest to use", default="topaz/topaz"),
+    "manifest": Property(kind=str, help="Jiri manifest to use"),
     "output_name": Property(
         kind=str,
         help="Name of top-level output reference-docs directory",
@@ -338,7 +337,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     project = api.file.read_json("read project.json", build_dir.join("project.json"))
 
     for target in ["lib", "bin"]:
-        hash_input = "topaz/target:%s" % target
+        hash_input = "src/target:%s" % target
         hsh = hashlib.sha1(hash_input.encode()).hexdigest()
         cargo_path = build_dir.join("cargo", hsh, "Cargo.toml")
         api.path.mock_add_paths(cargo_path)
@@ -487,8 +486,9 @@ def gen_clang_doc(api, docs_dir, build_dir, build_results):
 
 def GenTests(api):
     base = (
-        api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/topaz")
-        + api.properties(fint_params_path="specs/firebase-docs.textproto")
+        api.properties(
+            fint_params_path="specs/firebase-docs.textproto", manifest="flower"
+        )
         + api.step_data(
             "dartdoc.list fuchsia packages", api.file.listdir(["fuchsia.dart"])
         )
@@ -498,24 +498,24 @@ def GenTests(api):
             api.file.read_json(
                 json_content={
                     "targets": {
-                        "//topaz/target:lib": {
+                        "//src/target:lib": {
                             "type": "rust_library",
                             "crate_root": "src/lib.rs",
                         },
-                        "//topaz/target:lib(//build/toolchain:unknown_wasm32)": {
+                        "//src/target:lib(//build/toolchain:unknown_wasm32)": {
                             "type": "rust_library",
                             "crate_root": "src/lib.rs",
                         },
-                        "//topaz/target:bin": {
+                        "//src/target:bin": {
                             "type": "executable",
                             "crate_root": "src/main.rs",
                         },
-                        "//topaz/not_target:not_rust": {"type": "staticlib"},
-                        "//topaz/target:missing_cargo": {
+                        "//src/not_target:not_rust": {"type": "staticlib"},
+                        "//src/target:missing_cargo": {
                             "type": "rust_library",
                             "crate_root": "src/lib.rs",
                         },
-                        "//topaz/not_target:no_type": {},
+                        "//src/not_target:no_type": {},
                     }
                 }
             ),
@@ -526,9 +526,9 @@ def GenTests(api):
         )
         + api.step_data("fidldoc.git diff", retcode=1)
     )
-    yield (api.status_check.test("firebase_docs") + base)
+    yield (api.buildbucket_util.test("firebase_docs") + base)
     yield (
-        api.status_check.test("firebase_docs_failing_rustdoc")
+        api.buildbucket_util.test("firebase_docs_failing_rustdoc")
         + base
-        + api.step_data("rustdoc.rustdoc //topaz/target:lib", retcode=1)
+        + api.step_data("rustdoc.rustdoc //src/target:lib", retcode=1)
     )

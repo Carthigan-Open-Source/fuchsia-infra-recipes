@@ -303,11 +303,11 @@ def GenTests(api):
                 {
                     "ref": "refs/changes/cc/aabbcc/1",
                     "host": "https://fuchsia-review.googlesource.com",
-                    "project": "topaz",
+                    "project": "foo",
                 }
             ]
         )
-        + api.step_data("checkout.jiri project topaz", api.json.output([]))
+        + api.step_data("checkout.jiri project foo", api.json.output([]))
     )
 
     yield (

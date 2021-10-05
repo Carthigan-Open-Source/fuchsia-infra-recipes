@@ -93,7 +93,7 @@
       "-builder-id",
       "fuchsia/ci/core.64-release",
       "-build-set",
-      "commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53",
+      "commit/gitiles/fuchsia.googlesource.com/foo/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53",
       "-build-status",
       "12"
     ],
@@ -108,7 +108,7 @@
       "-builder-id",
       "fuchsia/ci/core.64-release",
       "-build-set",
-      "commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53",
+      "commit/gitiles/fuchsia.googlesource.com/foo/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53",
       "-build-status",
       "12"
     ],
@@ -120,7 +120,7 @@
   },
   {
     "failure": {
-      "humanReason": "could not find build for fuchsia/ci/core.64-release, buildset commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53"
+      "humanReason": "could not find build for fuchsia/ci/core.64-release, buildset commit/gitiles/fuchsia.googlesource.com/foo/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53"
     },
     "name": "$result"
   }

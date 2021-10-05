@@ -85,7 +85,7 @@ def RunSteps(api, override):
         enable_project_lock=True,
         enable_package_lock=True,
         output=api.path["cleanup"],
-        manifests=["topaz/topaz"],
+        manifests=["minimal"],
     )
 
     # Read a project from the manifest.
