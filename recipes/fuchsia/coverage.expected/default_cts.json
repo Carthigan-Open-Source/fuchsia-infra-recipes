@@ -1511,6 +1511,37 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "gs://None/builds/8945511751514863184/fidl_mangled_to_api_mapping.json",
+      "[CLEANUP]/tmp_tmp_2"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get fidl_mangled_to_api_mapping.json",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
@@ -1544,7 +1575,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://None/builds/8945511751514863185/build-ids.json",
-      "[CLEANUP]/tmp_tmp_2"
+      "[CLEANUP]/tmp_tmp_3"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1569,7 +1600,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/tmp_tmp_3",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1587,12 +1618,40 @@
     },
     "name": "read build-ids.json (2)",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@tmp_tmp_2@{@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_2@  \"malformed_id\": \"//src/sys/appmgr/integration_tests/logs:log_tests_bin\",@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_2@  \"valid_id\": \"//expected/valid/test\"@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_2@}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_2@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_3@{@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@  \"malformed_id\": \"//src/sys/appmgr/integration_tests/logs:log_tests_bin\",@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@  \"valid_id\": \"//expected/valid/test\"@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_3@@@"
     ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "gs://None/builds/8945511751514863185/fidl_mangled_to_api_mapping.json",
+      "[CLEANUP]/tmp_tmp_4"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get fidl_mangled_to_api_mapping.json (2)"
   },
   {
     "cmd": [],
@@ -2225,7 +2284,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/fuchsia/out/not-default/fidl_mangled_to_api_mapping.json",
+      "[CLEANUP]/tmp_tmp_4",
       "[CLEANUP]/coverage"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
@@ -2411,6 +2470,10 @@
     ]
   },
   {
+    "failure": {
+      "failure": {},
+      "humanReason": "fidl_mangled_to_api_mapping.json not found from build 8945511751514863184"
+    },
     "name": "$result"
   }
 ]

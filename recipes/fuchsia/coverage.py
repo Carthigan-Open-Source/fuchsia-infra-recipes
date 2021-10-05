@@ -231,6 +231,7 @@ def process_coverage(
     instrumentation_files=[],
     build_ids_to_labels={},
     malformed_tests_allowlist=[],
+    fidl_api_mapping_list=None,
 ):
     output_dir = api.path["cleanup"].join("coverage")
     # llvm-cov does not properly handle `../..` in filepaths, so in the html
@@ -397,11 +398,12 @@ def process_coverage(
                 checkout_root.join(build_dir, SDK_SOURCE_LIST),
                 output_dir,
             )
-            api.file.move(
-                "move FIDL API mapping list to output dir",
-                checkout_root.join(build_dir, FIDL_API_MAPPING_LIST),
-                output_dir,
-            )
+            if fidl_api_mapping_list is not None:
+                api.file.move(
+                    "move FIDL API mapping list to output dir",
+                    fidl_api_mapping_list,
+                    output_dir,
+                )
         # As mentioned in the comment about llvm_output_dir, copy style.css to
         # the output_dir to make the relative paths in the html files work.
         api.file.copy("copy style.css", llvm_output_dir.join("style.css"), output_dir)
@@ -518,6 +520,9 @@ def RunSteps(
     child_build_ids,
     collect_absolute,
 ):
+    # Collect non-fatal errors here to return at the end.
+    errors = []
+
     if not child_build_ids:
         with api.step.nest("get builders to launch") as pres:
             # For CTS coverage, we don't care about the changed files and always
@@ -576,6 +581,8 @@ def RunSteps(
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
+    # Collect fidl_mangled_to_api_mapping.json for CTS coverage.
+    fidl_api_mapping_list = None
     exception_type = api.step.InfraFailure
     testing_skipped = True
     failed_builds_summaries = []
@@ -636,6 +643,21 @@ def RunSteps(
             },
         )
         build_ids_to_labels.update(build_ids_json)
+
+        # Collect fidl_mangled_to_api_mapping.json for CTS coverage.
+        if _is_cts_coverage(api) and fidl_api_mapping_list is None:
+            try:
+                fidl_api_mapping_list = api.path.mkstemp()
+                api.artifacts.download(
+                    "get %s" % FIDL_API_MAPPING_LIST,
+                    FIDL_API_MAPPING_LIST,
+                    fidl_api_mapping_list,
+                )
+            except:
+                fidl_api_mapping_list = None
+                errors.append(
+                    "%s not found from build %s" % (FIDL_API_MAPPING_LIST, build.id)
+                )
 
     if testing_skipped:
         return
@@ -743,12 +765,17 @@ def RunSteps(
                 instrumentation_files=instrumentation_files,
                 build_ids_to_labels=build_ids_to_labels,
                 malformed_tests_allowlist=malformed_tests_allowlist,
+                fidl_api_mapping_list=fidl_api_mapping_list,
             )
+        except Exception as e:
+            errors.append(str(e))
         finally:
             covargs_inputs_tree.create_links("create tree of covargs inputs")
             api.archive.upload(
                 covargs_inputs_tree.root, step_name="upload covargs inputs"
             )
+    if errors:
+        raise api.step.StepFailure("\n".join(errors))
 
 
 def GenTests(api):
@@ -874,7 +901,10 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "default_cts", tryjob=False, builder="fuchsia-cts-coverage"
+            "default_cts",
+            tryjob=False,
+            builder="fuchsia-cts-coverage",
+            status="failure",
         )
         + properties()
         + collect_steps
@@ -883,6 +913,7 @@ def GenTests(api):
             launch_step="launch builders",
             collect_step="collect builds",
         )
+        + api.step_data("get %s" % FIDL_API_MAPPING_LIST, retcode=1)
     )
 
     yield (
