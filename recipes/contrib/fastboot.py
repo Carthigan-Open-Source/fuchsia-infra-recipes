@@ -102,7 +102,7 @@ def RunSteps(api):
             out_bin_dir,
             upload_paths,
             search_tag={"git_revision": revision},
-            extra_tags={"git_branch": ANDROID_SOURCE_BRANCH},
+            metadata=[("git_branch", ANDROID_SOURCE_BRANCH)],
             repository=repository,
         )
 

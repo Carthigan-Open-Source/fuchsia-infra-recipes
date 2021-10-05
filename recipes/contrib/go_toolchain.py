@@ -100,7 +100,7 @@ def RunSteps(api, platform):
         [api.cipd_util.DirectoryPath(go_dir)],
         {"git_revision": revision},
         repository=FUCHSIA_THIRD_PARTY_GO_REPO,
-        extra_tags={"version": go_version},
+        metadata=[("version", go_version)],
     )
 
 

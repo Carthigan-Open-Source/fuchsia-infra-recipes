@@ -245,7 +245,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         [api.cipd_util.DirectoryPath(pkg_dir)],
         {"git_revision": revision},
         repository,
-        extra_tags={"dart_sdk_version": dart_sdk_version},
+        metadata=[("dart_sdk_version", dart_sdk_version)],
     )
 
 

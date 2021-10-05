@@ -452,7 +452,7 @@ exec %s "$@"
             [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": cipd_git_revision},
             repository=cipd_git_repository,
-            extra_tags={"version": binutils_version},
+            metadata=[("version", binutils_version)],
         )
 
 

@@ -860,7 +860,7 @@ def RunSteps(
             [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
             repository=repository,
-            extra_tags={"version": clang_version},
+            metadata=[("version", clang_version)],
         )
 
     # TODO(phosek): move this logic to clang_trigger.py recipe.

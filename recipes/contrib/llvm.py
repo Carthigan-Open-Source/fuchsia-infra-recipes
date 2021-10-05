@@ -311,7 +311,7 @@ def RunSteps(api, repository, revision, platform, version, components):
         [api.cipd_util.DirectoryPath(pkg_dir)],
         {"git_revision": revision},
         repository=repository,
-        extra_tags={"version": llvm_version},
+        metadata=[("version", llvm_version)],
     )
 
 

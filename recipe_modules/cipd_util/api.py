@@ -59,7 +59,7 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
         repository=None,
         install_mode="copy",
         refs=("latest",),
-        extra_tags=None,
+        metadata=None,
         add_version_file=True,
         name=None,
         step_name="cipd",
@@ -81,7 +81,8 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
                 package lives.
             install_mode (str or None): The install mode for the package.
             refs (str): Refs to set on the package.
-            extra_tags (dict or None): Extra tags to add to the package.
+            metadata (list of pair/Metadata or None): Metadata to add to the
+                package.
             add_version_file (bool): Include a .cipd_version file in the
                 package.
             name (str or None): Logical name of the package. Defaults to
@@ -125,16 +126,29 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
 
             tags = {}
             tags.update(search_tag)
+
+            final_metadata = []
             if repository:
-                tags["git_repository"] = repository
-            if extra_tags:
-                tags.update(extra_tags)
+                final_metadata.append(
+                    self.m.cipd.Metadata("git_repository", repository)
+                )
+
+            if metadata:
+                for metadatum in metadata:
+                    if isinstance(metadatum, self.m.cipd.Metadata):
+                        final_metadata.append(metadatum)
+                    else:
+                        key, value = metadatum
+                        final_metadata.append(self.m.cipd.Metadata(key, value))
+                        # TODO(fxbug.dev/85982) Remove metadata from tags.
+                        tags[key] = value
 
             cipd_pin = self.m.cipd.register(
                 package_name=pkg_name,
                 package_path=cipd_pkg_file,
                 refs=refs,
                 tags=tags,
+                metadata=final_metadata,
             )
 
             step.presentation.properties.update(cipd_pin._asdict())

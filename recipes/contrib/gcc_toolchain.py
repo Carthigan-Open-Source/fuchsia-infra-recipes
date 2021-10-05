@@ -467,7 +467,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": cipd_git_revision},
             repository=cipd_git_repository,
-            extra_tags={"version": version},
+            metadata=[("version", version)],
         )
     elif api.platform.name == "linux" and api.platform.arch == "intel":
         # Do a full integration build. This will use the just-built toolchain

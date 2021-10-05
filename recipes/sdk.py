@@ -495,10 +495,10 @@ def RunSteps(api, props):
         props.sdk_name,
     )
     cipd_pkg_name = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
-    extra_cipd_tags = {
-        "jiri_snapshot": sdk_id,
-        "version": sdk_id,
-    }
+    cipd_metadata = [
+        ("jiri_snapshot", sdk_id),
+        ("version", sdk_id),
+    ]
     upload_core(
         api,
         sdk_name=props.sdk_name,
@@ -506,7 +506,7 @@ def RunSteps(api, props):
         gcs_archive_path=gcs_archive_path,
         cipd_pkg_name=cipd_pkg_name if props.is_release_version else None,
         archive_path=full_archive_path,
-        extra_cipd_tags=extra_cipd_tags,
+        cipd_metadata=cipd_metadata,
         update_refs=update_refs,
         sdk_id=sdk_id,
         revision=revision,
@@ -535,7 +535,7 @@ def RunSteps(api, props):
                 {"git_revision": revision},
                 repository=None,
                 refs=update_refs,
-                extra_tags=extra_cipd_tags,
+                metadata=cipd_metadata,
             )
 
     if props.external_testing.gerrit_host:
@@ -569,7 +569,7 @@ def upload_core(
     gcs_archive_path,
     cipd_pkg_name,
     archive_path,
-    extra_cipd_tags,
+    cipd_metadata,
     update_refs,
     revision,
     sdk_id,
@@ -635,7 +635,7 @@ def upload_core(
                 {"git_revision": revision},
                 repository=None,
                 refs=update_refs,
-                extra_tags=extra_cipd_tags,
+                metadata=cipd_metadata,
             )
 
 

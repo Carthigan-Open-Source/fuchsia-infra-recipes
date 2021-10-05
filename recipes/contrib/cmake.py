@@ -137,7 +137,7 @@ def RunSteps(api):
             [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
             repository=GIT_URL,
-            extra_tags={"version": cmake_version},
+            metadata=[("version", cmake_version)],
         )
 
 

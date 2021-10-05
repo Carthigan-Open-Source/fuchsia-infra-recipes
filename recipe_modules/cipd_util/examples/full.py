@@ -7,6 +7,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/status_check",
+    "recipe_engine/cipd",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -27,7 +28,7 @@ def RunSteps(api):
         upload_paths,
         {"git_revision": "abc1234"},
         "tools",
-        extra_tags={"version": "abc1234", "extra_tag": "value"},
+        metadata=[("version", "abc1234"), api.cipd.Metadata("extra_tag", "value")],
     )
 
 

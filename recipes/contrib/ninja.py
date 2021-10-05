@@ -151,7 +151,7 @@ def RunSteps(api):
             [api.cipd_util.FilePath(ninja)],
             {"git_revision": revision},
             repository=GIT_URL,
-            extra_tags={"version": ninja_version},
+            metadata=[("version", ninja_version)],
         )
 
 

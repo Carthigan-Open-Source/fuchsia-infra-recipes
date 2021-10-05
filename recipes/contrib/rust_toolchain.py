@@ -270,7 +270,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
             [api.cipd_util.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
             repository=repository,
-            extra_tags={"version": version},
+            metadata=[("version", version)],
         )
 
         if package == "rust" and host_platform in builders:
