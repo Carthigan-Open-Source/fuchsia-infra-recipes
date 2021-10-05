@@ -121,6 +121,11 @@ PROPERTIES = {
         default=(),
         help="GCS buckets to upload debug symbols to",
     ),
+    "dart_pkg_manifest": Property(
+        kind=str,
+        default="integration/fuchsia/topaz/dart",
+        help="Location to dart package manifest",
+    ),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects:
@@ -141,6 +146,7 @@ def RunSteps(
     dry_run,
     debug_symbol_packages,
     debug_symbol_gcs_buckets,
+    dart_pkg_manifest,
 ):
     with api.context(infra_steps=True):
         if owners:
@@ -232,7 +238,7 @@ def RunSteps(
                 owners=owners,
             )
             changes = api.jiri.edit_manifest(
-                "integration/fuchsia/topaz/dart",
+                dart_pkg_manifest,
                 name="third_party/dart-pkg",
                 projects=[("third_party/dart-pkg", rolled_hash)],
             )
