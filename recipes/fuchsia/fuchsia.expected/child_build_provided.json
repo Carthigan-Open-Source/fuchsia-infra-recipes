@@ -335,7 +335,7 @@
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/gcs-bucket/builds/123123@@@",
       "@@@SET_BUILD_PROPERTY@got_revision@\"abcdef\"@@@",
       "@@@SET_BUILD_PROPERTY@integration-revision-count@1.0@@@",
-      "@@@SET_BUILD_PROPERTY@test_orchestration_inputs_hash@\"abc\"@@@"
+      "@@@SET_BUILD_PROPERTY@test_orchestration_inputs_digest@\"abc\"@@@"
     ]
   },
   {
@@ -386,7 +386,7 @@
       "@@@STEP_LOG_LINE@json.output@            \"fint_params\": \"field: \\\"value\\\"\", @@@",
       "@@@STEP_LOG_LINE@json.output@            \"got_revision\": \"abcdef\", @@@",
       "@@@STEP_LOG_LINE@json.output@            \"integration-revision-count\": 1, @@@",
-      "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
       "@@@STEP_LOG_LINE@json.output@        \"status\": \"SUCCESS\"@@@",
@@ -418,7 +418,7 @@
   },
   {
     "cmd": [],
-    "name": "build.download test orchestration inputs.install infra/tools/luci/isolated",
+    "name": "build.download test orchestration inputs.install infra/tools/luci/cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -433,10 +433,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
+      "[CACHE]/cipd/infra/tools/luci/cas/cas_module_pin"
     ],
     "infra_step": true,
-    "name": "build.download test orchestration inputs.install infra/tools/luci/isolated.ensure package directory",
+    "name": "build.download test orchestration inputs.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -446,24 +446,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin",
+      "[CACHE]/cipd/infra/tools/luci/cas/cas_module_pin",
       "-ensure-file",
-      "infra/tools/luci/isolated/${platform} isolated_module_pin",
+      "infra/tools/luci/cas/${platform} cas_module_pin",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.download test orchestration inputs.install infra/tools/luci/isolated.ensure_installed",
+    "name": "build.download test orchestration inputs.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-isolated_module_\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-cas_module_pin--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -473,14 +473,13 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/cas_module_pin/cas",
       "download",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-isolated",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-digest",
       "abc",
-      "-output-dir",
+      "-dir",
       "[CLEANUP]/test-orchestration-inputs_tmp_1"
     ],
     "infra_step": true,
@@ -1111,8 +1110,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@triage_output@triage info@@@",
       "@@@STEP_LOG_END@triage_output@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@"
     ]
   },
   {
@@ -1359,8 +1357,8 @@
     "cmd": [],
     "name": "aggregate task outputs into single directory",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@isolate_server@\"https://example.isolateserver.appspot.com\"@@@",
-      "@@@SET_BUILD_PROPERTY@perf_dataset_hash@\"[dummy hash]\"@@@"
+      "@@@SET_BUILD_PROPERTY@cas_instance@\"projects/example-cas-server/instances/default_instance\"@@@",
+      "@@@SET_BUILD_PROPERTY@perf_dataset_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
     ]
   },
   {
@@ -1425,23 +1423,20 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/cas_module_pin/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/perf_dataset/with_cl:."
     ],
     "infra_step": true,
-    "name": "aggregate task outputs into single directory.isolate",
+    "name": "aggregate task outputs into single directory.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {

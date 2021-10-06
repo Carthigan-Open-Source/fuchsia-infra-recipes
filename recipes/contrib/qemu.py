@@ -546,9 +546,9 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
     )
     assert qemu_version, "Cannot determine QEMU version"
 
-    # Upload the installation to isolate.
-    isolated_hash = api.archive.upload(install_dir, output_property="isolated")
-    api.step.active_result.presentation.step_text = isolated_hash
+    # Upload the installation to CAS.
+    digest = api.archive.upload(install_dir, output_property="isolated")
+    api.step.active_result.presentation.step_text = digest
 
     if prod:
         # Upload the installation to CIPD for production builds.

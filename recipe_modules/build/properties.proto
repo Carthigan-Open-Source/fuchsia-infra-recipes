@@ -13,7 +13,7 @@ message InputProperties {
     // safety guarantees, but it's simplest to just use a string.
     string source = 1;
 
-    // CIPD version string, or Isolate hash.
+    // CIPD version string, or CAS digest.
     string version = 2;
   }
 

@@ -148,7 +148,7 @@ def RunSteps(
                 build_results, task_requests, include_generated_sources=True
             )
         )
-        test_orchestration_inputs.isolate()
+        test_orchestration_inputs.upload()
         api.build.download_test_orchestration_inputs("")
         api.build.test_orchestration_inputs_property_name(False)
         api.build.test_orchestration_inputs_property_name(True)
@@ -262,7 +262,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("extract_artifacts")
-        + api.properties(**{"extract_artifacts": True, "experimental.rbe_cas": True})
+        + api.properties(**{"extract_artifacts": True})
         + api.testing_requests.task_requests_step_data(
             [api.swarming.example_task_request_jsonish()],
             "download test orchestration inputs.load task requests",

@@ -17,7 +17,7 @@ retrieves the correct config for a pending change vs a committed change.
 
 This recipe triggers a child build which runs the fuchsia/build recipe.
 That recipe checks out the source code and builds it. This recipe
-retrieves the data required to orchestrate tests via Isolate.
+retrieves the data required to orchestrate tests via CAS.
 
 ## Test
 
@@ -50,7 +50,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/experimental",
     "fuchsia/fuchsia",
     "fuchsia/fxt",
     "fuchsia/recipe_testing",
@@ -61,7 +60,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -353,7 +351,7 @@ def run_external_test_steps(api, presentation, spec):
 
 
 def collect_test_orchestration_inputs(api, build_proto, without_cl):
-    """Downloads isolated orchestration inputs from a build.
+    """Downloads archived orchestration inputs from a build.
 
     Args:
         build_proto (Build): The Build proto for the build that produced the
@@ -384,18 +382,12 @@ def display_performance_results(
     if results_without_cl:
         dir_to_upload = dest_dir
         dirs_to_display = [without_cl_dir, with_cl_dir]
-        property_name = (
-            "perfcompare_dataset_digest"
-            if api.experimental.rbe_cas
-            else "perfcompare_dataset_hash"
-        )
+        property_name = "perfcompare_dataset_digest"
         display_step_name = "compare perf test results without and with CL"
     else:
         dir_to_upload = with_cl_dir
         dirs_to_display = [with_cl_dir]
-        property_name = (
-            "perf_dataset_digest" if api.experimental.rbe_cas else "perf_dataset_hash"
-        )
+        property_name = "perf_dataset_digest"
         display_step_name = "summary of perf test results"
 
     with api.step.nest("aggregate task outputs into single directory") as presentation:
@@ -405,18 +397,15 @@ def display_performance_results(
                 make_perfcompare_dataset_dir(api, without_cl_dir, results_without_cl)
         with api.step.nest('convert results for "with_cl" revision'):
             make_perfcompare_dataset_dir(api, with_cl_dir, results_with_cl)
-        # Upload the with/without-CL dataset to Isolate so that it can be
+        # Upload the with/without-CL dataset to CAS so that it can be
         # easily downloaded for further analysis.  The cost of this should be
-        # low because Isolate uses share-by-hash (it is content-addressed) and
-        # the individual files already came from Isolate.
+        # low because CAS uses share-by-hash (it is content-addressed) and
+        # the individual files already came from CAS.
         dataset_hash = api.archive.upload(dir_to_upload)
         presentation.properties[property_name] = dataset_hash
-        # Consumers also need to know *which* isolate server the dataset is
+        # Consumers also need to know *which* CAS instance the dataset is
         # stored on.
-        if api.experimental.rbe_cas:
-            presentation.properties["cas_instance"] = api.cas.instance
-        else:
-            presentation.properties["isolate_server"] = api.isolated.isolate_server
+        presentation.properties["cas_instance"] = api.cas.instance
 
     api.python(
         display_step_name,
@@ -522,17 +511,6 @@ def GenTests(api):
         input_props={"parent_id": "123123"},
         output_props={
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
-            "fint_params": 'field: "value"',
-            "got_revision": "abcdef",
-        },
-        status="SUCCESS",
-    )
-    child_build_using_cas = api.subbuild.ci_build_message(
-        builder="builder-subbuild",
-        input_props={"parent_id": "123123"},
-        output_props={
-            "integration-revision-count": 1,
             "test_orchestration_inputs_digest": "abc",
             "fint_params": 'field: "value"',
             "got_revision": "abcdef",
@@ -543,7 +521,7 @@ def GenTests(api):
         builder="builder-subbuild",
         output_props={
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
         },
         status="FAILURE",
@@ -560,7 +538,7 @@ def GenTests(api):
         builder="builder-subbuild",
         output_props={
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
         },
         status="FAILURE",
@@ -570,7 +548,7 @@ def GenTests(api):
         builder="builder-subbuild",
         output_props={
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
         },
         status="INFRA_FAILURE",
@@ -584,8 +562,7 @@ def GenTests(api):
 
     yield (
         test("successful_build_and_test")
-        + api.properties(**{"experimental.rbe_cas": True})
-        + api.subbuild.child_build_steps(builds=[child_build_using_cas])
+        + api.subbuild.child_build_steps(builds=[child_build])
         + spec_data(artifact_gcs_bucket="gcs-bucket")
         + test_step_data(use_cas=True)
     )
@@ -817,8 +794,8 @@ def GenTests(api):
                     builder="builder-subbuild",
                     output_props={
                         "integration-revision-count": 1,
-                        "test_orchestration_inputs_hash": "abc",
-                        "test_orchestration_inputs_hash_without_cl": "efg",
+                        "test_orchestration_inputs_digest": "abc",
+                        "test_orchestration_inputs_digest_without_cl": "efg",
                         "got_revision": "abcdef",
                     },
                     status="SUCCESS",

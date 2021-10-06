@@ -8,7 +8,7 @@ from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
 
 
 class ArchiveTree(object):
-    """A representation of a tree to archive in Isolate or RBE-CAS.
+    """A representation of a tree to archive in RBE-CAS.
 
     This tree uses the same interface as api.file.SymlinkTree.
     """
@@ -16,10 +16,7 @@ class ArchiveTree(object):
     def __init__(self, root, api):
         """See ArchiveApi.tree for the public constructor."""
         # Symlinks don't work with cas, so only use a symlink_tree if using isolate.
-        if api.experimental.rbe_cas:
-            self._tree = api.archive.hardlink_tree(root)
-        else:
-            self._tree = api.file.symlink_tree(root)
+        self._tree = api.archive.hardlink_tree(root)
 
     @property
     def root(self):
@@ -46,7 +43,7 @@ class HardlinkTree(SymlinkTree):
 
 
 class ArchiveApi(recipe_api.RecipeApi):
-    """API for archiving and accessing archived files in Isolate."""
+    """API for archiving and accessing archived files in RBE-CAS."""
 
     def upload(
         self,
@@ -55,7 +52,7 @@ class ArchiveApi(recipe_api.RecipeApi):
         step_name=None,
         output_property=None,
     ):
-        """Returns the hash of the isolated tree created from the provided
+        """Returns the digest of the archived tree created from the provided
         staging_dir.
 
         Args:
@@ -63,53 +60,12 @@ class ArchiveApi(recipe_api.RecipeApi):
             upload_paths (list(UploadPath)): A list of files under the staging_dir
                 to upload if not uploading the entire directory.
             output_property (str): The name of the output property to set with
-                the isolated hash.
+                the digest.
         """
-        if self.m.experimental.rbe_cas:
-            return self.upload_cas(
-                staging_dir,
-                upload_paths,
-                step_name,
-                output_property,
-            )
-        isolated = self.m.isolated.isolated(staging_dir)
-        upload_paths = upload_paths or [self.m.upload.DirectoryPath(staging_dir)]
-        for path in upload_paths:
-            path.add_to_package(isolated)
-
-        if not output_property:
-            return isolated.archive(step_name or "isolate")
-        with self.m.step.nest(step_name or "isolated") as step:
-            isolated_hash = isolated.archive("isolate")
-
-            step.presentation.properties[output_property] = isolated_hash
-
-            return isolated_hash
-
-    def download(self, isolated_hash, output_dir, step_name=None):
-        """Downloads the archive with the isolated_hash into output_dir."""
-        if self.m.experimental.rbe_cas:
-            self.download_cas(isolated_hash, output_dir, step_name)
-        else:
-            self.m.isolated.download(
-                step_name or "download",
-                isolated_hash=isolated_hash,
-                output_dir=output_dir,
-            )
-
-    def upload_cas(
-        self,
-        staging_dir,
-        upload_paths=None,
-        step_name=None,
-        output_property=None,
-    ):
-        """Returns the digest of the cas tree created from the provided
-        staging_dir."""
         upload_paths = upload_paths or [self.m.upload.DirectoryPath(staging_dir)]
 
-        # TODO(fxbug.dev/62939): The two codepaths below mirror what's in
-        # upload_isolated so that when the migration happens, step names stay
+        # TODO(fxbug.dev/62939): The two codepaths below mirror what was in
+        # upload_isolated before the migration happened so that step names stay
         # the same. Combine the two paths once we confirm there are no
         # dependencies on the step names.
         if output_property:
@@ -126,8 +82,8 @@ class ArchiveApi(recipe_api.RecipeApi):
             )
         return cas_digest
 
-    def download_cas(self, digest, output_dir, step_name=None):
-        """Downloads the archive with the cas digest into output_dir."""
+    def download(self, digest, output_dir, step_name=None):
+        """Downloads the archive with the CAS digest into output_dir."""
         self.m.cas.download(
             step_name or "download", digest=digest, output_dir=output_dir
         )

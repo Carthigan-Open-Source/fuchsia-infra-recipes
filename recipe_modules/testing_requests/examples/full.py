@@ -289,9 +289,7 @@ def GenTests(api):
         variants=["host-asan", "asan"],
     )
 
-    yield test("aemu") + api.properties(
-        **{"experimental.rbe_cas": True, "device_type": "AEMU"}
-    )
+    yield test("aemu") + api.properties(**{"device_type": "AEMU"})
 
     yield test("gce_not_enabled") + api.properties(
         **{"device_type": "GCE", "pool": "fuchsia.dev.tests"}

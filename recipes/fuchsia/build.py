@@ -9,10 +9,10 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.infra.fuchsia import Fuchsia
 from PB.recipes.fuchsia.fuchsia.build import InputProperties
 
-# These represent the location of the isolated hash in the output of this
+# These represent the location of the CAS digest in the output of this
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
-ISOLATE_STEP_NAME = "isolate artifacts"
-ISOLATED_OUTPUT_KEY = "isolated_output_hash"
+SDK_ARCHIVE_STEP_NAME = "isolate artifacts"
+SDK_ARCHIVE_OUTPUT_KEY = "isolated_output_hash"
 
 DEPS = [
     "fuchsia/archive",
@@ -307,7 +307,7 @@ def postprocess_build(
 
     build_results.check_binary_sizes()
 
-    # In SDK subbuild mode, isolate SDK archive and ninja targets.
+    # In SDK subbuild mode, upload SDK archive and ninja targets to CAS.
     if spec.build.sdk_subbuild:
         sdk_archive_path = build_results.build_dir.join("sdk", "archive")
         upload_paths = []
@@ -323,12 +323,12 @@ def postprocess_build(
                     build_results.build_dir.join(*ninja_target.split("/"))
                 )
             )
-        sdk_archive_isolated_hash = api.archive.upload(
-            sdk_archive_path, upload_paths, step_name=ISOLATE_STEP_NAME
+        sdk_archive_digest = api.archive.upload(
+            sdk_archive_path, upload_paths, step_name=SDK_ARCHIVE_STEP_NAME
         )
         api.step.active_result.presentation.properties[
-            ISOLATED_OUTPUT_KEY
-        ] = sdk_archive_isolated_hash
+            SDK_ARCHIVE_OUTPUT_KEY
+        ] = sdk_archive_digest
 
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
@@ -417,10 +417,10 @@ def postprocess_build(
                 for v in ["coverage", "coverage-rust", "coverage-sdk", "profile"]
             ),
         )
-        orchestration_inputs_hash = orchestration_inputs.isolate()
+        orchestration_inputs_digest = orchestration_inputs.upload()
         step_result = api.step("logging orchestration_inputs_hash", cmd=None)
         dest_property = api.build.test_orchestration_inputs_property_name(without_cl)
-        step_result.presentation.properties[dest_property] = orchestration_inputs_hash
+        step_result.presentation.properties[dest_property] = orchestration_inputs_digest
 
     if spec.artifact_gcs_bucket:
         api.artifacts.upload(

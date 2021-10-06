@@ -143,15 +143,15 @@ class Task(swarming_retry_api.TriggeredTask):
             zbi_test["type"] = "zbi"
         images.extend(zedboot_images)
 
-        isolate_tree = api.archive.tree(root=api.path.mkdtemp("isolate"))
+        task_input_tree = api.archive.tree(root=api.path.mkdtemp("isolate"))
         for img in images:
-            isolate_tree.register_link(
+            task_input_tree.register_link(
                 target=self._gn_results.build_dir.join(img["path"]),
-                linkname=isolate_tree.root.join(img["path"]),
+                linkname=task_input_tree.root.join(img["path"]),
             )
 
         build_results.images = images
-        image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
+        image_manifest_path = task_input_tree.root.join(IMAGES_JSON)
         api.file.write_json(
             "write image manifest", image_manifest_path, images, indent=2
         )
@@ -178,7 +178,7 @@ class Task(swarming_retry_api.TriggeredTask):
             zbi_shard,
             build_results,
             cmd,
-            isolate_tree,
+            task_input_tree,
             ["seriallistener"],
             IMAGES_JSON,
             BOTANIST_LOG_LEVEL,

@@ -332,7 +332,7 @@ def GenTests(api):
     yield api.testing.test(
         "upload_to_catapult",
         clear_default_steps=True,
-        properties={"upload_to_catapult": True, "experimental.rbe_cas": True},
+        properties={"upload_to_catapult": True},
         steps=[
             api.testsharder.execute(
                 "load test shards",

@@ -7,7 +7,6 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/path",
-    "recipe_engine/properties",
 ]
 
 
@@ -22,13 +21,9 @@ def RunSteps(api):
         api.upload.FilePath(tree.root.join("my_file")),
     ]
     api.archive.upload(tree.root)
-    api.archive.upload(tree.root, upload_paths, output_property="isolated")
+    api.archive.upload(tree.root, upload_paths, output_property="digest")
     api.archive.download("", api.path["cleanup"].join("output_dir"))
 
 
 def GenTests(api):
     yield api.status_check.test("basic")
-
-    yield api.status_check.test("use_rbe_cas") + api.properties(
-        **{"experimental.rbe_cas": True}
-    )

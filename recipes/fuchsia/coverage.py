@@ -736,7 +736,7 @@ def GenTests(api):
         builder="coverage-builder",
         output_props={
             "test-swarming-task-ids": ["610", "710", "810", "910"],
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="SUCCESS",
     )
@@ -744,7 +744,7 @@ def GenTests(api):
         build_id=8945511751514863185,
         builder="coverage-builder2",
         output_props={
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="SUCCESS",
     )
@@ -765,7 +765,7 @@ def GenTests(api):
         builder="coverage-builder5",
         output_props={
             "affected_tests_no_work": True,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="SUCCESS",
     )

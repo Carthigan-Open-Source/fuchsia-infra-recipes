@@ -62,7 +62,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
             pkgs.add_package("fuchsia/third_party/clang/${platform}", clang_instance)
             api.cipd.ensure(clang_dir, pkgs)
         elif clang_toolchain["type"] == "isolated":
-            api.archive.download(isolated_hash=clang_instance, output_dir=clang_dir)
+            api.archive.download(digest=clang_instance, output_dir=clang_dir)
         else:  # pragma: no cover
             assert False, "unsupported clang_toolchain package type"
 

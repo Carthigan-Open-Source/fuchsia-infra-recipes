@@ -64,17 +64,17 @@ class TaskRequester(object):
         build_results = copy.deepcopy(build_results)
 
         # To freely archive files from the build directory, the source, and those we
-        # dynamically create, we create a tree of symlinks in a fresh directory and
-        # isolate that. This solves the problems of (a) finding a root directory
+        # dynamically create, we create a tree of files in a fresh directory and
+        # upload that. This solves the problems of (a) finding a root directory
         # that works for all artifacts, (b) being able to create files in that
-        # directory without fear of collision, and (c) not having to isolate
+        # directory without fear of collision, and (c) not having to upload
         # extraneous files.
-        isolate_tree = self._api.archive.tree(root=self._api.path.mkdtemp("isolate"))
+        task_input_tree = self._api.archive.tree(root=self._api.path.mkdtemp("isolate"))
 
         test_manifest = "tests.json"
         self._api.file.write_json(
             "write test manifest",
-            isolate_tree.root.join(test_manifest),
+            task_input_tree.root.join(test_manifest),
             shard.tests,
             indent=2,
         )
@@ -95,31 +95,31 @@ class TaskRequester(object):
         cmd.append(test_manifest)
 
         outputs = [self._api.testing_requests.TEST_RESULTS_DIR_NAME]
-        isolate_tools = ["testrunner"]
+        task_input_tools = ["testrunner"]
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
         if test_bot_cpu == "x64":
             # Relevant for automatic symbolization of things running on host. Only
             # the x64 variation is available in the checkout and we have nothing
             # that runs on an arm host that needs symbolizing.
-            isolate_tools.append("llvm-symbolizer")
+            task_input_tools.append("llvm-symbolizer")
 
         # If targeting emu we include a private key corresponding to an authorized
         # key already in the boot image; this is needed as we do not pave emu.
         if is_emu_type and self._pave:
-            isolate_tree.register_link(
+            task_input_tree.register_link(
                 target=build_results.private_key,
-                linkname=isolate_tree.root.join(_PRIVATE_KEY_PATH),
+                linkname=task_input_tree.root.join(_PRIVATE_KEY_PATH),
             )
             # Used to dynamically extend fvm.blk, which is relevant only to emu.
-            isolate_tools.append("fvm")
+            task_input_tools.append("fvm")
 
         return self.request(
             shard,
             build_results,
             cmd,
-            isolate_tree,
-            isolate_tools,
+            task_input_tree,
+            task_input_tools,
             image_manifest,
             BOTANIST_LOG_LEVEL,
             outputs,
@@ -130,8 +130,8 @@ class TaskRequester(object):
         shard,
         build_results,
         subcmd,
-        isolate_tree,
-        isolate_tools,
+        task_input_tree,
+        task_input_tools,
         image_manifest,
         log_level,
         subcmd_outputs=[],
@@ -147,9 +147,9 @@ class TaskRequester(object):
           shard (testsharder.Shard): Test shard.
           build_results (FuchsiaBuildResults): The Fuchsia build results to test.
           subcmd (list(str)): The subcommand to run botanist with on the task.
-          isolate_tree (api.file.SymlinkTree): The tree into which the isolated
-            inputs for the task are linked.
-          isolate_tools (list(str)): A list of tools to add to the isolated
+          task_input_tree (api.archive.ArchiveTree): The tree into which the
+            inputs for the task are linked or copied.
+          task_input_tools (list(str)): A list of tools to add to the task
             inputs.
           image_manifest (str): The image manifest path or URL to pass to the
             botanist command.
@@ -301,7 +301,7 @@ class TaskRequester(object):
                         # restriction to the minimal case is especially important as this
                         # mode shows tendencies to slow certain processes down.
                         "serial": not self._pave,
-                        # Isolated to the root below in _isolate_build_artifacts().
+                        # Added to the root below in _upload_build_artifacts().
                         # Used to dynamically extend fvm.blk to fit downloaded test
                         # packages.
                         "fvm_tool": "fvm" if self._pave else "",
@@ -324,7 +324,7 @@ class TaskRequester(object):
 
                 self._api.file.write_json(
                     "write qemu config",
-                    isolate_tree.root.join("qemu.json"),
+                    task_input_tree.root.join("qemu.json"),
                     qemu_config,
                     indent=2,
                 )
@@ -338,7 +338,7 @@ class TaskRequester(object):
                     self._gcem_host,
                     self._gcem_cloud_project,
                     self._api.buildbucket.build.infra.swarming.parent_run_id,
-                    isolate_tree.root.join("gce.json"),
+                    task_input_tree.root.join("gce.json"),
                 )
             cmd.extend(["-config", config])
 
@@ -346,12 +346,12 @@ class TaskRequester(object):
 
         outputs.extend(subcmd_outputs)
 
-        isolated_hash = self._api.testing_requests._isolate_build_artifacts(
-            isolate_tree,
+        task_inputs_digest = self._api.testing_requests._upload_build_artifacts(
+            task_input_tree,
             build_results,
             shard=shard,
             test_bot_cpu=test_bot_cpu,
-            extra_tools=isolate_tools,
+            extra_tools=task_input_tools,
         )
 
         tags = self._api.testing_requests.test_task_tags(
@@ -369,13 +369,11 @@ class TaskRequester(object):
         )
         if service_account:
             request = request.with_service_account(service_account)
-        if self._api.experimental.rbe_cas:
-            request_slice = request[0].with_cas_input_root(isolated_hash)
-        else:
-            request_slice = request[0].with_isolated(isolated_hash)
         return request.with_slice(
             0,
-            request_slice.with_command(cmd)
+            request[0]
+            .with_command(cmd)
+            .with_cas_input_root(task_inputs_digest)
             .with_dimensions(**dimensions)
             .with_expiration_secs(self._swarming_expiration_timeout_secs)
             .with_io_timeout_secs(self._swarming_io_timeout_secs)
@@ -604,15 +602,15 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             "variants": build_results.set_metadata.variants,
         }
 
-    def _isolate_build_artifacts(
+    def _upload_build_artifacts(
         self,
-        isolate_tree,
+        artifact_tree,
         build_results,
         shard=None,
         test_bot_cpu="x64",
         extra_tools=[],
     ):
-        """Populates a tree with build artifacts and isolates it.
+        """Populates a tree with build artifacts and uploads it.
 
         Specifically, the following is linked into or created within the tree:
           - The images in the build are linked in and manifest of them is created
@@ -620,24 +618,24 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           - The Linux/Mac tests in the shard and their runtime dependencies.
 
         Args:
-          isolate_tree (api.file.SymlinkTree): A tree into which artifacts may be
+          artifact_tree (api.archive.ArchiveTree): A tree into which artifacts may be
             linked.
           build_results (FuchsiaBuildResults): The result of a fuchsia build.
           shard (api.testsharder.Shard or None): A test shard.
           test_bot_cpu (str or None): The host cpu of the bot running the test task.
-          extra_tools (list(str)): A list of extra tools to isolate.
+          extra_tools (list(str)): A list of extra tools to add to the tree.
 
         Returns:
-          The isolated hash or cas digest that may be used to reference and
-          download the artifacts.
+          The CAS digest that may be used to reference and download the
+          artifacts.
         """
         if shard:
             for dep in shard.deps:
-                # Prepare a symlink of a relative path within the build
+                # Prepare a link of a relative path within the build
                 # directory to the tree.
-                isolate_tree.register_link(
+                artifact_tree.register_link(
                     target=build_results.build_dir.join(dep),
-                    linkname=isolate_tree.root.join(dep),
+                    linkname=artifact_tree.root.join(dep),
                 )
 
         # TODO(fxb/38517): s/bootserver_new/bootserver.
@@ -645,20 +643,19 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         for tool_name in tools:
             tool = build_results.tool(tool_name, cpu=test_bot_cpu)
-            isolate_tree.register_link(
-                target=tool, linkname=isolate_tree.root.join(tool_name)
+            artifact_tree.register_link(
+                target=tool, linkname=artifact_tree.root.join(tool_name)
             )
 
-        isolate_tree.create_links("create tree of build artifacts")
-        hash_or_digest = self.m.archive.upload(
-            isolate_tree.root,
+        artifact_tree.create_links("create tree of build artifacts")
+        digest = self.m.archive.upload(
+            artifact_tree.root,
             step_name="isolate build artifacts",
         )
-        if self.m.experimental.rbe_cas:
-            # When using CAS, files are copied into the isolate_tree instead of
-            # linked, so remove the tree after uploading it to save disk space.
-            self.m.file.rmtree("remove isolate tree", isolate_tree.root)
-        return hash_or_digest
+        # When using CAS, files are copied into the artifact_tree instead of
+        # linked, so remove the tree after uploading it to save disk space.
+        self.m.file.rmtree("remove isolate tree", artifact_tree.root)
+        return digest
 
     def _zbi_path(self, build_results, pave=True):
         zbi = None
