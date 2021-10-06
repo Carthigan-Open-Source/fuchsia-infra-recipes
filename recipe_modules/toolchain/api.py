@@ -12,6 +12,15 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 class ToolchainApi(recipe_api.RecipeApi):
     """Helpers for building Fuchsia toolchains."""
 
+    # Maps a platform string in our infrastructure (<os>-<arch>) to the triple
+    # for that platform.
+    PLATFORM_TO_TRIPLE = {
+        "linux-amd64": "x86_64-unknown-linux-gnu",
+        "linux-arm64": "aarch64-unknown-linux-gnu",
+        "mac-amd64": "x86_64-apple-darwin",
+        "windows-amd64": "x86_64-pc-windows-msvc",
+    }
+
     def strip_runtimes(
         self, name, spec, path, build_id_subpath, readelf, dump_syms=None, objcopy=None
     ):

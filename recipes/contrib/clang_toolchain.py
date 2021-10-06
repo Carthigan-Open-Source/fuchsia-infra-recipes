@@ -41,14 +41,6 @@ TARGET_TO_ARCH = {
 }
 TARGETS = TARGET_TO_ARCH.keys()
 
-PLATFORM_TO_TRIPLE = {
-    "linux-amd64": "x86_64-unknown-linux-gnu",
-    "linux-arm64": "aarch64-unknown-linux-gnu",
-    "mac-amd64": "x86_64-apple-darwin",
-    "windows-amd64": "x86_64-pc-windows-msvc",
-}
-PLATFORMS = PLATFORM_TO_TRIPLE.keys()
-
 LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
 ZLIB_GIT = "https://fuchsia.googlesource.com/third_party/zlib"
 
@@ -341,8 +333,8 @@ def RunSteps(
         git_checkout.repo_url = repository
         git_checkout.revision = revision
 
-    target_triple = PLATFORM_TO_TRIPLE[target_platform]
-    host_triple = PLATFORM_TO_TRIPLE[host_platform]
+    target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
+    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
 
     with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context():
         if api.platform.name == "linux":

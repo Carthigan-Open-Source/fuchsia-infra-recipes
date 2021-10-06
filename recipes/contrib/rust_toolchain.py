@@ -235,7 +235,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
         stdout=api.json.output(),
     )
     api.toolchain.strip_runtimes(
-        name="generate runtime.json",
+        "generate runtime.json",
         spec=runtime_result.stdout,
         path=pkg_dir.join("lib"),
         build_id_subpath="debug/.build-id",
@@ -246,6 +246,13 @@ def RunSteps(api, repository, branch, revision, package, builders):
             if use_breakpad
             else None
         ),
+    )
+
+    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+    api.file.copy(
+        "distribute llvm-profdata",
+        source=build_dir.join("build", host_triple, "llvm", "bin", "llvm-profdata"),
+        dest=pkg_dir.join("bin"),
     )
 
     digest = api.archive.upload(pkg_dir, output_property="isolated")
