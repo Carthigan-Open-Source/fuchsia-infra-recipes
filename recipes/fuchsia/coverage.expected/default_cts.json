@@ -2285,7 +2285,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/tmp_tmp_4",
-      "[CLEANUP]/coverage"
+      "[CLEANUP]/coverage/fidl_mangled_to_api_mapping.json"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,

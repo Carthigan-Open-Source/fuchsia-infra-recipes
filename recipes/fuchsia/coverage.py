@@ -402,7 +402,7 @@ def process_coverage(
                 api.file.move(
                     "move FIDL API mapping list to output dir",
                     fidl_api_mapping_list,
-                    output_dir,
+                    output_dir.join(FIDL_API_MAPPING_LIST),
                 )
         # As mentioned in the comment about llvm_output_dir, copy style.css to
         # the output_dir to make the relative paths in the html files work.
