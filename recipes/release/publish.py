@@ -114,11 +114,10 @@ def RunSteps(api, props):
                 channel_info.channel,
             ),
             cmd,
-            infra_step=True,
             ok_ret=(0, 1),
         )
         if step.retcode:
-            step.presentation.status = api.step.EXCEPTION
+            step.presentation.status = api.step.FAILURE
             unsuccessful_channels.append(channel_info)
         else:
             step.presentation.links["proposal"] = step.json.output["proposal"]
@@ -140,7 +139,7 @@ def RunSteps(api, props):
             )
 
     if unsuccessful_channels:
-        api.python.infra_failing_step(
+        api.python.failing_step(
             "failed to %s for %s"
             % (step_msg, pluralize("channel", len(unsuccessful_channels))),
             "see `propose release` stdouts for full failure details",
@@ -302,7 +301,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("failed_publish", status="infra_failure")
+        api.status_check.test("failed_publish", status="failure")
         + api.properties(
             channels=[
                 {"product_shortname": "product", "channel": "old-channel"},

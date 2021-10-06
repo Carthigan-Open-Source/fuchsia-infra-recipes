@@ -222,7 +222,6 @@
       "-switch-channel",
       "switch-channel"
     ],
-    "infra_step": true,
     "name": "propose release for product 1.20210101.0.1 to channel",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",

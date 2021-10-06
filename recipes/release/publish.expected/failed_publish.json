@@ -217,13 +217,12 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "propose release for product 1.20210101.0.1 to old-channel",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -239,7 +238,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "propose release for product 1.20210101.0.1 to new-channel",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -323,16 +321,16 @@
       "-u",
       "import sys; sys.exit(1)"
     ],
-    "infra_step": true,
     "name": "failed to propose release for 1 channel",
     "~followup_annotations": [
       "@@@STEP_TEXT@see `propose release` stdouts for full failure details@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "failure": {
-      "humanReason": "Infra Failure: Step('failed to propose release for 1 channel') (retcode: 1)"
+      "failure": {},
+      "humanReason": "Step('failed to propose release for 1 channel') (retcode: 1)"
     },
     "name": "$result"
   }
