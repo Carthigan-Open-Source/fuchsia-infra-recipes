@@ -7,13 +7,13 @@ from recipe_engine.config import ConfigGroup, Enum, Single
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -76,9 +76,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
             pkgs.add_package("fuchsia/third_party/clang/${platform}", clang_instance)
             api.cipd.ensure(clang_dir, pkgs)
         elif clang_toolchain["type"] == "isolated":
-            api.isolated.download(
-                "download", isolated_hash=clang_instance, output_dir=clang_dir
-            )
+            api.archive.download(isolated_hash=clang_instance, output_dir=clang_dir)
         else:  # pragma: no cover
             assert False, "unsupported clang_toolchain package type"
 

@@ -10,6 +10,7 @@ from recipe_engine.recipe_api import Property
 import re
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -218,7 +219,7 @@ def RunSteps(api, repository, branch, revision, package):
         ),
     )
 
-    api.upload.upload_isolated(pkg_dir)
+    api.archive.upload(pkg_dir, output_property="isolated")
 
     # package rust
     step_result = api.step(

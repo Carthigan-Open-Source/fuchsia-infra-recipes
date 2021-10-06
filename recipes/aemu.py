@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -107,7 +108,7 @@ def RunSteps(api, platform):
 
     pkg_dir = qemu_dir.join("objs", "distribution", "emulator")
 
-    api.upload.upload_isolated(pkg_dir)
+    api.archive.upload(pkg_dir, output_property="isolated")
 
     if is_prod:
         if not platform:

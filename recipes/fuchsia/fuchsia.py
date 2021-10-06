@@ -49,7 +49,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/experimental",
     "fuchsia/fuchsia",
     "fuchsia/fxt",
     "fuchsia/recipe_testing",
@@ -61,7 +60,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -349,18 +347,12 @@ def display_performance_results(
     if results_without_cl:
         dir_to_upload = dest_dir
         dirs_to_display = [without_cl_dir, with_cl_dir]
-        property_name = (
-            "perfcompare_dataset_digest"
-            if api.experimental.rbe_cas
-            else "perfcompare_dataset_hash"
-        )
+        property_name = "perfcompare_dataset_digest"
         display_step_name = "compare perf test results without and with CL"
     else:
         dir_to_upload = with_cl_dir
         dirs_to_display = [with_cl_dir]
-        property_name = (
-            "perf_dataset_digest" if api.experimental.rbe_cas else "perf_dataset_hash"
-        )
+        property_name = "perf_dataset_digest"
         display_step_name = "summary of perf test results"
 
     with api.step.nest("aggregate task outputs into single directory") as presentation:
@@ -378,10 +370,7 @@ def display_performance_results(
         presentation.properties[property_name] = dataset_hash
         # Consumers also need to know *which* isolate server the dataset is
         # stored on.
-        if api.experimental.rbe_cas:
-            presentation.properties["cas_instance"] = api.cas.instance
-        else:
-            presentation.properties["isolate_server"] = api.isolated.isolate_server
+        presentation.properties["cas_instance"] = api.cas.instance
 
     api.python(
         display_step_name,
@@ -491,17 +480,6 @@ def GenTests(api):
         output_props={
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
-            "fint_params": 'field: "value"',
-        },
-        status="SUCCESS",
-    )
-    child_build_using_cas = api.subbuild.ci_build_message(
-        builder="builder-subbuild",
-        input_props={"parent_id": "123123"},
-        output_props={
-            "checkout_root": "/checkout/root",
-            "integration-revision-count": 1,
             "test_orchestration_inputs_digest": "abc",
             "fint_params": 'field: "value"',
         },
@@ -512,7 +490,7 @@ def GenTests(api):
         output_props={
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="FAILURE",
     )
@@ -529,7 +507,7 @@ def GenTests(api):
         output_props={
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="FAILURE",
     )
@@ -539,7 +517,7 @@ def GenTests(api):
         output_props={
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="INFRA_FAILURE",
     )
@@ -559,8 +537,7 @@ def GenTests(api):
 
     yield (
         test("successful_build_and_test")
-        + api.properties(**{"experimental.rbe_cas": True})
-        + api.subbuild.child_build_steps(builds=[child_build_using_cas])
+        + api.subbuild.child_build_steps(builds=[child_build])
         + spec_data(gcs_bucket="gcs-bucket", variants=["profile"])
         + test_step_data(use_cas=True)
     )
@@ -776,8 +753,8 @@ def GenTests(api):
                     output_props={
                         "checkout_root": "/checkout/root",
                         "integration-revision-count": 1,
-                        "test_orchestration_inputs_hash": "abc",
-                        "test_orchestration_inputs_hash_without_cl": "efg",
+                        "test_orchestration_inputs_digest": "abc",
+                        "test_orchestration_inputs_digest_without_cl": "efg",
                     },
                     status="SUCCESS",
                 )

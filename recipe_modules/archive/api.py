@@ -16,10 +16,7 @@ class ArchiveTree(object):
     def __init__(self, root, api):
         """See ArchiveApi.tree for the public constructor."""
         # Symlinks don't work with cas, so only use a symlink_tree if using isolate.
-        if api.experimental.rbe_cas:
-            self._tree = api.archive.hardlink_tree(root)
-        else:
-            self._tree = api.file.symlink_tree(root)
+        self._tree = api.archive.hardlink_tree(root)
 
     @property
     def root(self):
@@ -65,37 +62,16 @@ class ArchiveApi(recipe_api.RecipeApi):
             output_property (str): The name of the output property to set with
                 the isolated hash.
         """
-        if self.m.experimental.rbe_cas:
-            return self.upload_cas(
-                staging_dir,
-                upload_paths,
-                step_name,
-                output_property,
-            )
-        isolated = self.m.isolated.isolated(staging_dir)
-        upload_paths = upload_paths or [self.m.upload.DirectoryPath(staging_dir)]
-        for path in upload_paths:
-            path.add_to_package(isolated)
-
-        if not output_property:
-            return isolated.archive(step_name or "isolate")
-        with self.m.step.nest(step_name or "isolated") as step:
-            isolated_hash = isolated.archive("isolate")
-
-            step.presentation.properties[output_property] = isolated_hash
-
-            return isolated_hash
+        return self.upload_cas(
+            staging_dir,
+            upload_paths,
+            step_name,
+            output_property,
+        )
 
     def download(self, isolated_hash, output_dir, step_name=None):
         """Downloads the archive with the isolated_hash into output_dir."""
-        if self.m.experimental.rbe_cas:
-            self.download_cas(isolated_hash, output_dir, step_name)
-        else:
-            self.m.isolated.download(
-                step_name or "download",
-                isolated_hash=isolated_hash,
-                output_dir=output_dir,
-            )
+        self.download_cas(isolated_hash, output_dir, step_name)
 
     def upload_cas(
         self,

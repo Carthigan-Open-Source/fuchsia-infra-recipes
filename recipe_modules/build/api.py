@@ -574,17 +574,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def test_orchestration_inputs_property_name(self, without_cl):
         if without_cl:
-            return (
-                _TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
-                if self.m.experimental.rbe_cas
-                else _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
-            )
+            return _TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
         else:
-            return (
-                _TestOrchestrationInputs.DIGEST_PROPERTY
-                if self.m.experimental.rbe_cas
-                else _TestOrchestrationInputs.HASH_PROPERTY
-            )
+            return _TestOrchestrationInputs.DIGEST_PROPERTY
 
     @cached_property
     def _clang_toolchain_dir(self):

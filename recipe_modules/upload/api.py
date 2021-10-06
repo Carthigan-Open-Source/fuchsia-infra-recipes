@@ -244,18 +244,3 @@ class UploadApi(recipe_api.RecipeApi):
                 step.presentation.properties.update(search_tag)
 
             return cipd_pin.instance_id
-
-    def upload_isolated(self, staging_dir, upload_paths=None):
-        """Returns the hash of the isolated tree created from the provided
-        staging_dir."""
-        isolated = self.m.isolated.isolated(staging_dir)
-        upload_paths = upload_paths or [DirectoryPath(staging_dir)]
-        for path in upload_paths:
-            path.add_to_package(isolated)
-
-        with self.m.step.nest("isolated") as step:
-            isolated_hash = isolated.archive("isolate")
-
-            step.presentation.properties["isolated"] = isolated_hash
-
-            return isolated_hash

@@ -269,7 +269,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
       "--link-json",
       "{\"[START_DIR]/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/not-default/linux_arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/path/to/a/dep\"]}"
     ],
@@ -281,7 +281,7 @@
   },
   {
     "cmd": [],
-    "name": "shard NAME.install infra/tools/luci/isolated",
+    "name": "shard NAME.install infra/tools/luci/cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -296,10 +296,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
+      "[CACHE]/cipd/infra/tools/luci/cas/cas_module_pin"
     ],
     "infra_step": true,
-    "name": "shard NAME.install infra/tools/luci/isolated.ensure package directory",
+    "name": "shard NAME.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -309,24 +309,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin",
+      "[CACHE]/cipd/infra/tools/luci/cas/cas_module_pin",
       "-ensure-file",
-      "infra/tools/luci/isolated/${platform} isolated_module_pin",
+      "infra/tools/luci/cas/${platform} cas_module_pin",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "shard NAME.install infra/tools/luci/isolated.ensure_installed",
+    "name": "shard NAME.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-isolated_module_\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-cas_module_pin--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -336,30 +336,43 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/cas_module_pin/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
     "name": "shard NAME.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/isolate_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "shard NAME.remove isolate tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
     "name": "task requests",
     "~followup_annotations": [
-      "@@@STEP_TEXT@[{'priority': '200', 'task_slices': [{'expiration_secs': '0', 'wait_for_capacity': False, 'properties': {'outputs': ['serial.log', 'out'], 'inputs_ref': {'isolatedserver': 'https://example.isolateserver.appspot.com', 'namespace': 'default-gzip', 'isolated': '[dummy hash]'}, 'io_timeout_secs': '0', 'cipd_input': {'packages': [{'path': '.', 'version': 'latest', 'package_name': 'infra/tools/luci-auth/${platform}'}, {'path': 'qemu', 'version': 'git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337', 'package_name': 'fuchsia/third_party/qemu/${platform}'}]}, 'grace_period_secs': '30', 'dimensions': [{'value': 'arm64', 'key': 'cpu'}, {'value': '1', 'key': 'kvm'}, {'value': 'Debian', 'key': 'os'}, {'value': u'fuchsia.tests', 'key': 'pool'}], 'relative_cwd': '', 'idempotent': False, 'command': ['./luci-auth', 'context', '--', './botanist', '-level', 'trace', 'run', '-images', 'gs://fuchsia-artifacts/builds/0/images/images.json', '-timeout', '0s', '-netboot', '-config', './qemu.json', './testrunner', '-level', 'debug', '-out-dir', 'out', '-snapshot-output', 'snapshot.zip', '-use-runtests', '-per-test-timeout', '1s', 'tests.json'], 'env': [{'value': 'llvm-symbolizer', 'key': 'ASAN_SYMBOLIZER_PATH'}, {'value': './bootserver_new', 'key': 'BOOTSERVER_PATH'}, {'value': '//boards/foo.gni', 'key': 'BUILD_BOARD'}, {'value': '1337000001', 'key': 'BUILD_CREATE_TIME'}, {'value': '//products/bringup.gni', 'key': 'BUILD_PRODUCT'}, {'value': 'arm64', 'key': 'BUILD_TARGET'}, {'value': 'build-type', 'key': 'BUILD_TYPE'}, {'value': 'QEMU', 'key': 'FUCHSIA_DEVICE_TYPE'}, {'value': '${ISOLATED_OUTDIR}', 'key': 'FUCHSIA_TEST_OUTDIR'}, {'value': 'gs://fuchsia-artifacts/builds/0/images/images.json', 'key': 'IMAGE_MANIFEST_PATH'}, {'value': 'llvm-symbolizer', 'key': 'LSAN_SYMBOLIZER_PATH'}, {'value': '0.20200531.0.1', 'key': 'RELEASE_VERSION'}, {'value': '${SWARMING_BOT_FILE}', 'key': 'SWARMING_BOT_FILE'}, {'value': 'llvm-symbolizer', 'key': 'UBSAN_SYMBOLIZER_PATH'}], 'containment': {'lower_priority': False, 'limit_processes': '0', 'containment_type': 'NONE', 'limit_total_committed_memory': '0'}, 'execution_timeout_secs': '0', 'env_prefixes': []}}], 'name': 'NAME', 'service_account': 'foo@bar.com', 'tags': ['board://boards/foo.gni', 'build_type:build-type', 'product://products/bringup.gni', 'role:tester', 'task_name:NAME', 'test_environment_name:QEMU-arm64', 'variants:asan', 'variants:host-asan']}]@@@"
+      "@@@STEP_TEXT@[{'priority': '200', 'task_slices': [{'expiration_secs': '0', 'wait_for_capacity': False, 'properties': {'outputs': ['serial.log', 'out'], 'cas_input_root': {'cas_instance': 'projects/example-cas-server/instances/default_instance', 'digest': {'size_bytes': '0', 'hash': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}}, 'cipd_input': {'packages': [{'path': '.', 'version': 'latest', 'package_name': 'infra/tools/luci-auth/${platform}'}, {'path': 'qemu', 'version': 'git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337', 'package_name': 'fuchsia/third_party/qemu/${platform}'}]}, 'io_timeout_secs': '0', 'grace_period_secs': '30', 'dimensions': [{'value': 'arm64', 'key': 'cpu'}, {'value': '1', 'key': 'kvm'}, {'value': 'Debian', 'key': 'os'}, {'value': u'fuchsia.tests', 'key': 'pool'}], 'relative_cwd': '', 'idempotent': False, 'command': ['./luci-auth', 'context', '--', './botanist', '-level', 'trace', 'run', '-images', 'gs://fuchsia-artifacts/builds/0/images/images.json', '-timeout', '0s', '-netboot', '-config', './qemu.json', './testrunner', '-level', 'debug', '-out-dir', 'out', '-snapshot-output', 'snapshot.zip', '-use-runtests', '-per-test-timeout', '1s', 'tests.json'], 'env': [{'value': 'llvm-symbolizer', 'key': 'ASAN_SYMBOLIZER_PATH'}, {'value': './bootserver_new', 'key': 'BOOTSERVER_PATH'}, {'value': '//boards/foo.gni', 'key': 'BUILD_BOARD'}, {'value': '1337000001', 'key': 'BUILD_CREATE_TIME'}, {'value': '//products/bringup.gni', 'key': 'BUILD_PRODUCT'}, {'value': 'arm64', 'key': 'BUILD_TARGET'}, {'value': 'build-type', 'key': 'BUILD_TYPE'}, {'value': 'QEMU', 'key': 'FUCHSIA_DEVICE_TYPE'}, {'value': '${ISOLATED_OUTDIR}', 'key': 'FUCHSIA_TEST_OUTDIR'}, {'value': 'gs://fuchsia-artifacts/builds/0/images/images.json', 'key': 'IMAGE_MANIFEST_PATH'}, {'value': 'llvm-symbolizer', 'key': 'LSAN_SYMBOLIZER_PATH'}, {'value': '0.20200531.0.1', 'key': 'RELEASE_VERSION'}, {'value': '${SWARMING_BOT_FILE}', 'key': 'SWARMING_BOT_FILE'}, {'value': 'llvm-symbolizer', 'key': 'UBSAN_SYMBOLIZER_PATH'}], 'containment': {'lower_priority': False, 'limit_processes': '0', 'containment_type': 'NONE', 'limit_total_committed_memory': '0'}, 'execution_timeout_secs': '0', 'env_prefixes': []}}], 'name': 'NAME', 'service_account': 'foo@bar.com', 'tags': ['board://boards/foo.gni', 'build_type:build-type', 'product://products/bringup.gni', 'role:tester', 'task_name:NAME', 'test_environment_name:QEMU-arm64', 'variants:asan', 'variants:host-asan']}]@@@"
     ]
   },
   {

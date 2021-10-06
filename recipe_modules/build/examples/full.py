@@ -231,7 +231,7 @@ def RunSteps(
         test_orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
             build_results, task_requests, include_generated_sources=True
         )
-        test_orchestration_inputs.isolate()
+        test_orchestration_inputs.upload()
         api.build.download_test_orchestration_inputs("")
         api.build.test_orchestration_inputs_property_name(False)
         api.build.test_orchestration_inputs_property_name(True)
@@ -340,7 +340,7 @@ def GenTests(api):
     )
     yield api.build.test(
         "extract_artifacts",
-        properties={"extract_artifacts": True, "experimental.rbe_cas": True},
+        properties={"extract_artifacts": True},
     ) + download_orchestration_inputs
 
     yield api.build.test(

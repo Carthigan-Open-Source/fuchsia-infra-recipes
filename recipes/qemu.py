@@ -7,6 +7,7 @@ from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -547,7 +548,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
     assert qemu_version, "Cannot determine QEMU version"
 
     # Upload the installation to isolate.
-    isolated_hash = api.upload.upload_isolated(install_dir)
+    isolated_hash = api.archive.upload(install_dir, output_property="isolated")
     api.step.active_result.presentation.step_text = isolated_hash
 
     if prod:

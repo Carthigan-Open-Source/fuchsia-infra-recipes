@@ -10,6 +10,7 @@ from google.protobuf import json_format
 import re
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -137,7 +138,7 @@ def RunSteps(api):
     cmake_version = m.group(1)
 
     # Upload the installation to isolate.
-    api.upload.upload_isolated(pkg_dir)
+    api.archive.upload(pkg_dir, output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.

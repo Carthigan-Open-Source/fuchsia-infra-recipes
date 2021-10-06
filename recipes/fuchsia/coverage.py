@@ -506,7 +506,7 @@ def GenTests(api):
         builder="profile-builder",
         output_props={
             "test-swarming-task-ids": ["610", "710", "810", "910"],
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
             "checkout_root": "/checkout/root",
         },
         status="SUCCESS",
@@ -515,7 +515,7 @@ def GenTests(api):
         build_id=8945511751514863185,
         builder="profile-builder2",
         output_props={
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
             "checkout_root": "/some/other/checkout/root",
         },
         status="SUCCESS",

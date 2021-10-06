@@ -488,7 +488,7 @@
       "@@@STEP_LOG_LINE@json.output@            \"checkout_root\": \"/checkout/root\", @@@",
       "@@@STEP_LOG_LINE@json.output@            \"fint_params\": \"field: \\\"value\\\"\", @@@",
       "@@@STEP_LOG_LINE@json.output@            \"integration-revision-count\": 1, @@@",
-      "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
       "@@@STEP_LOG_LINE@json.output@        \"status\": \"SUCCESS\"@@@",

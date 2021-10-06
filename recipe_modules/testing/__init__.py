@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/experimental",
     "fuchsia/status_check",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",

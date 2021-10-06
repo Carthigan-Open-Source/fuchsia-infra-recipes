@@ -176,24 +176,23 @@ class _TestOrchestrationInputs(object):
 
         return cls(**kwargs)
 
-    def isolate(self):
-        """Uploads to isolate.
+    def upload(self):
+        """Uploads to CAS.
 
         Returns:
-          (str) Isolated hash or cas digest.
+          (str) CAS digest.
         """
         with self._api.step.nest("isolate test orchestration inputs"):
             root = self._api.path.mkdtemp("test_orchestration_inputs")
             symlink_tree = self._api.archive.tree(root)
             self._symlink(symlink_tree, root)
             symlink_tree.create_links("create links")
-            hash_or_digest = self._api.archive.upload(root)
-            if self._api.experimental.rbe_cas:
-                # When using CAS, files are copied into the tree instead of
-                # linked, so remove the tree after uploading it to save disk
-                # space.
-                self._api.file.rmtree("remove archive tree", root)
-            return hash_or_digest
+            digest = self._api.archive.upload(root)
+            # When using CAS, files are copied into the tree instead of
+            # linked, so remove the tree after uploading it to save disk
+            # space.
+            self._api.file.rmtree("remove archive tree", root)
+            return digest
 
     def _symlink(self, symlink_tree, root):
         """Adds TestOrchestrationInputs to a SymlinkTree.

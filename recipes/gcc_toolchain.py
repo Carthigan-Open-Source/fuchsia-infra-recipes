@@ -10,6 +10,7 @@ import pipes
 import re
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -449,7 +450,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         cipd_git_repository += ",<salt>"
         cipd_git_revision += ",%s" % RECIPE_SALT
 
-    isolated = api.upload.upload_isolated(pkg_dir)
+    isolated = api.archive.upload(pkg_dir, output_property="isolated")
 
     # The prod builders actually publish to CIPD.  The CI builders may run
     # quicker and they are the ones that trigger the test builds using the

@@ -445,7 +445,7 @@ def postprocess_build(
             task_requests,
             include_generated_sources=("profile" in spec.build.variants),
         )
-        orchestration_inputs_hash = orchestration_inputs.isolate()
+        orchestration_inputs_hash = orchestration_inputs.upload()
         step_result = api.step("logging orchestration_inputs_hash", cmd=None)
         dest_property = api.build.test_orchestration_inputs_property_name(without_cl)
         step_result.presentation.properties[dest_property] = orchestration_inputs_hash

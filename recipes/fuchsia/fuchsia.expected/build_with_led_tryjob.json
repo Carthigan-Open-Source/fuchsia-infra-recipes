@@ -442,8 +442,8 @@
       "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@  \"output\": {@@@",
       "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@    \"properties\": {@@@",
       "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@      \"integration-revision-count\": 1.0, @@@",
-      "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@      \"checkout_root\": \"/checkout/root\", @@@",
-      "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@      \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@      \"test_orchestration_inputs_digest\": \"abc\", @@@",
+      "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@      \"checkout_root\": \"/checkout/root\"@@@",
       "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@    }@@@",
       "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@  }, @@@",
       "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@  \"input\": {@@@",
@@ -515,7 +515,7 @@
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"checkout_root\": \"/checkout/root\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"integration-revision-count\": 1.0, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"status\": \"FAILURE\", @@@",
@@ -544,7 +544,7 @@
       "spec_revision=\"deadbeef\""
     ],
     "name": "build.led edit",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 20, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"chromium-review.googlesource.com\", \n\"patchset\": \"7\", \n\"project\": \"fuchsia\"\n}\n]\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"integration-revision-count\": 1.0, \n\"test_orchestration_inputs_hash\": \"abc\"\n}\n}, \n\"status\": \"FAILURE\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 20, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"chromium-review.googlesource.com\", \n\"patchset\": \"7\", \n\"project\": \"fuchsia\"\n}\n]\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"integration-revision-count\": 1.0, \n\"test_orchestration_inputs_digest\": \"abc\"\n}\n}, \n\"status\": \"FAILURE\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -594,7 +594,7 @@
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"checkout_root\": \"/checkout/root\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"integration-revision-count\": 1.0, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"status\": \"FAILURE\", @@@",
@@ -618,7 +618,7 @@
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
     ],
     "name": "build.led edit-cr-cl",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 20, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"chromium-review.googlesource.com\", \n\"patchset\": \"7\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"parent_id\": \"led/user_example.com/abc123\", \n\"spec_revision\": \"deadbeef\"\n}\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"integration-revision-count\": 1.0, \n\"test_orchestration_inputs_hash\": \"abc\"\n}\n}, \n\"status\": \"FAILURE\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 20, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"chromium-review.googlesource.com\", \n\"patchset\": \"7\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"parent_id\": \"led/user_example.com/abc123\", \n\"spec_revision\": \"deadbeef\"\n}\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"integration-revision-count\": 1.0, \n\"test_orchestration_inputs_digest\": \"abc\"\n}\n}, \n\"status\": \"FAILURE\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -668,7 +668,7 @@
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"checkout_root\": \"/checkout/root\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"integration-revision-count\": 1.0, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"status\": \"FAILURE\", @@@",
@@ -693,7 +693,7 @@
       "abc123"
     ],
     "name": "build.led edit (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 20, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"parent_id\": \"led/user_example.com/abc123\", \n\"spec_revision\": \"deadbeef\"\n}\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"integration-revision-count\": 1.0, \n\"test_orchestration_inputs_hash\": \"abc\"\n}\n}, \n\"status\": \"FAILURE\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 20, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"parent_id\": \"led/user_example.com/abc123\", \n\"spec_revision\": \"deadbeef\"\n}\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"integration-revision-count\": 1.0, \n\"test_orchestration_inputs_digest\": \"abc\"\n}\n}, \n\"status\": \"FAILURE\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -743,7 +743,7 @@
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"checkout_root\": \"/checkout/root\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"integration-revision-count\": 1.0, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"status\": \"FAILURE\", @@@",
@@ -770,7 +770,7 @@
       "-modernize"
     ],
     "name": "build.led launch",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 20, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"parent_id\": \"led/user_example.com/abc123\", \n\"spec_revision\": \"deadbeef\"\n}\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"integration-revision-count\": 1.0, \n\"test_orchestration_inputs_hash\": \"abc\"\n}\n}, \n\"status\": \"FAILURE\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 20, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"parent_id\": \"led/user_example.com/abc123\", \n\"spec_revision\": \"deadbeef\"\n}\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"integration-revision-count\": 1.0, \n\"test_orchestration_inputs_digest\": \"abc\"\n}\n}, \n\"status\": \"FAILURE\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -914,8 +914,8 @@
       "@@@STEP_LOG_LINE@build.proto.json@  \"output\": {@@@",
       "@@@STEP_LOG_LINE@build.proto.json@    \"properties\": {@@@",
       "@@@STEP_LOG_LINE@build.proto.json@      \"integration-revision-count\": 1.0, @@@",
-      "@@@STEP_LOG_LINE@build.proto.json@      \"checkout_root\": \"/checkout/root\", @@@",
-      "@@@STEP_LOG_LINE@build.proto.json@      \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"test_orchestration_inputs_digest\": \"abc\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"checkout_root\": \"/checkout/root\"@@@",
       "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
       "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
       "@@@STEP_LOG_LINE@build.proto.json@  \"input\": {@@@",

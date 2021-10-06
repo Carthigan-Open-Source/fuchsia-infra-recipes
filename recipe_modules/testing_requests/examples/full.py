@@ -275,7 +275,7 @@ def GenTests(api):
     )
 
     yield test("aemu") + api.properties(
-        **{"experimental.rbe_cas": True, "device_type": "AEMU"}
+        **{"device_type": "AEMU"}
     )
 
     yield test("gce_not_enabled") + api.properties(

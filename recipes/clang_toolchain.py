@@ -12,6 +12,7 @@ from google.protobuf import json_format
 import re
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -23,7 +24,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -238,13 +238,13 @@ def RunSteps(api, repository, revision, platform):
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
                 pkgs.add_package("infra/ninja/${platform}", "version:1.9.0")
                 # TODO(phosek): Switch to CIPD package once we have it.
-                api.isolated.download(
-                    "msys",
+                api.archive.download(
+                    step_name="msys",
                     isolated_hash="7b23533856ac8a1a2fec614e71df22cc065c7448",
                     output_dir=cipd_dir.join("msys"),
                 )
-                api.isolated.download(
-                    "clang",
+                api.archive.download(
+                    step_name="clang",
                     isolated_hash="fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
                     output_dir=cipd_dir,
                 )
@@ -691,7 +691,7 @@ def RunSteps(api, repository, revision, platform):
         stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
     )
 
-    isolated = api.upload.upload_isolated(pkg_dir)
+    isolated = api.archive.upload(pkg_dir)
 
     if prod:
         # The published package has the same name for every platform.

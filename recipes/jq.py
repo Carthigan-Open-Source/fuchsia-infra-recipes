@@ -6,6 +6,7 @@
 
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/status_check",
     "fuchsia/upload",
@@ -138,7 +139,7 @@ def RunSteps(api):
         )
 
     if api.buildbucket.builder_id.bucket == "ci":
-        api.upload.upload_isolated(install_dir)
+        api.archive.upload(install_dir, output_property="isolated")
     if api.buildbucket.builder_id.bucket == "prod":
         # TODO: factor this out into a host_build recipe module.
         platform = "%s-%s" % (

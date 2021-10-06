@@ -386,10 +386,8 @@ class Task(swarming_retry_api.TriggeredTask):
         assert attempt.result
         result = attempt.result
 
-        if self._api.experimental.rbe_cas and result.cas_outputs:
+        if result.cas_outputs:
             attempt.task_outputs_link = result.cas_outputs.url
-        elif result.isolated_outputs:
-            attempt.task_outputs_link = result.isolated_outputs.url
 
         @attr.s
         class _LogToProcess(object):

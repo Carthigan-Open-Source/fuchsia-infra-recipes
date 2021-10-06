@@ -396,13 +396,11 @@ class TaskRequester(object):
         )
         if service_account:
             request = request.with_service_account(service_account)
-        if self._api.experimental.rbe_cas:
-            request_slice = request[0].with_cas_input_root(isolated_hash)
-        else:
-            request_slice = request[0].with_isolated(isolated_hash)
         return request.with_slice(
             0,
-            request_slice.with_command(cmd)
+            request[0]
+            .with_command(cmd)
+            .with_cas_input_root(isolated_hash)
             .with_dimensions(**dimensions)
             .with_expiration_secs(self._swarming_expiration_timeout_secs)
             .with_io_timeout_secs(self._swarming_io_timeout_secs)
@@ -670,10 +668,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             isolate_tree.root,
             step_name="isolate build artifacts",
         )
-        if self.m.experimental.rbe_cas:
-            # When using CAS, files are copied into the isolate_tree instead of
-            # linked, so remove the tree after uploading it to save disk space.
-            self.m.file.rmtree("remove isolate tree", isolate_tree.root)
+        # When using CAS, files are copied into the isolate_tree instead of
+        # linked, so remove the tree after uploading it to save disk space.
+        self.m.file.rmtree("remove isolate tree", isolate_tree.root)
         return hash_or_digest
 
     def _zbi_key(self, build_results, pave=True):
