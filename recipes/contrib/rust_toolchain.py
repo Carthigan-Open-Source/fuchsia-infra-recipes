@@ -3,10 +3,11 @@
 # found in the LICENSE file.
 """Recipe for building Rust toolchain."""
 
+import re
+import contextlib
+
 from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
-
-import re
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -17,7 +18,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
-    "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "recipe_engine/cipd",
@@ -57,9 +57,9 @@ def RunSteps(api, repository, branch, revision, package, builders):
     ) and not api.platform.is_win
     if use_goma:
         api.goma.ensure()
-        goma_context = api.goma.build_with_goma
+        goma_context = api.goma.build_with_goma()
     else:
-        goma_context = api.nullcontext
+        goma_context = contextlib.nullcontext()
 
     if not revision:
         revision = api.git.get_remote_branch_head(repository, branch)
@@ -103,7 +103,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
     pkg_dir = staging_dir.join("rust")
     api.file.ensure_directory("create pkg_dir", pkg_dir)
 
-    with api.macos_sdk(), goma_context():
+    with api.macos_sdk(), goma_context:
         if api.platform.name == "linux":
             host_sysroot = cipd_dir.join(host_platform)
         elif api.platform.name == "mac":

@@ -3,9 +3,10 @@
 # found in the LICENSE file.
 """Recipe for building LLVM."""
 
-from recipe_engine.recipe_api import Property
-
+import contextlib
 import re
+
+from recipe_engine.recipe_api import Property
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -15,7 +16,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
-    "fuchsia/nullcontext",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -98,10 +98,10 @@ def RunSteps(api, repository, revision, platform, version, components):
     if use_goma:
         api.goma.ensure()
         ninja_jobs = api.goma.jobs
-        goma_context = api.goma.build_with_goma
+        goma_context = api.goma.build_with_goma()
     else:
         ninja_jobs = api.platform.cpu_count
-        goma_context = api.nullcontext
+        goma_context = contextlib.nullcontext()
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
@@ -134,7 +134,7 @@ def RunSteps(api, repository, revision, platform, version, components):
         revision = api.git.checkout(repository, llvm_dir, ref=revision)
 
     # build llvm
-    with api.macos_sdk(), goma_context():
+    with api.macos_sdk(), goma_context:
         targets = PLATFORM_TO_TRIPLE[platform]
         for triple in targets:
             build_dir = staging_dir.join("llvm_%s_build_dir" % triple.replace("-", "_"))

@@ -10,6 +10,7 @@
 # pylint: disable=no-member, not-an-iterable, not-context-manager
 # pylint: disable=unsubscriptable-object
 
+import contextlib
 import copy
 
 import attr
@@ -596,11 +597,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             A FuchsiaBuildResults, representing the build.
         """
         if incremental:
-            cache_ctx = lambda: self.m.cache.guard("incremental")
+            cache_ctx = self.m.cache.guard("incremental")
         else:
-            cache_ctx = self.m.nullcontext
+            cache_ctx = contextlib.nullcontext()
 
-        with self.m.step.nest("build") as presentation, cache_ctx(), self.m.macos_sdk():
+        with self.m.step.nest("build") as presentation, self.m.macos_sdk(), cache_ctx:
             fint_params = self.m.file.read_text(
                 "read fint params",
                 checkout.root_dir.join(fint_params_path),
@@ -782,9 +783,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """
         if gn_results.fint_set_artifacts.use_goma:
             self.m.goma.set_path(self.m.path.dirname(gn_results.tool("goma_ctl")))
-            goma_context = self.m.goma.build_with_goma
+            goma_context = self.m.goma.build_with_goma()
         else:
-            goma_context = self.m.nullcontext
+            goma_context = contextlib.nullcontext()
 
         if gn_results.fint_set_artifacts.enable_rbe:
             self.m.rbe.set_path(
@@ -793,14 +794,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
             )
             self.m.rbe.set_config_path(gn_results.rbe_config_path)
-            rbe_context = self.m.rbe
+            rbe_context = self.m.rbe()
         else:
-            rbe_context = self.m.nullcontext
+            rbe_context = contextlib.nullcontext()
 
         context = copy.deepcopy(gn_results._fint_context)
         context.skip_ninja_noop_check = allow_dirty
 
-        with goma_context(), rbe_context():
+        with goma_context, rbe_context:
             fint_build_step = self._run_fint(
                 step_name="ninja",
                 command="build",

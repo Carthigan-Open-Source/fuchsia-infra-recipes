@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building GCC toolchain."""
 
+import contextlib
 import pipes
 import re
 
@@ -17,7 +18,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
-    "fuchsia/nullcontext",
     "fuchsia/toolchain",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -51,10 +51,10 @@ def RunSteps(api, props):
     if use_goma:  # pragma: no cover
         api.goma.ensure()
         compile_jobs = api.goma.jobs
-        goma_context = api.goma.build_with_goma
+        goma_context = api.goma.build_with_goma()
     else:
         compile_jobs = api.platform.cpu_count
-        goma_context = api.nullcontext
+        goma_context = contextlib.nullcontext()
 
     prod = api.buildbucket.builder_id.bucket == "prod"
 
@@ -221,7 +221,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "write tmp <limits.h>", mock_include_dir.join("limits.h"), "/* tmp */"
         )
 
-        with goma_context(), api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
+        with goma_context, api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
             for target, enable_targets in [
                 ("aarch64", "arm-eabi"),
                 ("x86_64", "x86_64-pep"),

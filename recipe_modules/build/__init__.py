@@ -14,7 +14,6 @@ DEPS = [
     "fuchsia/goma",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
-    "fuchsia/nullcontext",
     "fuchsia/rbe",
     "fuchsia/recipe_testing",
     "fuchsia/tar",

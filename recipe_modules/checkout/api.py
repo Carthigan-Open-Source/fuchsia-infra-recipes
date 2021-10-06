@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import contextlib
 import functools
 from future.moves.urllib.parse import urlparse
 
@@ -292,10 +293,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         # relevant in the general case of checking out a Jiri project, which is
         # why this logic is in this function and not in with_options().
         if incremental_build:
-            cache_ctx = lambda: self.m.cache.guard("incremental")
+            cache_ctx = self.m.cache.guard("incremental")
         else:
-            cache_ctx = self.m.nullcontext
-        with cache_ctx():
+            cache_ctx = contextlib.nullcontext()
+        with cache_ctx:
             self.with_options(
                 path,
                 manifest,

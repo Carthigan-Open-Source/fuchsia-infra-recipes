@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/gsutil",
     "fuchsia/jiri",
-    "fuchsia/nullcontext",
     "fuchsia/release",
     "fuchsia/sso",
     "recipe_engine/buildbucket",

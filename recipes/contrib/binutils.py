@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building binutils-gdb package."""
 
+import contextlib
 import re
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -14,7 +15,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
-    "fuchsia/nullcontext",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -44,10 +44,10 @@ def RunSteps(api):
     if use_goma:  # pragma: no cover
         api.goma.ensure()
         compile_jobs = api.goma.jobs
-        goma_context = api.goma.build_with_goma
+        goma_context = api.goma.build_with_goma()
     else:
         compile_jobs = api.platform.cpu_count
-        goma_context = api.nullcontext
+        goma_context = contextlib.nullcontext()
 
     run_tests = api.platform.name == "linux"  # Mac doesn't have dejagnu.
     # TODO(mcgrathr): gold and gdb test suites not happy.  Maybe care later.
@@ -237,7 +237,7 @@ exec %s "$@"
             "%s=%s" % item for item in host_compiler_args.items()
         )
 
-        with goma_context(), api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
+        with goma_context, api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
 
             lib_install_dir = api.path["start_dir"].join("libs")
             api.file.ensure_directory("create libs dir", lib_install_dir)

@@ -3,7 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Clang toolchain."""
 
-from contextlib import contextmanager
+import contextlib
+
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import Enum
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
@@ -18,7 +19,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
-    "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
@@ -102,7 +102,7 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             )
 
 
-@contextmanager
+@contextlib.contextmanager
 def resultdb_context(api, build_dir):
     try:
         yield
@@ -256,10 +256,10 @@ def RunSteps(
     if use_goma:
         api.goma.ensure()
         ninja_jobs = api.goma.jobs
-        goma_context = api.goma.build_with_goma
+        goma_context = api.goma.build_with_goma()
     else:
         ninja_jobs = api.platform.cpu_count
-        goma_context = api.nullcontext
+        goma_context = contextlib.nullcontext()
 
     # TODO: builders would ideally set this explicitly
     if do_2stage is None:
@@ -336,7 +336,7 @@ def RunSteps(
     target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
 
-    with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context():
+    with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context:
         if api.platform.name == "linux":
             target_sysroot = host_sysroot = cipd_dir.join("linux")
         elif api.platform.name == "mac":
