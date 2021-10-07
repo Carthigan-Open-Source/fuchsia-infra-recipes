@@ -441,7 +441,7 @@
       "git",
       "checkout",
       "-f",
-      "16cba3833152400b405d0a1c5c303120eb96f77f"
+      "64624883b15c122bb0ffe9b1d123660c2a67a16d"
     ],
     "cwd": "[START_DIR]/ml-compiler-opt",
     "infra_step": true,
@@ -570,32 +570,6 @@
     "name": "ml-compiler-opt.git.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "sed",
-      "-i",
-      "-e",
-      "3d",
-      "[START_DIR]/ml-compiler-opt/requirements.txt"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ml-compiler-opt.git.sed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

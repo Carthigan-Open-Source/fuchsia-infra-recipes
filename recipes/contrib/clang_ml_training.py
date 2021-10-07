@@ -51,8 +51,7 @@ PROPERTIES = {
 
 PLATFORM_TO_TARGET = {
     "linux-amd64": "x86_64-unknown-linux-gnu",
-    # TODO(phosek): linux-arm64 will only be supported in TensorFlow 2.6.0.
-    # "linux-arm64": "aarch64-unknown-linux-gnu",
+    "linux-arm64": "aarch64-unknown-linux-gnu",
     "mac-amd64": "x86_64-apple-darwin",
     "windows-amd64": "x86_64-pc-windows-msvc",
 }
@@ -79,12 +78,7 @@ def RunSteps(
             api.git.checkout(
                 "https://github.com/google/ml-compiler-opt",
                 path=ml_compiler_opt_dir,
-                ref="16cba3833152400b405d0a1c5c303120eb96f77f",
-            )
-            # TODO(phosek): Remove this once gym is removed as a dependency.
-            api.step(
-                "sed",
-                ["sed", "-i", "-e", "3d", ml_compiler_opt_dir.join("requirements.txt")],
+                ref="64624883b15c122bb0ffe9b1d123660c2a67a16d",
             )
 
         compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
