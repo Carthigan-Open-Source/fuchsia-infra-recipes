@@ -385,7 +385,7 @@
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/infra/gcsproxy/${platform}\", @@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\", @@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"git_revision:8581325a19353aa74d4b71b5f5ecd567af177e71\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"git_revision:8dbecb3c28c703cb6fef687d778fe69bcb570051\"@@@",
       "@@@STEP_LOG_LINE@requests@              }, @@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/third_party/qemu/${platform}\", @@@",
