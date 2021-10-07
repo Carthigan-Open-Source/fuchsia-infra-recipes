@@ -322,6 +322,16 @@ def RunSteps(api, props):
                 # here after that bug is fixed.
                 set_swarming_parent_run_id=False,
             )
+        with api.step.nest("collect image subbuilds"):
+            image_builds = api.subbuild.collect(
+                build_ids=[b.build_id for b in image_builds.values()],
+            )
+        # Display SDK builds status and show failures on UI, if any.
+        api.display_util.display_builds(
+            step_name="display image subbuilds",
+            builds=[b.build_proto for b in image_builds.values()],
+            raise_on_failure=True,
+        )
 
     with api.step.nest("launch SDK subbuilds") as presentation:
         sdk_builds = api.subbuild.launch(
@@ -451,19 +461,6 @@ def RunSteps(api, props):
         )
     with api.step.nest("test gn sdk"):
         api.python("run gn tests", test_workspace_dir.join("run.py"), timeout=60 * 60)
-
-    if image_builds:
-        with api.step.nest("collect image subbuilds"):
-            image_builds = api.subbuild.collect(
-                build_ids=[b.build_id for b in image_builds.values()],
-            )
-
-        # Display SDK builds status and show failures on UI, if any.
-        api.display_util.display_builds(
-            step_name="display image subbuilds",
-            builds=[b.build_proto for b in image_builds.values()],
-            raise_on_failure=True,
-        )
 
     # Publish the core and GN SDK.
     #
@@ -931,8 +928,4 @@ def GenTests(api):
             companion_images=companion_images,
             ref_settings=ref_settings,
         )
-        + ci_subbuilds
-        + ci_image_builds_failure
-        + describe
-        + release_versions
     )
