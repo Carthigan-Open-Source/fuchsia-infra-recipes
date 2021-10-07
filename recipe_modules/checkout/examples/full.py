@@ -354,6 +354,13 @@ def GenTests(api):
         + api.checkout.source_info(source_info)
     )
 
+    yield (
+        api.buildbucket_util.test("min_rebase_distance_invalid_manifest")
+        + api.properties(incremental_build=True, min_rebase_distance=10)
+        + api.checkout.source_info(source_info)
+        + api.step_data("checkout.jiri manifest", retcode=1)
+    )
+
     # No gerrit_changes or gitiles_commit.
     yield (
         api.status_check.test("empty_build_input")

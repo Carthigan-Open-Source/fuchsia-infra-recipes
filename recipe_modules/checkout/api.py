@@ -493,7 +493,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Is None if there is no checkout cached.
         cache_distance = float("inf")
         if min_rebase_distance and incremental_build:
-            cached_revision = self._resolve_cached_revision(project)
+            cached_revision = self._resolve_cached_revision(path, project)
             if cached_revision:
                 cache_distance = self.m.git.rev_list_count(
                     cached_revision, base_manifest_revision, test_data="5"
@@ -609,13 +609,20 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
         return output[0]
 
-    def _resolve_cached_revision(self, project):
+    def _resolve_cached_revision(self, checkout_path, project):
         """Return the revision of the project in the cache (if one exists).
 
         Args:
+          checkout_path (str): The path to the root of the checkout.
           project (str): The name of the project to look in the cache for.
         """
-        return self.m.jiri.get_import_revision(project, test_data="foobar")
+        with self.m.context(cwd=checkout_path):
+            try:
+                # This returns an exception if a jiri root does not exist (i.e.
+                # if we haven't started a checkout out).
+                return self.m.jiri.get_import_revision(project, test_data="foobar")
+            except:
+                return None
 
     def _resolve_branch_head(self, remote, branch):
         """Return the hash of the commit currently at the tip of a branch.
