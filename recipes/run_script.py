@@ -71,7 +71,11 @@ def RunSteps(api, props):
 
 
 def process_script(api, script_config, props, checkout_dir):
-    script_args = list(script_config.script_args)
+    script_args = [
+        arg.replace("{outdir}", str(api.path["cleanup"].join("outdir")))
+        for arg in script_config.script_args
+    ]
+
     if script_config.upload_to_cipd:
         # Script must emit a newline-separated txt file of CIPD yaml paths,
         # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
@@ -216,7 +220,7 @@ def GenTests(api):
                 },
                 {
                     "script": "run-tests2.py",
-                    "script_args": ["-flag", "val"],
+                    "script_args": ["-flag", "val", "-o", "{outdir}"],
                     "upload_to_cipd": True,
                 },
             ],

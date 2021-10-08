@@ -266,6 +266,8 @@
       "run-tests2.py",
       "-flag",
       "val",
+      "-o",
+      "[CLEANUP]/outdir",
       "--cipd-yaml-manifest",
       "[CLEANUP]/cipd_manifest_tmp_1"
     ],
