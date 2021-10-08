@@ -723,7 +723,7 @@
       "/path/to/tmp/json",
       "-project",
       "third_party/dart-pkg=abc123",
-      "integration/fuchsia/topaz/dart"
+      "manifest/dart"
     ],
     "name": "third-party dart packages.third_party/dart-pkg",
     "~followup_annotations": [

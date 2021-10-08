@@ -1319,7 +1319,7 @@
       "/path/to/tmp/json",
       "-project",
       "third_party/dart-pkg=abc123",
-      "integration/fuchsia/topaz/dart"
+      "manifest/dart"
     ],
     "luci_context": {
       "realm": {

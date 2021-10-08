@@ -160,7 +160,6 @@ PROPERTIES = {
     ),
     "dart_pkg_manifest": Property(
         kind=str,
-        default="integration/fuchsia/topaz/dart",
         help="Location to dart package manifest",
     ),
 }
@@ -491,6 +490,7 @@ def GenTests(api):
             "dry_run": True,
             "debug_symbol_packages": ["flutter/fuchsia-debug-symbols-x64"],
             "debug_symbol_gcs_buckets": ["fuchsia-debug-symbols-shortlived"],
+            "dart_pkg_manifest": "manifest/dart",
         }
         props.update(kwargs)
         return api.properties(**props)
