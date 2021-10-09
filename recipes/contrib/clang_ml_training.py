@@ -378,7 +378,11 @@ def RunSteps(
                     }
                 ),
                 project=api.buildbucket.build.builder.project,
-                jobs=["clang-ml-training"],
+                jobs=[
+                    "prod-clang-ml-training"
+                    if api.buildbucket.builder_id.bucket == "prod"
+                    else "toolchain.ci-clang-ml-training"
+                ],
             )
 
             return
@@ -437,7 +441,11 @@ def RunSteps(
                     }
                 ),
                 project=api.buildbucket.build.builder.project,
-                jobs=["clang-ml-training"],
+                jobs=[
+                    "prod-clang-ml-training"
+                    if api.buildbucket.builder_id.bucket == "prod"
+                    else "toolchain.ci-clang-ml-training"
+                ],
             )
             return
 
