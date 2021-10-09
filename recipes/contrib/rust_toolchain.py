@@ -251,7 +251,9 @@ def RunSteps(api, repository, branch, revision, package, builders):
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
     api.file.copy(
         "distribute llvm-profdata",
-        source=build_dir.join("build", host_triple, "llvm", "bin", "llvm-profdata"),
+        source=build_dir.join(
+            "fuchsia-build", host_triple, "llvm", "bin", "llvm-profdata"
+        ),
         dest=pkg_dir.join("bin"),
     )
 

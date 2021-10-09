@@ -506,7 +506,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/build/build/aarch64-unknown-linux-gnu/llvm/bin/llvm-profdata",
+      "[START_DIR]/staging/build/fuchsia-build/aarch64-unknown-linux-gnu/llvm/bin/llvm-profdata",
       "[START_DIR]/staging/rust/bin"
     ],
     "infra_step": true,
