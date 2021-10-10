@@ -44,9 +44,13 @@ PROPERTIES = {
     "model_cas_digest": Property(
         kind=str, help="The optimized model CAS digest", default=None
     ),
-    "iterations": Property(kind=int, help="Number of iterations", default=None),
-    "step_iterations": Property(kind=int, help="Number of iterations", default=None),
-    "total_iterations": Property(kind=int, help="Number of iterations", default=None),
+    "iterations": Property(kind=int, help="Number of iterations", default=0),
+    "step_iterations": Property(
+        kind=int, help="Number of iterations per step", default=1000
+    ),
+    "total_iterations": Property(
+        kind=int, help="Total number of iterations", default=3000
+    ),
 }
 
 PLATFORM_TO_TARGET = {
@@ -370,11 +374,6 @@ def RunSteps(
                         "clang_cas_digest": clang_cas_digest,
                         "corpus_cas_digest": corpus_cas_digest,
                         "warmstart_cas_digest": warmstart_cas_digest,
-                        "iterations": 0,
-                        # TODO(phosek): this should default to 100 but use lower number for testing.
-                        "step_iterations": 5,
-                        # TODO(phosek): this should default to 300 but use lower number for testing.
-                        "total_iterations": 15,
                     }
                 ),
                 project=api.buildbucket.build.builder.project,
@@ -412,8 +411,7 @@ def RunSteps(
                 ),
                 '--gin_bindings=train_eval.warmstart_policy_dir="%s"'
                 % warmstart_dir.join("saved_policy"),
-                "--gin_bindings=train_eval.num_iterations=%d" % iterations,
-                "--gin_bindings=train_eval.num_policy_iterations=10",
+                "--gin_bindings=train_eval.num_policy_iterations=%d" % iterations,
                 # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
                 "--gin_bindings=train_eval.use_random_network_distillation=False",
             ],
@@ -449,12 +447,13 @@ def RunSteps(
             )
             return
 
-        api.cipd_util.upload_package(
-            "fuchsia/model/inlining",
-            model_dir,
-            [api.cipd_util.DirectoryPath(model_dir)],
-            {"git_revision": fuchsia_git_revision},
-        )
+        if api.buildbucket.builder_id.bucket == "prod":
+            api.cipd_util.upload_package(
+                "fuchsia/model/inlining",
+                model_dir,
+                [api.cipd_util.DirectoryPath(model_dir)],
+                {"git_revision": fuchsia_git_revision},
+            )
 
     with api.step.nest("generate"):
         venv_dir = api.path["start_dir"].join("tensorflow-venv")
@@ -494,17 +493,18 @@ def RunSteps(
 
             api.cas.archive("archive %s" % platform, inliner_model_dir)
 
-            api.cipd_util.upload_package(
-                "fuchsia/model/inlining/%s" % platform,
-                inliner_model_dir,
-                [api.cipd_util.DirectoryPath(inliner_model_dir)],
-                {"git_revision": fuchsia_git_revision},
-            )
+            if api.buildbucket.builder_id.bucket == "prod":
+                api.cipd_util.upload_package(
+                    "fuchsia/model/inlining/%s" % platform,
+                    inliner_model_dir,
+                    [api.cipd_util.DirectoryPath(inliner_model_dir)],
+                    {"git_revision": fuchsia_git_revision},
+                )
 
 
 def GenTests(api):
     yield (
-        api.buildbucket_util.test("bootstrap")
+        api.buildbucket_util.test("bootstrap", bucket="prod")
         + api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
@@ -516,7 +516,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("first")
+        api.buildbucket_util.test("first", bucket="prod")
         + api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
@@ -528,14 +528,13 @@ def GenTests(api):
             clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
-            iterations=0,
             step_iterations=100,
             total_iterations=300,
         )
     )
 
     yield (
-        api.buildbucket_util.test("last")
+        api.buildbucket_util.test("last", bucket="prod")
         + api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
