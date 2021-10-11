@@ -291,6 +291,11 @@ def get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
         failing_builders[builder_name] = latest_build
 
         for rule in consecutive_failures_rules:
+            if rule.builders_to_check and builder_name not in rule.builders_to_check:
+                # We're only checking this rule for a subset of builders, and
+                # this builder is not in that subset.
+                continue
+
             if len(builds) < rule.consecutive_failures:
                 # This builder doesn't yet have enough history to determine whether
                 # it should be closed.
@@ -601,8 +606,36 @@ def GenTests(api):
                 failure(steps={"bar": "SUCCESS", "foo": "FAILURE"}),
             ],
         },
-        working_hour_rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
+        working_hour_rules=[
+            dict(
+                consecutive_failures=2,
+                failed_step_regexp="foo",
+                builders_to_check=["core.x64-asan"],
+            )
+        ],
         should_close_tree=True,
+    )
+
+    # Even if there are consecutive failures, ignore them if we're only checking
+    # the rule for a subset of builders, and the failing builder is not in that
+    # subset.
+    yield test(
+        name="ignored_consecutive_failures",
+        builder_history={
+            "core.arm64-asan": [failure(steps={"foo": "FAILURE"}), success()],
+            "core.x64-asan": [
+                failure(steps={"foo": "FAILURE"}),
+                failure(steps={"bar": "SUCCESS", "foo": "FAILURE"}),
+            ],
+        },
+        working_hour_rules=[
+            dict(
+                consecutive_failures=2,
+                failed_step_regexp="foo",
+                builders_to_check=["core.arm64-asan"],
+            )
+        ],
+        should_close_tree=False,
     )
 
     yield test(

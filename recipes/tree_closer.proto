@@ -46,6 +46,9 @@ message InputProperties {
     // Close the tree if any builder in the console has failed this many times
     // in a row.
     int32 consecutive_failures = 3;
+
+    // If set, consider only builders in this list of builder names.
+    repeated string builders_to_check = 4;
   }
 
   // If the build summary matches one of these regexps, then skip it when
