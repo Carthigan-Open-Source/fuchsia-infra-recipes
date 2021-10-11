@@ -495,9 +495,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         if min_rebase_distance and incremental_build:
             cached_revision = self._resolve_cached_revision(path, project)
             if cached_revision:
-                cache_distance = self.m.git.rev_list_count(
-                    cached_revision, base_manifest_revision, test_data="5"
-                )
+                with self.m.context(cwd=path.join(project)):
+                    cache_distance = self.m.git.rev_list_count(
+                        cached_revision, base_manifest_revision, test_data="5"
+                    )
 
         # Only reimport the manifest if:
         # 1. There is no cache.

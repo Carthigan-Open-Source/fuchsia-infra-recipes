@@ -254,7 +254,7 @@
       "--count",
       "foobar..h3ll0"
     ],
-    "cwd": "[CACHE]/incremental",
+    "cwd": "[CACHE]/incremental/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
