@@ -54,16 +54,15 @@ IGNORE_BUILDER_PROPERTY = "_tree_closer_ignore"
 
 
 def RunSteps(api, props):
-    if not during_working_hours(api):
-        return RawResult(
-            summary_markdown="outside working hours", status=common_pb2.SUCCESS
-        )
+    rules = (
+        props.working_hour_rules if during_working_hours(api) else props.off_hour_rules
+    )
 
     grace_period = (
         datetime.timedelta(seconds=props.grace_period_seconds) or DEFAULT_GRACE_PERIOD
     )
 
-    if not props.rules:  # pragma: no cover
+    if not rules:  # pragma: no cover
         return RawResult(
             summary_markdown="no rules to check",
             status=common_pb2.SUCCESS,
@@ -87,7 +86,7 @@ def RunSteps(api, props):
         with api.step.nest("check console health"):
             summary_regexp_ignore = [re.compile(r) for r in props.summary_regexp_ignore]
             closure_reason = get_tree_closure_reason(
-                api, console, props.rules, summary_regexp_ignore
+                api, console, rules, summary_regexp_ignore
             )
 
         if not closure_reason:
@@ -425,7 +424,8 @@ def GenTests(api):
         should_check_tree=True,
         should_check_console=True,
         should_close_tree=False,
-        rules=None,
+        working_hour_rules=None,
+        off_hour_rules=None,
         summary_regexp_ignore=(),
         tree_status="open",
         tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
@@ -444,7 +444,8 @@ def GenTests(api):
                 query luci-config and Buildbucket for builders and build results.
             should_close_tree (bool): Whether the recipe is expected to close
                 the tree. Ignored if should_check_console is False.
-            rules (seq of Rule): Passed as a recipe property.
+            working_hour_rules (seq of Rule): Passed as a recipe property.
+            off_hour_rules (seq of Rule): Passed as a recipe property.
             summary_regexp_ignore (seq of str): Passed as a recipe property.
             tree_status (str): Mock current status for the tree.
             tree_status_age (str): Mocked duration since the last tree status
@@ -453,8 +454,8 @@ def GenTests(api):
         if not builder_history:
             builder_history = {}
 
-        if rules is None:
-            rules = [
+        if working_hour_rules is None:
+            working_hour_rules = [
                 dict(concurrent_failures=2, consecutive_failures=2),
             ]
 
@@ -469,7 +470,8 @@ def GenTests(api):
             + api.buildbucket.try_build(project=project)
             + api.properties(
                 console_name=console_name,
-                rules=rules,
+                working_hour_rules=working_hour_rules,
+                off_hour_rules=off_hour_rules,
                 summary_regexp_ignore=list(summary_regexp_ignore),
                 tree_status_host="example.com",
                 tree_status_password="pa$$word",
@@ -599,7 +601,7 @@ def GenTests(api):
                 failure(steps={"bar": "SUCCESS", "foo": "FAILURE"}),
             ],
         },
-        rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
+        working_hour_rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
         should_close_tree=True,
     )
 
@@ -613,7 +615,7 @@ def GenTests(api):
                 ),
             ],
         },
-        rules=[dict(consecutive_failures=1)],
+        working_hour_rules=[dict(consecutive_failures=1)],
         summary_regexp_ignore=["checkout"],
         should_close_tree=False,
     )
@@ -629,7 +631,7 @@ def GenTests(api):
                 failure(steps={"bar": "FAILURE"}),
             ]
         },
-        rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
+        working_hour_rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
         should_close_tree=False,
     )
 
@@ -642,7 +644,7 @@ def GenTests(api):
             "core.arm64-asan": [failure(steps={"foo": "FAILURE"})],
             "core.x64-asan": [failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})],
         },
-        rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
+        working_hour_rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
         should_close_tree=True,
     )
 
@@ -657,7 +659,7 @@ def GenTests(api):
             # Only this builder has a failed step matching `failed_step_regexp`.
             "core.x64-asan": [failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})],
         },
-        rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
+        working_hour_rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
         should_close_tree=False,
     )
 
@@ -696,15 +698,29 @@ def GenTests(api):
     yield test(
         name="ignored_builder",
         builder_history={"core.x64-asan": [failure(should_ignore=True), failure()]},
-        rules=[dict(concurrent_failures=1)],
+        working_hour_rules=[dict(concurrent_failures=1)],
         should_close_tree=False,
     )
 
     # Tree closer should exit early if the time is outside West Coast working
-    # hours.
+    # hours and there are no off-hour rules configured.
     yield test("weekend", should_check_tree=False) + api.step_data(
         "get current time", api.raw_io.stream_output_text("0 12")
     )
     yield test("nighttime", should_check_tree=False) + api.step_data(
         "get current time", api.raw_io.stream_output_text("2 23")
     )
+
+    # If `concurrent_failures` or more builders' most recent builds have all
+    # failed, close the tree during off-hours if `off_hour_rules` have been set.
+    yield test(
+        name="nighttime_concurrent_failures",
+        builder_history={
+            "bringup.arm64-asan": [success()],
+            "core.arm64-asan": [failure(steps={"foo": "FAILURE"})],
+            "core.x64-asan": [failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})],
+        },
+        working_hour_rules=[],
+        off_hour_rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
+        should_close_tree=True,
+    ) + api.step_data("get current time", api.raw_io.stream_output_text("2 23"))

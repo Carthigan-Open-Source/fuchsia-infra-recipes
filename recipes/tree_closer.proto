@@ -29,8 +29,11 @@ message InputProperties {
   // Components to set for the monorail tree closure bug.
   repeated string bug_components = 6;
 
-  // Conditions under which to close the tree.
-  repeated Rule rules = 7;
+  // Conditions under which to close the tree during working hours.
+  repeated Rule working_hour_rules = 7;
+
+  // Conditions under which to close the tree during off-hours.
+  repeated Rule off_hour_rules = 8;
 
   message Rule {
     // Only count builds that have a failed step whose name matches this regex.
@@ -47,8 +50,8 @@ message InputProperties {
 
   // If the build summary matches one of these regexps, then skip it when
   // checking tree closure rules.
-  repeated string summary_regexp_ignore = 8;
+  repeated string summary_regexp_ignore = 9;
 
   // Labels to set for the monorail tree closure bug.
-  repeated string bug_labels = 9;
+  repeated string bug_labels = 10;
 }
