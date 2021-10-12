@@ -675,11 +675,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # of *into* this directory.
         test_results_dir = self.m.path.mkdtemp(task_result.id).join("test_results")
 
-        # If the swarming task failed, extracting test results will likely fail.
-        if not task_result.success:
-            self.m.file.ensure_directory("create test results dir", test_results_dir)
-            return test_results_dir
-
         # The outputs should be in TEST_RESULTS_DIR_NAME.
         test_results_path = None
         for relative_path in sorted(task_result.outputs.keys()):
@@ -692,6 +687,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     )
                 )
                 break
+
+        # If the swarming task failed, there may not be any test results.
+        if test_results_path is None and not task_result.success:
+            self.m.file.ensure_directory("create test results dir", test_results_dir)
+            return test_results_dir
+
         assert (
             test_results_path
         ), "test results not found amongst outputs of task %s: %s" % (

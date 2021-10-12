@@ -480,7 +480,7 @@
       "@@@STEP_LOG_LINE@requests@            }@@@",
       "@@@STEP_LOG_LINE@requests@          ], @@@",
       "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [], @@@",
-      "@@@STEP_LOG_LINE@requests@          \"execution_timeout_secs\": \"0\", @@@",
+      "@@@STEP_LOG_LINE@requests@          \"execution_timeout_secs\": \"60\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"idempotent\": false, @@@",
       "@@@STEP_LOG_LINE@requests@          \"io_timeout_secs\": \"0\", @@@",

@@ -430,7 +430,9 @@ class TaskRequester(object):
             .with_dimensions(**dimensions)
             .with_expiration_secs(self._swarming_expiration_timeout_secs)
             .with_io_timeout_secs(self._swarming_io_timeout_secs)
-            .with_execution_timeout_secs(self._timeout_secs)
+            # Use a slightly longer timeout for the swarming task execution
+            # timeout to allow botanist to handle the timeout itself.
+            .with_execution_timeout_secs(self._timeout_secs + 60)
             .with_outputs(outputs)
             .with_cipd_ensure_file(ensure_file)
             .with_env_vars(
