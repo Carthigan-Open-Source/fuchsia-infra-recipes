@@ -95,17 +95,9 @@
   },
   {
     "cmd": [],
-    "name": "checkout.get cache distance",
+    "name": "checkout.ensure jiri",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@integration_cache_distance@5@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.get cache distance.ensure jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -133,9 +125,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.get cache distance.ensure jiri.read manifest",
+    "name": "checkout.ensure jiri.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -145,9 +137,9 @@
   },
   {
     "cmd": [],
-    "name": "checkout.get cache distance.ensure jiri.install path/to/jiri",
+    "name": "checkout.ensure jiri.install path/to/jiri",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -176,9 +168,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.get cache distance.ensure jiri.install path/to/jiri.ensure package directory",
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -208,9 +200,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.get cache distance.ensure jiri.install path/to/jiri.ensure_installed",
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -222,63 +214,6 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-element",
-      "integration",
-      "-template=\"{{.Revision}}\"",
-      ".jiri_manifest"
-    ],
-    "cwd": "[CACHE]/incremental",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.get cache distance.jiri manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-list",
-      "--count",
-      "foobar..h3ll0"
-    ],
-    "cwd": "[CACHE]/incremental/integration",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.get cache distance.git rev-list --count",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

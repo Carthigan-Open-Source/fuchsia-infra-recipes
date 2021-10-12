@@ -96,17 +96,9 @@
   },
   {
     "cmd": [],
-    "name": "checkout.get cache distance",
+    "name": "checkout.ensure jiri",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_EXCEPTION@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.get cache distance.ensure jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -134,9 +126,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.get cache distance.ensure jiri.read manifest",
+    "name": "checkout.ensure jiri.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -146,9 +138,9 @@
   },
   {
     "cmd": [],
-    "name": "checkout.get cache distance.ensure jiri.install path/to/jiri",
+    "name": "checkout.ensure jiri.install path/to/jiri",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -177,9 +169,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.get cache distance.ensure jiri.install path/to/jiri.ensure package directory",
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -209,9 +201,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.get cache distance.ensure jiri.install path/to/jiri.ensure_installed",
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -251,9 +243,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.get cache distance.jiri manifest",
+    "name": "checkout.jiri manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },

@@ -490,17 +490,15 @@ class CheckoutApi(recipe_api.RecipeApi):
             base_manifest_revision = self._resolve_branch_head(remote, "main")
 
         # Compute the distance (in revisions) to the cache's manifest revision.
-        # Is Inf if there is no checkout cached.
+        # Is None if there is no checkout cached.
         cache_distance = float("inf")
-        if incremental_build:
-            with self.m.step.nest("get cache distance") as presentation:
-                cache_distance = self._get_cache_distance(
-                    path, project, base_manifest_revision
-                )
-                if cache_distance != float("inf"):
-                    presentation.properties[
-                        "integration_cache_distance"
-                    ] = cache_distance
+        if min_rebase_distance and incremental_build:
+            cached_revision = self._resolve_cached_revision(path, project)
+            if cached_revision:
+                with self.m.context(cwd=path.join(project)):
+                    cache_distance = self.m.git.rev_list_count(
+                        cached_revision, base_manifest_revision, test_data="5"
+                    )
 
         # Only reimport the manifest if:
         # 1. There is no cache.
@@ -626,24 +624,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 return self.m.jiri.get_import_revision(project, test_data="foobar")
             except:
                 return None
-
-    def _get_cache_distance(self, checkout_path, project, base_revision):
-        """Computes the distance between HEAD and the cached revision.
-
-        Args:
-          checkout_path (str): The path to the root of the checkout.
-          project (str): The name of the project to look in the cache for.
-          base_revision (str): The revision to check the age of the cache
-                               against.
-        """
-        cached_revision = self._resolve_cached_revision(checkout_path, project)
-        cache_distance = float("inf")
-        if cached_revision:
-            with self.m.context(cwd=checkout_path.join(project)):
-                cache_distance = self.m.git.rev_list_count(
-                    cached_revision, base_revision, test_data="5"
-                )
-        return cache_distance
 
     def _resolve_branch_head(self, remote, branch):
         """Return the hash of the commit currently at the tip of a branch.
