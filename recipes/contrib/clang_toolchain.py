@@ -369,7 +369,7 @@ def RunSteps(
                 {
                     "cc": cipd_dir.join("bin", "clang-cl.exe"),
                     "cxx": cipd_dir.join("bin", "clang-cl.exe"),
-                    "ar": cipd_dir.join("bin", "llvm-ar.exe"),
+                    "ar": cipd_dir.join("bin", "llvm-lib.exe"),
                     "ld": cipd_dir.join("bin", "lld-link.exe"),
                     "mt": cipd_dir.join("bin", "llvm-mt.exe"),
                     "nm": cipd_dir.join("bin", "llvm-nm.exe"),
