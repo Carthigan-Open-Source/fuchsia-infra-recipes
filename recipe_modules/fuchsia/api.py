@@ -26,7 +26,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
             # TODO(olivernewman): This will become unnecessary if and when
             # Buildbucket lets a build update its own properties, assuming those
             # updates propagate to the build results page.
-            presentation.logs["properties"] = self.m.json.dumps(properties, indent=2)
+            presentation.logs["properties"] = self.m.json.dumps(
+                properties, indent=2, sort_keys=False
+            )
 
             # The following tools depend on this property:
             # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
