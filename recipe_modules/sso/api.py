@@ -25,6 +25,9 @@ class SSOApi(recipe_api.RecipeApi):
         if self._hosts_to_configure_insteadof:
             with self.m.step.nest("sso"):
                 for host in self._hosts_to_configure_insteadof:
+                    if "." not in host:
+                        url = "sso://{}.googlesource.com".format(host)
+                        self.configure_insteadof(url)
                     url = "sso://{}".format(host)
                     self.configure_insteadof(url)
 

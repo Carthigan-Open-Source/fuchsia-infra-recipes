@@ -10,6 +10,20 @@
       "--global",
       "--add",
       "url.https://fuchsia.googlesource.com/a.insteadof",
+      "sso://fuchsia.googlesource.com"
+    ],
+    "name": "sso.git insteadof sso://fuchsia.googlesource.com",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--global",
+      "--add",
+      "url.https://fuchsia.googlesource.com/a.insteadof",
       "sso://fuchsia"
     ],
     "name": "sso.git insteadof sso://fuchsia",
