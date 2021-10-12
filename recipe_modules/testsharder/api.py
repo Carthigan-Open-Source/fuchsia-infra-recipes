@@ -32,6 +32,9 @@ class Shard(object):
         type=dict, converter=lambda d: {k: str(v) for k, v in d.items()}
     )
 
+    # The execution timeout to set for the task that runs this shard.
+    timeout_secs = attr.ib(type=int, default=0)
+
     # A service account to be attached to a swarming task when this shard is run.
     service_account = attr.ib(type=str, default="")
 
@@ -53,6 +56,7 @@ class Shard(object):
             service_account=jsond["environment"].get("service_account", ""),
             deps=jsond.get("deps", ()),
             netboot=jsond["environment"].get("netboot", False),
+            timeout_secs=jsond.get("timeout_secs", 0),
         )
 
     @property

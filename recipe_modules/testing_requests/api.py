@@ -254,6 +254,13 @@ class TaskRequester(object):
             dimensions["gce"] = "1"
             dimensions["cores"] = "8"
 
+        # Default to the dynamically computed shard timeout, but allow
+        # overriding in case the dynamically computed timeouts are too short for
+        # some reason.
+        shard_timeout_secs = shard.timeout_secs
+        if self._timeout_secs:
+            shard_timeout_secs = self._timeout_secs
+
         if shard.targets_fuchsia:
             # EMU and non-EMU tasks all use the same serial log name so add it
             # to the expected outputs for all tasks that target Fuchsia.
@@ -293,7 +300,7 @@ class TaskRequester(object):
                     "-images",
                     image_manifest,
                     "-timeout",
-                    "%ds" % self._timeout_secs,
+                    "%ds" % shard_timeout_secs,
                 ]
             )
 
@@ -432,7 +439,7 @@ class TaskRequester(object):
             .with_io_timeout_secs(self._swarming_io_timeout_secs)
             # Use a slightly longer timeout for the swarming task execution
             # timeout to allow botanist to handle the timeout itself.
-            .with_execution_timeout_secs(self._timeout_secs + 60)
+            .with_execution_timeout_secs(shard_timeout_secs + 60)
             .with_outputs(outputs)
             .with_cipd_ensure_file(ensure_file)
             .with_env_vars(

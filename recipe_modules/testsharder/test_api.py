@@ -14,6 +14,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         # recipes don't care about any of those fields, so we just use the bare
         # minimum necessary to be somewhat realistic.
         kwargs["tests"] = [{"name": test_name} for test_name in tests]
+        kwargs.setdefault("timeout_secs", 30 * 60)
         return Shard(**kwargs)
 
     def execute(self, step_name, shards, stdout=None):
@@ -50,4 +51,5 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "tests": shard.tests,
             "environment": env,
             "deps": shard.deps,
+            "timeout_secs": shard.timeout_secs,
         }
