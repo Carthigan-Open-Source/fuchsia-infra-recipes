@@ -358,7 +358,7 @@ def GenTests(api):
         api.buildbucket_util.test("min_rebase_distance_invalid_manifest")
         + api.properties(incremental_build=True, min_rebase_distance=10)
         + api.checkout.source_info(source_info)
-        + api.step_data("checkout.jiri manifest", retcode=1)
+        + api.step_data("checkout.get cache distance.jiri manifest", retcode=1)
     )
 
     # No gerrit_changes or gitiles_commit.
