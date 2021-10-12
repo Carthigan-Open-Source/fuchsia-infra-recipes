@@ -10,8 +10,6 @@ Testsharder tool:
 https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/tools/integration/testsharder/cmd/
 """
 
-from past.builtins import basestring
-
 import re
 
 import attr
@@ -19,8 +17,31 @@ import attr
 from recipe_engine import recipe_api
 
 
+@attr.s(frozen=True)
 class Shard(object):
-    """Represents a shard of several tests with one common environment."""
+    """Represents an immutable shard of several tests with one common environment."""
+
+    # The name of the shard.
+    name = attr.ib(type=str)
+
+    # A sequence of dicts representing tests.
+    tests = attr.ib(converter=tuple)
+
+    # A dictionary of Swarming dimensions, mapping name to value.
+    _dimensions = attr.ib(
+        type=dict, converter=lambda d: {k: str(v) for k, v in d.items()}
+    )
+
+    # A service account to be attached to a swarming task when this shard is run.
+    service_account = attr.ib(type=str, default="")
+
+    # Whether to netboot instead of paving before running the tests.
+    netboot = attr.ib(type=bool, default=False)
+
+    # The runtime dependencies of the tests in the shard given as relative paths
+    # within the build directory. This field only makes sense for Linux and Mac
+    # tests.
+    deps = attr.ib(factory=tuple, converter=tuple)
 
     @classmethod
     def from_jsonish(cls, jsond):
@@ -34,99 +55,25 @@ class Shard(object):
             netboot=jsond["environment"].get("netboot", False),
         )
 
-    def __init__(
-        self, name, tests, dimensions, service_account="", deps=(), netboot=False
-    ):
-        """Initializes a Shard.
-
-        Args:
-          name (str): The name of the shard.
-          tests (seq[dict]): A sequence of tests.
-          dimensions (dict[str]str): A dictionary of Swarming dimensions, mapping
-            name to value.
-          service_account (str): A service account to be attached to a swarming
-            task when this shard is run.
-          deps (seq(str)): The runtime dependencies of the tests in the shard
-            given as relative paths within the build directory. This field
-            only makes sense for Linux and Mac tests.
-          netboot (bool): Whether to netboot instead of paving before running the
-            tests.
-        """
-        assert isinstance(name, basestring)
-        self._name = name
-        self._tests = tests
-        self._dimensions = {}
-        for k, v in dimensions.items():
-            assert isinstance(k, basestring)
-            self._dimensions[k] = str(v)
-        self._service_account = service_account
-        self._netboot = netboot
-        self._deps = tuple(deps)
-
-    @property
-    def name(self):
-        """The name (str) of the shard."""
-        return self._name
-
-    @property
-    def tests(self):
-        """The list of tests (list(Test)) in the shard."""
-        return self._tests
-
     @property
     def dimensions(self):
         """The Swarming dimensions (dict[str]str) specified by the shard."""
         return self._dimensions.copy()
 
-    def __getattr__(self, dimension):
-        """Returns the value of a given dimension is set in the shard; else, None."""
-        return self._dimensions.get(dimension)
+    @property
+    def os(self):
+        """Returns the OS that the shard's tests should run on."""
+        return self._dimensions.get("os")
+
+    @property
+    def device_type(self):
+        """Returns the device type used by the shard."""
+        return self._dimensions.get("device_type")
 
     @property
     def targets_fuchsia(self):
         """Returns whether the shard of tests is meant to run on or against fuchsia."""
         return self.os not in ["Linux", "Mac"]
-
-    @property
-    def service_account(self):
-        """Returns any service account (string) to be attached to a swarming task when
-        this shard is run.
-
-        Empty if unset.
-        """
-        return self._service_account
-
-    @property
-    def deps(self):
-        """The runtime dependencies (tuple(str)) of the test.
-
-        The dependencies are given as relative paths within the build
-        directory and are only specified when test's OS is Linux or Mac.
-        """
-        return self._deps
-
-    @property
-    def netboot(self):
-        """Return whether to netboot instead of paving before running the tests."""
-        return self._netboot
-
-    def render_to_jsonish(self):
-        """Returns a JSON-compatible dict representing the Shard.
-
-        The format follows the format os testsharder.Shard found here:
-        https://fuchsia.googlesource.com/fuchsia/+/main/tools/integration/testsharder/shard.go
-        """
-        ret = {
-            "name": self.name,
-            "tests": self.tests,
-            "environment": {"dimensions": self.dimensions},
-            "deps": self.deps,
-        }
-        if self.service_account:
-            ret["environment"]["service_account"] = self.service_account
-        if self.netboot:
-            ret["environment"]["netboot"] = self.netboot
-        return ret
 
 
 @attr.s(frozen=True)

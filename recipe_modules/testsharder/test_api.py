@@ -8,13 +8,13 @@ from .api import Shard
 
 
 class TestsharderTestApi(recipe_test_api.RecipeTestApi):
-    def shard(self, tests=("hello", "goodbye"), *args, **kwargs):
+    def shard(self, tests=("hello", "goodbye"), **kwargs):
         """Creates a Shard object representing a shard."""
         # The actual shard test schema has more fields than just "name", but
         # recipes don't care about any of those fields, so we just use the bare
         # minimum necessary to be somewhat realistic.
         kwargs["tests"] = [{"name": test_name} for test_name in tests]
-        return Shard(*args, **kwargs)
+        return Shard(**kwargs)
 
     def execute(self, step_name, shards, stdout=None):
         """Mocks the result from a call to execute.
@@ -30,6 +30,24 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             kwargs["stdout"] = self.m.raw_io.output_text(stdout)
         return self.step_data(
             step_name,
-            self.m.json.output([shard.render_to_jsonish() for shard in shards]),
+            self.m.json.output([self._shard_to_dict(shard) for shard in shards]),
             **kwargs
         )
+
+    def _shard_to_dict(self, shard):
+        """Returns a JSON-compatible dict representing the Shard.
+
+        The format follows the format os testsharder.Shard found here:
+        https://fuchsia.googlesource.com/fuchsia/+/main/tools/integration/testsharder/shard.go
+        """
+        env = {"dimensions": shard.dimensions}
+        if shard.service_account:
+            env["service_account"] = shard.service_account
+        if shard.netboot:
+            env["netboot"] = shard.netboot
+        return {
+            "name": shard.name,
+            "tests": shard.tests,
+            "environment": env,
+            "deps": shard.deps,
+        }

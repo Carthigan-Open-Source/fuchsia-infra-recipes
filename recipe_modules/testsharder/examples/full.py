@@ -50,18 +50,11 @@ def RunSteps(api, multiplied_tests):
         affected_only=True,
     )
 
-    # One may access a number of different aspects of the shard easily as it is a
-    # Python object.
     # pylint: disable=pointless-statement
     for shard in shards:
-        shard.name
-        shard.deps
-        # One may access all of the underlying swarming dimensions...
         shard.dimensions
-        # ...or any of them individually.
         shard.device_type
         shard.os
-        shard.any_swarming_dimension
         shard.targets_fuchsia
     # pylint: enable=pointless-statement
 
