@@ -748,6 +748,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # If no shards have been provided, then we have successfully run the empty
         # set of tests.
         if not orchestration_inputs.task_requests:
+            self.m.step("no tests to run", None)
             return []
 
         launch_deadline_time = None

@@ -187,9 +187,14 @@ def RunSteps(api, props):
                 )
         else:
             results_without_cl = None
-        display_performance_results(
-            api, orchestration_inputs.perfcompare, results_without_cl, results_with_cl
-        )
+
+        if results_with_cl:
+            display_performance_results(
+                api,
+                orchestration_inputs.perfcompare,
+                results_without_cl,
+                results_with_cl,
+            )
 
     if spec.external_tests.tap_projects:
         with api.step.nest("run external tests") as presentation:
@@ -277,6 +282,9 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
         retry_task_on_test_failure=spec.test.retry_task_on_test_failure,
         per_test_timeout_secs=spec.test.per_test_timeout_secs,
     )
+    if not testing_tasks:
+        # We didn't run any tasks, so no need to do any processing/uploading.
+        return []
 
     all_results = []
     successful_results = []
@@ -886,4 +894,14 @@ def GenTests(api):
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + external_tests_step_data(success=False)
+    )
+
+    yield (
+        api.buildbucket_util.test("no_tests_run")
+        + properties(artifact_gcs_bucket="gcs-bucket")
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.testing.task_requests_step_data(
+            [],
+            "build.download test orchestration inputs.load task requests",
+        )
     )
