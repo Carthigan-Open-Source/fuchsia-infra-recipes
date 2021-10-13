@@ -192,48 +192,64 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
 def make_runtimes_spec(clang_version):
     # TODO(fxbug.dev/27110): Ideally this would be done by the cmake build itself.
     runtimes = []
-    for arch in TARGET_TO_ARCH.values():
-        target_triple = "{arch}-unknown-fuchsia".format(arch=arch)
-        target = [target_triple, "{arch}-fuchsia".format(arch=arch)]
-        runtime_dir = "clang/{version}/lib/{target}".format(
-            version=clang_version, target=target_triple
-        )
-        stdlib_dir = "{target}".format(target=target_triple)
-        for mode_ldflags in [[], ["-static-libstdc++"]]:
-            for mode_sanitizer_cflags, mode_sanitizer_multilibs, mode_runtimes in [
-                ([], [], []),
-                (["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
-                (["-fsanitize=undefined"], [], ["libclang_rt.ubsan_standalone.so"]),
-            ]:
-                mode_cflags = mode_sanitizer_cflags
-                mode_multilib = "+".join(mode_sanitizer_multilibs)
-                if mode_multilib:
-                    mode_multilib += "/"
-                runtime = [
-                    {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
-                ]
-                if not mode_ldflags:
-                    stdlib = [
-                        {
-                            "dist": stdlib_dir + "/" + mode_multilib + soname,
-                            "name": soname.split(".")[0],
-                        }
-                        for soname in [
-                            "libc++.so.2",
-                            "libc++abi.so.1",
-                            "libunwind.so.1",
-                        ]
-                    ]
-                    runtime.extend(stdlib)
-
-                runtimes.append(
+    for mode_ldflags in [[], ["-static-libstdc++"]]:
+        for arch, mode_sanitizer_cflags, mode_sanitizer_multilibs, mode_runtimes in [
+            ("x86_64", [], [], []),
+            ("x86_64", ["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
+            (
+                "x86_64",
+                ["-fsanitize=undefined"],
+                [],
+                ["libclang_rt.ubsan_standalone.so"],
+            ),
+            ("aarch64", [], [], []),
+            ("aarch64", ["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
+            (
+                "aarch64",
+                ["-fsanitize=undefined"],
+                [],
+                ["libclang_rt.ubsan_standalone.so"],
+            ),
+            (
+                "aarch64",
+                ["-fsanitize=hwaddress"],
+                ["hwasan"],
+                ["libclang_rt.hwasan.so"],
+            ),
+        ]:
+            target_triple = "{arch}-unknown-fuchsia".format(arch=arch)
+            target = [target_triple, "{arch}-fuchsia".format(arch=arch)]
+            runtime_dir = "clang/{version}/lib/{target}".format(
+                version=clang_version, target=target_triple
+            )
+            stdlib_dir = "{target}".format(target=target_triple)
+            mode_cflags = mode_sanitizer_cflags
+            mode_multilib = "+".join(mode_sanitizer_multilibs)
+            if mode_multilib:
+                mode_multilib += "/"
+            runtime = [{"dist": runtime_dir + "/" + soname} for soname in mode_runtimes]
+            if not mode_ldflags:
+                stdlib = [
                     {
-                        "target": target,
-                        "cflags": mode_cflags,
-                        "ldflags": mode_ldflags,
-                        "runtime": runtime,
+                        "dist": stdlib_dir + "/" + mode_multilib + soname,
+                        "name": soname.split(".")[0],
                     }
-                )
+                    for soname in [
+                        "libc++.so.2",
+                        "libc++abi.so.1",
+                        "libunwind.so.1",
+                    ]
+                ]
+                runtime.extend(stdlib)
+
+            runtimes.append(
+                {
+                    "target": target,
+                    "cflags": mode_cflags,
+                    "ldflags": mode_ldflags,
+                    "runtime": runtime,
+                }
+            )
 
     return runtimes
 
