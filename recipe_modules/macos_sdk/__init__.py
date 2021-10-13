@@ -2,7 +2,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+from recipe_engine.recipe_api import Property
+from recipe_engine.config import Single
+
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "recipe_engine/cipd",
@@ -12,9 +15,6 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/step",
 ]
-
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import Single
 
 PROPERTIES = {
     "macos_sdk.sdk_dir": Property(param_name="sdk_dir", kind=Single(str), default=None),
