@@ -307,6 +307,11 @@ def RunSteps(
                 "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
                 "linux",
             )
+            if enable_tensorflow:
+                pkgs.add_package("fuchsia/model/inlining", "latest", "model")
+                pkgs.add_package(
+                    "fuchsia/model/inlining/${platform}", "latest", "model"
+                )
             if use_breakpad:
                 pkgs.add_package(
                     "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
@@ -675,7 +680,17 @@ def RunSteps(
                     % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
                 ),
             ).stdout.strip()
-            options.extend(["-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % tensorflow_path])
+            options.extend(
+                [
+                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % tensorflow_path,
+                    "-D{STAGE2_}LLVM_INLINER_MODEL_PATH=%s"
+                    % cipd_dir.join("model", "saved_policy"),
+                    "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
+                    % cipd_dir.join("model", "InlinerSizeModel.h"),
+                    "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
+                    % cipd_dir.join("model", "InlinerSizeModel.o"),
+                ]
+            )
 
         if api.platform.is_win:
             # TODO(fxbug.dev/75901): Remove this once we roll new Windows image.
