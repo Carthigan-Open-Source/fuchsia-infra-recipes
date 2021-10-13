@@ -451,7 +451,7 @@ def RunSteps(
             api.cipd_util.upload_package(
                 "fuchsia/model/inlining",
                 model_dir,
-                [api.cipd_util.DirectoryPath(model_dir)],
+                [model_dir],
                 {"git_revision": fuchsia_git_revision},
             )
 
@@ -497,7 +497,7 @@ def RunSteps(
                 api.cipd_util.upload_package(
                     "fuchsia/model/inlining/%s" % platform,
                     inliner_model_dir,
-                    [api.cipd_util.DirectoryPath(inliner_model_dir)],
+                    [inliner_model_dir],
                     {"git_revision": fuchsia_git_revision},
                 )
 

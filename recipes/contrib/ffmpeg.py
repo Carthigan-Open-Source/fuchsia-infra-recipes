@@ -103,7 +103,7 @@ def RunSteps(api, props):
     api.cipd_util.upload_package(
         "fuchsia/lib/ffmpeg/fuchsia",
         pkg_dir,
-        [api.cipd_util.DirectoryPath(pkg_dir)],
+        [pkg_dir],
         {"git_revision": project["revision"]},
         repository=project["remote"],
     )

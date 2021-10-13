@@ -86,7 +86,7 @@ def RunSteps(api, remote, bin_name, cipd_package, dry_run, features):
         api.cipd_util.upload_package(
             cipd_package,
             install_dir,
-            [api.cipd_util.DirectoryPath(install_dir)],
+            [install_dir],
             {"git_revision": revision},
         )
 

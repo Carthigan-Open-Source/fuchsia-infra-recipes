@@ -92,7 +92,7 @@ def RunSteps(api, project, manifest, remote):
                         api.cipd_util.upload_package(
                             "fuchsia/tools/jiri/%s" % platform,
                             staging_dir,
-                            [api.cipd_util.FilePath(staging_dir.join("jiri"))],
+                            [staging_dir.join("jiri")],
                             {"git_revision": revision},
                             repository=remote,
                         )

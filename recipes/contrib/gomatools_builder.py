@@ -134,7 +134,7 @@ def RunSteps(
         api.cipd_util.upload_package(
             package_prefix + "/gomatools/linux-amd64",
             pkg_dir,
-            [api.cipd_util.DirectoryPath(pkg_dir)],
+            [pkg_dir],
             {"git_revision": git_revision},
             repository,
         )

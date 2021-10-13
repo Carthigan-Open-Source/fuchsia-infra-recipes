@@ -47,7 +47,7 @@ def RunSteps(api, version):
             api.cipd_util.upload_package(
                 "fuchsia/third_party/vulkansdk/%s" % platform,
                 pkg_dir,
-                [api.cipd_util.DirectoryPath(pkg_dir)],
+                [pkg_dir],
                 {"version": version},
             )
 

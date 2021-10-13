@@ -140,7 +140,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                                     platform,
                                 ),
                                 staging_dir,
-                                [api.cipd_util.FilePath(binary_path)],
+                                [binary_path],
                                 {"git_revision": revision},
                                 repository=remote,
                             )

@@ -137,16 +137,14 @@ def RunSteps(api):
     ninja_version = step_result.stdout.strip()
 
     # Upload the installation to CAS.
-    api.archive.upload(
-        build_dir, [api.cipd_util.FilePath(ninja)], output_property="isolated"
-    )
+    api.archive.upload(build_dir, [ninja], output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
             "fuchsia/third_party/ninja/${platform}",
             build_dir,
-            [api.cipd_util.FilePath(ninja)],
+            [ninja],
             {"git_revision": revision},
             repository=GIT_URL,
             metadata=[("version", ninja_version)],

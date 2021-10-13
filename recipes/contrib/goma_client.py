@@ -169,7 +169,7 @@ def RunSteps(api, repository, revision, dry_run):
         api.cipd_util.upload_package(
             GOMA_CLIENT_CIPD_PATH,
             pkg_dir,
-            [api.cipd_util.DirectoryPath(pkg_dir)],
+            [pkg_dir],
             {"git_revision": revision},
             repository,
         )

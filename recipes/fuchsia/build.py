@@ -23,7 +23,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/cipd_util",
     "fuchsia/experimental",
     "fuchsia/fuchsia",
     "fuchsia/gce",
@@ -327,11 +326,7 @@ def postprocess_build(
             if target.startswith("sdk/archive")
         ]
         for ninja_target in sdk_ninja_targets:
-            upload_paths.append(
-                api.cipd_util.FilePath(
-                    build_results.build_dir.join(*ninja_target.split("/"))
-                )
-            )
+            upload_paths.append(build_results.build_dir.join(*ninja_target.split("/")))
         sdk_archive_digest = api.archive.upload(
             sdk_archive_path, upload_paths, step_name=SDK_ARCHIVE_STEP_NAME
         )

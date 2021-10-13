@@ -38,7 +38,7 @@ def RunSteps(api, props):
     api.cipd_util.upload_package(
         props.cipd_package,
         build_results.build_dir,
-        [api.cipd_util.FilePath(f) for f in build_results.cts_artifacts],
+        [f for f in build_results.cts_artifacts],
         {"git_revision": revision},
         repository=props.remote,
         step_name="upload cts artifacts to cipd",

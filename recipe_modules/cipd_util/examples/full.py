@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/cipd_util",
@@ -19,8 +19,8 @@ def RunSteps(api):
 
     source_dir = api.path["start_dir"]
     upload_paths = [
-        api.cipd_util.DirectoryPath(source_dir),
-        api.cipd_util.FilePath(source_dir.join("my_file")),
+        source_dir,
+        source_dir.join("my_file"),
     ]
     api.cipd_util.upload_package(
         "fuchsia/foo/${platform}",

@@ -51,7 +51,7 @@ class ArchiveApi(recipe_api.RecipeApi):
     def upload(
         self,
         staging_dir,
-        upload_paths=None,
+        upload_paths=(),
         step_name=None,
         output_property=None,
     ):
@@ -65,23 +65,17 @@ class ArchiveApi(recipe_api.RecipeApi):
             output_property (str): The name of the output property to set with
                 the digest.
         """
-        upload_paths = upload_paths or [self.m.cipd_util.DirectoryPath(staging_dir)]
-
         # TODO(fxbug.dev/62939): The two codepaths below mirror what was in
         # upload_isolated before the migration happened so that step names stay
         # the same. Combine the two paths once we confirm there are no
         # dependencies on the step names.
         if output_property:
             with self.m.step.nest(step_name or "cas") as step:
-                cas_digest = self.m.cas.archive(
-                    "archive", staging_dir, *[upload.path for upload in upload_paths]
-                )
+                cas_digest = self.m.cas.archive("archive", staging_dir, *upload_paths)
                 step.presentation.properties[output_property] = cas_digest
         else:
             cas_digest = self.m.cas.archive(
-                step_name or "archive",
-                staging_dir,
-                *[upload.path for upload in upload_paths]
+                step_name or "archive", staging_dir, *upload_paths
             )
         return cas_digest
 

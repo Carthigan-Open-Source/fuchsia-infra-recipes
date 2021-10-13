@@ -528,7 +528,7 @@ def RunSteps(api, props):
             api.cipd_util.upload_package(
                 "%s/sdk/gn/${platform}" % props.cipd_root,
                 gn_sdk_dir,
-                [api.cipd_util.DirectoryPath(gn_sdk_dir)],
+                [gn_sdk_dir],
                 {"git_revision": revision},
                 repository=None,
                 refs=update_refs,
@@ -628,7 +628,7 @@ def upload_core(
             api.cipd_util.upload_package(
                 cipd_pkg_name,
                 sdk_dir,
-                [api.cipd_util.DirectoryPath(sdk_dir)],
+                [sdk_dir],
                 {"git_revision": revision},
                 repository=None,
                 refs=update_refs,

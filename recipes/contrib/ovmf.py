@@ -47,7 +47,7 @@ def RunSteps(api):
         api.cipd_util.upload_package(
             "fuchsia/firmware/ovmf/amd64",
             ovmf_bin_dir,
-            [api.cipd_util.DirectoryPath(ovmf_bin_dir)],
+            [ovmf_bin_dir],
             {"git_revision": revision},
             repository=edk2_repo,
         )

@@ -91,7 +91,7 @@ def RunSteps(api):
         fastboot = out_bin_dir.join("fastboot")
         api.step("build fastboot", [soong_ui_script, "--make-mode", fastboot])
 
-    upload_paths = [api.cipd_util.FilePath(fastboot)]
+    upload_paths = [fastboot]
     if api.buildbucket_util.is_tryjob:
         api.archive.upload(
             out_bin_dir, upload_paths=upload_paths, output_property="isolated"

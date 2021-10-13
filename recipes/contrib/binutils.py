@@ -448,7 +448,7 @@ exec %s "$@"
         api.cipd_util.upload_package(
             "fuchsia/third_party/binutils-gdb/${platform}",
             pkg_dir,
-            [api.cipd_util.DirectoryPath(pkg_dir)],
+            [pkg_dir],
             {"git_revision": cipd_git_revision},
             repository=cipd_git_repository,
             metadata=[("version", binutils_version)],

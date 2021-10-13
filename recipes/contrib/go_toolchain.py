@@ -97,7 +97,7 @@ def RunSteps(api, platform):
     api.cipd_util.upload_package(
         "fuchsia/go/" + target_platform,
         go_dir,
-        [api.cipd_util.DirectoryPath(go_dir)],
+        [go_dir],
         {"git_revision": revision},
         repository=FUCHSIA_THIRD_PARTY_GO_REPO,
         metadata=[("version", go_version)],

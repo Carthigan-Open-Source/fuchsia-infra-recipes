@@ -5,37 +5,8 @@
 from recipe_engine import recipe_api
 
 
-class UploadPath(object):
-    """Represents a path to upload."""
-
-    def __init__(self, path):
-        self._path = path
-
-    @property
-    def path(self):
-        """The Path associated with this object."""
-        return self._path
-
-
-class DirectoryPath(UploadPath):
-    """Represents a Path to a directory."""
-
-    def add_to_package(self, pkg):
-        pkg.add_dir(self.path)
-
-
-class FilePath(UploadPath):
-    """Represents a Path to a file."""
-
-    def add_to_package(self, pkg):
-        pkg.add_file(self.path)
-
-
 class CIPDPlatformApi(recipe_api.RecipeApi):
     """Utilities for interacting with CIPD."""
-
-    FilePath = FilePath
-    DirectoryPath = DirectoryPath
 
     @property
     def platform_name(self):
@@ -72,8 +43,8 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
             pkg_name (basestr): The CIPD package to publish to.
             pkg_root (Path): The absolute path to the parent directory of the
                 package.
-            pkg_paths (list(UploadPath)): A list of UploadPath objects which
-                specify the paths to directories or files to upload.
+            pkg_paths (list(Path)): A list of Path objects which specify the
+                paths to directories or files to upload.
             search_tag (dict): The tag to search for the CIPD pin with. This
                 should contain one element and be either `git_revision` or
                 `version`.
@@ -95,8 +66,15 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
         pkg_def = self.m.cipd.PackageDefinition(
             package_name=str(pkg_name), package_root=pkg_root, install_mode=install_mode
         )
+
+        # Mock the existence of the package root directory so `isdir()` will
+        # return True.
+        self.m.path.mock_add_directory(pkg_root)
         for path in pkg_paths:
-            path.add_to_package(pkg_def)
+            if self.m.path.isdir(path):
+                pkg_def.add_dir(path)
+            else:
+                pkg_def.add_file(path)
 
         if not name:
             # E.g., "fuchsia/go/linux-amd64" -> "go".

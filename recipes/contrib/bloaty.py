@@ -78,7 +78,7 @@ def RunSteps(api, props):
         api.cipd_util.upload_package(
             pkg_name="fuchsia/third_party/bloaty/" + target_platform,
             pkg_root=build_dir,
-            pkg_paths=[api.cipd_util.FilePath(build_dir.join("bloaty"))],
+            pkg_paths=[build_dir.join("bloaty")],
             search_tag={"git_revision": revision},
             repository=repo,
         )
