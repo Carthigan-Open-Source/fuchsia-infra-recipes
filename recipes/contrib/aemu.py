@@ -85,6 +85,8 @@ def RunSteps(api, platform):
             qemu_dir.join("android", "build", "python", "cmake.py"),
             "--cmake_option",
             "ANDROIDSTUDIO=OFF",
+            "--cmake_option",
+            "OPTION_TCMALLOC=FALSE",
             "--no-qtwebengine",
             "--no-tests",
             "--minbuild",
