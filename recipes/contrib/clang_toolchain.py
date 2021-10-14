@@ -60,7 +60,7 @@ PROPERTIES = {
     ),
     "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
     "enable_assertions": Property(kind=bool, help="Enable assertions", default=None),
-    "enable_tensorflow": Property(kind=bool, help="Enable TensorFlow", default=None),
+    "use_inliner_model": Property(kind=bool, help="Use inliner model", default=None),
     "builders": Property(
         kind=dict,
         help="Mapping from platform name to list of builders to trigger",
@@ -263,7 +263,7 @@ def RunSteps(
     enable_lto,
     enable_lld,
     enable_assertions,
-    enable_tensorflow,
+    use_inliner_model,
     builders,
 ):
     use_goma = (
@@ -323,7 +323,7 @@ def RunSteps(
                 "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
                 "linux",
             )
-            if enable_tensorflow:
+            if use_inliner_model:
                 pkgs.add_package("fuchsia/model/inlining", "latest", "model")
                 pkgs.add_package(
                     "fuchsia/model/inlining/${platform}", "latest", "model"
@@ -682,7 +682,7 @@ def RunSteps(
                 ]
             )
 
-        if enable_tensorflow:
+        if use_inliner_model:
             venv_dir = api.path["start_dir"].join("tensorflow-venv")
             tensorflow_path = api.python(
                 "get tensorflow",
@@ -954,7 +954,7 @@ def GenTests(api):
         + api.platform.arch("arm")
         + api.platform.bits(64)
         + api.properties(
-            platform="linux-arm64", enable_tensorflow=True, builders=builders
+            platform="linux-arm64", use_inliner_model=True, builders=builders
         )
     )
 
