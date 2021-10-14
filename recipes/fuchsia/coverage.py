@@ -279,6 +279,11 @@ def process_coverage(
     covargs_inputs_tree.register_link(
         target=llvm_profdata5, linkname=covargs_inputs_tree.root.join("llvm-profdata5")
     )
+    # TODO(fxbug.dev/86596): Once llvm tools are statically linked, we can just
+    # upload the llvm-profdata tool by itself.
+    covargs_inputs_tree.register_link(
+        target=cipd_dir.join("rust"), linkname=covargs_inputs_tree.root.join("rust")
+    )
     for tool in [covargs_path, llvm_profdata, llvm_cov]:
         covargs_inputs_tree.register_link(
             target=tool,
