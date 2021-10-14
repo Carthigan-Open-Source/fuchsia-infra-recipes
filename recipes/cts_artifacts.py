@@ -40,20 +40,25 @@ def RunSteps(api, props):
         build_results.build_dir,
         [f for f in build_results.cts_artifacts],
         {"git_revision": revision},
+        refs=props.cipd_package_refs or ("latest",),
         repository=props.remote,
         step_name="upload cts artifacts to cipd",
     )
 
 
 def GenTests(api):
-    properties = InputProperties(
-        manifest="flower",
-        remote="https://fuchsia.googlesource.com/integration",
-        cipd_package="fuchsia/cts/{platform}",
-        fint_params_path="cts-artifacts.textproto",
-    )
+    def properties(**kwargs):
+        props = {
+            "manifest": "flower",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "cipd_package": "fuchsia/cts/{platform}",
+            "fint_params_path": "cts-artifacts.textproto",
+        }
+        props.update(kwargs)
+        return api.properties(InputProperties(**props))
 
-    yield api.buildbucket_util.test("ci", repo="fuchsia") + api.properties(properties)
-    yield api.buildbucket_util.test("cq", tryjob=True, repo="fuchsia") + api.properties(
-        properties
+    yield api.buildbucket_util.test("ci", repo="fuchsia") + properties()
+    yield api.buildbucket_util.test("ci_milestone", repo="fuchsia") + properties(
+        cipd_package_refs=("f1", "f2")
     )
+    yield api.buildbucket_util.test("cq", tryjob=True, repo="fuchsia") + properties()

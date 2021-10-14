@@ -18,4 +18,8 @@ message InputProperties {
 
   // A path within the checkout to a fint parameters file.
   string fint_params_path = 4;
+
+  // The set of refs to assign to the cipd_package.
+  // Defaults to the singleton ("latest").
+  repeated string cipd_package_refs = 5;
 }
