@@ -226,7 +226,17 @@ class TaskRequester(object):
             ensure_file.add_package(
                 "infra/tools/luci-auth/${platform}", "latest", subdir=relative_cwd
             )
-            cmd.extend(["./luci-auth", "context", "--"])
+            # We specify -scopes in order to append "https://www.googleapis.com/auth/nest-account".
+            # Default Scopes when using 'luci-auth context':
+            # https://source.chromium.org/chromium/infra/infra/+/main:go/src/go.chromium.org/luci/auth/client/authcli/authcli.go;l=229;drc=8e944005719b0d612a63263176ec2a75ee78a850
+            scopes = [
+                "https://www.googleapis.com/auth/cloud-platform",
+                "https://www.googleapis.com/auth/firebase",
+                "https://www.googleapis.com/auth/gerritcodereview",
+                "https://www.googleapis.com/auth/userinfo.email",
+                "https://www.googleapis.com/auth/nest-account",
+            ]
+            cmd.extend(["./luci-auth", "context", "-scopes", " ".join(scopes), "--"])
 
         if is_emu_type:
             dimensions.update(

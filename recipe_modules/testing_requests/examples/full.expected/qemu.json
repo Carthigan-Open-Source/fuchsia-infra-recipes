@@ -395,6 +395,8 @@
       "@@@STEP_LOG_LINE@requests@          \"command\": [@@@",
       "@@@STEP_LOG_LINE@requests@            \"./luci-auth\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"context\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-scopes\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"--\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"./gcsproxy\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-port\", @@@",
