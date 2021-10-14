@@ -60,6 +60,7 @@ PROPERTIES = {
     ),
     "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
     "enable_assertions": Property(kind=bool, help="Enable assertions", default=None),
+    "enable_backtraces": Property(kind=bool, help="Enable backtraces", default=None),
     "use_inliner_model": Property(kind=bool, help="Use inliner model", default=None),
     "builders": Property(
         kind=dict,
@@ -263,6 +264,7 @@ def RunSteps(
     enable_lto,
     enable_lld,
     enable_assertions,
+    enable_backtraces,
     use_inliner_model,
     builders,
 ):
@@ -682,6 +684,14 @@ def RunSteps(
                 ]
             )
 
+        if enable_backtraces:
+            options.extend(
+                [
+                    "-D{STAGE2_}LLVM_ENABLE_BACKTRACES=%s"
+                    % str(enable_backtraces).title()
+                ]
+            )
+
         if use_inliner_model:
             venv_dir = api.path["start_dir"].join("tensorflow-venv")
             tensorflow_path = api.python(
@@ -710,9 +720,11 @@ def RunSteps(
 
         if api.platform.is_win:
             # TODO(fxbug.dev/75901): Remove this once we roll new Windows image.
-            env_prefixes = {"PATH": ["C:\\Program Files\\Git\\usr\\bin"]}
+            env_prefixes = {
+                "PATH": ["C:\\Program Files\\Git\\usr\\bin", cipd_dir.join("bin")]
+            }
         else:
-            env_prefixes = {}
+            env_prefixes = {"PATH": [cipd_dir.join("bin")]}
 
         with api.step.nest("clang"), api.context(
             cwd=build_dir, env_prefixes=env_prefixes
@@ -914,7 +926,9 @@ def GenTests(api):
                 revision="a" * 40,
             )
             + api.platform.name(os)
-            + api.properties(platform=os + "-amd64", builders=builders)
+            + api.properties(
+                platform=os + "-amd64", enable_backtraces=True, builders=builders
+            )
         )
 
         yield (
