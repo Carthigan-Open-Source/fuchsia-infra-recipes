@@ -309,11 +309,11 @@ def template_to_output(api, template_file, templates_root, yaml_root):
     """
     template_file_rel = api.path.relpath(str(template_file), str(templates_root))
     target_file = api.path.join(str(yaml_root), template_file_rel)
-    if target_file.endswith(".in"):
-        target_file = target_file[: len(target_file) - len(".in")]
-    if target_file.endswith(".custom"):
-        target_file = target_file[: len(target_file) - len(".custom")]
-    return api.path.abs_to_path(target_file)
+    name, ext = api.path.splitext(target_file)
+    while ext in (".in", ".custom"):
+        target_file = name
+        name, ext = api.path.splitext(target_file)
+    return target_file
 
 
 def generate_k8s_yaml_from_template(
