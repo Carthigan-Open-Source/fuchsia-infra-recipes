@@ -788,11 +788,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             goma_context = contextlib.nullcontext()
 
         if gn_results.fint_set_artifacts.enable_rbe:
-            self.m.rbe.set_path(
-                self.m.path.abs_to_path(
-                    self.m.path.dirname(gn_results.tool("rewrapper"))
-                )
-            )
+            self.m.rbe.set_path(self.m.path.dirname(gn_results.tool("rewrapper")))
             self.m.rbe.set_config_path(gn_results.rbe_config_path)
             rbe_context = self.m.rbe()
         else:
