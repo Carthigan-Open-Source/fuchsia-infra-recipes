@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
+    "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -27,6 +28,12 @@ DEPS = [
 
 GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
+
+
+def slashes(api, path):
+    # CMake only accept '/' as path delimiter. This helper function replaces '\'
+    # with '/' on Windows platform.
+    return path.replace("\\", "/") if api.platform.is_win else path
 
 
 def RunSteps(api):
@@ -49,8 +56,12 @@ def RunSteps(api):
                 "git_revision:a28dfa20af063e5ca00634024c85732e20220419",
                 "sysroot",
             )
-        pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
-        pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
+        if api.platform.is_win:
+            pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
+            pkgs.add_package("infra/ninja/${platform}", "version:1.9.0")
+        else:
+            pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
+            pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
             directory = manifest.directories[str(cipd_dir.join(subdir))]
@@ -68,13 +79,32 @@ def RunSteps(api):
         "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
     )
 
-    with api.macos_sdk(), api.context(cwd=build_dir):
+    arguments = {}
+
+    with api.macos_sdk(), api.windows_sdk(), api.context(cwd=build_dir):
+        if api.platform.is_win:
+            arguments.update(
+                {
+                    "cc": cipd_dir.join("bin", "clang-cl.exe"),
+                    "cxx": cipd_dir.join("bin", "clang-cl.exe"),
+                    "ninja": cipd_dir.join("ninja.exe"),
+                }
+            )
+        else:
+            arguments.update(
+                {
+                    "cc": cipd_dir.join("bin", "clang"),
+                    "cxx": cipd_dir.join("bin", "clang++"),
+                    "ninja": cipd_dir.join("ninja"),
+                }
+            )
+
         options = [
             "-GNinja",
-            "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-            "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
-            "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-            "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+            "-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_CXX_COMPILER={cxx}",
+            "-DCMAKE_ASM_COMPILER={cc}",
+            "-DCMAKE_MAKE_PROGRAM={ninja}",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=",
             "-DCMAKE_USE_OPENSSL=OFF",
@@ -82,7 +112,6 @@ def RunSteps(api):
             # TODO(phosek): build ncurses?
             "-DBUILD_CursesDialog=OFF",
         ]
-
         if api.platform.is_linux:
             options.extend(["-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot")])
         elif api.platform.is_mac:
@@ -106,13 +135,24 @@ def RunSteps(api):
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
+        elif api.platform.is_win:
+            options.extend(["-DCMAKE_SYSROOT=%s" % api.windows_sdk.sdk_dir])
 
-        api.step("configure", [cipd_dir.join("bin", "cmake")] + options + [src_dir])
+        api.step(
+            "configure",
+            [cipd_dir.join("bin", "cmake")]
+            + [slashes(api, option.format(**arguments)) for option in options]
+            + [src_dir],
+        )
         api.step("build", [cipd_dir.join("ninja")])
         # TODO: CMake tests are failing, disable them until we figure out why.
         # api.step('test', [cipd_dir.join('ninja'), 'test'])
         with api.context(env={"DESTDIR": pkg_dir}):
-            api.step("install", [cipd_dir.join("ninja"), "install/strip"])
+            # CMake does not have "install/strip" target on Windows.
+            if api.platform.is_win:
+                api.step("install", [cipd_dir.join("ninja"), "install"])
+            else:
+                api.step("install", [cipd_dir.join("ninja"), "install/strip"])
 
     step_result = api.step(
         "cmake version",

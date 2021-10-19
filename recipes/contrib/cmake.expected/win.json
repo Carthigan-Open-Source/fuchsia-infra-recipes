@@ -576,7 +576,7 @@
       "-root",
       "[START_DIR]\\cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\ninfra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0",
+      "fuchsia/third_party/clang/${platform} integration\ninfra/cmake/${platform} version:3.16.1\ninfra/ninja/${platform} version:1.9.0",
       "-max-threads",
       "0",
       "-json-output",
@@ -606,12 +606,12 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/cmake/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -681,7 +681,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        },\n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"infra/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\"\n        },\n        \"infra/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[CLEANUP]\\cmake_tmp_1\\cmake\\source_manifest.json"
     ],
     "infra_step": true,
@@ -706,10 +706,10 @@
       "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/cmake/resolved-platform\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/cmake/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/ninja/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/ninja/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
@@ -728,20 +728,116 @@
   },
   {
     "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[CACHE]\\windows_sdk",
+      "-ensure-file",
+      "chrome_internal/third_party/sdk/windows uploaded:2021-04-28",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-uploaded:2021-04\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"chrome_internal/third_party/sdk/windows\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\SetEnv.x64.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read SetEnv.x64.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@{@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@  \"env\": {@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@    \"PATH\": [@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@      [@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"Windows Kits\",@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"10\",@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"bin\",@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"x64\"@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@      ]@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@    ],@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@    \"VSINSTALLDIR\": [@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@      [@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \".\\\\\"@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@      ]@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@    ]@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@  }@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@}@@@",
+      "@@@STEP_LOG_END@SetEnv.x64.json@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]\\cipd\\bin\\cmake",
       "-GNinja",
-      "-DCMAKE_C_COMPILER=[START_DIR]\\cipd\\bin\\clang",
-      "-DCMAKE_CXX_COMPILER=[START_DIR]\\cipd\\bin\\clang++",
-      "-DCMAKE_ASM_COMPILER=[START_DIR]\\cipd\\bin\\clang",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]\\cipd\\ninja",
+      "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja.exe",
       "-DCMAKE_BUILD_TYPE=Release",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_USE_OPENSSL=OFF",
       "-DCMake_BUILD_LTO=ON",
       "-DBUILD_CursesDialog=OFF",
+      "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "[START_DIR]\\cmake"
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -761,6 +857,14 @@
       "[START_DIR]\\cipd\\ninja"
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -778,11 +882,17 @@
   {
     "cmd": [
       "[START_DIR]\\cipd\\ninja",
-      "install/strip"
+      "install"
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
     "env": {
-      "DESTDIR": "[CLEANUP]\\cmake_tmp_1\\cmake"
+      "DESTDIR": "[CLEANUP]\\cmake_tmp_1\\cmake",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
     },
     "luci_context": {
       "realm": {
@@ -797,6 +907,28 @@
       }
     },
     "name": "install"
+  },
+  {
+    "cmd": [
+      "taskkill.exe",
+      "/f",
+      "/t",
+      "/im",
+      "mspdbsrv.exe"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "taskkill mspdbsrv"
   },
   {
     "cmd": [
