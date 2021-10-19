@@ -682,7 +682,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\ninja_build_dir"
+      "[CLEANUP]\\ninja_tmp_1\\ninja_build_dir"
     ],
     "infra_step": true,
     "luci_context": {
@@ -698,6 +698,33 @@
       }
     },
     "name": "create build dir"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]\\ninja_tmp_1\\ninja"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create pkg dir"
   },
   {
     "cmd": [
@@ -799,7 +826,7 @@
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "[START_DIR]\\ninja"
     ],
-    "cwd": "[START_DIR]\\ninja_build_dir",
+    "cwd": "[CLEANUP]\\ninja_tmp_1\\ninja_build_dir",
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
@@ -826,7 +853,7 @@
     "cmd": [
       "[START_DIR]\\cipd\\ninja"
     ],
-    "cwd": "[START_DIR]\\ninja_build_dir",
+    "cwd": "[CLEANUP]\\ninja_tmp_1\\ninja_build_dir",
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
@@ -854,7 +881,7 @@
       "[START_DIR]\\cipd\\ninja",
       "test"
     ],
-    "cwd": "[START_DIR]\\ninja_build_dir",
+    "cwd": "[CLEANUP]\\ninja_tmp_1\\ninja_build_dir",
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
@@ -876,6 +903,35 @@
       }
     },
     "name": "test"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd\\ninja",
+      "install"
+    ],
+    "cwd": "[CLEANUP]\\ninja_tmp_1\\ninja_build_dir",
+    "env": {
+      "DESTDIR": "[CLEANUP]\\ninja_tmp_1\\ninja",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install"
   },
   {
     "cmd": [
@@ -901,7 +957,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\ninja_build_dir\\ninja.exe",
+      "[CLEANUP]\\ninja_tmp_1\\ninja\\bin\\ninja.exe",
       "--version"
     ],
     "luci_context": {
@@ -1044,7 +1100,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths",
-      "[START_DIR]\\ninja_build_dir:ninja.exe"
+      "[CLEANUP]\\ninja_tmp_1\\ninja:bin\\ninja.exe"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1074,7 +1130,7 @@
       "cipd.bat",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"ninja.exe\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[START_DIR]\\\\ninja_build_dir\"}",
+      "{\"data\": [{\"file\": \"ninja.exe\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[CLEANUP]\\\\ninja_tmp_1\\\\ninja\\\\bin\"}",
       "-out",
       "[CLEANUP]\\ninja.cipd",
       "-hash-algo",

@@ -682,7 +682,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/ninja_build_dir"
+      "[CLEANUP]/ninja_tmp_1/ninja_build_dir"
     ],
     "infra_step": true,
     "luci_context": {
@@ -698,6 +698,33 @@
       }
     },
     "name": "create build dir"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/ninja_tmp_1/ninja"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create pkg dir"
   },
   {
     "cmd": [],
@@ -843,7 +870,7 @@
       "macosx",
       "--show-sdk-path"
     ],
-    "cwd": "[START_DIR]/ninja_build_dir",
+    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -878,7 +905,7 @@
       "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "[START_DIR]/ninja"
     ],
-    "cwd": "[START_DIR]/ninja_build_dir",
+    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -897,7 +924,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja"
     ],
-    "cwd": "[START_DIR]/ninja_build_dir",
+    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -917,7 +944,7 @@
       "[START_DIR]/cipd/ninja",
       "test"
     ],
-    "cwd": "[START_DIR]/ninja_build_dir",
+    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -934,12 +961,13 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "strip",
-      "-x",
-      "[START_DIR]/ninja_build_dir/ninja"
+      "[START_DIR]/cipd/ninja",
+      "install/strip"
     ],
-    "cwd": "[START_DIR]/ninja_build_dir",
+    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
+    "env": {
+      "DESTDIR": "[CLEANUP]/ninja_tmp_1/ninja"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -952,7 +980,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "strip"
+    "name": "install"
   },
   {
     "cmd": [
@@ -977,7 +1005,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/ninja_build_dir/ninja",
+      "[CLEANUP]/ninja_tmp_1/ninja/bin/ninja",
       "--version"
     ],
     "luci_context": {
@@ -1120,7 +1148,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths",
-      "[START_DIR]/ninja_build_dir:ninja"
+      "[CLEANUP]/ninja_tmp_1/ninja:bin/ninja"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1150,7 +1178,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"ninja\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[START_DIR]/ninja_build_dir\"}",
+      "{\"data\": [{\"file\": \"ninja\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[CLEANUP]/ninja_tmp_1/ninja/bin\"}",
       "-out",
       "[CLEANUP]/ninja.cipd",
       "-hash-algo",

@@ -77,8 +77,11 @@ def RunSteps(api):
         "source manifest", src_dir.join("source_manifest.json"), manifest, "JSONPB"
     )
 
-    build_dir = api.path["start_dir"].join("ninja_build_dir")
+    staging_dir = api.path.mkdtemp("ninja")
+    build_dir = staging_dir.join("ninja_build_dir")
     api.file.ensure_directory("create build dir", build_dir)
+    pkg_dir = staging_dir.join("ninja")
+    api.file.ensure_directory("create pkg dir", pkg_dir)
 
     arguments = {}
     with api.macos_sdk(), api.windows_sdk(), api.context(cwd=build_dir):
@@ -150,19 +153,13 @@ def RunSteps(api):
         api.step("build", [cipd_dir.join("ninja")])
         api.step("test", [cipd_dir.join("ninja"), "test"])
 
-        if api.platform.is_linux:
-            api.step(
-                "strip",
-                [
-                    cipd_dir.join("bin", "llvm-objcopy"),
-                    "--strip-sections",
-                    build_dir.join("ninja"),
-                ],
-            )
-        elif api.platform.is_mac:
-            api.step("strip", ["xcrun", "strip", "-x", build_dir.join("ninja")])
+        with api.context(env={"DESTDIR": pkg_dir}):
+            if api.platform.is_win:
+                api.step("install", [cipd_dir.join("ninja"), "install"])
+            else:
+                api.step("install", [cipd_dir.join("ninja"), "install/strip"])
 
-    ninja = build_dir.join("ninja" + (".exe" if api.platform.is_win else ""))
+    ninja = pkg_dir.join("bin", "ninja" + (".exe" if api.platform.is_win else ""))
     step_result = api.step(
         "ninja version",
         [ninja, "--version"],
@@ -172,13 +169,13 @@ def RunSteps(api):
     ninja_version = step_result.stdout.strip()
 
     # Upload the installation to CAS.
-    api.archive.upload(build_dir, [ninja], output_property="isolated")
+    api.archive.upload(pkg_dir, [ninja], output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
             "fuchsia/third_party/ninja/${platform}",
-            build_dir,
+            pkg_dir.join("bin"),
             [ninja],
             {"git_revision": revision},
             repository=GIT_URL,
