@@ -50,7 +50,9 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         msg.output.properties.update(output_props if output_props else {})
         return msg
 
-    def child_build_steps(self, builds, launch_step="build", collect_step="build"):
+    def child_build_steps(
+        self, builds, launch_step="build", collect_step="build", collect_attempt=1
+    ):
         """Generates step data to schedule and collect from child builds.
 
         Args:
@@ -66,8 +68,9 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             batch_response=builds_service_pb2.BatchResponse(responses=responses),
         )
 
+        index = "" if collect_attempt <= 1 else (" (%s)" % collect_attempt)
         mock_collect_data = self.m.buildbucket.simulated_collect_output(
-            step_name="%s.collect" % collect_step,
+            step_name="%s.collect%s" % (collect_step, index),
             builds=builds,
         )
         return mock_schedule_data + mock_collect_data

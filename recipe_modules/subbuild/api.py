@@ -5,12 +5,18 @@
 import attr
 
 import collections
+import datetime
 
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
+
+# As of 2021-10-19, the `api.buildbucket.collect()` timeout defaults to
+# something too short. We never want subbuild collection to timeout; we'd rather
+# the whole build time out.
+COLLECT_TIMEOUT = datetime.timedelta(hours=24)
 
 # We implicitly rely on a select few properties being passed through
 # from the parent build to the subbuild.
@@ -242,15 +248,20 @@ class SubbuildApi(recipe_api.RecipeApi):
         bb_fields = self.m.buildbucket.DEFAULT_FIELDS.union(
             {"infra.swarming.task_id", "summary_markdown"}
         )
-        # As of 2019-11-18, timeout defaults to something too short.
-        # We never want this step to time out. We'd rather the whole build time out.
-        builds = self.m.buildbucket.collect_builds(
-            [int(build_id) for build_id in build_ids],
-            interval=20,  # Lower from default of 60 b/c we're impatient.
-            timeout=24 * 60 * 60,
-            step_name="collect",
-            fields=bb_fields,
-        )
+
+        def collect():
+            return self.m.buildbucket.collect_builds(
+                [int(build_id) for build_id in build_ids],
+                interval=20,  # Lower from default of 60 b/c we're impatient.
+                timeout=int(COLLECT_TIMEOUT.total_seconds()),
+                step_name="collect",
+                fields=bb_fields,
+            )
+
+        # TODO(crbug.com/1254455): Stop retrying when the bb tool does its own
+        # internal retries for all transient failures.
+        builds = self.m.utils.retry(collect, max_attempts=3)
+
         failed_builds = [b for b in builds.values() if b.status != common_pb2.SUCCESS]
         if failed_builds:
             task_ids = [b.infra.swarming.task_id for b in failed_builds]
