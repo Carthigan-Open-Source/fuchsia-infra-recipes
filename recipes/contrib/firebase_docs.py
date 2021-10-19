@@ -15,17 +15,15 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
-    "fuchsia/yaml",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
-GENERATORS = ["dartdoc", "rustdoc", "fidldoc", "clangdoc"]
+GENERATORS = ["rustdoc", "fidldoc", "clangdoc"]
 
 REFERENCE_DOCS_REPOSITORY = "https://fuchsia.googlesource.com/reference-docs"
 API_DOCS_RESOURCES_REPOSITORY = "https://fuchsia.googlesource.com/api-docs-resources"
@@ -53,15 +51,6 @@ PROPERTIES = {
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
 }
 
-DARTDOC_PUBSPEC = """name: Fuchsia
-homepage: https://fuchsia-docs.firebaseapp.com/dart
-description: API documentation for fuchsia
-environment:
-      sdk: '>=2.10.0 <3.0.0'
-dependencies:
-"""
-
-DARTDOC_COMMIT_MESSAGE = "[dartdoc] Updating dart reference docs"
 FIDLDOC_COMMIT_MESSAGE = "[fidldoc] Updating fidl reference docs"
 
 
@@ -71,11 +60,6 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("infra/nodejs/nodejs/${platform}", "latest")
-        if "dartdoc" in generators:
-            pkgs.add_package(
-                "dart/dart-sdk/${platform}",
-                "version:2.14.0-293.0.dev",
-            )
         api.cipd.ensure(cipd_dir, pkgs)
 
         # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
@@ -102,17 +86,6 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
     if "clangdoc" in generators:
         with api.step.nest("clangdoc"):
             gen_clang_doc(api, docs_dir, checkout.root_dir, build_results)
-    if "dartdoc" in generators:
-        with api.step.nest("dartdoc"):
-            gen_dartdoc(
-                api,
-                checkout.root_dir,
-                out_dir,
-                docs_dir,
-                cipd_dir,
-                output_name,
-                dry_run,
-            )
     if "fidldoc" in generators:
         with api.step.nest("fidldoc"):
             gen_fidldoc(
@@ -135,192 +108,6 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
                     "--debug",
                 ],
             )
-
-
-def gen_dartdoc(api, checkout_root, out_dir, docs_dir, cipd_dir, output_name, dry_run):
-    """Generate dartdoc output.
-
-    Dartdoc runs on a single package, but has the capability to generate docs for all
-    dependencies. Thus, to generate Dart documentation for Fuchsia, we first generate
-    a 'fake' package that lists the libraries we want documented. We then run `pub`
-    over that new package to fetch the dependencies, and finally `dartdoc` to generate
-    documentation for it all.
-
-    Args:
-        checkout_root (Path): Path to a Fuchsia checkout.
-        out_dir (Path): The output directory for generated files.
-        docs_dir (Path): The output directory for documentation.
-        cipd_dir (Path): The cipd directory.
-        output_name (str): Output name of the directory.
-        dry_run (str): Run but don't push.
-    """
-    dart_packages_path = checkout_root.join("sdk", "dart")
-    api.path.mock_add_paths(dart_packages_path)
-    # If either dartdoc or dart packages path doesn't exist, we didn't checkout the
-    # repository of interest and so we won't generate dart docs on this run.
-    if not api.path.exists(dart_packages_path):
-        return  # pragma: no cover
-
-    # Make a temporary docs dir to be pushed to firebase.
-    api.file.ensure_directory("create lib dir", out_dir.join("lib"))
-
-    # Build .packages and lib.dart importing all packages.
-    dart_imports_content = "library Fuchsia;\n"
-    dart_pubspec_content = DARTDOC_PUBSPEC
-
-    # Gather documentable dart packages.
-    dart_packages = [
-        api.path.basename(p)
-        for p in api.file.listdir(
-            "list dart packages",
-            dart_packages_path,
-            test_data=("fuchsia", "sdk", "other"),
-        )
-    ]
-
-    api.path.mock_add_paths(dart_packages_path.join("fuchsia", "lib"))
-    api.path.mock_add_paths(dart_packages_path.join("fuchsia", "pubspec.yaml"))
-    api.path.mock_add_paths(dart_packages_path.join("sdk", "lib"))
-
-    for package in dart_packages:
-        if not api.path.exists(dart_packages_path.join(package, "lib")):
-            continue
-
-        pubspec_path = dart_packages_path.join(package, "pubspec.yaml")
-        if not api.path.exists(pubspec_path):
-            continue
-
-        pubspec = api.yaml.read_file(
-            "load pubspec.yaml", pubspec_path, test_data={"name": "fuchsia"}
-        )
-        if not pubspec or pubspec["name"] != package:
-            continue  # pragma: no cover
-
-        dart_pubspec_content += " %s:\n    path: %s/\n" % (
-            package,
-            dart_packages_path.join(package),
-        )
-        package_imports = [
-            api.path.basename(i)
-            for i in api.file.listdir(
-                "list %s packages" % package, dart_packages_path.join(package, "lib")
-            )
-            if api.path.basename(i).endswith(".dart")
-        ]
-        for i in package_imports:
-            dart_imports_content += "import 'package:%s/%s';\n" % (package, i)
-
-    # Build package pubspec.yaml depending on all desired source packages.
-    api.file.write_text(
-        "write pubspec.yaml", out_dir.join("pubspec.yaml"), dart_pubspec_content
-    )
-    api.file.write_text(
-        "write lib.dart", out_dir.join("lib", "lib.dart"), dart_imports_content
-    )
-
-    # Run pub over this package to fetch deps.
-    with api.context(cwd=out_dir):
-        api.step("pub", [cipd_dir.join("dart-sdk", "bin", "pub"), "get"])
-
-    # Record the version in case changes to dartdoc cause a regression.
-    with api.context(cwd=out_dir):
-        api.step(
-            "dartdoc version",
-            [cipd_dir.join("dart-sdk", "bin", "dartdoc"), "--version"],
-        )
-
-    excluded_packages = [
-        "Dart",  # Dart SDK
-        "logging",  # used by Fuchsia logger
-    ]
-    # Run dartdoc over this package and generate HTML for firebase hosting.
-    # TODO(jdkoren): remove once Fuchsia Devsite has suitable Dart reference docs.
-    # TODO(fxbug.dev/80677): remove --no-enhanced-reference-lookup when fixed
-    with api.context(cwd=out_dir):
-        api.step(
-            "dartdoc",
-            [
-                cipd_dir.join("dart-sdk", "bin", "dartdoc"),
-                "--auto-include-dependencies",
-                "--no-enhanced-reference-lookup",
-                "--exclude-packages",
-                ",".join(excluded_packages),
-                "--output",
-                docs_dir.join("public", "dart"),
-            ],
-        )
-
-    # Run dartdoc over this package and generate Markdown for Fuchsia Devsite.
-    # Also generate a TOC from the generated index.
-    # TODO(fxbug.dev/80677): remove --no-enhanced-reference-lookup when fixed
-    md_docs_dir = checkout_root.join("dartdoc_out_md")
-    with api.context(cwd=out_dir):
-        api.step(
-            "dartdoc devsite",
-            [
-                cipd_dir.join("dart-sdk", "bin", "dartdoc"),
-                "--auto-include-dependencies",
-                "--no-enhanced-reference-lookup",
-                "--exclude-packages",
-                ",".join(excluded_packages),
-                "--output",
-                md_docs_dir,
-                "--format",
-                "md",
-            ],
-        )
-        api.python(
-            "generate _toc.yaml file",
-            script=api.resource("generate_dart_toc.py"),
-            args=[
-                "--index-file",
-                md_docs_dir.join("index.json"),
-                "--outfile",
-                md_docs_dir.join("_toc.yaml"),
-            ],
-        )
-
-    # Markdown docs are committed to reference docs repo. Checkout the repo here
-    # to minimize the likelihood of a race with another bot trying to commit to
-    # the same repo between this bot's checkout and commit.
-    reference_docs_dir = api.path["start_dir"].join("reference-docs")
-    with api.step.nest("checkout reference-docs"):
-        api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=reference_docs_dir)
-    with api.context(cwd=reference_docs_dir):
-        reference_docs_dart_dir = reference_docs_dir.join(output_name, "dart")
-        # Clear the prior dart docs and move results in.
-        api.file.rmtree(
-            name="clear reference-docs/out/dart",
-            source=reference_docs_dart_dir,
-        )
-        api.file.move(
-            name="move docs to reference-docs/out/dart",
-            source=md_docs_dir,
-            dest=reference_docs_dart_dir,
-        )
-        # Remove artifacts of dartdoc that will not be used.
-        api.file.remove(
-            name="remove reference-docs/out/dart/index.json",
-            source=reference_docs_dart_dir.join("index.json"),
-        )
-        api.file.remove(
-            name="remove reference-docs/out/dart/categories.json",
-            source=reference_docs_dart_dir.join("categories.json"),
-        )
-        api.file.remove(
-            name="remove reference-docs/out/dart/__404error.md",
-            source=reference_docs_dart_dir.join("__404error.md"),
-        )
-
-        # Add all modified files to git cache.
-        api.git.add(add_all=True)
-        # Only commit and push if there's a diff, otherwise commit fails.
-        if api.git.diff(
-            ref_base=None, cached=True, exit_code=True, ok_ret="any"
-        ).retcode:
-            api.git.commit(DARTDOC_COMMIT_MESSAGE)
-            if not dry_run:
-                api.git.push(refs=["HEAD:main"])
 
 
 def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
@@ -489,10 +276,6 @@ def GenTests(api):
         api.properties(
             fint_params_path="specs/firebase-docs.textproto", manifest="flower"
         )
-        + api.step_data(
-            "dartdoc.list fuchsia packages", api.file.listdir(["fuchsia.dart"])
-        )
-        + api.step_data("dartdoc.git diff", retcode=1)
         + api.step_data(
             "rustdoc.read project.json",
             api.file.read_json(
