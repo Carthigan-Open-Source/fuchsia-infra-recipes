@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
+
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import cached_property
@@ -10,11 +12,8 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 class RepoApi(recipe_api.RecipeApi):
     """APIs for invoking the repo tool."""
 
-    def __init__(self, *args, **kwargs):
-        super(RepoApi, self).__init__(*args, **kwargs)
-
     def checkout_from_build_input(
-        self, remote, path, fallback_ref=None, timeout=15 * 60
+        self, remote, path, fallback_ref=None, timeout=datetime.timedelta(minutes=15)
     ):
         """Checkout a meta-repository from the build input.
 
@@ -27,7 +26,7 @@ class RepoApi(recipe_api.RecipeApi):
             path (Path): Directory to checkout in.
             fallback_ref (str): Fallback ref to checkout if build input does
               not match the specified remote.
-            timeout (int): Timeout of `sync` command in seconds.
+            timeout (timedelta): Timeout of `sync` command.
         """
         self.m.file.ensure_directory("ensure directory", path)
         build_input = self.m.buildbucket.build.input
@@ -58,13 +57,9 @@ class RepoApi(recipe_api.RecipeApi):
             self("repo init %s" % remote, args)
             self("repo sync", ["sync"], timeout=timeout)
 
-    def __call__(self, step_name, args, timeout=None, **kwargs):
+    def __call__(self, step_name, args, **kwargs):
         return self.m.step(
-            step_name,
-            [self._repo_tool] + args,
-            timeout=timeout,
-            infra_step=True,
-            **kwargs
+            step_name, [self._repo_tool] + args, infra_step=True, **kwargs
         )
 
     def snapshot(self, step_name, path):

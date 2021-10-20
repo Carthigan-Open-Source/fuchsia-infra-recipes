@@ -4,6 +4,8 @@
 
 from future.moves.urllib.parse import urlparse
 
+import datetime
+
 from recipe_engine import post_process
 
 from PB.recipes.fuchsia.roll_comment import InputProperties
@@ -72,7 +74,7 @@ def RunSteps(api, props):
         commit_range,
         step_name="log source repo",
         max_attempts=3,
-        timeout=30,
+        timeout=datetime.timedelta(seconds=30),
     )
 
     gerrit_host = api.gerrit.host_from_remote_url(source_repo)

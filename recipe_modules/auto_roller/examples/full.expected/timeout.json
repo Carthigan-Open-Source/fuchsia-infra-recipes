@@ -872,7 +872,7 @@
       }
     },
     "name": "git push",
-    "timeout": 180,
+    "timeout": 180.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
@@ -908,7 +908,7 @@
       }
     },
     "name": "check for completion.check if done (0)",
-    "timeout": 30,
+    "timeout": 30.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -958,7 +958,7 @@
       }
     },
     "name": "check for completion.check if done (1)",
-    "timeout": 30,
+    "timeout": 30.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

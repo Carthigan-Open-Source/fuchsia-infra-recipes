@@ -196,7 +196,7 @@
       }
     },
     "name": "log source repo",
-    "timeout": 30,
+    "timeout": 30.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",

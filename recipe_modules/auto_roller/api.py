@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
 import enum
 import re
 import textwrap
@@ -167,7 +168,7 @@ class GerritChange(object):
             host=self.host,
             query_params=["CURRENT_REVISION"],
             max_attempts=3,
-            timeout=30,
+            timeout=datetime.timedelta(seconds=30),
         )
         details = step.json.output
         self._last_seen_status = details["status"]
@@ -860,7 +861,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             step = self.m.git.push(
                 push_ref,
                 options=["nokeycheck"],
-                timeout=3 * 60,
+                timeout=datetime.timedelta(minutes=3),
                 stdout=self.m.raw_io.output_text(),
             )
             match = re.search(

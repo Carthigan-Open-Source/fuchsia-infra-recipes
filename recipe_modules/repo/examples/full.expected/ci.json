@@ -186,7 +186,7 @@
       }
     },
     "name": "repo sync",
-    "timeout": 900
+    "timeout": 900.0
   },
   {
     "cmd": [],

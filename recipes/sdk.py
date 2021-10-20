@@ -64,6 +64,8 @@ Optionally trigger tests against TAP to test that the new SDK is compatible.
 If TAP tests were triggered, wait on TAP to complete and report success or fail.
 """
 
+import datetime
+
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
 from PB.recipes.fuchsia.sdk import InputProperties
@@ -435,7 +437,7 @@ def RunSteps(api, props):
                     "--bazel",
                     bazel_path,
                 ],
-                timeout=60 * 60,
+                timeout=datetime.timedelta(hours=1),
             )
     with api.step.nest("generate gn sdk"):
         # Generate a GN workspace along with its tests.
@@ -460,7 +462,11 @@ def RunSteps(api, props):
             ],
         )
     with api.step.nest("test gn sdk"):
-        api.python("run gn tests", test_workspace_dir.join("run.py"), timeout=60 * 60)
+        api.python(
+            "run gn tests",
+            test_workspace_dir.join("run.py"),
+            timeout=datetime.timedelta(hours=1),
+        )
 
     # Publish the core and GN SDK.
     #

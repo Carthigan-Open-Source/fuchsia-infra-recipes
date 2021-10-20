@@ -29,10 +29,10 @@ class GitilesApi(recipe_api.RecipeApi):
         """Returns the most recent commits for treeish object.
 
         Args:
-          url (str): base URL of the remote repository.
-          treeish (str): tree object identifier.
-          limit (int): number of commits to limit the fetching to.
-          step_name (str): custom name for this step (optional).
+            url (str): base URL of the remote repository.
+            treeish (str): tree object identifier.
+            limit (int): number of commits to limit the fetching to.
+            step_name (str): custom name for this step (optional).
         """
         cmd = [
             "log",
@@ -45,37 +45,22 @@ class GitilesApi(recipe_api.RecipeApi):
         step_name = step_name or "gitiles log: %s" % treeish
         return self(step_name, cmd, **kwargs).json.output
 
-    def fetch(
-        self,
-        host,
-        project,
-        path,
-        ref="main",
-        step_name=None,
-        timeout_secs=None,
-    ):
+    def fetch(self, host, project, path, ref="main", **kwargs):
         """Fetches raw file content from a Gitiles repository.
 
         Args:
-          host (str): The Gerrit hostname.
-          project (str): The project name.
-          path (str): The path to the file relative to the project root.
-          ref (str): A ref to fetch from.
-          step_name (str): (optional) A custom step name.
-          timeout_secs (int): (optional) The number of seconds to wait before
-            failing.
+            host (str): The Gerrit hostname.
+            project (str): The project name.
+            path (str): The path to the file relative to the project root.
+            ref (str): A ref to fetch from.
 
         Returns:
-          Raw file content.
+            Raw file content.
         """
+        kwargs.setdefault("step_name", "fetch")
+
         url = "https://{host}/{project}/+/{ref}/{path}?format=TEXT".format(
             host=host, project=project, ref=ref, path=path
         )
-
-        step_name = step_name or "fetch"
-        step_result = self.m.url.get_text(
-            url=url,
-            step_name=step_name,
-            timeout=timeout_secs,
-        )
+        step_result = self.m.url.get_text(url=url, **kwargs)
         return base64.b64decode(step_result.output)

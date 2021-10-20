@@ -2,9 +2,14 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result
 from recipe_engine import recipe_api
+
+# Timeout for Gerrit API operations.
+GERRIT_TIMEOUT = datetime.timedelta(seconds=30)
 
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
@@ -33,7 +38,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             query_params=["CURRENT_REVISION"],
             host=self._gerrit_host,
             max_attempts=5,
-            timeout=30,
+            timeout=GERRIT_TIMEOUT,
         ).json.output
 
         # API returns None if there is no search results instead of [].
@@ -55,7 +60,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     query_params=["NON_VISIBLE_CHANGES"],
                     host=self._gerrit_host,
                     max_attempts=5,
-                    timeout=30,
+                    timeout=GERRIT_TIMEOUT,
                 ).json.output
 
                 if (
@@ -68,7 +73,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     change_id,
                     host=self._gerrit_host,
                     max_attempts=5,
-                    timeout=30,
+                    timeout=GERRIT_TIMEOUT,
                 ).json.output
                 if not change_mergeability["mergeable"]:
                     # Best-effort attempt at a trivial rebase. If it fails, that
@@ -81,7 +86,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         change_id,
                         host=self._gerrit_host,
                         ok_ret="any",
-                        timeout=30,
+                        timeout=GERRIT_TIMEOUT,
                     ).retcode:
                         continue
                 eligible_changes.append(change)
@@ -95,7 +100,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             host=self._gerrit_host,
             notify="NONE",
             ok_ret="any",
-            timeout=30,
+            timeout=GERRIT_TIMEOUT,
         )
         step.presentation.links["change"] = self._get_change_url(change)
         return step.retcode == 0

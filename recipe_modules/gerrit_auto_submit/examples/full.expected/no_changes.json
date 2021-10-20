@@ -140,7 +140,7 @@
       "/path/to/tmp/json"
     ],
     "name": "get eligible.get changes for fuchsia-review.googlesource.com",
-    "timeout": 30,
+    "timeout": 30.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@null@@@",

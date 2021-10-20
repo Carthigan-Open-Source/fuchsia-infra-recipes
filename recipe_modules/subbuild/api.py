@@ -253,7 +253,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             return self.m.buildbucket.collect_builds(
                 [int(build_id) for build_id in build_ids],
                 interval=20,  # Lower from default of 60 b/c we're impatient.
-                timeout=int(COLLECT_TIMEOUT.total_seconds()),
+                timeout=COLLECT_TIMEOUT,
                 step_name="collect",
                 fields=bb_fields,
             )

@@ -673,7 +673,7 @@
       }
     },
     "name": "collect SDK subbuilds.collect.wait",
-    "timeout": 86400,
+    "timeout": 86400.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1353,7 +1353,7 @@
       }
     },
     "name": "test sdk.run bazel tests",
-    "timeout": 3600,
+    "timeout": 3600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1416,7 +1416,7 @@
       }
     },
     "name": "test gn sdk.run gn tests",
-    "timeout": 3600,
+    "timeout": 3600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
