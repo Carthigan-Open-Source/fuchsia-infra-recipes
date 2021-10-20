@@ -37,7 +37,7 @@ PROPERTIES = InputProperties
 
 # How long to wait (in seconds) before forcibly terminating the test swarming
 # task if there's no output being produced.
-TEST_IO_TIMEOUT_SECS = 180
+TEST_IO_TIMEOUT_SECS = 300
 
 # How long a pending test swarming task waits to be scheduled on a bot.
 # We should never expire a test task.  This is currently 5 hours, but
