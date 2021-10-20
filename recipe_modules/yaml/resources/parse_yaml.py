@@ -1,13 +1,13 @@
-#!/usr/bin/env python
+#!/usr/bin/env vpython3
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
 # [VPYTHON:BEGIN]
-# python_version: "2.7"
+# python_version: "3.8"
 # wheel <
 #   name: "infra/python/wheels/pyyaml/${platform}_${py_python}_${py_abi}"
-#   version: "version:3.12"
+#   version: "version:5.4.1"
 # >
 # [VPYTHON:END]
 
@@ -23,10 +23,10 @@ def main():
     args = parser.parse_args()
 
     if args.file == "-":
-        print json.dumps(yaml.load(sys.stdin))
+        print(json.dumps(yaml.load(sys.stdin)))
     else:
         with open(args.file) as f:
-            print json.dumps(yaml.load(f))
+            print(json.dumps(yaml.load(f)))
 
 
 if __name__ == "__main__":

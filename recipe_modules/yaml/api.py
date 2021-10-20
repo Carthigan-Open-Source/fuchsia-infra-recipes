@@ -16,10 +16,9 @@ class YamlApi(recipe_api.RecipeApi):
             file_path (Path): The path to the YAML file.
             test_data (dict or list): Mock YAML data to return.
         """
-        return self.m.python(
+        return self.m.step(
             name,
-            self.resource("parse_yaml.py"),
-            args=[file_path],
+            [self.resource("parse_yaml.py"), file_path],
             stdout=self.m.json.output(),
             step_test_data=lambda: self.m.json.test_api.output_stream(test_data),
         ).stdout

@@ -1241,8 +1241,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
       "[START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml"
     ],
