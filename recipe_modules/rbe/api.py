@@ -20,6 +20,7 @@ class RbeApi(recipe_api.RecipeApi):
         self._rbe_path = None
         self._config_path = None
         self._instance = props.instance
+        self._log_format = props.log_format or "reducedtext"
         self._started = False
 
     @contextmanager
@@ -65,7 +66,9 @@ class RbeApi(recipe_api.RecipeApi):
             "RBE_instance": self._instance,
             # Set deps cache path.
             "RBE_deps_cache_dir": cache_dir.join("deps"),
-            # Set local paths within the task working directory.
+            # Set preferred log format for reproxy.
+            "RBE_log_format": self._log_format,
+            # Set log paths within the task working directory.
             "RBE_log_dir": working_dir,
             "RBE_output_dir": working_dir,
             "RBE_proxy_log_dir": working_dir,
@@ -75,6 +78,12 @@ class RbeApi(recipe_api.RecipeApi):
             "RBE_use_application_default_credentials": "False",
             "RBE_use_gce_credentials": "True",
         }
+
+    def _log_format_to_ext(self, format):  # pragma: no cover
+        if format == "text":
+            return "rpl"
+        elif format == "reducedtext":
+            return "rrpl"
 
     @property
     def _reproxy_path(self):
@@ -151,8 +160,34 @@ class RbeApi(recipe_api.RecipeApi):
                     self.m.path.mock_add_paths(path)
                     if self.m.path.exists(path):
                         self.m.file.read_text(
-                            "read {}".format(output),
+                            "read {}".format(output.replace(".", "_")),
                             path,
+                            test_data="test log",
+                        )
+
+                # reproxy also produces a log file of all the actions which
+                # it handles including more detailed debugging information
+                # useful for debugging.
+                rpl_ext = self._log_format_to_ext(self._log_format)
+                rpl_file_glob = "*.{}".format(rpl_ext)
+                rpl_paths = self.m.file.glob_paths(
+                    name="find {} files".format(rpl_ext),
+                    source=working_dir,
+                    pattern=rpl_file_glob,
+                    test_data=[
+                        "reproxy_2021-10-16_22_52_23.{}".format(rpl_ext),
+                    ],
+                )
+
+                # More than 1 rpl file is likely a bug but we can punt until
+                # that breaks someone.
+                for p in rpl_paths:
+                    self.m.path.mock_add_paths(p)
+                    # Not all builds use rbe, so it might not exist.
+                    if self.m.path.exists(p):
+                        self.m.file.read_text(
+                            "read {}".format(self.m.path.basename(p).replace(".", "_")),
+                            p,
                             test_data="test log",
                         )
 

@@ -10,4 +10,10 @@ message InputProperties {
   // This takes the form of:
   // projects/<gcp project name>/instances/<rbe instance name>
   string instance = 1;
+
+  // Reproxy log format.
+  // This can be either "text" or "reducedtext" in infrastructure.
+  // Default is "reducedtext", override to "text" if more Information
+  // is needed from a builder.
+  string log_format = 2;
 }

@@ -2469,6 +2469,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2508,6 +2509,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2559,6 +2561,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2600,6 +2603,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2619,7 +2623,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read bootstrap.WARNING",
+    "name": "corpus.arm64.build.teardown remote execution.read bootstrap_WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@bootstrap.WARNING@test log@@@",
@@ -2643,6 +2647,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2662,7 +2667,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read rbe_metrics.txt",
+    "name": "corpus.arm64.build.teardown remote execution.read rbe_metrics_txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@rbe_metrics.txt@test log@@@",
@@ -2686,6 +2691,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2705,7 +2711,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read reproxy.WARNING",
+    "name": "corpus.arm64.build.teardown remote execution.read reproxy_WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
@@ -2729,6 +2735,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2748,7 +2755,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read reproxy_outerr.log",
+    "name": "corpus.arm64.build.teardown remote execution.read reproxy_outerr_log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@reproxy_outerr.log@test log@@@",
@@ -2772,6 +2779,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2791,11 +2799,99 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read rewrapper.WARNING",
+    "name": "corpus.arm64.build.teardown remote execution.read rewrapper_WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@rewrapper.WARNING@test log@@@",
       "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_1",
+      "*.rrpl"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.arm64.build.teardown remote execution.find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_1/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/reproxy_2021-10-16_22_52_23.rrpl",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.arm64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23_rrpl",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@reproxy_2021-10-16_22_52_23.rrpl@test log@@@",
+      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
     ]
   },
   {
@@ -2815,6 +2911,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2872,6 +2969,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2926,6 +3024,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -2969,6 +3068,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -3016,6 +3116,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
@@ -3704,6 +3805,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -3743,6 +3845,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -3794,6 +3897,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -3835,6 +3939,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -3854,7 +3959,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read bootstrap.WARNING",
+    "name": "corpus.x64.build.teardown remote execution.read bootstrap_WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@bootstrap.WARNING@test log@@@",
@@ -3878,6 +3983,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -3897,7 +4003,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read rbe_metrics.txt",
+    "name": "corpus.x64.build.teardown remote execution.read rbe_metrics_txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@rbe_metrics.txt@test log@@@",
@@ -3921,6 +4027,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -3940,7 +4047,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read reproxy.WARNING",
+    "name": "corpus.x64.build.teardown remote execution.read reproxy_WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
@@ -3964,6 +4071,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -3983,7 +4091,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read reproxy_outerr.log",
+    "name": "corpus.x64.build.teardown remote execution.read reproxy_outerr_log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@reproxy_outerr.log@test log@@@",
@@ -4007,6 +4115,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -4026,11 +4135,99 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read rewrapper.WARNING",
+    "name": "corpus.x64.build.teardown remote execution.read rewrapper_WARNING",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@rewrapper.WARNING@test log@@@",
       "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_2",
+      "*.rrpl"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.x64.build.teardown remote execution.find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_2/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/reproxy_2021-10-16_22_52_23.rrpl",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "corpus.x64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23_rrpl",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@reproxy_2021-10-16_22_52_23.rrpl@test log@@@",
+      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
     ]
   },
   {
@@ -4050,6 +4247,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
@@ -4095,6 +4293,7 @@
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
