@@ -996,6 +996,32 @@
     "name": "taskkill mspdbsrv"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]\\ninja_tmp_1\\ninja\\bin\\ninja.exe",
+      "[CLEANUP]\\ninja_tmp_1\\ninja\\ninja.exe"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "duplicate ninja binary"
+  },
+  {
     "cmd": [],
     "name": "cas",
     "~followup_annotations": [
@@ -1121,7 +1147,9 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths",
-      "[CLEANUP]\\ninja_tmp_1\\ninja:bin\\ninja.exe"
+      "[CLEANUP]\\ninja_tmp_1\\ninja:bin\\ninja.exe",
+      "-paths",
+      "[CLEANUP]\\ninja_tmp_1\\ninja:ninja.exe"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1151,7 +1179,7 @@
       "cipd.bat",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"ninja.exe\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[CLEANUP]\\\\ninja_tmp_1\\\\ninja\\\\bin\"}",
+      "{\"data\": [{\"file\": \"bin/ninja.exe\"}, {\"file\": \"ninja.exe\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[CLEANUP]\\\\ninja_tmp_1\\\\ninja\"}",
       "-out",
       "[CLEANUP]\\ninja.cipd",
       "-hash-algo",
