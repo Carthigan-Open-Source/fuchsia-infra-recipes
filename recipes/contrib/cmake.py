@@ -36,6 +36,14 @@ def slashes(api, path):
     return path.replace("\\", "/") if api.platform.is_win else path
 
 
+def read_revision(api, source):
+    regex = re.compile(r"CMake\_VERSION (\"[a-z0-9.-]+\")")
+    match = regex.search(source)
+    if match:
+        return match.group(1).strip(' "')
+    raise api.step.StepFailure("revision string not found")  # pragma no cover
+
+
 def RunSteps(api):
     manifest = Manifest()
 
@@ -144,6 +152,13 @@ def RunSteps(api):
             + [slashes(api, option.format(**arguments)) for option in options]
             + [src_dir],
         )
+        version_data = api.file.read_text(
+            "read cmake revision",
+            build_dir.join("Source", "cmVersionConfig.h"),
+            test_data='\n#define CMake_VERSION "3.22.20211015-gc5ae200"\n',
+        )
+        cmake_version = read_revision(api, version_data)
+        api.step("cmake version", None).presentation.step_text = cmake_version
         api.step("build", [cipd_dir.join("ninja")])
         # TODO: CMake tests are failing, disable them until we figure out why.
         # api.step('test', [cipd_dir.join('ninja'), 'test'])
@@ -153,18 +168,6 @@ def RunSteps(api):
                 api.step("install", [cipd_dir.join("ninja"), "install"])
             else:
                 api.step("install", [cipd_dir.join("ninja"), "install/strip"])
-
-    step_result = api.step(
-        "cmake version",
-        [build_dir.join("bin", "cmake"), "--version"],
-        stdout=api.raw_io.output_text(),
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-            "cmake version 3.9.20170826-g6285f-dirty"
-        ),
-    )
-    m = re.search(r"cmake version (\S+)", step_result.stdout)
-    assert m, "Cannot determine CMake version"
-    cmake_version = m.group(1)
 
     # Upload the installation to CAS.
     api.archive.upload(pkg_dir, output_property="isolated")

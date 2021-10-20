@@ -34,6 +34,14 @@ def slashes(api, path):
     return path.replace("\\", "/") if api.platform.is_win else path
 
 
+def read_revision(api, source):
+    for curline in source.splitlines():
+        if "kNinjaVersion" in curline:
+            revision = curline[curline.find("=") + 1 : curline.find(";")].strip(' "')
+            return revision
+    raise api.step.StepFailure("revision string not found")  # pragma no cover
+
+
 def RunSteps(api):
     manifest = Manifest()
 
@@ -43,6 +51,13 @@ def RunSteps(api):
         git_checkout = manifest.directories[str(src_dir)].git_checkout
         git_checkout.repo_url = GIT_URL
         git_checkout.revision = revision
+        version_data = api.file.read_text(
+            "read ninja revision",
+            src_dir.join("src", "version.cc"),
+            test_data='\nconst char* kNinjaVersion = "1.10.2.git";\n',
+        )
+        ninja_version = read_revision(api, version_data)
+        api.step("ninja version", None).presentation.step_text = ninja_version
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")
@@ -160,13 +175,6 @@ def RunSteps(api):
                 api.step("install", [cipd_dir.join("ninja"), "install/strip"])
 
     ninja = pkg_dir.join("bin", "ninja" + (".exe" if api.platform.is_win else ""))
-    step_result = api.step(
-        "ninja version",
-        [ninja, "--version"],
-        stdout=api.raw_io.output_text(),
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text("1.9.0.git"),
-    )
-    ninja_version = step_result.stdout.strip()
 
     # Upload the installation to CAS.
     api.archive.upload(pkg_dir, [ninja], output_property="isolated")

@@ -854,6 +854,53 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir\\Source\\cmVersionConfig.h",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read cmake revision",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@cmVersionConfig.h@@@@",
+      "@@@STEP_LOG_LINE@cmVersionConfig.h@#define CMake_VERSION \"3.22.20211015-gc5ae200\"@@@",
+      "@@@STEP_LOG_END@cmVersionConfig.h@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cmake version",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@3.22.20211015-gc5ae200@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]\\cipd\\ninja"
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
@@ -929,25 +976,6 @@
       }
     },
     "name": "taskkill mspdbsrv"
-  },
-  {
-    "cmd": [
-      "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir\\bin\\cmake",
-      "--version"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cmake version"
   },
   {
     "cmd": [],

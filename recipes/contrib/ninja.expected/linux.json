@@ -566,6 +566,46 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/ninja/src/version.cc",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout sources.read ninja revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@version.cc@@@@",
+      "@@@STEP_LOG_LINE@version.cc@const char* kNinjaVersion = \"1.10.2.git\";@@@",
+      "@@@STEP_LOG_END@version.cc@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout sources.ninja version",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@1.10.2.git@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ensure packages"
   },
@@ -831,25 +871,6 @@
       }
     },
     "name": "install"
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/ninja_tmp_1/ninja/bin/ninja",
-      "--version"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ninja version"
   },
   {
     "cmd": [],
