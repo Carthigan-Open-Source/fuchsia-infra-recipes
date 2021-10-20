@@ -145,10 +145,7 @@
   },
   {
     "cmd": [],
-    "name": "collect builds",
-    "~followup_annotations": [
-      "@@@STEP_EXCEPTION@@@"
-    ]
+    "name": "collect builds"
   },
   {
     "cmd": [],

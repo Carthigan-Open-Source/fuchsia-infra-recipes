@@ -86,7 +86,10 @@ def RunSteps(api, props):
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.namespace = orchestrator_id
 
-    with api.step.nest("build") as presentation:
+    # Use status="last" in case the buildbucket collect step experiences an
+    # infra failure but we successfully retry it, in which case everything is
+    # fine so we shouldn't surface the failure any higher.
+    with api.step.nest("build", status="last") as presentation:
         child_input_properties = {
             "parent_id": orchestrator_id,
             # Set by the coverage.py recipe to be passed through to build.py.

@@ -35,7 +35,7 @@ def RunSteps(api, builder_names, extra_properties):
         builds = api.subbuild.launch(
             builder_names, presentation, extra_properties=extra_properties
         )
-    with api.step.nest("collect builds"):
+    with api.step.nest("collect builds", status="last"):
         builds = api.subbuild.collect([build.build_id for build in builds.values()])
         for build in builds.values():
             if build.build_proto.status != common_pb2.SUCCESS:
