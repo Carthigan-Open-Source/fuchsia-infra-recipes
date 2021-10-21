@@ -224,6 +224,9 @@ message Fuchsia {
 
     // Whether to enable using ffx in infra.
     bool use_ffx = 24;
+
+    // Whether to use CAS to transfer test artifacts.
+    bool use_cas = 25;
   }
 
   // Describes how to test Fuchsia in external infrastructures.
