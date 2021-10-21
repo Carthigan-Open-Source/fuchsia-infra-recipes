@@ -680,8 +680,8 @@
       "-j=8",
       "--",
       "git",
-      "reset",
-      "--hard",
+      "checkout",
+      "--detach",
       "JIRI_HEAD"
     ],
     "name": "jiri runp"
