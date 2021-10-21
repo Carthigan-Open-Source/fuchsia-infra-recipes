@@ -1380,7 +1380,8 @@
     "name": "passes.fuchsia/try/core.arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (pass)@https://luci-milo.appspot.com/swarming/task/200?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@attempt 0 (pass)@https://luci-milo.appspot.com/swarming/task/200?server=chromium-swarm.appspot.com@@@",
+      "@@@STEP_LINK@vm-123@https://chromium-swarm.appspot.com/bot?id=vm-123@@@"
     ]
   },
   {
@@ -1388,7 +1389,8 @@
     "name": "passes.fuchsia/try/core.x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (pass)@https://luci-milo.appspot.com/swarming/task/100?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@attempt 0 (pass)@https://luci-milo.appspot.com/swarming/task/100?server=chromium-swarm.appspot.com@@@",
+      "@@@STEP_LINK@vm-123@https://chromium-swarm.appspot.com/bot?id=vm-123@@@"
     ]
   },
   {

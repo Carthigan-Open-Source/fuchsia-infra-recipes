@@ -458,6 +458,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=100@@@",
+      "@@@STEP_LINK@vm-123@https://testhost/bot?id=vm-123@@@",
       "@@@STEP_LINK@attempt 1 (fail)@https://testhost/task?id=101@@@",
       "@@@STEP_LINK@attempt 2 (fail)@https://testhost/task?id=102@@@",
       "@@@STEP_FAILURE@@@"

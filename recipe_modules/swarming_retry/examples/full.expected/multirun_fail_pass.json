@@ -415,6 +415,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://example.swarmingserver.appspot.com/task?id=100@@@",
+      "@@@STEP_LINK@vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@attempt 1 (pass)@https://example.swarmingserver.appspot.com/task?id=101@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -433,6 +434,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://example.swarmingserver.appspot.com/task?id=100@@@",
+      "@@@STEP_LINK@vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
       "@@@STEP_LINK@attempt 1 (pass)@https://example.swarmingserver.appspot.com/task?id=101@@@",
       "@@@STEP_FAILURE@@@"
     ]

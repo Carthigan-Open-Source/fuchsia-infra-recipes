@@ -620,6 +620,10 @@ class Task(swarming_retry_api.TriggeredTask):
             presentation.presentation.links["swarming task"] = attempt.task_ui_link
             if attempt.task_outputs_link:
                 presentation.links["task outputs"] = attempt.task_outputs_link
+            if attempt.bot_ui_link:
+                presentation.presentation.links[
+                    "bot %s" % attempt.bot_id
+                ] = attempt.bot_ui_link
 
             if attempt.failure_reason:
                 presentation.step_summary_text = attempt.failure_reason

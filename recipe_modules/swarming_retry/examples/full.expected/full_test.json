@@ -845,7 +845,8 @@
     "name": "passes.pass",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=100@@@"
+      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=100@@@",
+      "@@@STEP_LINK@vm-123@https://testhost/bot?id=vm-123@@@"
     ]
   },
   {
@@ -854,6 +855,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=200@@@",
+      "@@@STEP_LINK@vm-123@https://testhost/bot?id=vm-123@@@",
       "@@@STEP_LINK@attempt 1 (pass)@https://testhost/task?id=201@@@"
     ]
   },
@@ -862,7 +864,8 @@
     "name": "passes.pass_long",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=400@@@"
+      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=400@@@",
+      "@@@STEP_LINK@vm-123@https://testhost/bot?id=vm-123@@@"
     ]
   },
   {
@@ -878,6 +881,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=200@@@",
+      "@@@STEP_LINK@vm-123@https://testhost/bot?id=vm-123@@@",
       "@@@STEP_LINK@attempt 1 (pass)@https://testhost/task?id=201@@@"
     ]
   },
@@ -895,6 +899,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=300@@@",
+      "@@@STEP_LINK@vm-123@https://testhost/bot?id=vm-123@@@",
       "@@@STEP_LINK@attempt 1 (fail)@https://testhost/task?id=301@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -905,6 +910,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=500@@@",
+      "@@@STEP_LINK@vm-123@https://testhost/bot?id=vm-123@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -914,6 +920,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=600@@@",
+      "@@@STEP_LINK@vm-123@https://testhost/bot?id=vm-123@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

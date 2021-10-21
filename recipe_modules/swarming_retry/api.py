@@ -44,6 +44,16 @@ class Attempt(object):
             self.host = urlparse(self.task_ui_link).netloc
 
     @property
+    def bot_id(self):
+        return self.result.bot_id if self.result else None
+
+    @property
+    def bot_ui_link(self):
+        return (
+            "https://%s/bot?id=%s" % (self.host, self.bot_id) if self.bot_id else None
+        )
+
+    @property
     def name(self):
         return "attempt %d" % self.index
 
@@ -344,6 +354,7 @@ class Task(object):
         del kwargs  # Unused.
         name = "%s (%s)" % (attempt.name, "pass" if attempt.success else "fail")
         task_step_presentation.links[name] = attempt.task_ui_link
+        task_step_presentation.links[attempt.bot_id] = attempt.bot_ui_link
 
     def launch(self, priority_boost_amount):
         """Launch the task (using Swarming, led, or something else).
