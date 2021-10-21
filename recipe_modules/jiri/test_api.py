@@ -62,6 +62,47 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
 </manifest>"""
 
     @property
+    def example_snapshot_diff(self):
+        return {
+            "new_projects": [
+                {
+                    "name": "new_project",
+                    "path": "path/to/new_project",
+                    "relative_path": ".",
+                    "remote": "http://example.com",
+                    "revision": "abc",
+                }
+            ],
+            "deleted_projects": [
+                {
+                    "name": "deleted_project",
+                    "path": "path/to/deleted_project",
+                    "relative_path": ".",
+                    "remote": "http://example.com",
+                    "revision": "def",
+                }
+            ],
+            "updated_projects": [
+                {
+                    "name": "updated_project",
+                    "path": "path/to/updated_project",
+                    "relative_path": ".",
+                    "remote": "http://example.com",
+                    "revision": "ghi",
+                    "old_revision": "GHI",
+                    "cls": [
+                        {
+                            "number": "123",
+                            "url": "http://example.com/c/123",
+                            "commit": "123_abc",
+                            "subject": "hello",
+                        }
+                    ],
+                }
+            ],
+        }
+
+    @property
     def example_source_manifest(self):
         return {
             "directories": {
@@ -200,6 +241,11 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         """Provides test mock for the `snapshot` method."""
         assert data is not None
         return self.m.raw_io.output_text(data, name="snapshot")
+
+    def snapshot_diff(self, data):
+        """Provides test mock for the `snapshot_diff` method."""
+        assert data is not None
+        return self.m.json.output_stream(data, name="snapshot diff")
 
     def source_manifest(self, data):
         """Provides test mock for the `source_manifest` method."""

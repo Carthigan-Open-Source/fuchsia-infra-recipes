@@ -559,6 +559,36 @@ class JiriApi(recipe_api.RecipeApi):
         )
         return step.raw_io.output_text
 
+    def snapshot_diff(
+        self, snapshot_1, snapshot_2, test_data=None, output_file=None, **kwargs
+    ):
+        """Generates snapshot diff file between two snapshots.
+
+        Args:
+          snapshot_1 (Path): File or url containing snapshot.
+          snapshot_2 (Path): File or url containing snapshot.
+          output_file (Path): Optional output path for the json diff file.
+
+        Returns:
+          Python dict of the snapshot diff between two snapshots in json format.
+          Max CLs returned for a project is controlled by flag max-cls and is 5
+          by default.
+        """
+        cmd = [
+            "diff",
+            snapshot_1,
+            snapshot_2,
+        ]
+        if test_data is None:
+            test_data = self.test_api.example_snapshot_diff
+        step = self(
+            *cmd,
+            stdout=self.m.json.output(name="snapshot diff", leak_to=output_file),
+            step_test_data=lambda: self.test_api.snapshot_diff(test_data),
+            **kwargs
+        )
+        return step.stdout
+
     def source_manifest(self, output_file=None, test_data=None, **kwargs):
         """Generates a source manifest JSON file.
 

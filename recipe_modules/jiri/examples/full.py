@@ -129,6 +129,7 @@ def RunSteps(api, override):
     snapshot_file_2 = api.path.mkstemp()
     api.jiri.snapshot(snapshot_file=snapshot_file_1)
     api.jiri.snapshot(snapshot_file=snapshot_file_2)
+    api.jiri.snapshot_diff(snapshot_1=snapshot_file_1, snapshot_2=snapshot_file_2)
 
     # Generate source manifest.
     api.jiri.source_manifest()
