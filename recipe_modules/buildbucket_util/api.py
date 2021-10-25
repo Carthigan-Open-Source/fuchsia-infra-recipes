@@ -10,6 +10,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
     """Module for high-level buildbucket utilities specific to Fuchsia infra."""
@@ -41,6 +43,51 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             )
         else:
             return "https://ci.chromium.org/b/%d" % self.m.buildbucket.build.id
+
+    @cached_property
+    def triggering_ref(self):
+        """Determine the git ref that triggered this build.
+
+        - If this is a tryjob, returns the target branch for the triggering CL,
+          e.g. "refs/heads/main".
+        - If this is a CI build, returns the ref of the commit that triggered
+          the build, e.g. "refs/heads/main" or
+          "refs/tags/releases/6.20211025.2.1".
+        - If the build input is empty, returns None.
+        """
+        with self.m.step.nest("resolve triggering ref") as presentation:
+            bb_input = self.m.buildbucket.build.input
+            if bb_input.gerrit_changes:
+                change = bb_input.gerrit_changes[0]
+                branch = self.m.gerrit.change_details(
+                    name="get change details",
+                    change_id="%s~%s" % (change.project, change.change),
+                    host=change.host,
+                    test_data=self.m.json.test_api.output({"branch": "main"}),
+                ).json.output["branch"]
+                ref = "refs/heads/%s" % branch
+            elif bb_input.gitiles_commit.ref:
+                ref = bb_input.gitiles_commit.ref
+            else:
+                ref = None
+
+            if ref:
+                presentation.step_text = ref
+
+            return ref
+
+    @property
+    def triggering_branch(self):
+        """Return the name of the git branch that triggered this build.
+
+        Returns None if the build has no build input, or if it is a CI build
+        triggered by a non-branch ref, e.g. a tag.
+        """
+        ref = self.triggering_ref
+        branch_prefix = "refs/heads/"
+        if ref and ref.startswith(branch_prefix):
+            return ref[len(branch_prefix) :]
+        return None
 
     def full_builder_name(self, builder=None):
         builder = builder or self.m.buildbucket.build.builder

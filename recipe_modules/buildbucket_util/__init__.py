@@ -5,8 +5,10 @@
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
+    "fuchsia/gerrit",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
+    "recipe_engine/json",
     "recipe_engine/led",
     "recipe_engine/step",
     "recipe_engine/swarming",

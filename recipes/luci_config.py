@@ -86,7 +86,19 @@ def RunSteps(api, props):
                 [lucicfg_path, "validate", "-strict", "-fail-on-warnings", abs_path],
             )
 
-    if props.generated_dir:
+    # The LUCI Config service tracks the "main" branch of all config repos, so
+    # we should skip the race condition check if we're running on a branch other
+    # than "main" because:
+    #   1. Comparing the local (non-main) configs to the deployed (main) configs
+    #      will likely return spurious failures, e.g. if the local
+    #      commit-queue.cfg file references builders that have been deleted at
+    #      HEAD.
+    #   2. It doesn't matter if there are any race conditions in config changes
+    #      on non-main branches, because the changes won't be deployed to LUCI
+    #      Config anyway; config changes on non-main branches are only necessary
+    #      to modify generated files that are consumed by other parts of the
+    #      infrastructure.
+    if props.generated_dir and api.buildbucket_util.triggering_branch == "main":
         with api.step.nest("check for config deployment race conditions"):
             check_for_deployment_race_conditions(
                 api, checkout_root.join(props.generated_dir)
@@ -319,5 +331,15 @@ def GenTests(api):
             "commit-queue.cfg",
             cq_config(["fuchsia/try/core.x64-asan"], includable_only=True),
             nesting=nesting,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("non_main_branch", tryjob=True)
+        + properties()
+        + api.buildbucket_util.tryjob_branch("non-main-branch")
+        # Race condition check should be skipped on branches other than "main".
+        + api.post_process(
+            post_process.DoesNotRun, "check for config deployment race conditions"
         )
     )

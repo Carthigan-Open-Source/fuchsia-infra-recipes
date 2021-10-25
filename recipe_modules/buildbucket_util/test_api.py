@@ -37,3 +37,14 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
             ret += self.m.buildbucket.ci_build(**kwargs)
 
         return ret
+
+    def tryjob_branch(self, branch):
+        """Mocks the branch name returned by `triggering_branch`.
+
+        Only valid for tests that mimic tryjobs, since the mocked step does not
+        run in CI.
+        """
+        return self.step_data(
+            "resolve triggering ref.get change details",
+            self.m.json.output({"branch": branch}),
+        )

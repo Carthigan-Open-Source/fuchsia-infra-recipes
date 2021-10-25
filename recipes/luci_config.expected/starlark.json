@@ -667,6 +667,13 @@
   },
   {
     "cmd": [],
+    "name": "resolve triggering ref",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@refs/heads/main@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "check for config deployment race conditions"
   },
   {

@@ -10,6 +10,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -74,6 +75,7 @@ def RunSteps(api):
     api.step("summary", None).presentation.step_text = truncated_summary
 
     # pylint: disable=pointless-statement
+    api.buildbucket_util.triggering_branch
     api.buildbucket_util.is_tryjob
     api.buildbucket_util.id
     api.buildbucket_util.build_url
@@ -84,6 +86,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("basic_tryjob", tryjob=True)
         + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
+        + api.buildbucket_util.tryjob_branch("some-branch")
     )
 
     yield (
@@ -92,3 +95,5 @@ def GenTests(api):
             **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
         )
     )
+
+    yield api.status_check.test("empty_build_input")
