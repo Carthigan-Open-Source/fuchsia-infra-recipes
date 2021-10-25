@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/status_check",
+    "fuchsia/utils",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",

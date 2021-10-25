@@ -6,6 +6,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/ensure_tool",
+    "fuchsia/utils",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/step",

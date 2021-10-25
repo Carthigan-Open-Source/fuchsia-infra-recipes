@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/symbolize",
     "fuchsia/tar",
     "fuchsia/testing_requests",
+    "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",

@@ -92,7 +92,7 @@ def main():
         sys.exit(1)
 
 
-class FileWithDEPS(object):
+class FileWithDEPS:
     def __init__(self, path, repo_name):
         """Read the file and its DEPS."""
         self.path = path
@@ -100,6 +100,15 @@ class FileWithDEPS(object):
 
         # To be updated by the caller after static analysis.
         self.used_deps = set()
+
+        # Modules imported using `from RECIPE_MODULES.repo.module import ...`.
+        # Even though the recipe engine doesn't enforce it, we require that
+        # every directly-imported module be declared in the importer's DEPS so
+        # that DEPS are a complete representation of the recipe's or module's
+        # dependencies.
+        #
+        # To be updated by the caller after static analysis.
+        self.recipe_module_imports = set()
 
         # A mapping from full dep name (e.g. "fuchsia/foo") to a list of lines
         # that correspond to that dep - the actual import line that names the
@@ -159,7 +168,7 @@ class FileWithDEPS(object):
     @functools.lru_cache
     def new_lines(self):
         """Returns a list of the lines of the file with formatting applied."""
-        new_deps = {}
+        new_deps = {dep: f'    "{dep}",\n' for dep in self.recipe_module_imports}
         for dep, lines in self.original_deps.items():
             dep_basename = dep.split("/")[-1]
             if dep in self.used_deps or dep_basename in self.used_deps:
@@ -201,6 +210,9 @@ def analyze_recipe(path, repo_name):
         for line in recipe_file.original_lines:
             if line.strip().startswith("#"):
                 continue
+            imported_module = parse_recipe_module_import(line)
+            if imported_module:
+                recipe_file.recipe_module_imports.add(imported_module)
             if dep_regex.search(line):
                 recipe_file.used_deps.add(dep)
                 break
@@ -219,10 +231,9 @@ def analyze_module(module_dir, repo_name):
     # a heuristic for determining which dependencies the module uses.
     usage_regex = re.compile(r"\b((self\.)?\b_?api|self\.m)\.(?P<dep>\w+)\b")
     init_path = os.path.join(module_dir, "__init__.py")
+    module_name = os.path.basename(module_dir)
     if not os.path.exists(init_path):
-        raise Exception(
-            "recipe module %s has no __init__.py file" % (os.path.dirname(module_dir))
-        )
+        raise Exception("recipe module %s has no __init__.py file" % module_name)
     init_file = FileWithDEPS(init_path, repo_name)
     for subdir, subdirs, files in os.walk(module_dir, topdown=True):
         # The "examples" directory contains standalone recipes that don't
@@ -247,10 +258,20 @@ def analyze_module(module_dir, repo_name):
             for line in lines:
                 if line.strip().startswith("#"):
                     continue
+                imported_module = parse_recipe_module_import(line)
+                if imported_module and imported_module != f"{repo_name}/{module_name}":
+                    init_file.recipe_module_imports.add(imported_module)
                 for match in usage_regex.finditer(line):
                     init_file.used_deps.add(match.group("dep"))
 
     return init_file
+
+
+def parse_recipe_module_import(line):
+    match = re.match(r"from RECIPE_MODULES.(?P<repo>\w+).(?P<module>\w+) import", line)
+    if not match:
+        return None
+    return match.group("repo") + "/" + match.group("module")
 
 
 if __name__ == "__main__":

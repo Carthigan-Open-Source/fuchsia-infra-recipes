@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/debug_symbols",
     "fuchsia/gerrit",
     "fuchsia/jiri",
+    "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",

@@ -6,5 +6,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
     "fuchsia/luci_config",
+    "fuchsia/utils",
     "recipe_engine/step",
 ]
