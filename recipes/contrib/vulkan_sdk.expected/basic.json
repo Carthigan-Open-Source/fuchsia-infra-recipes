@@ -47,7 +47,10 @@
     "cmd": [],
     "name": "linux-amd64.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/vulkansdk/linux-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"1.1.92.1\"@@@"
     ]
   },
   {
@@ -89,21 +92,34 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/vulkansdk/linux-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "linux-amd64.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/vulkansdk.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:1.1.92.1",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "linux-amd64.cipd.register fuchsia/third_party/vulkansdk/linux-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/vulkansdk/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/vulkansdk/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/vulkansdk/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -154,7 +170,10 @@
     "cmd": [],
     "name": "mac-amd64.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/vulkansdk/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"1.1.92.1\"@@@"
     ]
   },
   {
@@ -196,21 +215,34 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/vulkansdk/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "mac-amd64.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/vulkansdk.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:1.1.92.1",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "mac-amd64.cipd.register fuchsia/third_party/vulkansdk/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/vulkansdk/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/vulkansdk/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/vulkansdk/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

@@ -95,7 +95,9 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
             search_tag_key = list(search_tag.keys())[0]
             search_tag_value = search_tag[search_tag_key]
             cipd_pins = self.m.cipd.search(
-                pkg_name, "%s:%s" % (search_tag_key, search_tag_value)
+                pkg_name,
+                "%s:%s" % (search_tag_key, search_tag_value),
+                test_instances=[],
             )
             if cipd_pins:
                 self.m.step("package is up-to-date", cmd=None)

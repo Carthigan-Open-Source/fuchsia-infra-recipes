@@ -409,7 +409,10 @@
     "cmd": [],
     "name": "make.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/make/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"4.3\"@@@"
     ]
   },
   {
@@ -489,21 +492,53 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/make/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "make.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/make.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:4.3",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "make.cipd.register fuchsia/third_party/make/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/make/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/make/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/make/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -763,7 +798,10 @@
     "cmd": [],
     "name": "m4.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/m4/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"1.4.18\"@@@"
     ]
   },
   {
@@ -853,21 +891,58 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/m4/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "m4.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/m4.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:1.4.18",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "m4.cipd.register fuchsia/third_party/m4/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/m4/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/m4/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/m4/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1172,7 +1247,10 @@
     "cmd": [],
     "name": "autoconf.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/autoconf/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"2.69\"@@@"
     ]
   },
   {
@@ -1264,21 +1342,59 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/autoconf/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "autoconf.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/autoconf.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:2.69",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "autoconf.cipd.register fuchsia/third_party/autoconf/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/autoconf/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/autoconf/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/autoconf/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1590,7 +1706,10 @@
     "cmd": [],
     "name": "automake.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/automake/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"1.16.2\"@@@"
     ]
   },
   {
@@ -1684,21 +1803,60 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/automake/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "automake.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/automake.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:1.16.2",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "automake.cipd.register fuchsia/third_party/automake/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/automake/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/automake/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/automake/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1975,7 +2133,10 @@
     "cmd": [],
     "name": "help2man.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/help2man/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"1.47.16\"@@@"
     ]
   },
   {
@@ -2071,21 +2232,61 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/help2man/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "help2man.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/help2man.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:1.47.16",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "help2man.cipd.register fuchsia/third_party/help2man/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/help2man/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/help2man/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/help2man/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -2415,7 +2616,10 @@
     "cmd": [],
     "name": "libtool.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/libtool/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"2.4.6\"@@@"
     ]
   },
   {
@@ -2513,21 +2717,62 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/libtool/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "libtool.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/libtool.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:2.4.6",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "libtool.cipd.register fuchsia/third_party/libtool/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/libtool/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/libtool/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/libtool/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -2824,7 +3069,10 @@
     "cmd": [],
     "name": "pkg-config.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/pkg-config/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"0.29.2\"@@@"
     ]
   },
   {
@@ -2924,21 +3172,63 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/pkg-config/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "pkg-config.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/pkg-config.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:0.29.2",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "pkg-config.cipd.register fuchsia/third_party/pkg-config/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/pkg-config/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/pkg-config/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/pkg-config/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -3237,7 +3527,10 @@
     "cmd": [],
     "name": "bison.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/bison/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"3.7\"@@@"
     ]
   },
   {
@@ -3339,21 +3632,64 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/bison/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "bison.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/bison.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:3.7",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "bison.cipd.register fuchsia/third_party/bison/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/bison/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/bison/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/bison/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -3659,7 +3995,10 @@
     "cmd": [],
     "name": "flex.cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/flex/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"2.6.4\"@@@"
     ]
   },
   {
@@ -3763,21 +4102,65 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/flex/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "flex.cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/flex.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:2.6.4",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "flex.cipd.register fuchsia/third_party/flex/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/flex/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/flex/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/flex/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

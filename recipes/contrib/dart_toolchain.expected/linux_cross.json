@@ -2030,7 +2030,12 @@
   },
   {
     "cmd": [],
-    "name": "cipd"
+    "name": "cipd",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revision@\"301b5a1f16414bc031091eb214ddd6c589e6ed9a\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/dart-sdk/linux-arm64\"@@@"
+    ]
   },
   {
     "cmd": [
@@ -2095,21 +2100,52 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/dart-sdk/linux-arm64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "cipd.package is up-to-date",
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/dart-sdk.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "dart_sdk_version:2.0.0-edge.301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+      "-tag",
+      "git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+      "-metadata",
+      "dart_sdk_version:2.0.0-edge.301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+      "-metadata",
+      "git_repository:https://dart.googlesource.com/sdk",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd.register fuchsia/dart-sdk/linux-arm64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/dart-sdk/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/dart-sdk/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/dart-sdk/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

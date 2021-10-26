@@ -1,12 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "cipd",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"abc1234\"@@@",
-      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/foo/resolved-platform\"@@@"
-    ]
+    "name": "cipd"
   },
   {
     "cmd": [
@@ -47,42 +42,21 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/foo/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [
-      "cipd",
-      "pkg-register",
-      "[CLEANUP]/foo.cipd",
-      "-ref",
-      "latest",
-      "-tag",
-      "git_revision:abc1234",
-      "-tag",
-      "version:abc1234",
-      "-metadata",
-      "extra_tag:value",
-      "-metadata",
-      "git_repository:tools",
-      "-metadata",
-      "version:abc1234",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "cipd.register fuchsia/foo/${platform}",
+    "cmd": [],
+    "name": "cipd.package is up-to-date",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/foo/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/foo/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/foo/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

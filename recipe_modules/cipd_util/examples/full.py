@@ -8,7 +8,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/status_check",
     "recipe_engine/cipd",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
 ]
@@ -33,6 +32,9 @@ def RunSteps(api):
 
 
 def GenTests(api):
+    pkg = "fuchsia/foo/${platform}"
+    revision = "abc1234"
+
     yield (
         api.status_check.test("basic")
         + api.platform.name("linux")
@@ -40,9 +42,9 @@ def GenTests(api):
         + api.platform.bits(64)
     )
     yield (
-        api.status_check.test("no_existing_package")
+        api.status_check.test("existing_package")
         + api.step_data(
-            "cipd.cipd search fuchsia/foo/${platform} git_revision:" + "abc1234",
-            api.json.output({"result": []}),
+            "cipd.cipd search %s git_revision:%s" % (pkg, revision),
+            api.cipd.example_search(pkg),
         )
     )
