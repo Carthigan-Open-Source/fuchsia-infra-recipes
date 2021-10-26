@@ -133,6 +133,14 @@ class ReleaseApi(recipe_api.RecipeApi):
             "write major number", repo_path.join("MILESTONE"), "%s\n" % str(number)
         )
 
+    def get_current_release_version(self, repo_path):
+        """Returns the release version corresponding to the current build's input commit.
+
+        Throws if there is no corresponding release version.
+        """
+        revision = str(self.m.buildbucket.build.input.gitiles_commit.id)
+        return self.ref_to_release_version(revision, repo_path)
+
     def get_initial_release_version(self, date, repo_path):
         """Get an initial release version.
 

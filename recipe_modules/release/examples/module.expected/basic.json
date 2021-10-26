@@ -183,6 +183,17 @@
     "name": "ref to release version (4)"
   },
   {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      ""
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "ref to release version (5)"
+  },
+  {
     "cmd": [],
     "name": "lookup builds",
     "~followup_annotations": [

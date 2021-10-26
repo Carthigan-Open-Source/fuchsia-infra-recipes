@@ -285,7 +285,6 @@ def RunSteps(api, props):
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
     )
     build = api.buildbucket.build
-    revision = build.input.gitiles_commit.id
     sdk_id = api.buildbucket_util.id
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
@@ -296,9 +295,7 @@ def RunSteps(api, props):
     # Resolve the incoming release version and update refs.
     update_refs = []
     if props.is_release_version:
-        release_version = api.release.ref_to_release_version(
-            ref=revision, repo_path=integration_repo
-        )
+        release_version = api.release.get_current_release_version(integration_repo)
         # Override SDK ID with release version.
         sdk_id = str(release_version).replace("releases/", "")
         update_ref = resolve_ref_to_update(
@@ -502,6 +499,7 @@ def RunSteps(api, props):
         ("jiri_snapshot", sdk_id),
         ("version", sdk_id),
     ]
+    revision = build.input.gitiles_commit.id
     upload_core(
         api,
         sdk_name=props.sdk_name,

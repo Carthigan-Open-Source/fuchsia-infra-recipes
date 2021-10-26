@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/release",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
 ]
@@ -26,10 +27,29 @@ def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest, remote=props.remote
     )
+
+    cipd_package_ref = "latest"
+    sdk_id = None
+    ref = api.buildbucket.build.input.gitiles_commit.ref
+    if ref.startswith("refs/heads/releases/"):
+        integration_root = checkout.root_dir.join("integration")
+        release_version = api.release.get_current_release_version(integration_root)
+        sdk_id = str(release_version).replace("releases/", "")
+        cipd_package_ref = ref[len("refs/heads/releases/") :]
+
+    # TODO(87346): This allows us to soft-transition the canary CTS roller from
+    # the 'latest' ref to the 'canary' ref.
+    cipd_package_refs = (cipd_package_ref,)
+    if cipd_package_ref == "canary":
+        cipd_package_refs = ("canary", "latest")
+
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=props.fint_params_path
+        checkout=checkout,
+        fint_params_path=props.fint_params_path,
+        sdk_id=sdk_id,
     )
     assert build_results.cts_artifacts
+
     if api.buildbucket_util.is_tryjob or not props.cipd_package:
         return
 
@@ -40,7 +60,7 @@ def RunSteps(api, props):
         build_results.build_dir,
         [f for f in build_results.cts_artifacts],
         {"git_revision": revision},
-        refs=props.cipd_package_refs or ("latest",),
+        refs=cipd_package_refs,
         repository=props.remote,
         step_name="upload cts artifacts to cipd",
     )
@@ -57,8 +77,16 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(InputProperties(**props))
 
+    yield api.buildbucket_util.test(
+        "milestone",
+        repo="fuchsia",
+        git_ref="refs/heads/releases/f5",
+    ) + properties() + api.release.ref_to_release_version("releases/5.20210102.3.1")
+    yield api.buildbucket_util.test(
+        "canary",
+        repo="fuchsia",
+        git_ref="refs/heads/releases/canary",
+    ) + properties() + api.release.ref_to_release_version("releases/5.20210102.3.1")
+
     yield api.buildbucket_util.test("ci", repo="fuchsia") + properties()
-    yield api.buildbucket_util.test("ci_milestone", repo="fuchsia") + properties(
-        cipd_package_refs=("f1", "f2")
-    )
     yield api.buildbucket_util.test("cq", tryjob=True, repo="fuchsia") + properties()
