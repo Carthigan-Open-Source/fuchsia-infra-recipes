@@ -308,18 +308,14 @@ def RunSteps(
             else:
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-            if api.platform.name == "win":
-                pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
-                pkgs.add_package("infra/ninja/${platform}", "version:1.9.0")
-            else:
-                pkgs.add_package(
-                    "fuchsia/third_party/cmake/${platform}",
-                    "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
-                )
-                pkgs.add_package(
-                    "fuchsia/third_party/ninja/${platform}",
-                    "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
-                )
+            pkgs.add_package(
+                "fuchsia/third_party/cmake/${platform}",
+                "integration",
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/ninja/${platform}",
+                "integration",
+            )
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux",
                 "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",

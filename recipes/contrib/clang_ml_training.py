@@ -160,11 +160,11 @@ def RunSteps(
             )
             pkgs.add_package(
                 "fuchsia/third_party/cmake/${platform}",
-                "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
+                "integration",
             )
             pkgs.add_package(
                 "fuchsia/third_party/ninja/${platform}",
-                "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
+                "integration",
             )
             api.cipd.ensure(cipd_dir, pkgs)
             sdk_dir = cipd_dir.join("sdk")

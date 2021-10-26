@@ -64,12 +64,14 @@ def RunSteps(api):
                 "git_revision:a28dfa20af063e5ca00634024c85732e20220419",
                 "sysroot",
             )
-        if api.platform.is_win:
-            pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
-            pkgs.add_package("infra/ninja/${platform}", "version:1.9.0")
-        else:
-            pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
-            pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
+        pkgs.add_package(
+            "fuchsia/third_party/cmake/${platform}",
+            "integration",
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/ninja/${platform}",
+            "integration",
+        )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
             directory = manifest.directories[str(cipd_dir.join(subdir))]
