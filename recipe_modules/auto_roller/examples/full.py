@@ -66,7 +66,7 @@ PROPERTIES = {
     "bot_commit": Property(
         kind=bool,
         default=False,
-        help="Set Bot-Commit instead of Code-Review",
+        help="Set Bot-Commit",
     ),
     "include_tryjobs": Property(
         kind=Dict(), default=None, help="Extra tryjobs to include"

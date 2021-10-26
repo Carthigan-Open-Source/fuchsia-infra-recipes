@@ -245,8 +245,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 -   If we're running in production mode, the change probably
                     failed a previous CQ attempt and got abandoned. Restore
                     the change if it's abandoned and then set the
-                    Commit-Queue+2 and Code-Review+2 labels using the Gerrit
-                    CLI.
+                    Commit-Queue+2 label using the Gerrit CLI.
                 -   If we're running in dry-run mode, assume that we've
                     already done a dry run on the CL, and exit the build
                     early. If the previous dry run succeeded, the build will
@@ -300,16 +299,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
             raise_on_failure (bool): Whether to raise an exception if the
                 roll fails.
             labels_to_set (dict(str, int)): Labels to set on created CL. This
-                is in addition to Code-Review and Commit-Queue (depending on
-                dry_run), but {"Commit-Queue": 0} deletes the "Commit-Queue"
-                label. This allows for integration with projects not using
-                CQ.
+                is in addition to Commit-Queue (depending on dry_run), but
+                {"Commit-Queue": 0} deletes the "Commit-Queue" label. This
+                allows for integration with projects not using CQ.
             labels_to_wait_on (seq(str)): Non-CQ/CR labels to wait on before
                 submitting.
             cc (seq(str)): List of emails to CC on the roll CL.
             cc_on_failure (seq(str)): Like cc, but only gets CCd on roll
                 failures.
-            bot_commit (bool): Vote Bot-Commit+1 instead of Code-Review+2.
+            bot_commit (bool): Vote Bot-Commit+1.
             roller_owners (seq(str)): Emails of the owners of the auto-roller
                 that's creating this change. If set, the emails will be included in
                 a commit message footer for informational purposes.
@@ -333,8 +331,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if not dry_run:
             if bot_commit:
                 labels["Bot-Commit"] = 1
-            else:
-                labels["Code-Review"] = 2
         if not force_submit:
             labels["Commit-Queue"] = 1 if dry_run else 2
 

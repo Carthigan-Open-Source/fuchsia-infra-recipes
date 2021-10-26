@@ -985,7 +985,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/main%l=Code-Review+2,l=Commit-Queue+2,notify=ALL,cc=noreply@example.com"
+      "HEAD:refs/for/main%l=Commit-Queue+2,notify=ALL,cc=noreply@example.com"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
