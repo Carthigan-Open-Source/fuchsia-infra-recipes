@@ -22,6 +22,10 @@
       "[START_DIR]/infra/specs/fint-params.textproto",
       "/path/to/tmp/"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -62,6 +66,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -111,6 +119,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -158,6 +170,10 @@
       "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
       "/path/to/tmp/"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -197,6 +213,10 @@
       "0777",
       "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -228,6 +248,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -268,6 +292,10 @@
       "-dir",
       "[CLEANUP]/rust_tmp_1"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -292,6 +320,10 @@
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -318,6 +350,10 @@
       "-context",
       "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[CLEANUP]/clang_tmp_1\"\ngcc_toolchain_dir: \"[CLEANUP]/gcc_tmp_1\"\nrust_toolchain_dir: \"[CLEANUP]/rust_tmp_1\"\ngoma_job_count: 80\n"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -357,6 +393,10 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -388,6 +428,10 @@
       "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -426,6 +470,10 @@
       "[START_DIR]/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -454,6 +502,10 @@
       "-context",
       "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[CLEANUP]/clang_tmp_1\"\ngcc_toolchain_dir: \"[CLEANUP]/gcc_tmp_1\"\nrust_toolchain_dir: \"[CLEANUP]/rust_tmp_1\"\ngoma_job_count: 80\n"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -494,6 +546,10 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -558,6 +614,10 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -589,6 +649,10 @@
       "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json"
     ],
     "cwd": "[START_DIR]/out/not-default",
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -624,6 +688,10 @@
       "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -666,6 +734,10 @@
       "0777",
       "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -697,6 +769,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -742,6 +818,10 @@
       "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json",
       "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
     ],
+    "env": {
+      "HOME": "[CLEANUP]/home_tmp_1",
+      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
