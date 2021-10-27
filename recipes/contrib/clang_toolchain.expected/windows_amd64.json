@@ -2797,6 +2797,7 @@
     "cmd": [
       "[START_DIR]\\cipd\\ninja",
       "-j80",
+      "-k0",
       "check-clang",
       "check-lld",
       "check-llvm",

@@ -2343,6 +2343,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "-j80",
+      "-k0",
       "stage2-check-clang",
       "stage2-check-lld",
       "stage2-check-llvm",

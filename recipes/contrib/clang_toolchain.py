@@ -766,7 +766,7 @@ def RunSteps(
             with resultdb_context(api, build_dir):
                 api.step(
                     "test",
-                    [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs]
+                    [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs, "-k0"]
                     + [
                         ("{stage2_}check-" + project).format(**arguments)
                         for project in projects
