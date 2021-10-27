@@ -292,7 +292,7 @@ def RunSteps(
                         "extract ir",
                         compiler_opt_dir.join("tools", "extract_ir.py"),
                         args=[
-                            "--cmd_filter=^-Oz$",
+                            "--cmd_filter=^-Oz|-Os$",
                             "--input=%s" % build_result.compdb_path,
                             "--input_type=json",
                             "--llvm_objcopy_path=%s"
