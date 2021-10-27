@@ -3537,7 +3537,7 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "third_party/ffmpeg"
+      "integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -3561,10 +3561,10 @@
       "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/ffmpeg\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/third_party/ffmpeg\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"third_party/ffmpeg\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/third_party/ffmpeg\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -3658,7 +3658,7 @@
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/ffmpeg",
+      "git_repository:https://fuchsia.googlesource.com/integration",
       "-json-output",
       "/path/to/tmp/json"
     ],

@@ -98,7 +98,7 @@ def RunSteps(api, props):
         return
 
     with api.context(infra_steps=True):
-        project = checkout.project("third_party/ffmpeg")
+        project = checkout.project("integration")
 
     api.cipd_util.upload_package(
         "fuchsia/lib/ffmpeg/fuchsia",
