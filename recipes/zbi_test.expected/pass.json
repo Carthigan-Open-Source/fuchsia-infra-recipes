@@ -533,10 +533,6 @@
       "[START_DIR]/fuchsia/fint_params/zbi_test-arm64.textproto",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -564,10 +560,6 @@
       "[CLEANUP]/fint_tmp_1/fint"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -595,10 +587,6 @@
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -635,10 +623,6 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -681,10 +665,6 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -723,10 +703,6 @@
       "[START_DIR]/fuchsia/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -770,9 +746,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -803,9 +777,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -857,9 +829,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -906,9 +876,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -944,9 +912,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -978,9 +944,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -1015,9 +979,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -1066,9 +1028,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -1114,9 +1074,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -1151,9 +1109,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -1192,9 +1148,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -1224,10 +1178,6 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1294,10 +1244,6 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {

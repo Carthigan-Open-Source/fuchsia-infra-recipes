@@ -601,11 +601,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             cache_ctx = contextlib.nullcontext()
 
-        tmp_home = self.m.path.mkdtemp("home")
-        build_env = {"HOME": tmp_home, "XDG_HOME": tmp_home}
-        with self.m.step.nest(
-            "build"
-        ) as presentation, self.m.macos_sdk(), cache_ctx, self.m.context(env=build_env):
+        with self.m.step.nest("build") as presentation, self.m.macos_sdk(), cache_ctx:
             fint_params = self.m.file.read_text(
                 "read fint params",
                 checkout.root_dir.join(fint_params_path),

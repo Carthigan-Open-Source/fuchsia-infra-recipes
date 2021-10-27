@@ -23,10 +23,6 @@
       "[START_DIR]/infra/specs/fint-params.textproto",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -53,10 +49,6 @@
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -83,10 +75,6 @@
       "-context",
       "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -123,10 +111,6 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -171,10 +155,6 @@
       "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -213,10 +193,6 @@
       "[START_DIR]/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -247,10 +223,6 @@
       "[START_DIR]/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -299,9 +271,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -337,7 +307,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -346,8 +315,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -379,7 +347,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -388,8 +355,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "luci_context": {
       "realm": {
@@ -435,7 +401,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -444,8 +409,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -479,7 +443,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -488,8 +451,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -525,7 +487,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -534,8 +495,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -571,7 +531,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -580,8 +539,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -617,7 +575,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -626,8 +583,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -663,7 +619,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -672,8 +627,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -709,7 +663,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -718,8 +671,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -755,7 +707,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -764,8 +715,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -801,7 +751,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -810,8 +759,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -861,7 +809,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -870,8 +817,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -918,7 +864,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -927,8 +872,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -964,7 +908,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -973,8 +916,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -1014,7 +956,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -1023,8 +964,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "luci_context": {
@@ -1082,9 +1022,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -1131,9 +1069,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -1169,9 +1105,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -1203,9 +1137,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -1240,9 +1172,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "luci_context": {
@@ -1279,9 +1209,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "luci_context": {
       "realm": {
@@ -1311,10 +1239,6 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1379,10 +1303,6 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1414,10 +1334,6 @@
       "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json"
     ],
     "cwd": "[START_DIR]/out/not-default",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1453,10 +1369,6 @@
       "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1499,10 +1411,6 @@
       "0777",
       "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1534,10 +1442,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1583,10 +1487,6 @@
       "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json",
       "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1633,10 +1533,6 @@
       "[START_DIR]/out/not-default/clang-crashreports",
       "*.sh"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1668,10 +1564,6 @@
       "[START_DIR]/out/not-default/clang-crashreports",
       "foo.*"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1711,10 +1603,6 @@
       "RECIPE_MODULE[fuchsia::tar]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1757,10 +1645,6 @@
       "0777",
       "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1792,10 +1676,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1837,10 +1717,6 @@
       "[START_DIR]/out/not-default/clang-crashreports/foo.cpp",
       "[START_DIR]/out/not-default/clang-crashreports/foo.sh"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1875,10 +1751,6 @@
       "[CLEANUP]/reproducers_tmp_1/foo.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/foo.tar.gz"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {

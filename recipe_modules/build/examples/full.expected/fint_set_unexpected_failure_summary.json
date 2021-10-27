@@ -23,10 +23,6 @@
       "[START_DIR]/infra/specs/fint-params.textproto",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -53,10 +49,6 @@
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -83,10 +75,6 @@
       "-context",
       "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -123,10 +111,6 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {

@@ -321,10 +321,6 @@
       "[START_DIR]/fuchsia/fint_params/builder.textproto",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "name": "build.read fint params",
     "~followup_annotations": [
@@ -340,10 +336,6 @@
       "[CLEANUP]/fint_tmp_1/fint"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "name": "build.bootstrap fint",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -359,10 +351,6 @@
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -387,10 +375,6 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "name": "build.read fint set artifacts",
     "~followup_annotations": [
@@ -424,10 +408,6 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "name": "build.read tool_paths manifest",
     "~followup_annotations": [
@@ -454,10 +434,6 @@
       "[START_DIR]/fuchsia/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "name": "build.read tests.json",
     "~followup_annotations": [
@@ -476,10 +452,6 @@
       "[START_DIR]/fuchsia/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "name": "build.read rbe_config manifest",
     "~followup_annotations": [
@@ -516,9 +488,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "build.setup goma.start goma",
@@ -542,7 +512,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -551,8 +520,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.setup remote execution.start reproxy",
@@ -572,7 +540,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -581,8 +548,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "name": "build.ninja",
     "timeout": 5400,
@@ -613,7 +579,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -622,8 +587,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.teardown remote execution.stop reproxy",
@@ -645,7 +609,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -654,8 +617,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.teardown remote execution.read bootstrap_WARNING",
@@ -679,7 +641,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -688,8 +649,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.teardown remote execution.read rbe_metrics_txt",
@@ -713,7 +673,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -722,8 +681,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.teardown remote execution.read reproxy_WARNING",
@@ -747,7 +705,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -756,8 +713,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.teardown remote execution.read reproxy_outerr_log",
@@ -781,7 +737,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -790,8 +745,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.teardown remote execution.read rewrapper_WARNING",
@@ -815,7 +769,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -824,8 +777,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.teardown remote execution.find rrpl files",
@@ -849,7 +801,6 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -858,8 +809,7 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "RBE_use_gce_credentials": "True"
     },
     "infra_step": true,
     "name": "build.teardown remote execution.read reproxy_2021-10-16_22_52_23_rrpl",
@@ -894,9 +844,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "build.teardown goma.goma jsonstatus",
     "~followup_annotations": [
@@ -931,9 +879,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "build.teardown goma.goma stats",
     "~followup_annotations": [
@@ -957,9 +903,7 @@
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "build.teardown goma.stop goma",
     "~followup_annotations": [
@@ -979,9 +923,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "build.teardown goma.read goma_client warning log",
@@ -1004,9 +946,7 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "build.teardown goma.read goma_stats.json",
@@ -1025,10 +965,6 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "name": "build.read fint build artifacts",
     "~followup_annotations": [
@@ -1081,10 +1017,6 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
-    "env": {
-      "HOME": "[CLEANUP]/home_tmp_1",
-      "XDG_HOME": "[CLEANUP]/home_tmp_1"
-    },
     "infra_step": true,
     "name": "build.read fint log files.read stdout.txt",
     "~followup_annotations": [
