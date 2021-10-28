@@ -126,6 +126,8 @@ class FileWithDEPS:
         with open(self.path) as f:
             self.original_lines = f.readlines()
 
+        single_quote_count = double_quote_count = 0
+
         # The lines associated with the dep currently being parsed, including any
         # comment lines preceding the dep.
         current_dep_lines = []
@@ -145,10 +147,18 @@ class FileWithDEPS:
                 current_dep_lines.append(original_line)
                 continue
 
-            match = re.search(r'([\'|"])(?P<dep>\S+)\1,?\s*(?P<comment>\#.*)?$', line)
+            match = re.search(
+                r'(?P<quote>[\'|"])(?P<dep>\S+)(?P=quote),?\s*(?P<comment>\#.*)?$',
+                line,
+            )
             if not match:
                 current_dep_lines.append(original_line)
                 continue
+
+            if match.group("quote") == "'":
+                single_quote_count += 1
+            elif match.group("quote") == '"':
+                double_quote_count += 1
 
             dep = match.group("dep")
 
@@ -164,11 +174,18 @@ class FileWithDEPS:
             self.original_deps[dep] = "".join(current_dep_lines)
             current_dep_lines = []
 
+        self._quote = '"'
+        if single_quote_count > double_quote_count:
+            self._quote = "'"
+
     @property
     @functools.lru_cache
     def new_lines(self):
         """Returns a list of the lines of the file with formatting applied."""
-        new_deps = {dep: f'    "{dep}",\n' for dep in self.recipe_module_imports}
+        new_deps = {
+            dep: f"    {self._quote}{dep}{self._quote},\n"
+            for dep in self.recipe_module_imports
+        }
         for dep, lines in self.original_deps.items():
             dep_basename = dep.split("/")[-1]
             if dep in self.used_deps or dep_basename in self.used_deps:
