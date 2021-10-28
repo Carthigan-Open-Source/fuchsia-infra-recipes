@@ -308,10 +308,19 @@ def RunSteps(
             else:
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-            pkgs.add_package(
-                "fuchsia/third_party/cmake/${platform}",
-                "integration",
-            )
+            # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
+            if api.platform.is_win:
+                pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
+            elif api.platform.is_mac:
+                pkgs.add_package(
+                    "fuchsia/third_party/cmake/${platform}",
+                    "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
+                )
+            else:
+                pkgs.add_package(
+                    "fuchsia/third_party/cmake/${platform}",
+                    "integration",
+                )
             pkgs.add_package(
                 "fuchsia/third_party/ninja/${platform}",
                 "integration",
