@@ -51,11 +51,6 @@ PROPERTIES = {
         default="products/foo.gni",
     ),
     "target_arch": Property(kind=str, help="target CPU for build", default="x64"),
-    "per_test_timeout_secs": Property(
-        kind=int,
-        help="Passed through to spec field Fuchsia.Test.per_test_timeout_secs",
-        default=0,
-    ),
     "task_timeout_secs": Property(
         kind=int,
         help="Passed through to spec field Fuchsia.Test.timeout_secs",
@@ -75,7 +70,6 @@ def RunSteps(
     device_type,
     pave,
     target_arch,
-    per_test_timeout_secs,
     task_timeout_secs,
     use_runtests,
     variants,
@@ -129,7 +123,6 @@ def RunSteps(
     test_spec = Fuchsia.Test(
         pave=pave,
         pool=pool,
-        per_test_timeout_secs=per_test_timeout_secs,
         timeout_secs=task_timeout_secs,
         use_runtests=use_runtests,
         default_service_account="default_service_account",
@@ -164,7 +157,6 @@ def RunSteps(
     task_requests = api.testing_requests.task_requests(
         build_results,
         api.buildbucket.build,
-        test_spec.per_test_timeout_secs,
         test_spec.pool,
         shards,
         test_spec.swarming_expiration_timeout_secs,
@@ -272,7 +264,6 @@ def GenTests(api):
     yield test("not_emu_pave") + api.properties(
         device_type="DEVICE TYPE",
         use_runtests=True,
-        per_test_timeout_secs=1,
         task_timeout_secs=50,  # Should override testsharder's computed shard timeout.
         variants=["host-asan", "asan"],
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
@@ -283,7 +274,6 @@ def GenTests(api):
         product="products/bringup.gni",
         pave=False,
         use_runtests=True,
-        per_test_timeout_secs=1,
         variants=["host-asan", "asan"],
     )
 
@@ -291,18 +281,15 @@ def GenTests(api):
         product="products/bringup.gni",
         pave=False,
         use_runtests=True,
-        per_test_timeout_secs=1,
         variants=["host-asan", "asan"],
     )
 
     yield test("qemu") + api.properties(
         target_arch="x64",
-        per_test_timeout_secs=1,
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )
 
     yield test("qemu_variants") + api.properties(
-        per_test_timeout_secs=1,
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
         variants=["host-asan", "asan"],
     )

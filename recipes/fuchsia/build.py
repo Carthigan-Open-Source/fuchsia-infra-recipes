@@ -372,6 +372,7 @@ def postprocess_build(
             build_dir=build_results.build_dir,
             max_shard_size=spec.test.max_shard_size,
             target_duration_secs=spec.test.target_shard_duration_secs,
+            per_test_timeout_secs=spec.test.per_test_timeout_secs,
             max_shards_per_env=spec.test.max_shards_per_env,
             modifiers=modifiers,
             tags=spec.build.environment_tags,
@@ -391,7 +392,6 @@ def postprocess_build(
         task_requests = api.testing_requests.task_requests(
             build_results,
             buildbucket_build,
-            spec.test.per_test_timeout_secs,
             spec.test.pool,
             shards,
             spec.test.swarming_expiration_timeout_secs,
@@ -530,6 +530,7 @@ def GenTests(api):
             test_spec = Fuchsia.Test(
                 max_shard_size=0,
                 target_shard_duration_secs=10 * 60,
+                per_test_timeout_secs=5 * 60,
                 max_shards_per_env=8,
                 timeout_secs=30 * 60,
                 pool="fuchsia.tests",

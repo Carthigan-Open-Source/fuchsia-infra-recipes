@@ -136,6 +136,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         build_dir,
         max_shard_size=None,
         target_duration_secs=0,
+        per_test_timeout_secs=0,
         max_shards_per_env=0,
         mode=None,
         modifiers=None,
@@ -158,6 +159,8 @@ class TestsharderApi(recipe_api.RecipeApi):
             to keep the number of tests per shard <= this number.
           target_duration_secs (int): If >0, testsharder will try to produce
             shards of approximately this duration.
+          per_test_timeout_secs (int): Any test that executes for longer than
+            this will be considered failed.
           max_shards_per_env (int): Testsharder will limit each environment to
             this many shards, regardless of the values of max_shard_size and
             target_duration_secs. If 0, testsharder will use its hardcoded
@@ -194,6 +197,8 @@ class TestsharderApi(recipe_api.RecipeApi):
             cmd += ["-max-shard-size", max_shard_size]
         if target_duration_secs:
             cmd += ["-target-duration-secs", target_duration_secs]
+        if per_test_timeout_secs:
+            cmd += ["-per-test-timeout-secs", per_test_timeout_secs]
         if max_shards_per_env:
             # TODO(10404): this conditional is only necessary for backwards
             # compatibility; by only setting this flag when we want to use a value

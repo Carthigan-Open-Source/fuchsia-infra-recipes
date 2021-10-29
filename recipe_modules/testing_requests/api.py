@@ -34,7 +34,6 @@ class TaskRequester(object):
 
     _api = attr.ib()
     _buildbucket_build = attr.ib()
-    _per_test_timeout_secs = attr.ib(type=int)
     _pave = attr.ib(type=bool)
     _pool = attr.ib(type=str)
     _swarming_expiration_timeout_secs = attr.ib(type=int)
@@ -112,8 +111,6 @@ class TaskRequester(object):
         ]
         if self._use_runtests:
             cmd.append("-use-runtests")
-        if self._per_test_timeout_secs:
-            cmd.extend(["-per-test-timeout", "%ds" % self._per_test_timeout_secs])
         if self._use_ffx:
             cmd.extend(["-ffx", "./ffx"])
             task_input_tools.append("ffx")
@@ -488,7 +485,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         self,
         build_results,
         buildbucket_build,
-        per_test_timeout_secs,
         pool,
         shards,
         swarming_expiration_timeout_secs,
@@ -514,8 +510,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           build_results (FuchsiaBuildResults): The Fuchsia build results to test.
           buildbucket_build (build_pb2.Build): The buildbucket build that is going
             to orchestrate testing.
-          per_test_timeout_secs (int): Any test that executes for longer than this
-            will be considered failed.
           pool (str): The Swarming pool to schedule test tasks in.
           shards (list of testsharder.Shard): Test shards.
           use_runtests (bool): Whether to use runtests (or else run_test_component)
@@ -558,7 +552,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         task_requester = self.get_task_requester(
             buildbucket_build=buildbucket_build,
-            per_test_timeout_secs=per_test_timeout_secs,
             pave=pave,
             pool=pool,
             swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,

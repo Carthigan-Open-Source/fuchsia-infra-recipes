@@ -10,6 +10,8 @@
       "200",
       "-target-duration-secs",
       "600",
+      "-per-test-timeout-secs",
+      "300",
       "-max-shards-per-env",
       "8",
       "-modifiers",

@@ -38,6 +38,7 @@ def RunSteps(api, multiplied_tests):
         # here for code coverage.
         max_shard_size=200,
         target_duration_secs=10 * 60,
+        per_test_timeout_secs=5 * 60,
         max_shards_per_env=8,
         mode="restricted",
         modifiers=modifiers,

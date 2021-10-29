@@ -109,7 +109,6 @@ def RunSteps(
     task_requests = api.testing_requests.task_requests(
         build_results,
         api.buildbucket.build,
-        spec.test.per_test_timeout_secs,
         spec.test.pool,
         shards,
         spec.test.swarming_expiration_timeout_secs,

@@ -280,7 +280,6 @@ def RunSteps(api, props):
 
     task_requester = api.testing_requests.get_task_requester(
         buildbucket_build=api.buildbucket.build,
-        per_test_timeout_secs=0,
         pave=False,
         pool=props.test_pool,
         swarming_expiration_timeout_secs=TEST_EXPIRATION_TIMEOUT_SECS,

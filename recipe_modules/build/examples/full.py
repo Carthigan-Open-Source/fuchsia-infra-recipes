@@ -144,7 +144,6 @@ def RunSteps(
         task_requests = api.testing_requests.task_requests(
             build_results,
             api.buildbucket.build,
-            0,
             "DUMMY.POOL",
             shards,
             0,
