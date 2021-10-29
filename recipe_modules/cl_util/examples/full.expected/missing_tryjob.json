@@ -1,0 +1,169 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure cl-util"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::cl_util]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure cl-util.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cl-util\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure cl-util.install path/to/cl-util",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "ensure cl-util.install path/to/cl-util.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/cl-util version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure cl-util.install path/to/cl-util.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cl-util\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version/cl-util",
+      "create-cl",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-subject",
+      "[infra] Very good code",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-file-edit",
+      "path/to/a.txt:foo",
+      "-file-edit",
+      "path/to/b.txt:bar"
+    ],
+    "infra_step": true,
+    "name": "create CL",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@proto.output@{@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"current_revision\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"number\": \"123456\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"foo\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@      \"number\": 1@@@",
+      "@@@STEP_LOG_LINE@proto.output@    }@@@",
+      "@@@STEP_LOG_LINE@proto.output@  }@@@",
+      "@@@STEP_LOG_LINE@proto.output@}@@@",
+      "@@@STEP_LOG_END@proto.output@@@",
+      "@@@STEP_LINK@gerrit_link@https://fuchsia-review.googlesource.com/c/infra/test/+/123456@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/cl-util/version%3Apinned-version/cl-util",
+      "trigger-cq",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-change-num",
+      "123456",
+      "-wait",
+      "-timeout",
+      "3600s"
+    ],
+    "name": "trigger CQ"
+  },
+  {
+    "cmd": [],
+    "name": "collect tryjobs",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1000",
+      "-fields",
+      "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,update_time",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.x64-debug\", \"project\": \"fuchsia\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}]}",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.arm64-debug\", \"project\": \"fuchsia\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}]}"
+    ],
+    "infra_step": true,
+    "name": "collect tryjobs.search",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "failure": {
+      "humanReason": "expected search results to contain 2 builds, got 0; builds may have failed to have been scheduled, or the queried builders may not exist"
+    },
+    "name": "$result"
+  }
+]

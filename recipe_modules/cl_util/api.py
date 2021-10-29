@@ -167,7 +167,7 @@ class CLUtilApi(recipe_api.RecipeApi):
           InfraFailure: One or more tryjobs completed with INFRA_FAILURE status.
           StepFailure: One or more tryjobs completed with FAILURE status.
         """
-        with self.m.step.nest(step_name):
+        with self.m.step.nest(step_name) as presentation:
             assert (
                 builders or build_ids
             ), "only one of builders or build_ids may be specified"
@@ -198,6 +198,14 @@ class CLUtilApi(recipe_api.RecipeApi):
                         predicate=predicates,
                     )
                 ]
+                if len(build_ids) < len(builders):
+                    presentation.status = self.m.step.EXCEPTION
+                    raise self.m.step.InfraFailure(
+                        "expected search results to contain %d builds, got %d; "
+                        "builds may have failed to have been scheduled, or the "
+                        "queried builders may not exist"
+                        % (len(builders), len(build_ids)),
+                    )
             builds = self.m.buildbucket.collect_builds(
                 step_name="collect",
                 build_ids=build_ids,

@@ -87,14 +87,21 @@ def GenTests(api):
         "collect explicit tryjobs",
         tryjob_msgs=tryjob_msgs,
     )
-    yield api.status_check.test(
-        "successful_cq"
-    ) + create_cl_test_data + trigger_tryjobs_test_data + collect_explicit_tryjobs_test_data
-    yield api.status_check.test(
-        "successful_dry_run"
-    ) + create_cl_test_data + api.properties(
-        dry_run=True
-    ) + collect_tryjobs_test_data + trigger_tryjobs_test_data + collect_explicit_tryjobs_test_data
+    yield (
+        api.status_check.test("successful_cq")
+        + create_cl_test_data
+        + trigger_tryjobs_test_data
+        + collect_tryjobs_test_data
+        + collect_explicit_tryjobs_test_data
+    )
+    yield (
+        api.status_check.test("successful_dry_run")
+        + create_cl_test_data
+        + api.properties(dry_run=True)
+        + collect_tryjobs_test_data
+        + trigger_tryjobs_test_data
+        + collect_explicit_tryjobs_test_data
+    )
     yield (
         api.status_check.test("failed_cq", status="failure")
         + create_cl_test_data
@@ -107,4 +114,8 @@ def GenTests(api):
         + api.cl_util.collect_tryjobs(
             "collect tryjobs", builders=tryjobs, status="FAILURE"
         )
+    )
+    yield (
+        api.status_check.test("missing_tryjob", status="infra_failure")
+        + create_cl_test_data
     )
