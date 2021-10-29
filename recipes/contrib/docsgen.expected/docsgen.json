@@ -2483,7 +2483,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/fuchsia/out/not-default/fake_path/out_tmp/docs",
+      "[START_DIR]/fuchsia/out/not-default/fake_path/out_tmp/dartdoc",
       "[START_DIR]/reference-docs/all/dart"
     ],
     "infra_step": true,

@@ -112,7 +112,7 @@ def gen_dartdoc(api, build_dir, output_name, dry_run):
         )
         api.file.move(
             name="move docs to reference-docs/out/dart",
-            source=dart_output.join("docs"),
+            source=dart_output.join("dartdoc"),
             dest=reference_docs_dart_dir,
         )
     with api.context(cwd=reference_docs_dir):
