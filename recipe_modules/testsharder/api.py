@@ -46,6 +46,9 @@ class Shard(object):
     # tests.
     deps = attr.ib(factory=tuple, converter=tuple)
 
+    # The path to the shard specific package repository.
+    pkg_repo = attr.ib(type=str, default="")
+
     @classmethod
     def from_jsonish(cls, jsond):
         """Creates a new Shard from a JSON-compatible Python dict."""
@@ -57,6 +60,7 @@ class Shard(object):
             deps=jsond.get("deps", ()),
             netboot=jsond["environment"].get("netboot", False),
             timeout_secs=jsond.get("timeout_secs", 0),
+            pkg_repo=jsond.get("pkg_repo", ""),
         )
 
     @property
@@ -147,6 +151,8 @@ class TestsharderApi(recipe_api.RecipeApi):
         affected_tests_multiply_threshold=0,
         affected_tests_max_attempts=0,
         affected_only=False,
+        hermetic_deps=False,
+        pave=False,
     ):
         """Executes the testsharder tool.
 
@@ -182,6 +188,8 @@ class TestsharderApi(recipe_api.RecipeApi):
           affected_tests_max_attempts (int): max attempts for affected tests which are
             not multiplied.
           affected_only (bool): whether to only create shards for affected tests.
+          hermetic_deps (bool): whether to include all deps in the shard deps.
+          pave (bool): whether the shards should pave or netboot fuchsia.
 
         Returns:
           A list of Shards, each representing one test shard.
@@ -229,6 +237,12 @@ class TestsharderApi(recipe_api.RecipeApi):
             ]
         if affected_only:
             cmd.append("-affected-only")
+
+        if hermetic_deps:
+            cmd.append("-hermetic-deps")
+
+        if pave:
+            cmd.append("-pave")
 
         try:
             step = self.m.step(step_name, cmd, stdout=self.m.raw_io.output_text())

@@ -383,6 +383,8 @@ def postprocess_build(
             affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
             affected_only=affected_tests_only and affected_tests,
+            hermetic_deps=spec.test.use_cas,
+            pave=spec.test.pave,
         )
 
         if bb_input.gerrit_changes and should_report_multipliers:

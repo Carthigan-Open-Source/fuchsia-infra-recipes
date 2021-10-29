@@ -311,6 +311,9 @@ class TaskRequester(object):
                 ]
             )
 
+            if shard.pkg_repo:
+                cmd.extend(["-local-repo", shard.pkg_repo])
+
             # In the emulator case, serial is redirected to stdio.
             if not is_emu_type:
                 cmd.extend(["-serial-log", serial_log_path])

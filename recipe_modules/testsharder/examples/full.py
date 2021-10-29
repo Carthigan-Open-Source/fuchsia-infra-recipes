@@ -49,6 +49,8 @@ def RunSteps(api, multiplied_tests):
         affected_tests_multiply_threshold=1,
         affected_tests_max_attempts=1,
         affected_only=True,
+        hermetic_deps=True,
+        pave=True,
     )
 
     # pylint: disable=pointless-statement

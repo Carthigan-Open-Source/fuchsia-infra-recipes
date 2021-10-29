@@ -3023,7 +3023,8 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": false, \"max_attempts\": 2, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 1, \"name\": \"foo_tests\", \"os\": \"\", \"total_runs\": 123}]"
+      "[{\"affected\": false, \"max_attempts\": 2, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 1, \"name\": \"foo_tests\", \"os\": \"\", \"total_runs\": 123}]",
+      "-pave"
     ],
     "luci_context": {
       "realm": {

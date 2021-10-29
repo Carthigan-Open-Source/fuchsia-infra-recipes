@@ -152,6 +152,7 @@ def RunSteps(
             netboot=not pave,
             service_account="foo@bar.com",
             timeout_secs=1800,
+            pkg_repo="path/to/pkg/repo",
         ),
     )
     task_requests = api.testing_requests.task_requests(

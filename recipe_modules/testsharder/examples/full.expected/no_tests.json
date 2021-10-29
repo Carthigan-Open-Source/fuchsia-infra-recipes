@@ -30,7 +30,9 @@
       "1",
       "-affected-tests-multiply-threshold",
       "1",
-      "-affected-only"
+      "-affected-only",
+      "-hermetic-deps",
+      "-pave"
     ],
     "name": "shard test specs",
     "~followup_annotations": [

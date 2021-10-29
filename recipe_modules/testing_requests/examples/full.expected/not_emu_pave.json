@@ -253,6 +253,8 @@
       "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/0/images/images.json\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-timeout\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"50s\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-local-repo\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"path/to/pkg/repo\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-serial-log\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"../../serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-syslog\", @@@",
