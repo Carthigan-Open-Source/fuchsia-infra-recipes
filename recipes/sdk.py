@@ -96,6 +96,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",
@@ -362,16 +363,6 @@ def RunSteps(api, props):
     # Download the individual SDK archives
     fetch_sdk_artifacts(api, checkout.root_dir, sdk_builds)
 
-    with api.step.nest("gen") as presentation:
-        # Run GN to get access to tool_paths.json for looking up paths to
-        # prebuilt tools.
-        gn_results = api.build.gen(
-            checkout=checkout,
-            fint_params_path=props.fint_params_path,
-            presentation=presentation,
-        )
-        python = gn_results.tool("python3")
-
     with api.step.nest("merge archives"):
         # Merge the SDK archives for each target into a single archive.
         merge_path = checkout.root_dir.join("scripts", "sdk", "merger", "merge.py")
@@ -389,11 +380,10 @@ def RunSteps(api, props):
         )
 
         for sdk_archives_path in sdk_archives_paths[1:]:
-            api.step(
+            api.python(
                 "merge %s" % sdk_archives_path,
-                [
-                    python,
-                    merge_path,
+                merge_path,
+                args=[
                     "--first-archive",
                     sdk_archives_path,
                     "--second-archive",
@@ -411,11 +401,10 @@ def RunSteps(api, props):
     sdk_dir = api.path["cleanup"].join("sdk-bazel")
     test_workspace_dir = api.path["cleanup"].join("tests")
 
-    api.step(
+    api.python(
         "create bazel sdk",
-        [
-            python,
-            generate_bazel_path,
+        generate_bazel_path,
+        args=[
             "--archive",
             full_archive_path,
             "--output",
@@ -426,15 +415,20 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("test sdk") as presentation:
+        # Generate tool_path.json to access bazel tool.
+        gn_results = api.build.gen(
+            checkout=checkout,
+            fint_params_path=props.fint_params_path,
+            presentation=presentation,
+        )
         bazel_path = gn_results.tool("bazel")
         bazel_user_root_path = api.path["cleanup"].join("bazel")
 
         with api.macos_sdk():
-            api.step(
+            api.python(
                 "run bazel tests",
-                [
-                    python,
-                    test_workspace_dir.join("run.py"),
+                test_workspace_dir.join("run.py"),
+                args=[
                     "--output_user_root",
                     bazel_user_root_path,
                     "--bazel",
@@ -450,11 +444,10 @@ def RunSteps(api, props):
         gn_sdk_archive = api.path["cleanup"].join("gn.tar.gz")
         test_workspace_dir = api.path["cleanup"].join("tests")
 
-        api.step(
+        api.python(
             "create gn sdk",
-            [
-                python,
-                generate_gn_path,
+            generate_gn_path,
+            args=[
                 "--archive",
                 full_archive_path,
                 "--output",
@@ -466,9 +459,9 @@ def RunSteps(api, props):
             ],
         )
     with api.step.nest("test gn sdk"):
-        api.step(
+        api.python(
             "run gn tests",
-            [python, test_workspace_dir.join("run.py")],
+            test_workspace_dir.join("run.py"),
             timeout=datetime.timedelta(hours=1),
         )
 
