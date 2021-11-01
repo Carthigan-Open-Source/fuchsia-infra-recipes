@@ -78,6 +78,7 @@ profiler = {profiler}
 
 def generate_config_toml(args):
     targets = FUCHSIA_TRIPLES + args.targets.split(",")
+    tools = args.tools.split(",")
 
     def string_list(items):
         return ", ".join('"%s"' % item for item in items)
