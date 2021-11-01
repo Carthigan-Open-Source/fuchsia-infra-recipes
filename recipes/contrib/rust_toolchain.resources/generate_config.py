@@ -10,7 +10,6 @@ import json
 import platform
 import sys
 
-EXTRA_TOOLS = ["cargo", "rustfmt", "cargo-fmt", "miri"]
 DEFAULT_TOOLS = [
     "cargo",
     "rustfmt",
@@ -79,7 +78,6 @@ profiler = {profiler}
 
 def generate_config_toml(args):
     targets = FUCHSIA_TRIPLES + args.targets.split(",")
-    tools = EXTRA_TOOLS if args.extra_tools_only else args.tools.split(",")
 
     def string_list(items):
         return ", ".join('"%s"' % item for item in items)
@@ -270,14 +268,8 @@ def main():
         "--thinlto", default=not is_mac, action="store_true", help="enable thinlto"
     )
     parser_config.add_argument(
-        "--extra-tools-only",
-        help="build extra tools (%s); overrides --tools" % ", ".join(EXTRA_TOOLS),
-        default=False,
-        action="store_true",
-    )
-    parser_config.add_argument(
         "--tools",
-        help="comma-separated list of tools to build; ignored if --extra-tools-only is used",
+        help="comma-separated list of tools to build",
         default=",".join(DEFAULT_TOOLS),
     )
     parser_config.set_defaults(func=generate_config_toml)

@@ -32,7 +32,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PACKAGES = ["rust", "rust_tools"]
+PACKAGES = ["rust"]
 
 PROPERTIES = {
     "repository": Property(
@@ -143,8 +143,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
                 "--host-sysroot",
                 host_sysroot,
             ]
-            + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
-            + (["--extra-tools-only"] if package == "rust_tools" else []),
+            + (["--goma-dir", api.goma.goma_dir] if use_goma else []),
             stdout=api.raw_io.output_text(
                 leak_to=build_dir.join(config_file), add_output_log=True
             ),
@@ -301,7 +300,7 @@ def GenTests(api):
         "mac-amd64": ["mac-x64-builder"],
     }
     for platform in ("linux", "mac"):
-        for package in ("rust", "rust_tools"):
+        for package in ("rust",):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
                 yield (
                     api.status_check.test("%s_%s_%s" % (package, arch, platform))
