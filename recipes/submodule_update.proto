@@ -10,10 +10,13 @@ message InputProperties {
   // Jiri manifest to use.
   string manifest = 1;
 
+  // Jiri remote manifest project.
+  string project = 2;
+
   // Remote manifest repository.
-  string remote = 2;
+  string remote = 3;
 
   // Super manifest project to update.
-  string super_project = 3;
+  string super_project = 4;
 
 }

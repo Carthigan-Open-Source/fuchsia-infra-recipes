@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -36,6 +37,16 @@ def RunSteps(api, props):
     if last_successful_build:
         prev_revision = str(last_successful_build.input.gitiles_commit.id)
         api.step("print previous commit id", ["echo", prev_revision])
+
+    checkout = api.checkout.fuchsia_with_options(
+        project=props.project,
+        manifest=props.manifest,
+        remote=props.remote,
+        # Skip for faster checkout.
+        fetch_packages=False,
+    )
+    with api.context(cwd=checkout.root_dir):
+        jiri_projects = api.jiri.project().json.output
 
     with api.step.nest("checkout super project"):
         super_project_path = api.path["start_dir"].join("super_project")
