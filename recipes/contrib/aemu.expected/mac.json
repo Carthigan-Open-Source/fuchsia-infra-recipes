@@ -367,8 +367,6 @@
       "[START_DIR]/aemu/src/external/qemu/android/build/python/cmake.py",
       "--cmake_option",
       "ANDROIDSTUDIO=OFF",
-      "--cmake_option",
-      "OPTION_TCMALLOC=FALSE",
       "--no-qtwebengine",
       "--no-tests",
       "--minbuild",
