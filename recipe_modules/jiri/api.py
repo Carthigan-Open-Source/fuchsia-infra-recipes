@@ -547,17 +547,38 @@ class JiriApi(recipe_api.RecipeApi):
         step_result.presentation.logs["output"] = step_result.stdout.split("\n")
         return step_result
 
-    def snapshot(self, snapshot_file=None, test_data=None, **kwargs):
-        cmd = [
-            "snapshot",
-            self.m.raw_io.output_text(name="snapshot", leak_to=snapshot_file),
-        ]
+    def snapshot(self, snapshot_file, test_data=None, cipd=False, **kwargs):
+        """Generates snapshot that captures the current project state in a manifest.
+
+        Args:
+          snapshot_file (Path): Required output path for the snapshot file.
+          cipd (bool): Whether to generate additional cipd ensure and version snapshots.
+
+        Returns:
+          A dict mapping file name to snapshot, package ensure and version files.
+            "snapshot": location of snapshot file.
+            "ensure": external package ensure file.
+            "version": external package version file.
+            "internal_ensure": internal package ensure file.
+            "internal_version": internal package version file.
+        """
+        cmd = ["snapshot"]
+        if cipd:
+            cmd.append("-cipd")
+        cmd.append(self.m.raw_io.output_text(name="snapshot", leak_to=snapshot_file))
         if test_data is None:
             test_data = self.test_api.example_snapshot
         step = self(
             *cmd, step_test_data=lambda: self.test_api.snapshot(test_data), **kwargs
         )
-        return step.raw_io.output_text
+        snapshot_files = {"snapshot": snapshot_file}
+        if cipd:
+            snapshot_files["ensure"] = snapshot_file.join(".ensure")
+            snapshot_files["version"] = snapshot_file.join(".version")
+            snapshot_files["internal_ensure"] = snapshot_file.join("_internal.ensure")
+            snapshot_files["internal_version"] = snapshot_file.join("_internal.version")
+
+        return snapshot_files
 
     def snapshot_diff(
         self, snapshot_1, snapshot_2, test_data=None, output_file=None, **kwargs

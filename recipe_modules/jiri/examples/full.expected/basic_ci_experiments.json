@@ -462,7 +462,7 @@
       "-vv",
       "-time",
       "-j=8",
-      "/path/to/tmp/"
+      "test/snapshot"
     ],
     "name": "jiri snapshot"
   },
@@ -473,7 +473,8 @@
       "-vv",
       "-time",
       "-j=8",
-      "[CLEANUP]/tmp_tmp_1"
+      "-cipd",
+      "test/snapshot"
     ],
     "name": "jiri snapshot (2)"
   },
@@ -484,9 +485,20 @@
       "-vv",
       "-time",
       "-j=8",
-      "[CLEANUP]/tmp_tmp_2"
+      "[CLEANUP]/tmp_tmp_1"
     ],
     "name": "jiri snapshot (3)"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=8",
+      "[CLEANUP]/tmp_tmp_2"
+    ],
+    "name": "jiri snapshot (4)"
   },
   {
     "cmd": [

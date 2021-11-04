@@ -122,7 +122,10 @@ def RunSteps(api, override):
     api.jiri.fetch_packages(local_manifest=True)
 
     # Take a snapshot.
-    api.jiri.snapshot()
+    api.jiri.snapshot("test/snapshot")
+
+    # Take additional cipd ensure and version snapshots.
+    api.jiri.snapshot("test/snapshot", cipd=True)
 
     # Take diff between snapshots.
     snapshot_file_1 = api.path.mkstemp()
