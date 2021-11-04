@@ -121,6 +121,11 @@ PROPERTIES = {
             '       "version_tag": "dart_version"}]'
         ),
     ),
+    "test_multipliers": Property(
+        kind=List(dict),
+        default=None,
+        help=("A list of test multipliers to pass into the roll CL MULTIPLY footer."),
+    ),
     "versions_file": Property(
         kind=str,
         help=(
@@ -168,7 +173,7 @@ COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects
 
 {packages}
 
-Test: CQ"""
+{multiply}Test: CQ"""
 
 
 def RunSteps(
@@ -187,6 +192,7 @@ def RunSteps(
     debug_symbol_packages,
     debug_symbol_gcs_buckets,
     dart_pkg_manifest,
+    test_multipliers,
 ):
     with api.context(infra_steps=True):
         if owners:
@@ -344,11 +350,17 @@ def RunSteps(
     suffix = "-roller"
     if roller_name.endswith(suffix):
         roller_name = api.buildbucket.builder_name[: -len(suffix)]
+
+    multiply = ""
+    if test_multipliers:
+        multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(test_multipliers, indent=2)
+
     message = COMMIT_MESSAGE.format(
         roller=roller_name,
         packages="\n\n".join(package_msgs),
         builder=api.buildbucket.builder_name,
         build_id=api.buildbucket_util.id,
+        multiply=multiply,
     )
 
     # All the changes are happening inside one of the git cloned projects.
@@ -698,6 +710,36 @@ def GenTests(api):
         api.status_check.test("rolling_packages_can_use_orchestrator_version_tag")
         + properties(
             dry_run=False,
+            rolling_packages_projects=[
+                {
+                    "name": "flutter/fuchsia",
+                    "type": "package",
+                    "import_in": "fuchsia/prebuilts",
+                    "version_tag": "orchestrator_version",
+                },
+            ],
+        )
+        + package_match_test_data
+        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
+        + api.step_data(
+            "read versions", api.file.read_json(json_content=package_versions)
+        )
+        + api.step_data(
+            "jiri package (2)",
+            api.jiri.package(jiri_flutter_package_test_data_no_match),
+        )
+        + api.auto_roller.success()
+        + api.buildbucket.build(
+            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
+        )
+    )
+
+    # Validate that test multiplier works.
+    yield (
+        api.status_check.test("rolling_packages_multiplied")
+        + properties(
+            dry_run=False,
+            test_multipliers=[{"name": "test1", "total_runs": 5}],
             rolling_packages_projects=[
                 {
                     "name": "flutter/fuchsia",
