@@ -2435,7 +2435,7 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "symlink",
+      "copy",
       "[START_DIR]/fuchsia/out/not-default/all_drivers_doc.json",
       "[CLEANUP]/driversdoc_tmp_1/all_drivers_doc.json"
     ],
@@ -2452,7 +2452,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "driversdoc.symlink all_drivers_doc.json",
+    "name": "driversdoc.copy all_drivers_doc.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

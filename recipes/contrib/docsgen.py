@@ -101,10 +101,10 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir):
     else:
         for origin_file in doc_params["origin_files"]:
             basename = api.path.basename(origin_file)
-            api.file.symlink(
-                name="symlink %s" % origin_file,
+            api.file.copy(
+                name="copy %s" % origin_file,
                 source=build_dir.join(origin_file),
-                linkname=out_dir.join(basename),
+                dest=out_dir.join(basename),
             )
         output_path = out_dir
 
