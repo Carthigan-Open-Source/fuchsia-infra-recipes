@@ -25,6 +25,11 @@ class Build(swarming_retry_api.LedTask):
     def include_recipe_bundle(self):
         self._led_data = self._led_data.then("edit-recipe-bundle")
 
+    def use_realms(self):
+        self._led_data = self._led_data.then(
+            "edit", "-experiment", "luci.use_realms=true"
+        )
+
     def set_recipe_testing_properties(self, properties):
         self._led_data = self._led_data.then(
             "edit",
@@ -227,6 +232,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             )
             build.include_cl(url)
         build.set_recipe_testing_properties(properties)
+        build.use_realms()
 
         return build
 
