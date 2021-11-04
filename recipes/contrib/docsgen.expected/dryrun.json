@@ -1820,83 +1820,7 @@
   },
   {
     "cmd": [],
-    "name": "dartdoc"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/not-default/generated_docs.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "dartdoc.read generated_docs.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@generated_docs.json@{@@@",
-      "@@@STEP_LOG_LINE@generated_docs.json@  \"dartdoc_zip\": \"\",@@@",
-      "@@@STEP_LOG_LINE@generated_docs.json@  \"output_path\": \"fake_path\"@@@",
-      "@@@STEP_LOG_LINE@generated_docs.json@}@@@",
-      "@@@STEP_LOG_END@generated_docs.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
-      "--json-input",
-      "{\"archive_file\": \"[START_DIR]/fuchsia/out/not-default/fake_path\", \"archive_type\": \"zip\", \"include_files\": [], \"output\": \"[START_DIR]/fuchsia/out/not-default/fake_path/out_tmp\", \"safe_mode\": true}",
-      "--json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "dartdoc.unzip dartdoc zip",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "dartdoc.checkout reference-docs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "checkout reference-docs"
   },
   {
     "cmd": [
@@ -1923,9 +1847,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.makedirs",
+    "name": "checkout reference-docs.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1946,9 +1870,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.git init",
+    "name": "checkout reference-docs.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1972,9 +1896,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.git remote",
+    "name": "checkout reference-docs.git remote",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1997,16 +1921,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.set fetch.uriprotocols",
+    "name": "checkout reference-docs.set fetch.uriprotocols",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "dartdoc.checkout reference-docs.cache",
+    "name": "checkout reference-docs.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2034,9 +1958,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.write guard file",
+    "name": "checkout reference-docs.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
     ]
   },
@@ -2066,9 +1990,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.makedirs",
+    "name": "checkout reference-docs.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2090,9 +2014,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.git init",
+    "name": "checkout reference-docs.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2115,9 +2039,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.remote set-url",
+    "name": "checkout reference-docs.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2140,9 +2064,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.set fetch.uriprotocols",
+    "name": "checkout reference-docs.cache.set fetch.uriprotocols",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2167,9 +2091,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.replace fetch configs",
+    "name": "checkout reference-docs.cache.replace fetch configs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2193,9 +2117,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.git fetch",
+    "name": "checkout reference-docs.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2224,9 +2148,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.makedirs object/info",
+    "name": "checkout reference-docs.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2254,9 +2178,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.alternates",
+    "name": "checkout reference-docs.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-reference--docs/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -2285,9 +2209,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.cache.remove guard file",
+    "name": "checkout reference-docs.cache.remove guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2311,9 +2235,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.git fetch",
+    "name": "checkout reference-docs.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2336,9 +2260,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.git checkout",
+    "name": "checkout reference-docs.git checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2360,9 +2284,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.git rev-parse",
+    "name": "checkout reference-docs.git rev-parse",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2386,16 +2310,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.git clean",
+    "name": "checkout reference-docs.git clean",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "dartdoc.checkout reference-docs.submodule",
+    "name": "checkout reference-docs.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2417,9 +2341,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.submodule.git submodule sync",
+    "name": "checkout reference-docs.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2442,9 +2366,95 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.submodule.git submodule update",
+    "name": "checkout reference-docs.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/gen_docs.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read generated_docs.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@gen_docs.json@[@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@  {@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"dest_folder\": \"sdk/drivers\",@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"name\": \"driversdoc\",@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"origin_files\": [@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@      \"all_drivers_doc.json\"@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    ]@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@  },@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@  {@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"archive\": {@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@      \"base_folder\": \"clidoc\",@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@      \"origin_file\": \"host_x64/obj/tools/docsgen/clidoc_out.tar.gz\"@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    },@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"dest_folder\": \"sdk/tools/clidoc\",@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"name\": \"clidoc\"@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@  },@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@  {@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"archive\": {@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@      \"origin_file\": \"host_x64/obj/tools/docsgen/clidoc_out.tar.gz\"@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    },@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"dest_folder\": \"sdk/tools/clidoc2\",@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@    \"name\": \"clidoc2\"@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@  }@@@",
+      "@@@STEP_LOG_LINE@gen_docs.json@]@@@",
+      "@@@STEP_LOG_END@gen_docs.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "driversdoc"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/fuchsia/out/not-default/all_drivers_doc.json",
+      "[CLEANUP]/driversdoc_tmp_1/all_drivers_doc.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "driversdoc.symlink all_drivers_doc.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2455,7 +2465,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/reference-docs/all/dart"
+      "[START_DIR]/reference-docs/sdk/drivers"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2470,9 +2480,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.clear reference-docs/out/dart",
+    "name": "driversdoc.clear reference-docs/sdk/drivers",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2483,8 +2493,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/fuchsia/out/not-default/fake_path/out_tmp/dartdoc",
-      "[START_DIR]/reference-docs/all/dart"
+      "[CLEANUP]/driversdoc_tmp_1",
+      "[START_DIR]/reference-docs/sdk/drivers"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2499,9 +2509,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.checkout reference-docs.move docs to reference-docs/out/dart",
+    "name": "driversdoc.move driversdoc to reference-docs/sdk/drivers",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2523,7 +2533,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.git add",
+    "name": "driversdoc.git add",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2548,7 +2558,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.git diff",
+    "name": "driversdoc.git diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2558,7 +2568,7 @@
       "git",
       "commit",
       "-m",
-      "[dartdoc] Update dart reference docs"
+      "[driversdoc] Update reference docs"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "luci_context": {
@@ -2573,7 +2583,103 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.git commit",
+    "name": "driversdoc.git commit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "clidoc"
+  },
+  {
+    "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[START_DIR]/fuchsia/out/not-default/host_x64/obj/tools/docsgen/clidoc_out.tar.gz\", \"include_files\": [], \"output\": \"[CLEANUP]/clidoc_tmp_1/archive\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc.decompress clidoc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[START_DIR]/reference-docs/sdk/tools/clidoc"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc.clear reference-docs/sdk/tools/clidoc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/clidoc_tmp_1/archive/clidoc",
+      "[START_DIR]/reference-docs/sdk/tools/clidoc"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc.move clidoc to reference-docs/sdk/tools/clidoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2581,9 +2687,8 @@
   {
     "cmd": [
       "git",
-      "push",
-      "origin",
-      "HEAD:main"
+      "add",
+      "--all"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "luci_context": {
@@ -2598,10 +2703,184 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dartdoc.git push",
+    "name": "clidoc.git add",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "--cached",
+      "--exit-code"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc.git diff",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "clidoc2"
+  },
+  {
+    "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[START_DIR]/fuchsia/out/not-default/host_x64/obj/tools/docsgen/clidoc_out.tar.gz\", \"include_files\": [], \"output\": \"[CLEANUP]/clidoc2_tmp_1/archive\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc2.decompress clidoc2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[START_DIR]/reference-docs/sdk/tools/clidoc2"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc2.clear reference-docs/sdk/tools/clidoc2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/clidoc2_tmp_1/archive",
+      "[START_DIR]/reference-docs/sdk/tools/clidoc2"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc2.move clidoc2 to reference-docs/sdk/tools/clidoc2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "add",
+      "--all"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc2.git add",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "--cached",
+      "--exit-code"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clidoc2.git diff",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "dry run - skipping git push"
   },
   {
     "name": "$result"
