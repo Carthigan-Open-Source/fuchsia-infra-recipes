@@ -4,6 +4,8 @@
 
 """Ensure the MILESTONE file in integration.git is up-to-date."""
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.milestone_roller import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -35,9 +37,9 @@ def RunSteps(api, props):
     with api.step.nest("resolve target milestone") as presentation:
         branches = api.release.get_branches(repo_path=project_dir, remotes=True)
         if not branches:
-            api.python.failing_step(
-                "no release branches found",
-                "%s does not have any release branches" % props.remote,
+            return RawResult(
+                summary_markdown="%s does not have any release branches" % props.remote,
+                status=common_pb2.FAILURE,
             )
         # The target milestone is always 1 ahead of the latest milestone branch.
         target_milestone = 1 + (
@@ -56,10 +58,11 @@ def RunSteps(api, props):
         # current milestone, either the MILESTONE file and/or the latest
         # milestone branch are invalid. Raise an exception and do not roll.
         if current_milestone + 1 != target_milestone:
-            api.python.failing_step(
-                "invalid milestone numbers",
-                "target milestone %d is not an increment of current milestone %d"
+            return RawResult(
+                summary_markdown="invalid milestone numbers: target milestone "
+                "%d is not an increment of current milestone %d"
                 % (target_milestone, current_milestone),
+                status=common_pb2.INFRA_FAILURE,
             )
 
     api.release.write_major_number(target_milestone, repo_path=project_dir)
@@ -123,7 +126,7 @@ def GenTests(api):
     ) + default_props
 
     yield api.status_check.test(
-        "invalid_milestone_numbers", status="failure"
+        "invalid_milestone_numbers", status="infra_failure"
     ) + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target milestone",

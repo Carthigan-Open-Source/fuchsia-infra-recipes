@@ -173,10 +173,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve target milestone",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "resolve target milestone"
   },
   {
     "cmd": [
@@ -191,22 +188,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "resolve target milestone.no release branches found",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://fuchsia.googlesource.com/integration does not have any release branches@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('resolve target milestone.no release branches found') (retcode: 1)"
+      "humanReason": "https://fuchsia.googlesource.com/integration does not have any release branches"
     },
     "name": "$result"
   }

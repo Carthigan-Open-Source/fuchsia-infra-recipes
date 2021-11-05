@@ -173,10 +173,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve target milestone",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "resolve target milestone"
   },
   {
     "cmd": [
@@ -210,22 +207,8 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "resolve target milestone.invalid milestone numbers",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@target milestone 2 is not an increment of current milestone 5@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
-      "failure": {},
-      "humanReason": "Step('resolve target milestone.invalid milestone numbers') (retcode: 1)"
+      "humanReason": "invalid milestone numbers: target milestone 2 is not an increment of current milestone 5"
     },
     "name": "$result"
   }
