@@ -1,20 +1,8 @@
 [
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "checks failed",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@recipe_bootstrap didn't forward the expected properties@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('checks failed') (retcode: 1)"
+      "humanReason": "checks failed: recipe_bootstrap didn't forward the expected properties"
     },
     "name": "$result"
   }

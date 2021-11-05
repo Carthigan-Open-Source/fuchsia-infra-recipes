@@ -8,6 +8,8 @@ Expected to be invoked locally as a luciexe sub-build by the parent.py
 recipe. See parent.py for details.
 """
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.recipe_bootstrap_test.child import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -15,7 +17,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/status_check",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -24,9 +25,10 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     if not props.recipe_bootstrap_enabled:
-        api.python.failing_step(
-            "checks failed",
-            "recipe_bootstrap didn't forward the expected properties",
+        return RawResult(
+            summary_markdown="checks failed: recipe_bootstrap didn't forward "
+            "the expected properties",
+            status=common_pb2.FAILURE,
         )
 
     step = api.step("recipe_bootstrap passed all checks", None)

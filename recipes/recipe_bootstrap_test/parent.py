@@ -21,9 +21,10 @@ itself, and the two invoke luciexe executables slightly differently (most
 notably, the recipe engine sets the --output flag).
 """
 
-from PB.recipes.fuchsia.recipe_bootstrap_test.parent import InputProperties
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipe_engine.result import RawResult
+from PB.recipes.fuchsia.recipe_bootstrap_test.parent import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -36,7 +37,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/proto",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -99,9 +99,10 @@ def RunSteps(api, props):
     # Validate that recipe_bootstrap forwarded any output properties set by the
     # child recipe.
     if "output_property" not in subbuild.output.properties:
-        api.python.failing_step(
-            "checks failed",
-            "recipe_bootstrap didn't forward output properties from the subbuild",
+        return RawResult(
+            summary_markdown="checks failed: recipe_bootstrap didn't forward "
+            "output properties from the subbuild",
+            status=common_pb2.FAILURE,
         )
 
 

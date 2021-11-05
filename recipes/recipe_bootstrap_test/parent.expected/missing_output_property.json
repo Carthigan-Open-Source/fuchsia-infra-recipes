@@ -693,33 +693,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checks failed",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@recipe_bootstrap didn't forward output properties from the subbuild@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('checks failed') (retcode: 1)"
+      "humanReason": "checks failed: recipe_bootstrap didn't forward output properties from the subbuild"
     },
     "name": "$result"
   }
