@@ -51,7 +51,7 @@ def RunSteps(api, dry_run, manifest, remote, fint_params_path):
         api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=reference_docs_dir)
 
     gen_docs_dict = api.file.read_json(
-        "read generated_docs.json", build_results.build_dir.join("gen_docs.json")
+        "read generated_docs.json", build_results.build_dir.join("generated_docs.json")
     )
     for doc_params in gen_docs_dict:
         with api.step.nest(doc_params["name"]):
