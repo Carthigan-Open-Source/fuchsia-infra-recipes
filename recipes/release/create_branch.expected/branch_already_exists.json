@@ -1,10 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "check inputs",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "check inputs"
   },
   {
     "cmd": [
@@ -20,22 +17,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "check inputs.target branch already exists",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@target branch releases/newbranch already exists@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('check inputs.target branch already exists') (retcode: 1)"
+      "humanReason": "target branch releases/newbranch already exists"
     },
     "name": "$result"
   }

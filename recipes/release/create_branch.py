@@ -16,6 +16,7 @@ Options
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.create_branch import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -31,7 +32,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",
@@ -45,15 +45,16 @@ def RunSteps(api, props):
         if (props.revision and props.lkg_builders) or (
             not props.revision and not props.lkg_builders
         ):
-            api.python.failing_step(
-                "invalid revision input",
-                "must specify exactly one of `revision` or `lkg_builders`",
+            return RawResult(
+                summary_markdown="must specify exactly one of `revision` or "
+                "`lkg_builders`",
+                status=common_pb2.FAILURE,
             )
 
         if not api.release.validate_branch(props.target_branch):
-            api.python.failing_step(
-                "invalid target branch input",
-                '`target_branch` must start with "releases"',
+            return RawResult(
+                summary_markdown='`target_branch` must start with "releases/"',
+                status=common_pb2.FAILURE,
             )
 
         # Assert branch does not yet exist remotely.
@@ -63,9 +64,10 @@ def RunSteps(api, props):
             url=https_remote,
             branch=props.target_branch,
         ):
-            api.python.failing_step(
-                "target branch already exists",
-                "target branch %s already exists" % props.target_branch,
+            return RawResult(
+                summary_markdown="target branch %s already exists"
+                % props.target_branch,
+                status=common_pb2.FAILURE,
             )
 
     # If `revision` was specified, use it. Otherwise, set `revision` to LKGR.
@@ -108,11 +110,12 @@ def RunSteps(api, props):
 
         # Assert release version does not yet exist remotely.
         if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
-            api.python.failing_step(
-                "release version conflict",
-                "attempting creation would conflict with existing version %s, "
-                "indicating source revision %s has already moved forward"
+            return RawResult(
+                summary_markdown="release version conflict: attempting "
+                "creation would conflict with existing version %s, indicating "
+                "source revision %s has already moved forward"
                 % (release_version, revision),
+                status=common_pb2.FAILURE,
             )
 
     with api.context(cwd=integration_root), api.step.nest(

@@ -1,28 +1,12 @@
 [
   {
     "cmd": [],
-    "name": "check inputs",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "check inputs.invalid target branch input",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@`target_branch` must start with \"releases\"@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "check inputs"
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('check inputs.invalid target branch input') (retcode: 1)"
+      "humanReason": "`target_branch` must start with \"releases/\""
     },
     "name": "$result"
   }

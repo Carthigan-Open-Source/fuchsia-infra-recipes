@@ -281,10 +281,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve release version",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "resolve release version"
   },
   {
     "cmd": [
@@ -333,22 +330,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "resolve release version.release version conflict",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@attempting creation would conflict with existing version releases/0.20120514.0.1, indicating source revision foo has already moved forward@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('resolve release version.release version conflict') (retcode: 1)"
+      "humanReason": "release version conflict: attempting creation would conflict with existing version releases/0.20120514.0.1, indicating source revision foo has already moved forward"
     },
     "name": "$result"
   }
