@@ -110,6 +110,7 @@ COVERAGE_DATA_JSON = "coverage.json"
 CTS_COVERAGE_BUILDER = "fuchsia-cts-coverage"
 SDK_SOURCE_LIST = "sdk_source_set_list.json"
 FIDL_API_MAPPING_LIST = "fidl_mangled_to_api_mapping.json"
+PLASA_LIST = "test_coverage_report.plasa.json"
 
 
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
@@ -124,6 +125,21 @@ def _get_output_property(build, property_name):
     if property_name in build.output.properties:
         property_value = build.output.properties[property_name]
     return property_value
+
+
+def _download_artifact(api, artifact_name, bid, errors):
+    local_path = None
+    try:
+        local_path = api.path.mkstemp()
+        api.artifacts.download(
+            "get %s" % artifact_name,
+            artifact_name,
+            local_path,
+        )
+    except:
+        local_path = None
+        errors.append("%s not found from build %s" % (artifact_name, bid))
+    return local_path
 
 
 def _get_builds(api, builder_names, affected_tests_only=False, collect_absolute=False):
@@ -232,6 +248,7 @@ def process_coverage(
     build_ids_to_labels={},
     malformed_tests_allowlist=[],
     fidl_api_mapping_list=None,
+    plasa_list=None,
 ):
     output_dir = api.path["cleanup"].join("coverage")
     # llvm-cov does not properly handle `../..` in filepaths, so in the html
@@ -419,6 +436,12 @@ def process_coverage(
                     fidl_api_mapping_list,
                     output_dir.join(FIDL_API_MAPPING_LIST),
                 )
+            if plasa_list is not None:
+                api.file.move(
+                    "move PlaSA list to output dir",
+                    plasa_list,
+                    output_dir.join(PLASA_LIST),
+                )
         # As mentioned in the comment about llvm_output_dir, copy style.css to
         # the output_dir to make the relative paths in the html files work.
         api.file.copy("copy style.css", llvm_output_dir.join("style.css"), output_dir)
@@ -598,6 +621,8 @@ def RunSteps(
     orchestration_inputs = None
     # Collect fidl_mangled_to_api_mapping.json for CTS coverage.
     fidl_api_mapping_list = None
+    # Collect test_coverage_report.plasa.json for CTS coverage.
+    plasa_list = None
     exception_type = api.step.InfraFailure
     testing_skipped = True
     failed_builds_summaries = []
@@ -659,20 +684,14 @@ def RunSteps(
         )
         build_ids_to_labels.update(build_ids_json)
 
-        # Collect fidl_mangled_to_api_mapping.json for CTS coverage.
-        if _is_cts_coverage(api) and fidl_api_mapping_list is None:
-            try:
-                fidl_api_mapping_list = api.path.mkstemp()
-                api.artifacts.download(
-                    "get %s" % FIDL_API_MAPPING_LIST,
-                    FIDL_API_MAPPING_LIST,
-                    fidl_api_mapping_list,
+        # Collect FIDL mapping and PlaSA definition for CTS coverage.
+        if _is_cts_coverage(api):
+            if fidl_api_mapping_list is None:
+                fidl_api_mapping_list = _download_artifact(
+                    api, FIDL_API_MAPPING_LIST, build.id, errors
                 )
-            except:
-                fidl_api_mapping_list = None
-                errors.append(
-                    "%s not found from build %s" % (FIDL_API_MAPPING_LIST, build.id)
-                )
+            if plasa_list is None:
+                plasa_list = _download_artifact(api, PLASA_LIST, build.id, errors)
 
     if testing_skipped:
         return
@@ -781,6 +800,7 @@ def RunSteps(
                 build_ids_to_labels=build_ids_to_labels,
                 malformed_tests_allowlist=malformed_tests_allowlist,
                 fidl_api_mapping_list=fidl_api_mapping_list,
+                plasa_list=plasa_list,
             )
         except Exception as e:
             errors.append(str(e))
@@ -929,6 +949,7 @@ def GenTests(api):
             collect_step="collect builds",
         )
         + api.step_data("get %s" % FIDL_API_MAPPING_LIST, retcode=1)
+        + api.step_data("get %s" % PLASA_LIST, retcode=1)
     )
 
     yield (
