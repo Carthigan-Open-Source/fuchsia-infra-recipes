@@ -579,23 +579,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration/test-project",
-    "name": "apply 1 cherry-pick.Ia123b.cherry-pick conflict",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b: cannot cleanly cherry-pick test-project revision foo onto base revision deadbeef on branch releases/targetbranch@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('apply 1 cherry-pick.Ia123b.cherry-pick conflict') (retcode: 1)"
+      "humanReason": "cannot cleanly cherry-pick https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b revision foo onto base revision deadbeef on branch releases/targetbranch"
     },
     "name": "$result"
   }

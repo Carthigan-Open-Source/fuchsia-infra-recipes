@@ -517,19 +517,6 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(0)"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration/test-project",
-    "name": "apply 1 cherry-pick.project branch prepared",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@test-project branch releases/targetbranch ready to accept changes@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]

@@ -312,10 +312,7 @@
   },
   {
     "cmd": [],
-    "name": "get project info",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "get project info"
   },
   {
     "cmd": [
@@ -495,23 +492,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "get project info.change is not approved",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b does not have Code-Review approval@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('get project info.change is not approved') (retcode: 1)"
+      "humanReason": "https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b does not have Code-Review approval"
     },
     "name": "$result"
   }

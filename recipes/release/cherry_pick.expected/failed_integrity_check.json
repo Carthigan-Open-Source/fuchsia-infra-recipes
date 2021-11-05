@@ -312,10 +312,7 @@
   },
   {
     "cmd": [],
-    "name": "get project info",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "get project info"
   },
   {
     "cmd": [
@@ -502,23 +499,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "get project info.revision integrity check failed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@specified revision notcurrent is not equal to the resolved change revision foo, indicating that https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b may have been updated recently@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('get project info.revision integrity check failed') (retcode: 1)"
+      "humanReason": "revision integrity check failed: specified revision notcurrent is not equal to the resolved change revision foo, indicating that https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b may have been updated recently"
     },
     "name": "$result"
   }

@@ -312,10 +312,7 @@
   },
   {
     "cmd": [],
-    "name": "get project info",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "get project info"
   },
   {
     "cmd": [
@@ -338,23 +335,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "get project info.invalid project input",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@project test-project with remote https://fuchsia.googlesource.com/test-project is not in the checkout@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('get project info.invalid project input') (retcode: 1)"
+      "humanReason": "invalid project input: project test-project with remote https://fuchsia.googlesource.com/test-project is not in the checkout"
     },
     "name": "$result"
   }

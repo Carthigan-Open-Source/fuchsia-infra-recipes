@@ -22,6 +22,7 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.cherry_pick import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -39,7 +40,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -55,29 +55,29 @@ COMMIT_MESSAGE = (
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
         if not props.changes:
-            api.python.failing_step(
-                "missing changes input",
-                "`changes` must be specified",
+            return RawResult(
+                summary_markdown="`changes` must be specified",
+                status=common_pb2.FAILURE,
             )
         if not props.target_project:
-            api.python.failing_step(
-                "missing target_project input",
-                "`target_project` must be specified",
+            return RawResult(
+                summary_markdown="`target_project` must be specified",
+                status=common_pb2.FAILURE,
             )
         if not props.target_remote:
-            api.python.failing_step(
-                "missing target_remote input",
-                "`target_remote` must be specified",
+            return RawResult(
+                summary_markdown="`target_remote` must be specified",
+                status=common_pb2.FAILURE,
             )
         if not props.bug:
-            api.python.failing_step(
-                "missing bug input",
-                "`bug` must be specified",
+            return RawResult(
+                summary_markdown="`bug` must be specified",
+                status=common_pb2.FAILURE,
             )
         if not api.release.validate_branch(props.target_branch):
-            api.python.failing_step(
-                "invalid target branch input",
-                '`target_branch` must start with "releases"',
+            return RawResult(
+                summary_markdown='`target_branch` must start with "releases/"',
+                status=common_pb2.FAILURE,
             )
         # Assert target branch exists remotely.
         https_remote = api.sso.sso_to_https(props.remote)
@@ -87,9 +87,10 @@ def RunSteps(api, props):
             branch=props.target_branch,
         )
         if not branch_revision:
-            api.python.failing_step(
-                "target branch does not exist",
-                "target branch %s does not exist" % props.target_branch,
+            return RawResult(
+                summary_markdown="target branch %s does not exist"
+                % props.target_branch,
+                status=common_pb2.FAILURE,
             )
 
     # Checkout at branch revision.
@@ -115,11 +116,12 @@ def RunSteps(api, props):
             repo_path=integration_root,
         )
         if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
-            api.python.failing_step(
-                "release version conflict",
-                "attempting snap would conflict with existing tag %s, "
-                "indicating branch %s has already moved forward"
+            return RawResult(
+                summary_markdown="release version conflict: attempting "
+                "increment would conflict with existing tag %s, indicating "
+                "branch %s has already moved forward"
                 % (release_version, props.target_branch),
+                status=common_pb2.FAILURE,
             )
 
     with api.step.nest("get project info"), api.context(cwd=integration_root):
@@ -136,10 +138,11 @@ def RunSteps(api, props):
             if api.sso.sso_to_https(project_info["remote"]) == props.target_remote:
                 break
         if not project_info:
-            api.python.failing_step(
-                "invalid project input",
-                "project %s with remote %s is not in the checkout"
+            return RawResult(
+                summary_markdown="invalid project input: project %s with remote "
+                "%s is not in the checkout"
                 % (props.target_project, props.target_remote),
+                status=common_pb2.FAILURE,
             )
         # Run integrity checks: ensure `revision` is equivalent to the current
         # revision for `change_id`, and ensure that the change is approved.
@@ -179,16 +182,19 @@ def RunSteps(api, props):
                 .get("Code-Review", {})
                 .get("approved")
             ):
-                api.python.failing_step(
-                    "change is not approved",
-                    "%s does not have Code-Review approval" % change_info.change_url,
+                return RawResult(
+                    summary_markdown="%s does not have Code-Review approval"
+                    % change_info.change_url,
+                    status=common_pb2.FAILURE,
                 )
             if change_info.revision != change_revision:
-                api.python.failing_step(
-                    "revision integrity check failed",
+                return RawResult(
+                    summary_markdown="revision integrity check failed: "
                     "specified revision %s is not equal to the resolved change "
-                    "revision %s, indicating that %s may have been updated recently"
+                    "revision %s, indicating that %s may have been updated "
+                    "recently"
                     % (change_info.revision, change_revision, change_info.change_url),
+                    status=common_pb2.FAILURE,
                 )
 
     # Apply cherry-pick or revert.
@@ -216,12 +222,11 @@ def RunSteps(api, props):
         # This provides the base branch for contributors to author new changes
         # on.
         if props.prepare_branch:
-            api.python.succeeding_step(
-                "project branch prepared",
-                "%s branch %s ready to accept changes"
+            return RawResult(
+                summary_markdown="%s branch %s ready to accept changes"
                 % (props.target_project, props.target_branch),
+                status=common_pb2.SUCCESS,
             )
-            return
         for change_info in props.changes:
             with api.step.nest(str(change_info.change_id)):
                 base_revision = api.git.get_hash()
@@ -234,18 +239,17 @@ def RunSteps(api, props):
                         api.git.cherry_pick(change_info.revision)
                 # On failure, raise a helpful exception.
                 except api.step.StepFailure:
-                    api.python.failing_step(
-                        "%s conflict" % git_subcmd,
-                        "%s: cannot cleanly %s %s revision %s onto base revision %s on "
-                        "branch %s"
+                    return RawResult(
+                        summary_markdown="cannot cleanly %s %s revision %s "
+                        "onto base revision %s on branch %s"
                         % (
-                            change_info.change_url,
                             git_subcmd,
-                            props.target_project,
+                            change_info.change_url,
                             change_info.revision,
                             base_revision,
                             props.target_branch,
                         ),
+                        status=common_pb2.FAILURE,
                     )
                 commit_msgs.append(
                     api.git.get_commit_message(

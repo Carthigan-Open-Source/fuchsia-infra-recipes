@@ -281,10 +281,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve release version",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "resolve release version"
   },
   {
     "cmd": [
@@ -314,22 +311,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "resolve release version.release version conflict",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@attempting snap would conflict with existing tag releases/0.20200101.0.2, indicating branch releases/targetbranch has already moved forward@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('resolve release version.release version conflict') (retcode: 1)"
+      "humanReason": "release version conflict: attempting increment would conflict with existing tag releases/0.20200101.0.2, indicating branch releases/targetbranch has already moved forward"
     },
     "name": "$result"
   }
