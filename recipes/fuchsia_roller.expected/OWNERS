@@ -1,2 +1,3 @@
 # Critical code is owned by critical owners.
-file://CRITICAL_OWNERS
+set noparent
+include /CRITICAL_OWNERS
