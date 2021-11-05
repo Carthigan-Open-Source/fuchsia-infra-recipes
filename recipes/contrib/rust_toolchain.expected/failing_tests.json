@@ -443,8 +443,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
@@ -612,8 +610,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "jsonstatus",
       "[CACHE]/goma/client/jsonstatus"
@@ -648,8 +644,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "stat"
     ],
@@ -672,8 +666,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "stop"
     ],

@@ -110,10 +110,13 @@ class GomaApi(recipe_api.RecipeApi):
 
     def _run_jsonstatus(self):
         with self.m.context(env=self._goma_ctl_env):
-            jsonstatus_result = self.m.python(
+            jsonstatus_result = self.m.step(
                 name="goma jsonstatus",
-                script=self.goma_ctl,
-                args=["jsonstatus", self.m.json.output(leak_to=self.json_path)],
+                cmd=[
+                    self.goma_ctl,
+                    "jsonstatus",
+                    self.m.json.output(leak_to=self.json_path),
+                ],
                 step_test_data=lambda: self.m.json.test_api.output(
                     data={
                         "notice": [
@@ -222,10 +225,12 @@ class GomaApi(recipe_api.RecipeApi):
 
             try:
                 with self.m.context(env=goma_ctl_env):
-                    self.m.python(
+                    self.m.step(
                         name="start goma",
-                        script=self.goma_ctl,
-                        args=["restart"],
+                        cmd=[
+                            self.goma_ctl,
+                            "restart",
+                        ],
                         infra_step=True,
                         **kwargs
                     )
@@ -237,10 +242,12 @@ class GomaApi(recipe_api.RecipeApi):
                         self.m.daemonizer.stop(self._http2_proxy_pid_file)
 
                     with self.m.context(env=self._goma_ctl_env):
-                        self.m.python(
+                        self.m.step(
                             name="stop goma (start failure)",
-                            script=self.goma_ctl,
-                            args=["stop"],
+                            cmd=[
+                                self.goma_ctl,
+                                "stop",
+                            ],
                             **kwargs
                         )
                 nested_result.presentation.status = self.m.step.EXCEPTION
@@ -266,19 +273,22 @@ class GomaApi(recipe_api.RecipeApi):
                         self.m.daemonizer.stop(self._http2_proxy_pid_file)
 
                     with self.m.context(env=self._goma_ctl_env):
-                        self.m.python(
+                        self.m.step(
                             name="goma stats",
-                            script=self.goma_ctl,
-                            args=["stat"],
+                            cmd=[
+                                self.goma_ctl,
+                                "stat",
+                            ],
                             **kwargs
                         )
-                        self.m.python(
+                        self.m.step(
                             name="stop goma",
-                            script=self.goma_ctl,
-                            args=["stop"],
+                            cmd=[
+                                self.goma_ctl,
+                                "stop",
+                            ],
                             **kwargs
                         )
-
                 self._goma_started = False
 
                 if self._goma_log_dir:

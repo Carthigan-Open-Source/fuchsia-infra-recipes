@@ -2415,8 +2415,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -3163,8 +3161,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/jsonstatus"
@@ -3211,8 +3207,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -3247,8 +3241,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "stop"
     ],
@@ -3751,8 +3743,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -4340,8 +4330,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/x64/linux_x64/jsonstatus"
@@ -4388,8 +4376,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -4424,8 +4410,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "stop"
     ],
