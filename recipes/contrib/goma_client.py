@@ -135,10 +135,10 @@ def RunSteps(api, repository, revision, dry_run):
                 )
                 api.ninja.build(build_dir)
         # Run basic tests
-        api.python(
+        api.step(
             name="tests",
-            script=goma_src_path.join("build", "run_unittest.py"),
-            args=[
+            cmd=[
+                goma_src_path.join("build", "run_unittest.py"),
                 "--build-dir",
                 goma_src_path.join("out"),
                 "--target",
@@ -148,10 +148,10 @@ def RunSteps(api, repository, revision, dry_run):
         )
 
         # Create archive.
-        api.python(
+        api.step(
             name="archive",
-            script=goma_src_path.join("build", "archive.py"),
-            args=[
+            cmd=[
+                goma_src_path.join("build", "archive.py"),
                 "--platform",
                 api.platform.name,
                 "--build_dir",
