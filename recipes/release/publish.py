@@ -4,6 +4,8 @@
 
 """Publish one or more releases to channels."""
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.publish import InputProperties
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
@@ -11,6 +13,7 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/release",
     "fuchsia/sso",
@@ -78,6 +81,7 @@ def RunSteps(api, props):
 
     successful_channels = []
     unsuccessful_channels = []
+    error_logs = []
     step_msg = "stop rollout" if props.stop_rollout else "propose release"
     for channel_info in props.channels:
         publish_tool = api.cipd.ensure_tool(
@@ -115,11 +119,14 @@ def RunSteps(api, props):
                 channel_info.channel,
             ),
             cmd,
+            stderr=api.raw_io.output_text(),
             ok_ret=(0, 1),
         )
         if step.retcode:
             step.presentation.status = api.step.FAILURE
             unsuccessful_channels.append(channel_info)
+            step.presentation.logs["stderr"] = step.stderr
+            error_logs.append(step.stderr)
         else:
             step.presentation.links["proposal"] = step.json.output["proposal"]
             if not props.stop_rollout:
@@ -140,10 +147,16 @@ def RunSteps(api, props):
             )
 
     if unsuccessful_channels:
-        api.python.failing_step(
-            "failed to %s for %s"
-            % (step_msg, pluralize("channel", len(unsuccessful_channels))),
-            "see `propose release` stdouts for full failure details",
+        summary_title = "failed to %s for %s, see debug logs:" % (
+            step_msg,
+            pluralize("channel", len(unsuccessful_channels)),
+        )
+        return RawResult(
+            summary_markdown=api.buildbucket_util.summary_message(
+                raw_text="\n\n".join([summary_title] + error_logs),
+                truncation_message="see `propose release` stderrs for full failure details",
+            ),
+            status=common_pb2.FAILURE,
         )
 
 
@@ -314,6 +327,7 @@ def GenTests(api):
         )
         + api.step_data(
             "propose release for product 1.20210101.0.1 to old-channel",
+            stderr=api.raw_io.output_text("old-channel not found"),
             retcode=1,
         )
         + api.step_data(

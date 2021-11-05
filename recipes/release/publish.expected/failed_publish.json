@@ -222,6 +222,8 @@
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@stderr@old-channel not found@@@",
+      "@@@STEP_LOG_END@stderr@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -316,21 +318,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "failed to propose release for 1 channel",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@see `propose release` stdouts for full failure details@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('failed to propose release for 1 channel') (retcode: 1)"
+      "humanReason": "```\nfailed to propose release for 1 channel, see debug logs:\n\nold-channel not found\n```"
     },
     "name": "$result"
   }
