@@ -16,10 +16,9 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
-from PB.recipe_engine import result
-
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.snap_branch import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -36,7 +35,6 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",
@@ -77,19 +75,20 @@ def RunSteps(api, props):
         if not (
             bool(props.revision) ^ bool(props.lkg_builders) ^ bool(props.source_branch)
         ):
-            api.python.failing_step(
-                "invalid revision input",
-                "must specify exactly one of `revision`, `lkg_builders`, or `source_branch`",
+            return RawResult(
+                summary_markdown="must specify exactly one of `revision`, "
+                "`lkg_builders`, or `source_branch`",
+                status=common_pb2.FAILURE,
             )
         if props.source_branch and not api.release.validate_branch(props.source_branch):
-            api.python.failing_step(
-                "invalid source branch input",
-                '`source_branch` must start with "releases"',
+            return RawResult(
+                summary_markdown='`source_branch` must start with "releases/"',
+                status=common_pb2.FAILURE,
             )
         if not api.release.validate_branch(props.target_branch):
-            api.python.failing_step(
-                "invalid target branch input",
-                '`target_branch` must start with "releases"',
+            return RawResult(
+                summary_markdown='`target_branch` must start with "releases/"',
+                status=common_pb2.FAILURE,
             )
         # Assert target branch exists remotely.
         https_remote = api.sso.sso_to_https(props.remote)
@@ -99,9 +98,10 @@ def RunSteps(api, props):
             branch=props.target_branch,
         )
         if not branch_revision:
-            api.python.failing_step(
-                "target branch does not exist",
-                "target branch %s does not exist" % props.target_branch,
+            return RawResult(
+                summary_markdown="target branch %s does not exist"
+                % props.target_branch,
+                status=common_pb2.FAILURE,
             )
 
     # Resolve revision from one of `revision`, `lkg_builders`, or `source_branch`.
@@ -121,10 +121,10 @@ def RunSteps(api, props):
                     branch=props.source_branch,
                 )
         if revision == branch_revision:
-            api.python.failing_step(
-                "target branch is already at snap revision",
-                "resolved revision %s is already current revision on %s"
-                % (revision, props.target_branch),
+            return RawResult(
+                summary_markdown="resolved snap revision %s is already current "
+                "revision on %s" % (revision, props.target_branch),
+                status=common_pb2.FAILURE,
             )
 
     checkout = api.checkout.fuchsia_with_options(
@@ -164,11 +164,12 @@ def RunSteps(api, props):
                     or rollback_version.release != branch_version.release
                     or rollback_version.candidate >= branch_version.candidate
                 ):
-                    api.python.failing_step(
-                        "cannot rollback to non-previous candidate version",
-                        "rollback version %s is not a previous candidate "
-                        "version of %s's HEAD, %s."
+                    return RawResult(
+                        summary_markdown="cannot rollback to non-previous "
+                        "candidate version: rollback version %s is not a "
+                        "previous candidate version of %s's HEAD, %s"
                         % (rollback_version, props.target_branch, branch_version),
+                        status=common_pb2.FAILURE,
                     )
                 # Resolve the new release version, which is the next candidate
                 # version on the branch.
@@ -197,11 +198,11 @@ def RunSteps(api, props):
                     repo_path=integration_root,
                 )
         if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
-            api.python.failing_step(
-                "release version conflict",
-                "attempting snap would conflict with existing tag %s, "
-                "indicating source revision %s has already moved forward"
-                % (release_version, revision),
+            return RawResult(
+                summary_markdown="release version conflict: attempting snap "
+                "would conflict with existing tag %s, indicating source "
+                "revision %s has already moved forward" % (release_version, revision),
+                status=common_pb2.FAILURE,
             )
         if props.must_match_milestone:
             head_checkout = api.path.mkdtemp()
@@ -216,8 +217,9 @@ def RunSteps(api, props):
             # to the milestone number at HEAD, do nothing.
             with api.step.nest("check milestone match"):
                 if release_version.major != api.release.get_major_number(head_checkout):
-                    return result.RawResult(
-                        summary_markdown="skipping snap: milestone numbers do not match",
+                    return RawResult(
+                        summary_markdown="skipping snap: milestone numbers do "
+                        "not match",
                         status=common_pb2.SUCCESS,
                     )
 

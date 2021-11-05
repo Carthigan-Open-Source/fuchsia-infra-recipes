@@ -1,28 +1,12 @@
 [
   {
     "cmd": [],
-    "name": "check inputs",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "check inputs.invalid revision input",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@must specify exactly one of `revision`, `lkg_builders`, or `source_branch`@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "check inputs"
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('check inputs.invalid revision input') (retcode: 1)"
+      "humanReason": "must specify exactly one of `revision`, `lkg_builders`, or `source_branch`"
     },
     "name": "$result"
   }

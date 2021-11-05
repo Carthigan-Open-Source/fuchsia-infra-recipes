@@ -18,10 +18,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve source revision",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "resolve source revision"
   },
   {
     "cmd": [
@@ -38,22 +35,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "resolve source revision.target branch is already at snap revision",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@resolved revision h3ll0 is already current revision on releases/targetbranch@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('resolve source revision.target branch is already at snap revision') (retcode: 1)"
+      "humanReason": "resolved snap revision h3ll0 is already current revision on releases/targetbranch"
     },
     "name": "$result"
   }

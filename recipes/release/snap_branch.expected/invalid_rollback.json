@@ -297,17 +297,13 @@
   },
   {
     "cmd": [],
-    "name": "resolve release version",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "resolve release version"
   },
   {
     "cmd": [],
     "name": "resolve release version.check rollback inputs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -341,22 +337,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "resolve release version.check rollback inputs.cannot rollback to non-previous candidate version",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@rollback version releases/0.20200101.0.1 is not a previous candidate version of releases/targetbranch's HEAD, releases/0.20200101.1.1.@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('resolve release version.check rollback inputs.cannot rollback to non-previous candidate version') (retcode: 1)"
+      "humanReason": "cannot rollback to non-previous candidate version: rollback version releases/0.20200101.0.1 is not a previous candidate version of releases/targetbranch's HEAD, releases/0.20200101.1.1"
     },
     "name": "$result"
   }
