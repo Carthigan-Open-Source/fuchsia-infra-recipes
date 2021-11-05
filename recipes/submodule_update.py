@@ -29,8 +29,16 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest, remote=props.remote
+        project=props.project,
+        manifest=props.manifest,
+        remote=props.remote,
+        # Skip for faster checkout.
+        fetch_packages=False,
     )
+
+    with api.context(cwd=checkout.root_dir):
+        jiri_projects = api.jiri.project().json.output
+
     revision = str(api.buildbucket.build.input.gitiles_commit.id)
     api.step("print commit id", ["echo", revision])
     last_successful_build = api.buildbucket_util.last_build(status=common.SUCCESS)
@@ -38,13 +46,6 @@ def RunSteps(api, props):
         prev_revision = str(last_successful_build.input.gitiles_commit.id)
         api.step("print previous commit id", ["echo", prev_revision])
 
-    checkout = api.checkout.fuchsia_with_options(
-        project=props.project,
-        manifest=props.manifest,
-        remote=props.remote,
-        # Skip for faster checkout.
-        fetch_packages=False,
-    )
     with api.context(cwd=checkout.root_dir):
         jiri_projects = api.jiri.project().json.output
 
