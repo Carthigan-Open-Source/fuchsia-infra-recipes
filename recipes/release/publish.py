@@ -15,11 +15,11 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
+    "fuchsia/publish",
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/status_check",
     "fuchsia/utils",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -30,16 +30,10 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
-PUBLISH_VERSION = "git_revision:948a958613102aed3ee99994f2f388d24e10033f"
 
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
-        if not props.publish_cipd_tool:
-            api.python.failing_step(
-                "missing CIPD package input",
-                "`publish_cipd_tool` is required",
-            )
         if (props.release_version and props.target_branch) or (
             not props.release_version and not props.target_branch
         ):
@@ -84,43 +78,24 @@ def RunSteps(api, props):
     error_logs = []
     step_msg = "stop rollout" if props.stop_rollout else "propose release"
     for channel_info in props.channels:
-        publish_tool = api.cipd.ensure_tool(
-            str(props.publish_cipd_tool),
-            PUBLISH_VERSION,
-        )
-        cmd = [
-            publish_tool,
-            "release",
-            "-product-shortname",
+        step_name = "%s for %s %s to %s" % (
+            step_msg,
             channel_info.product_shortname,
-            "-version",
             short_version,
-            "-channel",
             channel_info.channel,
-            "-json-output",
-            api.json.output(),
-        ]
-        if props.publish_host:
-            cmd += ["-host", props.publish_host]
-        if props.rollout_pct:
-            cmd += ["-rollout-pct", props.rollout_pct]
-        if props.urgent_update:
-            cmd.append("-urgent-update")
-        if props.stop_rollout:
-            cmd.append("-stop-rollout")
-        if channel_info.switch_channel:
-            cmd += ["-switch-channel", channel_info.switch_channel]
-        step = api.step(
-            "%s for %s %s to %s"
-            % (
-                step_msg,
-                channel_info.product_shortname,
-                short_version,
-                channel_info.channel,
-            ),
-            cmd,
-            stderr=api.raw_io.output_text(),
+        )
+        step = api.publish.release(
+            step_name,
+            channel_info.product_shortname,
+            short_version,
+            channel_info.channel,
+            publish_host=props.publish_host,
+            rollout_pct=props.rollout_pct,
+            urgent_update=props.urgent_update,
+            stop_rollout=props.stop_rollout,
+            switch_channel=channel_info.switch_channel,
             ok_ret=(0, 1),
+            stderr=api.raw_io.output_text(),
         )
         if step.retcode:
             step.presentation.status = api.step.FAILURE
@@ -212,25 +187,15 @@ def update_channel_branch(
 
 def GenTests(api):
     yield (
-        api.status_check.test("missing_cipd_inputs", status="failure")
-        + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
-        )
-    )
-    yield (
         api.status_check.test("invalid_version_input", status="failure")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
-            publish_cipd_tool="fuchsia/infra/publish",
-            publish_cipd_version="version:1",
         )
     )
     yield (
         api.status_check.test("missing_remote_input", status="failure")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
-            publish_cipd_tool="fuchsia/infra/publish",
-            publish_cipd_version="version:1",
             target_branch="releases/branch",
         )
     )
@@ -238,8 +203,6 @@ def GenTests(api):
         api.status_check.test("invalid_target_branch", status="failure")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
-            publish_cipd_tool="fuchsia/infra/publish",
-            publish_cipd_version="version:1",
             target_branch="invalid_branch",
             remote="sso://fuchsia/integration",
         )
@@ -248,8 +211,6 @@ def GenTests(api):
         api.status_check.test("invalid_target_branch_state", status="failure")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
-            publish_cipd_tool="fuchsia/infra/publish",
-            publish_cipd_version="version:1",
             target_branch="releases/branch",
             remote="sso://fuchsia/integration",
         )
@@ -264,8 +225,6 @@ def GenTests(api):
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
             rollout_pct=100,
-            publish_cipd_tool="fuchsia/infra/publish",
-            publish_cipd_version="version:1",
             target_branch="releases/branch",
             remote="sso://fuchsia/integration",
         )
@@ -288,8 +247,6 @@ def GenTests(api):
                     "switch_channel": "switch-channel",
                 }
             ],
-            publish_cipd_tool="fuchsia/infra/publish",
-            publish_cipd_version="version:1",
             release_version="1.20210101.0.1",
             publish_host="publish.googleapis.com",
             urgent_update=True,
@@ -303,8 +260,6 @@ def GenTests(api):
         api.status_check.test("stop_rollout")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
-            publish_cipd_tool="fuchsia/infra/publish",
-            publish_cipd_version="version:1",
             release_version="1.20210101.0.1",
             publish_host="publish.googleapis.com",
             stop_rollout=True,
@@ -321,8 +276,6 @@ def GenTests(api):
                 {"product_shortname": "product", "channel": "old-channel"},
                 {"product_shortname": "product", "channel": "new-channel"},
             ],
-            publish_cipd_tool="fuchsia/infra/publish",
-            publish_cipd_version="version:1",
             release_version="1.20210101.0.1",
         )
         + api.step_data(
