@@ -1127,6 +1127,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[START_DIR]/goma/client/build/run_unittest.py",
       "--build-dir",
       "[START_DIR]/goma/client/out",
@@ -1150,6 +1151,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[START_DIR]/goma/client/build/archive.py",
       "--platform",
       "linux",

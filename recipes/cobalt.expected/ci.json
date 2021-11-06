@@ -346,6 +346,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
@@ -388,6 +389,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "jsonstatus",
       "[CACHE]/goma/client/jsonstatus"
@@ -423,6 +425,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stat"
     ],
@@ -446,6 +449,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "stop"
     ],

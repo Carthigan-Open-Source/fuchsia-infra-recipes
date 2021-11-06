@@ -5,6 +5,7 @@
   },
   {
     "cmd": [
+      "python3",
       "path/to/goma/goma_ctl.py",
       "restart"
     ],
@@ -43,6 +44,7 @@
   },
   {
     "cmd": [
+      "python3",
       "path/to/goma/goma_ctl.py",
       "jsonstatus",
       "path/to/goma/jsonstatus"
@@ -77,6 +79,7 @@
   },
   {
     "cmd": [
+      "python3",
       "path/to/goma/goma_ctl.py",
       "stat"
     ],
@@ -99,6 +102,7 @@
   },
   {
     "cmd": [
+      "python3",
       "path/to/goma/goma_ctl.py",
       "stop"
     ],

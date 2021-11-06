@@ -113,6 +113,7 @@ class GomaApi(recipe_api.RecipeApi):
             jsonstatus_result = self.m.step(
                 name="goma jsonstatus",
                 cmd=[
+                    "python3.exe" if self.m.platform.is_win else "python3",
                     self.goma_ctl,
                     "jsonstatus",
                     self.m.json.output(leak_to=self.json_path),
@@ -228,6 +229,7 @@ class GomaApi(recipe_api.RecipeApi):
                     self.m.step(
                         name="start goma",
                         cmd=[
+                            "python3.exe" if self.m.platform.is_win else "python3",
                             self.goma_ctl,
                             "restart",
                         ],
@@ -245,6 +247,7 @@ class GomaApi(recipe_api.RecipeApi):
                         self.m.step(
                             name="stop goma (start failure)",
                             cmd=[
+                                "python3.exe" if self.m.platform.is_win else "python3",
                                 self.goma_ctl,
                                 "stop",
                             ],
@@ -276,6 +279,7 @@ class GomaApi(recipe_api.RecipeApi):
                         self.m.step(
                             name="goma stats",
                             cmd=[
+                                "python3.exe" if self.m.platform.is_win else "python3",
                                 self.goma_ctl,
                                 "stat",
                             ],
@@ -284,6 +288,7 @@ class GomaApi(recipe_api.RecipeApi):
                         self.m.step(
                             name="stop goma",
                             cmd=[
+                                "python3.exe" if self.m.platform.is_win else "python3",
                                 self.goma_ctl,
                                 "stop",
                             ],

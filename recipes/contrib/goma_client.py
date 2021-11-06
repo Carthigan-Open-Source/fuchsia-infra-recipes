@@ -138,6 +138,7 @@ def RunSteps(api, repository, revision, dry_run):
         api.step(
             name="tests",
             cmd=[
+                "python3.exe" if api.platform.is_win else "python3",
                 goma_src_path.join("build", "run_unittest.py"),
                 "--build-dir",
                 goma_src_path.join("out"),
@@ -151,6 +152,7 @@ def RunSteps(api, repository, revision, dry_run):
         api.step(
             name="archive",
             cmd=[
+                "python3.exe" if api.platform.is_win else "python3",
                 goma_src_path.join("build", "archive.py"),
                 "--platform",
                 api.platform.name,

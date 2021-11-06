@@ -1149,6 +1149,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[START_DIR]/fuchsia/out/default/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -1900,6 +1901,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[START_DIR]/fuchsia/out/default/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/default/linux_x64/jsonstatus"
@@ -1946,6 +1948,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[START_DIR]/fuchsia/out/default/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -1980,6 +1983,7 @@
   },
   {
     "cmd": [
+      "python3",
       "[START_DIR]/fuchsia/out/default/linux_x64/goma_ctl.py",
       "stop"
     ],
