@@ -46,9 +46,6 @@ def RunSteps(api, props):
         prev_revision = str(last_successful_build.input.gitiles_commit.id)
         api.step("print previous commit id", ["echo", prev_revision])
 
-    with api.context(cwd=checkout.root_dir):
-        jiri_projects = api.jiri.project().json.output
-
     with api.step.nest("checkout super project"):
         super_project_path = api.path["start_dir"].join("super_project")
         api.file.ensure_directory("make dirs", super_project_path)
