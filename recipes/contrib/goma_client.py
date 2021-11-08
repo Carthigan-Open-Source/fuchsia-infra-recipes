@@ -135,18 +135,21 @@ def RunSteps(api, repository, revision, dry_run):
                 )
                 api.ninja.build(build_dir)
         # Run basic tests
-        api.step(
-            name="tests",
-            cmd=[
-                "python3.exe" if api.platform.is_win else "python3",
-                goma_src_path.join("build", "run_unittest.py"),
-                "--build-dir",
-                goma_src_path.join("out"),
-                "--target",
-                build_target,
-                "--non-stop",
-            ],
-        )
+        # TODO(fxbug.dev/88199): Re-enable the unit test step on Windows
+        # after the symlink permission issue is resolved.
+        if not api.platform.is_win:
+            api.step(
+                name="tests",
+                cmd=[
+                    "python3.exe" if api.platform.is_win else "python3",
+                    goma_src_path.join("build", "run_unittest.py"),
+                    "--build-dir",
+                    goma_src_path.join("out"),
+                    "--target",
+                    build_target,
+                    "--non-stop",
+                ],
+            )
 
         # Create archive.
         api.step(
