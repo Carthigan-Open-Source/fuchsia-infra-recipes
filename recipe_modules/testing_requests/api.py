@@ -621,8 +621,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             BUILDBUCKET_ID=str(build.id) if build.id else None,
             # Used for symbolization:
             ASAN_SYMBOLIZER_PATH=llvm_symbolizer,
-            UBSAN_SYMBOLIZER_PATH=llvm_symbolizer,
             LSAN_SYMBOLIZER_PATH=llvm_symbolizer,
+            TSAN_OPTIONS="external_symbolizer_path=" + llvm_symbolizer,
+            UBSAN_SYMBOLIZER_PATH=llvm_symbolizer,
             # Used by performance and e2e tests.
             # TODO(fxbug.dev/50210): Don't fall back to time.time() once led
             # starts setting create_time again.
