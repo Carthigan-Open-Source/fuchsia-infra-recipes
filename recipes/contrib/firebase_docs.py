@@ -23,7 +23,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-GENERATORS = ["rustdoc", "fidldoc", "clangdoc"]
+GENERATORS = ["rustdoc", "clangdoc"]
 
 REFERENCE_DOCS_REPOSITORY = "https://fuchsia.googlesource.com/reference-docs"
 API_DOCS_RESOURCES_REPOSITORY = "https://fuchsia.googlesource.com/api-docs-resources"
@@ -86,11 +86,6 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
     if "clangdoc" in generators:
         with api.step.nest("clangdoc"):
             gen_clang_doc(api, docs_dir, checkout.root_dir, build_results)
-    if "fidldoc" in generators:
-        with api.step.nest("fidldoc"):
-            gen_fidldoc(
-                api, checkout.root_dir, build_results.build_dir, output_name, dry_run
-            )
     if "rustdoc" in generators:
         with api.step.nest("rustdoc"):
             gen_rustdoc(api, checkout.root_dir, docs_dir, build_results.build_dir)
@@ -182,65 +177,6 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     step_result.presentation.logs["skipped"] = skipped
 
 
-def gen_fidldoc(api, checkout_root, build_dir, output_name, dry_run):
-    """Generate fidl output.
-
-    The fidldoc tool runs on the all_fidl_json.txt file. Pushes the resulting
-    docs to the given docs repository.
-
-    Args:
-        docs_dir (Path): The output directory for documentation (repository).
-        build_dir (Path): The build directory.
-        output_name (str): Output name of the directory.
-        dry_run (str): Run but don't push.
-    """
-    out_dir = checkout_root.join("fidldoc_out")
-    all_fidl_json_txt = build_dir.join("all_fidl_json.txt")
-    all_fidl_json = api.file.read_text(
-        "read all_fidl_json.txt", all_fidl_json_txt
-    ).splitlines()
-
-    with api.context(cwd=build_dir):
-        # Cannot use tool_paths.json here, since it maps to host_x64, which
-        # doesn't work for fidldoc because of the accompanying fidldoc.config.json
-        # that is only in host-tools.
-        fidldoc_path = build_dir.join("host-tools/fidldoc")
-        api.step(
-            "run fidldoc",
-            [fidldoc_path, "--verbose", "--path", "/reference/fidl/", "--out", out_dir]
-            + all_fidl_json,
-        )
-
-    # Push resulting docs to the reference-docs repository.
-
-    # The fidldocs get checked into their own repository. Checking it out here reduces the likelihood
-    # of a race with another bot trying to commit in between this bot's checkout and commit steps.
-    reference_docs_dir = api.path["start_dir"].join("reference-docs")
-    with api.step.nest("checkout reference-docs"):
-        api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=reference_docs_dir)
-
-    with api.context(cwd=reference_docs_dir):
-        # Clear the repository and move results in.
-        api.file.rmtree(
-            name="clear reference-docs/out/fidl",
-            source=reference_docs_dir.join(output_name, "fidl"),
-        )
-        api.file.move(
-            name="Move docs to reference-docs/out/fidl",
-            source=out_dir,
-            dest=reference_docs_dir.join(output_name, "fidl"),
-        )
-        # Add all modified files to git cache.
-        api.git.add(add_all=True)
-        # Only commit and push if there's a diff, otherwise commit fails.
-        if api.git.diff(
-            ref_base=None, cached=True, exit_code=True, ok_ret="any"
-        ).retcode:
-            api.git.commit(FIDLDOC_COMMIT_MESSAGE)
-            if not dry_run:
-                api.git.push(refs=["HEAD:main"])
-
-
 def gen_clang_doc(api, docs_dir, build_dir, build_results):
     """Generate clang-doc output.
 
@@ -272,42 +208,34 @@ def gen_clang_doc(api, docs_dir, build_dir, build_results):
 
 
 def GenTests(api):
-    base = (
-        api.properties(
-            fint_params_path="specs/firebase-docs.textproto", manifest="flower"
-        )
-        + api.step_data(
-            "rustdoc.read project.json",
-            api.file.read_json(
-                json_content={
-                    "targets": {
-                        "//src/target:lib": {
-                            "type": "rust_library",
-                            "crate_root": "src/lib.rs",
-                        },
-                        "//src/target:lib(//build/toolchain:unknown_wasm32)": {
-                            "type": "rust_library",
-                            "crate_root": "src/lib.rs",
-                        },
-                        "//src/target:bin": {
-                            "type": "executable",
-                            "crate_root": "src/main.rs",
-                        },
-                        "//src/not_target:not_rust": {"type": "staticlib"},
-                        "//src/target:missing_cargo": {
-                            "type": "rust_library",
-                            "crate_root": "src/lib.rs",
-                        },
-                        "//src/not_target:no_type": {},
-                    }
+    base = api.properties(
+        fint_params_path="specs/firebase-docs.textproto", manifest="flower"
+    ) + api.step_data(
+        "rustdoc.read project.json",
+        api.file.read_json(
+            json_content={
+                "targets": {
+                    "//src/target:lib": {
+                        "type": "rust_library",
+                        "crate_root": "src/lib.rs",
+                    },
+                    "//src/target:lib(//build/toolchain:unknown_wasm32)": {
+                        "type": "rust_library",
+                        "crate_root": "src/lib.rs",
+                    },
+                    "//src/target:bin": {
+                        "type": "executable",
+                        "crate_root": "src/main.rs",
+                    },
+                    "//src/not_target:not_rust": {"type": "staticlib"},
+                    "//src/target:missing_cargo": {
+                        "type": "rust_library",
+                        "crate_root": "src/lib.rs",
+                    },
+                    "//src/not_target:no_type": {},
                 }
-            ),
-        )
-        + api.step_data(
-            "fidldoc.read all_fidl_json.txt",
-            api.file.read_text("foo.fidl\nbar.fidl\n"),
-        )
-        + api.step_data("fidldoc.git diff", retcode=1)
+            }
+        ),
     )
     yield (api.buildbucket_util.test("firebase_docs") + base)
     yield (
