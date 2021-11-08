@@ -4,8 +4,7 @@
 
 """Recipe for building and uploading a cargo project's main binary to CIPD."""
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.cargo_build import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -24,23 +23,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "remote": Property(kind=str, help="URL of the git remote to clone and build."),
-    "bin_name": Property(
-        kind=str, help="The name of the binary produced by `cargo build --release`."
-    ),
-    "cipd_package": Property(
-        kind=str, help="The name of the CIPD package to upload the binary to."
-    ),
-    "dry_run": Property(
-        kind=bool, help="Whether this is being executed for a dry run or a real build."
-    ),
-    "features": Property(
-        kind=List(str),
-        default=(),
-        help="List of cargo features to enable for the build.",
-    ),
-}
+PROPERTIES = InputProperties
 
 # we need clang for some package's buildscripts
 CLANG_PKG = ("fuchsia/third_party/clang/${platform}", "integration")
@@ -48,8 +31,8 @@ CLANG_PKG = ("fuchsia/third_party/clang/${platform}", "integration")
 RUST_PKG = ("fuchsia/third_party/rust/${platform}", "latest")
 
 
-def RunSteps(api, remote, bin_name, cipd_package, dry_run, features):
-    dir_name = remote.split("/")[-1]
+def RunSteps(api, props):
+    dir_name = props.remote.split("/")[-1]
     src_dir = api.path["start_dir"].join(dir_name)
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.context(infra_steps=True):
@@ -60,7 +43,7 @@ def RunSteps(api, remote, bin_name, cipd_package, dry_run, features):
 
         with api.step.nest("checkout"):
             revision = api.git.checkout_from_build_input(
-                repo=remote,
+                repo=props.remote,
                 path=src_dir,
             )
 
@@ -69,22 +52,22 @@ def RunSteps(api, remote, bin_name, cipd_package, dry_run, features):
         cwd=src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
     ):
         cargo_args = ["cargo", "build", "--release"]
-        if features:
-            cargo_args += ["--features", ",".join(features)]
+        if props.features:
+            cargo_args += ["--features", ",".join(props.features)]
         api.step("cargo build", cargo_args)
 
         api.file.ensure_directory("ensure the install directory exists", install_dir)
         api.file.move(
             "move binary to install directory",
-            src_dir.join("target/release/" + bin_name),
-            install_dir.join(bin_name),
+            src_dir.join("target/release/" + props.bin_name),
+            install_dir.join(props.bin_name),
         )
 
-    if dry_run:
+    if props.dry_run:
         api.archive.upload(install_dir, output_property="isolated")
     else:
         api.cipd_util.upload_package(
-            cipd_package,
+            props.cipd_package,
             install_dir,
             [install_dir],
             {"git_revision": revision},
