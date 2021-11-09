@@ -260,7 +260,7 @@
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
-      "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/swarming/task/fake-task-id-1?server=chromium-swarm.appspot.com@@@",
+      "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/swarming/task/fake-task-id-1?server=example.swarmingserver.appspot.com@@@",
       "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@",
       "@@@SET_BUILD_PROPERTY@got_revision@\"abcdef\"@@@",
       "@@@SET_BUILD_PROPERTY@integration-revision-count@1.0@@@",
@@ -529,12 +529,12 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"swarming\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"chromium-swarm.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"example.swarmingserver.appspot.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"task_id\": \"fake-task-id-1\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=fake-task-id-1@@@"
+      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=fake-task-id-1@@@"
     ]
   },
   {
@@ -749,7 +749,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "[build](https://ci.chromium.org/swarming/task/fake-task-id-1?server=chromium-swarm.appspot.com) failed"
+      "humanReason": "[build](https://ci.chromium.org/swarming/task/fake-task-id-1?server=example.swarmingserver.appspot.com) failed"
     },
     "name": "$result"
   }
