@@ -666,6 +666,8 @@
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/manifest",
       "-json-output",
       "/path/to/tmp/json"
@@ -1049,6 +1051,8 @@
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/manifest",
       "-json-output",
       "/path/to/tmp/json"
@@ -1281,6 +1285,8 @@
       "latest",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-metadata",
+      "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/manifest",
       "-json-output",

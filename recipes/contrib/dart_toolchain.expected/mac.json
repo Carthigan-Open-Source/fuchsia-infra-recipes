@@ -2297,6 +2297,8 @@
       "-tag",
       "git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
       "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
       "dart_sdk_version:2.0.0-edge.301b5a1f16414bc031091eb214ddd6c589e6ed9a",
       "-metadata",
       "git_repository:https://dart.googlesource.com/sdk",

@@ -106,6 +106,8 @@
       "latest",
       "-tag",
       "version:1.1.92.1",
+      "-metadata",
+      "bbid:0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -229,6 +231,8 @@
       "latest",
       "-tag",
       "version:1.1.92.1",
+      "-metadata",
+      "bbid:0",
       "-json-output",
       "/path/to/tmp/json"
     ],

@@ -64,6 +64,8 @@
       "-tag",
       "version:abc1234",
       "-metadata",
+      "bbid:0",
+      "-metadata",
       "extra_tag:value",
       "-metadata",
       "git_repository:tools",

@@ -2623,6 +2623,8 @@
       "-tag",
       "version:,2.27.0",
       "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
       "git_repository:https://gnu.googlesource.com/gcc,https://gnu.googlesource.com/binutils-gdb",
       "-metadata",
       "version:,2.27.0",

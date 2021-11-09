@@ -543,6 +543,8 @@
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/fuchsia",
       "-json-output",
       "/path/to/tmp/json"

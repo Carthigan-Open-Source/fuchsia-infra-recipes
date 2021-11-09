@@ -970,6 +970,8 @@
       "latest",
       "-tag",
       "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-metadata",
+      "bbid:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1181,6 +1183,8 @@
       "latest",
       "-tag",
       "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-metadata",
+      "bbid:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1355,6 +1359,8 @@
       "latest",
       "-tag",
       "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-metadata",
+      "bbid:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1529,6 +1535,8 @@
       "latest",
       "-tag",
       "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-metadata",
+      "bbid:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1703,6 +1711,8 @@
       "latest",
       "-tag",
       "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-metadata",
+      "bbid:8945511751514863184",
       "-json-output",
       "/path/to/tmp/json"
     ],

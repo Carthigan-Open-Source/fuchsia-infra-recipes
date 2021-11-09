@@ -407,6 +407,8 @@
       "-tag",
       "git_revision:deadbeef",
       "-metadata",
+      "bbid:0",
+      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/edk2",
       "-json-output",
       "/path/to/tmp/json"

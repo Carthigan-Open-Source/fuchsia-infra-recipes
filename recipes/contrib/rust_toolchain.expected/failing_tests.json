@@ -956,6 +956,8 @@
       "-tag",
       "version:1.19.0-nightly",
       "-metadata",
+      "bbid:0",
+      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
       "-metadata",
       "version:1.19.0-nightly",

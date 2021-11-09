@@ -1088,6 +1088,8 @@
       "-tag",
       "version:3.22.20211015-gc5ae200",
       "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake",
       "-metadata",
       "version:3.22.20211015-gc5ae200",

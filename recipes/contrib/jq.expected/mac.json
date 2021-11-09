@@ -558,6 +558,8 @@
       "latest",
       "-tag",
       "git_revision:deadbeef",
+      "-metadata",
+      "bbid:0",
       "-json-output",
       "/path/to/tmp/json"
     ],

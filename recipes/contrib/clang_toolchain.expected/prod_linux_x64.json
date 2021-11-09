@@ -3469,6 +3469,8 @@
       "-tag",
       "version:8.0.0",
       "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
       "git_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
       "version:8.0.0",

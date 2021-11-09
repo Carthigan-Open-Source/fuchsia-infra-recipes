@@ -1843,6 +1843,8 @@
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-metadata",
+      "bbid:8945511751514863184",
+      "-metadata",
       "git_repository:https://fuchsia.googlesource.com/integration",
       "-json-output",
       "/path/to/tmp/json"
@@ -1958,6 +1960,8 @@
       "latest",
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "-metadata",
+      "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/integration",
       "-json-output",
