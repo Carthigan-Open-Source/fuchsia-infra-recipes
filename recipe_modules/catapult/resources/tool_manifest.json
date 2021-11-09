@@ -1,4 +1,4 @@
 {
-	"path": "fuchsia/infra/catapult/${platform}",
-	"version": "git_revision:b39f33cceaea4a0307cdc4aa8345d1e073e2249d"
+  "path": "fuchsia/infra/catapult/${platform}",
+  "version": "git_revision:cbe1feda1ac977b50d8515eb0aa28d31e8c8cccb"
 }
