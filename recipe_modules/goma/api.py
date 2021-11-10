@@ -99,7 +99,7 @@ class GomaApi(recipe_api.RecipeApi):
 
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
-                ref = "release"
+                ref = "integration"
                 if canary:
                     ref = "candidate"
                 pkgs.add_package("fuchsia/third_party/goma/client/${platform}", ref)
