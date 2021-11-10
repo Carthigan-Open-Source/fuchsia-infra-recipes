@@ -1,0 +1,39 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.recipes;
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // Finish after unit tests.
+  bool unittest_only = 4;
+
+  // Launch tryjobs through Buildbucket API instead of led.
+  bool use_buildbucket = 5;
+
+  // Include public tryjobs.
+  bool include_public = 6;
+
+  // Include private tryjobs.
+  bool include_private = 7;
+
+  // Commit queue project.
+  string commit_queue_project = 8;
+
+  // Whether to check for out-of-order and unused recipe deps.
+  bool check_deps = 9;
+
+  // Name of the CQ config file to load, if different from the default.
+  string cq_config_name = 10;
+}

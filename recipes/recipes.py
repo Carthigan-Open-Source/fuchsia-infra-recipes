@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.recipes import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -21,34 +21,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "unittest_only": Property(kind=bool, help="Finish after unit tests", default=False),
-    "use_buildbucket": Property(
-        kind=bool,
-        help="Launch tryjobs through Buildbucket API instead of led",
-        default=False,
-    ),
-    "include_public": Property(kind=bool, help="Include public tryjobs", default=True),
-    "include_private": Property(
-        kind=bool, help="Include private tryjobs", default=False
-    ),
-    "commit_queue_project": Property(
-        kind=str, help="Commit queue project", default="fuchsia"
-    ),
-    "check_deps": Property(
-        kind=bool,
-        help="Whether to check for out-of-order and unused recipe deps",
-        default=False,
-    ),
-    "cq_config_name": Property(
-        kind=str,
-        help="Name of the CQ config file to load, if different from the default",
-        default="",
-    ),
-}
+PROPERTIES = InputProperties
 
 # If this build is being triggered from a change to this recipe, we need
 # to explicitly pass a CL. The most recent passing run of
@@ -67,19 +40,7 @@ SELFTEST_CL = "https://fuchsia-review.googlesource.com/c/infra/recipes/+/303171"
 SELFTEST_BUILDER = "fuchsia/try/bringup.x64-debug-no_opt-build_only"
 
 
-def RunSteps(
-    api,
-    project,
-    manifest,
-    remote,
-    unittest_only,
-    use_buildbucket,
-    include_public,
-    include_private,
-    commit_queue_project,
-    check_deps,
-    cq_config_name,
-):
+def RunSteps(api, props):
     """Run tests for recipes."""
 
     # Resolve the build input to always contain a Gitiles commit.
@@ -88,16 +49,16 @@ def RunSteps(
     with api.context(infra_steps=True):
         api.checkout.with_options(
             path=api.path["start_dir"],
-            manifest=manifest,
-            remote=remote,
-            project=project,
+            manifest=props.manifest,
+            remote=props.remote,
+            project=props.project,
             # Override defaults. We should always attempt to patch.
             skip_patch_projects=(),
         )
 
     recipes_path = api.path["start_dir"].join("infra", "recipes")
 
-    if check_deps:
+    if props.check_deps:
         with api.context(cwd=recipes_path):
             run_check_deps(api, recipes_path)
 
@@ -107,16 +68,16 @@ def RunSteps(
         api.recipe_testing.run_lint(recipes_path, allowlist=r"^pipes$")
         api.recipe_testing.run_unit_tests(recipes_path)
 
-    if not unittest_only:
-        api.recipe_testing.projects = (commit_queue_project,)
+    if not props.unittest_only:
+        api.recipe_testing.projects = (props.commit_queue_project or "fuchsia",)
         api.recipe_testing.run_tests(
             recipes_path,
             SELFTEST_CL,
-            include_public=include_public,
-            include_private=include_private,
-            use_buildbucket=use_buildbucket,
+            include_public=props.include_public,
+            include_private=props.include_private,
+            use_buildbucket=props.use_buildbucket,
             selftest_builder=SELFTEST_BUILDER,
-            cq_config_name=cq_config_name,
+            cq_config_name=props.cq_config_name,
         )
 
 
@@ -146,6 +107,7 @@ def run_check_deps(api, recipes_path):
 
 def GenTests(api):  # pylint: disable=invalid-name
     def test(name, status="success", run_tests=True, **props):
+        props.setdefault("include_public", True)
         ret = (
             api.status_check.test(name, status=status)
             + api.buildbucket.try_build(
