@@ -106,9 +106,20 @@ def main(filename):
         if not docstring.endswith("."):
             docstring += "."
         default = kwargs.get("default")
-        if (isinstance(default, ast.Name) and default.id != "None") or (
-            isinstance(default, ast.Str) and default.s != ""
-        ):
+        if not default:
+            has_truthy_default = False
+        elif isinstance(default, ast.Name):
+            has_truthy_default = default.id != "None"
+        elif isinstance(default, ast.Constant):
+            has_truthy_default = bool(default.value)
+        elif isinstance(default, (ast.Tuple, ast.List)):
+            has_truthy_default = bool(default.elts)
+        elif isinstance(default, ast.Dict):
+            has_truthy_default = bool(default.keys)
+        else:
+            has_truthy_default = True
+
+        if has_truthy_default:
             print(
                 "WARNING: property %s has default value: %s"
                 % (prop_name, ast.unparse(default))
