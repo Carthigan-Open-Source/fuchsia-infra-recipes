@@ -180,7 +180,20 @@ class SubbuildApi(recipe_api.RecipeApi):
                     tags=self.m.buildbucket.tags(**bb_tags),
                 )
             )
-        scheduled_builds = self.m.buildbucket.schedule(reqs, step_name="schedule")
+
+        def schedule():
+            return self.m.buildbucket.schedule(reqs, step_name="schedule")
+
+        # TODO(crbug.com/1254455): Stop retrying when the bb tool does its own
+        # internal retries for all transient failures.
+        #
+        # We shouldn't retry if we're scheduling multiple builds, because some
+        # of the builds might have successfully been scheduled on the first
+        # attempt even if others failed, and we don't want to launch multiple
+        # copies of each.
+        max_attempts = 1 if len(reqs) > 1 else 3
+        scheduled_builds = self.m.utils.retry(schedule, max_attempts=max_attempts)
+
         builds = {}
         for build in scheduled_builds:
             build_url = "https://ci.chromium.org/b/%s" % build.id
