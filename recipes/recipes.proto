@@ -6,6 +6,28 @@ syntax = "proto3";
 
 package recipes.fuchsia.recipes;
 
+message Project {
+  // Name of the project, e.g., "fuchsia".
+  string name = 1;
+
+  // Include tryjobs with result_visibility COMMENT_LEVEL_RESTRICTED.
+  bool include_restricted = 2;
+
+  // Include tryjobs with result_visibility COMMENT_LEVEL_FULL.
+  bool include_unrestricted = 3;
+
+  // Name of the CQ file. Defaults to "commit-queue.cfg".
+  string cq_config_name = 4;
+}
+
+message RecipeTestingOptions {
+  // List of projects to use when searching for tryjobs.
+  repeated Project projects = 1;
+
+  // Launch tryjobs through Buildbucket API instead of led.
+  bool use_buildbucket = 2;
+}
+
 message InputProperties {
   // Jiri remote manifest project.
   string project = 1;
@@ -19,21 +41,9 @@ message InputProperties {
   // Finish after unit tests.
   bool unittest_only = 4;
 
-  // Launch tryjobs through Buildbucket API instead of led.
-  bool use_buildbucket = 5;
-
-  // Include public tryjobs.
-  bool include_public = 6;
-
-  // Include private tryjobs.
-  bool include_private = 7;
-
-  // Commit queue project.
-  string commit_queue_project = 8;
+  // Recipe testing parameters.
+  RecipeTestingOptions recipe_testing_options = 5;
 
   // Whether to check for out-of-order and unused recipe deps.
   bool check_deps = 9;
-
-  // Name of the CQ config file to load, if different from the default.
-  string cq_config_name = 10;
 }

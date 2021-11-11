@@ -19,8 +19,8 @@ class CommitQueueApi(recipe_api.RecipeApi):
         self,
         project=None,
         include_experimental=False,
-        include_public=True,
-        include_private=False,
+        include_unrestricted=True,
+        include_restricted=False,
         include_mode_allowlisted=False,
         config_name=None,
     ):
@@ -31,13 +31,13 @@ class CommitQueueApi(recipe_api.RecipeApi):
             for group in cfg.config_groups:
                 for builder in group.verifiers.tryjob.builders:
                     if (
-                        not include_public
+                        not include_unrestricted
                         and builder.result_visibility
                         != config_pb2.COMMENT_LEVEL_RESTRICTED
                     ):
                         continue
                     if (
-                        not include_private
+                        not include_restricted
                         and builder.result_visibility
                         == config_pb2.COMMENT_LEVEL_RESTRICTED
                     ):

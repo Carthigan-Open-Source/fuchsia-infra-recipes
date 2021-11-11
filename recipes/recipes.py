@@ -69,15 +69,11 @@ def RunSteps(api, props):
         api.recipe_testing.run_unit_tests(recipes_path)
 
     if not props.unittest_only:
-        api.recipe_testing.projects = (props.commit_queue_project or "fuchsia",)
         api.recipe_testing.run_tests(
             recipes_path,
             SELFTEST_CL,
-            include_public=props.include_public,
-            include_private=props.include_private,
-            use_buildbucket=props.use_buildbucket,
+            props.recipe_testing_options,
             selftest_builder=SELFTEST_BUILDER,
-            cq_config_name=props.cq_config_name,
         )
 
 
@@ -106,8 +102,7 @@ def run_check_deps(api, recipes_path):
 
 
 def GenTests(api):  # pylint: disable=invalid-name
-    def test(name, status="success", run_tests=True, **props):
-        props.setdefault("include_public", True)
+    def test(name, status="success", run_tests=True, projects=(), **props):
         ret = (
             api.status_check.test(name, status=status)
             + api.buildbucket.try_build(
@@ -118,18 +113,28 @@ def GenTests(api):  # pylint: disable=invalid-name
                 manifest="manifest/minimal",
                 remote="https://fuchsia.googlesource.com/infra/recipes",
                 check_deps=True,
-                cq_config_name="alternate-commit-queue.cfg",
                 **props
             )
         )
+
+        if projects:
+            ret += api.recipe_testing.config(projects=projects)
+
         if run_tests:
             ret += api.commit_queue.test_data(
-                "fuchsia", config_name=ret.properties["cq_config_name"]
+                "fuchsia", config_name=projects[0]["cq_config_name"]
             ) + api.recipe_testing.affected_recipes_data(["none"])
         return ret
 
     yield (
-        test("cq_try")
+        test(
+            "cq_try",
+            projects=(
+                api.recipe_testing.project(
+                    cq_config_name="alternate-commit-queue.cfg",
+                ),
+            ),
+        )
         + api.recipe_testing.build_data(
             "fuchsia/try/core.x64-debug", "fuchsia", skip=True
         )
@@ -142,7 +147,16 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        test("cq_try_private", include_public=False, include_private=True)
+        test(
+            "cq_try_restricted",
+            projects=(
+                api.recipe_testing.project(
+                    include_unrestricted=False,
+                    include_restricted=True,
+                    cq_config_name="alternate-commit-queue.cfg",
+                ),
+            ),
+        )
         + api.recipe_testing.build_data("fuchsia/try/secret-tryjob", "docs", skip=True)
     )
 

@@ -15,19 +15,19 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "include_public": Property(kind=bool, default=True),
-    "include_private": Property(kind=bool, default=False),
+    "include_unrestricted": Property(kind=bool, default=True),
+    "include_restricted": Property(kind=bool, default=False),
 }
 
 
-def RunSteps(api, include_public, include_private):
+def RunSteps(api, include_unrestricted, include_restricted):
     api.commit_queue.all_tryjobs(
-        include_public=include_public, include_private=include_private
+        include_unrestricted=include_unrestricted, include_restricted=include_restricted
     )
 
     # Repeated call just to check caching works.
     api.commit_queue.all_tryjobs(
-        include_public=include_public, include_private=include_private
+        include_unrestricted=include_unrestricted, include_restricted=include_restricted
     )
 
 
@@ -41,9 +41,9 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("private")
+        api.status_check.test("restricted")
         + api.buildbucket.try_build(project=project)
-        + api.properties(include_public=False, include_private=True)
+        + api.properties(include_unrestricted=False, include_restricted=True)
         + api.commit_queue.test_data(project)
         + api.post_process(StatusSuccess)
     )

@@ -17,6 +17,28 @@ MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 
 
 class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
+    def project(
+        self,
+        name="fuchsia",
+        include_unrestricted=True,
+        include_restricted=False,
+        cq_config_name="commit-queue.cfg",
+    ):
+        return {
+            "name": name,
+            "include_unrestricted": include_unrestricted,
+            "include_restricted": include_restricted,
+            "cq_config_name": cq_config_name,
+        }
+
+    def config(self, projects=(), use_buildbucket=False):
+        return self.m.properties(
+            recipe_testing_options={
+                "projects": list(projects),
+                "use_buildbucket": use_buildbucket,
+            }
+        )
+
     def build_data(
         self,
         name,

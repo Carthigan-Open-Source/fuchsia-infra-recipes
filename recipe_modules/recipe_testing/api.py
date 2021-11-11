@@ -305,11 +305,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         self,
         recipes_path,
         selftest_cl,
-        include_public=True,
-        include_private=False,
-        use_buildbucket=False,
+        config,
         selftest_builder=None,
-        cq_config_name=None,
     ):
         """Launch CQ builders.
 
@@ -317,10 +314,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           recipes_path (Path): Path to recipes repo checkout.
           selftest_cl (str): The CL to use to test a recursive recipe testing
             invocation.
-          include_public (bool): Include public tryjobs.
-          include_private (bool): Include private tryjobs.
-          use_buildbucket (bool): Whether to use Buildbucket for tryjobs
-            instead of led.
+          config (RecipeTesting proto): Many options for led/bb tests.
+            TODO(fxbug.dev/88439): Make this a formal proto under
+            recipe_modules/recipe_testing.
           selftest_builder (str|None): Builder to use to guarantee that we
             exercise the scheduling codepath when `use_buildbucket` is True.
         """
@@ -338,13 +334,13 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             raise self.m.step.InfraFailure("recursion limit reached")
 
         builders = set()
-        for project in self.projects:
+        for project in config.projects:
             builders.update(
                 self.m.commit_queue.all_tryjobs(
-                    project=project,
-                    include_public=include_public,
-                    include_private=include_private,
-                    config_name=cq_config_name,
+                    project=project.name,
+                    include_unrestricted=project.include_unrestricted,
+                    include_restricted=project.include_restricted,
+                    config_name=project.cq_config_name or "commit-queue.cfg",
                 )
             )
 
@@ -354,7 +350,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         if not affected_recipes:
             return
 
-        if use_buildbucket:
+        if config.use_buildbucket:
             self._run_buildbucket_tests(selftest_builder, builders, affected_recipes)
         else:
             self._run_led_tests(recipes_path, selftest_cl, builders, affected_recipes)

@@ -5,6 +5,7 @@
 
 import datetime
 
+import attr
 from recipe_engine.recipe_api import Property
 
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
@@ -31,6 +32,22 @@ PROPERTIES = {
 }
 
 
+# TODO(fxbug.dev/88439) Use the proto object directly.
+@attr.s
+class Project(object):
+    name = attr.ib(default="fuchsia")
+    include_unrestricted = attr.ib(default=True)
+    include_restricted = attr.ib(default=False)
+    cq_config_name = attr.ib(default="commit-queue.cfg")
+
+
+# TODO(fxbug.dev/88439) Use the proto object directly.
+@attr.s
+class RecipeTestingOptions(object):
+    use_buildbucket = attr.ib(default=False)
+    projects = attr.ib(default=(Project(),))
+
+
 def RunSteps(api, use_buildbucket):  # pylint: disable=invalid-name
     recipes_path = api.path["start_dir"].join("recipe_path")
 
@@ -42,8 +59,8 @@ def RunSteps(api, use_buildbucket):  # pylint: disable=invalid-name
     api.recipe_testing.run_tests(
         recipes_path,
         selftest_cl,
+        RecipeTestingOptions(use_buildbucket=use_buildbucket),
         selftest_builder=selftest_builder,
-        use_buildbucket=use_buildbucket,
     )
 
 
@@ -157,6 +174,12 @@ def GenTests(api):  # pylint: disable=invalid-name
         )
         + test.existing_green_tryjobs(["fuchsia/try/core.arm64-release"])
         + api.properties(use_buildbucket=True)
+        # This line only affects coverage. It's sufficiently tested in other
+        # modules that use this module.
+        + api.recipe_testing.config(
+            use_buildbucket=True,
+            projects=(api.recipe_testing.project(),),
+        )
     )
 
     yield (
