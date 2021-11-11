@@ -177,8 +177,8 @@
       "-u",
       "-j",
       "html",
-      "example",
-      "gs://[CLEANUP]/dir/builds/8945511751514863184/subpath"
+      "[CLEANUP]/dir",
+      "gs://example/builds/8945511751514863184/rsync_subpath"
     ],
     "infra_step": true,
     "luci_context": {
@@ -193,9 +193,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload subpath to [CLEANUP]/dir",
+    "name": "upload rsync_subpath to example",
     "~followup_annotations": [
-      "@@@STEP_LINK@subpath@https://console.cloud.google.com/storage/browser/[CLEANUP]/dir/builds/8945511751514863184/subpath@@@"
+      "@@@STEP_LINK@rsync_subpath@https://console.cloud.google.com/storage/browser/example/builds/8945511751514863184/rsync_subpath@@@"
     ]
   },
   {
@@ -215,8 +215,8 @@
       "-n",
       "-j",
       "html",
-      "example",
-      "gs://[CLEANUP]/dir/builds/8945511751514863184/subpath"
+      "[CLEANUP]/dir",
+      "gs://example/builds/8945511751514863184/cp_subpath"
     ],
     "infra_step": true,
     "luci_context": {
@@ -231,9 +231,43 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload subpath to [CLEANUP]/dir (2)",
+    "name": "upload cp_subpath to example",
     "~followup_annotations": [
-      "@@@STEP_LINK@subpath@https://storage.cloud.google.com/[CLEANUP]/dir/builds/8945511751514863184/subpath@@@"
+      "@@@STEP_LINK@cp_subpath@https://storage.cloud.google.com/example/builds/8945511751514863184/cp_subpath@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:26.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-r",
+      "[CLEANUP]/dir",
+      "gs://example/dir"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gsutil cp",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/example/dir@@@"
     ]
   },
   {
@@ -263,7 +297,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gsutil cp",
+    "name": "gsutil cp (2)",
     "~followup_annotations": [
       "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/example/bar@@@"
     ]
@@ -295,7 +329,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gsutil cp (2)"
+    "name": "gsutil cp (3)"
   },
   {
     "name": "$result"

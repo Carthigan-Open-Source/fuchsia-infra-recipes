@@ -209,7 +209,16 @@ class GSUtilApi(recipe_api.RecipeApi):
         if gzip_exts:
             args.extend(["-j"] + gzip_exts)
         args.extend([src, "gs://%s/%s" % (bucket, dst)])
-        step = self(*args, **kwargs)
+        if not recursive or no_clobber:
+            # gsutil supports resumable uploads if we run the same command
+            # again, but it's only safe to resume uploading if we're only
+            # uploading a single file, or if we're operating in no_clobber mode.
+            step = self.m.utils.retry(
+                lambda: self(*args, **kwargs),
+                max_attempts=3,
+            )
+        else:
+            step = self(*args, **kwargs)
         if link_name:
             link_url = self._http_url(
                 bucket, dst, unauthenticated_url=unauthenticated_url
@@ -239,7 +248,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         if gzip_exts:
             args.extend(["-j"] + gzip_exts)
         args.extend([src, "gs://%s/%s" % (bucket, dst)])
-        step = self(*args, **kwargs)
+        step = self.m.utils.retry(lambda: self(*args, **kwargs), max_attempts=3)
         if link_name:
             link_url = self._directory_listing_url(bucket, dst)
             step.presentation.links[link_name] = link_url

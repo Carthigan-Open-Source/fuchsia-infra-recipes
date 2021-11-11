@@ -357,12 +357,24 @@ def GenTests(api):
         + api.step_data(
             "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
         )
+        + api.step_data(
+            "build.upload fuchsia-buildstats.json to ###fuchsia-build### (2)", retcode=1
+        )
+        + api.step_data(
+            "build.upload fuchsia-buildstats.json to ###fuchsia-build### (3)", retcode=1
+        )
     )
 
     yield (
         api.buildbucket_util.test("upload_buildstats_failure")
         + api.step_data(
             "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
+        )
+        + api.step_data(
+            "build.upload fuchsia-buildstats.json to ###fuchsia-build### (2)", retcode=1
+        )
+        + api.step_data(
+            "build.upload fuchsia-buildstats.json to ###fuchsia-build### (3)", retcode=1
         )
         + api.build.create_shards()
     )

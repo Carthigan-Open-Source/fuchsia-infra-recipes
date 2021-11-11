@@ -10,12 +10,12 @@ DEPS = [
     "recipe_engine/path",
 ]
 
+BUCKET = "example"
+
 
 def RunSteps(api):
-    bucket = "example"
-
     api.gsutil.upload_namespaced_file(
-        bucket,
+        BUCKET,
         api.path["cleanup"].join("file"),
         api.gsutil.join("path", "to", "file"),
         metadata={
@@ -29,21 +29,22 @@ def RunSteps(api):
     )
 
     api.gsutil.upload_namespaced_directory(
-        bucket,
         api.path["cleanup"].join("dir"),
-        "subpath",
+        BUCKET,
+        "rsync_subpath",
         gzip_exts=["html"],
     )
     api.gsutil.upload_namespaced_directory(
-        bucket,
         api.path["cleanup"].join("dir"),
-        "subpath",
+        BUCKET,
+        "cp_subpath",
         rsync=False,
         gzip_exts=["html"],
     )
+    api.gsutil.upload(BUCKET, api.path["cleanup"].join("dir"), "dir", recursive=True)
 
-    api.gsutil.copy(bucket, "foo", bucket, "bar", recursive=True)
-    api.gsutil.download(bucket, "foo", "tmp/", recursive=True)
+    api.gsutil.copy(BUCKET, "foo", BUCKET, "bar", recursive=True)
+    api.gsutil.download(BUCKET, "foo", "tmp/", recursive=True)
 
     api.gsutil.unauthenticated_url("https://storage.cloud.google.com/foo/bar")
 
@@ -53,3 +54,7 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.buildbucket_util.test("basic")
+    yield (
+        api.buildbucket_util.test("retry_on_failure")
+        + api.step_data("upload cp_subpath to %s" % BUCKET, retcode=1)
+    )
