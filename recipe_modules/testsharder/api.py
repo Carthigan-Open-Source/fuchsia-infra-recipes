@@ -153,6 +153,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         affected_only=False,
         hermetic_deps=False,
         pave=False,
+        disabled_device_types=(),
     ):
         """Executes the testsharder tool.
 
@@ -190,6 +191,7 @@ class TestsharderApi(recipe_api.RecipeApi):
           affected_only (bool): whether to only create shards for affected tests.
           hermetic_deps (bool): whether to include all deps in the shard deps.
           pave (bool): whether the shards should pave or netboot fuchsia.
+          disabled_device_types (list(str)): the device types to not return shards for.
 
         Returns:
           A list of Shards, each representing one test shard.
@@ -257,6 +259,8 @@ class TestsharderApi(recipe_api.RecipeApi):
                 raise self.m.step.StepFailure(
                     "shard %s has no tests to run" % shard.name
                 )
+            if disabled_device_types and shard.device_type in disabled_device_types:
+                continue
             shards.append(shard)
         return shards
 

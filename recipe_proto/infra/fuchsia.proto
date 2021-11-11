@@ -227,6 +227,11 @@ message Fuchsia {
 
     // Whether to use CAS to transfer test artifacts.
     bool use_cas = 25;
+
+    // A list of device types to NOT run tests on.
+    // This should only be used to avoid running on physical devices where
+    // there are capacity concerns.
+    repeated string disabled_device_types = 26;
   }
 
   // Describes how to test Fuchsia in external infrastructures.

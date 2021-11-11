@@ -385,6 +385,7 @@ def postprocess_build(
             affected_only=affected_tests_only and affected_tests,
             hermetic_deps=spec.test.use_cas,
             pave=spec.test.pave,
+            disabled_device_types=spec.test.disabled_device_types,
         )
 
         if bb_input.gerrit_changes and should_report_multipliers:

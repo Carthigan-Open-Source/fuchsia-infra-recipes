@@ -90,6 +90,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "QEMU"
+  },
+  {
+    "cmd": [],
+    "name": "None"
+  },
+  {
     "name": "$result"
   }
 ]

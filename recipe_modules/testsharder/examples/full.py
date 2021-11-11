@@ -19,10 +19,13 @@ DEPS = [
 
 PROPERTIES = {
     "multiplied_tests": Property(kind=List(str), help="tests to multiply", default=()),
+    "disabled_device_types": Property(
+        kind=List(str), help="The device types to not return shards for", default=()
+    ),
 }
 
 
-def RunSteps(api, multiplied_tests):
+def RunSteps(api, multiplied_tests, disabled_device_types):
     multiplier_unittests(api)
 
     modifiers = [TestModifier(name=t) for t in multiplied_tests]
@@ -51,14 +54,19 @@ def RunSteps(api, multiplied_tests):
         affected_only=True,
         hermetic_deps=True,
         pave=True,
+        disabled_device_types=disabled_device_types,
     )
 
     # pylint: disable=pointless-statement
     for shard in shards:
         shard.dimensions
-        shard.device_type
+        api.step(str(shard.device_type), None)
         shard.os
         shard.targets_fuchsia
+        if disabled_device_types:
+            assert (
+                shard.device_type not in disabled_device_types
+            ), "shard has OS: %s and device_type: %s" % (shard.os, shard.device_type)
     # pylint: enable=pointless-statement
 
 
@@ -216,7 +224,11 @@ def GenTests(api):
             step_name=name, shards=shards, stdout=stdout
         ) + api.properties(**properties)
 
-    yield (api.status_check.test("basic") + step_data(stdout="success"))
+    yield (
+        api.status_check.test("basic")
+        + step_data(stdout="success")
+        + api.properties(disabled_device_types=["NUC"])
+    )
 
     yield (
         api.status_check.test("shard_with_multiplied_tests") + step_data(multiply=True)
