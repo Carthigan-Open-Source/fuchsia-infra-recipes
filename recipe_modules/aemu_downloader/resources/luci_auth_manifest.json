@@ -1,0 +1,4 @@
+{
+    "path": "infra/tools/luci-auth/${platform}",
+    "version": "latest"
+}
