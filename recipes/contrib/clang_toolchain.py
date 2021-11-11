@@ -405,7 +405,7 @@ def RunSteps(
                     "ninja": cipd_dir.join("ninja.exe"),
                 }
             )
-        if api.platform.is_mac:
+        elif api.platform.is_mac:
             arguments.update(
                 {
                     "cc": cipd_dir.join("bin", "clang"),
