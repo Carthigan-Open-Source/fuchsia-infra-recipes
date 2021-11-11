@@ -125,7 +125,10 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 num_findings / num_inspected_builds >= 0.5.
         """
         assert self.m.buildbucket_util.is_tryjob, "invalid command in non-try"
-        with self.m.step.nest(step_name):
+        with self.m.step.nest(step_name) as presentation:
+            if not self.m.buildbucket.build.input.gerrit_changes:
+                presentation.step_text = "no triggering gerrit_changes, skipping checks"
+                return
             args = [
                 "check-try",
                 "-builder",
@@ -177,7 +180,6 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                         ),
                     ),
                 )
-            return step
 
     def set_properties(self, presentation):
         """Set output properties for current autocorrelator findings."""

@@ -90,3 +90,7 @@ def GenTests(api):
     ) + api.properties(
         **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "foo.x64"}}
     )
+
+    yield api.buildbucket_util.test(
+        "try_no_changes", tryjob=True, gerrit_changes=[], status="failure"
+    )

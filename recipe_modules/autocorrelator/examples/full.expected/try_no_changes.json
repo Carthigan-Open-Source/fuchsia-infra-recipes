@@ -1,0 +1,30 @@
+[
+  {
+    "cmd": [],
+    "name": "check try",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@no triggering gerrit_changes, skipping checks@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check try with implicit inputs",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@no triggering gerrit_changes, skipping checks@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "foo",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@0@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "2 tests failed"
+    },
+    "name": "$result"
+  }
+]
