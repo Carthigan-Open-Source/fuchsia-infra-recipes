@@ -311,11 +311,6 @@ def RunSteps(
             # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
             if api.platform.is_win:
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
-            elif api.platform.is_mac:
-                pkgs.add_package(
-                    "fuchsia/third_party/cmake/${platform}",
-                    "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
-                )
             else:
                 pkgs.add_package(
                     "fuchsia/third_party/cmake/${platform}",
@@ -410,6 +405,24 @@ def RunSteps(
                     "ninja": cipd_dir.join("ninja.exe"),
                 }
             )
+        if api.platform.is_mac:
+            arguments.update(
+                {
+                    "cc": cipd_dir.join("bin", "clang"),
+                    "cxx": cipd_dir.join("bin", "clang++"),
+                    "ar": cipd_dir.join("bin", "llvm-ar"),
+                    "ld": "/usr/bin/ld",
+                    "libtool": cipd_dir.join("bin", "llvm-libtool-darwin"),
+                    "lipo": cipd_dir.join("bin", "llvm-lipo"),
+                    "nm": cipd_dir.join("bin", "llvm-nm"),
+                    "objcopy": cipd_dir.join("bin", "llvm-objcopy"),
+                    "objdump": cipd_dir.join("bin", "llvm-objdump"),
+                    "ranlib": cipd_dir.join("bin", "llvm-ranlib"),
+                    "readelf": cipd_dir.join("bin", "llvm-readelf"),
+                    "strip": cipd_dir.join("bin", "llvm-strip"),
+                    "ninja": cipd_dir.join("ninja"),
+                }
+            )
         else:
             arguments.update(
                 {
@@ -459,7 +472,11 @@ def RunSteps(
                     "-DCMAKE_READELF={readelf}",
                     "-DCMAKE_STRIP={strip}",
                 ],
-                "mac": ["-DCMAKE_LIPO={lipo}"],
+                "mac": [
+                    "-DCMAKE_LIBTOOL={libtool}",
+                    "-DCMAKE_LIPO={lipo}",
+                    "-DCMAKE_LINKER={ld}",
+                ],
                 "win": [
                     "-DCMAKE_AR={ar}",
                     "-DCMAKE_LINKER={ld}",
