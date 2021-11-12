@@ -11,6 +11,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/repo",
@@ -72,7 +73,9 @@ def RunSteps(api, props):
 
 def process_script(api, script_config, props, checkout_dir):
     script_args = [
-        arg.replace("{outdir}", str(api.path["cleanup"].join("outdir")))
+        arg.replace("{outdir}", str(api.path["cleanup"].join("outdir"))).replace(
+            "{build-id}", str(api.buildbucket_util.id)
+        )
         for arg in script_config.script_args
     ]
 
@@ -220,7 +223,14 @@ def GenTests(api):
                 },
                 {
                     "script": "run-tests2.py",
-                    "script_args": ["-flag", "val", "-o", "{outdir}"],
+                    "script_args": [
+                        "-flag",
+                        "val",
+                        "-o",
+                        "{outdir}",
+                        "-b",
+                        "{build-id}",
+                    ],
                     "upload_to_cipd": True,
                 },
             ],
