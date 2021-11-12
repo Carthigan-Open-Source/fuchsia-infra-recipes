@@ -11,8 +11,8 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
     """APIs for fetching and uploading debug symbols."""
 
     def fetch_and_upload(self, packages, version, buckets):
-        """Fetch CIPD debug symbol packages at a common version, and upload debug
-        symbols to GCS.
+        """Fetch CIPD debug symbol packages at a common version, and upload
+        debug symbols to GCS.
 
         Args:
           packages (seq(str)): CIPD packages containing debug symbols to upload.
@@ -31,24 +31,6 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
             ensure_file.add_package(package, version, subdir=package)
             build_id_dirs.append(base_dir.join(package))
         self.m.cipd.ensure(base_dir, ensure_file)
-
-        # Discover and unpack archives, if any.
-        archives = self.m.file.glob_paths(
-            name="find debug symbol archives",
-            source=base_dir,
-            pattern="**/*.tar.bz2",
-            test_data=[base_dir.join("foo", "symbols.tar.bz2")],
-        )
-        for archive in archives:
-            # Extract API requires a unique, non-existent directory.
-            output_dir = self.m.path.mkdtemp("extract").join("out")
-            self.m.archive.extract(
-                step_name="extract %s" % archive,
-                archive_file=archive,
-                output=output_dir,
-            )
-            build_id_dirs.append(output_dir)
-
         self.upload(
             step_name="upload debug symbols",
             build_id_dirs=build_id_dirs,

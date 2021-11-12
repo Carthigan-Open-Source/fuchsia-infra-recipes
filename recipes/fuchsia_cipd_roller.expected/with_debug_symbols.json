@@ -998,74 +998,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/debug_symbols_tmp_1",
-      "**/*.tar.bz2"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "preroll fetch and upload debug symbols.find debug symbol archives",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
-      "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/extract_tmp_1/out\", \"safe_mode\": true}",
-      "--json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "preroll fetch and upload debug symbols.extract [CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "preroll fetch and upload debug symbols.upload debug symbols",
     "~followup_annotations": [
@@ -1202,8 +1134,7 @@
       "-bucket",
       "foo-bucket",
       "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
-      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug",
-      "[CLEANUP]/extract_tmp_1/out"
+      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug"
     ],
     "cwd": "[START_DIR]/integration",
     "luci_context": {
@@ -1230,8 +1161,7 @@
       "-bucket",
       "bar-bucket",
       "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
-      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug",
-      "[CLEANUP]/extract_tmp_1/out"
+      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug"
     ],
     "cwd": "[START_DIR]/integration",
     "luci_context": {
@@ -1677,8 +1607,7 @@
       "-bucket",
       "baz-bucket",
       "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
-      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug",
-      "[CLEANUP]/extract_tmp_1/out"
+      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug"
     ],
     "cwd": "[START_DIR]/integration",
     "luci_context": {
