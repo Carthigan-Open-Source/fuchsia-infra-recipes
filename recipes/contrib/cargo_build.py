@@ -9,7 +9,7 @@ from PB.recipes.fuchsia.contrib.cargo_build import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
@@ -64,7 +64,7 @@ def RunSteps(api, props):
         )
 
     if props.dry_run:
-        api.archive.upload(install_dir, output_property="isolated")
+        api.cas_util.upload(install_dir, output_property="isolated")
     else:
         api.cipd_util.upload_package(
             props.cipd_package,

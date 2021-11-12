@@ -13,11 +13,11 @@ from PB.recipes.fuchsia.zbi_test import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/emu",
     "fuchsia/swarming_retry",
@@ -143,7 +143,7 @@ class Task(swarming_retry_api.TriggeredTask):
             zbi_test["type"] = "zbi"
         images.extend(zedboot_images)
 
-        task_input_tree = api.archive.tree(root=api.path.mkdtemp("isolate"))
+        task_input_tree = api.cas_util.tree(root=api.path.mkdtemp("isolate"))
         relative_cwd = api.path.relpath(
             self._gn_results.build_dir, self._checkout.root_dir
         )

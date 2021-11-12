@@ -8,7 +8,7 @@ from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
@@ -177,7 +177,7 @@ def RunSteps(api):
     api.file.copy("duplicate ninja binary", ninja, copied_ninja)
 
     # Upload the installation to CAS.
-    api.archive.upload(pkg_dir, [ninja, copied_ninja], output_property="isolated")
+    api.cas_util.upload(pkg_dir, [ninja, copied_ninja], output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.

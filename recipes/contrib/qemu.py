@@ -9,7 +9,7 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
@@ -686,7 +686,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
     assert qemu_version, "Cannot determine QEMU version"
 
     # Upload the installation to CAS.
-    digest = api.archive.upload(install_dir, output_property="isolated")
+    digest = api.cas_util.upload(install_dir, output_property="isolated")
     api.step.active_result.presentation.step_text = digest
 
     if prod:

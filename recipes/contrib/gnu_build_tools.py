@@ -9,7 +9,7 @@ from collections import namedtuple
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -243,7 +243,7 @@ def build(
         )
 
     if api.buildbucket.builder_id.bucket == "ci":
-        api.archive.upload(install_dir, output_property="isolated")
+        api.cas_util.upload(install_dir, output_property="isolated")
     if api.buildbucket.builder_id.bucket == "prod":
         api.cipd_util.upload_package(
             "fuchsia/third_party/%s/%s" % (name, api.cipd_util.platform_name),

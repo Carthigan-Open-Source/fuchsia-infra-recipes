@@ -8,7 +8,7 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
@@ -107,7 +107,7 @@ def RunSteps(api, platform):
         "copy LICENSES/", qemu_dir.join("LICENSES"), pkg_dir.join("LICENSES")
     )
 
-    api.archive.upload(pkg_dir, output_property="isolated")
+    api.cas_util.upload(pkg_dir, output_property="isolated")
 
     if is_prod:
         api.cipd_util.upload_package(

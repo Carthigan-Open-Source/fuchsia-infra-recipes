@@ -7,10 +7,10 @@ from PB.recipe_modules.fuchsia.build.properties import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/bqupload",
     "fuchsia/buildbucket_util",
     "fuchsia/cache",
+    "fuchsia/cas_util",
     "fuchsia/goma",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",

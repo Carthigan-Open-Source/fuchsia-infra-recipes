@@ -8,7 +8,7 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/go",
@@ -145,7 +145,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                                 repository=remote,
                             )
                         else:
-                            api.archive.upload(staging_dir, output_property="isolated")
+                            api.cas_util.upload(staging_dir, output_property="isolated")
 
 
 def GenTests(api):

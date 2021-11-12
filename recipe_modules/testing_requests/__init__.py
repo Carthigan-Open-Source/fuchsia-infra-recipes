@@ -5,8 +5,8 @@
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/artifacts",
+    "fuchsia/cas_util",
     "fuchsia/emu",
     "fuchsia/experimental",
     "fuchsia/gce",

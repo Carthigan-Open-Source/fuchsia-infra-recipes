@@ -11,7 +11,7 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
@@ -303,7 +303,7 @@ def RunSteps(api, repository, revision, platform, version, components):
 
     api.file.copy("copy license file", llvm_dir.join("llvm", "LICENSE.TXT"), pkg_dir)
 
-    api.archive.upload(pkg_dir)
+    api.cas_util.upload(pkg_dir)
 
     api.cipd_util.upload_package(
         "fuchsia/third_party/llvm/%s" % platform,

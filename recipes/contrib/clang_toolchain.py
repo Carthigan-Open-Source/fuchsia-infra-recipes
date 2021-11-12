@@ -14,7 +14,7 @@ import re
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
@@ -890,7 +890,7 @@ def RunSteps(
         stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
     )
 
-    digest = api.archive.upload(pkg_dir, output_property="isolated")
+    digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # The published package has the same name for every platform.

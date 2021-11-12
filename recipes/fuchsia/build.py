@@ -17,11 +17,11 @@ SDK_ARCHIVE_STEP_NAME = "isolate artifacts"
 SDK_ARCHIVE_OUTPUT_KEY = "isolated_output_hash"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/experimental",
     "fuchsia/fuchsia",
@@ -327,7 +327,7 @@ def postprocess_build(
         ]
         for ninja_target in sdk_ninja_targets:
             upload_paths.append(build_results.build_dir.join(*ninja_target.split("/")))
-        sdk_archive_digest = api.archive.upload(
+        sdk_archive_digest = api.cas_util.upload(
             sdk_archive_path, upload_paths, step_name=SDK_ARCHIVE_STEP_NAME
         )
         api.step.active_result.presentation.properties[

@@ -21,8 +21,8 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "recipe_engine/context",
@@ -98,7 +98,7 @@ def RunSteps(
 
     with api.step.nest(cipd_pkg_name):
         if api.buildbucket_util.is_tryjob:
-            api.archive.upload(output_dir, step_name="isolate prebuilts")
+            api.cas_util.upload(output_dir, step_name="isolate prebuilts")
         else:
             api.cipd_util.upload_package(
                 pkg_name=cipd_pkg_name,

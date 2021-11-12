@@ -5,7 +5,7 @@
 PYTHON_VERSION_COMPATIBILITY = "PY2+3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/status_check",
     "recipe_engine/path",
 ]
@@ -13,7 +13,7 @@ DEPS = [
 
 def RunSteps(api):
     dir_path = api.path["cleanup"].join("dir-to-upload")
-    tree = api.archive.tree(dir_path)
+    tree = api.cas_util.tree(dir_path)
     temp_dir = api.path.mkdtemp()
     tree.register_link(
         target=temp_dir.join("path", "to", "file"), linkname=tree.root.join("temp")
@@ -26,9 +26,9 @@ def RunSteps(api):
         tree.root,
         tree.root.join("my_file"),
     ]
-    api.archive.upload(tree.root)
-    api.archive.upload(tree.root, upload_paths, output_property="digest")
-    api.archive.download("", api.path["cleanup"].join("output_dir"))
+    api.cas_util.upload(tree.root)
+    api.cas_util.upload(tree.root, upload_paths, output_property="digest")
+    api.cas_util.download("", api.path["cleanup"].join("output_dir"))
 
 
 def GenTests(api):

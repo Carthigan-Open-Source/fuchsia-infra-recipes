@@ -12,8 +12,8 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
@@ -256,7 +256,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
         dest=pkg_dir.join("bin"),
     )
 
-    digest = api.archive.upload(pkg_dir, output_property="isolated")
+    digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
     # package rust
     step_result = api.step(

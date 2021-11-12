@@ -15,7 +15,7 @@ class ArchiveTree(object):
 
     def __init__(self, root, api):
         """See ArchiveApi.tree for the public constructor."""
-        self._tree = api.archive.hardlink_tree(root)
+        self._tree = api.cas_util.hardlink_tree(root)
         self._api = api
 
     @property
@@ -45,7 +45,7 @@ class HardlinkTree(SymlinkTree):
     pass
 
 
-class ArchiveApi(recipe_api.RecipeApi):
+class CasUtilApi(recipe_api.RecipeApi):
     """API for archiving and accessing archived files in RBE-CAS."""
 
     def upload(

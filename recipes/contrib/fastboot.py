@@ -6,8 +6,8 @@
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
@@ -93,7 +93,7 @@ def RunSteps(api):
 
     upload_paths = [fastboot]
     if api.buildbucket_util.is_tryjob:
-        api.archive.upload(
+        api.cas_util.upload(
             out_bin_dir, upload_paths=upload_paths, output_property="isolated"
         )
     else:

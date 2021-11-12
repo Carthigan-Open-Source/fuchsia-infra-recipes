@@ -10,7 +10,7 @@ import re
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
@@ -172,7 +172,7 @@ def RunSteps(api):
                 api.step("install", [cipd_dir.join("ninja"), "install/strip"])
 
     # Upload the installation to CAS.
-    api.archive.upload(pkg_dir, output_property="isolated")
+    api.cas_util.upload(pkg_dir, output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.

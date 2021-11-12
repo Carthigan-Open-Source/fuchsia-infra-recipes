@@ -9,7 +9,7 @@ from PB.recipes.fuchsia.contrib.jq import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
+    "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/status_check",
@@ -117,7 +117,7 @@ def RunSteps(api, props):
         )
 
     if props.dry_run:
-        api.archive.upload(install_dir, output_property="isolated")
+        api.cas_util.upload(install_dir, output_property="isolated")
     else:
         api.cipd_util.upload_package(
             "fuchsia/third_party/jq/%s" % api.cipd_util.platform_name,

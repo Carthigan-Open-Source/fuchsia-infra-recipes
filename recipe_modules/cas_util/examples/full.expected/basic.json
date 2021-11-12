@@ -3,7 +3,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
+      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
       "{\"[CLEANUP]/tmp_tmp_1/path/to/file\": [\"[CLEANUP]/dir-to-upload/temp\", \"[CLEANUP]/dir-to-upload/temp2\"]}"
     ],

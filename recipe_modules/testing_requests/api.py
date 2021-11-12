@@ -72,7 +72,9 @@ class TaskRequester(object):
         # that works for all artifacts, (b) being able to create files in that
         # directory without fear of collision, and (c) not having to upload
         # extraneous files.
-        task_input_tree = self._api.archive.tree(root=self._api.path.mkdtemp("isolate"))
+        task_input_tree = self._api.cas_util.tree(
+            root=self._api.path.mkdtemp("isolate")
+        )
         # Some artifacts are within the checkout root directory but not in the
         # build directory. Thus we need to map the task input tree root to the
         # checkout root directory instead. However, since the paths in the test
@@ -168,7 +170,7 @@ class TaskRequester(object):
           shard (testsharder.Shard): Test shard.
           build_results (FuchsiaBuildResults): The Fuchsia build results to test.
           subcmd (list(str)): The subcommand to run botanist with on the task.
-          task_input_tree (api.archive.ArchiveTree): The tree into which the
+          task_input_tree (api.cas_util.ArchiveTree): The tree into which the
             inputs for the task are linked or copied.
           task_input_tools (list(str)): A list of tools to add to the task
             inputs.
@@ -693,7 +695,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           - The Linux/Mac tests in the shard and their runtime dependencies.
 
         Args:
-          artifact_tree (api.archive.ArchiveTree): A tree into which artifacts may be
+          artifact_tree (api.cas_util.ArchiveTree): A tree into which artifacts may be
             linked.
           relative_cwd (str): The directory relative to the artifact tree root
             from where the swarming task command will be run.
@@ -725,7 +727,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
 
         artifact_tree.create_links("create tree of build artifacts")
-        digest = self.m.archive.upload(
+        digest = self.m.cas_util.upload(
             artifact_tree.root,
             step_name="isolate build artifacts",
         )

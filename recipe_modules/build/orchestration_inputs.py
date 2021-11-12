@@ -124,7 +124,7 @@ class _TestOrchestrationInputs(object):
 
         with api.step.nest("download test orchestration inputs"):
             download_dir = api.path.mkdtemp("test-orchestration-inputs")
-            api.archive.download(
+            api.cas_util.download(
                 step_name="download test orchestration inputs",
                 digest=digest,
                 output_dir=download_dir,
@@ -199,10 +199,10 @@ class _TestOrchestrationInputs(object):
         """
         with self._api.step.nest("isolate test orchestration inputs"):
             root = self._api.path.mkdtemp("test_orchestration_inputs")
-            symlink_tree = self._api.archive.tree(root)
+            symlink_tree = self._api.cas_util.tree(root)
             self._symlink(symlink_tree, root)
             symlink_tree.create_links("create links")
-            digest = self._api.archive.upload(root)
+            digest = self._api.cas_util.upload(root)
             # When using CAS, files are copied into the tree instead of
             # linked, so remove the tree after uploading it to save disk
             # space.

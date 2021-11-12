@@ -38,11 +38,11 @@ from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
     "fuchsia/fxt",
@@ -413,7 +413,7 @@ def display_performance_results(
         # easily downloaded for further analysis.  The cost of this should be
         # low because CAS uses share-by-hash (it is content-addressed) and
         # the individual files already came from CAS.
-        dataset_hash = api.archive.upload(dir_to_upload)
+        dataset_hash = api.cas_util.upload(dir_to_upload)
         presentation.properties[property_name] = dataset_hash
         # Consumers also need to know *which* CAS instance the dataset is
         # stored on.

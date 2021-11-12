@@ -31,11 +31,11 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/experimental",
     "fuchsia/gerrit",
@@ -359,7 +359,7 @@ def process_coverage(
     try:
         api.step("covargs", cmd)
     finally:
-        api.archive.upload(temp_dir)
+        api.cas_util.upload(temp_dir)
 
     # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
@@ -707,7 +707,7 @@ def RunSteps(
     api.artifacts.gcs_bucket = artifact_gcs_bucket
     summary_files = []
     symbolizer_output_files = []
-    covargs_inputs_tree = api.archive.tree(api.path.mkdtemp("covargs_inputs"))
+    covargs_inputs_tree = api.cas_util.tree(api.path.mkdtemp("covargs_inputs"))
     for build in builds:
         task_ids = _get_output_property(build, TASK_IDS_PROPERTY)
         if not task_ids:
@@ -806,7 +806,7 @@ def RunSteps(
             errors.append(str(e))
         finally:
             covargs_inputs_tree.create_links("create tree of covargs inputs")
-            api.archive.upload(
+            api.cas_util.upload(
                 covargs_inputs_tree.root, step_name="upload covargs inputs"
             )
     if errors:

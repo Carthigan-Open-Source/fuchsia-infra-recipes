@@ -73,10 +73,10 @@ from PB.recipes.fuchsia.sdk import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/build",
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/cl_util",
@@ -121,7 +121,7 @@ def fetch_sdk_artifacts(api, checkout_root, builds):
                 )
                 output_dir = output_path.join(build_id)
                 api.file.ensure_directory("makedirs", dest=output_dir)
-                api.archive.download(
+                api.cas_util.download(
                     step_name="download %s archive" % build_id,
                     digest=digest,
                     output_dir=output_dir,
