@@ -54,13 +54,8 @@ class RepoApi(recipe_api.RecipeApi):
             ref,
         ]
         with self.m.context(cwd=path):
-            self("repo init %s" % remote, args)
-            self("repo sync", ["sync"], timeout=timeout)
-
-    def __call__(self, step_name, args, **kwargs):
-        return self.m.step(
-            step_name, [self._repo_tool] + args, infra_step=True, **kwargs
-        )
+            self._run("repo init %s" % remote, args)
+            self._run("repo sync", ["sync"], timeout=timeout)
 
     def snapshot(self, step_name, path):
         """Get a snapshot of project revisions in a repo meta-repository.
@@ -77,7 +72,7 @@ class RepoApi(recipe_api.RecipeApi):
             dict: Map of project_name: git sha1.
         """
         with self.m.step.nest(step_name), self.m.context(cwd=path):
-            step = self("repo list", ["list"], stdout=self.m.raw_io.output_text())
+            step = self._run("repo list", ["list"], stdout=self.m.raw_io.output_text())
             projects = [l.split(" : ") for l in step.stdout.strip().split("\n")]
             snapshot = {}
             for project_path, project in projects:
@@ -91,3 +86,8 @@ class RepoApi(recipe_api.RecipeApi):
     @cached_property
     def _repo_tool(self):
         return self.m.ensure_tool("repo", self.resource("tool_manifest.json"))
+
+    def _run(self, step_name, args, **kwargs):
+        return self.m.step(
+            step_name, [self._repo_tool] + args, infra_step=True, **kwargs
+        )

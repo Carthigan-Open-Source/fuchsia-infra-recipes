@@ -14,9 +14,6 @@ class BigQueryApi(recipe_api.RecipeApi):
         super(BigQueryApi, self).__init__(*args, **kwargs)
         self.project = None
 
-    def __call__(self, step_name, args):
-        return self.m.step(step_name, [self._bigquery_tool] + args)
-
     def query(self, step_name, sql, json_output):
         """Run a SQL query.
 
@@ -35,10 +32,13 @@ class BigQueryApi(recipe_api.RecipeApi):
             "-json-output",
             json_output,
         ]
-        step = self(step_name, args)
+        step = self._run(step_name, args)
         step.presentation.logs["query"] = sql
         return step
 
     @cached_property
     def _bigquery_tool(self):
         return self.m.ensure_tool("bigquery", self.resource("tool_manifest.json"))
+
+    def _run(self, step_name, args):
+        return self.m.step(step_name, [self._bigquery_tool] + args)

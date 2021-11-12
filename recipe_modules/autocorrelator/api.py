@@ -66,7 +66,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "-json-output",
                 self.m.json.output(),
             ]
-            step = self("run autocorrelator", args)
+            step = self._run("run autocorrelator", args)
             finding = step.json.output
             if not finding or finding["is_green"]:
                 return step
@@ -152,7 +152,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 args.append("-ignore-skipped-build")
             if ignore_skipped_tests:
                 args.append("-ignore-skipped-tests")
-            step = self("run autocorrelator", args)
+            step = self._run("run autocorrelator", args)
             findings = step.json.output
             if not findings:
                 return step
@@ -233,7 +233,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             return self.m.step.StepWarning(summary_markdown)
         return self.m.step.StepFailure(summary_markdown)
 
-    def __call__(self, step_name, args):
+    def _run(self, step_name, args):
         return self.m.step(
             step_name, [self._autocorrelator_tool] + args, infra_step=True
         )

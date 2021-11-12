@@ -45,7 +45,7 @@ class CLUtilApi(recipe_api.RecipeApi):
         ]
         for filepath, contents in file_edits:
             args += ["-file-edit", "%s:%s" % (filepath, contents)]
-        step = self(step_name, "create-cl", args, infra_step=True)
+        step = self._run(step_name, "create-cl", args, infra_step=True)
         change_info = step.proto.output
         presentation = presentation or step.presentation
         presentation.links["gerrit_link"] = "https://%s/c/%s/+/%d" % (
@@ -79,7 +79,7 @@ class CLUtilApi(recipe_api.RecipeApi):
             ]
         if dry_run:
             args.append("-dryrun")
-        self(step_name, "trigger-cq", args)
+        self._run(step_name, "trigger-cq", args)
 
     def abandon_cl(self, step_name, change_num):
         """Abandon a CL.
@@ -92,7 +92,7 @@ class CLUtilApi(recipe_api.RecipeApi):
             "-change-num",
             change_num,
         ]
-        self(step_name, "abandon-cl", args, infra_step=True)
+        self._run(step_name, "abandon-cl", args, infra_step=True)
 
     def trigger_tryjobs(
         self, step_name, change_num, patchset_num, builders, gerrit_host=None
@@ -238,7 +238,7 @@ class CLUtilApi(recipe_api.RecipeApi):
                 )
             return builds
 
-    def __call__(self, step_name, subcmd_name, args, infra_step=False):
+    def _run(self, step_name, subcmd_name, args, infra_step=False):
         assert self.gerrit_host
         assert self.gerrit_project
         cmd = [

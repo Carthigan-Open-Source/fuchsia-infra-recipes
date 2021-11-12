@@ -33,31 +33,14 @@ class JiriApi(recipe_api.RecipeApi):
     class EnsureFileVerificationError(recipe_api.StepFailure):
         EXIT_CODE = 25
 
-    def __init__(self, *args, **kwargs):
-        super(JiriApi, self).__init__(*args, **kwargs)
-
-    def __call__(self, *args, **kwargs):
-        """Return a jiri command step."""
-        subcommand = args[0]  # E.g., 'init' or 'update'
-        flags = self._common_flags + list(args[1:])
-
-        full_cmd = [self._jiri_executable, subcommand] + flags
-
-        name = kwargs.pop("name", "jiri " + subcommand)
-        return self.m.step(name, full_cmd, **kwargs)
-
-    @cached_property
-    def _jiri_executable(self):
-        return self.m.ensure_tool("jiri", self.resource("tool_manifest.json"))
-
     @property
     def _common_flags(self):
         # Flags added to all jiri commands.
         return ["-vv", "-time", "-j=%d" % self.m.platform.cpu_count]
 
-    @property
+    @cached_property
     def jiri(self):
-        return self._jiri_executable
+        return self.m.ensure_tool("jiri", self.resource("tool_manifest.json"))
 
     def init(
         self,
@@ -97,7 +80,7 @@ class JiriApi(recipe_api.RecipeApi):
         if directory:
             cmd.append(directory)
 
-        return self(*cmd, **kwargs)
+        return self._run(*cmd, **kwargs)
 
     def project(
         self, projects=(), list_remote=False, out=None, test_data=None, **kwargs
@@ -157,7 +140,7 @@ class JiriApi(recipe_api.RecipeApi):
                 for p_info in test_data:
                     p_info["manifest"] = self.m.path.join(p_info["name"], "manifest")
 
-        return self(
+        return self._run(
             *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs
         )
 
@@ -196,7 +179,7 @@ class JiriApi(recipe_api.RecipeApi):
                 for p in packages
             ]
 
-        return self(*cmd, step_test_data=lambda: self.test_api.package(test_data))
+        return self._run(*cmd, step_test_data=lambda: self.test_api.package(test_data))
 
     def reset(self):
         """Checkout JIRI_HEAD in all repos."""
@@ -209,7 +192,7 @@ class JiriApi(recipe_api.RecipeApi):
             "JIRI_HEAD",
         ]
 
-        return self(*cmd)
+        return self._run(*cmd)
 
     def update(
         self,
@@ -246,7 +229,7 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append(snapshot)
 
         with self.m.cache.guard(cache="git"):
-            return self(*cmd, **kwargs)
+            return self._run(*cmd, **kwargs)
 
     def run_hooks(
         self,
@@ -268,7 +251,7 @@ class JiriApi(recipe_api.RecipeApi):
         if not fetch_packages:
             cmd.append("-fetch-packages=false")
         with self.m.context(env=self.runhooks_env):
-            step_result = self(
+            step_result = self._run(
                 *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
             )
             if step_result.retcode == self.EnsureFileVerificationError.EXIT_CODE:
@@ -282,7 +265,9 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if local_manifest:
             cmd.append("-local-manifest=true")
-        step_result = self(*cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE))
+        step_result = self._run(
+            *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
+        )
         if step_result.retcode == self.EnsureFileVerificationError.EXIT_CODE:
             raise self.EnsureFileVerificationError("bad cipd package entry")
         return step_result
@@ -324,7 +309,7 @@ class JiriApi(recipe_api.RecipeApi):
 
         cmd.extend([manifest, remote])
 
-        return self(*cmd, **kwargs)
+        return self._run(*cmd, **kwargs)
 
     def get_import_revision(
         self, import_name, manifest=".jiri_manifest", test_data=None
@@ -345,7 +330,7 @@ class JiriApi(recipe_api.RecipeApi):
             '-template="{{.Revision}}"',
             manifest,
         ]
-        return self(
+        return self._run(
             *cmd,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data)
@@ -427,7 +412,7 @@ class JiriApi(recipe_api.RecipeApi):
                 packages=test_packages,
             )
 
-        step = self(
+        step = self._run(
             *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs
         )
         return step.json.output
@@ -483,7 +468,7 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-cherry-pick=true"])
         cmd.extend([ref])
 
-        step_result = self(
+        step_result = self._run(
             *cmd,
             ok_ret=(0, self.NoSuchProjectError.EXIT_CODE, self.RebaseError.EXIT_CODE)
         )
@@ -504,7 +489,7 @@ class JiriApi(recipe_api.RecipeApi):
           new_revision (str or None): new revision to override the project's current.
         """
         cmd = ["override", "-revision", new_revision, project, remote]
-        return self(*cmd)
+        return self._run(*cmd)
 
     def resolve(
         self,
@@ -537,7 +522,7 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-output", output])
         if manifests:
             cmd.extend(manifests)
-        step_result = self(
+        step_result = self._run(
             *cmd,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
@@ -568,7 +553,7 @@ class JiriApi(recipe_api.RecipeApi):
         cmd.append(self.m.raw_io.output_text(name="snapshot", leak_to=snapshot_file))
         if test_data is None:
             test_data = self.test_api.example_snapshot
-        step = self(
+        step = self._run(
             *cmd, step_test_data=lambda: self.test_api.snapshot(test_data), **kwargs
         )
         snapshot_files = {"snapshot": snapshot_file}
@@ -602,7 +587,7 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if test_data is None:
             test_data = self.test_api.example_snapshot_diff
-        step = self(
+        step = self._run(
             *cmd,
             stdout=self.m.json.output(name="snapshot diff", leak_to=output_file),
             step_test_data=lambda: self.test_api.snapshot_diff(test_data),
@@ -625,7 +610,7 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if test_data is None:
             test_data = self.test_api.example_source_manifest
-        step = self(
+        step = self._run(
             *cmd,
             step_test_data=lambda: self.test_api.source_manifest(test_data),
             **kwargs
@@ -756,7 +741,7 @@ class JiriApi(recipe_api.RecipeApi):
           some field in the template, the empty string is filled-in for that
           field.
         """
-        return self(
+        return self._run(
             "manifest",
             "-element",
             element_name,
@@ -765,6 +750,17 @@ class JiriApi(recipe_api.RecipeApi):
             manifest,
             **kwargs
         )
+
+    def generate_gitmodules(
+        self, gitmodules_path, generate_script=None, redirect_root=False
+    ):
+        cmd = ["generate-gitmodules"]
+        if redirect_root:
+            cmd.append("--redir-root")
+        if generate_script:
+            cmd.extend(["--generate-script", generate_script])
+        cmd.append(gitmodules_path)
+        return self._run(*cmd)
 
     @property
     def runhooks_env(self):
@@ -777,3 +773,13 @@ class JiriApi(recipe_api.RecipeApi):
             "HOME": self.m.context.cwd,
             "INFRA_RECIPES": "1",
         }
+
+    def _run(self, *args, **kwargs):
+        """Return a jiri command step."""
+        subcommand = args[0]  # E.g., 'init' or 'update'
+        flags = self._common_flags + list(args[1:])
+
+        full_cmd = [self.jiri, subcommand] + flags
+
+        name = kwargs.pop("name", "jiri " + subcommand)
+        return self.m.step(name, full_cmd, **kwargs)

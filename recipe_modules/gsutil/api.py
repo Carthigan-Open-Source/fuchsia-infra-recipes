@@ -10,39 +10,6 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 class GSUtilApi(recipe_api.RecipeApi):
     """GSUtilApi provides support for GSUtil."""
 
-    def __call__(self, *args, **kwargs):
-        """Return a step to run arbitrary gsutil command."""
-        assert self._gsutil_tool
-        name = kwargs.pop("name", "gsutil " + args[0])
-        infra_step = kwargs.pop("infra_step", True)
-        cmd_prefix = []
-        # Note that metadata arguments have to be passed before the command.
-        metadata = kwargs.pop("metadata", [])
-        if metadata:
-            for k, v in sorted(metadata.items()):
-                field = self._get_metadata_field(k)
-                param = (field) if v is None else ("%s:%s" % (field, v))
-                cmd_prefix.extend(["-h", param])
-        options = kwargs.pop("options", {})
-        options["software_update_check_period"] = 0
-        if options:
-            for k, v in sorted(options.items()):
-                cmd_prefix.extend(["-o", "GSUtil:%s=%s" % (k, v)])
-        if kwargs.pop("multithreaded", False):
-            cmd_prefix.extend(["-m"])
-        return self.m.python(
-            name,
-            self._gsutil_tool,
-            cmd_prefix + list(args),
-            venv=self.resource("gsutil.vpython"),
-            infra_step=infra_step,
-            **kwargs
-        )
-
-    @cached_property
-    def _gsutil_tool(self):
-        return self.m.ensure_tool("gsutil", self.resource("tool_manifest.json"))
-
     @recipe_api.non_step
     def join(self, *parts):
         """Constructs a GS path from composite parts."""
@@ -214,11 +181,11 @@ class GSUtilApi(recipe_api.RecipeApi):
             # again, but it's only safe to resume uploading if we're only
             # uploading a single file, or if we're operating in no_clobber mode.
             step = self.m.utils.retry(
-                lambda: self(*args, **kwargs),
+                lambda: self._run(*args, **kwargs),
                 max_attempts=3,
             )
         else:
-            step = self(*args, **kwargs)
+            step = self._run(*args, **kwargs)
         if link_name:
             link_url = self._http_url(
                 bucket, dst, unauthenticated_url=unauthenticated_url
@@ -248,7 +215,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         if gzip_exts:
             args.extend(["-j"] + gzip_exts)
         args.extend([src, "gs://%s/%s" % (bucket, dst)])
-        step = self.m.utils.retry(lambda: self(*args, **kwargs), max_attempts=3)
+        step = self.m.utils.retry(lambda: self._run(*args, **kwargs), max_attempts=3)
         if link_name:
             link_url = self._directory_listing_url(bucket, dst)
             step.presentation.links[link_name] = link_url
@@ -271,7 +238,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         args.extend(
             ["gs://%s/%s" % (src_bucket, src), "gs://%s/%s" % (dst_bucket, dst)]
         )
-        step = self(*args, **kwargs)
+        step = self._run(*args, **kwargs)
         if link_name:
             step.presentation.links[link_name] = self._http_url(
                 dst_bucket, dst, unauthenticated_url=unauthenticated_url
@@ -291,4 +258,37 @@ class GSUtilApi(recipe_api.RecipeApi):
         if recursive:
             args.append("-r")
         args.extend(["gs://%s/%s" % (src_bucket, src), dest])
-        return self(*args, **kwargs)
+        return self._run(*args, **kwargs)
+
+    @cached_property
+    def _gsutil_tool(self):
+        return self.m.ensure_tool("gsutil", self.resource("tool_manifest.json"))
+
+    def _run(self, *args, **kwargs):
+        """Return a step to run arbitrary gsutil command."""
+        assert self._gsutil_tool
+        name = kwargs.pop("name", "gsutil " + args[0])
+        infra_step = kwargs.pop("infra_step", True)
+        cmd_prefix = []
+        # Note that metadata arguments have to be passed before the command.
+        metadata = kwargs.pop("metadata", [])
+        if metadata:
+            for k, v in sorted(metadata.items()):
+                field = self._get_metadata_field(k)
+                param = (field) if v is None else ("%s:%s" % (field, v))
+                cmd_prefix.extend(["-h", param])
+        options = kwargs.pop("options", {})
+        options["software_update_check_period"] = 0
+        if options:
+            for k, v in sorted(options.items()):
+                cmd_prefix.extend(["-o", "GSUtil:%s=%s" % (k, v)])
+        if kwargs.pop("multithreaded", False):
+            cmd_prefix.extend(["-m"])
+        return self.m.python(
+            name,
+            self._gsutil_tool,
+            cmd_prefix + list(args),
+            venv=self.resource("gsutil.vpython"),
+            infra_step=infra_step,
+            **kwargs
+        )

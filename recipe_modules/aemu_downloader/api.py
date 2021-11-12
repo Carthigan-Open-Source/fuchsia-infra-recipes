@@ -56,7 +56,7 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
             self._aemu_downloader_tool,
             "-find_bid",
         ]
-        step = self(step_name, args, **kwargs)
+        step = self._run(step_name, args, **kwargs)
         return step
 
     def download(self, step_name, android_build_id, output_root, **kwargs):
@@ -82,7 +82,7 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
             "-output",
             output_root,
         ]
-        step = self(step_name, args, **kwargs)
+        step = self._run(step_name, args, **kwargs)
         return step
 
     @cached_property
@@ -95,5 +95,5 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
     def _luci_auth(self):
         return self.m.ensure_tool("luci-auth", self.resource("luci_auth_manifest.json"))
 
-    def __call__(self, step_name, args, **kwargs):
+    def _run(self, step_name, args, **kwargs):
         return self.m.step(step_name, args, **kwargs)

@@ -694,6 +694,20 @@
     "name": "jiri runp"
   },
   {
+    "cmd": [
+      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "generate-gitmodules",
+      "-vv",
+      "-time",
+      "-j=8",
+      "--redir-root",
+      "--generate-script",
+      "foo.py",
+      ".gitmodules"
+    ],
+    "name": "jiri generate-gitmodules"
+  },
+  {
     "name": "$result"
   }
 ]

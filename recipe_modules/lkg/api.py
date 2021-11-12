@@ -29,7 +29,7 @@ class LKGApi(recipe_api.RecipeApi):
         args = ["revision", "-search-range", search_range]
         for builder in builders:
             args += ["-builder", builder]
-        return self(
+        return self._run(
             step_name,
             args,
             gitiles_ref=gitiles_ref,
@@ -49,14 +49,14 @@ class LKGApi(recipe_api.RecipeApi):
           str: Last-known-good buildbucket build ID.
         """
         args = ["build", "-builder", builder]
-        return self(
+        return self._run(
             step_name,
             args,
             gitiles_ref=gitiles_ref,
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
         ).stdout.strip()
 
-    def __call__(self, step_name, args, gitiles_ref, step_test_data=None):
+    def _run(self, step_name, args, gitiles_ref, step_test_data=None):
         cmd = [self._lkg_tool]
         cmd += args
         if gitiles_ref:

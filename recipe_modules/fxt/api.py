@@ -57,7 +57,7 @@ class FxtApi(recipe_api.RecipeApi):
             args += ["-project", project]
         if sdk_mode:
             args.append("-sdk")
-        step = self(step_name, args)
+        step = self._run(step_name, args)
         resp = step.json.output
         presentation = presentation or step.presentation
         presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]
@@ -80,7 +80,7 @@ class FxtApi(recipe_api.RecipeApi):
             timeout_secs,
         ]
         try:
-            self(step_name, args)
+            self._run(step_name, args)
         except self.m.step.StepFailure:
             raise self.m.step.StepFailure(
                 "external tests failed: see [tests UI](http://test/%s)" % request_id
@@ -98,9 +98,9 @@ class FxtApi(recipe_api.RecipeApi):
             "-workspace",
             workspace,
         ]
-        self(step_name, args, infra_step=True)
+        self._run(step_name, args, infra_step=True)
 
-    def __call__(self, step_name, args, infra_step=False):
+    def _run(self, step_name, args, infra_step=False):
         cmd = [self._fxt_client] + args
         if self.use_staging_host:
             cmd.append("-use-staging-host")

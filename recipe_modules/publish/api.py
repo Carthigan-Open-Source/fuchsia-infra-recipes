@@ -10,9 +10,6 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 class PublishApi(recipe_api.RecipeApi):
     """APIs for publishing releases."""
 
-    def __call__(self, step_name, args, **kwargs):
-        return self.m.step(step_name, [self._publish_tool] + args, **kwargs)
-
     def release(
         self,
         step_name,
@@ -63,9 +60,12 @@ class PublishApi(recipe_api.RecipeApi):
             args.append("-stop-rollout")
         if switch_channel:
             args += ["-switch-channel", switch_channel]
-        step = self(step_name, args, **kwargs)
+        step = self._run(step_name, args, **kwargs)
         return step
 
     @cached_property
     def _publish_tool(self):
         return self.m.ensure_tool("publish", self.resource("tool_manifest.json"))
+
+    def _run(self, step_name, args, **kwargs):
+        return self.m.step(step_name, [self._publish_tool] + args, **kwargs)

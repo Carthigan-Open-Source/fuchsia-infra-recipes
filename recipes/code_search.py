@@ -65,11 +65,11 @@ def RunSteps(api, props):
         # For details, see:
         # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
         generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
-        gen_args = ["generate-gitmodules"]
-        if not props.preserve_root:
-            gen_args.append("--redir-root")
-        gen_args.extend(["--generate-script", generate_script_path, ".gitmodules"])
-        api.jiri(*gen_args)
+        api.jiri.generate_gitmodules(
+            ".gitmodules",
+            generate_script=generate_script_path,
+            redirect_root=not props.preserve_root,
+        )
 
         api.step("run %s" % GENERATE_SCRIPT, [generate_script_path])
         api.file.remove("remove %s" % GENERATE_SCRIPT, generate_script_path)

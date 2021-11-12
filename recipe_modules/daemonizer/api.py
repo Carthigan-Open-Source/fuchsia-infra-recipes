@@ -10,23 +10,18 @@ from contextlib import contextmanager
 class DaemonizerApi(recipe_api.RecipeApi):
     """DaemonizerApi provides support for daemonizing processes."""
 
-    def __call__(self, *args, **kwargs):
-        """Return a git command step."""
-        name = kwargs.pop("name", "daemonize " + args[0])
-        return self.m.step(name, [self.script] + list(args), **kwargs)
-
     @property
     def script(self):
         return self.resource("daemonizer.py")
 
     def start(self, pidfile, cmd, **kwargs):
-        return self("--pidfile", pidfile, *cmd, **kwargs)
+        return self._run("--pidfile", pidfile, *cmd, **kwargs)
 
     def stop(self, pidfile, **kwargs):
-        return self("--action", "stop", "--pidfile", pidfile, **kwargs)
+        return self._run("--action", "stop", "--pidfile", pidfile, **kwargs)
 
     def restart(self, pidfile, cmd, **kwargs):
-        return self("--action", "restart", "--pidfile", pidfile, *cmd, **kwargs)
+        return self._run("--action", "restart", "--pidfile", pidfile, *cmd, **kwargs)
 
     @contextmanager
     def daemonize(self, cmd, **kwargs):
@@ -36,3 +31,8 @@ class DaemonizerApi(recipe_api.RecipeApi):
             yield
         finally:
             self.stop(pidfile, **kwargs)
+
+    def _run(self, *args, **kwargs):
+        """Return a git command step."""
+        name = kwargs.pop("name", "daemonize " + args[0])
+        return self.m.step(name, [self.script] + list(args), **kwargs)

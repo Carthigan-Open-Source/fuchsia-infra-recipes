@@ -12,20 +12,6 @@ CATAPULT_URL = "https://chromeperf.appspot.com"
 class CatapultApi(recipe_api.RecipeApi):
     """CatapultApi provides support for the Catapult infra tool."""
 
-    def __call__(self, subcommand, *flags, **kwargs):
-        """Return a catapult command step.
-
-        Args:
-            subcommand (str): The Catapult CLI command to run; e.g.
-                'make_histogram' or 'update'.
-            flags (seq(str)): Flags to pass to the subcommand.
-            kwargs (dict): Passed through to api.step().
-        """
-        cmd = [self._catapult, subcommand]
-        cmd.extend(flags)
-        with self.m.context(infra_steps=True):
-            return self.m.step("catapult " + subcommand, cmd, **kwargs)
-
     @cached_property
     def _catapult(self):
         return self.m.ensure_tool("catapult", self.resource("tool_manifest.json"))
@@ -48,4 +34,18 @@ class CatapultApi(recipe_api.RecipeApi):
         ):
             basename = self.m.path.basename(filepath)
             with self.m.step.nest("upload %s" % basename):
-                self("upload", "-url", CATAPULT_URL, "-timeout", "60s", filepath)
+                self._run("upload", "-url", CATAPULT_URL, "-timeout", "60s", filepath)
+
+    def _run(self, subcommand, *flags, **kwargs):
+        """Return a catapult command step.
+
+        Args:
+            subcommand (str): The Catapult CLI command to run; e.g.
+                'make_histogram' or 'update'.
+            flags (seq(str)): Flags to pass to the subcommand.
+            kwargs (dict): Passed through to api.step().
+        """
+        cmd = [self._catapult, subcommand]
+        cmd.extend(flags)
+        with self.m.context(infra_steps=True):
+            return self.m.step("catapult " + subcommand, cmd, **kwargs)
