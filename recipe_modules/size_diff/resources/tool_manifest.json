@@ -1,0 +1,4 @@
+{
+  "path": "fuchsia/infra/size_diff/${platform}",
+  "version": "git_revision:7f6ba3ce962a7fa7525f1c695e26b8ff30735b5b"
+}

@@ -1,0 +1,127 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure size_diff"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::size_diff]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure size_diff.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/size_diff\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure size_diff.install path/to/size_diff",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/path/to/size_diff/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "ensure size_diff.install path/to/size_diff.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/path/to/size_diff/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/size_diff version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure size_diff.install path/to/size_diff.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/size_diff\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/size_diff/version%3Apinned-version/size_diff",
+      "ci",
+      "-gitiles-host",
+      "https://fuchsia.googlesource.com",
+      "-gitiles-project",
+      "project",
+      "-base-commit",
+      "basecommit",
+      "-builder",
+      "fuchsia/ci/size-builder",
+      "-binary-sizes-json-input",
+      "[START_DIR]/binary_sizes.json",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "size diff against ci",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"baseline_build_id\": 123456, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"component_diffs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"baseline_size\": 16, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"budget\": 48, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"budget_exceeded\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"creep_budget\": 8, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"creep_budget_exceeded\": true, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"componentA\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"size\": 32, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"size_diff\": 16@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"creep_budget_exceeded\": true@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@ci_build@https://cr-buildbucket.appspot.com/build/123456@@@",
+      "@@@SET_BUILD_PROPERTY@size_ci_build_not_successful@false@@@",
+      "@@@SET_BUILD_PROPERTY@size_creep_budget_exceeded@true@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
