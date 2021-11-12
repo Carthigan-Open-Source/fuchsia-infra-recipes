@@ -1,0 +1,177 @@
+# Copyright 2021 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+"""Downloads AEMU artifacts from go/ab then uploads to CIPD."""
+
+PYTHON_VERSION_COMPATIBILITY = "PY3"
+
+DEPS = [
+    "fuchsia/aemu_downloader",
+    "fuchsia/status_check",
+    "recipe_engine/cipd",
+    "recipe_engine/file",
+    "recipe_engine/path",
+    "recipe_engine/raw_io",
+    "recipe_engine/step",
+]
+
+CIPD_PKG_ROOT = "fuchsia/third_party/android/aemu"
+DEFAULT_PKG_TO_SEARCH = "%s/release/linux-amd64" % CIPD_PKG_ROOT
+
+ANDROID_TARGET_TO_CIPD_PLATFORM = {
+    "sdk_tools_linux": "linux-amd64",
+    "sdk_tools_cross_darwin": "mac-amd64",
+    "aarch64_sdk_tools_linux": "linux-aarch64",
+    "sdk_tools_cross_darwin_aarch64": "mac-aarch64",
+}
+
+
+def RunSteps(api):
+    """Checks latest AEMU artifact version and upload new version if not latest.
+
+    This recipe does the following
+    1. Check the latest Android BuildID (bid) from go/ab that contains all targets.
+    2. Search CIPD packages based on tag bid:<bid> from (1).
+    3. If CIPD search returns empty, download all artifacts from go/ab, and upload to CIPD using
+    the mapping:
+
+    sdk_tools_linux/sdk-repo-linux-emulator-<bid>.zip
+      -> /fuchsia/third_party/android/aemu/release/linux-amd64
+
+    sdk_tools_linux/sdk-repo-linux-emulator-full-debug<bid>.zip
+      -> /fuchsia/third_party/android/aemu/full-debug/linux-amd64
+
+    sdk_tools_cross_darwin/sdk-repo-darwin-emulator-<bid>.zip
+      -> /fuchsia/third_party/android/aemu/release/mac-amd64
+
+    sdk_tools_cross_darwin/sdk-repo-darwin-emulator-full-debug-<bid>.zip
+      -> /fuchsia/third_party/android/aemu/full-debug/mac-amd64
+
+    aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-<bid>.zip
+      -> /fuchsia/third_party/android/aemu/release/linux-aarch64
+
+    aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-full-debug-<bid>.zip
+      -> /fuchsia/third_party/android/aemu/full-debug/linux-aarch64
+
+    sdk_tools_croww_darwin_aarch64/sdk-repo-darwin_aarch64-emulator-<bid>.zip
+      -> /fuchsia/third_party/android/aemu/release/mac-aarch64
+
+    sdk_tools_croww_darwin_aarch64/sdk-repo-darwin_aarch64-emulator-full-debug-<bid>.zip
+      -> /fuchsia/third_party/android/aemu/full-debug/mac-aarch64
+    """
+    with api.step.nest("check latest versions"):
+        step = api.aemu_downloader.get_latest_build_id(
+            step_name="get latest bid from Android build",
+            stdout=api.raw_io.output_text(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text("1234567"),
+        )
+        bid = step.stdout.strip()
+        error_msg = None
+        if not bid:
+            error_msg = "did not find any build id to download"
+        elif not bid.isdigit():
+            error_msg = "got invalid bid: %s, expect a number" % bid
+        if error_msg:
+            step.presentation.status = api.step.EXCEPTION
+            raise api.step.InfraFailure(error_msg)
+
+        instances = api.cipd.search(
+            package_name=DEFAULT_PKG_TO_SEARCH,
+            tag="bid:%s" % bid,
+            test_instances=None,
+        )
+        do_download = not instances
+
+    if do_download:
+        with api.step.nest("download AEMU artifacts and upload to CIPD"):
+            dest = api.path["cleanup"].join(bid)
+            api.file.ensure_directory("ensure download dir", dest)
+            api.aemu_downloader.download(
+                step_name="download bid: %s" % bid,
+                android_build_id=bid,
+                output_root=dest,
+            )
+            bid_url = (
+                "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=%s"
+                % bid
+            )
+            for target in api.file.listdir(
+                "listing downloaded targets",
+                dest,
+                test_data=[
+                    "[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64",
+                    "[CLEANUP]/1234567/sdk_tools_linux",
+                    "[CLEANUP]/1234567/sdk_tools_cross_darwin",
+                    "[CLEANUP]/1234567/aarch64_sdk_tools_linux",
+                ],
+            ):
+                target_base = api.path.basename(target)
+                cipd_platform = ANDROID_TARGET_TO_CIPD_PLATFORM[target_base]
+
+                for artifact in api.file.listdir(
+                    "listing target in %s" % target_base,
+                    target,
+                    test_data=[
+                        "[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip",
+                        "[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip",
+                    ],
+                ):
+                    cipd_pkg_dest = ""
+                    if "full-debug" in api.path.basename(artifact):
+                        cipd_pkg_dest = "%s/full-debug/%s" % (
+                            CIPD_PKG_ROOT,
+                            cipd_platform,
+                        )
+                    else:
+                        cipd_pkg_dest = "%s/release/%s" % (CIPD_PKG_ROOT, cipd_platform)
+
+                    api.cipd.register(
+                        package_name=cipd_pkg_dest,
+                        package_path=artifact,
+                        refs=["latest", bid, bid_url],
+                        tags={"bid": bid},
+                    )
+
+
+def GenTests(api):
+    yield (
+        api.status_check.test("aemu_downloader_do_download")
+        + api.step_data(
+            "check latest versions.cipd search "
+            + DEFAULT_PKG_TO_SEARCH
+            + " bid:1234567",
+            api.cipd.example_search(DEFAULT_PKG_TO_SEARCH, []),
+        )
+    )
+    yield (
+        api.status_check.test("aemu_downloader_no_download")
+        + api.step_data(
+            "check latest versions.cipd search "
+            + DEFAULT_PKG_TO_SEARCH
+            + " bid:1234567",
+            api.cipd.example_search(DEFAULT_PKG_TO_SEARCH, ["bid:1234567"]),
+        )
+    )
+    yield (
+        api.status_check.test("aemu_downloader_invalid_bid", status="infra_failure")
+        + api.step_data(
+            "check latest versions.get latest bid from Android build",
+            stdout=api.raw_io.output_text("abcd1234"),
+        )
+    )
+    yield (
+        api.status_check.test("aemu_downloader_failed_bid", status="failure")
+        + api.step_data(
+            "check latest versions.get latest bid from Android build",
+            retcode=1,
+            stdout=api.raw_io.output_text(""),
+        )
+    )
+    yield (
+        api.status_check.test("aemu_downloader_empty_bid", status="infra_failure")
+        + api.step_data(
+            "check latest versions.get latest bid from Android build",
+            stdout=api.raw_io.output_text(""),
+        )
+    )

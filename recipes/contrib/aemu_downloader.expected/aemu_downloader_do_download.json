@@ -1,0 +1,584 @@
+[
+  {
+    "cmd": [],
+    "name": "check latest versions"
+  },
+  {
+    "cmd": [],
+    "name": "check latest versions.ensure luci-auth",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::aemu_downloader]/resources/luci_auth_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check latest versions.ensure luci-auth.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@luci_auth_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@luci_auth_manifest.json@  \"path\": \"path/to/luci-auth\",@@@",
+      "@@@STEP_LOG_LINE@luci_auth_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@luci_auth_manifest.json@}@@@",
+      "@@@STEP_LOG_END@luci_auth_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check latest versions.ensure luci-auth.install path/to/luci-auth",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/path/to/luci-auth/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "check latest versions.ensure luci-auth.install path/to/luci-auth.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/path/to/luci-auth/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/luci-auth version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check latest versions.ensure luci-auth.install path/to/luci-auth.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/luci-auth\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check latest versions.ensure aemu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::aemu_downloader]/resources/aemu_downloader_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check latest versions.ensure aemu.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@aemu_downloader_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@aemu_downloader_manifest.json@  \"path\": \"path/to/aemu\",@@@",
+      "@@@STEP_LOG_LINE@aemu_downloader_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@aemu_downloader_manifest.json@}@@@",
+      "@@@STEP_LOG_END@aemu_downloader_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check latest versions.ensure aemu.install path/to/aemu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/path/to/aemu/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "check latest versions.ensure aemu.install path/to/aemu.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/path/to/aemu/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/aemu version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check latest versions.ensure aemu.install path/to/aemu.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/aemu\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/luci-auth/version%3Apinned-version/luci-auth",
+      "context",
+      "-scopes",
+      "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/androidbuild.internal",
+      "-act-as-service-account",
+      "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
+      "--",
+      "[CACHE]/cipd/path/to/aemu/version%3Apinned-version/aemu",
+      "-find_bid"
+    ],
+    "name": "check latest versions.get latest bid from Android build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/third_party/android/aemu/release/linux-amd64",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "check latest versions.cipd search fuchsia/third_party/android/aemu/release/linux-amd64 bid:1234567",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "download AEMU artifacts and upload to CIPD"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/1234567"
+    ],
+    "infra_step": true,
+    "name": "download AEMU artifacts and upload to CIPD.ensure download dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/path/to/luci-auth/version%3Apinned-version/luci-auth",
+      "context",
+      "-scopes",
+      "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/androidbuild.internal",
+      "-act-as-service-account",
+      "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
+      "--",
+      "[CACHE]/cipd/path/to/aemu/version%3Apinned-version/aemu",
+      "-bid",
+      "1234567",
+      "-output",
+      "[CLEANUP]/1234567"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.download bid: 1234567",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/1234567"
+    ],
+    "infra_step": true,
+    "name": "download AEMU artifacts and upload to CIPD.listing downloaded targets",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/aarch64_sdk_tools_linux@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_linux@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/aarch64_sdk_tools_linux"
+    ],
+    "infra_step": true,
+    "name": "download AEMU artifacts and upload to CIPD.listing target in aarch64_sdk_tools_linux",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/aarch64_sdk_tools_linux/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/aarch64_sdk_tools_linux/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/aarch64_sdk_tools_linux/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip",
+      "-ref",
+      "latest",
+      "-ref",
+      "1234567",
+      "-ref",
+      "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=1234567",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.register fuchsia/third_party/android/aemu/release/linux-aarch64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/linux-aarch64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/android/aemu/release/linux-aarch64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/linux-aarch64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/aarch64_sdk_tools_linux/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip",
+      "-ref",
+      "latest",
+      "-ref",
+      "1234567",
+      "-ref",
+      "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=1234567",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.register fuchsia/third_party/android/aemu/full-debug/linux-aarch64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/full-debug/linux-aarch64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/android/aemu/full-debug/linux-aarch64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/full-debug/linux-aarch64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin"
+    ],
+    "infra_step": true,
+    "name": "download AEMU artifacts and upload to CIPD.listing target in sdk_tools_cross_darwin",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip",
+      "-ref",
+      "latest",
+      "-ref",
+      "1234567",
+      "-ref",
+      "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=1234567",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.register fuchsia/third_party/android/aemu/release/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/android/aemu/release/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip",
+      "-ref",
+      "latest",
+      "-ref",
+      "1234567",
+      "-ref",
+      "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=1234567",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.register fuchsia/third_party/android/aemu/full-debug/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/full-debug/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/android/aemu/full-debug/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/full-debug/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64"
+    ],
+    "infra_step": true,
+    "name": "download AEMU artifacts and upload to CIPD.listing target in sdk_tools_cross_darwin_aarch64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip",
+      "-ref",
+      "latest",
+      "-ref",
+      "1234567",
+      "-ref",
+      "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=1234567",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.register fuchsia/third_party/android/aemu/release/mac-aarch64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/mac-aarch64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/android/aemu/release/mac-aarch64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/mac-aarch64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip",
+      "-ref",
+      "latest",
+      "-ref",
+      "1234567",
+      "-ref",
+      "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=1234567",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.register fuchsia/third_party/android/aemu/full-debug/mac-aarch64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/full-debug/mac-aarch64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/android/aemu/full-debug/mac-aarch64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/full-debug/mac-aarch64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_linux"
+    ],
+    "infra_step": true,
+    "name": "download AEMU artifacts and upload to CIPD.listing target in sdk_tools_linux",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_linux/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_linux/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_linux/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip",
+      "-ref",
+      "latest",
+      "-ref",
+      "1234567",
+      "-ref",
+      "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=1234567",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.register fuchsia/third_party/android/aemu/release/linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/android/aemu/release/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/1234567/[CLEANUP]/1234567/sdk_tools_linux/[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip",
+      "-ref",
+      "latest",
+      "-ref",
+      "1234567",
+      "-ref",
+      "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=1234567",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.register fuchsia/third_party/android/aemu/full-debug/linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/full-debug/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/android/aemu/full-debug/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/full-debug/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
