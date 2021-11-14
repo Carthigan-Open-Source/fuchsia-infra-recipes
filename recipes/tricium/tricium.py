@@ -56,6 +56,9 @@ PROPERTIES = {
     "fint_params_path": Property(
         kind=str, help="Path to a fint params file", default=None
     ),
+    "incremental_build": Property(
+        kind=bool, help="Whether or not to build incrementally.", default=False
+    ),
 }
 
 # We'll skip running checks on any files for which this git attribute is
@@ -65,7 +68,14 @@ TRICIUM_GIT_ATTR = "tricium"
 
 
 def RunSteps(
-    api, manifest, remote, analyses, luci_analyzers, cipd_packages, fint_params_path
+    api,
+    manifest,
+    remote,
+    analyses,
+    luci_analyzers,
+    cipd_packages,
+    fint_params_path,
+    incremental_build,
 ):
     with api.context(infra_steps=True):
         checkout = api.checkout.fuchsia_with_options(
@@ -74,6 +84,7 @@ def RunSteps(
             # Tricium should always be triggered on CLs that affect projects in
             # the checkout, so we shouldn't skip patching any CLs.
             skip_patch_projects=(),
+            incremental_build=incremental_build,
         )
 
     project_name = api.buildbucket.build.input.gerrit_changes[0].project
@@ -137,6 +148,7 @@ def RunSteps(
             enabled_analyzers=analyses,
             enabled_luci_analyzers=luci_analyzers,
             fint_params_path=fint_params_path,
+            incremental_build=incremental_build,
         )
 
 
@@ -222,7 +234,9 @@ index e684c1e..a76a10e 100644
     yield (
         api.buildbucket_util.test("default", tryjob=True)
         + properties(
-            analyses=["ClangFormat", "GNFormat"], luci_analyzers=["Spellchecker"]
+            analyses=["ClangFormat", "GNFormat"],
+            luci_analyzers=["Spellchecker"],
+            incremental_build=True,
         )
         + changed_files_data(["BUILD.gn", "hello.go"])
         + change_diff_data("BUILD.gn")

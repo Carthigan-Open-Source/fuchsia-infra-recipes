@@ -189,7 +189,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.suggest_fx = True
 
     def __call__(
-        self, filenames, fint_params_path, enabled_analyzers, enabled_luci_analyzers=()
+        self,
+        filenames,
+        fint_params_path,
+        enabled_analyzers,
+        enabled_luci_analyzers=(),
+        incremental_build=False,
     ):
         """Check for errors in the given files.
 
@@ -206,13 +211,16 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 for building Fuchsia. If set, we'll assume we're operating on
                 a Fuchsia checkout, and build all the necessary tools along
                 with generated sources.
+            incremental_build (bool): Whether to build incrementally.
         """
         enabled_analyzers = [a.lower() for a in enabled_analyzers]
 
         if fint_params_path:
             assert self.checkout
             self._build_results = self.m.build.with_options(
-                checkout=self.checkout, fint_params_path=fint_params_path
+                checkout=self.checkout,
+                fint_params_path=fint_params_path,
+                incremental=incremental_build,
             )
 
         with self.m.step.defer_results():
