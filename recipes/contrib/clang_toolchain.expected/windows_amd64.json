@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]\\cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\ninfra/cmake/${platform} version:3.16.1\nfuchsia/third_party/ninja/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -41,11 +41,11 @@
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"linux\": [@@@",
@@ -710,6 +710,47 @@
       "@@@STEP_LOG_LINE@SetEnv.x64.json@  }@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@}@@@",
       "@@@STEP_LOG_END@SetEnv.x64.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CACHE]\\windows_sdk",
+      "**/mt.exe"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "look for sdk bin path",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[CACHE]\\windows_sdk\\[CACHE]\\windows_sdk\\win_sdk\\bin\\10.0.18362.0\\x64\\mt.exe@@@",
+      "@@@STEP_LOG_LINE@glob@[CACHE]\\windows_sdk\\[CACHE]\\windows_sdk\\win_sdk\\bin\\10.0.18362.0\\x86\\mt.exe@@@",
+      "@@@STEP_LOG_LINE@glob@[CACHE]\\windows_sdk\\[CACHE]\\windows_sdk\\win_sdk\\bin\\10.0.19\\x64\\mt.exe@@@",
+      "@@@STEP_LOG_LINE@glob@[CACHE]\\windows_sdk\\[CACHE]\\windows_sdk\\win_sdk\\bin\\10.0.19\\x64\\mt.exe@@@",
+      "@@@STEP_LOG_END@glob@@@"
     ]
   },
   {
@@ -1519,6 +1560,8 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_RC_COMPILER=[CACHE]/windows_sdk/[CACHE]/windows_sdk/win_sdk/bin/10.0.19/x64/rc.exe",
+      "-DCMAKE_MT=[CACHE]/windows_sdk/[CACHE]/windows_sdk/win_sdk/bin/10.0.19/x64/mt.exe",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
       "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
@@ -2422,6 +2465,8 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_RC_COMPILER=[CACHE]/windows_sdk/[CACHE]/windows_sdk/win_sdk/bin/10.0.19/x64/rc.exe",
+      "-DCMAKE_MT=[CACHE]/windows_sdk/[CACHE]/windows_sdk/win_sdk/bin/10.0.19/x64/mt.exe",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
       "-DCMAKE_C_FLAGS=--target=x86_64-pc-windows-msvc",
@@ -2534,7 +2579,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"infra/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\libxml2\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\zlib\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\libxml2\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\zlib\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]\\staging\\llvm_install\\source_manifest.json"
     ],
     "env": {
@@ -2567,11 +2612,11 @@
       "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/ninja/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/cmake/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/cmake/resolved-platform\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/ninja/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
@@ -2671,6 +2716,8 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
+      "-DCMAKE_RC_COMPILER=[CACHE]/windows_sdk/[CACHE]/windows_sdk/win_sdk/bin/10.0.19/x64/rc.exe",
+      "-DCMAKE_MT=[CACHE]/windows_sdk/[CACHE]/windows_sdk/win_sdk/bin/10.0.19/x64/mt.exe",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DLLVM_ENABLE_ZLIB=FORCE_ON",
       "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",

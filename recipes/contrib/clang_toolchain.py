@@ -111,6 +111,32 @@ def resultdb_context(api, build_dir):
         upload_to_resultdb(api, build_dir)
 
 
+def get_windows_sdk_bin_path(api, sdk_path):
+    candidate_paths = api.file.glob_paths(
+        "look for sdk bin path",
+        sdk_path,
+        "**/mt.exe",
+        test_data=[
+            sdk_path.join("win_sdk", "bin", "10.0.18362.0", "x64", "mt.exe"),
+            sdk_path.join("win_sdk", "bin", "10.0.18362.0", "x86", "mt.exe"),
+            sdk_path.join("win_sdk", "bin", "10.0.19", "x64", "mt.exe"),
+            sdk_path.join("win_sdk", "bin", "10.0.19", "x64", "mt.exe"),
+        ],
+    )
+    # Choose the latest SDK revision from sdk_path
+    newest_revision = ""
+    for candidate in candidate_paths:
+        sdk_revision = api.path.basename(api.path.dirname(api.path.dirname(candidate)))
+        if sdk_revision > newest_revision:
+            newest_revision = sdk_revision
+    for candidate in candidate_paths:
+        arch = api.path.basename(api.path.dirname(candidate))
+        sdk_revision = api.path.basename(api.path.dirname(api.path.dirname(candidate)))
+        if arch == "x64" and sdk_revision == newest_revision:
+            return api.path.dirname(candidate)
+    raise api.step.StepFailure("no suitable binary directory found")  # pragma: no cover
+
+
 def upload_to_resultdb(api, build_dir):
     if not api.resultdb.enabled:
         return  # pragma: no cover
@@ -309,9 +335,7 @@ def RunSteps(
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
-            if api.platform.is_win:
-                pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
-            elif api.platform.is_mac:
+            if api.platform.is_mac:
                 pkgs.add_package(
                     "fuchsia/third_party/cmake/${platform}",
                     "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
@@ -393,18 +417,21 @@ def RunSteps(
         }
 
         if api.platform.is_win:
+            # Looking for rc.exe and mt.exe from windows sdk.
+            sdk_bin_dir = get_windows_sdk_bin_path(api, api.windows_sdk.sdk_dir)
             arguments.update(
                 {
                     "cc": cipd_dir.join("bin", "clang-cl.exe"),
                     "cxx": cipd_dir.join("bin", "clang-cl.exe"),
                     "ar": cipd_dir.join("bin", "llvm-lib.exe"),
                     "ld": cipd_dir.join("bin", "lld-link.exe"),
-                    "mt": cipd_dir.join("bin", "llvm-mt.exe"),
+                    # TODO(phosek): reenable once we update the host toolchain
+                    "mt": sdk_bin_dir.join("mt.exe"),
                     "nm": cipd_dir.join("bin", "llvm-nm.exe"),
                     "objcopy": cipd_dir.join("bin", "llvm-objcopy.exe"),
                     "objdump": cipd_dir.join("bin", "llvm-objdump.exe"),
                     "ranlib": cipd_dir.join("bin", "llvm-ranlib.exe"),
-                    "rc": cipd_dir.join("bin", "llvm-rc.exe"),
+                    "rc": sdk_bin_dir.join("rc.exe"),
                     "readelf": cipd_dir.join("bin", "llvm-readelf.exe"),
                     "strip": cipd_dir.join("bin", "llvm-strip.exe"),
                     "ninja": cipd_dir.join("ninja.exe"),
@@ -469,9 +496,8 @@ def RunSteps(
                     "-DCMAKE_RANLIB={ranlib}",
                     "-DCMAKE_READELF={readelf}",
                     "-DCMAKE_STRIP={strip}",
-                    # TODO(phosek): reenable once we update the host toolchain
-                    # "-DCMAKE_RC_COMPILER={rc}",
-                    # "-DCMAKE_MT={mt}",
+                    "-DCMAKE_RC_COMPILER={rc}",
+                    "-DCMAKE_MT={mt}",
                 ],
             }[api.platform.name]
         )
