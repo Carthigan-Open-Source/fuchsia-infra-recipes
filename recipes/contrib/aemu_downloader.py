@@ -85,50 +85,58 @@ def RunSteps(api):
 
     if do_download:
         with api.step.nest("download AEMU artifacts and upload to CIPD"):
-            dest = api.path["cleanup"].join(bid)
-            api.file.ensure_directory("ensure download dir", dest)
+            download_root = api.path["cleanup"].join(bid)
+            api.file.ensure_directory("ensure download dir", download_root)
             api.aemu_downloader.download(
                 step_name="download bid: %s" % bid,
                 android_build_id=bid,
-                output_root=dest,
+                output_root=download_root,
             )
             bid_url = (
                 "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=%s"
                 % bid
             )
+            # The downloaded artifacts follow the file directory pattern
+            # [download_root]/target/artifact. An example would be
+            # [download_root]/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip where
+            # sdk_tools_linux is the target and sdk-repo-linux-emulator-1234567.zip is the artifact
             for target in api.file.listdir(
-                "listing downloaded targets",
-                dest,
+                "list downloaded targets",
+                download_root,
                 test_data=[
-                    "[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64",
-                    "[CLEANUP]/1234567/sdk_tools_linux",
-                    "[CLEANUP]/1234567/sdk_tools_cross_darwin",
-                    "[CLEANUP]/1234567/aarch64_sdk_tools_linux",
+                    "sdk_tools_cross_darwin_aarch64",
+                    "sdk_tools_linux",
+                    "sdk_tools_cross_darwin",
+                    "aarch64_sdk_tools_linux",
                 ],
             ):
-                target_base = api.path.basename(target)
-                cipd_platform = ANDROID_TARGET_TO_CIPD_PLATFORM[target_base]
-
+                target_name = api.path.basename(target)
+                cipd_platform = ANDROID_TARGET_TO_CIPD_PLATFORM[target_name]
                 for artifact in api.file.listdir(
-                    "listing target in %s" % target_base,
+                    "list target in %s" % target_name,
                     target,
                     test_data=[
-                        "[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip",
-                        "[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip",
+                        "sdk-repo-linux-emulator-1234567.zip",
+                        "sdk-repo-linux-emulator-full-debug-1234567.zip",
                     ],
                 ):
-                    cipd_pkg_dest = ""
-                    if "full-debug" in api.path.basename(artifact):
-                        cipd_pkg_dest = "%s/full-debug/%s" % (
-                            CIPD_PKG_ROOT,
-                            cipd_platform,
-                        )
+                    artifact_filename = api.path.basename(artifact)
+                    if "full-debug" in artifact_filename:
+                        pkg_subdir = "full-debug"
                     else:
-                        cipd_pkg_dest = "%s/release/%s" % (CIPD_PKG_ROOT, cipd_platform)
-
-                    api.cipd.register(
+                        pkg_subdir = "release"
+                    cipd_pkg_dest = "%s/%s/%s" % (
+                        CIPD_PKG_ROOT,
+                        pkg_subdir,
+                        cipd_platform,
+                    )
+                    pkg_def = api.cipd.PackageDefinition(
                         package_name=cipd_pkg_dest,
-                        package_path=artifact,
+                        package_root=target,
+                    )
+                    pkg_def.add_file(artifact)
+                    api.cipd.create_from_pkg(
+                        pkg_def=pkg_def,
                         refs=["latest", bid, bid_url],
                         tags={"bid": bid},
                     )
