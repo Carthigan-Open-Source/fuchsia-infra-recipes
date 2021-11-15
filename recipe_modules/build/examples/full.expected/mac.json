@@ -1891,10 +1891,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "extract ninja traces"
-  },
-  {
     "cmd": [
       "[START_DIR]/out/not-default/mac_x64/ninjatrace",
       "-ninjalog",
@@ -1919,10 +1915,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "extract ninja traces.ninjatrace fuchsia_ninja_trace.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ninjatrace"
   },
   {
     "cmd": [],

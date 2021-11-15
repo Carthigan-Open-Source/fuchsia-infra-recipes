@@ -1295,15 +1295,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             paths_to_upload += [
                 ("fuchsia_gn_trace.json", build_results.gn_results.gn_trace_path),
             ]
-        with self.m.step.nest("extract ninja traces"):
-            paths_to_upload += [
-                (
-                    "fuchsia_ninja_trace.json",
-                    self._extract_ninja_tracing_data(
-                        build_results, "fuchsia_ninja_trace.json"
-                    ),
-                ),
-            ]
+
+        try:
+            ninja_trace = self._extract_ninja_tracing_data(build_results)
+        except self.m.step.StepFailure:
+            pass
+        else:
+            paths_to_upload += [("fuchsia_ninja_trace.json", ninja_trace)]
 
         with self.m.step.nest("upload traces") as presentation:
             for filename, path in paths_to_upload:
@@ -1327,16 +1325,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "fuchsia.dev guide"
                 ] = "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
 
-    def _extract_ninja_tracing_data(self, build_results, trace_name):
+    def _extract_ninja_tracing_data(self, build_results):
         """Extracts the tracing data by combining .ninjalog, compdb and graph.
 
         Args:
             build_results (_FuchsiaBuildResults): The results of the build.
-            trace_name (str): The name of the trace file.
         """
-        trace = self.m.path.mkdtemp("ninja-trace").join(trace_name)
+        trace = self.m.path.mkdtemp("ninja-trace").join("fuchsia_ninja_trace.json")
         self.m.step(
-            "ninjatrace %s" % trace_name,
+            "ninjatrace",
             [
                 build_results.tool("ninjatrace"),
                 "-ninjalog",

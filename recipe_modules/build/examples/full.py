@@ -326,6 +326,12 @@ def GenTests(api):
     )
 
     yield (
+        api.buildbucket_util.test("ninjatrace_fails")
+        + api.step_data("ninjatrace", retcode=1)
+        + api.build.create_shards()
+    )
+
+    yield (
         api.buildbucket_util.test("custom_toolchains")
         + api.properties(
             **{
