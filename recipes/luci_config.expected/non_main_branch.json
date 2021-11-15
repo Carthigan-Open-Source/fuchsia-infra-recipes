@@ -566,7 +566,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/lucicfg/git_revision%3A9d907c02124facf5467d89e64092350a8c983ed5"
+      "[CACHE]/cipd/infra/tools/luci/lucicfg/git_revision%3A735bda925c07e16382897e9786a3761b66eb6998"
     ],
     "infra_step": true,
     "luci_context": {
@@ -591,9 +591,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/lucicfg/git_revision%3A9d907c02124facf5467d89e64092350a8c983ed5",
+      "[CACHE]/cipd/infra/tools/luci/lucicfg/git_revision%3A735bda925c07e16382897e9786a3761b66eb6998",
       "-ensure-file",
-      "infra/tools/luci/lucicfg/${platform} git_revision:9d907c02124facf5467d89e64092350a8c983ed5",
+      "infra/tools/luci/lucicfg/${platform} git_revision:735bda925c07e16382897e9786a3761b66eb6998",
       "-max-threads",
       "0",
       "-json-output",
@@ -619,7 +619,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:9d9\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:735\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/lucicfg/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -634,7 +634,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/lucicfg/git_revision%3A9d907c02124facf5467d89e64092350a8c983ed5/lucicfg",
+      "[CACHE]/cipd/infra/tools/luci/lucicfg/git_revision%3A735bda925c07e16382897e9786a3761b66eb6998/lucicfg",
       "validate",
       "-strict",
       "-fail-on-warnings",
@@ -659,7 +659,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/lucicfg/git_revision%3A9d907c02124facf5467d89e64092350a8c983ed5/lucicfg",
+      "[CACHE]/cipd/infra/tools/luci/lucicfg/git_revision%3A735bda925c07e16382897e9786a3761b66eb6998/lucicfg",
       "validate",
       "-strict",
       "-fail-on-warnings",
