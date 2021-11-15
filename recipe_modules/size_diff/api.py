@@ -31,7 +31,7 @@ class SizeDiffApi(recipe_api.RecipeApi):
             step_name (str): Name of the step.
             gitiles_remote (str): Gitiles remote for base commit.
             base_commit (str): Base commit as sha1.
-            ci_builder (str): Fully-qualified CI builder name to inspect.
+            ci_builder (builder_pb2.BuilderID): CI builder to inspect.
             binary_sizes_json_input (Path): Path for input binary sizes object
               as JSON.
 
@@ -59,7 +59,7 @@ class SizeDiffApi(recipe_api.RecipeApi):
             "-base-commit",
             base_commit,
             "-builder",
-            ci_builder,
+            self.m.buildbucket_util.full_builder_name(ci_builder),
             "-binary-sizes-json-input",
             binary_sizes_json_input,
             "-json-output",
