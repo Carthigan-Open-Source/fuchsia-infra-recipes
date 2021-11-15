@@ -84,10 +84,8 @@
     "cmd": [
       "[CACHE]/cipd/path/to/size_diff/version%3Apinned-version/size_diff",
       "ci",
-      "-gitiles-host",
-      "https://fuchsia.googlesource.com",
-      "-gitiles-project",
-      "project",
+      "-gitiles-remote",
+      "https://fuchsia.googlesource.com/project",
       "-base-commit",
       "basecommit",
       "-builder",

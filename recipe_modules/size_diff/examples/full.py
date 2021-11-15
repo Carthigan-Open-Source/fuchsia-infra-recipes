@@ -15,8 +15,7 @@ DEPS = [
 def RunSteps(api):
     api.size_diff.ci(
         "size diff against ci",
-        "https://fuchsia.googlesource.com",
-        "project",
+        "https://fuchsia.googlesource.com/project",
         "basecommit",
         "fuchsia/ci/size-builder",
         api.path["start_dir"].join("binary_sizes.json"),

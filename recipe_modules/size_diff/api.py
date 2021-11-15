@@ -19,8 +19,7 @@ class SizeDiffApi(recipe_api.RecipeApi):
     def ci(
         self,
         step_name,
-        gitiles_host,
-        gitiles_project,
+        gitiles_remote,
         base_commit,
         ci_builder,
         binary_sizes_json_input,
@@ -30,8 +29,7 @@ class SizeDiffApi(recipe_api.RecipeApi):
 
         Args:
             step_name (str): Name of the step.
-            gitiles_host (str): Gitiles host for base commit.
-            gitiles_project (str): Gitiles project for base commit.
+            gitiles_remote (str): Gitiles remote for base commit.
             base_commit (str): Base commit as sha1.
             ci_builder (str): Fully-qualified CI builder name to inspect.
             binary_sizes_json_input (Path): Path for input binary sizes object
@@ -56,10 +54,8 @@ class SizeDiffApi(recipe_api.RecipeApi):
         """
         args = [
             "ci",
-            "-gitiles-host",
-            gitiles_host,
-            "-gitiles-project",
-            gitiles_project,
+            "-gitiles-remote",
+            gitiles_remote,
             "-base-commit",
             base_commit,
             "-builder",
