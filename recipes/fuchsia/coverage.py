@@ -41,9 +41,7 @@ DEPS = [
     "fuchsia/gsutil",
     "fuchsia/recipe_testing",
     "fuchsia/subbuild",
-    "fuchsia/symbolize",
     "fuchsia/testing",
-    "fuchsia/testing_requests",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -235,7 +233,6 @@ def process_coverage(
     checkout_root,
     covargs_path,
     summary_files,
-    symbolizer_output_files,
     debug_symbol_url,
     llvm_profdata,
     llvm_cov,
@@ -347,8 +344,6 @@ def process_coverage(
 
     for summary_file in summary_files:
         cmd.extend(["-summary", summary_file])
-    for output_file in symbolizer_output_files:
-        cmd.extend(["-symbolize-dump", output_file])
     for instrumentation_file in instrumentation_files:
         cmd.extend(["-src-file", instrumentation_file])
 
@@ -705,7 +700,6 @@ def RunSteps(
     # Configure context of uploaded artifacts to get debug_symbol url.
     api.artifacts.gcs_bucket = artifact_gcs_bucket
     summary_files = []
-    symbolizer_output_files = []
     covargs_inputs_tree = api.cas_util.tree(api.path.mkdtemp("covargs_inputs"))
     for build in builds:
         task_ids = _get_output_property(build, TASK_IDS_PROPERTY)
@@ -721,42 +715,6 @@ def RunSteps(
             if not result.success:
                 continue
             with api.step.nest("process result for %s" % result.name) as presentation:
-                if api.testing.task_targets_fuchsia(result):
-                    # TODO(crbug.com/1124935): We use the serial_log instead of the task
-                    # output because the task output gets truncated.
-                    if api.testing_requests.SERIAL_LOG_NAME not in result.outputs:
-                        presentation.step_text = (
-                            "%s not found; skipping"
-                            % api.testing_requests.SERIAL_LOG_NAME
-                        )
-                        continue
-                    logfile_data = api.file.read_text(
-                        "read %s" % api.testing_requests.SERIAL_LOG_NAME,
-                        result.outputs[api.testing_requests.SERIAL_LOG_NAME],
-                        test_data="log contents",
-                    )
-                    symbolizer_json_output = api.path["cleanup"].join(
-                        "%s-%s-%s"
-                        % (
-                            build.builder.builder,
-                            result.name,
-                            api.symbolize.OUTPUT_JSON,
-                        )
-                    )
-                    presentation.logs["symbolized log"] = api.symbolize(
-                        symbolizer_tool=orchestration_inputs.symbolizer_tool,
-                        debug_symbol_url=api.artifacts.debug_symbol_url(),
-                        data=logfile_data,
-                        json_output=symbolizer_json_output,
-                    )
-                    symbolizer_output_files.append(symbolizer_json_output)
-                    covargs_inputs_tree.register_link(
-                        target=symbolizer_json_output,
-                        linkname=covargs_inputs_tree.root.join(
-                            api.path.basename(symbolizer_json_output)
-                        ),
-                    )
-
                 results_dir = api.testing.extract_test_results(
                     step_name="extract",
                     task_result=result,
@@ -785,7 +743,6 @@ def RunSteps(
                 checkout_root=checkout.root_dir,
                 covargs_path=orchestration_inputs.covargs,
                 summary_files=summary_files,
-                symbolizer_output_files=symbolizer_output_files,
                 debug_symbol_url=api.artifacts.debug_symbol_url(),
                 llvm_profdata=orchestration_inputs.llvm_profdata,
                 llvm_cov=orchestration_inputs.llvm_cov,

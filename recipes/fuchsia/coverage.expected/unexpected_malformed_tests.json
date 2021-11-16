@@ -1699,72 +1699,7 @@
   },
   {
     "cmd": [],
-    "name": "process result for QEMU-(2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@symbolized log@log contents@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_1/810/serial_log.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "process result for QEMU-(2).read serial_log.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer",
-      "--symbol-server",
-      "gs://fuchsia-infra-artifacts/debug",
-      "--symbol-cache",
-      "[CACHE]/symbol",
-      "--dumpfile-output",
-      "[CLEANUP]/coverage-builder-QEMU-(2)-symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "process result for QEMU-(2).symbolize logs",
-    "stdin": "log contents",
-    "timeout": 300,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "process result for QEMU-(2)"
   },
   {
     "cmd": [
@@ -1826,9 +1761,64 @@
   },
   {
     "cmd": [],
-    "name": "process result for QEMU-(3)",
+    "name": "process result for QEMU-(3)"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/swarming_tmp_1/910/out",
+      "[CLEANUP]/910_tmp_1/test_results"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process result for QEMU-(3).extract",
     "~followup_annotations": [
-      "@@@STEP_TEXT@serial_log.txt not found; skipping@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/910_tmp_1/test_results"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "process result for QEMU-(3).get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
@@ -1938,8 +1928,8 @@
       "[CLEANUP]/610_tmp_1/test_results/summary.json",
       "-summary",
       "[CLEANUP]/810_tmp_1/test_results/summary.json",
-      "-symbolize-dump",
-      "[CLEANUP]/coverage-builder-QEMU-(2)-symbolizer-output.json"
+      "-summary",
+      "[CLEANUP]/910_tmp_1/test_results/summary.json"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "luci_context": {
@@ -2263,7 +2253,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[CLEANUP]/610_tmp_1/test_results\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-Linux\"], \"[CLEANUP]/810_tmp_1/test_results\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-QEMU-(2)\"], \"[CLEANUP]/coverage-builder-QEMU-(2)-symbolizer-output.json\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-QEMU-(2)-symbolizer-output.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/covargs\": [\"[CLEANUP]/covargs_inputs_tmp_1/covargs\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-cov\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-cov\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-profdata\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-profdata\"], \"[START_DIR]/clang/clang/bin/llvm-profdata\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-profdata5\"], \"[START_DIR]/clang/rust\": [\"[CLEANUP]/covargs_inputs_tmp_1/rust\"]}"
+      "{\"[CLEANUP]/610_tmp_1/test_results\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-Linux\"], \"[CLEANUP]/810_tmp_1/test_results\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-QEMU-(2)\"], \"[CLEANUP]/910_tmp_1/test_results\": [\"[CLEANUP]/covargs_inputs_tmp_1/coverage-builder-QEMU-(3)\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/covargs\": [\"[CLEANUP]/covargs_inputs_tmp_1/covargs\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-cov\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-cov\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-profdata\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-profdata\"], \"[START_DIR]/clang/clang/bin/llvm-profdata\": [\"[CLEANUP]/covargs_inputs_tmp_1/llvm-profdata5\"], \"[START_DIR]/clang/rust\": [\"[CLEANUP]/covargs_inputs_tmp_1/rust\"]}"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
