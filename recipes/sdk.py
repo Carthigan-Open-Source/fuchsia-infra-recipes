@@ -76,6 +76,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
+    "fuchsia/bundle_fetcher",
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
@@ -100,6 +101,10 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
 ]
+
+# The name of the output file from bundle_fetcher describing the product bundles
+# which should be uploaded with the sdk.
+PRODUCT_BUNDLES_JSON = "product_bundles.json"
 
 # This represents the location of the CAS digest for the sdk archives in the
 # output of fuchsia/build.py. Needs to be kept in sync with fuchsia/build.py.
@@ -320,16 +325,6 @@ def RunSteps(api, props):
                 # here after that bug is fixed.
                 set_swarming_parent_run_id=False,
             )
-        with api.step.nest("collect image subbuilds"):
-            image_builds = api.subbuild.collect(
-                build_ids=[b.build_id for b in image_builds.values()],
-            )
-        # Display SDK builds status and show failures on UI, if any.
-        api.display_util.display_builds(
-            step_name="display image subbuilds",
-            builds=[b.build_proto for b in image_builds.values()],
-            raise_on_failure=True,
-        )
 
     with api.step.nest("launch SDK subbuilds") as presentation:
         sdk_builds = api.subbuild.launch(
@@ -484,20 +479,41 @@ def RunSteps(api, props):
             timeout=datetime.timedelta(hours=1),
         )
 
-    # Publish the core and GN SDK.
-    #
-    # GCS publishing paths:
-    # gs://fuchsia/development/${sdk_id}/sdk/${platform}
-    # |-- core.tar.gz
-    # `-- gn-sdk.tar.gz
-    #
-    # CIPD publishing paths (versioning is built into CIPD):
-    # https://chrome-infra-packages.appspot.com/p/fuchsia/sdk/
-    # |-- core
-    # |   `-- ${platform}
-    # `-- gn
-    #     `-- ${platform}
     if image_builds:
+        with api.step.nest("collect image subbuilds"):
+            image_builds = api.subbuild.collect(
+                build_ids=[b.build_id for b in image_builds.values()],
+            )
+        # Display SDK builds status and show failures on UI, if any.
+        api.display_util.display_builds(
+            step_name="display image subbuilds",
+            builds=[b.build_proto for b in image_builds.values()],
+            raise_on_failure=True,
+        )
+
+        artifact_gcs_buckets = list(
+            set(
+                api.subbuild.get_property(b.build_proto, "artifact_gcs_bucket")
+                for b in image_builds.values()
+            )
+        )
+        assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
+        bundle_dir = api.path.mkdtemp("bundle")
+        api.bundle_fetcher.download(
+            build_ids=[b.build_id for b in image_builds.values()],
+            gcs_bucket=artifact_gcs_buckets[0],
+            out_dir=bundle_dir,
+        )
+        api.gsutil.upload(
+            bucket=props.gcs_bucket,
+            src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
+            dst="development/%s/sdk/%s-amd64/%s"
+            % (sdk_id, api.platform.name, PRODUCT_BUNDLES_JSON),
+            name="upload %s" % PRODUCT_BUNDLES_JSON,
+            # Publicly available.
+            unauthenticated_url=True,
+        )
+
         # Relocate the image build outputs into a well-known location based on
         # sdk_id.
         relocate_artifacts(
@@ -506,6 +522,20 @@ def RunSteps(api, props):
             props.companion_images,
             sdk_id,
         )
+
+    # Publish the core and GN SDK.
+    #
+    # GCS publishing paths:
+    # gs://fuchsia/development/${sdk_id}/sdk/${platform}
+    # |-- core.tar.gz
+    # `-- gn.tar.gz
+    #
+    # CIPD publishing paths (versioning is built into CIPD):
+    # https://chrome-infra-packages.appspot.com/p/fuchsia/sdk/
+    # |-- core
+    # |   `-- ${platform}
+    # `-- gn
+    #     `-- ${platform}
 
     # Publish core.
     gcs_archive_path = "development/%s/sdk/%s-amd64/%s.tar.gz" % (
@@ -763,10 +793,12 @@ def GenTests(api):
     image_build = api.subbuild.ci_build_message(
         builder="###SDK_IMAGE_BUILDER###", status="SUCCESS", build_id=123456789
     )
+    image_build.output.properties["artifact_gcs_bucket"] = "fuchsia-artifacts"
     image_build.output.properties["gcs_bucket"] = "###BUCKET###"
     other_image_build = api.subbuild.ci_build_message(
         builder="###OTHER_SDK_IMAGE_BUILDER###", status="SUCCESS", build_id=9876543210
     )
+    other_image_build.output.properties["artifact_gcs_bucket"] = "fuchsia-artifacts"
     other_image_build.output.properties["gcs_bucket"] = "###BUCKET###"
 
     ci_image_builds = api.subbuild.child_build_steps(
