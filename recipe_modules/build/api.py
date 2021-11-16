@@ -148,6 +148,8 @@ class _FuchsiaBuildResults(object):
             stderr=self._api.raw_io.output_text(),
         )
         self._size_check_failed = bool(check_sizes_result.exc_result.retcode)
+        if self._size_check_failed:
+            check_sizes_result.presentation.status = self._api.step.FAILURE
         return check_sizes_result.json.output, check_sizes_result.stderr
 
     @cached_property
@@ -243,7 +245,9 @@ class _FuchsiaBuildResults(object):
                 # This property is read by the binary-size Gerrit plugin.
                 presentation.properties["binary_sizes"] = sizes_json
             if self._size_check_failed:
-                presentation.logs["size_checker JSON output"] = sizes_json
+                presentation.logs["size_checker JSON output"] = self._api.json.dumps(
+                    sizes_json, indent=2
+                )
                 raise self._api.step.StepFailure("binary size checks failed")
 
     def generate_codesize_report(self):
