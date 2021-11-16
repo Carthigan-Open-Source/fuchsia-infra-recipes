@@ -22,13 +22,10 @@ PROPERTIES = {
     "debug_symbol_url": Property(
         kind=str, help="Passed through symbolizer.__call__().", default=None
     ),
-    "use_old_symbolizer": Property(
-        kind=bool, help="Whether to use the old symbolizer.", default=False
-    ),
 }
 
 
-def RunSteps(api, build_id_dirs, debug_symbol_url, use_old_symbolizer):
+def RunSteps(api, build_id_dirs, debug_symbol_url):
     # Need to nest because symbolize requires a parent step. (The parent
     # step does not need to be read in but is required nonetheless.)
     with api.step.nest("nest") as presentation:
@@ -38,14 +35,12 @@ def RunSteps(api, build_id_dirs, debug_symbol_url, use_old_symbolizer):
             build_id_dirs=build_id_dirs,
             debug_symbol_url=debug_symbol_url,
             json_output="path/to/symbolizer-output.json",
-            use_old_symbolizer=use_old_symbolizer,
-            llvm_symbolizer="llvm-symbolizer" if use_old_symbolizer else None,
         )
 
 
 def GenTests(api):
     yield api.status_check.test("debug_symbol_url") + api.properties(
-        debug_symbol_url="gs://artifacts/debug", use_old_symbolizer=True
+        debug_symbol_url="gs://artifacts/debug"
     )
 
     yield api.status_check.test("build_id_dirs") + api.properties(

@@ -470,8 +470,6 @@ class Task(swarming_retry_api.TriggeredTask):
                     name="symbolize %s" % log.name,
                     debug_symbol_url=self._debug_symbol_url,
                     symbolizer_output=log.path,
-                    use_old_symbolizer=self._api.experimental.use_old_symbolizer,
-                    llvm_symbolizer=self._orchestration_inputs.symbolizer_tool,
                 )
             else:
                 attempt.logs[log.name] = log.data

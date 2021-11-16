@@ -6,7 +6,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/catapult",
-    "fuchsia/experimental",
     "fuchsia/gsutil",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",

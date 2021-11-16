@@ -25,10 +25,4 @@ PROPERTIES = {
         kind=bool,
         default=False,
     ),
-    "experimental.use_old_symbolizer": Property(
-        help="Enables using the old symbolizer",
-        param_name="use_old_symbolizer",
-        kind=bool,
-        default=False,
-    ),
 }

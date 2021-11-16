@@ -1998,17 +1998,11 @@
   {
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer",
-      "--llvm-symbolizer-restart-interval",
-      "2",
-      "--llvm-symbolizer",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-symbolizer",
-      "--level",
-      "debug",
       "--symbol-server",
       "gs://fuchsia-infra-artifacts/debug",
       "--symbol-cache",
       "[CACHE]/symbol",
-      "--json-output",
+      "--dumpfile-output",
       "[CLEANUP]/coverage-builder-QEMU-(2)-symbolizer-output.json"
     ],
     "infra_step": true,

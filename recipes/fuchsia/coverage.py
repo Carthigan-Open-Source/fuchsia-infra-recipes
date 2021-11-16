@@ -37,7 +37,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
-    "fuchsia/experimental",
     "fuchsia/gerrit",
     "fuchsia/gsutil",
     "fuchsia/recipe_testing",
@@ -749,8 +748,6 @@ def RunSteps(
                         debug_symbol_url=api.artifacts.debug_symbol_url(),
                         data=logfile_data,
                         json_output=symbolizer_json_output,
-                        use_old_symbolizer=api.experimental.use_old_symbolizer,
-                        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
                     )
                     symbolizer_output_files.append(symbolizer_json_output)
                     covargs_inputs_tree.register_link(
@@ -864,7 +861,6 @@ def GenTests(api):
             },
             "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
             "artifact_gcs_bucket": "fuchsia-infra-artifacts",
-            "experimental.use_old_symbolizer": True,
         }
         props.update(kwargs)
         return api.properties(**props)
