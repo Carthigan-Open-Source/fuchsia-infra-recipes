@@ -507,8 +507,7 @@ def RunSteps(api, props):
         api.gsutil.upload(
             bucket=props.gcs_bucket,
             src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
-            dst="development/%s/sdk/%s-amd64/%s"
-            % (sdk_id, api.platform.name, PRODUCT_BUNDLES_JSON),
+            dst="development/%s/sdk/%s" % (sdk_id, PRODUCT_BUNDLES_JSON),
             name="upload %s" % PRODUCT_BUNDLES_JSON,
             # Publicly available.
             unauthenticated_url=True,

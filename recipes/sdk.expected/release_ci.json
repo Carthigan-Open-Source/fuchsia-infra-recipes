@@ -2161,7 +2161,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/bundle_tmp_1/product_bundles.json",
-      "gs://fuchsia/development/0.20191018.0.1/sdk/linux-amd64/product_bundles.json"
+      "gs://fuchsia/development/0.20191018.0.1/sdk/product_bundles.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2178,7 +2178,7 @@
     },
     "name": "upload product_bundles.json",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/0.20191018.0.1/sdk/linux-amd64/product_bundles.json@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/0.20191018.0.1/sdk/product_bundles.json@@@"
     ]
   },
   {
