@@ -47,9 +47,9 @@ PROPERTIES = {
         help="Attributes corresponding to optional packages or projects to checkout",
         default=(),
     ),
-    "incremental_build": Property(
+    "use_incremental_cache": Property(
         kind=bool,
-        help="Whether or not checkout will be used for an incremental build",
+        help="Whether to restore an old checkout from the cache",
         default=False,
     ),
     "min_rebase_distance": Property(
@@ -67,7 +67,7 @@ def RunSteps(
     manifest,
     is_release_version,
     attributes,
-    incremental_build,
+    use_incremental_cache,
     min_rebase_distance,
 ):
     checkout_spec = Fuchsia.Checkout(
@@ -80,7 +80,7 @@ def RunSteps(
     )
     checkout = api.checkout.from_spec(
         checkout_spec,
-        incremental_build=incremental_build,
+        use_incremental_cache=use_incremental_cache,
     )
     assert checkout.root_dir
     assert checkout.snapshot_file
@@ -356,20 +356,20 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("incremental_build_checkout", tryjob=False)
-        + api.properties(incremental_build=True)
+        api.buildbucket_util.test("use_incremental_cache", tryjob=False)
+        + api.properties(use_incremental_cache=True)
         + api.checkout.source_info(source_info)
     )
 
     yield (
         api.buildbucket_util.test("min_rebase_distance_checkout")
-        + api.properties(incremental_build=True, min_rebase_distance=10)
+        + api.properties(use_incremental_cache=True, min_rebase_distance=10)
         + api.checkout.source_info(source_info)
     )
 
     yield (
         api.buildbucket_util.test("min_rebase_distance_invalid_manifest")
-        + api.properties(incremental_build=True, min_rebase_distance=10)
+        + api.properties(use_incremental_cache=True, min_rebase_distance=10)
         + api.checkout.source_info(source_info)
         + api.step_data("checkout.jiri manifest", retcode=1)
     )

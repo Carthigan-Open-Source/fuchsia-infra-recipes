@@ -63,7 +63,7 @@ def RunSteps(api, props):
         )
 
     checkout = api.checkout.from_spec(
-        spec.checkout, incremental_build=spec.build.incremental
+        spec.checkout, use_incremental_cache=spec.build.incremental
     )
 
     with api.step.nest("got_revision") as presentation:

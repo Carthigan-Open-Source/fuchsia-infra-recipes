@@ -262,7 +262,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         project="integration",
         is_release_version=False,
         timeout_secs=45 * 60,
-        incremental_build=False,
+        use_incremental_cache=False,
         **kwargs
     ):
         """Uses Jiri to check out a Fuchsia project.
@@ -280,8 +280,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             is_release_version (bool): Whether the checkout is a release
                 version.
             timeout_secs (int): A timeout to assign to each Jiri operation.
-            incremental_build (bool): Whether the checkout is being used for an
-                incremental build.
+            use_incremental_cache (bool): Whether to reuse a checkout from the
+                local checkout cache, necessary when the checkout will be used
+                for an incremental build.
             **kwargs (dict): Passed through to with_options().
 
         Returns:
@@ -289,13 +290,18 @@ class CheckoutApi(recipe_api.RecipeApi):
         """
         if not path:
             path = self.m.path["start_dir"].join("fuchsia")
-            if incremental_build:
+            if use_incremental_cache:
                 path = self.m.path["cache"].join("incremental")
 
+        # Checkout caches are necessary for supporting incremental builds
+        # because doing a fresh checkout would reset all files' mtimes, which
+        # would result in a full build because it would appear to the build
+        # system that all files had been modified since the last build.
+        #
         # Incremental builds are specific to the Fuchsia project and are not
         # relevant in the general case of checking out a Jiri project, which is
         # why this logic is in this function and not in with_options().
-        if incremental_build:
+        if use_incremental_cache:
             cache_ctx = self.m.cache.guard("incremental")
         else:
             cache_ctx = contextlib.nullcontext()
@@ -306,7 +312,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 remote,
                 project=project,
                 timeout_secs=timeout_secs,
-                incremental_build=incremental_build,
+                use_incremental_cache=use_incremental_cache,
                 **kwargs
             )
 
@@ -358,7 +364,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         fetch_packages=True,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
-        incremental_build=False,
+        use_incremental_cache=False,
         min_rebase_distance=0,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
@@ -386,11 +392,11 @@ class CheckoutApi(recipe_api.RecipeApi):
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
             timeout_secs (int): A timeout to assign to each Jiri operation.
-            incremental_build (bool): Whether or not this checkout will be
+            use_incremental_cache (bool): Whether or not this checkout will be
                 used for an incremental build.
             min_rebase_distance (int): The minimum number of revisions needed
                 between the cached checkout revision and HEAD to trigger a
-                rebase to HEAD. Ignored if incremental_build is False.
+                rebase to HEAD. Ignored if use_incremental_cache is False.
         """
         assert manifest, "'manifest' must be set"
         assert remote, "'remote' must be set"
@@ -506,7 +512,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Compute the distance (in revisions) to the cache's manifest revision.
         # Is None if there is no checkout cached.
         cache_distance = float("inf")
-        if min_rebase_distance and incremental_build:
+        if min_rebase_distance and use_incremental_cache:
             cached_revision = self._resolve_cached_revision(path, project)
             if cached_revision:
                 with self.m.context(cwd=path.join(project)):
@@ -526,7 +532,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 remote,
                 name=project,
                 revision=base_manifest_revision,
-                overwrite=incremental_build,
+                overwrite=use_incremental_cache,
             )
 
         for override in overrides:
@@ -534,7 +540,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # Resets the checkout to make sure that nothing remains in the cache
         # from a previous build.
-        if incremental_build:
+        if use_incremental_cache:
             with self.m.context(cwd=path):
                 self.m.jiri.reset()
 
@@ -549,7 +555,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 run_hooks=False,
                 fetch_packages=False,
                 timeout=timeout_secs,
-                gc=incremental_build,
+                gc=True,
             )
 
         for p in patches:

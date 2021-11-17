@@ -614,6 +614,7 @@
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
+      "-gc=true",
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
