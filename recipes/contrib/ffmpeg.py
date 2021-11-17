@@ -35,6 +35,7 @@ def RunSteps(api, props):
 
     staging_dir = api.path.mkdtemp("ffmpeg")
     pkg_dir = staging_dir.join("root")
+    prebuilt_variants = set()
 
     # Build and archive for all targets before uploading any to avoid an
     # incomplete upload.
@@ -53,6 +54,7 @@ def RunSteps(api, props):
                 api.file.ensure_directory("create debug dir", debug_dir)
 
                 for variant in build_results.set_metadata.variants:
+                    prebuilt_variants.add(variant)
                     with api.step.nest(variant):
                         shared_variant_build_dir = build_results.build_dir.join(
                             "%s-%s-shared" % (build.target, variant)
@@ -84,6 +86,14 @@ def RunSteps(api, props):
     api.file.ensure_directory("create docs dir", docs_dir)
     api.file.copy(
         "copy license", ffmpeg_dir.join("LICENSE.md"), docs_dir.join("LICENSE.md")
+    )
+
+    # Create prebuilt_variants.json that includes a list of prebuilt variants.
+    prebuilt_variants_dest = pkg_dir.join("prebuilt_variants.json")
+    api.file.write_json(
+        "create prebuilt_variants.json",
+        prebuilt_variants_dest,
+        {"prebuilt_variants": sorted(prebuilt_variants)},
     )
 
     if api.buildbucket_util.is_tryjob:

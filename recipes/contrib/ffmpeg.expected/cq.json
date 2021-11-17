@@ -3824,6 +3824,36 @@
     "name": "copy license"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"prebuilt_variants\": [\"asan\"]}",
+      "[CLEANUP]/ffmpeg_tmp_1/root/prebuilt_variants.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create prebuilt_variants.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@prebuilt_variants.json@{\"prebuilt_variants\": [\"asan\"]}@@@",
+      "@@@STEP_LOG_END@prebuilt_variants.json@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]
