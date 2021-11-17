@@ -297,6 +297,7 @@ def RunSteps(api, props):
             dry_run=props.dry_run,
             raise_on_failure=False,
             roller_owners=props.owners,
+            include_tryjobs=props.include_tryjobs,
         )
 
         return api.auto_roller.raw_result(change)
@@ -374,7 +375,7 @@ def GenTests(api):
 
     yield (
         test("successful_project_roll")
-        + properties(roll_type="project")
+        + properties(roll_type="project", include_tryjobs={"bucket": ["builder"]})
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",

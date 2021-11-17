@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.fuchsia_roller;
 
+import "google/protobuf/struct.proto";
+
 message InputProperties {
   // Jiri remote manifest project.
   string project = 1;
@@ -57,4 +59,7 @@ message InputProperties {
 
   // Notify option when pushing roll CL.
   string cl_notify_option = 16;
+
+  // Map of bucket to list of extra tryjobs to include.
+  map<string, google.protobuf.ListValue> include_tryjobs = 17;
 }
