@@ -108,6 +108,19 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
+            "global_integration_commit_with_change",
+            tryjob=True,
+            revision="base-revision",
+            repo="integration",
+        )
+        + api.checkout.source_info(source_info)
+        + api.properties(
+            **{"$fuchsia/checkout": {"respect_gitiles_commit_with_gerrit_change": True}}
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
             "global_integration_tryjob", tryjob=True, repo="integration"
         )
         + api.checkout.source_info(source_info)

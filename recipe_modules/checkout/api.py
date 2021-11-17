@@ -224,6 +224,9 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         if props.gitiles_commit.host:
             self._gitiles_commit = props.gitiles_commit
+        self._respect_gitiles_commit_with_gerrit_change = (
+            props.respect_gitiles_commit_with_gerrit_change
+        )
 
     def CheckoutResults(self, *args, **kwargs):
         """Return a CheckoutResults object.
@@ -419,8 +422,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
             change_details = self._get_change_details(gerrit_change)
-            # Always re-resolve HEAD rather than using the base commit resolved
-            # by build_input_resolver, even for integration patches, because we
+            # Re-resolve HEAD rather than using the base commit resolved by
+            # build_input_resolver, even for integration patches, because we
             # want to wait as late as possible to choose a base commit for the
             # checkout. This will make it more likely that we'll catch merge
             # conflicts and other types of collisions between changes.
@@ -434,9 +437,16 @@ class CheckoutApi(recipe_api.RecipeApi):
             # manifests). However, this is extremely rare in practice because
             # since we rarely make changes that simultaneously affect infra and
             # non-infra parts of integration like jiri manifests.
-            base_manifest_revision = self._resolve_branch_head(
-                remote, branch=change_details["branch"]
-            )
+            #
+            # Only skip this resolution if we are specifically allowing a
+            # Gitiles commit to be combined with a Gerrit change.
+            if not (
+                build_input.gitiles_commit.id
+                and self._respect_gitiles_commit_with_gerrit_change
+            ):
+                base_manifest_revision = self._resolve_branch_head(
+                    remote, branch=change_details["branch"]
+                )
 
             current_revision = self._get_current_revision(gerrit_change, change_details)
             if gerrit_change.project not in skip_patch_projects:
@@ -451,7 +461,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             # (which must happen after patching in the gerrit change so we have
             # patches.json locally) so we can expose all patches in the checkout
             # info output property.
-        elif build_input.gitiles_commit.id:
+
+        # Only use the Gitiles commit to resolve the base manifest revision if
+        # it wasn't already resolved in the previous section.
+        if not base_manifest_revision and build_input.gitiles_commit.id:
             commit = build_input.gitiles_commit
             is_manifest_commit = commit.project == project
             if is_manifest_commit:
@@ -484,9 +497,10 @@ class CheckoutApi(recipe_api.RecipeApi):
                         "new_revision": commit.id,
                     }
                 )
-        else:
-            # If we have neither a triggering commit nor a triggering Gerrit
-            # change, just checkout the manifest repository at HEAD.
+        if not base_manifest_revision:
+            # If we haven't resolved the base manifest revision by this point,
+            # we have neither a triggering commit nor a triggering Gerrit
+            # change, so just checkout the manifest repository at HEAD.
             base_manifest_revision = self._resolve_branch_head(remote, "main")
 
         # Compute the distance (in revisions) to the cache's manifest revision.

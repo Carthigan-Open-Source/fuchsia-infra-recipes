@@ -15,4 +15,7 @@ message InputProperties {
   // different repo than the one we want to checkout (as in the fuchsia builds
   // launched by the toolchain recipes).
   buildbucket.v2.GitilesCommit gitiles_commit = 1;
+
+  // Whether to respect a Gitiles commit when set alongside a Gerrit change.
+  bool respect_gitiles_commit_with_gerrit_change = 2;
 }
