@@ -14,7 +14,7 @@ from RECIPE_MODULES.fuchsia.auto_roller.api import (
     PASSED_DRY_RUN_MESSAGE,
 )
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",

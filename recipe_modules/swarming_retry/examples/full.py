@@ -8,7 +8,7 @@ from PB.go.chromium.org.luci.led.job import job as job_pb2
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/status_check",

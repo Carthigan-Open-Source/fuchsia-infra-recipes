@@ -5,7 +5,7 @@
 from PB.go.chromium.org.luci.cq.api.config.v2 import cq as cq_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 
-PYTHON_VERSION_COMPATIBILITY = "PY2+3"
+PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/luci_config",
