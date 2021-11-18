@@ -31,6 +31,8 @@ DEPS = [
     "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/context",
+    "recipe_engine/file",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -137,11 +139,41 @@ def RunSteps(api, props):
                 str(source_version).replace("releases/", ""),
             )
 
-        # Create empty commit to mark the creation of the branch.
+        commit_configs = False
+        if props.incremental_settings_path:
+            incremental_settings_path = integration_root.join(
+                props.incremental_settings_path
+            )
+            api.path.mock_add_paths(incremental_settings_path)
+            # The incremental settings file may not exist depending on the
+            # branch point.
+            if api.path.exists(incremental_settings_path):
+                incremental_settings = api.file.read_json(
+                    "read incremental settings",
+                    incremental_settings_path,
+                )
+                # Disable incremental builds on branches since they thrash the
+                # cache and we do not yet have branch-specific caches to isolate
+                # from main.
+                incremental_settings["disabled"] = True
+                api.file.write_json(
+                    "write incremental settings",
+                    incremental_settings_path,
+                    incremental_settings,
+                )
+                api.step(
+                    "generate configs",
+                    [integration_root.join(props.config_generator_path)],
+                )
+                commit_configs = True
+
+        # Create commit to mark the creation of the branch, possibly including
+        # any config changes from above.
         api.git.commit(
             step_name="create release commit",
             message=create_message,
-            allow_empty=True,
+            allow_empty=not commit_configs,
+            all_files=commit_configs,
         )
         api.git.tag(step_name="tag release", name=str(release_version))
         release_revision = api.git.get_hash()
@@ -275,6 +307,12 @@ def GenTests(api):
             manifest=default_manifest,
             remote=default_remote,
             downstream_builders=["a/b/c"],
+            incremental_settings_path="incremental_settings.json",
+            config_generator_path="gen.sh",
+        )
+        + api.step_data(
+            "create release branch.read incremental settings",
+            api.file.read_json({"disabled": False}),
         )
         + branch_does_not_exist
         + revision_has_no_release_history

@@ -39,4 +39,10 @@ message InputProperties {
 
   // Additional projects in the Jiri checkout to initialize branches for.
   repeated string projects_to_initialize = 10;
+
+  // Path to JSON file with incremental settings.
+  string incremental_settings_path = 11;
+
+  // Path to script which generates configurations.
+  string config_generator_path = 12;
 }

@@ -355,11 +355,74 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/integration/incremental_settings.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "create release branch.read incremental settings",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@incremental_settings.json@{@@@",
+      "@@@STEP_LOG_LINE@incremental_settings.json@  \"disabled\": false@@@",
+      "@@@STEP_LOG_LINE@incremental_settings.json@}@@@",
+      "@@@STEP_LOG_END@incremental_settings.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"disabled\": true}",
+      "[START_DIR]/fuchsia/integration/incremental_settings.json"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "create release branch.write incremental settings",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@incremental_settings.json@{\"disabled\": true}@@@",
+      "@@@STEP_LOG_END@incremental_settings.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/integration/gen.sh"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "create release branch.generate configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "add",
+      "--all"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "create release branch.git add",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "commit",
       "-m",
-      "[release] Initialize branch releases/newbranch to revision foo",
-      "--allow-empty"
+      "[release] Initialize branch releases/newbranch to revision foo"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.create release commit",
