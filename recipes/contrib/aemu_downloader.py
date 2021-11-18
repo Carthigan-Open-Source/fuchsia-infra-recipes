@@ -92,10 +92,6 @@ def RunSteps(api):
                 android_build_id=bid,
                 output_root=download_root,
             )
-            bid_url = (
-                "https://android-build.googleplex.com/builds/branch-dashboard/aosp-emu-master-dev?build_id=%s"
-                % bid
-            )
             # The downloaded artifacts follow the file directory pattern
             # [download_root]/target/artifact. An example would be
             # [download_root]/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip where
@@ -137,7 +133,7 @@ def RunSteps(api):
                     pkg_def.add_file(artifact)
                     api.cipd.create_from_pkg(
                         pkg_def=pkg_def,
-                        refs=["latest", bid, bid_url],
+                        refs=["latest"],
                         tags={"bid": bid},
                     )
 
