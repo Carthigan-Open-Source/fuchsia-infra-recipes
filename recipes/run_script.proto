@@ -10,20 +10,26 @@ message InputProperties {
   // Remote URL of repository to checkout.
   string remote = 1;
 
-  // Whether to checkout `remote` with the repo tool instead of with git.
-  bool checkout_with_repo = 2;
+  // If set, check out this manifest from the remote using Jiri.
+  string jiri_manifest = 2;
+
+  // The Jiri project name for repo containing the manifest.
+  string jiri_project = 3;
+
+  // Whether to checkout `remote` with the repo tool.
+  bool checkout_with_repo = 4;
 
   // Ref to checkout as fallback if build input does not match remote.
-  string fallback_ref = 3;
+  string fallback_ref = 5;
 
   // Set tags on CIPD package(s) based on repo snapshot.
-  bool set_repo_tags = 4;
+  bool set_repo_tags = 6;
 
   // Whether to attempt a roll after the script updates the checkout.
-  bool attempt_roll = 5;
+  bool attempt_roll = 7;
 
   // Properties for roll attempt.
-  RollProperties roll_props = 6;
+  RollProperties roll_props = 8;
 
   message RollProperties {
     // Whether to commit untracked files.
@@ -35,10 +41,10 @@ message InputProperties {
 
   // Whether to expect JSON-style CIPD .yaml manifest. TODO(atyfto): Remove this
   // option after transitioning all users to JSON-style.
-  bool use_json_cipd_yaml_manifest = 7;
+  bool use_json_cipd_yaml_manifest = 9;
 
   // Parameter used to support multiple sequential script execution
-  repeated ScriptConfig script_configs = 8;
+  repeated ScriptConfig script_configs = 10;
 }
 
 message ScriptConfig {

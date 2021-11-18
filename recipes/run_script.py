@@ -12,6 +12,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
+    "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/repo",
@@ -42,6 +43,13 @@ def RunSteps(api, props):
                 props.remote,
                 path=checkout_dir,
                 fallback_ref=props.fallback_ref,
+            )
+        elif props.jiri_manifest:
+            api.checkout.with_options(
+                path=checkout_dir,
+                manifest=props.jiri_manifest,
+                remote=props.remote,
+                project=props.jiri_project,
             )
         else:
             api.git.checkout_from_build_input(
@@ -191,6 +199,22 @@ def GenTests(api):
                 }
             ],
             remote=remote,
+        )
+        + api.buildbucket.ci_build(git_repo=remote)
+    )
+
+    yield (
+        api.status_check.test("ci_with_jiri")
+        + api.properties(
+            script_configs=[
+                {
+                    "script": "run-tests.sh",
+                    "upload_to_cipd": True,
+                }
+            ],
+            remote=remote,
+            jiri_manifest="manifest.xml",
+            jiri_project="manifest",
         )
         + api.buildbucket.ci_build(git_repo=remote)
     )
