@@ -46,12 +46,20 @@ def RunSteps(api, props):
             )
             with api.context(infra_steps=True):
                 shared_build_dir = build_results.build_dir.join(
-                    "%s-shared" % build.target
+                    "%s-novariant-shared" % build.target
                 )
                 lib_dir = pkg_dir.join("arch", build.target, "lib")
                 api.file.ensure_directory("create lib dir", lib_dir)
+                api.file.copy(
+                    "copy libffmpeg.so", shared_build_dir.join("libffmpeg.so"), lib_dir
+                )
                 debug_dir = pkg_dir.join("arch", build.target, "debug")
                 api.file.ensure_directory("create debug dir", debug_dir)
+                api.file.copy(
+                    "copy libffmpeg.so (debug)",
+                    shared_build_dir.join("lib.unstripped", "libffmpeg.so"),
+                    debug_dir,
+                )
 
                 for variant in build_results.set_metadata.variants:
                     prebuilt_variants.add(variant)
