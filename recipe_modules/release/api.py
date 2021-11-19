@@ -130,7 +130,7 @@ class ReleaseApi(recipe_api.RecipeApi):
             the root.
         """
         self.m.file.write_text(
-            "write major number", repo_path.join("MILESTONE"), "%s\n" % str(number)
+            "write major number", repo_path.join("MILESTONE"), "%d\n" % number
         )
 
     def get_current_release_version(self, repo_path):

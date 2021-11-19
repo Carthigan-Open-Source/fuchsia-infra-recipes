@@ -626,7 +626,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
         if not output:
             raise self.m.jiri.NoSuchProjectError(
-                "project %r is not present in the checkout" % str(project_name)
+                "project %r is not present in the checkout" % project_name
             )
         return output[0]
 

@@ -77,7 +77,7 @@ def RunSteps(
             source=goma_server_dir.join("cmd"),
             test_data=["auth_server", "setup_cmd"],
         ):
-            binary_name = api.path.basename(str(item))
+            binary_name = api.path.basename(item)
             with api.context(
                 cwd=goma_server_dir,
                 env={

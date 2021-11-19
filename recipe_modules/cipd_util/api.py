@@ -64,7 +64,7 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
             The CIPDApi.Pin instance_id.
         """
         pkg_def = self.m.cipd.PackageDefinition(
-            package_name=str(pkg_name), package_root=pkg_root, install_mode=install_mode
+            package_name=pkg_name, package_root=pkg_root, install_mode=install_mode
         )
 
         # Mock the existence of the package root directory so `isdir()` will

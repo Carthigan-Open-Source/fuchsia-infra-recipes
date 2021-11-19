@@ -97,7 +97,7 @@ def process_script(api, script_config, props, checkout_dir):
         cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
         script_args += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
-    step_name = "run %s" % str(script_config.script)
+    step_name = "run %s" % script_config.script
     if script_config.script.endswith(".py"):
         # Run python scripts with vpython, rather than system Python, to
         # enable installation of packages via .vpython files.

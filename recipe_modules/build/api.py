@@ -1106,13 +1106,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             if toolchain.source == "cipd":
                 pkgs = self.m.cipd.EnsureFile()
                 pkgs.add_package(
-                    "fuchsia/%s/${platform}" % cipd_package, str(toolchain.version)
+                    "fuchsia/%s/${platform}" % cipd_package, toolchain.version
                 )
                 self.m.cipd.ensure(root_dir, pkgs)
             elif toolchain.source == "isolated":
                 self.m.cas_util.download(
                     step_name="download",
-                    digest=str(toolchain.version),
+                    digest=toolchain.version,
                     output_dir=root_dir,
                 )
             else:  # pragma: no cover

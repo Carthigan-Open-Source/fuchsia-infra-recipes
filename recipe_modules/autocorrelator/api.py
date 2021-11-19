@@ -241,7 +241,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
     def _summary_markdown_path(self, summary_markdown):
         """Write summary markdown to a file and return the Path."""
         path = self.m.path.mkstemp("summary_md")
-        self.m.file.write_text("write summary markdown", path, str(summary_markdown))
+        self.m.file.write_text("write summary markdown", path, summary_markdown)
         return path
 
     @cached_property

@@ -283,7 +283,7 @@ def RunSteps(
                 # Save flutter/fuchsia version, as it is the coordinating version
                 # for debug symbol uploads.
                 if package_project["name"] == "flutter/fuchsia":
-                    flutter_fuchsia_version = str(expected_version)
+                    flutter_fuchsia_version = expected_version
                 changes = api.jiri.edit_manifest(
                     package_project["import_in"],
                     packages=[(package_project["name"], expected_version)],

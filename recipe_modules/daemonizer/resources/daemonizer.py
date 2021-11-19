@@ -70,7 +70,7 @@ def daemonize(cmd, pidfile):
     if pidfile:
         try:
             with open(pidfile, "w") as pid_file:
-                pid_file.write("%s" % str(proc.pid))
+                pid_file.write("%d" % proc.pid)
         except (IOError):
             logging.exception("Unable to write pid to file")
 

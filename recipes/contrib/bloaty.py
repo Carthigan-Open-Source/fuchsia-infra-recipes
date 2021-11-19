@@ -37,7 +37,7 @@ def RunSteps(api, props):
     repo = props.repository or "https://fuchsia.googlesource.com/third_party/bloaty"
     api.build_input_resolver.resolve(default_project_url=repo)
     api.goma.ensure()
-    target_platform = str(props.platform) or api.cipd_util.platform_name
+    target_platform = props.platform or api.cipd_util.platform_name
 
     checkout_root = api.path["start_dir"].join("bloaty_src")
     with api.step.nest("checkout"), api.context(infra_steps=True):
