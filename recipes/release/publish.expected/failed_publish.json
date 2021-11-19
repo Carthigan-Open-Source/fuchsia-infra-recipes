@@ -195,7 +195,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/publish/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/publish/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure publish.install path/to/publish.ensure package directory",
@@ -208,7 +208,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/publish/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/publish/version%3Apinned-version",
       "-ensure-file",
       "path/to/publish version:pinned-version",
       "-max-threads",
@@ -235,7 +235,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/publish/version%3Apinned-version/publish",
+      "[START_DIR]/cipd_tool/path/to/publish/version%3Apinned-version/publish",
       "release",
       "-product-shortname",
       "product",
@@ -258,7 +258,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/publish/version%3Apinned-version/publish",
+      "[START_DIR]/cipd_tool/path/to/publish/version%3Apinned-version/publish",
       "release",
       "-product-shortname",
       "product",

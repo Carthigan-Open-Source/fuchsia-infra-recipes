@@ -306,7 +306,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.install path/to/gcloud.ensure package directory",
@@ -319,7 +319,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version",
       "-ensure-file",
       "path/to/gcloud version:pinned-version",
       "-max-threads",
@@ -348,7 +348,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
       "list-tags",
@@ -613,7 +613,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
       "list-tags",
@@ -878,7 +878,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
       "list-tags",
@@ -1087,7 +1087,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.remove gcloud wrapper",
@@ -1104,7 +1104,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.copy patched gcloud",
@@ -1158,7 +1158,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.ensure kubectl.install path/to/kubectl.ensure package directory",
@@ -1171,7 +1171,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version",
       "-ensure-file",
       "path/to/kubectl version:pinned-version",
       "-max-threads",
@@ -1198,7 +1198,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version/kubectl",
       "patch",
       "-f",
       "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",
@@ -1257,7 +1257,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "redis",
       "instances",
       "describe",
@@ -1278,7 +1278,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "redis",
       "instances",
       "describe",

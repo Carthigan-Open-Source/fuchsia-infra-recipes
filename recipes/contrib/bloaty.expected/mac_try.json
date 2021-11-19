@@ -61,7 +61,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -86,7 +86,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version",
       "-ensure-file",
       "path/to/gerrit version:pinned-version",
       "-max-threads",
@@ -125,7 +125,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "change-detail",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -1545,7 +1545,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1574,7 +1574,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280",
       "-ensure-file",
       "infra/tools/mac_toolchain/${platform} git_revision:e9b1fe29fe21a1cd36428c43ea2aba244bd31280",
       "-max-threads",
@@ -1617,7 +1617,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
       "install",
       "-kind",
       "mac",
@@ -2078,7 +2078,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2107,7 +2107,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
       "-ensure-file",
       "path/to/bqupload version:pinned-version",
       "-max-threads",
@@ -2150,7 +2150,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],

@@ -352,7 +352,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/fxt/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -377,7 +377,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/fxt/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version",
       "-ensure-file",
       "path/to/fxt version:pinned-version",
       "-max-threads",
@@ -416,7 +416,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
       "launch",
       "-gcs-bucket",
       "gcs-bucket",
@@ -454,7 +454,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
       "monitor",
       "-request-id",
       "test-id",
@@ -481,7 +481,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/fxt/version%3Apinned-version/fxt",
+      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
       "cleanup",
       "-workspace",
       "test-ws"

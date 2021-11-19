@@ -129,7 +129,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "shard NAME.ensure jiri.install path/to/jiri.ensure package directory",
@@ -142,7 +142,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
       "-ensure-file",
       "path/to/jiri version:pinned-version",
       "-max-threads",
@@ -169,7 +169,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "package",
       "-vv",
       "-time",
@@ -273,7 +273,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
     "name": "shard NAME.install infra/tools/luci/cas.ensure package directory",
@@ -286,7 +286,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
       "-ensure-file",
       "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
       "-max-threads",
@@ -313,7 +313,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",

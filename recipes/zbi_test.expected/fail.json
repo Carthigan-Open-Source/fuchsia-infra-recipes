@@ -95,7 +95,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -121,7 +121,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version",
       "-ensure-file",
       "path/to/gerrit version:pinned-version",
       "-max-threads",
@@ -161,7 +161,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "change-detail",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -304,7 +304,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -330,7 +330,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
       "-ensure-file",
       "path/to/jiri version:pinned-version",
       "-max-threads",
@@ -370,7 +370,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "init",
       "-vv",
       "-time",
@@ -402,7 +402,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "import",
       "-vv",
       "-time",
@@ -466,7 +466,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "update",
       "-vv",
       "-time",
@@ -528,7 +528,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "patch",
       "-vv",
       "-time",
@@ -564,7 +564,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
       "-time",
@@ -689,7 +689,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "run-hooks",
       "-vv",
       "-time",
@@ -723,7 +723,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
       "-time",
@@ -767,7 +767,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "snapshot",
       "-vv",
       "-time",
@@ -876,7 +876,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
       "-time",
@@ -1466,7 +1466,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1495,7 +1495,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
       "-ensure-file",
       "path/to/bqupload version:pinned-version",
       "-max-threads",
@@ -1538,7 +1538,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],
@@ -1832,7 +1832,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "package",
       "-vv",
       "-time",
@@ -1985,7 +1985,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2010,7 +2010,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
       "-ensure-file",
       "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
       "-max-threads",
@@ -2049,7 +2049,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
@@ -2216,7 +2216,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
@@ -2361,7 +2361,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "package",
       "-vv",
       "-time",
@@ -2468,7 +2468,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
@@ -2568,7 +2568,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2593,7 +2593,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin",
       "-ensure-file",
       "infra/tools/luci/swarming/${platform} swarming_module_pin",
       "-max-threads",
@@ -2632,7 +2632,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "spawn-tasks",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -2831,7 +2831,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "spawn-tasks",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -3033,7 +3033,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "spawn-tasks",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -3224,7 +3224,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "collect",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -3482,7 +3482,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "spawn-tasks",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -3689,7 +3689,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "spawn-tasks",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -3899,7 +3899,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "spawn-tasks",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -4090,7 +4090,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "collect",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -4524,7 +4524,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4549,7 +4549,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version",
       "-ensure-file",
       "path/to/autocorrelator version:pinned-version",
       "-max-threads",
@@ -4588,7 +4588,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/builder",
@@ -4674,7 +4674,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-ci",
       "-base-commit",
       "a491082dc1b632bbcd60ba3618d20b503c2de738",

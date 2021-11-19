@@ -517,7 +517,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
@@ -553,7 +553,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
       "-ensure-file",
       "path/to/bqupload version:pinned-version",
       "-max-threads",
@@ -603,7 +603,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
@@ -1102,7 +1102,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:23Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],

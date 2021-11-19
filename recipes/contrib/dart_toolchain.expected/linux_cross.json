@@ -1689,7 +1689,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1718,7 +1718,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
       "-ensure-file",
       "path/to/bqupload version:pinned-version",
       "-max-threads",
@@ -1761,7 +1761,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],

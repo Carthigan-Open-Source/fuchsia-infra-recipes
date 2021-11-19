@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure gcloud.install path/to/gcloud.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version",
       "-ensure-file",
       "path/to/gcloud version:pinned-version",
       "-max-threads",
@@ -88,7 +88,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud"
     ],
     "infra_step": true,
     "name": "remove gcloud wrapper"
@@ -102,7 +102,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud"
     ],
     "infra_step": true,
     "name": "copy patched gcloud"
@@ -150,7 +150,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure kubectl.install path/to/kubectl.ensure package directory",
@@ -163,7 +163,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version",
       "-ensure-file",
       "path/to/kubectl version:pinned-version",
       "-max-threads",
@@ -190,7 +190,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/kubectl/version%3Apinned-version/kubectl",
+      "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version/kubectl",
       "version"
     ],
     "name": "retrieve kubectl version",

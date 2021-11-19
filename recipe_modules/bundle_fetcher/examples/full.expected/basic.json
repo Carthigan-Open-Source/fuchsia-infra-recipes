@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/bundle_fetcher/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/bundle_fetcher/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure bundle_fetcher.install path/to/bundle_fetcher.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/bundle_fetcher/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/bundle_fetcher/version%3Apinned-version",
       "-ensure-file",
       "path/to/bundle_fetcher version:pinned-version",
       "-max-threads",
@@ -82,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
+      "[START_DIR]/cipd_tool/path/to/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
       "download",
       "-build_ids",
       "123,345",

@@ -78,7 +78,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/bsdtar/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure bsdtar.install path/to/bsdtar.ensure package directory",
@@ -91,7 +91,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/bsdtar/version%3Apinned-version",
       "-ensure-file",
       "path/to/bsdtar version:pinned-version",
       "-max-threads",
@@ -118,7 +118,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version/bsdtar",
+      "[START_DIR]/cipd_tool/path/to/bsdtar/version%3Apinned-version/bsdtar",
       "--create",
       "-f",
       "[CLEANUP]/tar-example_tmp_1/more.tar.gz",
@@ -142,7 +142,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bsdtar/version%3Apinned-version/bsdtar",
+      "[START_DIR]/cipd_tool/path/to/bsdtar/version%3Apinned-version/bsdtar",
       "--extract",
       "--verbose",
       "-f",

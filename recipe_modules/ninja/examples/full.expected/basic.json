@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure ninja.install path/to/ninja.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version",
       "-ensure-file",
       "path/to/ninja version:pinned-version",
       "-max-threads",
@@ -88,7 +88,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/build",
       "-j",

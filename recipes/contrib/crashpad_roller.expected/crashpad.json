@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure jiri.install path/to/jiri.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
       "-ensure-file",
       "path/to/jiri version:pinned-version",
       "-max-threads",
@@ -82,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "init",
       "-vv",
       "-time",
@@ -98,7 +98,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "import",
       "-vv",
       "-time",
@@ -130,7 +130,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "update",
       "-vv",
       "-time",
@@ -161,7 +161,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "manifest",
       "-vv",
       "-time",
@@ -183,7 +183,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "edit",
       "-vv",
       "-time",
@@ -254,7 +254,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "crashpad.ensure gitiles.install path/to/gitiles.ensure package directory",
@@ -267,7 +267,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version",
       "-ensure-file",
       "path/to/gitiles version:pinned-version",
       "-max-threads",
@@ -294,7 +294,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version/gitiles",
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version/gitiles",
       "log",
       "-json-output",
       "/path/to/tmp/json",
@@ -718,7 +718,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "manifest",
       "-vv",
       "-time",
@@ -740,7 +740,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "edit",
       "-vv",
       "-time",
@@ -767,7 +767,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "manifest",
       "-vv",
       "-time",
@@ -789,7 +789,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/jiri/version%3Apinned-version/jiri",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "edit",
       "-vv",
       "-time",
@@ -937,7 +937,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -951,7 +951,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version",
       "-ensure-file",
       "path/to/gerrit version:pinned-version",
       "-max-threads",
@@ -979,7 +979,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "change-query",
       "-host",
       "https://integration-review.googlesource.com",
@@ -1045,7 +1045,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "change-detail",
       "-host",
       "https://integration-review.googlesource.com",

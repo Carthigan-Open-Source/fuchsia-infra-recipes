@@ -92,7 +92,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -117,7 +117,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version",
       "-ensure-file",
       "path/to/autocorrelator version:pinned-version",
       "-max-threads",
@@ -156,7 +156,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-ci",
       "-base-commit",
       "foo",
@@ -232,7 +232,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/foo.x64",
@@ -333,7 +333,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/builder",

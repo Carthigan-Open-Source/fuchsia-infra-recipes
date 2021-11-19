@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/bigquery/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/bigquery/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure bigquery.install path/to/bigquery.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/bigquery/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/bigquery/version%3Apinned-version",
       "-ensure-file",
       "path/to/bigquery version:pinned-version",
       "-max-threads",
@@ -82,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bigquery/version%3Apinned-version/bigquery",
+      "[START_DIR]/cipd_tool/path/to/bigquery/version%3Apinned-version/bigquery",
       "query",
       "-project",
       "cloud-project",

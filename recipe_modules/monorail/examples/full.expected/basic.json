@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/monorail/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure monorail.install path/to/monorail.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/monorail/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version",
       "-ensure-file",
       "path/to/monorail version:pinned-version",
       "-max-threads",
@@ -82,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/monorail/version%3Apinned-version/monorail",
+      "[START_DIR]/cipd_tool/path/to/monorail/version%3Apinned-version/monorail",
       "new-issue",
       "-summary",
       "Bug title",

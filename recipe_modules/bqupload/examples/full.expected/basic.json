@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure bqupload.install path/to/bqupload.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version",
       "-ensure-file",
       "path/to/bqupload version:pinned-version",
       "-max-threads",
@@ -82,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/bqupload/version%3Apinned-version/bqupload",
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
       "gcloud_project.dataset.table",
       "{\"Name\": \"Name\", \"Value\": 1}\n{\"Name\": \"Other Name\", \"Value\": 2}"
     ],

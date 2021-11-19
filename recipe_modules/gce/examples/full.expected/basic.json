@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00"
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00"
     ],
     "infra_step": true,
     "luci_context": {
@@ -37,7 +37,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00",
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00",
       "-ensure-file",
       "fuchsia/gce_mediator/client/gcem_client g3-revision:gce-mediator-client_20210405_RC00",
       "-max-threads",
@@ -75,7 +75,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00/gcem_client",
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00/gcem_client",
       "create-image",
       "-host",
       "http://gce-endpoint",

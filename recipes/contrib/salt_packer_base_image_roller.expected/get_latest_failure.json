@@ -671,7 +671,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -696,7 +696,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version",
       "-ensure-file",
       "path/to/gcloud version:pinned-version",
       "-max-threads",
@@ -737,7 +737,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "compute",
       "images",
       "describe-from-family",

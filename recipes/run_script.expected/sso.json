@@ -119,7 +119,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
@@ -145,7 +145,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version",
       "-ensure-file",
       "path/to/repo version:pinned-version",
       "-max-threads",
@@ -185,7 +185,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version/repo",
       "init",
       "--manifest-url",
       "sso://fuchsia/foo",
@@ -213,7 +213,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version/repo",
       "sync"
     ],
     "cwd": "[START_DIR]/checkout",
@@ -599,7 +599,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
@@ -625,7 +625,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version",
       "-ensure-file",
       "path/to/gerrit version:pinned-version",
       "-max-threads",
@@ -665,7 +665,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "change-query",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -767,7 +767,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gerrit/version%3Apinned-version/gerrit",
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "change-detail",
       "-host",
       "https://fuchsia-review.googlesource.com",

@@ -81,7 +81,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -106,7 +106,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version",
       "-ensure-file",
       "path/to/repo version:pinned-version",
       "-max-threads",
@@ -145,7 +145,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version/repo",
       "init",
       "--manifest-url",
       "https://fuchsia.googlesource.com/manifest",
@@ -169,7 +169,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version/repo",
       "sync"
     ],
     "infra_step": true,
@@ -194,7 +194,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version/repo",
       "list"
     ],
     "infra_step": true,

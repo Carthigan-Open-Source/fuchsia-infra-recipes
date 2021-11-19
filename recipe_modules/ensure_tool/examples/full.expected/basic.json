@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/tool/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/tool/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure tool.install path/to/tool.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/tool/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/tool/version%3Apinned-version",
       "-ensure-file",
       "path/to/tool version:pinned-version",
       "-max-threads",

@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/luci-auth/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/luci-auth/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure luci-auth.install path/to/luci-auth.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/luci-auth/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/luci-auth/version%3Apinned-version",
       "-ensure-file",
       "path/to/luci-auth version:pinned-version",
       "-max-threads",
@@ -123,7 +123,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/aemu/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure aemu.install path/to/aemu.ensure package directory",
@@ -136,7 +136,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/aemu/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version",
       "-ensure-file",
       "path/to/aemu version:pinned-version",
       "-max-threads",
@@ -163,28 +163,28 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/luci-auth/version%3Apinned-version/luci-auth",
+      "[START_DIR]/cipd_tool/path/to/luci-auth/version%3Apinned-version/luci-auth",
       "context",
       "-scopes",
       "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/androidbuild.internal",
       "-act-as-service-account",
       "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
       "--",
-      "[CACHE]/cipd/path/to/aemu/version%3Apinned-version/aemu",
+      "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
       "-find_bid"
     ],
     "name": "find bid"
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/luci-auth/version%3Apinned-version/luci-auth",
+      "[START_DIR]/cipd_tool/path/to/luci-auth/version%3Apinned-version/luci-auth",
       "context",
       "-scopes",
       "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/androidbuild.internal",
       "-act-as-service-account",
       "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
       "--",
-      "[CACHE]/cipd/path/to/aemu/version%3Apinned-version/aemu",
+      "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
       "-bid",
       "12345",
       "-output",

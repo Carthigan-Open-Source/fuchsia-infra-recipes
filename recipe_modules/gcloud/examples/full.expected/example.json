@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure gcloud.install path/to/gcloud.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version",
       "-ensure-file",
       "path/to/gcloud version:pinned-version",
       "-max-threads",
@@ -84,7 +84,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "alpha",
       "remote-build-execution",
       "worker-pools",
@@ -98,7 +98,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "help"
     ],
     "name": "gcloud help"
@@ -107,7 +107,7 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
       "describe",
@@ -123,7 +123,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud"
     ],
     "infra_step": true,
     "name": "remove gcloud wrapper"
@@ -137,7 +137,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
-      "[CACHE]/cipd/path/to/gcloud/version%3Apinned-version/bin/gcloud"
+      "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/bin/gcloud"
     ],
     "infra_step": true,
     "name": "copy patched gcloud"

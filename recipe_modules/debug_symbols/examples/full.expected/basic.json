@@ -83,7 +83,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "upload debug symbols.ensure debugsyms.install path/to/debugsyms.ensure package directory",
@@ -96,7 +96,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version",
       "-ensure-file",
       "path/to/debugsyms version:pinned-version",
       "-max-threads",
@@ -123,7 +123,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version/debugsyms",
+      "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version/debugsyms",
       "upload",
       "-bucket",
       "foo",
@@ -137,7 +137,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/debugsyms/version%3Apinned-version/debugsyms",
+      "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version/debugsyms",
       "upload",
       "-bucket",
       "bar",

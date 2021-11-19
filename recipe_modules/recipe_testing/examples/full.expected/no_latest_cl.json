@@ -395,7 +395,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
@@ -409,7 +409,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version",
       "-ensure-file",
       "path/to/gitiles version:pinned-version",
       "-max-threads",
@@ -437,7 +437,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version/gitiles",
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version/gitiles",
       "log",
       "-json-output",
       "/path/to/tmp/json",
@@ -1185,7 +1185,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
     "name": "launch/collect.0.install infra/tools/luci/swarming.ensure package directory",
@@ -1198,7 +1198,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin",
       "-ensure-file",
       "infra/tools/luci/swarming/${platform} swarming_module_pin",
       "-max-threads",
@@ -1225,7 +1225,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "collect",
       "-server",
       "https://example.swarmingserver.appspot.com",

@@ -247,7 +247,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/buildsetlookup/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/buildsetlookup/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "lookup builds.ensure buildsetlookup.install path/to/buildsetlookup.ensure package directory",
@@ -260,7 +260,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/buildsetlookup/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/buildsetlookup/version%3Apinned-version",
       "-ensure-file",
       "path/to/buildsetlookup version:pinned-version",
       "-max-threads",
@@ -294,7 +294,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/buildsetlookup/version%3Apinned-version/buildsetlookup",
+      "[START_DIR]/cipd_tool/path/to/buildsetlookup/version%3Apinned-version/buildsetlookup",
       "-builder-id",
       "a/b/c",
       "-build-set",
@@ -316,7 +316,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/buildsetlookup/version%3Apinned-version/buildsetlookup",
+      "[START_DIR]/cipd_tool/path/to/buildsetlookup/version%3Apinned-version/buildsetlookup",
       "-builder-id",
       "d/e/f",
       "-build-set",

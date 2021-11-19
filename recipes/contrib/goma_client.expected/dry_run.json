@@ -882,7 +882,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gn/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gn/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/goma/client",
     "infra_step": true,
@@ -908,7 +908,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gn/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gn/version%3Apinned-version",
       "-ensure-file",
       "path/to/gn version:pinned-version",
       "-max-threads",
@@ -948,7 +948,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gn/version%3Apinned-version/gn",
+      "[START_DIR]/cipd_tool/path/to/gn/version%3Apinned-version/gn",
       "--root=[START_DIR]/goma/client",
       "gen",
       "[START_DIR]/goma/client/out/Release",
@@ -1031,7 +1031,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/goma/client",
     "infra_step": true,
@@ -1057,7 +1057,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version",
       "-ensure-file",
       "path/to/ninja version:pinned-version",
       "-max-threads",
@@ -1103,7 +1103,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[CACHE]/cipd/path/to/ninja/version%3Apinned-version/ninja",
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/goma/client/out/Release"
     ],

@@ -92,7 +92,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
@@ -118,7 +118,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version",
       "-ensure-file",
       "path/to/repo version:pinned-version",
       "-max-threads",
@@ -158,7 +158,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version/repo",
       "init",
       "--manifest-url",
       "https://fuchsia.googlesource.com/foo",
@@ -186,7 +186,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version/repo",
       "sync"
     ],
     "cwd": "[START_DIR]/checkout",
@@ -268,7 +268,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/repo/version%3Apinned-version/repo",
+      "[START_DIR]/cipd_tool/path/to/repo/version%3Apinned-version/repo",
       "list"
     ],
     "cwd": "[START_DIR]/checkout",

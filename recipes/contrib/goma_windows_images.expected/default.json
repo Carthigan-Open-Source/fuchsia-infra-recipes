@@ -170,7 +170,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -195,7 +195,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version",
       "-ensure-file",
       "path/to/gsutil version:pinned-version",
       "-max-threads",
@@ -238,7 +238,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/path/to/gsutil/version%3Apinned-version/gsutil",
+      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",

@@ -54,7 +54,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version"
     ],
     "infra_step": true,
     "luci_context": {
@@ -79,7 +79,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version",
       "-ensure-file",
       "path/to/gitiles version:pinned-version",
       "-max-threads",
@@ -118,7 +118,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/gitiles/version%3Apinned-version/gitiles",
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version/gitiles",
       "log",
       "-json-output",
       "/path/to/tmp/json",

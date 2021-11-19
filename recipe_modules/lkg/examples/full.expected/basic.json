@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/lkg/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/lkg/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure lkg.install path/to/lkg.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/lkg/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/lkg/version%3Apinned-version",
       "-ensure-file",
       "path/to/lkg version:pinned-version",
       "-max-threads",
@@ -82,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/lkg/version%3Apinned-version/lkg",
+      "[START_DIR]/cipd_tool/path/to/lkg/version%3Apinned-version/lkg",
       "revision",
       "-search-range",
       "100",
@@ -97,7 +97,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/lkg/version%3Apinned-version/lkg",
+      "[START_DIR]/cipd_tool/path/to/lkg/version%3Apinned-version/lkg",
       "build",
       "-builder",
       "fuchsia/global.ci/core.x64-release",

@@ -42,7 +42,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/path/to/size_diff/version%3Apinned-version"
+      "[START_DIR]/cipd_tool/path/to/size_diff/version%3Apinned-version"
     ],
     "infra_step": true,
     "name": "ensure size_diff.install path/to/size_diff.ensure package directory",
@@ -55,7 +55,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/path/to/size_diff/version%3Apinned-version",
+      "[START_DIR]/cipd_tool/path/to/size_diff/version%3Apinned-version",
       "-ensure-file",
       "path/to/size_diff version:pinned-version",
       "-max-threads",
@@ -82,7 +82,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/path/to/size_diff/version%3Apinned-version/size_diff",
+      "[START_DIR]/cipd_tool/path/to/size_diff/version%3Apinned-version/size_diff",
       "ci",
       "-gitiles-remote",
       "https://fuchsia.googlesource.com/project",

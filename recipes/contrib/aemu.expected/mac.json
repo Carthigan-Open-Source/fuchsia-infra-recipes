@@ -39,7 +39,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/version%3A2.8"
     ],
     "infra_step": true,
     "luci_context": {
@@ -64,7 +64,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/version%3A2.8",
       "-ensure-file",
       "fuchsia/third_party/repo version:2.8",
       "-max-threads",
@@ -130,7 +130,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8/repo",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/version%3A2.8/repo",
       "init",
       "-u",
       "https://android.googlesource.com/platform/manifest",
@@ -154,7 +154,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8/repo",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/repo/version%3A2.8/repo",
       "sync",
       "-j8"
     ],
@@ -194,7 +194,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
     ],
     "infra_step": true,
     "luci_context": {
@@ -219,7 +219,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280",
       "-ensure-file",
       "infra/tools/mac_toolchain/${platform} git_revision:e9b1fe29fe21a1cd36428c43ea2aba244bd31280",
       "-max-threads",
@@ -258,7 +258,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
       "install",
       "-kind",
       "mac",
@@ -522,7 +522,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
     "luci_context": {
@@ -547,7 +547,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
       "-ensure-file",
       "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
       "-max-threads",
@@ -586,7 +586,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
