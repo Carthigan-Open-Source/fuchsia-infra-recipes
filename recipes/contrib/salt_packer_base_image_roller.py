@@ -11,7 +11,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",
-    "fuchsia/build_input_resolver",
     "fuchsia/gcloud",
     "fuchsia/gerrit",
     "fuchsia/git",
@@ -35,14 +34,9 @@ PROPERTIES = {
 
 
 def RunSteps(api, repo, dry_run):
-    # Resolve the build input to always contain a Gitiles commit.
-    api.build_input_resolver.resolve(default_project_url=repo)
-
+    salt_path = api.path["start_dir"].join("salt")
     with api.step.nest("checkout"):
-        salt_path = api.path["start_dir"].join("salt")
-        revision = api.git.checkout_commit(
-            api.buildbucket.build.input.gitiles_commit, path=salt_path
-        )
+        revision = api.git.checkout_from_build_input(salt_path, repo)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):
