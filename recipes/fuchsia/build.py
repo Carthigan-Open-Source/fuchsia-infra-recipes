@@ -311,7 +311,7 @@ def postprocess_build(
             namespace=upload_namespace,
         )
 
-    build_results.check_binary_sizes()
+    binary_sizes = build_results.check_binary_sizes()
     if spec.build.run_codesize:
         build_results.generate_codesize_report()
 
@@ -449,6 +449,16 @@ def postprocess_build(
                 upload_namespace,
             )
 
+    if spec.build.size_diff_ci_bucket and binary_sizes:
+        # Run this step as late as possible to increase the odds that a baseline
+        # CI build is found.
+        build_results.compute_size_diff(
+            api.sso.sso_to_https(spec.checkout.remote),
+            checkout.integration_revision,
+            spec.build.size_diff_ci_bucket,
+            binary_sizes,
+        )
+
 
 def parent_build_url(api, parent_id):
     if parent_id.isdigit():
@@ -520,6 +530,7 @@ def GenTests(api):
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         gce_mediator=None,
+        size_diff_ci_bucket=None,
         run_codesize=False,
         build_timeout_secs=0,
         # We rely on the buildbucket test API using this same
@@ -563,6 +574,7 @@ def GenTests(api):
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
                     run_codesize=run_codesize,
+                    size_diff_ci_bucket=size_diff_ci_bucket,
                 ),
                 test=test_spec,
                 gcs_bucket=gcs_bucket,
@@ -631,12 +643,34 @@ def GenTests(api):
         test("default_cq", tryjob=True)
         + properties(
             gcs_bucket="fuchsia-infra",
+            size_diff_ci_bucket="ci",
             run_codesize=True,
             run_tests=True,
             max_attempts_per_test=5,
             build_timeout_secs=120 * 60,
         )
         + api.build.create_shards()
+        + api.step_data(
+            "compute size diff.diff ci",
+            api.json.output(
+                {
+                    "component_diffs": [
+                        {
+                            "name": "componentA",
+                            "baseline_size": 16,
+                            "size": 32,
+                            "size_diff": 16,
+                            "budget": 48,
+                            "creep_budget": 8,
+                            "budget_exceeded": False,
+                            "creep_budget_exceeded": True,
+                        },
+                    ],
+                    "creep_budget_exceeded": True,
+                    "baseline_build_id": 123456,
+                }
+            ),
+        )
     )
 
     # Test that max_attempts_per_test is ignored if no affected tests are

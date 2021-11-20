@@ -118,6 +118,10 @@ message Fuchsia {
 
     // Whether to generate codesize report.
     bool run_codesize = 10;
+
+    // CI bucket of the builder to use for size diffing. This field controls
+    // whether a size diff will be computed.
+    string size_diff_ci_bucket = 11;
   }
 
   // Describes how to test Fuchsia.

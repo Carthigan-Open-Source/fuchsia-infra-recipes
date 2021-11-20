@@ -19,6 +19,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -53,6 +54,14 @@ PROPERTIES = {
     "incremental": Property(
         kind=bool, help="Whether to build incrementally", default=False
     ),
+    "use_old_symbolizer": Property(
+        kind=bool, help="Whether to use the old symbolizer", default=False
+    ),
+    "size_diff_ci_bucket": Property(
+        kind=str,
+        help="CI bucket to use for size diff.",
+        default=None,
+    ),
 }
 
 
@@ -65,6 +74,8 @@ def RunSteps(
     extract_artifacts,
     sdk_id,
     incremental,
+    use_old_symbolizer,
+    size_diff_ci_bucket,
 ):
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
@@ -109,7 +120,14 @@ def RunSteps(
     # pylint: enable=pointless-statement
 
     try:
-        build_results.check_binary_sizes()
+        binary_sizes = build_results.check_binary_sizes()
+        if size_diff_ci_bucket:
+            build_results.compute_size_diff(
+                "https://fuchsia.googlesource.com/integration",
+                "basecommit",
+                size_diff_ci_bucket,
+                binary_sizes,
+            )
     except api.step.StepFailure:
         pass
 
@@ -164,6 +182,28 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default_cq", tryjob=True)
         + api.build.create_shards(with_multipliers=True)
+        + api.properties(size_diff_ci_bucket="ci")
+        + api.step_data(
+            "compute size diff.diff ci",
+            api.json.output(
+                {
+                    "component_diffs": [
+                        {
+                            "name": "componentA",
+                            "baseline_size": 16,
+                            "size": 32,
+                            "size_diff": 16,
+                            "budget": 48,
+                            "creep_budget": 8,
+                            "budget_exceeded": False,
+                            "creep_budget_exceeded": True,
+                        },
+                    ],
+                    "creep_budget_exceeded": True,
+                    "baseline_build_id": 123456,
+                }
+            ),
+        )
     )
 
     yield (

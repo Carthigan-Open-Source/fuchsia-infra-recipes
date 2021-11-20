@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/rbe",
     "fuchsia/recipe_testing",
+    "fuchsia/size_diff",
     "fuchsia/tar",
     "fuchsia/testsharder",
     "fuchsia/utils",

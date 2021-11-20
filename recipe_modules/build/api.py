@@ -20,6 +20,7 @@ from recipe_engine import recipe_api
 
 from .orchestration_inputs import _TestOrchestrationInputs
 
+from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     context as context_pb2,
     set_artifacts as fint_set_artifacts_pb2,
@@ -249,6 +250,38 @@ class _FuchsiaBuildResults(object):
                     sizes_json, indent=2
                 )
                 raise self._api.step.StepFailure("binary size checks failed")
+            return sizes_json
+
+    def compute_size_diff(
+        self,
+        gitiles_remote,
+        base_commit,
+        ci_bucket,
+        binary_sizes,
+    ):
+        """Attempts to compute the size diff against the matching CI builder.
+
+        Args:
+            gitiles_remote (str): Gitiles remote for base commit.
+            base_commit (str): Base commit as sha1.
+            ci_bucket (str): Bucket name of the CI builder to inspect.
+            binary_sizes (dict): Input binary sizes object.
+
+        Returns:
+            dict: Binary size diff.
+        """
+        with self._api.step.nest("compute size diff"):
+            return self._api.size_diff.ci(
+                "diff ci",
+                gitiles_remote,
+                base_commit,
+                builder_pb2.BuilderID(
+                    project=self._api.buildbucket.build.builder.project,
+                    bucket=ci_bucket,
+                    builder=self._api.buildbucket.build.builder.builder,
+                ),
+                self._api.json.input(binary_sizes),
+            )
 
     def generate_codesize_report(self):
         """Generates a codesize report and presents the output JSON."""
