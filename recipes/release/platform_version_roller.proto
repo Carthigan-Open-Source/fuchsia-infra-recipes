@@ -1,0 +1,31 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.platform_version_roller;
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote integration manifest repository.
+  string remote = 3;
+
+  // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
+  bool dry_run = 4;
+
+  // Notify option when pushing roll CL.
+  string cl_notify_option = 5;
+
+  // Whether to make roll Change-Ids unique to the build.
+  bool create_unique_change_id = 6;
+
+  // Path to a fint parameters file within the fuchsia checkout. If set will use
+  // `fint set` instead of `gn gen`.
+  string fint_params_path = 7;
+}
