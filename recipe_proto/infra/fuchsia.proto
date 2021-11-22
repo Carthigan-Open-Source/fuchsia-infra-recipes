@@ -122,6 +122,10 @@ message Fuchsia {
     // CI bucket of the builder to use for size diffing. This field controls
     // whether a size diff will be computed.
     string size_diff_ci_bucket = 11;
+
+    // CI builder name of the builder to use for size diffing. This can be set
+    // to override the default of using the current builder's name.
+    string size_diff_ci_builder = 12;
   }
 
   // Describes how to test Fuchsia.

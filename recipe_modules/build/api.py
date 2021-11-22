@@ -258,6 +258,7 @@ class _FuchsiaBuildResults(object):
         base_commit,
         ci_bucket,
         binary_sizes,
+        ci_builder=None,
     ):
         """Attempts to compute the size diff against the matching CI builder.
 
@@ -266,6 +267,8 @@ class _FuchsiaBuildResults(object):
             base_commit (str): Base commit as sha1.
             ci_bucket (str): Bucket name of the CI builder to inspect.
             binary_sizes (dict): Input binary sizes object.
+            ci_builder (str): Builder name of the CI builder to inspect.
+              Defaults to the current builder's name.
 
         Returns:
             dict: Binary size diff.
@@ -278,7 +281,7 @@ class _FuchsiaBuildResults(object):
                 builder_pb2.BuilderID(
                     project=self._api.buildbucket.build.builder.project,
                     bucket=ci_bucket,
-                    builder=self._api.buildbucket.build.builder.builder,
+                    builder=ci_builder or self._api.buildbucket.build.builder.builder,
                 ),
                 self._api.json.input(binary_sizes),
             )

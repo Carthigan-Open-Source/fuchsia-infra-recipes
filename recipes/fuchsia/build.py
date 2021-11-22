@@ -457,6 +457,7 @@ def postprocess_build(
             checkout.integration_revision,
             spec.build.size_diff_ci_bucket,
             binary_sizes,
+            ci_builder=spec.build.size_diff_ci_builder,
         )
 
 
