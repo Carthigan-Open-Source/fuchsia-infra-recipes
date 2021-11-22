@@ -217,21 +217,22 @@ def initialize_project_branches(api, target_branch, projects, dryrun):
     """
     for project in projects:
         with api.step.nest(project):
-            project_info = api.jiri.project(
+            project_info_list = api.jiri.project(
                 projects=[project],
                 list_remote=True,
-            ).json.output[0]
-            gerrit_host = api.jiri.read_manifest_element(
-                project_info["manifest"], "project", project
-            )["gerrithost"]
-            if not dryrun:
-                api.gerrit.create_branch(
-                    name="create branch",
-                    host=gerrit_host,
-                    project=project,
-                    ref=target_branch,
-                    revision=project_info["revision"],
-                )
+            ).json.output
+            for project_info in project_info_list:
+                gerrit_host = api.jiri.read_manifest_element(
+                    project_info["manifest"], "project", project
+                )["gerrithost"]
+                if not dryrun:
+                    api.gerrit.create_branch(
+                        name="create branch",
+                        host=gerrit_host,
+                        project=project,
+                        ref=target_branch,
+                        revision=project_info["revision"],
+                    )
 
 
 def GenTests(api):
