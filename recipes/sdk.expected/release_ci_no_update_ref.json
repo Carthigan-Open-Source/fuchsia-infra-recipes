@@ -2203,7 +2203,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://###BUCKET###/builds/9876543210/build-archive.tgz",
-      "gs://###OTHER_DEV_BUCKET###/development/0.20191018.0.1/images/###OTHER_SDK_IMAGE###.tgz"
+      "gs://fuchsia/development/0.20191018.0.1/images/###OTHER_SDK_IMAGE###.tgz"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2221,7 +2221,7 @@
     "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###OTHER_DEV_BUCKET###/development/0.20191018.0.1/images/%23%23%23OTHER_SDK_IMAGE%23%23%23.tgz@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/fuchsia/development/0.20191018.0.1/images/%23%23%23OTHER_SDK_IMAGE%23%23%23.tgz@@@"
     ]
   },
   {
@@ -2235,7 +2235,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://###BUCKET###/builds/9876543210/packages.tar.gz",
-      "gs://###OTHER_DEV_BUCKET###/development/0.20191018.0.1/packages/###OTHER_SDK_IMAGE###.tar.gz"
+      "gs://fuchsia/development/0.20191018.0.1/packages/###OTHER_SDK_IMAGE###.tar.gz"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2253,7 +2253,7 @@
     "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.gsutil cp (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###OTHER_DEV_BUCKET###/development/0.20191018.0.1/packages/%23%23%23OTHER_SDK_IMAGE%23%23%23.tar.gz@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/fuchsia/development/0.20191018.0.1/packages/%23%23%23OTHER_SDK_IMAGE%23%23%23.tar.gz@@@"
     ]
   },
   {
@@ -2274,7 +2274,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://###BUCKET###/builds/123456789/build-archive.tgz",
-      "gs://###DEV_BUCKET###/development/0.20191018.0.1/images/###SDK_IMAGE###.tgz"
+      "gs://fuchsia/development/0.20191018.0.1/images/###SDK_IMAGE###.tgz"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2292,7 +2292,7 @@
     "name": "relocate sdk image(s).###SDK_IMAGE###.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###DEV_BUCKET###/development/0.20191018.0.1/images/%23%23%23SDK_IMAGE%23%23%23.tgz@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/fuchsia/development/0.20191018.0.1/images/%23%23%23SDK_IMAGE%23%23%23.tgz@@@"
     ]
   },
   {
@@ -2306,7 +2306,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://###BUCKET###/builds/123456789/packages.tar.gz",
-      "gs://###DEV_BUCKET###/development/0.20191018.0.1/packages/###SDK_IMAGE###.tar.gz"
+      "gs://fuchsia/development/0.20191018.0.1/packages/###SDK_IMAGE###.tar.gz"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2324,7 +2324,7 @@
     "name": "relocate sdk image(s).###SDK_IMAGE###.gsutil cp (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###DEV_BUCKET###/development/0.20191018.0.1/packages/%23%23%23SDK_IMAGE%23%23%23.tar.gz@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/fuchsia/development/0.20191018.0.1/packages/%23%23%23SDK_IMAGE%23%23%23.tar.gz@@@"
     ]
   },
   {

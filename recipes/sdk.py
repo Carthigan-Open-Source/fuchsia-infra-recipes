@@ -133,7 +133,7 @@ def fetch_sdk_artifacts(api, checkout_root, builds):
                 )
 
 
-def relocate_artifacts(api, builds, companion_images, sdk_id):
+def relocate_artifacts(api, builds, companion_images, sdk_id, gcs_bucket):
     def relocate_artifact(api, src_bucket, dst_bucket, src_path, dst_path):
         api.gsutil.copy(
             src_bucket=src_bucket,
@@ -146,8 +146,8 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
 
     with api.step.nest("relocate sdk image(s)"):
         for build in builds:
-            image_name, image_bucket = next(
-                (image.name, image.bucket)
+            image_name = next(
+                image.name
                 for image in companion_images
                 if image.builder == build.builder.builder
             )
@@ -157,7 +157,7 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
                 relocate_artifact(
                     api=api,
                     src_bucket=build_gcs_bucket,
-                    dst_bucket=image_bucket,
+                    dst_bucket=gcs_bucket,
                     src_path="builds/%s/build-archive.tgz" % build.id,
                     dst_path="development/%s/images/%s.tgz" % (sdk_id, image_name),
                 )
@@ -165,7 +165,7 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
                 relocate_artifact(
                     api=api,
                     src_bucket=build_gcs_bucket,
-                    dst_bucket=image_bucket,
+                    dst_bucket=gcs_bucket,
                     src_path="builds/%s/packages.tar.gz" % build.id,
                     dst_path="development/%s/packages/%s.tar.gz" % (sdk_id, image_name),
                 )
@@ -520,6 +520,7 @@ def RunSteps(api, props):
             [b.build_proto for b in image_builds.values()],
             props.companion_images,
             sdk_id,
+            props.gcs_bucket,
         )
 
     # Publish the core and GN SDK.
@@ -839,12 +840,10 @@ def GenTests(api):
         {
             "name": "###SDK_IMAGE###",
             "builder": "###SDK_IMAGE_BUILDER###",
-            "bucket": "###DEV_BUCKET###",
         },
         {
             "name": "###OTHER_SDK_IMAGE###",
             "builder": "###OTHER_SDK_IMAGE_BUILDER###",
-            "bucket": "###OTHER_DEV_BUCKET###",
         },
     ]
 

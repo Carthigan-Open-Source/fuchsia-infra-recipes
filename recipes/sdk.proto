@@ -32,9 +32,6 @@ message InputProperties {
 
     // Name of the builder generating the image.
     string builder = 2;
-
-    // GCS bucket to upload image to.
-    string bucket = 3;
   }
 
   // If true, overwrite the SDK version to match the input release version.
