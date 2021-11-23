@@ -26,6 +26,7 @@ DEPS = [
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/status_check",
+    "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
@@ -43,7 +44,10 @@ def RunSteps(api, props):
     with api.step.nest("checkout integration"):
         api.git.checkout(api.sso.sso_to_https(props.remote), path=integration_dir)
 
-    with api.step.nest("resolve target platform version"):
+    with api.step.nest("resolve target platform version"), api.context(
+        cwd=integration_dir
+    ):
+        api.git.fetch(all_remotes=True)
         branches = api.release.get_branches(repo_path=integration_dir, remotes=True)
         if not branches:
             return RawResult(

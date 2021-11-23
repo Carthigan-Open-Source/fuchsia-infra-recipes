@@ -319,6 +319,18 @@
   {
     "cmd": [
       "git",
+      "fetch",
+      "--all"
+    ],
+    "cwd": "[CLEANUP]/integration_tmp_1",
+    "name": "resolve target platform version.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "branch",
       "--remotes"
     ],
