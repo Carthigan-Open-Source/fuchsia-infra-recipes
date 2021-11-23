@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import base64
+import datetime
 
 from recipe_engine import recipe_api
 
@@ -60,5 +61,10 @@ class GitilesApi(recipe_api.RecipeApi):
         full_cmd = [self._gitiles_path]
         full_cmd.extend(cmd)
         return self.m.step(
-            step_name, full_cmd, step_test_data=test_data, infra_step=True, **kwargs
+            step_name,
+            full_cmd,
+            step_test_data=test_data,
+            infra_step=True,
+            timeout=datetime.timedelta(minutes=5),
+            **kwargs
         )

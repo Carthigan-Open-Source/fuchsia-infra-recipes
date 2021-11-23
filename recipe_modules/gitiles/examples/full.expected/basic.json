@@ -93,6 +93,7 @@
     ],
     "infra_step": true,
     "name": "gitiles log: refs/heads/A",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -196,6 +197,7 @@
     ],
     "infra_step": true,
     "name": "gitiles log: refs/heads/B",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",

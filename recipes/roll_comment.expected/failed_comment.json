@@ -141,6 +141,7 @@
       }
     },
     "name": "get commit message",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -198,7 +199,7 @@
       }
     },
     "name": "log source repo",
-    "timeout": 30.0,
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
