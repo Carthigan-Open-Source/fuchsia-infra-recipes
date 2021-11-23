@@ -69,7 +69,8 @@ def RunSteps(
     )
     api.git.checkout_from_build_input(rebase_merges=True, repo=URL, **checkout_kwargs)
     api.git.checkout(URL + ".git", ref=revision, **checkout_kwargs)
-    api.git.fetch(URL + ".git", revision, recurse_submodules=False)
+    api.git.fetch(URL + ".git", refspec=revision, recurse_submodules=False)
+    api.git.fetch(all_remotes=True)
 
     root_dir = absolute_path or api.path["start_dir"].join("fuchsia")
 

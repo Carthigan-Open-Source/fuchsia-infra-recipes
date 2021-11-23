@@ -496,6 +496,26 @@
   {
     "cmd": [
       "git",
+      "fetch",
+      "--all"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git fetch (4)"
+  },
+  {
+    "cmd": [
+      "git",
       "rev-parse",
       "HEAD"
     ],

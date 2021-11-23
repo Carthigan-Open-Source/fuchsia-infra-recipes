@@ -249,6 +249,14 @@
   {
     "cmd": [
       "git",
+      "fetch",
+      "--all"
+    ],
+    "name": "git fetch (4)"
+  },
+  {
+    "cmd": [
+      "git",
       "rev-parse",
       "HEAD"
     ],

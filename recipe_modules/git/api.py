@@ -123,8 +123,9 @@ class GitApi(recipe_api.RecipeApi):
 
     def fetch(
         self,
-        repository,
+        repository=None,
         refspec=None,
+        all_remotes=False,
         prune=False,
         tags=False,
         recurse_submodules=None,
@@ -135,8 +136,11 @@ class GitApi(recipe_api.RecipeApi):
         """Fetch a ref.
 
         Args:
-          repository (str): Repository to fetch.
+          repository (str): Repository to fetch. Must be set if `all_remotes` is
+            not set.
           refspec (str): Refspec to fetch.
+          all_remotes (bool): Whether to fetch all remotes. Must be set if
+            `repository` is not set.
           prune (bool): Whether to prune stale refs.
           tags (bool): Whether to fetch tags.
           recurse_submodules (bool|str|None): Whether to recurse submodules.
@@ -144,12 +148,18 @@ class GitApi(recipe_api.RecipeApi):
               None means pass no options into git to use the default.
           depth (int or None): History fetch depth. If None, do a full fetch.
         """
+        assert (repository and not all_remotes) or (
+            all_remotes and not repository
+        ), "only one of `repository` or `all_remotes` can be set"
         args = ["fetch"]
+        if all_remotes:
+            args.append("--all")
         if prune:
             args.append("--prune")
         if tags:
             args.append("--tags")
-        args.append(repository)
+        if repository:
+            args.append(repository)
         if refspec:
             args.append(refspec)
 
@@ -315,7 +325,7 @@ class GitApi(recipe_api.RecipeApi):
                             **kwargs
                         )
                         self.fetch(
-                            remote or "origin",
+                            repository=remote or "origin",
                             prune=True,
                             tags=True,
                             depth=depth,
@@ -341,8 +351,8 @@ class GitApi(recipe_api.RecipeApi):
                 fetch_ref = ref
                 checkout_ref = "FETCH_HEAD"
             self.fetch(
-                remote or "origin",
-                fetch_ref,
+                repository=remote or "origin",
+                refspec=fetch_ref,
                 tags=True,
                 recurse_submodules=recursive or None,
                 depth=depth,
