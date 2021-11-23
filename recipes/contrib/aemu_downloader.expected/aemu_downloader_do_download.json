@@ -291,30 +291,25 @@
   },
   {
     "cmd": [
-      "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"sdk-repo-linux-emulator-1234567.zip\"}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/release/linux-aarch64\", \"root\": \"[CLEANUP]/1234567/aarch64_sdk_tools_linux\"}",
-      "-hash-algo",
-      "sha256",
-      "-ref",
-      "latest",
-      "-tag",
-      "bid:1234567",
-      "-json-output",
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/aarch64_sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/aarch64_sdk_tools_linux/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
+      "--json-output",
       "/path/to/tmp/json"
     ],
-    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/release/linux-aarch64",
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-1234567.zip",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/linux-aarch64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/linux-aarch64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -322,7 +317,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"sdk-repo-linux-emulator-full-debug-1234567.zip\"}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/full-debug/linux-aarch64\", \"root\": \"[CLEANUP]/1234567/aarch64_sdk_tools_linux\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/release/linux-arm64\", \"root\": \"[CLEANUP]/1234567/aarch64_sdk_tools_linux/sdk-repo-linux-emulator-1234567/emulator\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -332,17 +327,68 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/full-debug/linux-aarch64",
+    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/release/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/full-debug/linux-aarch64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/full-debug/linux-aarch64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/aarch64_sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/aarch64_sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-full-debug-1234567.zip",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/full-debug/linux-arm64\", \"root\": \"[CLEANUP]/1234567/aarch64_sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567/emulator\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/full-debug/linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/full-debug/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/full-debug/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -366,10 +412,33 @@
   },
   {
     "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-1234567.zip (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"sdk-repo-linux-emulator-1234567.zip\"}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/release/mac-amd64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/release/mac-amd64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin/sdk-repo-linux-emulator-1234567/emulator\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -394,10 +463,33 @@
   },
   {
     "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin/sdk-repo-linux-emulator-full-debug-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin/sdk-repo-linux-emulator-full-debug-1234567\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-full-debug-1234567.zip (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"sdk-repo-linux-emulator-full-debug-1234567.zip\"}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/full-debug/mac-amd64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/full-debug/mac-amd64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin/sdk-repo-linux-emulator-full-debug-1234567/emulator\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -441,30 +533,25 @@
   },
   {
     "cmd": [
-      "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"sdk-repo-linux-emulator-1234567.zip\"}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/release/mac-aarch64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64\"}",
-      "-hash-algo",
-      "sha256",
-      "-ref",
-      "latest",
-      "-tag",
-      "bid:1234567",
-      "-json-output",
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
+      "--json-output",
       "/path/to/tmp/json"
     ],
-    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/release/mac-aarch64",
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-1234567.zip (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/mac-aarch64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/mac-aarch64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -472,7 +559,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"sdk-repo-linux-emulator-full-debug-1234567.zip\"}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/full-debug/mac-aarch64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/release/mac-arm64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/sdk-repo-linux-emulator-1234567/emulator\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -482,17 +569,68 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/full-debug/mac-aarch64",
+    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/release/mac-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/full-debug/mac-aarch64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/mac-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/full-debug/mac-aarch64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/sdk-repo-linux-emulator-full-debug-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/sdk-repo-linux-emulator-full-debug-1234567\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-full-debug-1234567.zip (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/full-debug/mac-arm64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64/sdk-repo-linux-emulator-full-debug-1234567/emulator\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/full-debug/mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/full-debug/mac-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/full-debug/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -516,10 +654,33 @@
   },
   {
     "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-1234567.zip (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"sdk-repo-linux-emulator-1234567.zip\"}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/release/linux-amd64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_linux\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/release/linux-amd64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-1234567/emulator\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -544,10 +705,33 @@
   },
   {
     "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-full-debug-1234567.zip (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"sdk-repo-linux-emulator-full-debug-1234567.zip\"}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/full-debug/linux-amd64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_linux\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"\", \"package\": \"fuchsia/third_party/android/aemu/full-debug/linux-amd64\", \"root\": \"[CLEANUP]/1234567/sdk_tools_linux/sdk-repo-linux-emulator-full-debug-1234567/emulator\"}",
       "-hash-algo",
       "sha256",
       "-ref",

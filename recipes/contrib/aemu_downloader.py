@@ -9,6 +9,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/aemu_downloader",
     "fuchsia/status_check",
+    "recipe_engine/archive",
     "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -22,8 +23,8 @@ DEFAULT_PKG_TO_SEARCH = "%s/release/linux-amd64" % CIPD_PKG_ROOT
 ANDROID_TARGET_TO_CIPD_PLATFORM = {
     "sdk_tools_linux": "linux-amd64",
     "sdk_tools_cross_darwin": "mac-amd64",
-    "aarch64_sdk_tools_linux": "linux-aarch64",
-    "sdk_tools_cross_darwin_aarch64": "mac-aarch64",
+    "aarch64_sdk_tools_linux": "linux-arm64",
+    "sdk_tools_cross_darwin_aarch64": "mac-arm64",
 }
 
 
@@ -49,16 +50,16 @@ def RunSteps(api):
       -> /fuchsia/third_party/android/aemu/full-debug/mac-amd64
 
     aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-<bid>.zip
-      -> /fuchsia/third_party/android/aemu/release/linux-aarch64
+      -> /fuchsia/third_party/android/aemu/release/linux-arm64
 
     aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-full-debug-<bid>.zip
-      -> /fuchsia/third_party/android/aemu/full-debug/linux-aarch64
+      -> /fuchsia/third_party/android/aemu/full-debug/linux-arm64
 
     sdk_tools_croww_darwin_aarch64/sdk-repo-darwin_aarch64-emulator-<bid>.zip
-      -> /fuchsia/third_party/android/aemu/release/mac-aarch64
+      -> /fuchsia/third_party/android/aemu/release/mac-arm64
 
     sdk_tools_croww_darwin_aarch64/sdk-repo-darwin_aarch64-emulator-full-debug-<bid>.zip
-      -> /fuchsia/third_party/android/aemu/full-debug/mac-aarch64
+      -> /fuchsia/third_party/android/aemu/full-debug/mac-arm64
     """
     with api.step.nest("check latest versions"):
         step = api.aemu_downloader.get_latest_build_id(
@@ -108,6 +109,7 @@ def RunSteps(api):
             ):
                 target_name = api.path.basename(target)
                 cipd_platform = ANDROID_TARGET_TO_CIPD_PLATFORM[target_name]
+
                 for artifact in api.file.listdir(
                     "list target in %s" % target_name,
                     target,
@@ -117,6 +119,24 @@ def RunSteps(api):
                     ],
                 ):
                     artifact_filename = api.path.basename(artifact)
+                    extract_output_root, ext = api.path.splitext(artifact_filename)
+                    if ext != ".zip":
+                        raise api.step.InfraFailure(
+                            "Invalid file %s. Expected a .zip file" % artifact_filename
+                        )
+                    extract_output_root = target.join(extract_output_root)
+                    api.archive.extract(
+                        step_name="unzip %s" % artifact_filename,
+                        archive_file=artifact,
+                        output=extract_output_root,
+                    )
+                    # When we unzip, a subdir named 'emulator' is expected. We want to flatten
+                    # the file structure by uploading only the contents under 'emulator' dir.
+                    # So its important that we fail fast if this structure changes at android
+                    # build side.
+                    emulator_dir = extract_output_root.join("emulator")
+                    api.path.mock_add_directory(emulator_dir)
+                    assert api.path.isdir(emulator_dir)
                     if "full-debug" in artifact_filename:
                         pkg_subdir = "full-debug"
                     else:
@@ -128,9 +148,9 @@ def RunSteps(api):
                     )
                     pkg_def = api.cipd.PackageDefinition(
                         package_name=cipd_pkg_dest,
-                        package_root=target,
+                        package_root=emulator_dir,
                     )
-                    pkg_def.add_file(artifact)
+                    pkg_def.add_dir(emulator_dir)
                     api.cipd.create_from_pkg(
                         pkg_def=pkg_def,
                         refs=["latest"],
@@ -148,6 +168,25 @@ def GenTests(api):
             api.cipd.example_search(DEFAULT_PKG_TO_SEARCH, []),
         )
     )
+
+    yield (
+        api.status_check.test(
+            "aemu_downloader_invalid_download", status="infra_failure"
+        )
+        + api.step_data(
+            "check latest versions.cipd search "
+            + DEFAULT_PKG_TO_SEARCH
+            + " bid:1234567",
+            api.cipd.example_search(DEFAULT_PKG_TO_SEARCH, []),
+        )
+        + api.step_data(
+            "download AEMU artifacts and upload to CIPD.list target in aarch64_sdk_tools_linux",
+            api.file.listdir(
+                ["sdk-repo-linux-emulator-1234567.zip", "invalid_file.json"]
+            ),
+        )
+    )
+
     yield (
         api.status_check.test("aemu_downloader_no_download")
         + api.step_data(
