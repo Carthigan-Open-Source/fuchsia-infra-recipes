@@ -16,7 +16,13 @@
       "branch"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "get branches"
+    "name": "get branches",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@  main@@@",
+      "@@@STEP_LOG_LINE@stdout@  releases/foo@@@",
+      "@@@STEP_LOG_LINE@stdout@  releases/bar@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [],
@@ -88,7 +94,11 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "parent step.get branches",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@  main@@@",
+      "@@@STEP_LOG_LINE@stdout@  releases/foo@@@",
+      "@@@STEP_LOG_LINE@stdout@  releases/bar@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {

@@ -184,7 +184,10 @@
     "cwd": "[START_DIR]/integration",
     "name": "resolve target milestone.get branches",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@  releases/foo@@@",
+      "@@@STEP_LOG_LINE@stdout@  releases/f1@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {

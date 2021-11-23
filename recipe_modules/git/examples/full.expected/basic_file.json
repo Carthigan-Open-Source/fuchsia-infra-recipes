@@ -346,7 +346,11 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git branch"
+    "name": "git branch",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [
@@ -357,7 +361,11 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git branch remotes"
+    "name": "git branch remotes",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [

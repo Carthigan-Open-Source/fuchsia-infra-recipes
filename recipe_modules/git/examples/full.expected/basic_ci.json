@@ -689,7 +689,12 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git branch"
+    "name": "git branch",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@  a@@@",
+      "@@@STEP_LOG_LINE@stdout@  b@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [
@@ -712,7 +717,12 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git branch remotes"
+    "name": "git branch remotes",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@  origin/c@@@",
+      "@@@STEP_LOG_LINE@stdout@  origin/d@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [

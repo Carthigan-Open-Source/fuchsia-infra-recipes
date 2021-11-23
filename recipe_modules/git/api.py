@@ -55,11 +55,9 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--remotes")
         if contains:
             args += ["--contains", contains]
-        lines = (
-            self(step_name, stdout=self.m.raw_io.output_text(), *args)
-            .stdout.strip()
-            .split("\n")
-        )
+        step = self(step_name, stdout=self.m.raw_io.output_text(), *args)
+        step.presentation.logs["stdout"] = step.stdout
+        lines = step.stdout.strip().split("\n")
         branches = []
         for line in lines:
             branch = line.strip()

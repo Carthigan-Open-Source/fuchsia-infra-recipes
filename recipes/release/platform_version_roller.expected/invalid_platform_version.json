@@ -325,7 +325,10 @@
     "cwd": "[CLEANUP]/integration_tmp_1",
     "name": "resolve target platform version.get branches",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@  releases/foo@@@",
+      "@@@STEP_LOG_LINE@stdout@  releases/f1@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
