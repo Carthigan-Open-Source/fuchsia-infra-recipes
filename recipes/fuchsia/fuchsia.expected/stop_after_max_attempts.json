@@ -1087,9 +1087,7 @@
     },
     "name": "launch/collect.0.process results.Shard1.write swarming summary JSON",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@500_tmp_1@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"cas_output_root\": {\"cas_instance\": \"projects/example-project/instances/default_instance\", \"digest\": {\"hash\": \"24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca\", \"size_bytes\": \"73\"}}, \"duration\": 62.35, \"exit_code\": \"1\", \"name\": \"Shard1\", \"state\": \"COMPLETED\", \"task_id\": \"500\"}}@@@",
-      "@@@STEP_LOG_END@500_tmp_1@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1667,9 +1665,7 @@
     },
     "name": "launch/collect.1.process results.Shard1.write swarming summary JSON",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@501_tmp_1@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"cas_output_root\": {\"cas_instance\": \"projects/example-project/instances/default_instance\", \"digest\": {\"hash\": \"24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca\", \"size_bytes\": \"73\"}}, \"duration\": 62.35, \"exit_code\": \"1\", \"name\": \"Shard1\", \"state\": \"COMPLETED\", \"task_id\": \"501\"}}@@@",
-      "@@@STEP_LOG_END@501_tmp_1@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2005,9 +2001,7 @@
     },
     "name": "launch/collect.2.process results.Shard2.write swarming summary JSON",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@600_tmp_1@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"cas_output_root\": {\"cas_instance\": \"projects/example-project/instances/default_instance\", \"digest\": {\"hash\": \"24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca\", \"size_bytes\": \"73\"}}, \"duration\": 62.35, \"exit_code\": \"0\", \"name\": \"Shard2\", \"state\": \"COMPLETED\", \"task_id\": \"600\"}}@@@",
-      "@@@STEP_LOG_END@600_tmp_1@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

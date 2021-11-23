@@ -229,10 +229,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "write guard file",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
-    ]
+    "name": "write guard file"
   },
   {
     "cmd": [

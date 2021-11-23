@@ -218,8 +218,7 @@
     },
     "name": "cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -932,8 +931,7 @@
     },
     "name": "zlib.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1835,8 +1833,7 @@
     },
     "name": "libxml2.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

@@ -601,8 +601,7 @@
     },
     "name": "checkout.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

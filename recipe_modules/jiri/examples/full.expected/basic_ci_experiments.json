@@ -146,10 +146,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
-    ]
+    "name": "write guard file"
   },
   {
     "cmd": [
@@ -349,10 +346,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
-    ]
+    "name": "write guard file (2)"
   },
   {
     "cmd": [
@@ -411,10 +405,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file (3)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
-    ]
+    "name": "write guard file (3)"
   },
   {
     "cmd": [

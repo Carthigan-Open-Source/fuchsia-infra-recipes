@@ -337,8 +337,7 @@
     },
     "name": "checkout.fetch refs/heads/main.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -888,8 +887,7 @@
     },
     "name": "checkout.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
