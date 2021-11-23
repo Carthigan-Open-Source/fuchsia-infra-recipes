@@ -127,6 +127,7 @@
       "https://chromium.googlesource.com/project",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -183,6 +184,7 @@
       "https://foo.googlesource.com/bar-project",
       "100000a..100000b"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"

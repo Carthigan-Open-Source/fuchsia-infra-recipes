@@ -91,6 +91,7 @@
       "https://fuchsia.googlesource.com/fuchsia?format=TEXT",
       "refs/heads/A"
     ],
+    "infra_step": true,
     "name": "gitiles log: refs/heads/A",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -193,6 +194,7 @@
       "https://fuchsia.googlesource.com/fuchsia?format=TEXT",
       "refs/heads/B"
     ],
+    "infra_step": true,
     "name": "gitiles log: refs/heads/B",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",

@@ -56,11 +56,9 @@ class GitilesApi(recipe_api.RecipeApi):
     def _gitiles_path(self):
         return self.m.ensure_tool("gitiles", self.resource("tool_manifest.json"))
 
-    def _run(self, step_name, cmd, test_data=None, max_attempts=1, **kwargs):
+    def _run(self, step_name, cmd, test_data=None, **kwargs):
         full_cmd = [self._gitiles_path]
         full_cmd.extend(cmd)
-
-        def run():
-            return self.m.step(step_name, full_cmd, step_test_data=test_data, **kwargs)
-
-        return self.m.utils.retry(run, max_attempts=max_attempts)
+        return self.m.step(
+            step_name, full_cmd, step_test_data=test_data, infra_step=True, **kwargs
+        )

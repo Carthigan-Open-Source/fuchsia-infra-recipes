@@ -301,6 +301,7 @@
       "https://fuchsia.googlesource.com/third_party/crashpad",
       "abc123..def456"
     ],
+    "infra_step": true,
     "name": "crashpad.log third_party/crashpad",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -774,6 +775,7 @@
       "https://fuchsia.googlesource.com/third_party/crashpad",
       "abc123..def456"
     ],
+    "infra_step": true,
     "name": "mini_chromium.log third_party/mini_chromium",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -928,6 +930,7 @@
       "https://fuchsia.googlesource.com/third_party/crashpad",
       "abc123..def456"
     ],
+    "infra_step": true,
     "name": "lss.log third_party/lss",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

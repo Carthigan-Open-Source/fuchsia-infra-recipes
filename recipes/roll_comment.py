@@ -73,7 +73,6 @@ def RunSteps(api, props):
         source_repo,
         commit_range,
         step_name="log source repo",
-        max_attempts=3,
         timeout=datetime.timedelta(seconds=30),
     )
 
