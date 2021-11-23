@@ -43,7 +43,7 @@ def RunSteps(api, props):
             )
         # The target milestone is always 1 ahead of the latest milestone branch.
         target_milestone = 1 + (
-            max([api.release.get_milestone_from_branch(b) for b in branches])
+            max(api.release.get_milestone_from_branch(b) for b in branches)
         )
 
         current_milestone = api.release.get_major_number(repo_path=project_dir)
