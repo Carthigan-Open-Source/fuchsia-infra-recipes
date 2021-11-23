@@ -1167,7 +1167,7 @@
       "@@@STEP_SUMMARY_TEXT@Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt') (retcode: 1)@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@exception@... <traceback text omitted to simplify test expectations>@@@",
-      "@@@STEP_LOG_LINE@exception@InfraFailure: Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt') (retcode: 1)@@@",
+      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.InfraFailure: Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt') (retcode: 1)@@@",
       "@@@STEP_LOG_END@exception@@@"
     ]
   },
@@ -1218,7 +1218,7 @@
       "@@@STEP_SUMMARY_TEXT@exception during result processing: symbolize syslog.txt (retcode 1)@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@exception@... <traceback text omitted to simplify test expectations>@@@",
-      "@@@STEP_LOG_LINE@exception@InfraFailure: Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt') (retcode: 1)@@@",
+      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.InfraFailure: Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt') (retcode: 1)@@@",
       "@@@STEP_LOG_END@exception@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",

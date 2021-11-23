@@ -170,7 +170,7 @@
       "@@@STEP_SUMMARY_TEXT@Infra Failure: Step('launch/collect.0.process results.task.failing step') (retcode: 1)@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@exception@... <traceback text omitted to simplify test expectations>@@@",
-      "@@@STEP_LOG_LINE@exception@InfraFailure: Infra Failure: Step('launch/collect.0.process results.task.failing step') (retcode: 1)@@@",
+      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.InfraFailure: Infra Failure: Step('launch/collect.0.process results.task.failing step') (retcode: 1)@@@",
       "@@@STEP_LOG_END@exception@@@"
     ]
   },

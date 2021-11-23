@@ -202,19 +202,10 @@ def unicode_truncate(string, max_bytes):
     The resulting string will have have len() <= max_bytes and will contain
     valid UTF-8.
     """
-    try:
-        # For compatibility with python 2, where iterating over a utf-8 encoded
-        # string yields every byte, rather than every unicode character.
-        # TODO(fxbug.dev/84595): Delete.
-        original_chars = string.decode("utf-8")
-    except AttributeError:
-        original_chars = string
-
     chars = []
     byte_count = 0
-    for unicode_char in original_chars:
-        encoded = unicode_char.encode("utf-8")
-        byte_count += len(encoded)
+    for unicode_char in string:
+        byte_count += len(unicode_char.encode())
         if byte_count > max_bytes:
             break
         chars.append(unicode_char)
