@@ -8,6 +8,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/aemu_downloader",
+    "fuchsia/buildbucket_util",
     "fuchsia/status_check",
     "recipe_engine/archive",
     "recipe_engine/cipd",
@@ -146,16 +147,17 @@ def RunSteps(api):
                         pkg_subdir,
                         cipd_platform,
                     )
-                    pkg_def = api.cipd.PackageDefinition(
-                        package_name=cipd_pkg_dest,
-                        package_root=emulator_dir,
-                    )
-                    pkg_def.add_dir(emulator_dir)
-                    api.cipd.create_from_pkg(
-                        pkg_def=pkg_def,
-                        refs=["latest"],
-                        tags={"bid": bid},
-                    )
+                    if not api.buildbucket_util.is_tryjob:
+                        pkg_def = api.cipd.PackageDefinition(
+                            package_name=cipd_pkg_dest,
+                            package_root=emulator_dir,
+                        )
+                        pkg_def.add_dir(emulator_dir)
+                        api.cipd.create_from_pkg(
+                            pkg_def=pkg_def,
+                            refs=["latest"],
+                            tags={"bid": bid},
+                        )
 
 
 def GenTests(api):
