@@ -69,8 +69,19 @@ def RunSteps(api, props):
             "fuchsia",
             "build/config/fuchsia/platform_version.gni",
         ).decode()
+
         pattern = re.compile(r"^current_fuchsia_api_level = ([0-9]+)$")
-        current_platform_version = int(pattern.search(file_content).group(1))
+        current_platform_version = None
+        for line in file_content.split("\n"):
+            result = pattern.search(line)
+            if result:
+                current_platform_version = int(result.group(1))
+                break
+        if not current_platform_version:
+            return RawResult(
+                summary_markdown="current_fuchsia_api_level not found",
+                status=common_pb2.FAILURE,
+            )
 
         if current_platform_version == target_platform_version:
             api.python.succeeding_step(
@@ -148,7 +159,8 @@ def GenTests(api):
         ["releases/foo", "releases/f1", "releases/f2"],
         nesting="resolve target platform version",
     ) + api.auto_roller.success() + api.gitiles.fetch(
-        "resolve current platform version.fetch", "current_fuchsia_api_level = 2"
+        "resolve current platform version.fetch",
+        "Ignore this text\ncurrent_fuchsia_api_level = 2",
     ) + default_props
 
     yield api.status_check.test("nothing_to_roll") + api.release.get_branches(
@@ -165,4 +177,13 @@ def GenTests(api):
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
         "resolve current platform version.fetch", "current_fuchsia_api_level = 5"
+    ) + default_props
+
+    yield api.status_check.test(
+        "current_fuchsia_api_level_not_found", status="failure"
+    ) + api.release.get_branches(
+        ["releases/foo", "releases/f1"],
+        nesting="resolve target platform version",
+    ) + api.gitiles.fetch(
+        "resolve current platform version.fetch", "invalid api level format"
     ) + default_props
