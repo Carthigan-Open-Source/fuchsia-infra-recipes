@@ -4,10 +4,8 @@
 
 from recipe_engine import recipe_api
 
-import textwrap
-
 GO_CIPD_PACKAGE = "infra/3pp/tools/go/${platform}"
-GO_CIPD_VERSION = "version:1.16"
+GO_CIPD_VERSION = "version:2@1.17.3"
 
 
 class GoApi(recipe_api.RecipeApi):
