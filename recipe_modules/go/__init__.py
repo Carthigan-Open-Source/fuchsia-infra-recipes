@@ -5,6 +5,7 @@
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/utils",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/path",
