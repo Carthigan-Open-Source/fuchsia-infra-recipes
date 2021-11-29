@@ -118,19 +118,20 @@ def RunSteps(api, props):
             presentation=presentation,
         )
 
-    api.step(
-        "update platform version",
-        [
-            gn_results.tool("python3"),
-            checkout.root_dir.join(
-                "scripts",
-                "versioning",
-                "update_platform_version.py",
-            ),
-            "--fuchsia-api-level",
-            target_platform_version,
-        ],
-    )
+    with api.context(cwd=checkout.root_dir):
+        api.step(
+            "update platform version",
+            [
+                gn_results.tool("python3"),
+                checkout.root_dir.join(
+                    "scripts",
+                    "versioning",
+                    "update_platform_version.py",
+                ),
+                "--fuchsia-api-level",
+                target_platform_version,
+            ],
+        )
 
     change = api.auto_roller.attempt_roll(
         api.gerrit.host_from_remote_url(props.remote),

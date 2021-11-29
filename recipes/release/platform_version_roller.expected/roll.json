@@ -768,6 +768,7 @@
       "--fuchsia-api-level",
       "3"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "update platform version"
   },
   {
