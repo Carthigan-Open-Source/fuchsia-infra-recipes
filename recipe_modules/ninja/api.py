@@ -49,10 +49,10 @@ class NinjaApi(recipe_api.RecipeApi):
             "[1/1] CXX a.o\nerror info\n"
         )
 
-        ninja_step_result = self.m.python(
+        ninja_step_result = self.m.step(
             step_name,
-            script=self.resource("ninja_wrapper.py"),
-            args=ninja_wrapper_args,
+            cmd=["python", "-u", self.resource("ninja_wrapper.py")]
+            + ninja_wrapper_args,
             step_test_data=step_test_data,
             ok_ret="any",
             **kwargs

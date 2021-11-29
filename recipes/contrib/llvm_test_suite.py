@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -95,10 +94,12 @@ def RunSteps(api, repository, platform, clang_toolchain):
             ],
         )
         api.step("build", [cipd_dir.join("ninja")])
-        api.python(
+        api.step(
             "test",
-            script=api.resource("llvm-lit.py"),
-            args=[
+            cmd=[
+                "python",
+                "-u",
+                api.resource("llvm-lit.py"),
                 "-o",
                 api.json.output(leak_to=build_dir.join("results.json")),
                 build_dir,

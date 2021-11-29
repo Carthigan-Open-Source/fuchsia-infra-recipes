@@ -29,7 +29,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/resultdb",
     "recipe_engine/step",
@@ -699,10 +698,15 @@ def RunSteps(
 
         if use_inliner_model:
             venv_dir = api.path["start_dir"].join("tensorflow-venv")
-            tensorflow_path = api.python(
+            tensorflow_path = api.step(
                 "get tensorflow",
-                api.resource("get_tensorflow.py"),
-                args=["-vpython-root", venv_dir],
+                cmd=[
+                    "python",
+                    "-u",
+                    api.resource("get_tensorflow.py"),
+                    "-vpython-root",
+                    venv_dir,
+                ],
                 stdout=api.raw_io.output_text(
                     name="tensorflow-path", add_output_log=True
                 ),
@@ -868,10 +872,9 @@ def RunSteps(
         ),
     )
 
-    api.python(
+    api.step(
         "generate license",
-        api.resource("generate_license.py"),
-        args=["--include"]
+        cmd=["python", "-u", api.resource("generate_license.py"), "--include"]
         + [
             llvm_dir.join(project, "LICENSE.TXT")
             for project in llvm_projects + llvm_runtimes

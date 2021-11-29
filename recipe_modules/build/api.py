@@ -1206,11 +1206,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "--archive-file",
             archive_path,
         ]
-        return self.m.python(
+        return self.m.step(
             "run signing script",
-            self.resource("sign.py"),
-            args,
-            venv=self.resource("sign.py.vpython"),
+            cmd=[
+                "vpython",
+                "-vpython-spec",
+                self.resource("sign.py.vpython"),
+                "-u",
+                self.resource("sign.py"),
+            ]
+            + args,
             stdout=self.m.raw_io.output_text(),
         ).stdout
 

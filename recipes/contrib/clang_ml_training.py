@@ -171,10 +171,15 @@ def RunSteps(
             sysroot_dir = cipd_dir.join("linux")
 
             venv_dir = api.path["start_dir"].join("tensorflow-venv")
-            tensorflow_path = api.python(
+            tensorflow_path = api.step(
                 "get tensorflow",
-                api.resource("get_tensorflow.py"),
-                args=["-vpython-root", venv_dir],
+                cmd=[
+                    "python",
+                    "-u",
+                    api.resource("get_tensorflow.py"),
+                    "-vpython-root",
+                    venv_dir,
+                ],
                 stdout=api.raw_io.output_text(
                     name="tensorflow-path", add_output_log=True
                 ),
@@ -457,10 +462,15 @@ def RunSteps(
 
     with api.step.nest("generate"):
         venv_dir = api.path["start_dir"].join("tensorflow-venv")
-        tensorflow_aot_path = api.python(
+        tensorflow_aot_path = api.step(
             "get tensorflow",
-            api.resource("get_tensorflow.py"),
-            args=["-vpython-root", venv_dir],
+            cmd=[
+                "python",
+                "-u",
+                api.resource("get_tensorflow.py"),
+                "-vpython-root",
+                venv_dir,
+            ],
             stdout=api.raw_io.output_text(name="tensorflow-path", add_output_log=True),
             step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                 "%s" % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")

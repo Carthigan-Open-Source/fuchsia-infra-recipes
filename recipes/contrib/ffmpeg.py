@@ -16,7 +16,6 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -85,10 +84,16 @@ def RunSteps(api, props):
                         )
 
     ffmpeg_dir = checkout.root_dir.join("third_party", "ffmpeg")
-    api.python(
+    api.step(
         "copy files",
-        api.resource("copy_files.py"),
-        args=[ffmpeg_dir, pkg_dir.join("pkg", "ffmpeg", "include")] + SOURCE_PATTERNS,
+        cmd=[
+            "python",
+            "-u",
+            api.resource("copy_files.py"),
+            ffmpeg_dir,
+            pkg_dir.join("pkg", "ffmpeg", "include"),
+        ]
+        + SOURCE_PATTERNS,
     )
     docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
     api.file.ensure_directory("create docs dir", docs_dir)

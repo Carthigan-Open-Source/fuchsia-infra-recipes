@@ -64,11 +64,14 @@ class ToolchainApi(recipe_api.RecipeApi):
             runtimes_args += ["--dump_syms", dump_syms]
         if objcopy:
             runtimes_args += ["--objcopy", objcopy]
-        self.m.python(
+        self.m.step(
             name,
-            script=self.resource("runtimes.py"),
-            venv=True,
-            args=runtimes_args,
+            cmd=[
+                "vpython",
+                "-u",
+                self.resource("runtimes.py"),
+            ]
+            + runtimes_args,
             stdin=self.m.json.input(spec),
             stdout=self.m.json.output(
                 leak_to=path.join("runtime.json"), name="runtime.json"

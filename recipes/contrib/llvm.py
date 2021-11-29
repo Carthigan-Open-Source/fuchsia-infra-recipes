@@ -24,7 +24,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -273,10 +272,12 @@ def RunSteps(api, repository, revision, platform, version, components):
                 )
 
         if platform == "fuchsia":
-            api.python(
+            api.step(
                 "merge headers",
-                api.resource("merge_headers.py"),
-                args=[
+                cmd=[
+                    "python",
+                    "-u",
+                    api.resource("merge_headers.py"),
                     "--out",
                     pkg_dir.join("pkg", "llvm", "include"),
                     "--def1",

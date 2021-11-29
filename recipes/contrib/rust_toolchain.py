@@ -129,10 +129,12 @@ def RunSteps(api, repository, branch, revision, package, builders):
             targets.append("x86_64-apple-darwin")
 
         config_file = "config.toml"
-        api.python(
+        api.step(
             "generate config.toml",
-            api.resource("generate_config.py"),
-            args=[
+            cmd=[
+                "python",
+                "-u",
+                api.resource("generate_config.py"),
                 "config_toml",
                 "--targets",
                 ",".join(targets),
@@ -149,10 +151,12 @@ def RunSteps(api, repository, branch, revision, package, builders):
             ),
         )
 
-        env_data = api.python(
+        env_data = api.step(
             "generate environment",
-            api.resource("generate_config.py"),
-            args=[
+            cmd=[
+                "python",
+                "-u",
+                api.resource("generate_config.py"),
                 "environment",
                 "--targets",
                 ",".join(targets),
@@ -227,10 +231,9 @@ def RunSteps(api, repository, branch, revision, package, builders):
                         # Don't fail the entire build if tests fail, for now.
                         pass
 
-    runtime_result = api.python(
+    runtime_result = api.step(
         "generate runtime spec",
-        api.resource("generate_config.py"),
-        args=["runtime"],
+        cmd=["python", "-u", api.resource("generate_config.py"), "runtime"],
         stdout=api.json.output(),
     )
     api.toolchain.strip_runtimes(

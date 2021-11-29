@@ -22,7 +22,6 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
     "recipe_engine/time",
     "recipe_engine/url",
@@ -108,10 +107,15 @@ def RunSteps(
     with api.step.nest("preprocess toolchain"):
         if toolchain in ("clang", "gcc"):
             dest_dir = api.path["cleanup"].join("toolchain_copy")
-            api.python(
+            api.step(
                 "preprocess %s" % toolchain,
-                script=api.resource("preprocess_%s.py" % toolchain),
-                args=[toolchain_dir, dest_dir]
+                cmd=[
+                    "python",
+                    "-u",
+                    api.resource("preprocess_%s.py" % toolchain),
+                    toolchain_dir,
+                    dest_dir,
+                ]
                 + ["--platform=%s" % platform for platform in preprocess_platforms],
             )
             toolchain_dir = dest_dir

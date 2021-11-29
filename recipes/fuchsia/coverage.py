@@ -50,7 +50,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
@@ -656,10 +655,12 @@ def RunSteps(
             )
         # Collect generated sources from all builds.
         if api.path.exists(orchestration_inputs.generated_sources_root):
-            api.python(
+            api.step(
                 "copy generated sources to checkout",
-                api.resource("copy_sources.py"),
-                [
+                cmd=[
+                    "python",
+                    "-u",
+                    api.resource("copy_sources.py"),
                     "--source_dir",
                     orchestration_inputs.generated_sources_root,
                     "--dest_dir",

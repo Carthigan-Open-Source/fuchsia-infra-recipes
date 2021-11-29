@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -184,10 +183,12 @@ def patch_scripts(api, goma_src_path, py_script):
     # goma_ctl.py has ipc and port number hard coded.
     # rewrite it with Fuchsia spec values.
     input_py = goma_src_path.join("client", py_script)
-    api.python(
+    api.step(
         name="rewrite %s " % py_script,
-        script=api.resource("patch_script.py"),
-        args=[
+        cmd=[
+            "python",
+            "-u",
+            api.resource("patch_script.py"),
             "--file",
             input_py,
             "--backend",
