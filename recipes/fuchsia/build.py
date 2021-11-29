@@ -413,6 +413,7 @@ def postprocess_build(
             gcem_cloud_project=spec.test.gce_mediator.cloud_project,
             gcem_machine_shape=spec.test.gce_mediator.machine_shape,
             use_ffx=spec.test.use_ffx,
+            use_cas=spec.test.use_cas,
         )
 
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(

@@ -62,6 +62,11 @@ PROPERTIES = {
         kind=list, help="kernel command-line arguments", default=[]
     ),
     "use_ffx": Property(kind=bool, help="Whether to enable using ffx", default=False),
+    "use_cas": Property(
+        kind=bool,
+        help="Whether to enable using CAS delivery of images and blobs",
+        default=False,
+    ),
 }
 
 
@@ -77,6 +82,7 @@ def RunSteps(
     pool,
     product,
     use_ffx,
+    use_cas,
 ):
     unit_tests(api)
 
@@ -134,6 +140,7 @@ def RunSteps(
             machine_shape="n2-standard-4",
         ),
         use_ffx=use_ffx,
+        use_cas=use_cas,
     )
 
     shards = (
@@ -173,6 +180,7 @@ def RunSteps(
         gcem_cloud_project=test_spec.gce_mediator.cloud_project,
         gcem_machine_shape=test_spec.gce_mediator.machine_shape,
         use_ffx=test_spec.use_ffx,
+        use_cas=test_spec.use_cas,
     )
 
     task_requests_data = [r.to_jsonish() for r in task_requests]
@@ -332,3 +340,4 @@ def GenTests(api):
             )
         )
     )
+    yield test("cas_delivery_enabled") + api.properties(**{"use_cas": True})

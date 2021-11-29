@@ -51,6 +51,7 @@ class TaskRequester(object):
     _gcem_host = attr.ib(type=str, default=None)
     _gcem_machine_shape = attr.ib(type=str, default=None)
     _use_ffx = attr.ib(type=bool, default=False)
+    _use_cas = attr.ib(type=bool, default=False)
 
     def testrunner_request(self, shard, build_results):
         """Returns a swarming.TaskRequest that uses `testrunner` to run tests.
@@ -95,7 +96,14 @@ class TaskRequester(object):
             shard.tests,
             indent=2,
         )
+
         image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)
+        # If we're using CAS for delivery, then the testsharder will have
+        # provisioned the images as part of the CAS inputs, so the image
+        # manifest will be present in the working directory.
+        if self._use_cas:
+            image_manifest = IMAGES_JSON
+
         cmd = [
             "./testrunner",
             "-level",
@@ -508,6 +516,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         gcem_cloud_project=None,
         gcem_machine_shape=None,
         use_ffx=False,
+        use_cas=False,
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
@@ -537,6 +546,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           gcem_cloud_project (str): The cloud project the Mediator should create VMs in.
           gcem_machine_shape (str): The machine shape the Mediator should create.
           use_ffx (bool): Whether to enable using ffx in infra.
+          use_cas (bool): Whether to deliver images and blobs via CAS.
         """
         # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
         # into QEMU, in which case we are unable to supply the key at pave-time (as
@@ -574,6 +584,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             gcem_cloud_project=gcem_cloud_project,
             gcem_machine_shape=gcem_machine_shape,
             use_ffx=use_ffx,
+            use_cas=use_cas,
         )
         task_requests = []
         for s in shards:
