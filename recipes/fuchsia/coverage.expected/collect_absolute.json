@@ -2421,7 +2421,7 @@
     "cmd": [],
     "name": "coverage report",
     "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/coverage/coverage/coverage/coverage/coverage/index.html@@@"
+      "@@@STEP_LINK@index.html@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/coverage/coverage/coverage/coverage/coverage/index.html@@@"
     ]
   },
   {

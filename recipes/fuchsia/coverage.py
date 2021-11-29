@@ -93,6 +93,11 @@ PROPERTIES = {
         help="Whether to launch all coverage_builders and collect the absolute coverage report regardless of changed filetype",
         default=False,
     ),
+    "use_authenticated_url": Property(
+        kind=bool,
+        help="Whether to use the authenticated URL for viewing the HTML report in GCS",
+        default=False,
+    ),
 }
 
 # The property name for the list of test task ids run by a fuchsia builder.
@@ -245,6 +250,7 @@ def process_coverage(
     malformed_tests_allowlist=[],
     fidl_api_mapping_list=None,
     plasa_list=None,
+    use_authenticated_url=False,
 ):
     output_dir = api.path["cleanup"].join("coverage")
     # llvm-cov does not properly handle `../..` in filepaths, so in the html
@@ -460,7 +466,7 @@ def process_coverage(
             api.gsutil.join(
                 dst, api.path.relpath(llvm_output_dir, output_dir), COVERAGE_REPORT_NAME
             ),
-            True,
+            unauthenticated_url=not use_authenticated_url,
         )
         coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
@@ -551,6 +557,7 @@ def RunSteps(
     artifact_gcs_bucket,
     child_build_ids,
     collect_absolute,
+    use_authenticated_url,
 ):
     # Collect non-fatal errors here to return at the end.
     errors = []
@@ -755,6 +762,7 @@ def RunSteps(
                 malformed_tests_allowlist=malformed_tests_allowlist,
                 fidl_api_mapping_list=fidl_api_mapping_list,
                 plasa_list=plasa_list,
+                use_authenticated_url=use_authenticated_url,
             )
         except Exception as e:
             errors.append(str(e))
@@ -1004,7 +1012,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("collect_absolute", tryjob=True, patch_set=9)
-        + properties(collect_absolute=True)
+        + properties(collect_absolute=True, use_authenticated_url=True)
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build],
