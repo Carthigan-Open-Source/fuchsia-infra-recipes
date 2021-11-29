@@ -9,6 +9,8 @@ Usage:
   python merge_headers.py --def1=__aarch64__ --def2=__x86_64__ out/arm64 out/x64
 """
 
+from __future__ import print_function
+
 import argparse
 import difflib
 import filecmp
@@ -19,7 +21,7 @@ import sys
 
 def copyfile(src_a, src_b, dst, def_a=None, def_b=None):
     if filecmp.cmp(src_a, src_b):
-        print "Copy: %s" % dst
+        print("Copy: %s" % dst)
         shutil.copyfile(src_a, dst)
         return
 
@@ -41,7 +43,7 @@ def copyfile(src_a, src_b, dst, def_a=None, def_b=None):
             out.extend(["#ifdef %s\n" % def_b] + diff_b + ["#endif\n"])
 
     with open(dst, "w") as f:
-        print "Merge: %s" % dst
+        print("Merge: %s" % dst)
         f.writelines(out)
 
 

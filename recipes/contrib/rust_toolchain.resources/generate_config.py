@@ -24,7 +24,7 @@ FUCHSIA_TRIPLE_TO_ARCH = {
     "x86_64-fuchsia": "x64",
     "aarch64-fuchsia": "arm64",
 }
-FUCHSIA_TRIPLES = FUCHSIA_TRIPLE_TO_ARCH.keys()
+FUCHSIA_TRIPLES = list(FUCHSIA_TRIPLE_TO_ARCH.keys())
 FUCHSIA_RUNTIME_ARCHES = ["aarch64", "x86_64"]
 
 BUILD_CONFIG = """
@@ -126,7 +126,7 @@ def generate_env(args):
         env["CFG_VERSION"] = args.revision
 
     # Configure Fuchsia targets.
-    for target, gn_arch in FUCHSIA_TRIPLE_TO_ARCH.items():
+    for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
         env["CC_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang")
@@ -202,7 +202,7 @@ def generate_env(args):
             + (["-C link-arg=-fuse-ld=lld"] if "apple" not in target else [])
         )
 
-    for key, val in env.items():
+    for key, val in list(env.items()):
         if args.eval:
             print('export %s="%s"' % (key, val))
         else:

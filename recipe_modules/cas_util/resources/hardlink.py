@@ -42,7 +42,7 @@ def main(args):
             made_dirs.add(path)
             path = os.path.dirname(path)
 
-    for target, linknames in links.items():
+    for target, linknames in list(links.items()):
         for linkname in linknames:
             make_parent_dirs(linkname)
             # TODO(crbug.com/1216363): Use symlinks if support is added.

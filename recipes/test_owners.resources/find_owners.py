@@ -70,7 +70,7 @@ def unique_dicts(tests):
     don't want them to clutter up the output file.
     """
     s = set(tuple(t.items()) for t in tests)
-    return map(dict, s)
+    return list(map(dict, s))
 
 
 def find_test_owners(checkout_dir, gn_label):

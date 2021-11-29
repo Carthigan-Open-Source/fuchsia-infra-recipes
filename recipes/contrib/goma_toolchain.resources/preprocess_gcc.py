@@ -29,17 +29,15 @@ def preprocess_gcc(src_dir, dst_dir):
             os.path.commonprefix([file, prefix]) == prefix for prefix in prefixes
         )
 
-    files = set([os.path.join("share", "man", "man7", "gpl.7")])
+    files = {os.path.join("share", "man", "man7", "gpl.7")}
     for target in GCC_TARGETS:
-        files |= set(
-            [
-                os.path.join("bin", target + "-gcc"),
-                os.path.join("bin", target + "-g++"),
-                os.path.join(target, "bin", "as"),
-                os.path.join("libexec", "gcc", target, gcc_version, "cc1"),
-                os.path.join("libexec", "gcc", target, gcc_version, "cc1plus"),
-            ]
-        )
+        files |= {
+            os.path.join("bin", target + "-gcc"),
+            os.path.join("bin", target + "-g++"),
+            os.path.join(target, "bin", "as"),
+            os.path.join("libexec", "gcc", target, gcc_version, "cc1"),
+            os.path.join("libexec", "gcc", target, gcc_version, "cc1plus"),
+        }
         prefixes |= set(
             os.path.join("lib", "gcc", target, gcc_version, dir) + os.sep
             for dir in ("include", "include-fixed")
