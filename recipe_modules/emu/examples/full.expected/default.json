@@ -89,15 +89,15 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "fuchsia/third_party/aemu/${platform}"
+      "fuchsia/third_party/android/aemu/release/${platform}"
     ],
     "name": "jiri package",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/aemu/${platform}/manifest\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/aemu/${platform}\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/aemu/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/android/aemu/release/${platform}/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/android/aemu/release/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/android/aemu/release/${platform}\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",

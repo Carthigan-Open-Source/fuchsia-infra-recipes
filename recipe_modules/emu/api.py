@@ -16,7 +16,10 @@ class EmuApi(recipe_api.RecipeApi):
 
     def add_aemu_to_ensure_file(self, ensure_file, checkout, subdir=None):
         self._add_emu_to_ensure_file(
-            ensure_file, "fuchsia/third_party/aemu/${platform}", checkout, subdir=subdir
+            ensure_file,
+            "fuchsia/third_party/android/aemu/release/${platform}",
+            checkout,
+            subdir=subdir,
         )
 
     def add_qemu_to_ensure_file(self, ensure_file, checkout, subdir=None):
