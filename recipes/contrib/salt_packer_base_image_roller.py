@@ -111,7 +111,7 @@ def RunSteps(api, repo, dry_run):
 
     api.auto_roller.attempt_roll(
         gerrit_host=api.gerrit.host_from_remote_url(repo),
-        gerrit_project=repo.split("/", 1)[1],
+        gerrit_project=api.gerrit.project_from_remote_url(repo),
         repo_dir=salt_path,
         commit_message=commit_message,
         dry_run=dry_run,
