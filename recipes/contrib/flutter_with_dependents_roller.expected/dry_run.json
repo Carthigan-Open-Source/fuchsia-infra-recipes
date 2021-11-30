@@ -406,7 +406,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "[START_DIR]/scripts/dart/update_3p_packages.py",
       "--debug",

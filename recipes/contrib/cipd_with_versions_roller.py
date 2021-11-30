@@ -54,7 +54,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -423,10 +422,15 @@ def update_3p_packages(
         flutter_flags = (
             ["--flutter-revision", flutter_revision] if flutter_revision else []
         )
-        api.python(
+        api.step(
             "update dart 3p packages",
-            checkout_root.join("scripts", "dart", "update_3p_packages.py"),
-            args=["--debug"] + flutter_flags,
+            cmd=[
+                "python3",
+                "-u",
+                checkout_root.join("scripts", "dart", "update_3p_packages.py"),
+                "--debug",
+            ]
+            + flutter_flags,
         )
         change = api.auto_roller.attempt_roll(
             "fuchsia-review.googlesource.com",
