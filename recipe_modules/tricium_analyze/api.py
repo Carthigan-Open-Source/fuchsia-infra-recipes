@@ -533,10 +533,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 stdout=self.m.raw_io.output_text(),
             )
 
-            self.m.python(
+            self.m.step(
                 name="clang-format-diff.py",
-                script=self._build_results.tool("clang-format-diff"),
-                args=[
+                cmd=[
+                    "python3",
+                    "-u",
+                    self._build_results.tool("clang-format-diff"),
                     "-p1",
                     "-i",
                     "-style=file",
@@ -721,16 +723,21 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     clang_tidy,
                 ]
 
-                step_result = self.m.python(
+                step_result = self.m.step(
                     name="clang-tidy-diff.py",
-                    script=clang_tidy_diff,
-                    args=clang_tidy_args,
+                    cmd=[
+                        "vpython3",
+                        "-vpython-spec",
+                        self.resource("clang-tidy-diff.vpython"),
+                        "-u",
+                        clang_tidy_diff,
+                    ]
+                    + clang_tidy_args,
                     stdin=self.m.raw_io.input_text(data=diff.stdout),
                     # This script may return 1 if there are compile
                     # errors -- that's okay, since this is a linter
                     # check. We'll log them below.
                     ok_ret=(0, 1),
-                    venv=self.resource("clang-tidy-diff.vpython"),
                 )
 
                 if step_result.retcode:

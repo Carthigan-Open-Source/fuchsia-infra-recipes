@@ -3259,7 +3259,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::tricium_analyze]/resources/clang-tidy-diff.vpython",
       "-u",
