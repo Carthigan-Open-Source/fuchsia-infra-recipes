@@ -134,12 +134,21 @@ def check_for_deployment_race_conditions(api, generated_dir):
     rare) and it would be annoying if that always required two separate
     changes.
     """
+    api.path.mock_add_directory(generated_dir.join("fuchsia"))
+    api.path.mock_add_directory(generated_dir.join("fuchsia_internal"))
+
     # Our luci configs are set up such that each LUCI project's config files
     # are in a subdirectory of the "generated" directory whose name is the same
     # as the project name.
-    project_dirs = api.file.listdir(
-        "find projects", generated_dir, test_data=["fuchsia", "fuchsia_internal"]
-    )
+    project_dirs = [
+        path
+        for path in api.file.listdir(
+            "find projects",
+            generated_dir,
+            test_data=["fuchsia", "fuchsia_internal", "foo.txt"],
+        )
+        if api.path.isdir(path)
+    ]
 
     all_live_builders = set()
     all_local_builders = set()

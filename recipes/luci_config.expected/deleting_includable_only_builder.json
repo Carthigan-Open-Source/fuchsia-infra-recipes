@@ -1457,6 +1457,7 @@
     "name": "check for config deployment race conditions.find projects",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/generated/foo.txt@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/generated/fuchsia@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/generated/fuchsia_internal@@@",
       "@@@STEP_LOG_END@listdir@@@"
