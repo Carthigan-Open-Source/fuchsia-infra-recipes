@@ -89,6 +89,9 @@ message InputProperties {
 
     // Whether to explicitly trigger tryjobs instead of applying CQ label.
     bool trigger_tryjobs = 11;
+
+    // Test against this ref.
+    string ref = 12;
   }
 
   // How to test the SDK in TAP. See TapTesting docs.

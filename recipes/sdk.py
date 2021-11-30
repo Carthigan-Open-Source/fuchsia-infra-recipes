@@ -209,6 +209,7 @@ def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
                 external_testing.version_list_contents,
             ),
         ],
+        ref=external_testing.ref,
     )
     try:
         # If we aren't explicitly triggering tryjobs, build ids are resolved

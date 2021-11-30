@@ -95,7 +95,9 @@
       "-file-edit",
       "path/to/a.txt:foo",
       "-file-edit",
-      "path/to/b.txt:bar"
+      "path/to/b.txt:bar",
+      "-ref",
+      "refs/heads/main"
     ],
     "infra_step": true,
     "name": "create CL",

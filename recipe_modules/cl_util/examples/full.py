@@ -32,6 +32,7 @@ def RunSteps(api, dry_run):
         "create CL",
         subject="[infra] Very good code",
         file_edits=[("path/to/a.txt", "foo"), ("path/to/b.txt", "bar")],
+        ref="refs/heads/main",
     )
     api.cl_util.trigger_cq(
         "trigger CQ", change_num=change_info.number, wait=True, dry_run=dry_run
