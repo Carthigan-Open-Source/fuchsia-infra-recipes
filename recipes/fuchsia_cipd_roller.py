@@ -500,7 +500,11 @@ def RunSteps(
         use_lock_file=True,
     )
 
-    project_dir = checkout_dir.join(*project.split("/"))
+    with api.context(cwd=checkout_dir):
+        project_json = api.jiri.project(
+            projects=[project], test_data=[{"path": str(checkout_dir.join(project))}]
+        ).json.output[0]
+        project_dir = api.path.abs_to_path(project_json["path"])
 
     packages_requiring_ref = set(packages_requiring_ref)
 
