@@ -441,7 +441,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "[START_DIR]/rust/x.py",
       "install",
@@ -463,7 +463,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "[START_DIR]/rust/x.py",
       "test",
@@ -491,7 +491,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "[START_DIR]/rust/x.py",
       "test",

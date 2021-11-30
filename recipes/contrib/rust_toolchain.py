@@ -27,7 +27,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -190,10 +189,16 @@ def RunSteps(api, repository, branch, revision, package, builders):
 
         env_prefixes = {"PATH": [cipd_dir, cipd_dir.join("bin")]}
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
-            api.python(
+            api.step(
                 "rust install",
-                rust_dir.join("x.py"),
-                args=["install", "--config", config_file],
+                cmd=[
+                    "python3",
+                    "-u",
+                    rust_dir.join("x.py"),
+                    "install",
+                    "--config",
+                    config_file,
+                ],
             )
 
             if package == "rust":
@@ -212,10 +217,12 @@ def RunSteps(api, repository, branch, revision, package, builders):
                     ]
                     test_args.append("--target-panic=abort")
                     try:
-                        api.python(
+                        api.step(
                             "rust test {}".format(target),
-                            rust_dir.join("x.py"),
-                            args=[
+                            cmd=[
+                                "python3",
+                                "-u",
+                                rust_dir.join("x.py"),
                                 "test",
                                 "src/test/ui",
                                 "--config",
