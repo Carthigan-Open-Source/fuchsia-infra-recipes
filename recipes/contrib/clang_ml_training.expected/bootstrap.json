@@ -1916,7 +1916,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
       "-u",
@@ -3474,7 +3474,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
       "-u",
@@ -4647,7 +4647,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
       "-u",
@@ -4677,7 +4677,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
       "-u",
@@ -4737,7 +4737,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
       "-u",
@@ -4810,7 +4810,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
       "-u",

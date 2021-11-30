@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/scheduler",
     "recipe_engine/step",
@@ -254,15 +253,18 @@ def RunSteps(
                         "install-distribution",
                     ],
                 )
-            api.python(
+            api.step(
                 "generate runtimes.json",
-                checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
-                args=[
+                cmd=[
+                    "vpython3",
+                    "-vpython-spec",
+                    api.resource("tensorflow.vpython"),
+                    "-u",
+                    checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
                     "--clang-prefix=%s" % clang_dir,
                     "--sdk-dir=%s" % sdk_dir,
                     "--build-id-dir=%s" % clang_dir.join("lib", ".build-id"),
                 ],
-                venv=api.resource("tensorflow.vpython"),
                 stdout=api.raw_io.output_text(
                     leak_to=clang_dir.join("lib", "runtime.json"), add_output_log=True
                 ),
@@ -293,10 +295,14 @@ def RunSteps(
                     )
 
                     # ...and extract IR from the generated object files.
-                    api.python(
+                    api.step(
                         "extract ir",
-                        compiler_opt_dir.join("tools", "extract_ir.py"),
-                        args=[
+                        cmd=[
+                            "vpython3",
+                            "-vpython-spec",
+                            api.resource("tensorflow.vpython"),
+                            "-u",
+                            compiler_opt_dir.join("tools", "extract_ir.py"),
                             "--cmd_filter=^-Oz|-Os$",
                             "--input=%s" % build_result.compdb_path,
                             "--input_type=json",
@@ -304,17 +310,19 @@ def RunSteps(
                             % build_result.tool("llvm-objcopy"),
                             "--output_dir=%s" % corpus_dir.join(target_arch),
                         ],
-                        venv=api.resource("tensorflow.vpython"),
                     )
 
             # Combine IR from both builds into a single training corpus.
-            api.python(
+            api.step(
                 "combine training corpus",
-                compiler_opt_dir.join("tools", "combine_training_corpus.py"),
-                args=[
+                cmd=[
+                    "vpython3",
+                    "-vpython-spec",
+                    api.resource("tensorflow.vpython"),
+                    "-u",
+                    compiler_opt_dir.join("tools", "combine_training_corpus.py"),
                     "--root_dir=%s" % corpus_dir,
                 ],
-                venv=api.resource("tensorflow.vpython"),
             )
 
             # Upload the corpus to CAS.
@@ -327,10 +335,14 @@ def RunSteps(
 
             # Collect traces from the default heuristic, to kick off the training
             # process.
-            api.python(
+            api.step(
                 "generate default trace",
-                compiler_opt_dir.join("tools", "generate_default_trace.py"),
-                args=[
+                cmd=[
+                    "vpython3",
+                    "-vpython-spec",
+                    api.resource("tensorflow.vpython"),
+                    "-u",
+                    compiler_opt_dir.join("tools", "generate_default_trace.py"),
                     "--data_path=%s" % corpus_dir,
                     "--output_path=%s" % default_trace_dir,
                     "--compile_task=inlining",
@@ -338,7 +350,6 @@ def RunSteps(
                     "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
                     "--sampling_rate=0.2",
                 ],
-                venv=api.resource("tensorflow.vpython"),
             )
 
             default_trace_cas_digest = api.cas.archive(
@@ -349,10 +360,14 @@ def RunSteps(
 
             # Train a behavioral cloning model based on the above trace, that mimics
             # default inlining behavior. This is the 'warmstart' model.
-            api.python(
+            api.step(
                 "train bc",
-                compiler_opt_dir.join("rl", "train_bc.py"),
-                args=[
+                cmd=[
+                    "vpython3",
+                    "-vpython-spec",
+                    api.resource("tensorflow.vpython"),
+                    "-u",
+                    compiler_opt_dir.join("rl", "train_bc.py"),
                     "--root_dir=%s" % warmstart_dir,
                     "--data_path=%s" % default_trace_dir,
                     "--gin_files=%s"
@@ -363,7 +378,6 @@ def RunSteps(
                         "behavioral_cloning_nn_agent.gin",
                     ),
                 ],
-                venv=api.resource("tensorflow.vpython"),
             )
 
             # Upload the warmstart model to CAS.
@@ -401,10 +415,14 @@ def RunSteps(
         iterations += step_iterations
 
         # Starting from the 'warmstart' model, train the optimized model.
-        api.python(
+        api.step(
             "train locally",
-            compiler_opt_dir.join("rl", "train_locally.py"),
-            args=[
+            cmd=[
+                "vpython3",
+                "-vpython-spec",
+                api.resource("tensorflow.vpython"),
+                "-u",
+                compiler_opt_dir.join("rl", "train_locally.py"),
                 "--root_dir=%s" % model_dir,
                 "--data_path=%s" % corpus_dir,
                 "--clang_path=%s" % clang_dir.join("bin", "clang"),
@@ -420,7 +438,6 @@ def RunSteps(
                 # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
                 "--gin_bindings=train_eval.use_random_network_distillation=False",
             ],
-            venv=api.resource("tensorflow.vpython"),
         )
 
         # Upload the model into CAS...
