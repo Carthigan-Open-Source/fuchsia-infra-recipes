@@ -1,8 +1,6 @@
 [
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/recipe_path/recipes.py",
       "lint",
       "--allowlist",
@@ -13,8 +11,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/recipe_path/recipes.py",
       "test",
       "run"

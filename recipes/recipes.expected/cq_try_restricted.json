@@ -796,8 +796,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/infra/recipes/recipes.py",
       "lint",
       "--allowlist",
@@ -820,8 +818,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
       "[START_DIR]/infra/recipes/recipes.py",
       "test",
       "run"

@@ -292,13 +292,21 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         if allowlist:
             args.extend(["--allowlist", allowlist])
         with self.m.context(cwd=recipes_path):
-            self.m.python("lint", self.m.context.cwd.join("recipes.py"), args=args)
+            self.m.step(
+                "lint",
+                cmd=[self.m.context.cwd.join("recipes.py")] + args,
+            )
 
     def run_unit_tests(self, recipes_path):
         """Run the recipe unit tests."""
         with self.m.context(cwd=recipes_path):
-            self.m.python(
-                "test", self.m.context.cwd.join("recipes.py"), args=["test", "run"]
+            self.m.step(
+                "test",
+                cmd=[
+                    self.m.context.cwd.join("recipes.py"),
+                    "test",
+                    "run",
+                ],
             )
 
     def run_tests(
