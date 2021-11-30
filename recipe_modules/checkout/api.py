@@ -362,6 +362,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         attributes=(),
         build_input=None,
         fetch_packages=True,
+        use_lock_file=False,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
         use_incremental_cache=False,
@@ -389,6 +390,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 packages without running hooks. And when we want to disable
                 both, we generally care more about disabling fetching packages
                 since it normally takes the longest time.
+            use_lock_file (bool): Whether to enforce lock files in the jiri
+                root.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
             timeout_secs (int): A timeout to assign to each Jiri operation.
@@ -525,7 +528,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         # 2. The cache is "too old, as specified by the min_rebase_distance.
         if cache_distance > min_rebase_distance:
             self.m.jiri.init(
-                directory=path, attributes=attributes, skip_partial=skip_partial
+                directory=path,
+                attributes=attributes,
+                skip_partial=skip_partial,
+                use_lock_file=use_lock_file,
             )
             self.m.jiri.import_manifest(
                 manifest,

@@ -9,6 +9,8 @@ from recipe_engine.config import Dict, List
 from recipe_engine.post_process import DoesNotRunRE
 from recipe_engine.recipe_api import Property
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+
 from RECIPE_MODULES.fuchsia.utils import memoize
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -16,6 +18,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
+    "fuchsia/checkout",
     "fuchsia/debug_symbols",
     "fuchsia/gerrit",
     "fuchsia/jiri",
@@ -484,14 +487,20 @@ def RunSteps(
         owners_step = api.step("owners", None)
         owners_step.presentation.step_text = ", ".join(owners)
 
-    with api.step.nest("checkout"), api.context(infra_steps=True):
-        api.jiri.init(use_lock_file=True)
-        api.jiri.import_manifest(checkout_manifest, remote, project)
-        api.jiri.update(run_hooks=False)
-        with api.context(cwd=api.path["start_dir"]):
-            api.jiri.run_hooks()
+    checkout_dir = api.path["start_dir"]
+    api.checkout.with_options(
+        path=checkout_dir,
+        manifest=checkout_manifest,
+        remote=remote,
+        project=project,
+        # Ignore the build input; we should always check out the manifest
+        # repository at HEAD before updating the manifest to reduce the
+        # likelihood of merge conflicts.
+        build_input=build_pb2.Build.Input(),
+        use_lock_file=True,
+    )
 
-    project_dir = api.path["start_dir"].join(*project.split("/"))
+    project_dir = checkout_dir.join(*project.split("/"))
 
     packages_requiring_ref = set(packages_requiring_ref)
 
