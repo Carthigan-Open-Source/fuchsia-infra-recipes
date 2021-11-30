@@ -110,7 +110,7 @@ def RunSteps(
             api.step(
                 "preprocess %s" % toolchain,
                 cmd=[
-                    "python",
+                    "python3",
                     "-u",
                     api.resource("preprocess_%s.py" % toolchain),
                     toolchain_dir,

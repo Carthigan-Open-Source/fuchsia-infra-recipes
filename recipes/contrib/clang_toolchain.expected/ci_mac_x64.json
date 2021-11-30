@@ -2829,7 +2829,7 @@
       "fuchsia:ci",
       "-include",
       "--",
-      "vpython",
+      "vpython3",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/resultdb.py",
       "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/results.json",
       "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/results.json"
@@ -3445,7 +3445,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-u",
       "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
       "--dir",
@@ -3479,7 +3479,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/generate_license.py",
       "--include",

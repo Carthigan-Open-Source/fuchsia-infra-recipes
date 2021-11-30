@@ -1840,7 +1840,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::build]/resources/sign.py.vpython",
       "-u",

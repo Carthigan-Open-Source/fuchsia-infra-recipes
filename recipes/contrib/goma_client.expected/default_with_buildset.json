@@ -762,7 +762,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "RECIPE[fuchsia::contrib/goma_client].resources/patch_script.py",
       "--file",
@@ -793,7 +793,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "RECIPE[fuchsia::contrib/goma_client].resources/patch_script.py",
       "--file",
@@ -1096,7 +1096,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
       "--failure_output",

@@ -10,7 +10,7 @@ outputting the final runtimes.json spec. Refinement means adding possible
 """
 
 # [VPYTHON:BEGIN]
-# python_version: "2.7"
+# python_version: "3.8"
 # wheel <
 #   name: "fuchsia/python/wheels/attrs-py2_py3"
 #   version: "version:19.3.0"
@@ -57,7 +57,6 @@ outputting the final runtimes.json spec. Refinement means adding possible
 # >
 # [VPYTHON:END]
 
-from __future__ import print_function
 import argparse
 import errno
 import glob

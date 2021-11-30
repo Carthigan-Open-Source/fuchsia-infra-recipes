@@ -87,7 +87,7 @@ def RunSteps(api, props):
     api.step(
         "copy files",
         cmd=[
-            "python",
+            "python3",
             "-u",
             api.resource("copy_files.py"),
             ffmpeg_dir,

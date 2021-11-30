@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
@@ -8,8 +8,6 @@ guards that can be specified via command line argument.
 Usage:
   python merge_headers.py --def1=__aarch64__ --def2=__x86_64__ out/arm64 out/x64
 """
-
-from __future__ import print_function
 
 import argparse
 import difflib

@@ -82,7 +82,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
       "--failure_output",

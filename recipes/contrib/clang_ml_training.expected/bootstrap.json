@@ -1791,7 +1791,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "-u",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/get_tensorflow.py",
       "-vpython-root",

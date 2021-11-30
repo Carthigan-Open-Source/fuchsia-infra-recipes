@@ -174,7 +174,7 @@ def RunSteps(
             tensorflow_path = api.step(
                 "get tensorflow",
                 cmd=[
-                    "python",
+                    "python3",
                     "-u",
                     api.resource("get_tensorflow.py"),
                     "-vpython-root",
@@ -465,7 +465,7 @@ def RunSteps(
         tensorflow_aot_path = api.step(
             "get tensorflow",
             cmd=[
-                "python",
+                "python3",
                 "-u",
                 api.resource("get_tensorflow.py"),
                 "-vpython-root",

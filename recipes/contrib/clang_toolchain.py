@@ -128,7 +128,7 @@ def upload_to_resultdb(api, build_dir):
         "bucket": api.buildbucket.build.builder.bucket,
         "builder": api.buildbucket.build.builder.builder,
     }
-    cmd = ["vpython", api.resource("resultdb.py")]
+    cmd = ["vpython3", api.resource("resultdb.py")]
     cmd.extend("--json=%s" % p for p in results_paths)
     api.step(
         "resultdb",
@@ -701,7 +701,7 @@ def RunSteps(
             tensorflow_path = api.step(
                 "get tensorflow",
                 cmd=[
-                    "python",
+                    "python3",
                     "-u",
                     api.resource("get_tensorflow.py"),
                     "-vpython-root",
@@ -874,7 +874,7 @@ def RunSteps(
 
     api.step(
         "generate license",
-        cmd=["python", "-u", api.resource("generate_license.py"), "--include"]
+        cmd=["python3", "-u", api.resource("generate_license.py"), "--include"]
         + [
             llvm_dir.join(project, "LICENSE.TXT")
             for project in llvm_projects + llvm_runtimes

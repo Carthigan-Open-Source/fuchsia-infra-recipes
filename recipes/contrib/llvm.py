@@ -275,7 +275,7 @@ def RunSteps(api, repository, revision, platform, version, components):
             api.step(
                 "merge headers",
                 cmd=[
-                    "python",
+                    "python3",
                     "-u",
                     api.resource("merge_headers.py"),
                     "--out",
