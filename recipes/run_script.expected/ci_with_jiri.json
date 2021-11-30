@@ -1,13 +1,8 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
-  },
-  {
-    "cmd": [],
-    "name": "checkout.checkout",
+    "name": "checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"manifest.xml\", \"manifest_remote\": \"https://fuchsia.googlesource.com/foo\", \"patches\": []}@@@"
     ]
   },
@@ -36,9 +31,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.ensure checkout dir",
+    "name": "checkout.ensure checkout dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -63,16 +58,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.resolve head of 'main' branch",
+    "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout.checkout.ensure jiri",
+    "name": "checkout.ensure jiri",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -100,9 +95,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.ensure jiri.read manifest",
+    "name": "checkout.ensure jiri.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -112,9 +107,9 @@
   },
   {
     "cmd": [],
-    "name": "checkout.checkout.ensure jiri.install path/to/jiri",
+    "name": "checkout.ensure jiri.install path/to/jiri",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -143,9 +138,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.ensure jiri.install path/to/jiri.ensure package directory",
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -175,9 +170,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.ensure jiri.install path/to/jiri.ensure_installed",
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -218,9 +213,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.jiri init",
+    "name": "checkout.jiri init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -251,9 +246,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.jiri import",
+    "name": "checkout.jiri import",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -282,9 +277,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.jiri override",
+    "name": "checkout.jiri override",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -312,9 +307,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.write guard file",
+    "name": "checkout.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -344,9 +339,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.jiri update",
+    "name": "checkout.jiri update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -373,9 +368,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.remove guard file",
+    "name": "checkout.remove guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -405,9 +400,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.checkout.jiri run-hooks",
+    "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

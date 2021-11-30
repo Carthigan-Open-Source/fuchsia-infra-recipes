@@ -35,8 +35,7 @@ PROPERTIES = {
 
 def RunSteps(api, repo, dry_run):
     salt_path = api.path["start_dir"].join("salt")
-    with api.step.nest("checkout"):
-        revision = api.git.checkout_from_build_input(salt_path, repo)
+    revision = api.git.checkout_from_build_input(salt_path, repo)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):

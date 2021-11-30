@@ -93,6 +93,10 @@
     "name": "create pkg dir"
   },
   {
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -117,7 +121,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "makedirs"
+    "name": "checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -138,7 +145,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git init"
+    "name": "checkout.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -162,7 +172,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git remote"
+    "name": "checkout.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -185,11 +198,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "set fetch.uriprotocols"
+    "name": "checkout.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache"
+    "name": "checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -216,9 +235,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.write guard file",
+    "name": "checkout.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -247,9 +266,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.makedirs",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -272,9 +291,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.git init",
+    "name": "checkout.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -298,9 +317,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.remote set-url",
+    "name": "checkout.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -324,9 +343,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.set fetch.uriprotocols",
+    "name": "checkout.cache.set fetch.uriprotocols",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -352,9 +371,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.replace fetch configs",
+    "name": "checkout.cache.replace fetch configs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -379,9 +398,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.git fetch",
+    "name": "checkout.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -410,9 +429,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.makedirs object/info",
+    "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -440,9 +459,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.alternates",
+    "name": "checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\llvm.googlesource.com-llvm--project\\objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -471,9 +490,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.remove guard file",
+    "name": "checkout.cache.remove guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -498,7 +517,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git fetch"
+    "name": "checkout.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -521,7 +543,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git checkout"
+    "name": "checkout.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -543,7 +568,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-parse"
+    "name": "checkout.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -567,11 +595,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git clean"
+    "name": "checkout.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule"
+    "name": "checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -593,9 +627,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "submodule.git submodule sync",
+    "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -619,9 +653,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "submodule.git submodule update",
+    "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

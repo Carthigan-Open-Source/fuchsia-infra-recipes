@@ -509,23 +509,28 @@ class GitApi(recipe_api.RecipeApi):
         If repo does not match the build input, fallback to checkout the repo
         at HEAD, or the fallback ref if specified.
         """
-        build_input = self.m.buildbucket.build.input
-        if build_input.gerrit_changes:
-            change = build_input.gerrit_changes[0]
-            if (
-                "https://%s/%s" % (change.host.replace("-review", ""), change.project)
-                == repo
-            ):
-                return self.checkout_cl(
-                    change, path=path, rebase_merges=rebase_merges, **kwargs
-                )
-        elif build_input.gitiles_commit.project:
-            gitiles_commit = build_input.gitiles_commit
-            if "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project) == repo:
-                return self.checkout_commit(
-                    build_input.gitiles_commit, path=path, **kwargs
-                )
-        return self.checkout(repo, path=path, ref=fallback_ref, **kwargs)
+        with self.m.step.nest("checkout"), self.m.context(infra_steps=True):
+            build_input = self.m.buildbucket.build.input
+            if build_input.gerrit_changes:
+                change = build_input.gerrit_changes[0]
+                if (
+                    "https://%s/%s"
+                    % (change.host.replace("-review", ""), change.project)
+                    == repo
+                ):
+                    return self.checkout_cl(
+                        change, path=path, rebase_merges=rebase_merges, **kwargs
+                    )
+            elif build_input.gitiles_commit.project:
+                gitiles_commit = build_input.gitiles_commit
+                if (
+                    "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
+                    == repo
+                ):
+                    return self.checkout_commit(
+                        build_input.gitiles_commit, path=path, **kwargs
+                    )
+            return self.checkout(repo, path=path, ref=fallback_ref, **kwargs)
 
     def commit(
         self,

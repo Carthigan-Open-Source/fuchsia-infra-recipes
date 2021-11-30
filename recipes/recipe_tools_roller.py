@@ -16,7 +16,6 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "recipe_engine/cipd",
-    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -30,8 +29,7 @@ def RunSteps(api, props):
     target_ref = props.ref or "latest"
 
     checkout_root = api.path["start_dir"].join("checkout")
-    with api.step.nest("checkout"), api.context(infra_steps=True):
-        api.git.checkout_from_build_input(repo=props.remote, path=checkout_root)
+    api.git.checkout_from_build_input(repo=props.remote, path=checkout_root)
 
     # Find all tool manifests.
     modules_dir = checkout_root.join("recipe_modules")

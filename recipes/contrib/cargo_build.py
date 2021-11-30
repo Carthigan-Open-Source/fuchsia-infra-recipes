@@ -41,11 +41,10 @@ def RunSteps(api, props):
             pkgs.add_package(*pkg)
         api.cipd.ensure(cipd_dir, pkgs)
 
-        with api.step.nest("checkout"):
-            revision = api.git.checkout_from_build_input(
-                repo=props.remote,
-                path=src_dir,
-            )
+    revision = api.git.checkout_from_build_input(
+        repo=props.remote,
+        path=src_dir,
+    )
 
     install_dir = api.path["start_dir"].join("install")
     with api.step.nest("build"), api.macos_sdk(), api.context(

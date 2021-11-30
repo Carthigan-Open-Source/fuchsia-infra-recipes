@@ -39,6 +39,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -65,6 +66,7 @@
       "https://fuchsia.googlesource.com/infra/salt"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -90,6 +92,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -182,6 +185,7 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -207,6 +211,7 @@
       "https://fuchsia.googlesource.com/infra/salt"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -232,6 +237,7 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -259,6 +265,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -285,6 +292,7 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -402,6 +410,7 @@
       "origin"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -427,6 +436,7 @@
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -451,6 +461,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -477,6 +488,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -508,6 +520,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -533,6 +546,7 @@
       "--init"
     ],
     "cwd": "[START_DIR]/salt",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"

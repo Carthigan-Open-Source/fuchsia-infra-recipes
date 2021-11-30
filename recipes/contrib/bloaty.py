@@ -40,10 +40,9 @@ def RunSteps(api, props):
     target_platform = props.platform or api.cipd_util.platform_name
 
     checkout_root = api.path["start_dir"].join("bloaty_src")
-    with api.step.nest("checkout"), api.context(infra_steps=True):
-        revision = api.git.checkout_from_build_input(
-            checkout_root, repo=repo, rebase_merges=True
-        )
+    revision = api.git.checkout_from_build_input(
+        checkout_root, repo=repo, rebase_merges=True
+    )
 
     build_dir = api.path["start_dir"].join("bloaty_build")
     api.file.ensure_directory("ensure build dir", build_dir)

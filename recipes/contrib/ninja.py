@@ -45,19 +45,18 @@ def read_revision(api, source):
 def RunSteps(api):
     manifest = Manifest()
 
-    with api.step.nest("checkout sources"), api.context(infra_steps=True):
-        src_dir = api.path["start_dir"].join("ninja")
-        revision = api.git.checkout_from_build_input(src_dir, GIT_URL)
-        git_checkout = manifest.directories[str(src_dir)].git_checkout
-        git_checkout.repo_url = GIT_URL
-        git_checkout.revision = revision
-        version_data = api.file.read_text(
-            "read ninja revision",
-            src_dir.join("src", "version.cc"),
-            test_data='\nconst char* kNinjaVersion = "1.10.2.git";\n',
-        )
-        ninja_version = read_revision(api, version_data)
-        api.step("ninja version", None).presentation.step_text = ninja_version
+    src_dir = api.path["start_dir"].join("ninja")
+    revision = api.git.checkout_from_build_input(src_dir, GIT_URL)
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = GIT_URL
+    git_checkout.revision = revision
+    version_data = api.file.read_text(
+        "read ninja revision",
+        src_dir.join("src", "version.cc"),
+        test_data='\nconst char* kNinjaVersion = "1.10.2.git";\n',
+    )
+    ninja_version = read_revision(api, version_data)
+    api.step("ninja version", None).presentation.step_text = ninja_version
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")

@@ -20,7 +20,6 @@ DEPS = [
     "fuchsia/luci_config",
     "fuchsia/sso",
     "recipe_engine/cipd",
-    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -53,10 +52,7 @@ def RunSteps(api, props):
     assert props.starlark_paths, "starlark_paths must not be empty"
 
     checkout_root = api.path["start_dir"]
-    with api.step.nest("checkout"), api.context(infra_steps=True):
-        api.git.checkout_from_build_input(
-            checkout_root, api.sso.sso_to_https(props.remote)
-        )
+    api.git.checkout_from_build_input(checkout_root, api.sso.sso_to_https(props.remote))
 
     if props.lucicfg_ensure_file:
         # TODO(olivernewman): The cleanup directory is supposed to already

@@ -204,7 +204,7 @@
   },
   {
     "cmd": [],
-    "name": "git"
+    "name": "checkout"
   },
   {
     "cmd": [
@@ -231,7 +231,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.makedirs",
+    "name": "checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -255,7 +255,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git init",
+    "name": "checkout.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -282,7 +282,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git remote",
+    "name": "checkout.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -308,14 +308,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.set fetch.uriprotocols",
+    "name": "checkout.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "git.cache",
+    "name": "checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -345,7 +345,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.write guard file",
+    "name": "checkout.cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -376,7 +376,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.makedirs",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -401,7 +401,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.git init",
+    "name": "checkout.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -427,7 +427,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.remote set-url",
+    "name": "checkout.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -453,7 +453,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.set fetch.uriprotocols",
+    "name": "checkout.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -481,7 +481,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.replace fetch configs",
+    "name": "checkout.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -508,7 +508,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.git fetch",
+    "name": "checkout.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -539,7 +539,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.makedirs object/info",
+    "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -569,7 +569,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.alternates",
+    "name": "checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite/objects@@@",
@@ -600,7 +600,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.remove guard file",
+    "name": "checkout.cache.remove guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -626,7 +626,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git fetch",
+    "name": "checkout.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -652,7 +652,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git checkout",
+    "name": "checkout.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -677,7 +677,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git rev-parse",
+    "name": "checkout.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -704,14 +704,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git clean",
+    "name": "checkout.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "git.submodule",
+    "name": "checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -736,7 +736,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.submodule.git submodule sync",
+    "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -762,7 +762,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.submodule.git submodule update",
+    "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

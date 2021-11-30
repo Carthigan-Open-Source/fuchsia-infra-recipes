@@ -28,34 +28,35 @@ class RepoApi(recipe_api.RecipeApi):
               not match the specified remote.
             timeout (timedelta): Timeout of `sync` command.
         """
-        self.m.file.ensure_directory("ensure directory", path)
-        build_input = self.m.buildbucket.build.input
-        args = [
-            "init",
-            "--manifest-url",
-            remote,
-        ]
-        ref = fallback_ref or "HEAD"
-        gitiles_commit = build_input.gitiles_commit
-        if (
-            gitiles_commit
-            and "https://%s/%s"
-            % (
-                gitiles_commit.host,
-                gitiles_commit.project,
-            )
-            == self.m.sso.sso_to_https(remote)
-        ):
-            ref = gitiles_commit.id
-        args += [
-            # This flag is misleadingly named. It accepts a revision or a
-            # floating ref.
-            "--manifest-branch",
-            ref,
-        ]
-        with self.m.context(cwd=path):
-            self._run("repo init %s" % remote, args)
-            self._run("repo sync", ["sync"], timeout=timeout)
+        with self.m.step.nest("checkout"), self.m.context(infra_steps=True):
+            self.m.file.ensure_directory("ensure directory", path)
+            build_input = self.m.buildbucket.build.input
+            args = [
+                "init",
+                "--manifest-url",
+                remote,
+            ]
+            ref = fallback_ref or "HEAD"
+            gitiles_commit = build_input.gitiles_commit
+            if (
+                gitiles_commit
+                and "https://%s/%s"
+                % (
+                    gitiles_commit.host,
+                    gitiles_commit.project,
+                )
+                == self.m.sso.sso_to_https(remote)
+            ):
+                ref = gitiles_commit.id
+            args += [
+                # This flag is misleadingly named. It accepts a revision or a
+                # floating ref.
+                "--manifest-branch",
+                ref,
+            ]
+            with self.m.context(cwd=path):
+                self._run("repo init %s" % remote, args)
+                self._run("repo sync", ["sync"], timeout=timeout)
 
     def snapshot(self, step_name, path):
         """Get a snapshot of project revisions in a repo meta-repository.

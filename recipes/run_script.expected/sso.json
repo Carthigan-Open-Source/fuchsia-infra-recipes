@@ -1,9 +1,5 @@
 [
   {
-    "cmd": [],
-    "name": "checkout"
-  },
-  {
     "cmd": [
       "git",
       "config",
@@ -12,7 +8,6 @@
       "url.https://fuchsia.googlesource.com/a.insteadof",
       "sso://fuchsia"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -25,10 +20,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.git insteadof sso://fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "git insteadof sso://fuchsia"
+  },
+  {
+    "cmd": [],
+    "name": "checkout"
   },
   {
     "cmd": [

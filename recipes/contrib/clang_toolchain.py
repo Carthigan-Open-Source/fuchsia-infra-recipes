@@ -349,16 +349,15 @@ def RunSteps(
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
-    with api.context(infra_steps=True):
-        llvm_dir = api.path["start_dir"].join("llvm-project")
-        revision = api.git.checkout_from_build_input(
-            path=llvm_dir,
-            repo=repository,
-            fallback_ref=revision,
-        )
-        git_checkout = manifest.directories[str(llvm_dir)].git_checkout
-        git_checkout.repo_url = repository
-        git_checkout.revision = revision
+    llvm_dir = api.path["start_dir"].join("llvm-project")
+    revision = api.git.checkout_from_build_input(
+        path=llvm_dir,
+        repo=repository,
+        fallback_ref=revision,
+    )
+    git_checkout = manifest.directories[str(llvm_dir)].git_checkout
+    git_checkout.repo_url = repository
+    git_checkout.revision = revision
 
     target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]

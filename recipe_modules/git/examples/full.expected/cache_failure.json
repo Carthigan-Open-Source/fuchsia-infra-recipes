@@ -1,5 +1,12 @@
 [
   {
+    "cmd": [],
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -12,7 +19,10 @@
       "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
-    "name": "makedirs"
+    "name": "checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -20,7 +30,11 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git init"
+    "infra_step": true,
+    "name": "checkout.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -31,7 +45,11 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git remote"
+    "infra_step": true,
+    "name": "checkout.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -41,13 +59,18 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "set fetch.uriprotocols"
+    "infra_step": true,
+    "name": "checkout.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache",
+    "name": "checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -63,9 +86,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "cache.write guard file",
+    "name": "checkout.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -82,9 +105,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -94,9 +117,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "name": "cache.git init",
+    "infra_step": true,
+    "name": "checkout.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -107,9 +131,10 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "name": "cache.remote set-url",
+    "infra_step": true,
+    "name": "checkout.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -120,9 +145,10 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "name": "cache.set fetch.uriprotocols",
+    "infra_step": true,
+    "name": "checkout.cache.set fetch.uriprotocols",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -135,9 +161,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "name": "cache.replace fetch configs",
+    "infra_step": true,
+    "name": "checkout.cache.replace fetch configs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -149,10 +176,11 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "name": "cache.git fetch",
+    "infra_step": true,
+    "name": "checkout.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -167,15 +195,14 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "cache.git cache corrupted; purging",
+    "name": "checkout.cache.git cache corrupted; purging",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "failure": {
-      "failure": {},
-      "humanReason": "Step('cache.git fetch') (retcode: 1)"
+      "humanReason": "Infra Failure: Step('checkout.cache.git fetch') (retcode: 1)"
     },
     "name": "$result"
   }

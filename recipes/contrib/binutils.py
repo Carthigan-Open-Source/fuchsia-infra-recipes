@@ -56,17 +56,14 @@ def RunSteps(api):
     prod = api.buildbucket.builder_id.bucket == "prod"
 
     binutils_dir = api.path["start_dir"].join("binutils-gdb")
-    with api.context(infra_steps=True):
-        binutils_revision = api.git.checkout_from_build_input(
-            binutils_dir, BINUTILS_GIT, fallback_ref=BINUTILS_REF
+    binutils_revision = api.git.checkout_from_build_input(
+        binutils_dir, BINUTILS_GIT, fallback_ref=BINUTILS_REF
+    )
+    with api.context(cwd=binutils_dir, infra_steps=True):
+        git_url = api.git.get_remote_url(
+            "origin",
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(BINUTILS_GIT),
         )
-        with api.context(cwd=binutils_dir):
-            git_url = api.git.get_remote_url(
-                "origin",
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    BINUTILS_GIT
-                ),
-            )
         binutils_pkgversion = "%s %s" % (git_url, binutils_revision)
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
@@ -484,14 +481,14 @@ def GenTests(api):
         yield (
             test("%s_%s" % (platform, arch), platform, arch)
             + api.step_data(
-                "git rev-parse",
+                "checkout.git rev-parse",
                 api.raw_io.stream_output_text(binutils_revision),
             )
         )
     yield (
         test("prod", bucket="prod")
         + api.step_data(
-            "git rev-parse",
+            "checkout.git rev-parse",
             api.raw_io.stream_output_text(binutils_revision),
         )
     )

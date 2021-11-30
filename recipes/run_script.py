@@ -33,30 +33,29 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     checkout_dir = api.path["start_dir"].join("checkout")
-    with api.step.nest("checkout"), api.context(infra_steps=True):
-        if props.checkout_with_repo:
-            # For repo checkouts, Git must be configured to rewrite SSO URLs to
-            # HTTPS.
-            if props.remote.startswith("sso://"):
-                api.sso.configure_insteadof(props.remote)
-            api.repo.checkout_from_build_input(
-                props.remote,
-                path=checkout_dir,
-                fallback_ref=props.fallback_ref,
-            )
-        elif props.jiri_manifest:
-            api.checkout.with_options(
-                path=checkout_dir,
-                manifest=props.jiri_manifest,
-                remote=props.remote,
-                project=props.jiri_project,
-            )
-        else:
-            api.git.checkout_from_build_input(
-                repo=props.remote,
-                path=checkout_dir,
-                fallback_ref=props.fallback_ref,
-            )
+    if props.checkout_with_repo:
+        # For repo checkouts, Git must be configured to rewrite SSO URLs to
+        # HTTPS.
+        if props.remote.startswith("sso://"):
+            api.sso.configure_insteadof(props.remote)
+        api.repo.checkout_from_build_input(
+            props.remote,
+            path=checkout_dir,
+            fallback_ref=props.fallback_ref,
+        )
+    elif props.jiri_manifest:
+        api.checkout.with_options(
+            path=checkout_dir,
+            manifest=props.jiri_manifest,
+            remote=props.remote,
+            project=props.jiri_project,
+        )
+    else:
+        api.git.checkout_from_build_input(
+            repo=props.remote,
+            path=checkout_dir,
+            fallback_ref=props.fallback_ref,
+        )
 
     with api.context(cwd=checkout_dir):
         script_configs = []
