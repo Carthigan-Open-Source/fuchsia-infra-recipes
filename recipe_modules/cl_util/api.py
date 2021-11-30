@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
-
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
@@ -42,19 +40,19 @@ class CLUtilApi(recipe_api.RecipeApi):
             "-subject",
             subject,
             "-json-output",
-            self.m.proto.output(gerrit_pb2.ChangeInfo, "JSONPB"),
+            self.m.json.output(),
         ]
         for filepath, contents in file_edits:
             args += ["-file-edit", "%s:%s" % (filepath, contents)]
         if ref:
             args += ["-ref", ref]
         step = self._run(step_name, "create-cl", args, infra_step=True)
-        change_info = step.proto.output
+        change_info = step.json.output
         presentation = presentation or step.presentation
         presentation.links["gerrit_link"] = "https://%s/c/%s/+/%d" % (
             self.gerrit_host,
             self.gerrit_project,
-            change_info.number,
+            change_info["number"],
         )
         return change_info
 

@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
-
 from recipe_engine.recipe_api import Property
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -35,39 +33,39 @@ def RunSteps(api, dry_run):
         ref="refs/heads/main",
     )
     api.cl_util.trigger_cq(
-        "trigger CQ", change_num=change_info.number, wait=True, dry_run=dry_run
+        "trigger CQ", change_num=change_info["number"], wait=True, dry_run=dry_run
     )
-    patchset_num = change_info.revisions[change_info.current_revision].number
+    patchset_num = change_info["revisions"][change_info["current_revision"]]["number"]
     api.cl_util.collect_tryjobs(
         "collect tryjobs",
-        change_num=change_info.number,
+        change_num=change_info["number"],
         patchset_num=patchset_num,
         builders=["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"],
     )
     builds = api.cl_util.trigger_tryjobs(
         "trigger tryjobs",
-        change_num=change_info.number,
+        change_num=change_info["number"],
         patchset_num=patchset_num,
         builders=["fuchsia/try/bar.x64-debug"],
     )
     api.cl_util.collect_tryjobs(
         "collect explicit tryjobs",
-        change_num=change_info.number,
+        change_num=change_info["number"],
         patchset_num=patchset_num,
         build_ids=[b.id for b in builds],
     )
     if dry_run:
-        api.cl_util.abandon_cl("abandon CL", change_num=change_info.number)
+        api.cl_util.abandon_cl("abandon CL", change_num=change_info["number"])
 
 
 def GenTests(api):
     create_cl_test_data = api.cl_util.create_cl(
         "create CL",
-        test_data=gerrit_pb2.ChangeInfo(
-            number=123456,
-            current_revision="foo",
-            revisions={"foo": gerrit_pb2.RevisionInfo(number=1)},
-        ),
+        test_data={
+            "number": 123456,
+            "current_revision": "foo",
+            "revisions": {"foo": {"number": 1}},
+        },
     )
     tryjobs = ["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"]
     collect_tryjobs_test_data = api.cl_util.collect_tryjobs(

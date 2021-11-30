@@ -66,8 +66,6 @@ If TAP tests were triggered, wait on TAP to complete and report success or fail.
 
 import datetime
 
-from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
-
 from PB.recipes.fuchsia.sdk import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -215,14 +213,16 @@ def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
         # If we aren't explicitly triggering tryjobs, build ids are resolved
         # during collection.
         build_ids = None
-        patchset_num = change_info.revisions[change_info.current_revision].number
+        patchset_num = change_info["revisions"][change_info["current_revision"]][
+            "number"
+        ]
         # If we are, build ids are provided by the trigger output.
         if external_testing.trigger_tryjobs:
             build_ids = [
                 b.id
                 for b in api.cl_util.trigger_tryjobs(
                     "trigger tryjobs",
-                    change_num=change_info.number,
+                    change_num=change_info["number"],
                     patchset_num=patchset_num,
                     builders=external_testing.tryjobs,
                     gerrit_host=external_testing.tryjobs_gerrit_host,
@@ -231,7 +231,7 @@ def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
         else:
             api.cl_util.trigger_cq(
                 "trigger CQ+1",
-                change_num=change_info.number,
+                change_num=change_info["number"],
                 dry_run=True,
                 # If we're collecting tryjobs, don't wait on CQ to complete.
                 wait=not bool(external_testing.tryjobs),
@@ -245,7 +245,7 @@ def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
                 api.time.sleep(external_testing.tryjobs_wait_secs)
             api.cl_util.collect_tryjobs(
                 "collect tryjobs",
-                change_num=change_info.number,
+                change_num=change_info["number"],
                 patchset_num=patchset_num,
                 # If build ids are not known, then we implicitly created tryjobs
                 # by applying CQ label, and must specify the builders to search
@@ -256,7 +256,7 @@ def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
                 timeout_secs=external_testing.timeout_secs,
             )
     finally:
-        api.cl_util.abandon_cl("abandon CL", change_num=change_info.number)
+        api.cl_util.abandon_cl("abandon CL", change_num=change_info["number"])
 
 
 def run_tap_tests(api, presentation, sdk_id, bucket, tap_testing):
@@ -888,11 +888,11 @@ def GenTests(api):
         + ci_subbuilds
         + api.cl_util.create_cl(
             "run external tests.create CL",
-            test_data=gerrit_pb2.ChangeInfo(
-                number=123456,
-                current_revision="foo",
-                revisions={"foo": gerrit_pb2.RevisionInfo(number=1)},
-            ),
+            test_data={
+                "number": 123456,
+                "current_revision": "foo",
+                "revisions": {"foo": {"number": 1}},
+            },
         )
         + api.cl_util.collect_tryjobs(
             "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
@@ -925,11 +925,11 @@ def GenTests(api):
         + ci_subbuilds
         + api.cl_util.create_cl(
             "run external tests.create CL",
-            test_data=gerrit_pb2.ChangeInfo(
-                number=123456,
-                current_revision="foo",
-                revisions={"foo": gerrit_pb2.RevisionInfo(number=1)},
-            ),
+            test_data={
+                "number": 123456,
+                "current_revision": "foo",
+                "revisions": {"foo": {"number": 1}},
+            },
         )
         + api.cl_util.trigger_tryjobs(
             "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
