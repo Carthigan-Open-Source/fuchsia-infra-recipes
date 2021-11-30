@@ -1309,7 +1309,7 @@
   },
   {
     "cmd": [
-      "python3",
+      "python",
       "-u",
       "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
       "--source_dir",
@@ -1573,7 +1573,7 @@
   },
   {
     "cmd": [
-      "python3",
+      "python",
       "-u",
       "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
       "--source_dir",

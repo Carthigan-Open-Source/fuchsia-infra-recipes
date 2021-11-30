@@ -131,7 +131,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
         api.step(
             "generate config.toml",
             cmd=[
-                "python3",
+                "python",
                 "-u",
                 api.resource("generate_config.py"),
                 "config_toml",
@@ -153,7 +153,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
         env_data = api.step(
             "generate environment",
             cmd=[
-                "python3",
+                "python",
                 "-u",
                 api.resource("generate_config.py"),
                 "environment",
@@ -240,7 +240,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
 
     runtime_result = api.step(
         "generate runtime spec",
-        cmd=["python3", "-u", api.resource("generate_config.py"), "runtime"],
+        cmd=["python", "-u", api.resource("generate_config.py"), "runtime"],
         stdout=api.json.output(),
     )
     api.toolchain.strip_runtimes(

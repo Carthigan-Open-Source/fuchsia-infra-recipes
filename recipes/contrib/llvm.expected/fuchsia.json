@@ -1103,7 +1103,7 @@
   },
   {
     "cmd": [
-      "python3",
+      "python",
       "-u",
       "RECIPE[fuchsia::contrib/llvm].resources/merge_headers.py",
       "--out",

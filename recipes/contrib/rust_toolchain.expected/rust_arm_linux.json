@@ -398,7 +398,7 @@
   },
   {
     "cmd": [
-      "python3",
+      "python",
       "-u",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "config_toml",
@@ -415,7 +415,7 @@
   },
   {
     "cmd": [
-      "python3",
+      "python",
       "-u",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "environment",
@@ -519,7 +519,7 @@
   },
   {
     "cmd": [
-      "python3",
+      "python",
       "-u",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "runtime"
@@ -532,7 +532,7 @@
   },
   {
     "cmd": [
-      "vpython3",
+      "vpython",
       "-u",
       "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
       "--dir",

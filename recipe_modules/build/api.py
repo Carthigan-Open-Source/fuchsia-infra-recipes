@@ -1209,7 +1209,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return self.m.step(
             "run signing script",
             cmd=[
-                "vpython3",
+                "vpython",
                 "-vpython-spec",
                 self.resource("sign.py.vpython"),
                 "-u",

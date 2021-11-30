@@ -3864,7 +3864,7 @@
   },
   {
     "cmd": [
-      "python3",
+      "python",
       "-u",
       "RECIPE[fuchsia::contrib/ffmpeg].resources/copy_files.py",
       "[START_DIR]/fuchsia/third_party/ffmpeg",

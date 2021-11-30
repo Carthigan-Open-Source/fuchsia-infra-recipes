@@ -101,7 +101,7 @@
   },
   {
     "cmd": [
-      "python3",
+      "python",
       "-u",
       "RECIPE[fuchsia::contrib/goma_toolchain].resources/preprocess_clang.py",
       "[CLEANUP]/toolchain",

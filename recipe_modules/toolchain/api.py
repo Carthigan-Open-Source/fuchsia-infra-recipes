@@ -67,7 +67,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         self.m.step(
             name,
             cmd=[
-                "vpython3",
+                "vpython",
                 "-u",
                 self.resource("runtimes.py"),
             ]

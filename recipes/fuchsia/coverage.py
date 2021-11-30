@@ -658,7 +658,7 @@ def RunSteps(
             api.step(
                 "copy generated sources to checkout",
                 cmd=[
-                    "python3",
+                    "python",
                     "-u",
                     api.resource("copy_sources.py"),
                     "--source_dir",

@@ -51,7 +51,7 @@ class NinjaApi(recipe_api.RecipeApi):
 
         ninja_step_result = self.m.step(
             step_name,
-            cmd=["python3", "-u", self.resource("ninja_wrapper.py")]
+            cmd=["python", "-u", self.resource("ninja_wrapper.py")]
             + ninja_wrapper_args,
             step_test_data=step_test_data,
             ok_ret="any",
