@@ -54,8 +54,16 @@ IGNORE_BUILDER_PROPERTY = "_tree_closer_ignore"
 
 
 def RunSteps(api, props):
+    now = los_angeles_now(api)
+    for date in props.disable_on_dates:
+        if now.date() == datetime.date.fromisoformat(date):
+            return RawResult(
+                summary_markdown="disabled today (%s)" % date,
+                status=common_pb2.SUCCESS,
+            )
+
     rules = (
-        props.working_hour_rules if during_working_hours(api) else props.off_hour_rules
+        props.working_hour_rules if during_working_hours(now) else props.off_hour_rules
     )
 
     grace_period = (
@@ -383,23 +391,27 @@ def can_close_tree(api, tree_hostname, grace_period):
     return open_duration > grace_period
 
 
-def during_working_hours(api):
+def los_angeles_now(api):
+    # The `time` recipe module and Python's stdlib don't have good timezone
+    # support, so shell out to unix `date` to get the timezone-aware time.
+    with api.context(env={"TZ": "America/Los_Angeles"}):
+        step = api.step(
+            "get current time",
+            ["date", "--iso-8601=minutes"],
+            stdout=api.raw_io.output_text(add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                "2021-12-01T09:53"
+            ),
+        )
+    return datetime.datetime.fromisoformat(step.stdout.strip())
+
+
+def during_working_hours(now):
     """Checks if the current time is within West Coast working hours.
 
     Working hours are 9 AM to 5 PM, Monday-Friday.
     """
-    with api.context(env={"TZ": "America/Los_Angeles"}):
-        # We only care about the day of the week and hour of the day, so no
-        # need to fetch other date fields.
-        cmd = ["date", "+%u %H"]
-        time = api.step(
-            "get current time",
-            cmd,
-            stdout=api.raw_io.output_text(),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text("2 11"),
-        ).stdout.strip()
-    day, hour = map(int, time.split(" "))
-    return 1 <= day <= 5 and 9 <= hour < 17
+    return 0 <= now.weekday() <= 4 and 9 <= now.hour < 17
 
 
 def get_head_url(api, console):
@@ -434,6 +446,7 @@ def GenTests(api):
         summary_regexp_ignore=(),
         tree_status="open",
         tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
+        disable_on_dates=(),
     ):
         """Create a test case for running this recipe.
 
@@ -455,6 +468,7 @@ def GenTests(api):
             tree_status (str): Mock current status for the tree.
             tree_status_age (str): Mocked duration since the last tree status
                 update.
+            disable_on_dates (seq of str): Passed as a recipe property.
         """
         if not builder_history:
             builder_history = {}
@@ -482,6 +496,7 @@ def GenTests(api):
                 tree_status_password="pa$$word",
                 bug_components=["tree-closure"],
                 bug_labels=["tree-closure"],
+                disable_on_dates=list(disable_on_dates),
             )
         )
 
@@ -593,6 +608,7 @@ def GenTests(api):
             "core.arm64-asan": [success(), failure()],
             "core.x64-asan": [success(), failure()],
         },
+        disable_on_dates=["2019-05-06"],  # Non-current dates should be ignored.
     )
 
     # If any builder's most recent `consecutive_failures` builds have all failed,
@@ -735,13 +751,16 @@ def GenTests(api):
         should_close_tree=False,
     )
 
+    weekday_nighttime = "2021-12-03T23:53"  # Friday at 11:53 PM
+    weekend_daytime = "2021-12-04T11:01"  # Saturday at 11:01 AM
+
     # Tree closer should exit early if the time is outside West Coast working
     # hours and there are no off-hour rules configured.
     yield test("weekend", should_check_tree=False) + api.step_data(
-        "get current time", api.raw_io.stream_output_text("0 12")
+        "get current time", api.raw_io.stream_output_text(weekend_daytime)
     )
     yield test("nighttime", should_check_tree=False) + api.step_data(
-        "get current time", api.raw_io.stream_output_text("2 23")
+        "get current time", api.raw_io.stream_output_text(weekday_nighttime)
     )
 
     # If `concurrent_failures` or more builders' most recent builds have all
@@ -756,4 +775,12 @@ def GenTests(api):
         working_hour_rules=[],
         off_hour_rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
         should_close_tree=True,
-    ) + api.step_data("get current time", api.raw_io.stream_output_text("2 23"))
+    ) + api.step_data(
+        "get current time", api.raw_io.stream_output_text(weekday_nighttime)
+    )
+
+    yield test(
+        "disable_dates", should_check_tree=False, disable_on_dates=["2021-12-01"]
+    ) + api.step_data(
+        "get current time", api.raw_io.stream_output_text("2021-12-01T12:00")
+    )

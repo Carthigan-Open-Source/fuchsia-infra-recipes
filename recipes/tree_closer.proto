@@ -57,4 +57,9 @@ message InputProperties {
 
   // Labels to set for the monorail tree closure bug.
   repeated string bug_labels = 10;
+
+  // Dates on which the tree closer should not run, used to disable the tree
+  // closer on holidays. Each date should be of the form "YYYY-MM-DD".
+  // TODO(fxbug.dev/89629): Automatically skip closing the tree on holidays.
+  repeated string disable_on_dates = 11;
 }

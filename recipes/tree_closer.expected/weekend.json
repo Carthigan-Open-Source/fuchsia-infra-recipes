@@ -2,7 +2,7 @@
   {
     "cmd": [
       "date",
-      "+%u %H"
+      "--iso-8601=minutes"
     ],
     "env": {
       "TZ": "America/Los_Angeles"
@@ -19,7 +19,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get current time"
+    "name": "get current time",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@2021-12-04T11:01@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
   },
   {
     "name": "$result"

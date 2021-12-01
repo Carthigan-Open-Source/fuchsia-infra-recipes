@@ -1,0 +1,31 @@
+[
+  {
+    "cmd": [
+      "date",
+      "--iso-8601=minutes"
+    ],
+    "env": {
+      "TZ": "America/Los_Angeles"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get current time",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@2021-12-01T12:00@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
