@@ -3,6 +3,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
       "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"manifest\": \"tools\", \"manifest_remote\": \"https://fuchsia.googlesource.com/tools\", \"patches\": []}@@@"
     ]
   },

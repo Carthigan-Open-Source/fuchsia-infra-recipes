@@ -3,6 +3,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cached_revision@\"foobar\"@@@",
       "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_remote\": \"https://fuchsia.googlesource.com/manifest\", \"patches\": []}@@@"
     ]
   },
@@ -213,6 +214,37 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-element",
+      "integration",
+      "-template=\"{{.Revision}}\"",
+      ".jiri_manifest"
+    ],
+    "cwd": "[CACHE]/incremental",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.jiri manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

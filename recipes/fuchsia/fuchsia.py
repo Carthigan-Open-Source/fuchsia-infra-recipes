@@ -239,6 +239,7 @@ def run_build_steps(
         api.checkout.CHECKOUT_INFO_PROPERTY,
         api.checkout.GOT_REVISION_PROPERTY,
         api.checkout.REVISION_COUNT_PROPERTY,
+        api.checkout.CACHED_REVISION_PROPERTY,
     ):
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]

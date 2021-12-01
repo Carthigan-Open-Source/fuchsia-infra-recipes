@@ -20,6 +20,11 @@ REVISION_COUNT_PROPERTY = "integration-revision-count"
 # go/cq-incremental-builder-monitor_dev dashboard.
 CHECKOUT_FAILED_PROPERTY = "checkout_failed"
 
+# Set as an output property and consumed by the
+# go/cq-incremental-builder-monitor dashboard as well as other incremental
+# build dashboards.
+CACHED_REVISION_PROPERTY = "cached_revision"
+
 # By default, skip patching GerritChanges which map to these projects. They are
 # not valid projects to patch into standard Fuchsia checkouts.
 SKIP_PATCH_PROJECTS = ("infra/recipes",)
@@ -211,6 +216,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     CHECKOUT_INFO_PROPERTY = "checkout_info"
     GOT_REVISION_PROPERTY = "got_revision"
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
+    CACHED_REVISION_PROPERTY = CACHED_REVISION_PROPERTY
 
     # An invalid patch file represents a user error not an infra
     # failure. A user should correct their change.
@@ -515,9 +521,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Compute the distance (in revisions) to the cache's manifest revision.
         # Is None if there is no checkout cached.
         cache_distance = float("inf")
-        if min_rebase_distance and use_incremental_cache:
+        cached_revision = None
+        if use_incremental_cache:
             cached_revision = self._resolve_cached_revision(path, project)
-            if cached_revision:
+            if min_rebase_distance and cached_revision:
                 with self.m.context(cwd=path.join(project)):
                     cache_distance = self.m.git.rev_list_count(
                         cached_revision, base_manifest_revision, test_data="5"
@@ -619,6 +626,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             "base_manifest_revision": base_manifest_revision,
             "patches": patches,
         }
+
+        # This information is consumed by a variety of incremental builder
+        # dashboards.
+        self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
 
     def project(self, project_name, checkout_root=None, **kwargs):
         """Returns metadata for a project in the checkout.
