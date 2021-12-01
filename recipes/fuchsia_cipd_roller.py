@@ -5,11 +5,12 @@
 
 import re
 
-from recipe_engine.config import Dict, List
+from google.protobuf import json_format as jsonpb
+
 from recipe_engine.post_process import DoesNotRunRE
-from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipes.fuchsia.fuchsia_cipd_roller import InputProperties
 
 from RECIPE_MODULES.fuchsia.utils import memoize
 
@@ -32,100 +33,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "checkout_manifest": Property(
-        kind=str, default="", help="Jiri manifest to checkout"
-    ),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "packages_by_manifest": Property(
-        kind=Dict(),
-        default=None,
-        help=(
-            "Mapping from manifest path (relative to $project) to list of packages "
-            "that are pinned in that manifest and should be rolled."
-        ),
-    ),
-    "packages_requiring_ref": Property(
-        kind=List(str),
-        default=(),
-        help="The subset of packages that must have the specified ref",
-    ),
-    "debug_symbol_attribute": Property(
-        kind=str,
-        default="debug-symbols",
-        help="Jiri attribute to match debug symbol packages",
-    ),
-    "preroll_debug_symbol_gcs_buckets": Property(
-        kind=List(str),
-        default=(),
-        help="GCS buckets to upload debug symbols to prior to starting roll.",
-    ),
-    "postroll_debug_symbol_gcs_buckets": Property(
-        kind=List(str),
-        default=(),
-        help=(
-            "GCS buckets to upload debug symbols to after a successful roll. If "
-            "specified, preroll_debug_symbol_gcs_buckets is required."
-        ),
-    ),
-    "lockfiles": Property(
-        kind=List(str),
-        default=(),
-        help='The list of lockfiles to update in "${manifest}=${lockfile}" format',
-    ),
-    "create_unique_change_id": Property(
-        kind=bool,
-        default=False,
-        help="Whether to make roll Change-Id unique to the build.",
-    ),
-    "dry_run": Property(
-        kind=bool,
-        default=False,
-        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
-    ),
-    "force_submit": Property(
-        kind=bool,
-        default=False,
-        help="Whether to force-submit the change, bypassing CQ",
-    ),
-    "commit_divider": Property(
-        kind=str,
-        default="",
-        help="Line of text to divide the commit header and body from the footers",
-    ),
-    "tag": Property(
-        kind=str,
-        default="version",
-        help="A CIPD tag prefix common to all $packages where a common version can be extracted",
-    ),
-    "ref": Property(
-        kind=str,
-        default="latest",
-        help="A common CIPD ref to resolve when rolling a set of packages",
-    ),
-    "owners": Property(
-        kind=List(str),
-        default=(),
-        help=(
-            "The owners responsible for watching this roller "
-            '(example: "username@google.com").'
-        ),
-    ),
-    "test_multipliers": Property(
-        kind=List(dict),
-        default=None,
-        help=("A list of test multipliers to pass into the roll CL MULTIPLY footer."),
-    ),
-    "cl_notify_option": Property(
-        kind=str,
-        default=None,
-        help="Notify option when pushing roll CL.",
-    ),
-    "include_tryjobs": Property(
-        kind=Dict(), default=None, help="Extra tryjobs to include"
-    ),
-}
+PROPERTIES = InputProperties
 
 COMMIT_MESSAGE_TITLE = (
     """{prepend}[{type}] {type_descr} {roller} packages to {version}"""
@@ -461,38 +369,21 @@ def generate_message(
     return "".join([message_title, message_body])
 
 
-def RunSteps(
-    api,
-    project,
-    checkout_manifest,
-    remote,
-    packages_by_manifest,
-    packages_requiring_ref,
-    debug_symbol_attribute,
-    preroll_debug_symbol_gcs_buckets,
-    postroll_debug_symbol_gcs_buckets,
-    lockfiles,
-    create_unique_change_id,
-    dry_run,
-    force_submit,
-    commit_divider,
-    tag,
-    ref,
-    owners,
-    test_multipliers,
-    cl_notify_option,
-    include_tryjobs,
-):
-    if owners:
+def RunSteps(api, props):
+    props.debug_symbol_attribute = props.debug_symbol_attribute or "debug-symbols"
+    props.tag = props.tag or "version"
+    props.ref = props.ref or "latest"
+
+    if props.owners:
         owners_step = api.step("owners", None)
-        owners_step.presentation.step_text = ", ".join(owners)
+        owners_step.presentation.step_text = ", ".join(props.owners)
 
     checkout_dir = api.path["start_dir"]
     api.checkout.with_options(
         path=checkout_dir,
-        manifest=checkout_manifest,
-        remote=remote,
-        project=project,
+        manifest=props.checkout_manifest,
+        remote=props.remote,
+        project=props.project,
         # Ignore the build input; we should always check out the manifest
         # repository at HEAD before updating the manifest to reduce the
         # likelihood of merge conflicts.
@@ -502,14 +393,15 @@ def RunSteps(
 
     with api.context(cwd=checkout_dir):
         project_json = api.jiri.project(
-            projects=[project], test_data=[{"path": str(checkout_dir.join(project))}]
+            projects=[props.project],
+            test_data=[{"path": str(checkout_dir.join(props.project))}],
         ).json.output[0]
         project_dir = api.path.abs_to_path(project_json["path"])
 
-    packages_requiring_ref = set(packages_requiring_ref)
+    packages_requiring_ref = set(props.packages_requiring_ref)
 
     with api.step.nest("resolve package platforms"), api.context(cwd=project_dir):
-        unresolved_packages_by_manifest = packages_by_manifest
+        unresolved_packages_by_manifest = props.packages_by_manifest
         packages_by_manifest = {}
 
         for manifest, packages in unresolved_packages_by_manifest.items():
@@ -534,7 +426,7 @@ def RunSteps(
 
     with api.step.nest("find common tags", status="last"):
         candidate_versions = find_common_tags(
-            api, all_packages, packages_requiring_ref, tag, ref
+            api, all_packages, packages_requiring_ref, props.tag, props.ref
         )
         version = sorted(candidate_versions)[-1]
 
@@ -559,7 +451,7 @@ def RunSteps(
         old_version = changed_packages[0]["old_version"]
 
         # Update the lockfiles.
-        for lock_entry in lockfiles:
+        for lock_entry in props.lockfiles:
             fields = lock_entry.split("=")
             manifest = fields[0]
             lock = fields[1]
@@ -572,8 +464,14 @@ def RunSteps(
     packages_with_urls = append_urls(sorted(all_packages), old_version, version)
 
     multiply = ""
-    if test_multipliers:
-        multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(test_multipliers, indent=2)
+    if props.test_multipliers:
+        multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(
+            [
+                jsonpb.MessageToDict(m, preserving_proto_field_name=True)
+                for m in props.test_multipliers
+            ],
+            indent=2,
+        )
 
     message = generate_message(
         builder_name=api.buildbucket.builder_name,
@@ -582,11 +480,11 @@ def RunSteps(
         version=version,
         build_id=api.buildbucket_util.id,
         multiply=multiply,
-        divider=commit_divider,
-        dry_run=dry_run,
+        divider=props.commit_divider,
+        dry_run=props.dry_run,
     )
 
-    if preroll_debug_symbol_gcs_buckets:
+    if props.preroll_debug_symbol_gcs_buckets:
         with api.step.nest("preroll fetch and upload debug symbols"), api.context(
             cwd=project_dir
         ):
@@ -600,7 +498,7 @@ def RunSteps(
                         element_name=package,
                     )
                     attributes = package_def.get("attributes", "").split(",")
-                    if debug_symbol_attribute in attributes:
+                    if props.debug_symbol_attribute in attributes:
                         debug_symbol_packages.append(package)
             # Attempt to populate preroll GCS buckets with debug symbols. This
             # step serves to check debug symbols for validity e.g. .debug_info
@@ -609,35 +507,35 @@ def RunSteps(
             build_id_dirs = api.debug_symbols.fetch_and_upload(
                 packages=debug_symbol_packages,
                 version=version,
-                buckets=preroll_debug_symbol_gcs_buckets,
+                buckets=props.preroll_debug_symbol_gcs_buckets,
             )
 
     # Land the changes.
     change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(remote),
-        gerrit_project=project,
+        api.gerrit.host_from_remote_url(props.remote),
+        gerrit_project=props.project,
         repo_dir=project_dir,
         commit_message=message,
-        cl_notify_option=cl_notify_option,
-        create_unique_id=create_unique_change_id,
-        dry_run=dry_run,
-        force_submit=force_submit,
-        roller_owners=owners,
-        include_tryjobs=include_tryjobs,
+        cl_notify_option=props.cl_notify_option,
+        create_unique_id=props.create_unique_change_id,
+        dry_run=props.dry_run,
+        force_submit=props.force_submit,
+        roller_owners=props.owners,
+        include_tryjobs=props.include_tryjobs,
     )
     rolled = change and change.success
 
     # If roll succeeded, upload any debug symbols that were rolled.
-    if rolled and postroll_debug_symbol_gcs_buckets:
+    if rolled and props.postroll_debug_symbol_gcs_buckets:
         with api.context(cwd=project_dir):
             api.debug_symbols.upload(
                 step_name="postroll upload debug symbols",
                 build_id_dirs=build_id_dirs,
-                buckets=postroll_debug_symbol_gcs_buckets,
+                buckets=props.postroll_debug_symbol_gcs_buckets,
             )
 
     return api.auto_roller.raw_result(
-        change, success_text=(None if dry_run else "Rolled to %s" % version)
+        change, success_text=(None if props.dry_run else "Rolled to %s" % version)
     )
 
 
