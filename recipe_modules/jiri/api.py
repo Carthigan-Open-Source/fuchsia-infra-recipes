@@ -327,7 +327,7 @@ class JiriApi(recipe_api.RecipeApi):
             "manifest",
             "-element",
             import_name,
-            '-template="{{.Revision}}"',
+            "-template={{.Revision}}",
             manifest,
         ]
         return self._run(

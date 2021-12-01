@@ -184,7 +184,7 @@
       "-j=8",
       "-element",
       "manifest",
-      "-template=\"{{.Revision}}\"",
+      "-template={{.Revision}}",
       ".jiri_manifest"
     ],
     "name": "jiri manifest"

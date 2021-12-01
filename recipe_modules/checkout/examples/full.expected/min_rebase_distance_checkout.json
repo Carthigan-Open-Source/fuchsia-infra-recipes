@@ -225,7 +225,7 @@
       "-j=8",
       "-element",
       "integration",
-      "-template=\"{{.Revision}}\"",
+      "-template={{.Revision}}",
       ".jiri_manifest"
     ],
     "cwd": "[CACHE]/incremental",
