@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/tree_status",
     "recipe_engine/json",
+    "recipe_engine/service_account",
     "recipe_engine/step",
     "recipe_engine/time",
     "recipe_engine/url",
