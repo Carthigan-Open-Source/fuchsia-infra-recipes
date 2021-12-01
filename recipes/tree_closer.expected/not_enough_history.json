@@ -128,7 +128,7 @@
       "-n",
       "5",
       "-fields",
-      "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,steps.*.name,steps.*.status,summary_markdown,update_time",
+      "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,steps.*.name,steps.*.status,summary_markdown,update_time",
       "-predicate",
       "{\"builder\": {\"bucket\": \"global.ci\", \"builder\": \"core.arm64-asan\", \"project\": \"fuchsia\"}, \"status\": \"ENDED_MASK\"}"
     ],
