@@ -32,6 +32,10 @@ version. This is safe as the fuchsia dart 3p hash will be bumped only on a
 successful roll of all the other dependencies.
 """
 
+import base64
+import re
+
+from recipe_engine import post_process
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
@@ -47,11 +51,11 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
+    "recipe_engine/url",
 ]
 
 PROPERTIES = {
@@ -95,13 +99,6 @@ PROPERTIES = {
             '       "version_tag": "dart_version"}]'
         ),
     ),
-    "orchestrator_file_path": Property(
-        kind=str,
-        help=(
-            "A string with the path to the orchestrator file inside a "
-            "checked-out fuchsia build."
-        ),
-    ),
     "dry_run": Property(
         kind=bool,
         default=False,
@@ -132,6 +129,8 @@ COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects:
 
 Test: CQ"""
 
+FLUTTER_GIT = "https://flutter.googlesource.com/mirrors/flutter"
+
 
 def RunSteps(
     api,
@@ -139,7 +138,6 @@ def RunSteps(
     manifests,
     locks,
     owners,
-    orchestrator_file_path,
     rolling_packages_projects,
     dry_run,
     debug_symbol_packages,
@@ -165,9 +163,7 @@ def RunSteps(
             with api.context(cwd=api.path["start_dir"]):
                 api.jiri.run_hooks()
 
-    version_dict = api.file.read_json(
-        "read versions", api.path["start_dir"].join(orchestrator_file_path)
-    )
+    version_dict = get_project_versions(api)
 
     # Roll all the dependencies
     package_msgs = []
@@ -290,6 +286,80 @@ def RunSteps(
     return api.auto_roller.raw_result(change)
 
 
+def get_project_versions(api):
+    """Builds a version dictionary of flutter and dependent packages.
+
+    flutter_version will be HEAD of latest candidate branch in flutter/flutter.
+    engine_version will be the engine version rolled to flutter_version.
+    dart_version will be the dart version rolled to engine_version.
+    skia_version will be the skia version rolled to engine_version.
+
+    Returns:
+        A dictionary mapping the above keys to git hashes.
+    """
+    # Get HEAD of the latest candidate branch in flutter/flutter.
+    branches = api.git.get_all_remote_branch_heads(url=FLUTTER_GIT)
+    candidate_re = re.compile(r"flutter-([0-9]+).([0-9]+)-candidate.([0-9]+)$")
+
+    # Parse candidates and filter non-candidates.
+    branches = {
+        candidate_re.search(name).groups(): rev
+        for name, rev in branches.items()
+        if candidate_re.search(name)
+    }
+    # Find the largest the candidate.
+    largest_candidate = (0, 0, 0)
+    flutter_revision = None
+    for candidate in branches:
+        if version_comparator(candidate, largest_candidate) > 0:
+            largest_candidate = candidate
+            flutter_revision = branches[candidate]
+
+    # Get the engine revision corresponding with `flutter_revision`.
+    engine_revision = base64.b64decode(
+        api.url.get_text(
+            "https://flutter.googlesource.com/mirrors/flutter/+/%s/bin/internal/engine.version?format=TEXT"
+            % flutter_revision,
+            "Get engine revision",
+        ).output
+    ).decode("utf-8")
+    engine_revision = parse_full_git_hash(engine_revision)
+
+    # Get the dart & skia revisions corresponding with `engine_revision`.
+    engine_deps = (
+        base64.b64decode(
+            api.url.get_text(
+                "https://flutter.googlesource.com/mirrors/engine/+/%s/DEPS?format=TEXT"
+                % engine_revision,
+                "Get engine dep revisions",
+            ).output
+        )
+        .decode("utf-8")
+        .split("\n")
+    )
+    dart_revision = [dep for dep in engine_deps if "'dart_revision':" in dep]
+    dart_revision = parse_full_git_hash((dart_revision + ["None"])[0])
+    skia_revision = [dep for dep in engine_deps if "'skia_revision':" in dep]
+    skia_revision = parse_full_git_hash((skia_revision + ["None"])[0])
+
+    return {
+        "flutter_version": flutter_revision,
+        "engine_version": engine_revision,
+        "dart_version": dart_revision,
+        "skia_version": skia_revision,
+    }
+
+
+def version_comparator(a, b):
+    return int(a[0]) - int(b[0]) or int(a[1]) - int(b[1]) or int(a[2]) - int(b[2])
+
+
+def parse_full_git_hash(line):
+    match = re.search(r"[0-9a-f]{40}", line)
+    assert match, "Unable to determine git hash in '%s'!" % line
+    return match[0]
+
+
 def update_3p_packages(
     api, checkout_root, presentation, flutter_revision, owners, dry_run=False
 ):
@@ -394,7 +464,6 @@ def GenTests(api):
                     "version_tag": "dart_version",
                 },
             ],
-            "orchestrator_file_path": "some_prebuilt/flutter/versions.json",
             "owners": ["abc@gmail.com"],
             "dry_run": False,
             "debug_symbol_packages": ["flutter/fuchsia-debug-symbols-x64"],
@@ -404,22 +473,48 @@ def GenTests(api):
         props.update(**kwargs)
         return api.properties(**props)
 
-    # Flutter version is the same as the one in the tree.
-    package_versions = {
-        "flutter_version": "flutter_version_xyz",
-        "engine_version": "engine_version_xyz",
-        "skia_version": "skia_version_xyz",
-        "dart_version": "dart_version_xyz",
+    remote_branch_heads = {
+        "refs/heads/main": "12f5bb2064821020115eb172863068ffbb49943d",
+        "refs/heads/CaseyHillers-patch-1": "e87d786e9d81b327ad958c2ea98c24b30186517c",
+        "refs/heads/flutter-1.17-candidate.0": "aee9e94c21009bfc6c08f442eacde06f001c25f9",
+        "refs/heads/flutter-1.17-candidate.1": "d14a301e419af7f3eff7cc3a49bf936c75d2b2f0",
+        "refs/heads/flutter-1.18-candidate.0": "14f3a36abaace74aeba3e40001ce905336fef415",
+        "refs/heads/flutter-2.2-candidate.0": "2f05751973f3ddfb5462f5ff4136c573ba4f39c9",
     }
+    engine_revision = base64.b64encode(b"2962099077b36704071802ea5595f4a016a1c214\n")
+    engine_depfile_content = base64.b64encode(
+        b"""
+        'flutter_git': 'https://flutter.googlesource.com',
+        'fuchsia_git': 'https://fuchsia.googlesource.com',
+        'skia_git': 'https://skia.googlesource.com',
+        'skia_revision': '7fab38d97acec313f1a5e9d416c8400837a5149a',
 
+        # When updating the Dart revision, ensure that all entries that are
+        # dependencies of Dart are also updated to match the entries in the
+        # Dart SDK's DEPS file for that revision of Dart. The DEPS file for
+        # Dart is: https://github.com/dart-lang/sdk/blob/main/DEPS.
+        # You can use //tools/dart/create_updated_flutter_deps.py to produce
+        # updated revision list of existing dependencies.
+        'dart_revision': '23dd6970547945e0308def083c915fce8965beed',
+
+        'src/third_party/dart':
+        Var('dart_git') + '/sdk.git' + '@' + Var('dart_revision'),
+
+        'src/third_party/skia':
+        Var('skia_git') + '/skia.git' + '@' +  Var('skia_revision'),
+
+        'src/third_party/wuffs':
+        Var('skia_git') + '600cd96cf47788ee3a74b40a6028b035c9fd6a61',
+    """
+    )
     jiri_no_changes_output = api.json.output(api.jiri.example_edit([], [], []))
 
     yield (
         api.status_check.test("nothing_to_roll")
         + properties()
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
+        + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
+        + api.url.text("Get engine revision", engine_revision)
+        + api.url.text("Get engine dep revisions", engine_depfile_content)
         + api.step_data("edit jiri manifests.dart/sdk", jiri_no_changes_output)
         + api.step_data("edit jiri manifests.skia", jiri_no_changes_output)
         + api.step_data("edit jiri manifests.flutter/fuchsia", jiri_no_changes_output)
@@ -431,9 +526,9 @@ def GenTests(api):
     yield (
         api.status_check.test("everything_to_roll")
         + properties()
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
+        + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
+        + api.url.text("Get engine revision", engine_revision)
+        + api.url.text("Get engine dep revisions", engine_depfile_content)
         + api.buildbucket.build(
             api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
         )
@@ -446,9 +541,9 @@ def GenTests(api):
     yield (
         api.status_check.test("roll_neither_flutter_nor_dart")
         + properties()
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
+        + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
+        + api.url.text("Get engine revision", engine_revision)
+        + api.url.text("Get engine dep revisions", engine_depfile_content)
         + api.step_data("edit jiri manifests.dart/sdk", jiri_no_changes_output)
         # Default response (an update happened) for skia.
         + api.step_data("edit jiri manifests.flutter/fuchsia", jiri_no_changes_output)
@@ -461,9 +556,9 @@ def GenTests(api):
     yield (
         api.status_check.test("roll_flutter_package_alone")
         + properties()
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
+        + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
+        + api.url.text("Get engine revision", engine_revision)
+        + api.url.text("Get engine dep revisions", engine_depfile_content)
         + api.step_data("edit jiri manifests.dart/sdk", jiri_no_changes_output)
         + api.step_data("edit jiri manifests.skia", jiri_no_changes_output)
         # Default response (an update happened) for flutter/fuchsia.
@@ -476,9 +571,9 @@ def GenTests(api):
     yield (
         api.status_check.test("roll_dart_sdk_package_alone")
         + properties()
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
+        + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
+        + api.url.text("Get engine revision", engine_revision)
+        + api.url.text("Get engine dep revisions", engine_depfile_content)
         + api.step_data("edit jiri manifests.dart/sdk", jiri_no_changes_output)
         + api.step_data("edit jiri manifests.skia", jiri_no_changes_output)
         + api.step_data("edit jiri manifests.flutter/fuchsia", jiri_no_changes_output)
@@ -492,11 +587,38 @@ def GenTests(api):
     yield (
         api.status_check.test("dry_run")
         + properties(dry_run=True)
-        + api.step_data(
-            "read versions", api.file.read_json(json_content=package_versions)
-        )
+        + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
+        + api.url.text("Get engine revision", engine_revision)
+        + api.url.text("Get engine dep revisions", engine_depfile_content)
         + api.auto_roller.success()
         + api.auto_roller.success(
             name="third-party dart packages.check for completion.check if done (0)"
         )
+    )
+
+    yield (
+        api.status_check.test("invalid_engine_revision", status="infra_failure")
+        + properties()
+        + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
+        + api.url.text("Get engine revision", base64.b64encode(b"2962099\n"))
+        + api.expect_exception("AssertionError")
+        + api.post_process(
+            post_process.ResultReason,
+            "Uncaught Exception: AssertionError('Unable to determine git hash in '2962099\n'!')",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.status_check.test("no_dart_skia_revision", status="infra_failure")
+        + properties()
+        + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
+        + api.url.text("Get engine revision", engine_revision)
+        + api.url.text("Get engine dep revisions", base64.b64encode(b"dart_revision"))
+        + api.expect_exception("AssertionError")
+        + api.post_process(
+            post_process.ResultReason,
+            "Uncaught Exception: AssertionError('Unable to determine git hash in 'None'!')",
+        )
+        + api.post_process(post_process.DropExpectation)
     )

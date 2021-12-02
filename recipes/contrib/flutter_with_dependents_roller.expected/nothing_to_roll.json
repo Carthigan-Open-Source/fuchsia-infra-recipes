@@ -224,26 +224,40 @@
   },
   {
     "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://flutter.googlesource.com/mirrors/flutter"
+    ],
+    "name": "git ls-remote"
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
+      "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
+      "--url",
+      "https://flutter.googlesource.com/mirrors/flutter/+/2f05751973f3ddfb5462f5ff4136c573ba4f39c9/bin/internal/engine.version?format=TEXT",
+      "--status-json",
       "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/some_prebuilt/flutter/versions.json",
+      "--outfile",
       "/path/to/tmp/"
     ],
-    "infra_step": true,
-    "name": "read versions",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@versions.json@{@@@",
-      "@@@STEP_LOG_LINE@versions.json@  \"dart_version\": \"dart_version_xyz\",@@@",
-      "@@@STEP_LOG_LINE@versions.json@  \"engine_version\": \"engine_version_xyz\",@@@",
-      "@@@STEP_LOG_LINE@versions.json@  \"flutter_version\": \"flutter_version_xyz\",@@@",
-      "@@@STEP_LOG_LINE@versions.json@  \"skia_version\": \"skia_version_xyz\"@@@",
-      "@@@STEP_LOG_LINE@versions.json@}@@@",
-      "@@@STEP_LOG_END@versions.json@@@"
-    ]
+    "name": "Get engine revision"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
+      "--url",
+      "https://flutter.googlesource.com/mirrors/engine/+/2962099077b36704071802ea5595f4a016a1c214/DEPS?format=TEXT",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "/path/to/tmp/"
+    ],
+    "name": "Get engine dep revisions"
   },
   {
     "cmd": [],
@@ -259,7 +273,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "dart/sdk=dart_version_xyz",
+      "dart/sdk=23dd6970547945e0308def083c915fce8965beed",
       "fuchsia/prebuilts"
     ],
     "name": "edit jiri manifests.dart/sdk",
@@ -283,7 +297,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "skia=skia_version_xyz",
+      "skia=7fab38d97acec313f1a5e9d416c8400837a5149a",
       "fuchsia/prebuilts"
     ],
     "name": "edit jiri manifests.skia",
@@ -307,7 +321,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-package",
-      "flutter/fuchsia=git_revision:engine_version_xyz",
+      "flutter/fuchsia=git_revision:2962099077b36704071802ea5595f4a016a1c214",
       "fuchsia/prebuilts"
     ],
     "name": "edit jiri manifests.flutter/fuchsia",
@@ -331,7 +345,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-package",
-      "fuchsia/dart-sdk/${platform}=git_revision:dart_version_xyz",
+      "fuchsia/dart-sdk/${platform}=git_revision:23dd6970547945e0308def083c915fce8965beed",
       "integration/fuchsia/prebuilts"
     ],
     "name": "edit jiri manifests.fuchsia/dart-sdk/${platform}",
