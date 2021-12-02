@@ -453,13 +453,28 @@ def postprocess_build(
     if spec.build.size_diff_ci_bucket and binary_sizes:
         # Run this step as late as possible to increase the odds that a baseline
         # CI build is found.
-        build_results.compute_size_diff(
+        diff = build_results.compute_size_diff(
             api.sso.sso_to_https(spec.checkout.remote),
             checkout.integration_revision,
             spec.build.size_diff_ci_bucket,
             binary_sizes,
             ci_builder=spec.build.size_diff_ci_builder,
         )
+        # It's possible that the build was scheduled manually without a CL
+        # input, so we shouldn't attempt to comment in this case. Also skip if
+        # the diff was not computed.
+        if bb_input.gerrit_changes and diff and diff["creep_budget_exceeded"]:
+            set_gerrit_comment(
+                api,
+                "report size creep",
+                # Include a link to the build for posterity, but recommend the
+                # binary size table in Gerrit for the preferred UI.
+                bb_input.gerrit_changes[0],
+                (
+                    "Binary size creep checks failed for build %s. See binary "
+                    "size table in Gerrit for more details." % build_url
+                ),
+            )
 
 
 def parent_build_url(api, parent_id):
@@ -506,19 +521,28 @@ def report_multipliers(api, shards, gerrit_change, build_url):
             has_multiplier_shards = True
             break
     if has_multiplier_shards:
-        try:
-            api.gerrit.set_review(
-                "report multiplier shards",
-                str(gerrit_change.change),
-                message=(
-                    "A builder created multiplier shards. Click the following "
-                    "link for more details: %s" % build_url
-                ),
-                test_data=api.json.test_api.output({}),
-            )
-        except api.step.StepFailure:
-            # Comment failures shouldn't fail the build.
-            pass
+        set_gerrit_comment(
+            api,
+            "report multiplier shards",
+            gerrit_change,
+            (
+                "A builder created multiplier shards. Click the following "
+                "link for more details: %s" % build_url
+            ),
+        )
+
+
+def set_gerrit_comment(api, step_name, gerrit_change, message):
+    try:
+        api.gerrit.set_review(
+            step_name,
+            str(gerrit_change.change),
+            message=message,
+            test_data=api.json.test_api.output({}),
+        )
+    except api.step.StepFailure:
+        # Comment failures shouldn't fail the build.
+        pass
 
 
 def GenTests(api):
