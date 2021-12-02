@@ -1146,6 +1146,40 @@ class GitApi(recipe_api.RecipeApi):
             "expected 'ref:' line in {!r}".format(step.stdout)
         )
 
+    def get_all_remote_branch_heads(
+        self, url, branch=None, step_name="git ls-remote", step_test_data=None
+    ):
+        """Get remote branch head(s).
+
+        If branch is specified, the number of entries returned will be either
+        one or zero, depending if a branch with the name `branch` is found.
+
+        Args:
+          step_name (str): Name of the step.
+          url (str): remote repository URL.
+          branch (str or None): The branch name to pass into `git ls-remote`.
+
+        Returns:
+          dict: A mapping between branche(s) and their HEAD commit SHA1s.
+        """
+        if not step_test_data:
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
+                "h3ll0\trefs/heads/{branch}".format(branch=branch)
+                if branch
+                else "h3ll0\trefs/heads/main\nh3ll01\trefs/heads/custom_branch"
+            )
+        args = ["ls-remote", "--heads", url] + ([branch] if branch else [])
+        step = self(
+            step_name,
+            *args,
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=step_test_data
+        )
+        stdout = step.stdout.strip()
+        heads = [line.split() for line in stdout.split("\n")] if stdout else []
+        # Build a dictionary of names to commit SHA1s.
+        return {name: rev for rev, name in heads}
+
     def get_remote_branch_head(
         self, url, branch, step_name="git ls-remote", step_test_data=None
     ):
@@ -1161,22 +1195,14 @@ class GitApi(recipe_api.RecipeApi):
         Returns:
           str: HEAD commit SHA1 if it exists, otherwise empty string.
         """
-        if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
-                "h3ll0  {branch}".format(branch=branch)
-            )
-        step = self(
-            step_name,
-            "ls-remote",
-            "--heads",
-            url,
-            branch,
-            stdout=self.m.raw_io.output_text(),
-            step_test_data=step_test_data,
+        # Query branch name to head.
+        heads = self.get_all_remote_branch_heads(
+            url, branch=branch, step_name=step_name, step_test_data=step_test_data
         )
-        head_output = step.stdout.strip()
-        # Parse out the commit SHA1.
-        return head_output.split()[0] if head_output else head_output
+
+        # Get branch hash or empty string if it doesn't exist. This assumes that
+        # heads has a maxiumum of 1 entry since `branch` is passed in.
+        return next(iter(heads.values()), "")
 
     def get_remote_tag(self, url, tag, step_name="get remote tag", step_test_data=None):
         """Get remote tag commit.

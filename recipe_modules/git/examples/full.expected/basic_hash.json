@@ -482,6 +482,16 @@
     "cmd": [
       "git",
       "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git ls-remote (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
       "--tags",
       "https://fuchsia.googlesource.com/fuchsia",
       "testtag"

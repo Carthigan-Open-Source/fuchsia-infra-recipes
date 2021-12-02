@@ -12,8 +12,14 @@ class GitTestApi(recipe_test_api.RecipeTestApi):
         )
         return self.step_data(step_name, stdout=self.m.raw_io.output_text(test_data))
 
+    def get_all_remote_branch_heads(self, step_name, heads):
+        stdout = "\n".join(
+            "{}\t{}".format(revision, name) for name, revision in heads.items()
+        )
+        return self.step_data(step_name, stdout=self.m.raw_io.output_text(stdout))
+
     def get_remote_branch_head(self, step_name, revision):
-        return self.step_data(step_name, stdout=self.m.raw_io.output_text(revision))
+        return self.get_all_remote_branch_heads(step_name, {"arbitrary": revision})
 
     def get_changed_files(self, step_name, files):
         return self.step_data(

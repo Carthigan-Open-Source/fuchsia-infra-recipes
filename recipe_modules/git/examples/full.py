@@ -109,6 +109,9 @@ def RunSteps(
         remote_branch = remote_branch.replace("refs/heads/", "")
         api.git.get_remote_branch_head(url=URL, branch=remote_branch)
 
+        # Get all remote branch heads.
+        api.git.get_all_remote_branch_heads(url=URL)
+
         # Get remote tag commit if it exists.
         api.git.get_remote_tag(url=URL, tag="testtag")
 
@@ -246,7 +249,15 @@ def GenTests(api):
     yield api.status_check.test("basic_ref") + api.properties(revision="refs/foo/bar")
     yield api.status_check.test("basic_branch") + api.properties(
         revision="refs/heads/testing"
-    ) + api.git.get_remote_branch_head("git ls-remote", "foobar")
+    ) + api.git.get_remote_branch_head(
+        "git ls-remote", "foobar"
+    ) + api.git.get_all_remote_branch_heads(
+        "git ls-remote",
+        {
+            "refs/heads/main": "123",
+            "refs/heads/extra_branch": "456",
+        },
+    )
     yield api.status_check.test("basic_hash") + api.properties(
         revision="abcdef0123456789abcdef0123456789abcdef01"
     )
