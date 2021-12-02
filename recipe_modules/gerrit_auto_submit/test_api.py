@@ -37,7 +37,12 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def change_detail_messages(self, num):
-        messages = [{"author": {"email": "nobody@example.com"}}]
+        # Include a message posted without an author email address because
+        # some prod accounts don't use an email address.
+        messages = [
+            {"author": {"email": "nobody@example.com"}},
+            {"author": {}},
+        ]
 
         for i in range(num):
             messages.append({"author": {"email": "auto-submit@example.com"}})

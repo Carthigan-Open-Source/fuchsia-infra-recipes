@@ -84,8 +84,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     test_data=self.m.json.test_api.output({"messages": []}),
                 ).json.output["messages"]
 
+                # Some prod accounts don't have emails so we need to use .get().
                 updates = [
-                    msg["author"]["email"]
+                    msg["author"].get("email", "")
                     for msg in messages
                     if msg.get("tag") not in CQ_MESSAGE_TAGS
                 ]
