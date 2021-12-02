@@ -383,7 +383,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # If we already have a CQ result for this change (e.g. because we found
         # a previous dry run attempt) then don't bother rerunning CQ.
         if not change.cq_result or change.cq_result == CQResult.MISSING_COMMENT:
-            change.cq_result = self._wait_for_cq(change, dry_run, labels_to_wait_on)
+            change.cq_result = self._wait_for_cq(
+                change, dry_run, labels_to_set or {}, labels_to_wait_on
+            )
 
         if not change.success and cc_on_failure:
             self.m.gerrit.set_review(
@@ -873,7 +875,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # think that a recently restored CL is still closed.
         return self.m.utils.retry(do_push, max_attempts=5, sleep=5, backoff_factor=2)
 
-    def _is_cq_complete(self, iteration, change, dry_run, labels_to_wait_on):
+    def _is_cq_complete(
+        self, iteration, change, dry_run, labels_to_set, labels_to_wait_on
+    ):
         with self.m.context(infra_steps=True):
             details = change.get_details("check if done (%d)" % iteration)
 
@@ -922,7 +926,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if "Commit-Queue" not in details["labels"]:
             return CQResult.SUCCESS
 
-        if dry_run:
+        # If the properties say to set Commit-Queue to 1 regardless of whether
+        # this is a dry run then we're likely mixing CQ with other presubmits,
+        # and we want to submit after all presubmits run. In this case use the
+        # dry run processing even if not in a dry run.
+        if dry_run or labels_to_set.get("Commit-Queue") == 1:
             dry_run_result = self._cq_dry_run_result(details)
             if dry_run_result:
                 return dry_run_result
@@ -968,7 +976,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # status yet.
         return CQResult.MISSING_COMMENT
 
-    def _wait_for_cq(self, change_id, dry_run, labels_to_wait_on):
+    def _wait_for_cq(self, change_id, dry_run, labels_to_set, labels_to_wait_on):
         """Polls gerrit to see if CQ was successful.
 
         Returns a CQResult representing the status of CQ.
@@ -993,7 +1001,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             wait_for_comment = True
             for i in range(num_iterations + 1):
                 # Check the status of the CL.
-                status = self._is_cq_complete(i, change_id, dry_run, labels_to_wait_on)
+                status = self._is_cq_complete(
+                    i, change_id, dry_run, labels_to_set, labels_to_wait_on
+                )
                 if status == CQResult.MISSING_COMMENT:
                     # Unset the flag so that we no longer tolerate a missing CQ
                     # result comment.
