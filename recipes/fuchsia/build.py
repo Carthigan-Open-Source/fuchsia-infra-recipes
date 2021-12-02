@@ -472,7 +472,8 @@ def postprocess_build(
                 bb_input.gerrit_changes[0],
                 (
                     "Binary size creep checks failed for build %s. See binary "
-                    "size table in Gerrit for more details." % build_url
+                    "size table in Gerrit for more details."
+                    % api.buildbucket_util.build_url
                 ),
             )
 
