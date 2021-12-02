@@ -209,7 +209,11 @@ message Fuchsia {
     // Kernel command-line arguments to pass on boot.
     repeated string zircon_args = 19;
 
-    // Max attempts to run each individual test. A value of 0 will default to 1.
+    // Maximum number of attempts for running each individual test within a
+    // Swarming task (shard). A value of 0 is treated as 1.
+    //
+    // Setting this to 0 or 1 disables retries within tasks, but retries of
+    // whole tasks may still be enabled via retry_task_on_test_failure.
     int32 max_attempts_per_test = 20;
 
     // Whether to enable task-level retries for test failures.
