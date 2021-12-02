@@ -151,6 +151,7 @@ def RunSteps(api):
                         pkg_def = api.cipd.PackageDefinition(
                             package_name=cipd_pkg_dest,
                             package_root=emulator_dir,
+                            install_mode="copy",
                         )
                         pkg_def.add_dir(emulator_dir)
                         api.cipd.create_from_pkg(
