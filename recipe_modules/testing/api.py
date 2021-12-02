@@ -476,9 +476,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 if not self._api.path.exists(log.path):
                     # Ensure it exists on file system even if we didn't symbolize
                     # so that it gets uploaded to GCS later.
-                    self._api.file.write_raw(
-                        "write %s" % log.name, log.path, log.data, include_log=False
-                    )
+                    self._api.file.write_raw("write %s" % log.name, log.path, log.data)
             self._api.path.mock_add_paths(log.path)
 
         test_results_dir = self._api.testing.extract_test_results(
