@@ -542,6 +542,7 @@ go: extracting golang.org/x/text v0.3.2
     # `master` so they should be excluded from the inclusivity check.
     file_contents = """file contents:
 non-inclusive word master
+url http://master-url.com http://master-url2.com
 master #inclusive-language:disable
 notmaster
 master # inclusive-language: enable
@@ -556,15 +557,16 @@ master
         index e684c1e..a76a10e 100644
         --- a/{0}
         +++ b/{0}
-        @@ -2,0 +2,7 @@
+        @@ -2,0 +2,8 @@
         +master
+        +url http://master-url.com http://master-url2.com (urls should be excluded)
         +master #inclusive-language:disable (should be ignored)
         +notmaster
         +master # inclusive-language: enable
         +master
         +master # inclusive-language: ignore (should be ignored)
         +master
-        @@ -7,1 +8,0 @@
+        @@ -8,1 +9,0 @@
         -slave
         """
     diff = textwrap.dedent(diff)

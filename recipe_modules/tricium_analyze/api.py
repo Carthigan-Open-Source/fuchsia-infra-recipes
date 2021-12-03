@@ -303,10 +303,15 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # The line indices used by tricium and in change_diff start with 1, so
             # add 1 to get the 1-based index.
             line_index = i + 1
+
+            # Exclude URLs in the check.
+            url_regex = re.compile(r"\w+://[^\s]*")
+            line_without_urls = url_regex.sub("", line)
+
             for word in inclusive_word_replacements:
                 word_regex = re.compile(r"\b%s\b" % word)
                 line_indices = line_indices_per_word.get(word, [])
-                if word_regex.search(line):
+                if word_regex.search(line_without_urls):
                     for r in change_line_ranges:
                         if line_index >= r.start and line_index < r.end:
                             line_indices.append(line_index)
