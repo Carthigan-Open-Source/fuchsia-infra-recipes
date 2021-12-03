@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 
 """Downloads AEMU artifacts from go/ab then uploads to CIPD."""
+from PB.recipe_engine.result import RawResult
+from PB.go.chromium.org.luci.buildbucket.proto import common
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -159,6 +161,10 @@ def RunSteps(api):
                             refs=["latest"],
                             tags={"bid": bid},
                         )
+            return RawResult(
+                status=common.SUCCESS,
+                summary_markdown="Uploaded bid:%s" % bid,
+            )
 
 
 def GenTests(api):
