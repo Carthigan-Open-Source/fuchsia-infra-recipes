@@ -1164,6 +1164,12 @@
       "9900100",
       "9900101"
     ],
+    "cost": {
+      "cpu": 100,
+      "disk": 0,
+      "memory": 50,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1656,6 +1662,12 @@
       "-eager",
       "9900101"
     ],
+    "cost": {
+      "cpu": 100,
+      "disk": 0,
+      "memory": 50,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2904,6 +2916,12 @@
       "9900200",
       "9900201"
     ],
+    "cost": {
+      "cpu": 100,
+      "disk": 0,
+      "memory": 50,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3276,6 +3294,12 @@
       "-eager",
       "9900201"
     ],
+    "cost": {
+      "cpu": 100,
+      "disk": 0,
+      "memory": 50,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
