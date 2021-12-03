@@ -81,4 +81,10 @@ message InputProperties {
   // Extra tryjobs to include, as a mapping from absolute bucket name to list of
   // builder names. Example: {"luci.project.bucket": ["builder1", "builder2"]}
   map<string, google.protobuf.ListValue> include_tryjobs = 19;
+
+  // The max number of days for the packages in a manifest to be older than.
+  // If set and the roller doesn't find new versions to roll for more than
+  // max_stale_days, the roller will fail. If max_stale_days == 0, the roller
+  // will never fail if it has nothing to roll.
+  int32 max_stale_days = 20;
 }

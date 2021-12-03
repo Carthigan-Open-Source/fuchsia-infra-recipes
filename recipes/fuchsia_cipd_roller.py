@@ -31,6 +31,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -280,6 +281,25 @@ def manifest_up_to_date(api, manifest, packages, candidate_versions):
     return True
 
 
+def check_packages_not_stale(api, manifest, packages, max_stale_days):
+    if max_stale_days <= 0:
+        return True
+    for package in packages:
+        element = api.jiri.read_manifest_element(
+            manifest,
+            name="current version of %s" % package,
+            element_type="package",
+            element_name=package,
+            step_test_data=lambda: api.json.test_api.output_stream(
+                {"version": "version:0"}
+            ),
+        )
+        pkg_desc = api.cipd.describe(package, element["version"])
+        if api.time.time() - pkg_desc.registered_ts > max_stale_days * 24 * 60 * 60:
+            return False
+    return True
+
+
 def get_platform_specific_packages(api, manifest, package):
     """Resolve the platform-specific versions of a package name.
 
@@ -436,7 +456,14 @@ def RunSteps(api, props):
         # are the names that are in the manifests.
         for manifest, packages in sorted(unresolved_packages_by_manifest.items()):
             if manifest_up_to_date(api, manifest, packages, candidate_versions):
-                continue
+                if check_packages_not_stale(
+                    api, manifest, packages, props.max_stale_days
+                ):
+                    continue
+                raise api.step.StepFailure(
+                    "packages in manifest %s are stale; nothing to roll for over %d days"
+                    % (manifest, props.max_stale_days)
+                )
             changes = api.jiri.edit_manifest(
                 manifest,
                 packages=[(package, version) for package in packages],
@@ -649,6 +676,43 @@ def GenTests(api):
         # so that manifest need not be updated.
         + check_current_version("pkgA", "version:2")
         + api.auto_roller.success()
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "stale_packages", builder="chromium-roller", status="failure"
+        )
+        + properties(
+            packages_by_manifest={
+                "chromium/chromium": default_packages[:1],
+                "chromium/chromium-other": default_packages[1:2],
+            },
+            max_stale_days=1,
+        )
+        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
+        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
+        # pkgA and pkgB are already up-to-date so the manifests don't need to
+        # be updated.
+        + check_current_version("pkgA", "version:2")
+        + check_current_version("pkgB", "version:2")
+        + api.time.seed(1337000000)
+        # pkgA is not stale, so we move on to check pkgB.
+        + api.step_data(
+            "edit manifests.cipd describe pkgA",
+            api.cipd.example_describe(
+                package_name="pkgA", version="version:2", tstamp=1337000000
+            ),
+        )
+        # pkgB is stale so we return a failure.
+        + api.step_data(
+            "edit manifests.cipd describe pkgB",
+            api.cipd.example_describe(
+                package_name="pkgB",
+                version="version:2",
+                tstamp=1337000000 - 24 * 60 * 60,
+            ),
+        )
+        + assert_no_roll()
     )
 
     yield (
