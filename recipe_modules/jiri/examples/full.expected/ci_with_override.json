@@ -201,7 +201,7 @@
       "-template={{.Revision}}",
       ".jiri_manifest"
     ],
-    "name": "jiri manifest"
+    "name": "get import revision"
   },
   {
     "cmd": [

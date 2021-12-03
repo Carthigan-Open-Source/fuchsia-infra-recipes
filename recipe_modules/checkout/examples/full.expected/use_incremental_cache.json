@@ -242,7 +242,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.jiri manifest",
+    "name": "checkout.get cached revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

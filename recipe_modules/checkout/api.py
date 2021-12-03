@@ -523,7 +523,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         cache_distance = float("inf")
         cached_revision = None
         if use_incremental_cache:
-            cached_revision = self._resolve_cached_revision(path, project)
+            cached_revision = self._resolve_cached_revision(project)
             if min_rebase_distance and cached_revision:
                 with self.m.context(cwd=path.join(project)):
                     cache_distance = self.m.git.rev_list_count(
@@ -647,20 +647,24 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
         return output[0]
 
-    def _resolve_cached_revision(self, checkout_path, project):
-        """Return the revision of the project in the cache (if one exists).
+    def _resolve_cached_revision(self, project):
+        """Return the revision of the project in the cache.
 
         Args:
-          checkout_path (str): The path to the root of the checkout.
-          project (str): The name of the project to look in the cache for.
+            project (str): The name of the project to look in the cache for.
+
+        Returns:
+            A containing a git revision, or None if there is no cached checkout.
         """
-        with self.m.context(cwd=checkout_path):
-            try:
-                # This returns an exception if a jiri root does not exist (i.e.
-                # if we haven't started a checkout out).
-                return self.m.jiri.get_import_revision(project, test_data="foobar")
-            except:
-                return None
+        return self.m.jiri.get_import_revision(
+            project,
+            name="get cached revision",
+            test_data="foobar",
+            # The command will fail if a jiri root does not exist (i.e. if
+            # we haven't started a checkout out), which is fine - we'll just
+            # return None.
+            ok_ret="any",
+        )
 
     def _resolve_branch_head(self, remote, branch):
         """Return the hash of the commit currently at the tip of a branch.

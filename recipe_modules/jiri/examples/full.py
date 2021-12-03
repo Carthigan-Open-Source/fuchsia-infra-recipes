@@ -69,7 +69,7 @@ def RunSteps(api, override):
         )
 
     # Get the revision of the imported manifest.
-    api.jiri.get_import_revision("manifest")
+    api.jiri.get_import_revision("manifest", name="get import revision", ok_ret="any")
 
     # Edit manifest.
     api.jiri.edit_manifest(
@@ -180,6 +180,7 @@ def GenTests(api):
                 "revision": "project_revision",
             },
         )
+        + api.step_data("get import revision", retcode=1)
     )
 
     yield (api.status_check.test("basic_ci_mac") + api.platform.name(name="mac"))
