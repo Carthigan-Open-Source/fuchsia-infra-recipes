@@ -234,8 +234,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
       "run-tests.py",
       "-flag",
       "val"
@@ -257,8 +255,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
       "run-tests2.py",
       "-flag",
       "val",
