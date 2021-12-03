@@ -67,22 +67,15 @@ def RunSteps(api, props):
         file_content = api.gitiles.fetch(
             "fuchsia.googlesource.com",
             "fuchsia",
-            "build/config/fuchsia/platform_version.gni",
+            "build/config/fuchsia/platform_version.json",
         ).decode()
-
-        pattern = re.compile(r"^current_fuchsia_api_level = ([0-9]+)$")
-        current_platform_version = None
-        for line in file_content.split("\n"):
-            result = pattern.search(line)
-            if result:
-                current_platform_version = int(result.group(1))
-                break
-        if not current_platform_version:
+        try:
+            current_platform_version = int(file_content)
+        except ValueError:
             return RawResult(
-                summary_markdown="current_fuchsia_api_level not found",
+                summary_markdown="platform_version.json does not resolve to an integer",
                 status=common_pb2.FAILURE,
             )
-
         if current_platform_version == target_platform_version:
             api.python.succeeding_step(
                 "nothing to roll",
@@ -161,15 +154,13 @@ def GenTests(api):
         nesting="resolve target platform version",
     ) + api.auto_roller.success() + api.gitiles.fetch(
         "resolve current platform version.fetch",
-        "Ignore this text\ncurrent_fuchsia_api_level = 2",
+        "2",
     ) + default_props
 
     yield api.status_check.test("nothing_to_roll") + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target platform version",
-    ) + api.gitiles.fetch(
-        "resolve current platform version.fetch", "current_fuchsia_api_level = 2"
-    ) + default_props
+    ) + api.gitiles.fetch("resolve current platform version.fetch", "2") + default_props
 
     yield api.status_check.test(
         "invalid_platform_version", status="infra_failure"
@@ -177,14 +168,14 @@ def GenTests(api):
         ["releases/foo", "releases/f1"],
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
-        "resolve current platform version.fetch", "current_fuchsia_api_level = 5"
+        "resolve current platform version.fetch", "5"
     ) + default_props
 
     yield api.status_check.test(
-        "current_fuchsia_api_level_not_found", status="failure"
+        "non_integer_platform_version", status="failure"
     ) + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
-        "resolve current platform version.fetch", "invalid api level format"
+        "resolve current platform version.fetch", "not an integer"
     ) + default_props

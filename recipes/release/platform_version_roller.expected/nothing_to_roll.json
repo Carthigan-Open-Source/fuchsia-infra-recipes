@@ -352,7 +352,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://fuchsia.googlesource.com/fuchsia/+/main/build/config/fuchsia/platform_version.gni?format=TEXT",
+      "https://fuchsia.googlesource.com/fuchsia/+/main/build/config/fuchsia/platform_version.json?format=TEXT",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
