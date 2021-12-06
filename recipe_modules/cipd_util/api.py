@@ -81,14 +81,8 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
             name = str(pkg_name.split("/")[-2])
         if add_version_file:
             pkg_def.add_version_file(".versions/%s.cipd_version" % name)
-        cipd_pkg_file = self.m.path["cleanup"].join("%s.cipd" % name)
 
         with self.m.step.nest(step_name) as step:
-            self.m.cipd.build_from_pkg(
-                pkg_def=pkg_def,
-                output_package=cipd_pkg_file,
-            )
-
             assert (
                 len(search_tag) == 1
             ), "search_tag must contain one (key: value) pair to search for."
@@ -125,14 +119,12 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
                         # TODO(fxbug.dev/85982) Remove metadata from tags.
                         tags[key] = value
 
-            cipd_pin = self.m.cipd.register(
-                package_name=pkg_name,
-                package_path=cipd_pkg_file,
+            cipd_pin = self.m.cipd.create_from_pkg(
+                pkg_def=pkg_def,
                 refs=refs,
                 tags=tags,
                 metadata=final_metadata,
             )
-
             step.presentation.properties.update(cipd_pin._asdict())
             if search_tag:
                 # Return search_tag to output properties so it can be

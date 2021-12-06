@@ -425,31 +425,6 @@
   {
     "cmd": [
       "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"dump_syms/dump_syms\"}, {\"version_file\": \".versions/breakpad.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/breakpad/${platform}\", \"root\": \"[START_DIR]/breakpad/src/src/tools/linux\"}",
-      "-out",
-      "[CLEANUP]/breakpad.cipd",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "cipd.build fuchsia/tools/breakpad/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/breakpad/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
       "search",
       "fuchsia/tools/breakpad/${platform}",
       "-tag",
@@ -469,8 +444,11 @@
   {
     "cmd": [
       "cipd",
-      "pkg-register",
-      "[CLEANUP]/breakpad.cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"dump_syms/dump_syms\"}, {\"version_file\": \".versions/breakpad.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/breakpad/${platform}\", \"root\": \"[START_DIR]/breakpad/src/src/tools/linux\"}",
+      "-hash-algo",
+      "sha256",
       "-ref",
       "latest",
       "-tag",
@@ -482,7 +460,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.register fuchsia/tools/breakpad/${platform}",
+    "name": "cipd.create fuchsia/tools/breakpad/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -492,7 +470,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/tools/breakpad/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/breakpad/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/breakpad/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

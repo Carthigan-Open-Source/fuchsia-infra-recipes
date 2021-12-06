@@ -1769,43 +1769,6 @@
   {
     "cmd": [
       "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"\", \"package\": \"tools/foo/${platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default/linux_x64\"}",
-      "-out",
-      "[CLEANUP]/foo.cipd",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload foo to cipd.build tools/foo/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"tools/foo/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
       "search",
       "tools/foo/${platform}",
       "-tag",
@@ -1837,8 +1800,11 @@
   {
     "cmd": [
       "cipd",
-      "pkg-register",
-      "[CLEANUP]/foo.cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"\", \"package\": \"tools/foo/${platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default/linux_x64\"}",
+      "-hash-algo",
+      "sha256",
       "-ref",
       "latest",
       "-tag",
@@ -1862,7 +1828,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload foo to cipd.register tools/foo/${platform}",
+    "name": "upload foo to cipd.create tools/foo/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1872,7 +1838,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@tools/foo/resolved-platform@https://chrome-infra-packages.appspot.com/p/tools/foo/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/tools/foo/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1882,43 +1848,6 @@
       "@@@SET_BUILD_PROPERTY@git_revision@\"2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"tools/bar/resolved-platform\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"\", \"package\": \"tools/bar/${platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default/linux_x64\"}",
-      "-out",
-      "[CLEANUP]/bar.cipd",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload bar to cipd.build tools/bar/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"tools/bar/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -1955,8 +1884,11 @@
   {
     "cmd": [
       "cipd",
-      "pkg-register",
-      "[CLEANUP]/bar.cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"\", \"package\": \"tools/bar/${platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default/linux_x64\"}",
+      "-hash-algo",
+      "sha256",
       "-ref",
       "latest",
       "-tag",
@@ -1980,7 +1912,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload bar to cipd.register tools/bar/${platform}",
+    "name": "upload bar to cipd.create tools/bar/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1990,7 +1922,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@tools/bar/resolved-platform@https://chrome-infra-packages.appspot.com/p/tools/bar/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/tools/bar/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

@@ -792,43 +792,6 @@
   {
     "cmd": [
       "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gomatools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia_internal/third_party/goma/server/gomatools/linux-amd64\", \"root\": \"[START_DIR]/go/bin\"}",
-      "-out",
-      "[CLEANUP]/gomatools.cipd",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.build fuchsia_internal/third_party/goma/server/gomatools/linux-amd64",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia_internal/third_party/goma/server/gomatools/linux-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
       "search",
       "fuchsia_internal/third_party/goma/server/gomatools/linux-amd64",
       "-tag",
@@ -860,8 +823,11 @@
   {
     "cmd": [
       "cipd",
-      "pkg-register",
-      "[CLEANUP]/gomatools.cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gomatools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia_internal/third_party/goma/server/gomatools/linux-amd64\", \"root\": \"[START_DIR]/go/bin\"}",
+      "-hash-algo",
+      "sha256",
       "-ref",
       "latest",
       "-tag",
@@ -885,7 +851,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.register fuchsia_internal/third_party/goma/server/gomatools/linux-amd64",
+    "name": "cipd.create fuchsia_internal/third_party/goma/server/gomatools/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -895,7 +861,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia_internal/third_party/goma/server/gomatools/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia_internal/third_party/goma/server/gomatools/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia_internal/third_party/goma/server/gomatools/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
