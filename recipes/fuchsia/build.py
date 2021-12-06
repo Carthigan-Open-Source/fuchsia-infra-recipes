@@ -461,21 +461,55 @@ def postprocess_build(
             ci_builder=spec.build.size_diff_ci_builder,
         )
         # It's possible that the build was scheduled manually without a CL
-        # input, so we shouldn't attempt to comment in this case. Also skip if
-        # the diff was not computed.
+        # input, so we shouldn't attempt to report size creep in this case. Also
+        # skip if the diff was not computed.
         if bb_input.gerrit_changes and diff and diff["creep_budget_exceeded"]:
-            set_gerrit_comment(
+            report_size_creep(
                 api,
-                "report size creep",
-                # Include a link to the build for posterity, but recommend the
-                # binary size table in Gerrit for the preferred UI.
                 bb_input.gerrit_changes[0],
-                (
-                    "Binary size creep checks failed for build %s. See binary "
-                    "size table in Gerrit for more details."
-                    % api.buildbucket_util.build_url
-                ),
+                size_creep_label=spec.build.size_creep_label,
             )
+
+
+def report_size_creep(api, gerrit_change, size_creep_label=None):
+    exempt = True
+
+    # Include a link to the build for posterity, but recommend the binary size
+    # table in Gerrit for the preferred UI.
+    message = (
+        "One or more binary size creep budget(s) were exceeded in build %s. "
+        "See the binary size table in Gerrit for more details."
+        % api.buildbucket_util.build_url
+    )
+
+    if size_creep_label:
+        change_details = api.gerrit.change_details(
+            name="get change details",
+            change_id=str(gerrit_change.change),
+        ).json.output
+        if change_details.get("labels", {}).get(size_creep_label, {}).get("approved"):
+            message += (
+                "\n\nNote: size creep checks are bypassed on this change due "
+                "to %s+1 exemption."
+            )
+        else:
+            # TODO(fxbug.dev/85953): Add size rotation link for reviewer.
+            message += (
+                "\n\nIf this change cannot be reworked to fit under the creep "
+                "budgets, request a %s+1 exemption and then retry the build."
+                % size_creep_label
+            )
+            exempt = False
+
+    set_gerrit_comment(
+        api,
+        "report size creep",
+        gerrit_change,
+        message,
+    )
+
+    if not exempt:
+        raise api.step.StepFailure("binary size creep budget(s) exceeded")
 
 
 def parent_build_url(api, parent_id):
@@ -558,6 +592,7 @@ def GenTests(api):
         retry_task_on_test_failure=False,
         gce_mediator=None,
         size_diff_ci_bucket=None,
+        size_creep_label=None,
         run_codesize=False,
         build_timeout_secs=0,
         # We rely on the buildbucket test API using this same
@@ -602,6 +637,7 @@ def GenTests(api):
                     fint_params_path="fint_params/core.textproto",
                     run_codesize=run_codesize,
                     size_diff_ci_bucket=size_diff_ci_bucket,
+                    size_creep_label=size_creep_label,
                 ),
                 test=test_spec,
                 gcs_bucket=gcs_bucket,
@@ -671,6 +707,7 @@ def GenTests(api):
         + properties(
             gcs_bucket="fuchsia-infra",
             size_diff_ci_bucket="ci",
+            size_creep_label="Size-Review",
             run_codesize=True,
             run_tests=True,
             max_attempts_per_test=5,
@@ -697,6 +734,59 @@ def GenTests(api):
                     "baseline_build_id": 123456,
                 }
             ),
+        )
+        + api.step_data(
+            "get change details",
+            api.json.output(
+                {
+                    "labels": {
+                        "Size-Review": {
+                            "approved": {
+                                "email": "size-approver@google.com",
+                            }
+                        },
+                    },
+                }
+            ),
+        )
+    )
+
+    yield (
+        test("size_review_not_set", tryjob=True, status="failure")
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            size_diff_ci_bucket="ci",
+            size_creep_label="Size-Review",
+            run_codesize=True,
+            run_tests=True,
+            max_attempts_per_test=5,
+            build_timeout_secs=120 * 60,
+        )
+        + api.build.create_shards()
+        + api.step_data(
+            "compute size diff.diff ci",
+            api.json.output(
+                {
+                    "component_diffs": [
+                        {
+                            "name": "componentA",
+                            "baseline_size": 16,
+                            "size": 32,
+                            "size_diff": 16,
+                            "budget": 48,
+                            "creep_budget": 8,
+                            "budget_exceeded": False,
+                            "creep_budget_exceeded": True,
+                        },
+                    ],
+                    "creep_budget_exceeded": True,
+                    "baseline_build_id": 123456,
+                }
+            ),
+        )
+        + api.step_data(
+            "get change details",
+            api.json.output({"labels": {}}),
         )
     )
 

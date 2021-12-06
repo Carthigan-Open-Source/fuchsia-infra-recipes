@@ -215,7 +215,8 @@
       "@@@STEP_LOG_LINE@properties@      \"stats_gcs_bucket\": \"fuchsia-infra\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 7200, @@@",
       "@@@STEP_LOG_LINE@properties@      \"run_codesize\": true, @@@",
-      "@@@STEP_LOG_LINE@properties@      \"size_diff_ci_bucket\": \"ci\"@@@",
+      "@@@STEP_LOG_LINE@properties@      \"size_diff_ci_bucket\": \"ci\", @@@",
+      "@@@STEP_LOG_LINE@properties@      \"size_creep_label\": \"Size-Review\"@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"test\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"pave\": true, @@@",
@@ -4046,11 +4047,54 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"123456\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get change details",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"Size-Review\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"approved\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"email\": \"size-approver@google.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/123456@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "set-review",
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"123456\", \"input\": {\"message\": \"Binary size creep checks failed for build https://ci.chromium.org/b/8945511751514863184. See binary size table in Gerrit for more details.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"123456\", \"input\": {\"message\": \"One or more binary size creep budget(s) were exceeded in build https://ci.chromium.org/b/8945511751514863184. See the binary size table in Gerrit for more details.\\n\\nNote: size creep checks are bypassed on this change due to %s+1 exemption.\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -4074,7 +4118,7 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Binary size creep checks failed for build https://ci.chromium.org/b/8945511751514863184. See binary size table in Gerrit for more details.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"One or more binary size creep budget(s) were exceeded in build https://ci.chromium.org/b/8945511751514863184. See the binary size table in Gerrit for more details.\\n\\nNote: size creep checks are bypassed on this change due to %s+1 exemption.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }, @@@",
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
