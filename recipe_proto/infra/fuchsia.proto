@@ -130,6 +130,10 @@ message Fuchsia {
     // The review label to use for size creep exemption. This field controls
     // whether size creep budgets are enforced.
     string size_creep_label = 13;
+
+    // The CIPD package to which assembly inputs should be uploaded. No upload
+    // will happen if this is empty.
+    string assembly_artifacts_cipd_package = 14;
   }
 
   // Describes how to test Fuchsia.

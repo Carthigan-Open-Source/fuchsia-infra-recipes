@@ -23,6 +23,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/experimental",
     "fuchsia/fuchsia",
     "fuchsia/gce",
@@ -34,7 +35,9 @@ DEPS = [
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/json",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
@@ -310,6 +313,19 @@ def postprocess_build(
             is_release_version=spec.checkout.is_release_version,
             namespace=upload_namespace,
         )
+
+    if spec.build.assembly_artifacts_cipd_package:
+        with api.step.nest("publish assembly artifacts to cipd"):
+            tree = api.file.symlink_tree(api.path.mkdtemp("assembly-artifacts"))
+            for dest, source in build_results.cipd_assembly_artifacts.items():
+                tree.register_link(source, tree.root.join(dest))
+            tree.create_links("create links")
+            api.cipd_util.upload_package(
+                pkg_name=spec.build.assembly_artifacts_cipd_package,
+                pkg_root=tree.root,
+                pkg_paths=[tree.root],
+                search_tag={"git_revision": checkout.integration_revision},
+            )
 
     binary_sizes = build_results.check_binary_sizes()
     if spec.build.run_codesize:
@@ -598,6 +614,7 @@ def GenTests(api):
         # We rely on the buildbucket test API using this same
         # ID for ci_build_message and the builds returned by get().
         parent_id=str(api.buildbucket.ci_build_message().id),
+        assembly_artifacts_cipd_package="",
         **kwargs
     ):
         test_spec = None
@@ -638,6 +655,7 @@ def GenTests(api):
                     run_codesize=run_codesize,
                     size_diff_ci_bucket=size_diff_ci_bucket,
                     size_creep_label=size_creep_label,
+                    assembly_artifacts_cipd_package=assembly_artifacts_cipd_package,
                 ),
                 test=test_spec,
                 gcs_bucket=gcs_bucket,
@@ -671,7 +689,11 @@ def GenTests(api):
 
     yield (
         test("default", tryjob=False)
-        + properties(gcs_bucket="fuchsia-infra", run_tests=True)
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            run_tests=True,
+            assembly_artifacts_cipd_package="fuchsia/assembly-inputs/core.x64",
+        )
         + api.build.fint_set_artifacts(metadata=dict(variants=["profile"]))
         + api.build.create_shards()
     )

@@ -113,6 +113,7 @@ def RunSteps(
     build_results.affected_tests
     build_results.no_work
     build_results.cts_artifacts
+    build_results.cipd_assembly_artifacts
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:

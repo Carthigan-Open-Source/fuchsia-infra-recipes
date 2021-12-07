@@ -1856,6 +1856,79 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/cipd_assembly_artifacts.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read cipd_assembly_artifacts.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@[@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@  {@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@    \"path\": \"obj/assembly_inputs.json\"@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@]@@@",
+      "@@@STEP_LOG_END@cipd_assembly_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/obj/assembly_inputs.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read obj/assembly_inputs.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@assembly_inputs.json@[@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@  {@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@    \"destination\": \"host_x64/tool\",@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@    \"source\": \"host_x64/tool\"@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@  },@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@  {@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@    \"destination\": \"prebuilt/other-tool\",@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@    \"source\": \"../../prebuilt/other-tool\"@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@  }@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@]@@@",
+      "@@@STEP_LOG_END@assembly_inputs.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "check binary sizes",
     "~followup_annotations": [

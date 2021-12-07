@@ -35,6 +35,7 @@ FINT_SET_ARTIFACTS = "set_artifacts.json"
 FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 
 # Manifests produced by the build.
+CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
 CTS_ARTIFACTS_JSON = "cts_artifacts.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
@@ -193,6 +194,59 @@ class _FuchsiaBuildResults(object):
             )
             for relpath in relpaths
         ]
+
+    @cached_property
+    def cipd_assembly_artifacts(self):
+        """Paths to files to include in an assembly artifacts CIPD package.
+
+        cipd_assembly_artifacts.json contains a list of paths to manifests
+        produced by the build, where each manifest itself contains a list of
+        dictionaries corresponding to files required for product assembly.
+
+        Returns a dictionary mapping from relative path within the CIPD package
+        to the absolute path to the file that should be copied into that
+        destination. This dictionary is the result of merging all the manifests
+        referenced by cipd_assembly_inputs.json.
+        """
+
+        def abspath(relpath_in_build_dir):
+            return self._api.path.abs_to_path(
+                self._api.path.realpath(self.build_dir.join(relpath_in_build_dir))
+            )
+
+        assembly_manifests = [
+            m["path"]
+            for m in self._api.file.read_json(
+                "read %s" % CIPD_ASSEMBLY_ARTIFACTS_JSON,
+                abspath(CIPD_ASSEMBLY_ARTIFACTS_JSON),
+                test_data=[{"path": "obj/assembly_inputs.json"}],
+            )
+        ]
+        copy_mapping = {}
+        for manifest in assembly_manifests:
+            inputs = self._api.file.read_json(
+                "read %s" % manifest,
+                abspath(manifest),
+                test_data=[
+                    {
+                        "source": "host_x64/tool",
+                        "destination": "host_x64/tool",
+                    },
+                    {
+                        "source": "../../prebuilt/other-tool",
+                        "destination": "prebuilt/other-tool",
+                    },
+                ],
+            )
+            for inp in inputs:
+                source, dest = abspath(inp["source"]), inp["destination"]
+                if dest in copy_mapping:  # pragma: no cover
+                    raise self.m.step.StepFailure(
+                        "Multiple files have the same destination %s: %s, %s"
+                        % (dest, copy_mapping[dest], source)
+                    )
+                copy_mapping[dest] = source
+        return copy_mapping
 
     @cached_property
     def generated_sources(self):
