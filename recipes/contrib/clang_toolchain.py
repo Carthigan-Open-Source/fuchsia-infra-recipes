@@ -389,10 +389,9 @@ def RunSteps(
             "linux_sysroot": cipd_dir.join("linux"),
             "fuchsia_sdk": cipd_dir.join("sdk"),
         }
-
-        if api.platform.is_win:
-            arguments.update(
-                {
+        arguments.update(
+            {
+                "win": {
                     "cc": cipd_dir.join("bin", "clang-cl.exe"),
                     "cxx": cipd_dir.join("bin", "clang-cl.exe"),
                     "ar": cipd_dir.join("bin", "llvm-lib.exe"),
@@ -406,15 +405,13 @@ def RunSteps(
                     "readelf": cipd_dir.join("bin", "llvm-readelf.exe"),
                     "strip": cipd_dir.join("bin", "llvm-strip.exe"),
                     "ninja": cipd_dir.join("ninja.exe"),
-                }
-            )
-        else:
-            arguments.update(
-                {
+                },
+                "mac": {
                     "cc": cipd_dir.join("bin", "clang"),
                     "cxx": cipd_dir.join("bin", "clang++"),
                     "ar": cipd_dir.join("bin", "llvm-ar"),
-                    "ld": cipd_dir.join("bin", "ld.lld"),
+                    "ld": "/usr/bin/ld",
+                    "libtool": cipd_dir.join("bin", "llvm-libtool-darwin"),
                     "lipo": cipd_dir.join("bin", "llvm-lipo"),
                     "nm": cipd_dir.join("bin", "llvm-nm"),
                     "objcopy": cipd_dir.join("bin", "llvm-objcopy"),
@@ -423,8 +420,23 @@ def RunSteps(
                     "readelf": cipd_dir.join("bin", "llvm-readelf"),
                     "strip": cipd_dir.join("bin", "llvm-strip"),
                     "ninja": cipd_dir.join("ninja"),
-                }
-            )
+                },
+                "linux": {
+                    "cc": cipd_dir.join("bin", "clang"),
+                    "cxx": cipd_dir.join("bin", "clang++"),
+                    "ar": cipd_dir.join("bin", "llvm-ar"),
+                    "ld": cipd_dir.join("bin", "ld.lld"),
+                    "nm": cipd_dir.join("bin", "llvm-nm"),
+                    "objcopy": cipd_dir.join("bin", "llvm-objcopy"),
+                    "objdump": cipd_dir.join("bin", "llvm-objdump"),
+                    "ranlib": cipd_dir.join("bin", "llvm-ranlib"),
+                    "readelf": cipd_dir.join("bin", "llvm-readelf"),
+                    "strip": cipd_dir.join("bin", "llvm-strip"),
+                    "ninja": cipd_dir.join("ninja"),
+                },
+            }[api.platform.name]
+        )
+
         if use_goma:
             arguments.update({"gomacc": api.goma.goma_dir.join("gomacc")})
 
