@@ -470,10 +470,11 @@ def RunSteps(
             return
 
         if api.buildbucket.builder_id.bucket == "prod":
+            saved_policy_dir = model_dir.join("saved_policy")
             api.cipd_util.upload_package(
                 "fuchsia/model/inlining",
-                model_dir,
-                [model_dir],
+                saved_policy_dir,
+                [saved_policy_dir],
                 {"git_revision": fuchsia_git_revision},
             )
 

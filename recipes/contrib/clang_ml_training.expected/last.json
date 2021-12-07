@@ -922,7 +922,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/model.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining\", \"root\": \"[START_DIR]/model\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/model.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining\", \"root\": \"[START_DIR]/model/saved_policy\"}",
       "-hash-algo",
       "sha256",
       "-ref",
