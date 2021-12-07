@@ -2144,7 +2144,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/qemu/src",
     "env": {

@@ -1097,6 +1097,8 @@
       "submodule",
       "update",
       "--init",
+      "--jobs",
+      "4",
       "integration"
     ],
     "cwd": "[START_DIR]/super_project",

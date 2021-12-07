@@ -606,7 +606,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,

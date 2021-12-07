@@ -550,7 +550,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/ml-compiler-opt",
     "infra_step": true,
@@ -1706,7 +1708,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/llvm/llvm-project",
     "infra_step": true,

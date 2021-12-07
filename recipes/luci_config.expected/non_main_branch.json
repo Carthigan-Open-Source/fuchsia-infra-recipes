@@ -531,7 +531,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "infra_step": true,
     "luci_context": {

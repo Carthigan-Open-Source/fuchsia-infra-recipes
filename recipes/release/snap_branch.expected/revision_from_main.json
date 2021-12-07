@@ -520,7 +520,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
@@ -976,7 +978,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
@@ -1445,7 +1449,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,

@@ -377,7 +377,9 @@
       "submodule",
       "update",
       "--init",
-      "--recursive"
+      "--recursive",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/jq",
     "infra_step": true,

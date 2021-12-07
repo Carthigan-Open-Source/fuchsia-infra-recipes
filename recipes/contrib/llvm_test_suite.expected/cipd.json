@@ -649,7 +649,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
     "infra_step": true,

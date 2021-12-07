@@ -671,7 +671,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
     "name": "submodule.git submodule update",

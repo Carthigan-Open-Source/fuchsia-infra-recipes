@@ -149,7 +149,9 @@
       "update",
       "--init",
       "--recursive",
-      "--force"
+      "--force",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -269,7 +271,9 @@
       "update",
       "--init",
       "--recursive",
-      "--force"
+      "--force",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "submodule.git submodule update",
@@ -564,6 +568,8 @@
       "submodule",
       "update",
       "--init",
+      "--jobs",
+      "4",
       "a",
       "b",
       "c"
@@ -577,7 +583,9 @@
       "submodule",
       "update",
       "--init",
-      "--recursive"
+      "--recursive",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git submodule update (2)"

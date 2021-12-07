@@ -153,7 +153,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "infra_step": true,
     "name": "checkout base revision.submodule.git submodule update",

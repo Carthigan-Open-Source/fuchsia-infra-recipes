@@ -537,7 +537,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "luci_context": {

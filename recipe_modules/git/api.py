@@ -467,6 +467,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--recursive")
         if force:
             args.append("--force")
+        args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
         if paths:
             args.extend(paths)
         return self(step_name, *args, **kwargs)

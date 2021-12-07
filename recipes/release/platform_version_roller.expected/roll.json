@@ -303,7 +303,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[CLEANUP]/integration_tmp_1",
     "name": "checkout integration.submodule.git submodule update",

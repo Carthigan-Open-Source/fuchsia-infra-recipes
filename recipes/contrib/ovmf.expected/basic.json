@@ -303,7 +303,9 @@
       "git",
       "submodule",
       "update",
-      "--init"
+      "--init",
+      "--jobs",
+      "4"
     ],
     "cwd": "[START_DIR]/edk2",
     "name": "checkout edk2.submodule.git submodule update",
