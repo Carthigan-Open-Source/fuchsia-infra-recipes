@@ -704,7 +704,9 @@ def RunSteps(
                 ]
             )
 
-        if use_inliner_model:
+        if use_inliner_model and not (
+            api.platform.arch == "arm" and api.platform.bits == 64
+        ):
             venv_dir = api.path["start_dir"].join("tensorflow-venv")
             tensorflow_path = api.step(
                 "get tensorflow",
