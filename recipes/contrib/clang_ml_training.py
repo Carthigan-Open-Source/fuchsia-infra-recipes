@@ -303,7 +303,7 @@ def RunSteps(
                             api.resource("tensorflow.vpython"),
                             "-u",
                             compiler_opt_dir.join("tools", "extract_ir.py"),
-                            "--cmd_filter=^-Oz|-Os$",
+                            "--cmd_filter=^-O2|-Os|-Oz$",
                             "--input=%s" % build_result.compdb_path,
                             "--input_type=json",
                             "--llvm_objcopy_path=%s"
