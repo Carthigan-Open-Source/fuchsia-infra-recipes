@@ -58,9 +58,9 @@ PROPERTIES = {
         kind=Enum("full", "thin"), help="Enable link-time optimization", default=None
     ),
     "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
-    "enable_assertions": Property(kind=bool, help="Enable assertions", default=None),
-    "enable_backtraces": Property(kind=bool, help="Enable backtraces", default=None),
-    "use_inliner_model": Property(kind=bool, help="Use inliner model", default=None),
+    "enable_assertions": Property(kind=bool, help="Enable assertions", default=False),
+    "enable_backtraces": Property(kind=bool, help="Enable backtraces", default=False),
+    "use_inliner_model": Property(kind=bool, help="Use inliner model", default=True),
     "builders": Property(
         kind=dict,
         help="Mapping from platform name to list of builders to trigger",
@@ -284,9 +284,6 @@ def RunSteps(
     if enable_lto is None:
         if not do_2stage:
             enable_lto = False
-    if enable_assertions is None:
-        if not do_2stage:
-            enable_assertions = True
 
     host_platform = api.cipd_util.platform_name
     target_platform = platform or host_platform
@@ -946,7 +943,10 @@ def GenTests(api):
             )
             + api.platform.name(os)
             + api.properties(
-                platform=os + "-amd64", enable_backtraces=True, builders=builders
+                platform=os + "-amd64",
+                enable_assertions=True,
+                enable_backtraces=True,
+                builders=builders,
             )
         )
 
