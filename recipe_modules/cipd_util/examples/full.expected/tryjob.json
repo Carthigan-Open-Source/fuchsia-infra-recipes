@@ -1,0 +1,16 @@
+[
+  {
+    "cmd": [],
+    "name": "cipd",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Tryjobs are not allowed to upload to CIPD"
+    },
+    "name": "$result"
+  }
+]

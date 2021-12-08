@@ -18,6 +18,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cipd.cipd search fuchsia/foo/${platform} git_revision:abc1234",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -42,7 +54,7 @@
       "-tag",
       "version:abc1234",
       "-metadata",
-      "bbid:0",
+      "bbid:8945511751514863184",
       "-metadata",
       "extra_tag:value",
       "-metadata",
@@ -52,6 +64,18 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "cipd.create fuchsia/foo/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

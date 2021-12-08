@@ -63,26 +63,30 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
         Returns:
             The CIPDApi.Pin instance_id.
         """
-        pkg_def = self.m.cipd.PackageDefinition(
-            package_name=pkg_name, package_root=pkg_root, install_mode=install_mode
-        )
-
-        # Mock the existence of the package root directory so `isdir()` will
-        # return True.
-        self.m.path.mock_add_directory(pkg_root)
-        for path in pkg_paths:
-            if self.m.path.isdir(path):
-                pkg_def.add_dir(path)
-            else:
-                pkg_def.add_file(path)
-
-        if not name:
-            # E.g., "fuchsia/go/linux-amd64" -> "go".
-            name = str(pkg_name.split("/")[-2])
-        if add_version_file:
-            pkg_def.add_version_file(".versions/%s.cipd_version" % name)
-
         with self.m.step.nest(step_name) as step:
+            if self.m.buildbucket_util.is_tryjob:
+                raise self.m.step.StepFailure(
+                    "Tryjobs are not allowed to upload to CIPD"
+                )
+            pkg_def = self.m.cipd.PackageDefinition(
+                package_name=pkg_name, package_root=pkg_root, install_mode=install_mode
+            )
+
+            # Mock the existence of the package root directory so `isdir()` will
+            # return True.
+            self.m.path.mock_add_directory(pkg_root)
+            for path in pkg_paths:
+                if self.m.path.isdir(path):
+                    pkg_def.add_dir(path)
+                else:
+                    pkg_def.add_file(path)
+
+            if not name:
+                # E.g., "fuchsia/go/linux-amd64" -> "go".
+                name = str(pkg_name.split("/")[-2])
+            if add_version_file:
+                pkg_def.add_version_file(".versions/%s.cipd_version" % name)
+
             assert (
                 len(search_tag) == 1
             ), "search_tag must contain one (key: value) pair to search for."

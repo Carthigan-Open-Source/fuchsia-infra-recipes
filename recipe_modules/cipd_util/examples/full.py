@@ -5,8 +5,8 @@
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -36,13 +36,15 @@ def GenTests(api):
     revision = "abc1234"
 
     yield (
-        api.status_check.test("basic")
+        api.buildbucket_util.test("basic")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
     )
+    # Uploading a package from a tryjob should not be allowed.
+    yield api.buildbucket_util.test("tryjob", tryjob=True, status="failure")
     yield (
-        api.status_check.test("existing_package")
+        api.buildbucket_util.test("existing_package")
         + api.step_data(
             "cipd.cipd search %s git_revision:%s" % (pkg, revision),
             api.cipd.example_search(pkg),

@@ -8,12 +8,11 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/docker",
     "fuchsia/git",
     "fuchsia/go",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -210,27 +209,16 @@ def build_server_image(api, domain, project, cmd, dockerfile, image_stamp, dry_r
 
 
 def GenTests(api):
-    default_properties = api.properties(
-        package_prefix="fuchsia_internal/third_party/goma/server",
-        repository="https://chromium.googlesource.com/infra/goma/server",
-        source_root="go.chromium.org/goma/server",
-        dry_run=True,
-    )
-    dry_run_off_properties = api.properties(
-        package_prefix="fuchsia_internal/third_party/goma/server",
-        repository="https://chromium.googlesource.com/infra/goma/server",
-        source_root="go.chromium.org/goma/server",
-        dry_run=False,
-    )
+    def properties(**kwargs):
+        props = {
+            "package_prefix": "fuchsia_internal/third_party/goma/server",
+            "repository": "https://chromium.googlesource.com/infra/goma/server",
+            "source_root": "go.chromium.org/goma/server",
+            "dry_run": True,
+        }
+        props.update(**kwargs)
+        return api.properties(**props)
 
-    yield api.status_check.test(
-        "default"
-    ) + default_properties + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    )
+    yield api.buildbucket_util.test("default") + properties()
 
-    yield api.status_check.test(
-        "dry_run_off"
-    ) + dry_run_off_properties + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    )
+    yield api.buildbucket_util.test("dry_run_off") + properties(dry_run=False)
