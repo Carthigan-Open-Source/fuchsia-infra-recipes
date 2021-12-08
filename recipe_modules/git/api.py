@@ -79,17 +79,13 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--bare")
         return self("git init", *args, **kwargs)
 
-    def set_config(self, key, value=None, step_name="set config", **kwargs):
+    def config(self, *args, **kwargs):
         """Set a config.
 
         Args:
-          step_name (str): Name of the step.
-          key (str): Config name.
-          value (str or None): Optional config value.
+          args (list of str): Command-line arguments to 'git config'.
         """
-        args = [key]
-        if value:
-            args.append(value)
+        step_name = kwargs.pop("step_name", "config")
         return self(step_name, "config", *args, **kwargs)
 
     def config_remove_section(self, section, step_name="remove section", **kwargs):
@@ -283,7 +279,7 @@ class GitApi(recipe_api.RecipeApi):
             else:
                 self.init(**kwargs)
             self.remote_add(remote or "origin", url)
-            self.set_config(
+            self.config(
                 "fetch.uriprotocols",
                 "https",
                 step_name="set fetch.uriprotocols",
@@ -305,13 +301,13 @@ class GitApi(recipe_api.RecipeApi):
                             self.config_remove_section("remote.%s" % remote, **kwargs)
                         else:
                             self.init(bare=True, **kwargs)
-                        self.set_config(
+                        self.config(
                             "remote.%s.url" % remote or "origin",
                             url,
                             step_name="remote set-url",
                             **kwargs
                         )
-                        self.set_config(
+                        self.config(
                             "fetch.uriprotocols",
                             "https",
                             step_name="set fetch.uriprotocols",
@@ -906,7 +902,7 @@ class GitApi(recipe_api.RecipeApi):
             step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
                 "https://fuchsia.googlesource.com/fuchsia"
             )
-        return self.set_config(
+        return self.config(
             "remote.%s.url" % name,
             stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,

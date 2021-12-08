@@ -586,7 +586,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "set config"
+    "name": "config"
   },
   {
     "cmd": [],

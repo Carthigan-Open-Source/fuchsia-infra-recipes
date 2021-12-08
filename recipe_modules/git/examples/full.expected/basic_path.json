@@ -310,7 +310,7 @@
       "remote.origin.url"
     ],
     "cwd": "[START_DIR]/foo",
-    "name": "set config"
+    "name": "config"
   },
   {
     "cmd": [

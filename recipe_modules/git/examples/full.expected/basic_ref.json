@@ -311,7 +311,7 @@
       "remote.origin.url"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "set config"
+    "name": "config"
   },
   {
     "cmd": [
