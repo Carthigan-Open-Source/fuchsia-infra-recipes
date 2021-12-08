@@ -5,6 +5,7 @@
 from future.moves.urllib.parse import urlparse
 from past.builtins import basestring
 
+import collections
 import hashlib
 import re
 
@@ -1251,3 +1252,23 @@ class GitApi(recipe_api.RecipeApi):
                 if line.startswith(prefix):
                     return line[len(prefix) :].strip()
         return None
+
+    def get_remotes(self):
+        """Get the remotes configured for a repository."""
+        Remote = collections.namedtuple("Remote", "name url")
+
+        for line in self.config(
+            "--get-regexp",
+            "^remote.*",
+            step_name="get remotes",
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "remote.origin.url https://fuchsia.googlesource.com/fuchsia\n"
+                "remote.origin.url https://fuchsia.googlesource.com/fuchsia\n"
+                "remote.mirror.url https://fuchsia.googlesource.com/mirror\n"
+                "remote.mirror.url https://fuchsia.googlesource.com/mirror\n"
+            ),
+        ).stdout.splitlines():
+            match = re.search(r"^remote.([^.]*).url\s+(.+)\s*$", line)
+            if match:
+                yield Remote(name=match.group(1), url=match.group(2))

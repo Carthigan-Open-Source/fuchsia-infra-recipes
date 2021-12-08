@@ -844,6 +844,27 @@
   },
   {
     "cmd": [],
+    "name": "remotes",
+    "~followup_annotations": [
+      "@@@STEP_LINK@origin@https://fuchsia.googlesource.com/fuchsia@@@",
+      "@@@STEP_LINK@mirror@https://fuchsia.googlesource.com/mirror@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--get-regexp",
+      "^remote.*"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "remotes.get remotes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "snap branch"
   },
   {

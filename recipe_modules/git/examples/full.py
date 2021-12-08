@@ -220,6 +220,10 @@ def RunSteps(
         # Count the number of revisions between two arbitrary revisions.
         api.git.rev_list_count("foo", "bar", test_data="4")
 
+        with api.step.nest("remotes") as pres:
+            for rem in api.git.get_remotes():
+                pres.links[rem.name] = rem.url
+
     assert api.git.read_commit_footer("Foo\n\nBar: Iabc", "Bar") == "Iabc"
     assert api.git.read_commit_footer("Foo\n\nBar: 123", "No-Such-Footer") is None
 
