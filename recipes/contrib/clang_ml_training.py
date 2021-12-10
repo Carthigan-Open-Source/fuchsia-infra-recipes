@@ -3,7 +3,9 @@
 # found in the LICENSE file.
 """Recipe for training ML inliner model for Clang."""
 
-from recipe_engine.recipe_api import Property
+from google.protobuf import json_format as jsonpb
+
+from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -26,31 +28,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Manifest project remote"),
-    "fint_params_paths": Property(
-        kind=dict, help="Mapping from target arch to fint parameter file path"
-    ),
-    "fuchsia_git_revision": Property(kind=str, help="Fuchsia revision", default=None),
-    "clang_cas_digest": Property(kind=str, help="Clang CAS digest", default=None),
-    "corpus_cas_digest": Property(
-        kind=str, help="The Fuchsia corpus CAS digest", default=None
-    ),
-    "warmstart_cas_digest": Property(
-        kind=str, help="The warmstart model CAS digest", default=None
-    ),
-    "model_cas_digest": Property(
-        kind=str, help="The optimized model CAS digest", default=None
-    ),
-    "iterations": Property(kind=int, help="Number of iterations", default=0),
-    "step_iterations": Property(
-        kind=int, help="Number of iterations per step", default=1000
-    ),
-    "total_iterations": Property(
-        kind=int, help="Total number of iterations", default=3000
-    ),
-}
+PROPERTIES = InputProperties
 
 PLATFORM_TO_TARGET = {
     "linux-amd64": "x86_64-unknown-linux-gnu",
@@ -60,20 +38,10 @@ PLATFORM_TO_TARGET = {
 }
 
 
-def RunSteps(
-    api,
-    manifest,
-    remote,
-    fint_params_paths,
-    fuchsia_git_revision,
-    clang_cas_digest,
-    corpus_cas_digest,
-    warmstart_cas_digest,
-    model_cas_digest,
-    iterations,
-    step_iterations,
-    total_iterations,
-):
+def RunSteps(api, props):
+    props.step_iterations = props.step_iterations or 1000
+    props.total_iterations = props.total_iterations or 3000
+
     with api.step.nest("ml-compiler-opt"):
         ml_compiler_opt_dir = api.path["start_dir"].join("ml-compiler-opt")
 
@@ -86,18 +54,24 @@ def RunSteps(
 
         compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
-    if clang_cas_digest and corpus_cas_digest and warmstart_cas_digest:
+    if (
+        props.clang_cas_digest
+        and props.corpus_cas_digest
+        and props.warmstart_cas_digest
+    ):
         clang_dir = api.path["start_dir"].join("clang")
-        api.cas.download("download clang", clang_cas_digest, clang_dir)
+        api.cas.download("download clang", props.clang_cas_digest, clang_dir)
         corpus_dir = api.path["start_dir"].join("corpus")
-        api.cas.download("download corpus", corpus_cas_digest, corpus_dir)
+        api.cas.download("download corpus", props.corpus_cas_digest, corpus_dir)
         warmstart_dir = api.path["start_dir"].join("warmstart")
-        api.cas.download("download warmstart", warmstart_cas_digest, warmstart_dir)
+        api.cas.download(
+            "download warmstart", props.warmstart_cas_digest, warmstart_dir
+        )
     else:
         checkout = api.checkout.fuchsia_with_options(
             path=api.path["start_dir"].join("fuchsia"),
-            manifest=manifest,
-            remote=remote,
+            manifest=props.manifest,
+            remote=props.remote,
             # TODO(phosek): We should be able to do the following.
             # snapshot=snapshot_file,
         )
@@ -105,7 +79,7 @@ def RunSteps(
         with api.context(cwd=checkout.root_dir):
             project_data = api.jiri.project(["fuchsia"]).json.output
             assert len(project_data) == 1
-            fuchsia_git_revision = project_data[0]["revision"]
+            props.fuchsia_git_revision = project_data[0]["revision"]
 
             package_data = api.jiri.package(
                 ["fuchsia/third_party/clang/${platform}"],
@@ -280,12 +254,12 @@ def RunSteps(
             api.build.clang_toolchain_dir = clang_dir
 
             # Upload the Clang binaries to CAS.
-            clang_cas_digest = api.cas.archive("archive clang", clang_dir)
+            props.clang_cas_digest = api.cas.archive("archive clang", clang_dir)
 
         with api.step.nest("corpus"):
             corpus_dir = api.path["start_dir"].join("corpus")
 
-            for target_arch, fint_params_path in fint_params_paths.items():
+            for target_arch, fint_params_path in props.fint_params_paths.items():
                 with api.step.nest(target_arch):
                     # Build Fuchsia for each target architecture...
                     build_result = api.build.with_options(
@@ -326,7 +300,7 @@ def RunSteps(
             )
 
             # Upload the corpus to CAS.
-            corpus_cas_digest = api.cas.archive("archive corpus", corpus_dir)
+            props.corpus_cas_digest = api.cas.archive("archive corpus", corpus_dir)
 
         with api.step.nest("train"), api.context(
             cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
@@ -381,19 +355,15 @@ def RunSteps(
             )
 
             # Upload the warmstart model to CAS.
-            warmstart_cas_digest = api.cas.archive("archive warmstart", warmstart_dir)
+            props.warmstart_cas_digest = api.cas.archive(
+                "archive warmstart", warmstart_dir
+            )
 
             api.scheduler.emit_trigger(
                 api.scheduler.BuildbucketTrigger(
-                    properties={
-                        "manifest": manifest,
-                        "remote": remote,
-                        "fint_params_paths": fint_params_paths,
-                        "fuchsia_git_revision": fuchsia_git_revision,
-                        "clang_cas_digest": clang_cas_digest,
-                        "corpus_cas_digest": corpus_cas_digest,
-                        "warmstart_cas_digest": warmstart_cas_digest,
-                    }
+                    properties=jsonpb.MessageToDict(
+                        props, preserving_proto_field_name=True
+                    ),
                 ),
                 project=api.buildbucket.build.builder.project,
                 jobs=[
@@ -409,10 +379,10 @@ def RunSteps(
         cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
     ):
         model_dir = api.path["start_dir"].join("model")
-        if model_cas_digest:
-            api.cas.download("download model", model_cas_digest, model_dir)
+        if props.model_cas_digest:
+            api.cas.download("download model", props.model_cas_digest, model_dir)
 
-        iterations += step_iterations
+        props.iterations += props.step_iterations
 
         # Starting from the 'warmstart' model, train the optimized model.
         api.step(
@@ -434,31 +404,21 @@ def RunSteps(
                 ),
                 '--gin_bindings=train_eval.warmstart_policy_dir="%s"'
                 % warmstart_dir.join("saved_policy"),
-                "--gin_bindings=train_eval.num_policy_iterations=%d" % iterations,
+                "--gin_bindings=train_eval.num_policy_iterations=%d" % props.iterations,
                 # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
                 "--gin_bindings=train_eval.use_random_network_distillation=False",
             ],
         )
 
         # Upload the model into CAS...
-        model_cas_digest = api.cas.archive("archive model", model_dir)
+        props.model_cas_digest = api.cas.archive("archive model", model_dir)
 
-        if iterations < total_iterations:
+        if props.iterations < props.total_iterations:
             api.scheduler.emit_trigger(
                 api.scheduler.BuildbucketTrigger(
-                    properties={
-                        "manifest": manifest,
-                        "remote": remote,
-                        "fint_params_paths": fint_params_paths,
-                        "fuchsia_git_revision": fuchsia_git_revision,
-                        "clang_cas_digest": clang_cas_digest,
-                        "corpus_cas_digest": corpus_cas_digest,
-                        "warmstart_cas_digest": warmstart_cas_digest,
-                        "model_cas_digest": model_cas_digest,
-                        "iterations": iterations,
-                        "step_iterations": step_iterations,
-                        "total_iterations": total_iterations,
-                    }
+                    properties=jsonpb.MessageToDict(
+                        props, preserving_proto_field_name=True
+                    ),
                 ),
                 project=api.buildbucket.build.builder.project,
                 jobs=[
@@ -475,7 +435,7 @@ def RunSteps(
                 "fuchsia/model/inlining",
                 saved_policy_dir,
                 [saved_policy_dir],
-                {"git_revision": fuchsia_git_revision},
+                {"git_revision": props.fuchsia_git_revision},
             )
 
     with api.step.nest("generate"):
@@ -526,7 +486,7 @@ def RunSteps(
                     "fuchsia/model/inlining/%s" % platform,
                     inliner_model_dir,
                     [inliner_model_dir],
-                    {"git_revision": fuchsia_git_revision},
+                    {"git_revision": props.fuchsia_git_revision},
                 )
 
 
