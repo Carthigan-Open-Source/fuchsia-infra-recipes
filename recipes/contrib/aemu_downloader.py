@@ -25,9 +25,9 @@ DEFAULT_PKG_TO_SEARCH = "%s/release/linux-amd64" % CIPD_PKG_ROOT
 
 ANDROID_TARGET_TO_CIPD_PLATFORM = {
     "sdk_tools_linux": "linux-amd64",
-    "sdk_tools_cross_darwin": "mac-amd64",
+    "sdk_tools_mac": "mac-amd64",
     "aarch64_sdk_tools_linux": "linux-arm64",
-    "sdk_tools_cross_darwin_aarch64": "mac-arm64",
+    "aarch64_sdk_tools_mac": "mac-arm64",
 }
 
 
@@ -46,10 +46,10 @@ def RunSteps(api):
     sdk_tools_linux/sdk-repo-linux-emulator-full-debug<bid>.zip
       -> /fuchsia/third_party/android/aemu/full-debug/linux-amd64
 
-    sdk_tools_cross_darwin/sdk-repo-darwin-emulator-<bid>.zip
+    sdk_tools_mac/sdk-repo-darwin-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-amd64
 
-    sdk_tools_cross_darwin/sdk-repo-darwin-emulator-full-debug-<bid>.zip
+    sdk_tools_mac/sdk-repo-darwin-emulator-full-debug-<bid>.zip
       -> /fuchsia/third_party/android/aemu/full-debug/mac-amd64
 
     aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-<bid>.zip
@@ -58,10 +58,10 @@ def RunSteps(api):
     aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-full-debug-<bid>.zip
       -> /fuchsia/third_party/android/aemu/full-debug/linux-arm64
 
-    sdk_tools_croww_darwin_aarch64/sdk-repo-darwin_aarch64-emulator-<bid>.zip
+    aarch64_sdk_tools_mac/sdk-repo-darwin_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-arm64
 
-    sdk_tools_croww_darwin_aarch64/sdk-repo-darwin_aarch64-emulator-full-debug-<bid>.zip
+    aarch64_sdk_tools_mac/sdk-repo-darwin_aarch64-emulator-full-debug-<bid>.zip
       -> /fuchsia/third_party/android/aemu/full-debug/mac-arm64
     """
     with api.step.nest("check latest versions"):
@@ -104,10 +104,10 @@ def RunSteps(api):
                 "list downloaded targets",
                 download_root,
                 test_data=[
-                    "sdk_tools_cross_darwin_aarch64",
-                    "sdk_tools_linux",
-                    "sdk_tools_cross_darwin",
                     "aarch64_sdk_tools_linux",
+                    "aarch64_sdk_tools_mac",
+                    "sdk_tools_linux",
+                    "sdk_tools_mac",
                 ],
             ):
                 target_name = api.path.basename(target)

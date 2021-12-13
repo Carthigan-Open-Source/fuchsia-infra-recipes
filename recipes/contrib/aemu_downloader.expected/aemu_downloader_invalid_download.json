@@ -267,9 +267,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/aarch64_sdk_tools_linux@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/sdk_tools_cross_darwin@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/sdk_tools_cross_darwin_aarch64@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/aarch64_sdk_tools_mac@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/sdk_tools_linux@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/sdk_tools_mac@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
