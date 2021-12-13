@@ -49,7 +49,8 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     def get_eligible_changes(self):
         raw_query = (
-            "is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) "
+            "is:submittable is:open -is:wip "
+            "-(label:Commit-Queue+1 OR label:Commit-Queue+2) "
             "label:{}+1"
         ).format(self._auto_submit_label)
         changes = self.m.gerrit.change_query(
@@ -117,13 +118,19 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     or other_changes_info.get("non_visible_changes", 0) != 0
                 ):
                     continue
-                change_mergeability = self.m.gerrit.get_mergeable(
-                    "get mergeable",
-                    change_id,
-                    host=self._gerrit_host,
-                    max_attempts=5,
-                    timeout=GERRIT_TIMEOUT,
-                ).json.output
+                try:
+                    change_mergeability = self.m.gerrit.get_mergeable(
+                        "get mergeable",
+                        change_id,
+                        host=self._gerrit_host,
+                        max_attempts=5,
+                        timeout=GERRIT_TIMEOUT,
+                    ).json.output
+                except self.m.step.StepFailure:  # pragma: no cover
+                    # If this query fails we shouldn't fail the entire
+                    # auto-submit run, and instead skip this change and continue
+                    # trying to process other changes.
+                    continue
                 if not change_mergeability["mergeable"]:
                     # Best-effort attempt at a trivial rebase. If it fails, that
                     # means there's a true merge conflict that must be resolved

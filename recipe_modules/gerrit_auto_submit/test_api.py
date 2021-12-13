@@ -76,10 +76,11 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             ),
         )
 
-    def mergeable_test_data(self, mergeable=True):
+    def mergeable_test_data(self, mergeable=True, retcode=0):
         return self.step_data(
             "get eligible.get details for 3965.get mergeable",
             self.m.json.output({"mergeable": mergeable}),
+            retcode=retcode,
         )
 
     def rebase_test_data(self, success=True):
