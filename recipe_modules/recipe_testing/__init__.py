@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/proto",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/swarming",

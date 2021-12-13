@@ -6,6 +6,7 @@
 import datetime
 import fnmatch
 
+from google.protobuf import json_format as jsonpb
 from google.protobuf import timestamp_pb2
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -19,6 +20,9 @@ from RECIPE_MODULES.fuchsia.utils import memoize
 
 
 class Build(swarming_retry_api.LedTask):
+    # This warning is spurious because LedTask defines _led_data.
+    # pylint: disable=attribute-defined-outside-init
+
     def include_cl(self, cl):
         self._led_data = self._led_data.then("edit-cr-cl", cl)
 
@@ -30,12 +34,11 @@ class Build(swarming_retry_api.LedTask):
             "edit", "-experiment", "luci.use_realms=true"
         )
 
-    def set_recipe_testing_properties(self, properties):
-        self._led_data = self._led_data.then(
-            "edit",
-            "-pa",
-            "$fuchsia/recipe_testing=%s" % self._api.proto.encode(properties, "JSONPB"),
-        )
+    def set_properties(self, properties):
+        args = []
+        for k, v in properties.items():
+            args += ["-pa", "%s=%s" % (k, self._api.json.dumps(v))]
+        self._led_data = self._led_data.then("edit", *args)
 
 
 def led_task_name(builder):
@@ -210,11 +213,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         led_data = led_data.then("edit", "-name", led_task_name(builder.builder))
         build = Build(api=self.m, name=builder.builder, led_data=led_data)
 
-        # Signal to the launched build that it's being tested by this module.
-        properties = properties_pb2.InputProperties(enabled=True)
         if orig_build.input.properties["recipe"] == "recipes":
             build.include_cl(selftest_cl)
-            properties.recipe_depth = self._recipe_depth + 1
         elif orig_build.input.gerrit_changes:
             orig_cl = orig_build.input.gerrit_changes[0]
             cl_id, patchset = self._get_latest_cl(orig_cl.host, orig_cl.project)
@@ -231,7 +231,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 patchset,
             )
             build.include_cl(url)
-        build.set_recipe_testing_properties(properties)
+        build.set_properties(self._tryjob_properties())
         build.use_realms()
 
         return build
@@ -431,6 +431,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 # with `bucket`s and/or `project`s which don't necessarily match
                 # the current build's.
                 builder_names=[b.split("/")[-1] for b in affected_builders],
+                extra_properties=self._tryjob_properties(),
                 presentation=presentation,
                 # Present tryjobs in Gerrit since they are effectively
                 # top-level builds.
@@ -467,3 +468,18 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             return
 
         self.m.swarming_retry.run_and_present_tasks(builds)
+
+    def _tryjob_properties(self):
+        """Properties that should be set on each launched tryjob."""
+        props = properties_pb2.InputProperties(
+            # Signal to the launched build that it's being tested by this module.
+            enabled=True,
+            # Increment the recipe depth. This only has an effect on builds that
+            # use this module.
+            recipe_depth=self._recipe_depth + 1,
+        )
+        return {
+            "$fuchsia/recipe_testing": jsonpb.MessageToDict(
+                props, preserving_proto_field_name=True
+            )
+        }

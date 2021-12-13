@@ -361,7 +361,7 @@
       "led",
       "edit",
       "-pa",
-      "$fuchsia/recipe_testing={\n  \"enabled\": true,\n  \"recipe_depth\": 1\n}"
+      "$fuchsia/recipe_testing={\"enabled\": true, \"recipe_depth\": 1}"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
