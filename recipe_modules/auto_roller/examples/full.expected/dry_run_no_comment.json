@@ -912,7 +912,7 @@
       }
     },
     "name": "check for completion.check if done (0)",
-    "timeout": 30.0,
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -967,7 +967,7 @@
       }
     },
     "name": "check for completion.check if done (1)",
-    "timeout": 30.0,
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -168,7 +168,6 @@ class GerritChange(object):
             host=self.host,
             query_params=["CURRENT_REVISION"],
             max_attempts=3,
-            timeout=datetime.timedelta(seconds=30),
         )
         details = step.json.output
         self._last_seen_status = details["status"]
