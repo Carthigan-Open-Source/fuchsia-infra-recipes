@@ -315,17 +315,22 @@ def postprocess_build(
         )
 
     if spec.build.assembly_artifacts_cipd_package:
-        with api.step.nest("publish assembly artifacts to cipd"):
-            tree = api.file.symlink_tree(api.path.mkdtemp("assembly-artifacts"))
-            for dest, source in build_results.cipd_assembly_artifacts.items():
-                tree.register_link(source, tree.root.join(dest))
-            tree.create_links("create links")
-            api.cipd_util.upload_package(
-                pkg_name=spec.build.assembly_artifacts_cipd_package,
-                pkg_root=tree.root,
-                pkg_paths=[tree.root],
-                search_tag={"git_revision": checkout.integration_revision},
-            )
+        try:
+            with api.step.nest("publish assembly artifacts to cipd"):
+                tree = api.file.symlink_tree(api.path.mkdtemp("assembly-artifacts"))
+                for dest, source in build_results.cipd_assembly_artifacts.items():
+                    tree.register_link(source, tree.root.join(dest))
+                tree.create_links("create links")
+                api.cipd_util.upload_package(
+                    pkg_name=spec.build.assembly_artifacts_cipd_package,
+                    pkg_root=tree.root,
+                    pkg_paths=[tree.root],
+                    search_tag={"git_revision": checkout.integration_revision},
+                )
+        except Exception:  # pragma: no cover
+            # TODO(fxbug.dev/87010): Don't silence failures once this logic is
+            # confirmed to work.
+            pass
 
     binary_sizes = build_results.check_binary_sizes()
     if spec.build.run_codesize:
