@@ -337,6 +337,7 @@ def snap_petals(api, target_branch, checkout_root, integration_project):
             continue
         petal_remote = api.sso.sso_to_https(petal["remote"])
         petal_branch_revision = api.git.get_remote_branch_head(
+            step_name="get %s branch HEAD" % petal["name"],
             url=petal_remote,
             branch=target_branch,
         )
@@ -360,8 +361,10 @@ def snap_petals(api, target_branch, checkout_root, integration_project):
 
             with api.context(cwd=petal_path):
                 new_petal_revision = api.git.get_hash()
-                # Skip if the snap revision was already equal to HEAD.
-                if new_petal_revision == petal["revision"]:
+                # Skip if the snap revision, target petal revision, and remote
+                # revision are all equal. This means that the petal branch is
+                # already consistent with integration.
+                if new_petal_revision == petal["revision"] == petal_branch_revision:
                     continue
             # For snapped petal, sync its manifest revision in global
             # integration to the new revision created by the snap.
@@ -476,6 +479,10 @@ def GenTests(api):
         + revision_has_no_release_history
         + version_does_not_exist
         + no_matching_source_version
+        + api.step_data(
+            "snap petals.get bar branch HEAD",
+            api.raw_io.stream_output_text("deadbeef\trefs/heads/branch"),
+        )
     )
 
     yield (

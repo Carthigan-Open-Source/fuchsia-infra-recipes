@@ -652,7 +652,7 @@
       "releases/targetbranch"
     ],
     "infra_step": true,
-    "name": "snap petals.git ls-remote",
+    "name": "snap petals.get foo branch HEAD",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1123,7 +1123,7 @@
       "releases/targetbranch"
     ],
     "infra_step": true,
-    "name": "snap petals.git ls-remote (2)",
+    "name": "snap petals.get bar branch HEAD",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
