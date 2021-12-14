@@ -119,17 +119,14 @@ def RunSteps(api, props):
     try:
         run_build_steps(
             api,
+            props,
             spec,
-            props.parent_id,
             upload_namespace,
             checkout,
             bb_input,
             multipliers,
             without_cl=False,
-            comment_led=props.comment_led,
             use_affected_tests=use_affected_tests,
-            affected_tests_only=props.affected_tests_only,
-            collect_coverage=props.collect_coverage,
         )
     except api.step.StepFailure as exc:
         if api.buildbucket_util.is_tryjob:
@@ -163,33 +160,27 @@ def RunSteps(api, props):
             )
             run_build_steps(
                 api,
+                props,
                 spec,
-                props.parent_id,
                 upload_namespace,
                 checkout,
                 bb_input,
                 multipliers,
                 without_cl=True,
-                comment_led=props.comment_led,
                 use_affected_tests=use_affected_tests,
-                affected_tests_only=props.affected_tests_only,
-                collect_coverage=props.collect_coverage,
             )
 
 
 def run_build_steps(
     api,
+    props,
     spec,
-    parent_id,
     upload_namespace,
     checkout,
     bb_input,
     modifiers,
     without_cl,
-    comment_led,
     use_affected_tests,
-    affected_tests_only,
-    collect_coverage,
 ):
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if build.upload_results is"
@@ -197,16 +188,14 @@ def run_build_steps(
     if without_cl:
         upload_namespace += "_without_cl"
 
-    # If SDK subbuild, set SDK ID to parent ID.
-    sdk_id = parent_id if spec.build.sdk_subbuild else None
     build_results = api.build.with_options(
         checkout,
         spec.build.fint_params_path,
         allow_dirty=without_cl,
-        collect_coverage=collect_coverage,
+        collect_coverage=props.collect_coverage,
         gcs_bucket=spec.gcs_bucket,
         incremental=spec.build.incremental,
-        sdk_id=sdk_id,
+        sdk_id=props.sdk_id if spec.build.sdk_subbuild else None,
         stats_gcs_bucket=spec.build.stats_gcs_bucket,
         timeout_secs=spec.build.timeout_secs or 90 * 60,
         upload_namespace=upload_namespace,
@@ -215,15 +204,15 @@ def run_build_steps(
     postprocess_build(
         api,
         spec,
-        parent_id,
+        props.parent_id,
         upload_namespace,
         checkout,
         bb_input,
         modifiers,
         without_cl,
-        comment_led,
+        props.comment_led,
         use_affected_tests,
-        affected_tests_only,
+        props.affected_tests_only,
         build_results,
     )
 
@@ -867,7 +856,7 @@ def GenTests(api):
 
     yield (
         test("sdk", tryjob=False)
-        + properties(run_tests=False, sdk_subbuild=True, parent_id="sdk-id")
+        + properties(run_tests=False, sdk_subbuild=True, sdk_id="sdk-id")
         + api.build.fint_build_artifacts(
             built_targets=[
                 "sdk/archive/core.tar.gz",

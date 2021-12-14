@@ -66,7 +66,10 @@ If TAP tests were triggered, wait on TAP to complete and report success or fail.
 
 import datetime
 
+from google.protobuf import json_format as jsonpb
+
 from PB.recipes.fuchsia.sdk import InputProperties
+from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -186,9 +189,10 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
             ref=branch_head, repo_path=integration_repo
         ):
             return settings.update_ref
+    return None
 
 
-def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
+def run_external_tests(api, sdk_id, bucket, external_testing):
     """Dry-run SDK in an external Gerrit-based CQ.
 
     The external repository must support SDK version and bucket overrides via
@@ -319,7 +323,6 @@ def RunSteps(api, props):
             image_builds = api.subbuild.launch(
                 builder_names=[i.builder for i in props.companion_images],
                 presentation=presentation,
-                extra_properties={"sdk_id": sdk_id},
                 # TODO(olivernewman): Swarming currently breaks if many builds
                 # are launched simultaneously with the same
                 # swarming_parent_run_id. Set the swarming_parent_run_id param
@@ -334,7 +337,10 @@ def RunSteps(api, props):
                 for target in TARGETS
             ],
             presentation=presentation,
-            extra_properties={"parent_id": sdk_id},
+            extra_properties=jsonpb.MessageToDict(
+                SubbuildProperties(sdk_id=sdk_id),
+                preserving_proto_field_name=True,
+            ),
             # TODO(olivernewman): Swarming currently breaks if many builds
             # are launched simultaneously with the same
             # swarming_parent_run_id. Set the swarming_parent_run_id param
@@ -593,7 +599,6 @@ def RunSteps(api, props):
         with api.step.nest("run external tests") as presentation:
             run_external_tests(
                 api,
-                presentation=presentation,
                 sdk_id=sdk_id,
                 bucket=props.gcs_bucket,
                 external_testing=props.external_testing,
@@ -804,16 +809,6 @@ def GenTests(api):
 
     ci_image_builds = api.subbuild.child_build_steps(
         builds=[image_build, other_image_build],
-        launch_step="launch image subbuilds",
-        collect_step="collect image subbuilds",
-    )
-    ci_image_builds_failure = api.subbuild.child_build_steps(
-        builds=[
-            api.subbuild.ci_build_message(
-                builder="###SDK_IMAGE_BUILDER###", status="FAILURE", build_id=123456789
-            ),
-            other_image_build,
-        ],
         launch_step="launch image subbuilds",
         collect_step="collect image subbuilds",
     )

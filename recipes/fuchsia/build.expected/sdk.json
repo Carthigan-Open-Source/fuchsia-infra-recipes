@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "parent build",
     "~followup_annotations": [
-      "@@@STEP_LINK@sdk-id@https://ci.chromium.org/swarming/task/fake-task-id?server=@@@"
+      "@@@STEP_LINK@8945511751514863184@https://ci.chromium.org/b/8945511751514863184@@@"
     ]
   },
   {
@@ -15,8 +15,9 @@
     "name": "input properties",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
-      "@@@STEP_LOG_LINE@properties@  \"parent_id\": \"sdk-id\", @@@",
+      "@@@STEP_LOG_LINE@properties@  \"parent_id\": \"8945511751514863184\", @@@",
       "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/build\", @@@",
+      "@@@STEP_LOG_LINE@properties@  \"sdk_id\": \"sdk-id\", @@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",
       "@@@STEP_LOG_LINE@properties@    \"checkout\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"manifest\": \"minimal\", @@@",

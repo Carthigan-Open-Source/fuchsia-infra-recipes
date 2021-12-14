@@ -35,4 +35,7 @@ message InputProperties {
   // a vestige from when specs were checked into git rather than passed as
   // properties.
   infra.fuchsia.Fuchsia spec = 6;
+
+  // If running as an SDK subbuild, the SDK version identifier.
+  string sdk_id = 7;
 }
