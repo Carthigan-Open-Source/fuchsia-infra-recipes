@@ -494,6 +494,31 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-cipd",
+      "[CLEANUP]/snapshot_files_tmp_1"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "jiri snapshot"
+  },
+  {
+    "cmd": [
       "echo",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
