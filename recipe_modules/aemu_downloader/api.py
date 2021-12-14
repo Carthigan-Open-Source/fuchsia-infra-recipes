@@ -37,9 +37,9 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
         We currently check for Android build targets:
 
         - sdk_tools_linux
-        - sdk_tools_cross_darwin
+        - sdk_tools_mac
         - aarch64_sdk_tools_linux
-        - sdk_tools_croww_darwin_aarch64
+        - aarch64_sdk_tools_mac
 
         Args:
             step_name (str): Name of the step.
