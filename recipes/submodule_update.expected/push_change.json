@@ -500,7 +500,7 @@
       "-time",
       "-j=8",
       "-cipd",
-      "[CLEANUP]/snapshot_files_tmp_1"
+      "[CLEANUP]/jiri.snapshot"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {

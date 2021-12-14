@@ -38,10 +38,10 @@ def RunSteps(api, props):
 
     with api.context(cwd=checkout.root_dir):
         # jiri projects
-        api.jiri.project().json.output
+        api.jiri.project()
         # cipd snapshot files
-        snapshot_dir = api.path.mkdtemp("snapshot_files")
-        api.jiri.snapshot(snapshot_dir, cipd=True)
+        snapshot_file = api.path["cleanup"].join("jiri.snapshot")
+        api.jiri.snapshot(snapshot_file, cipd=True)
 
     revision = str(api.buildbucket.build.input.gitiles_commit.id)
     api.step("print commit id", ["echo", revision])
