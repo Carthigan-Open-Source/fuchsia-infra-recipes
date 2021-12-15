@@ -35,7 +35,6 @@ DEPS = [
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -306,7 +305,11 @@ def postprocess_build(
     if spec.build.assembly_artifacts_cipd_package:
         try:
             with api.step.nest("publish assembly artifacts to cipd"):
-                tree = api.file.symlink_tree(api.path.mkdtemp("assembly-artifacts"))
+                # TODO(fxbug.dev/87010): Use a generic hardlinking solution
+                # instead of relying on a CAS utility for CIPD-related logic.
+                tree = api.cas_util.hardlink_tree(
+                    api.path.mkdtemp("assembly-artifacts")
+                )
                 for dest, source in build_results.cipd_assembly_artifacts.items():
                     tree.register_link(source, tree.root.join(dest))
                 tree.create_links("create links")
