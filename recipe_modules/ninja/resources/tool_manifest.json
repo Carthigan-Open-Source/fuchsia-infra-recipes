@@ -1,4 +1,0 @@
-{
-	"path": "infra/ninja/${platform}",
-	"version": "version:1.9.0"
-}

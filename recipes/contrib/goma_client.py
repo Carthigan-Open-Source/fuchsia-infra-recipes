@@ -10,11 +10,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
-    "fuchsia/gn",
     "fuchsia/macos_sdk",
-    "fuchsia/ninja",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -37,6 +36,11 @@ PROPERTIES = {
         kind=bool, help="Whether to upload goma client to CIPD.", default=False
     ),
 }
+
+GN_CIPD_PACKAGE = "gn/gn/${platform}"
+GN_CIPD_VERSION = "git_revision:2e56c317bd8e2bf152cfa2ead6ac5fa476fe28b4"
+NINJA_CIPD_PACKAGE = "infra/ninja/${platform}"
+NINJA_CIPD_VERSION = "version:1.9.0"
 
 GOMA_CLIENT_CIPD_PATH = "fuchsia/third_party/goma/client/${platform}"
 DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
@@ -106,6 +110,9 @@ def RunSteps(api, repository, revision, dry_run):
 
     with api.macos_sdk():
         with api.step.nest("build goma-client"):
+            gn_path = api.cipd.ensure_tool(GN_CIPD_PACKAGE, GN_CIPD_VERSION)
+            ninja_path = api.cipd.ensure_tool(NINJA_CIPD_PACKAGE, NINJA_CIPD_VERSION)
+
             # Build goma
             build_target = "Release"
             build_dir = goma_src_path.join("out").join(build_target)
@@ -125,14 +132,18 @@ def RunSteps(api, repository, revision, dry_run):
             patch_scripts(api, goma_src_path, "goma_auth.py")
 
             with api.context(cwd=goma_src_path):
-                api.gn(
-                    "--root=%s" % goma_src_path,
-                    "gen",
-                    build_dir,
-                    "--args=%s" % " ".join(gn_args),
-                    name="gn gen",
+                api.step(
+                    "gn gen",
+                    [
+                        gn_path,
+                        "--root=%s" % goma_src_path,
+                        "gen",
+                        build_dir,
+                        "--args=%s" % " ".join(gn_args),
+                    ],
                 )
-                api.ninja.build(build_dir)
+                api.step("ninja", [ninja_path, "-C", build_dir])
+
         # Run basic tests
         # TODO(fxbug.dev/88199): Re-enable the unit test step on Windows
         # after the symlink permission issue is resolved.
