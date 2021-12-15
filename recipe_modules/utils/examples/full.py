@@ -16,7 +16,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/status_check",
     "fuchsia/utils",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -41,7 +40,7 @@ def test_retry(api):
 
     def raising_func():
         call_count["count"] += 1
-        return api.python.failing_step("failing step to retry", "should fail")
+        return api.step.empty("failing step to retry", status=api.step.FAILURE)
 
     try:
         api.utils.retry(raising_func, max_attempts)

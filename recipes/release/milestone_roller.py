@@ -19,7 +19,6 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -48,10 +47,7 @@ def RunSteps(api, props):
 
         current_milestone = api.release.get_major_number(repo_path=project_dir)
         if current_milestone == target_milestone:
-            api.python.succeeding_step(
-                "nothing to roll",
-                "milestone up-to-date",
-            )
+            api.step.empty("nothing to roll", step_text="milestone up-to-date")
             return api.auto_roller.nothing_to_roll()
 
         # If the target milestone isn't equal to or exactly 1 greater than the

@@ -26,7 +26,6 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -39,19 +38,22 @@ COMMIT_MESSAGE = "{prefix} Increment release version to {version}\n\nBug: {bug}"
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
         if not props.remote:
-            api.python.failing_step(
+            api.step.empty(
                 "missing remote input",
-                "`remote` must be specified",
+                step_text="`remote` must be specified",
+                status=api.step.FAILURE,
             )
         if not props.bug:
-            api.python.failing_step(
+            api.step.empty(
                 "missing bug input",
-                "`bug` must be specified",
+                step_text="`bug` must be specified",
+                status=api.step.FAILURE,
             )
         if not api.release.validate_branch(props.target_branch):
-            api.python.failing_step(
+            api.step.empty(
                 "invalid target branch input",
-                '`target_branch` must start with "releases"',
+                step_text='`target_branch` must start with "releases"',
+                status=api.step.FAILURE,
             )
         https_remote = api.sso.sso_to_https(props.remote)
         revision = api.git.get_remote_branch_head(
@@ -60,9 +62,10 @@ def RunSteps(api, props):
             branch=props.target_branch,
         )
         if not revision:
-            api.python.failing_step(
+            api.step.empty(
                 "target branch does not exist",
-                "target branch %s does not exist" % props.target_branch,
+                step_text="target branch %s does not exist" % props.target_branch,
+                status=api.step.FAILURE,
             )
 
     checkout_root = api.path["start_dir"]
@@ -80,11 +83,14 @@ def RunSteps(api, props):
             repo_path=checkout_root,
         )
         if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
-            api.python.failing_step(
+            api.step.empty(
                 "release version conflict",
-                "attempting increment would conflict with existing version %s, "
-                "indicating source revision %s has already moved forward"
-                % (release_version, revision),
+                step_text=(
+                    "attempting increment would conflict with existing "
+                    "version %s, indicating source revision %s has already moved forward"
+                    % (release_version, revision)
+                ),
+                status=api.step.FAILURE,
             )
 
     with api.context(cwd=checkout_root), api.step.nest(

@@ -366,11 +366,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(0)"
-    ],
+    "cmd": [],
     "name": "resolve current platform version.nothing to roll",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

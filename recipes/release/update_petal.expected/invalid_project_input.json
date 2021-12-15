@@ -339,12 +339,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cmd": [],
     "name": "update project.invalid project input",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -355,7 +350,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('update project.invalid project input') (retcode: 1)"
+      "humanReason": "Step('update project.invalid project input') (retcode: 0)"
     },
     "name": "$result"
   }

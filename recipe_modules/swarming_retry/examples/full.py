@@ -16,7 +16,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/led",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
     "recipe_engine/swarming",
     "recipe_engine/time",
@@ -112,7 +111,7 @@ class InternalFailureTask(Task):
 
 class RaisingTask(Task):
     def process_result(self, _):
-        self._api.python.failing_step("failing step", "")
+        self._api.step.empty("failing step", status=self._api.step.FAILURE)
 
 
 class LedTask(swarming_retry_api.LedTask):

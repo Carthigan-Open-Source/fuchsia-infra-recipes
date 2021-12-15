@@ -24,7 +24,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -231,17 +230,18 @@ def RunSteps(api, props):
             assert new_rev, "failed to resolve commit to roll"
 
             if old_rev == new_rev:
-                api.python.succeeding_step("nothing to roll", "manifest up-to-date")
+                api.step.empty("nothing to roll", step_text="manifest up-to-date")
                 return api.auto_roller.nothing_to_roll()
 
             log = api.gitiles.log(
                 roll_from_repo, "%s..%s" % (old_rev, new_rev), step_name="log"
             )
             if not log:
-                api.python.infra_failing_step(
+                api.step.empty(
                     "detected backwards roll",
-                    "expected %s to precede %s in git history"
+                    step_text="expected %s to precede %s in git history"
                     % (old_rev[:7], new_rev[:7]),
+                    status=api.step.INFRA_FAILURE,
                 )
 
             # Determine whether to update manifest imports or projects.

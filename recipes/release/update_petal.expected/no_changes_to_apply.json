@@ -460,12 +460,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cmd": [],
     "name": "update integration.no changes to apply",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -476,7 +471,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('update integration.no changes to apply') (retcode: 1)"
+      "humanReason": "Step('update integration.no changes to apply') (retcode: 0)"
     },
     "name": "$result"
   }

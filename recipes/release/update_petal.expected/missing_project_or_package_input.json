@@ -7,11 +7,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
+    "cmd": [],
     "name": "check inputs.missing project or package input",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -22,7 +18,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('check inputs.missing project or package input') (retcode: 1)"
+      "humanReason": "Step('check inputs.missing project or package input') (retcode: 0)"
     },
     "name": "$result"
   }

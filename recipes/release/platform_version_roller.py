@@ -29,7 +29,6 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -77,10 +76,7 @@ def RunSteps(api, props):
                 status=common_pb2.FAILURE,
             )
         if current_platform_version == target_platform_version:
-            api.python.succeeding_step(
-                "nothing to roll",
-                "platform version up-to-date",
-            )
+            api.step.empty("nothing to roll", step_text="platform version up-to-date")
             return api.auto_roller.nothing_to_roll()
 
         # If the target platform version isn't equal to or exactly 1 greater

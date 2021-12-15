@@ -241,13 +241,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(0)"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
+    "cmd": [],
     "name": "edit manifest.nothing to roll",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

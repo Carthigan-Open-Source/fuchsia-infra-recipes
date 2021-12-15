@@ -197,11 +197,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
+    "cmd": [],
     "name": "resolve release version.release version conflict",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -212,7 +208,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('resolve release version.release version conflict') (retcode: 1)"
+      "humanReason": "Step('resolve release version.release version conflict') (retcode: 0)"
     },
     "name": "$result"
   }

@@ -38,7 +38,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/swarming",
@@ -60,8 +59,10 @@ def RunSteps(api, props):
     bb_input = api.buildbucket.build.input
 
     if spec.build.run_tests and not props.parent_id:
-        raise api.python.infra_failing_step(
-            "no parent_id", "subbuilds can only be triggered by parent builds"
+        raise api.step.empty(
+            "no parent_id",
+            step_text="subbuilds can only be triggered by parent builds",
+            status=api.step.INFRA_FAILURE,
         )
 
     checkout = api.checkout.from_spec(

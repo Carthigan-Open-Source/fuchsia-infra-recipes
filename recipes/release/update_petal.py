@@ -32,7 +32,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -47,38 +46,44 @@ COMMIT_MESSAGE = (
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
         if not props.target_project and not props.packages:
-            api.python.failing_step(
+            api.step.empty(
                 "missing project or package input",
-                "at least one of `project` or `packages` must be specified",
+                step_text="at least one of `project` or `packages` must be specified",
+                status=api.step.FAILURE,
             )
         if (props.revision and not props.target_project) or (
             props.target_project and not props.revision
         ):
-            api.python.failing_step(
+            api.step.empty(
                 "invalid project input",
-                "`revision` and `project` must be specified together",
+                step_text="`revision` and `project` must be specified together",
+                status=api.step.FAILURE,
             )
         if (props.version and not props.packages) or (
             props.packages and not props.version
         ):
-            api.python.failing_step(
+            api.step.empty(
                 "invalid package input",
-                "`version` and `packages` must be specified together",
+                step_text="`version` and `packages` must be specified together",
+                status=api.step.FAILURE,
             )
         if props.packages and not props.lockfiles:
-            api.python.failing_step(
+            api.step.empty(
                 "missing lockfiles input",
-                "`lockfiles` must be specified if `packages` are",
+                step_text="`lockfiles` must be specified if `packages` are",
+                status=api.step.FAILURE,
             )
         if not props.bug:
-            api.python.failing_step(
+            api.step.empty(
                 "missing bug input",
-                "`bug` must be specified",
+                step_text="`bug` must be specified",
+                status=api.step.FAILURE,
             )
         if not api.release.validate_branch(props.target_branch):
-            api.python.failing_step(
+            api.step.empty(
                 "invalid target branch input",
-                '`target_branch` must start with "releases/"',
+                step_text='`target_branch` must start with "releases/"',
+                status=api.step.FAILURE,
             )
         # Assert target branch exists remotely.
         https_remote = api.sso.sso_to_https(props.remote)
@@ -88,9 +93,10 @@ def RunSteps(api, props):
             branch=props.target_branch,
         )
         if not branch_revision:
-            api.python.failing_step(
+            api.step.empty(
                 "target branch does not exist",
-                "target branch %s does not exist" % props.target_branch,
+                step_text="target branch %s does not exist" % props.target_branch,
+                status=api.step.FAILURE,
             )
 
     # Checkout at branch revision.
@@ -116,11 +122,14 @@ def RunSteps(api, props):
             repo_path=integration_root,
         )
         if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
-            api.python.failing_step(
+            api.step.empty(
                 "release version conflict",
-                "attempting snap would conflict with existing tag %s, "
-                "indicating branch %s has already moved forward"
-                % (release_version, props.target_branch),
+                step_text=(
+                    "attempting snap would conflict with existing tag %s, "
+                    "indicating branch %s has already moved forward"
+                    % (release_version, props.target_branch)
+                ),
+                status=api.step.FAILURE,
             )
 
     # If updating a project, move its pin in integration to `revision`.
@@ -136,10 +145,13 @@ def RunSteps(api, props):
                     list_remote=True,
                 ).json.output
                 if not project_info:
-                    api.python.failing_step(
+                    api.step.empty(
                         "invalid project input",
-                        "project %s does not exist in the checkout"
-                        % props.target_project,
+                        step_text=(
+                            "project %s does not exist in the checkout"
+                            % props.target_project
+                        ),
+                        status=api.step.FAILURE,
                     )
                 target_manifest = project_info[0]["manifest"]
             api.jiri.edit_manifest(
@@ -166,10 +178,13 @@ def RunSteps(api, props):
                     found_packages.append(package)
             for package_name in props.packages:
                 if package_name not in found_package_names:
-                    api.python.failing_step(
+                    api.step.empty(
                         "invalid package input",
-                        "package %s does not exist in branch %s"
-                        % (package_name, props.target_branch),
+                        step_text=(
+                            "package %s does not exist in branch %s"
+                            % (package_name, props.target_branch)
+                        ),
+                        status=api.step.FAILURE,
                     )
             for package in found_packages:
                 api.jiri.edit_manifest(
@@ -199,10 +214,13 @@ def RunSteps(api, props):
             bug=props.bug,
         )
         if not api.git.ls_files(step_name="check for changes", modified=True).stdout:
-            api.python.failing_step(
+            api.step.empty(
                 "no changes to apply",
-                "the update operation is a no-op, indicating that the target "
-                "branch already matches the requested change input",
+                step_text=(
+                    "the update operation is a no-op, indicating that the target "
+                    "branch already matches the requested change input"
+                ),
+                status=api.step.FAILURE,
             )
         with api.context(infra_steps=True):
             api.git.commit(

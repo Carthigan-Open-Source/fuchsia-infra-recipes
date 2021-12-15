@@ -24,7 +24,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -37,19 +36,24 @@ def RunSteps(api, props):
         if (props.release_version and props.target_branch) or (
             not props.release_version and not props.target_branch
         ):
-            api.python.failing_step(
+            api.step.empty(
                 "invalid version input",
-                "must specify exactly one of `release_version` or `target_branch`",
+                step_text=(
+                    "must specify exactly one of `release_version` or `target_branch`"
+                ),
+                status=api.step.FAILURE,
             )
         if props.target_branch and not props.remote:
-            api.python.failing_step(
+            api.step.empty(
                 "missing remote input",
-                "`remote` must be specified if `target_branch` is",
+                step_text="`remote` must be specified if `target_branch` is",
+                status=api.step.FAILURE,
             )
         if props.target_branch and not api.release.validate_branch(props.target_branch):
-            api.python.failing_step(
+            api.step.empty(
                 "invalid target branch input",
-                '`target_branch` must start with "releases/"',
+                step_text='`target_branch` must start with "releases/"',
+                status=api.step.FAILURE,
             )
 
     checkout_dir = api.path["start_dir"].join("checkout")
@@ -66,9 +70,10 @@ def RunSteps(api, props):
         if props.target_branch:
             branch_version = api.release.ref_to_release_version(revision, checkout_dir)
             if not branch_version:
-                api.python.failing_step(
+                api.step.empty(
                     "invalid target branch state",
-                    "`target_branch` HEAD is not a release version",
+                    step_text="`target_branch` HEAD is not a release version",
+                    status=api.step.FAILURE,
                 )
             release_version = str(branch_version)
         short_version = release_version.replace("releases/", "")

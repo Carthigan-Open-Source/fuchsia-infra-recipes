@@ -8,26 +8,16 @@
     "name": "step to retry (2)"
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
+    "cmd": [],
     "name": "failing step to retry",
     "~followup_annotations": [
-      "@@@STEP_TEXT@should fail@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
+    "cmd": [],
     "name": "failing step to retry (2)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@should fail@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

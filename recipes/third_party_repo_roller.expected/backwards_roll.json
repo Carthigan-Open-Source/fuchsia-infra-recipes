@@ -350,13 +350,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
+    "cmd": [],
     "name": "edit manifest.detected backwards roll",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -366,7 +360,7 @@
   },
   {
     "failure": {
-      "humanReason": "Infra Failure: Step('edit manifest.detected backwards roll') (retcode: 1)"
+      "humanReason": "Infra Failure: Step('edit manifest.detected backwards roll') (retcode: 0)"
     },
     "name": "$result"
   }

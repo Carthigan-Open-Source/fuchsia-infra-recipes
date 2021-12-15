@@ -152,20 +152,15 @@
     "name": "launch/collect.0.process results.task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "infra_step": true,
+    "cmd": [],
     "name": "launch/collect.0.process results.task.failing step",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -173,10 +168,10 @@
     "name": "launch/collect.0.process results.task.exception",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@Infra Failure: Step('launch/collect.0.process results.task.failing step') (retcode: 1)@@@",
+      "@@@STEP_SUMMARY_TEXT@Step('launch/collect.0.process results.task.failing step') (retcode: 0)@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@exception@... <traceback text omitted to simplify test expectations>@@@",
-      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.InfraFailure: Infra Failure: Step('launch/collect.0.process results.task.failing step') (retcode: 1)@@@",
+      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.StepFailure: Step('launch/collect.0.process results.task.failing step') (retcode: 0)@@@",
       "@@@STEP_LOG_END@exception@@@"
     ]
   },

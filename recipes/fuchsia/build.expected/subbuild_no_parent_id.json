@@ -263,24 +263,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
+    "cmd": [],
     "name": "no parent_id",
     "~followup_annotations": [
       "@@@STEP_TEXT@subbuilds can only be triggered by parent builds@@@",
@@ -289,7 +272,7 @@
   },
   {
     "failure": {
-      "humanReason": "Infra Failure: Step('no parent_id') (retcode: 1)"
+      "humanReason": "Infra Failure: Step('no parent_id') (retcode: 0)"
     },
     "name": "$result"
   }

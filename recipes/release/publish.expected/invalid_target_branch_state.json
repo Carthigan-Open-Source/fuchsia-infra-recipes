@@ -172,12 +172,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/checkout",
+    "cmd": [],
     "name": "resolve release version.invalid target branch state",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -188,7 +183,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('resolve release version.invalid target branch state') (retcode: 1)"
+      "humanReason": "Step('resolve release version.invalid target branch state') (retcode: 0)"
     },
     "name": "$result"
   }

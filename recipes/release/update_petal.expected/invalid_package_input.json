@@ -359,12 +359,7 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cmd": [],
     "name": "update packages.invalid package input",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -375,7 +370,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('update packages.invalid package input') (retcode: 1)"
+      "humanReason": "Step('update packages.invalid package input') (retcode: 0)"
     },
     "name": "$result"
   }
