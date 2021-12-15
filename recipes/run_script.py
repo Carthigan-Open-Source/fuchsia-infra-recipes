@@ -24,6 +24,7 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -84,6 +85,10 @@ def process_script(api, script_config, props, checkout_dir):
         )
         for arg in script_config.script_args
     ]
+
+    if "{version}" in script_args:
+        version = "0.0.0.{rev_count}".format(rev_count=api.git.rev_list_count("HEAD"))
+        script_args = [arg.replace("{version}", version) for arg in script_args]
 
     if script_config.upload_to_cipd:
         # Script must emit a newline-separated txt file of CIPD yaml paths,
@@ -246,6 +251,8 @@ def GenTests(api):
                         "{outdir}",
                         "-b",
                         "{build-id}",
+                        "-v",
+                        "{version}",
                     ],
                     "upload_to_cipd": True,
                 },
@@ -255,6 +262,7 @@ def GenTests(api):
             attempt_roll=True,
         )
         + api.buildbucket.ci_build(git_repo=remote)
+        + api.step_data("git rev-list --count", api.raw_io.stream_output_text("1"))
         + api.auto_roller.success()
     )
 

@@ -1978,6 +1978,28 @@
     "name": "git rev-list --count"
   },
   {
+    "cmd": [
+      "git",
+      "rev-list",
+      "--count",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git rev-list --count (2)"
+  },
+  {
     "cmd": [],
     "name": "remotes",
     "~followup_annotations": [

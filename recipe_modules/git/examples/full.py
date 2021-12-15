@@ -220,6 +220,9 @@ def RunSteps(
         # Count the number of revisions between two arbitrary revisions.
         api.git.rev_list_count("foo", "bar", test_data="4")
 
+        # Count the number of revisions to an arbitrary revision.
+        api.git.rev_list_count("foo", test_data="1")
+
         with api.step.nest("remotes") as pres:
             for rem in api.git.get_remotes():
                 pres.links[rem.name] = rem.url

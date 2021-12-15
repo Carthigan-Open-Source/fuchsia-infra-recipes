@@ -195,7 +195,7 @@ class GitApi(recipe_api.RecipeApi):
         ).stdout.strip()
 
     def rev_list_count(
-        self, rev1, rev2, step_name="git rev-list --count", test_data=None
+        self, rev1, rev2=None, step_name="git rev-list --count", test_data=None
     ):
         """Return the number of revisions between rev1 and rev2.
 
@@ -203,11 +203,16 @@ class GitApi(recipe_api.RecipeApi):
           rev1 (str): The first git revision.
           rev2 (str): The second git revision.
         """
+        if rev2 is None:
+            rev_string = rev1
+        else:
+            rev_string = "{rev1}..{rev2}".format(rev1=rev1, rev2=rev2)
+
         num_revisions = self(
             step_name,
             "rev-list",
             "--count",
-            "{rev1}..{rev2}".format(rev1=rev1, rev2=rev2),
+            rev_string,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
         ).stdout.strip()

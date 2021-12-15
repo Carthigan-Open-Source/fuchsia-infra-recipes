@@ -843,6 +843,16 @@
     "name": "git rev-list --count"
   },
   {
+    "cmd": [
+      "git",
+      "rev-list",
+      "--count",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git rev-list --count (2)"
+  },
+  {
     "cmd": [],
     "name": "remotes",
     "~followup_annotations": [
