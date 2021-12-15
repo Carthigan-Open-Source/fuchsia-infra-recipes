@@ -36,7 +36,7 @@ def RunSteps(api, props):
     tool_manifest_paths = api.file.glob_paths(
         "find tool manifests",
         modules_dir,
-        "*/resources/tool_manifest.json",
+        "*/resources/**/tool_manifest.json",
     )
     # Ensure all tool manifests match the target ref.
     for tool_manifest_path in tool_manifest_paths:

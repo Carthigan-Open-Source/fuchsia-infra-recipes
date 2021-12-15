@@ -11,18 +11,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::aemu_downloader]/resources/luci_auth_manifest.json",
+      "RECIPE_MODULE[fuchsia::aemu_downloader]/resources/luci_auth/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "ensure luci-auth.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@luci_auth_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@luci_auth_manifest.json@  \"path\": \"path/to/luci-auth\",@@@",
-      "@@@STEP_LOG_LINE@luci_auth_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@luci_auth_manifest.json@}@@@",
-      "@@@STEP_LOG_END@luci_auth_manifest.json@@@"
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/luci-auth\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
     ]
   },
   {
@@ -92,18 +92,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::aemu_downloader]/resources/aemu_downloader_manifest.json",
+      "RECIPE_MODULE[fuchsia::aemu_downloader]/resources/aemu_downloader/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "ensure aemu.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@aemu_downloader_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@aemu_downloader_manifest.json@  \"path\": \"path/to/aemu\",@@@",
-      "@@@STEP_LOG_LINE@aemu_downloader_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@aemu_downloader_manifest.json@}@@@",
-      "@@@STEP_LOG_END@aemu_downloader_manifest.json@@@"
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/aemu\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
     ]
   },
   {

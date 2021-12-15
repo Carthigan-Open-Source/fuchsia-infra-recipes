@@ -88,12 +88,14 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
     @cached_property
     def _aemu_downloader_tool(self):
         return self.m.ensure_tool(
-            "aemu", self.resource("aemu_downloader_manifest.json")
+            "aemu", self.resource("aemu_downloader/tool_manifest.json")
         )
 
     @cached_property
     def _luci_auth(self):
-        return self.m.ensure_tool("luci-auth", self.resource("luci_auth_manifest.json"))
+        return self.m.ensure_tool(
+            "luci-auth", self.resource("luci_auth/tool_manifest.json")
+        )
 
     def _run(self, step_name, args, **kwargs):
         return self.m.step(step_name, args, **kwargs)

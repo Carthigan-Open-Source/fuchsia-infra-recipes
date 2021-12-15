@@ -576,7 +576,7 @@
       "/path/to/tmp/json",
       "glob",
       "[START_DIR]/checkout/recipe_modules",
-      "*/resources/tool_manifest.json"
+      "*/resources/**/tool_manifest.json"
     ],
     "infra_step": true,
     "luci_context": {
