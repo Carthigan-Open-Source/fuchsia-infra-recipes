@@ -98,7 +98,7 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
                 test_instances=[],
             )
             if cipd_pins:
-                self.m.step("package is up-to-date", cmd=None)
+                self.m.step.empty("package is up-to-date")
                 assert len(cipd_pins) == 1, "%s has too many pins" % pkg_name
                 return cipd_pins[0].instance_id
 

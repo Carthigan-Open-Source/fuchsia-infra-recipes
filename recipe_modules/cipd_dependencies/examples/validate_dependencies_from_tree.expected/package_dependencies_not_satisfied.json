@@ -112,6 +112,10 @@
     ]
   },
   {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('summary') (retcode: 0)"
+    },
     "name": "$result"
   }
 ]

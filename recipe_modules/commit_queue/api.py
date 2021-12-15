@@ -57,6 +57,5 @@ class CommitQueueApi(recipe_api.RecipeApi):
                     builders.add(builder.name)
 
         builders = sorted(builders)
-        step = self.m.step("all tryjobs", None)
-        step.presentation.logs["tryjobs"] = builders
+        self.m.step.empty("all tryjobs").presentation.logs["tryjobs"] = builders
         return builders

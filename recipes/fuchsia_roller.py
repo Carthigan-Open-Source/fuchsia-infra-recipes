@@ -202,8 +202,7 @@ def RunSteps(api, props):
     with api.context(infra_steps=True):
         assert props.roll_type in ("import", "project")
         if props.owners:
-            owners_step = api.step("owners", None)
-            owners_step.presentation.step_summary_text = ", ".join(props.owners)
+            api.step.empty("owners", step_text=", ".join(props.owners))
 
         with api.step.nest("checkout"):
             api.jiri.init(use_lock_file=props.enforce_locks)

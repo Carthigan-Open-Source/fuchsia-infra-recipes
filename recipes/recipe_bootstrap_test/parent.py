@@ -61,7 +61,7 @@ def RunSteps(api, props):
     subbuild.input.properties["recipe_bootstrap_enabled"] = True
 
     # Log the input build.proto for debugging purposes.
-    step = api.step("construct child build.proto", None)
+    step = api.step.empty("construct child build.proto")
     step.presentation.logs["child build.proto"] = api.proto.encode(
         subbuild, "JSONPB", indent=2
     ).splitlines()

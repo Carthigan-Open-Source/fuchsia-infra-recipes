@@ -223,9 +223,7 @@ def RunSteps(
             orchestrator_current_version,
             orchestrator_expected_version,
         )
-        api.step(
-            "manifest up-to-date; nothing to roll", None
-        ).presentation.step_text = msg
+        api.step.empty("manifest up-to-date; nothing to roll", step_text=msg)
         return api.auto_roller.nothing_to_roll()
 
     # Read main package versions file.
@@ -249,7 +247,7 @@ def RunSteps(
             expected_version,
             local_version,
         )
-        api.step("validation summary", cmd=None).presentation.step_text = msg
+        api.step.empty("validation summary", step_text=msg)
         return api.auto_roller.nothing_to_roll()
     # Start rolling orchestrator
     rolling_packages_projects.append(

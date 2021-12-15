@@ -27,7 +27,7 @@ def test_retry(api):
 
     def func_to_retry():
         call_count["count"] += 1
-        api.step("step to retry", None)
+        api.step.empty("step to retry")
         # Only the last attempt is successful.
         success = call_count["count"] == max_attempts
         if not success:

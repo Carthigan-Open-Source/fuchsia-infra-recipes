@@ -319,7 +319,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # Check to see if there are actually any changes in repo_dir before
         # continuing.
         if not self._repo_has_uncommitted_files(repo_dir, commit_untracked):
-            self.m.step("no changes to roll", None)
+            self.m.step.empty("no changes to roll")
             return None
 
         assert not (
@@ -529,7 +529,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     # If we've already done a CQ dry run with these changes,
                     # it's likely a waste of resources to do additional dry
                     # runs.
-                    self.m.step("no new changes to dry-run", None)
+                    self.m.step.empty("no new changes to dry-run")
                     cq_result = None
                     if not force_submit:
                         cq_result = self._cq_dry_run_result(dupe_details)
@@ -725,7 +725,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # - OR the roller failed to clean up properly on its last
                 #   attempt.
                 # In either case we should re-CQ the CL.
-                self.m.step("reusing CL from previous roll attempt", None)
+                self.m.step.empty("reusing CL from previous roll attempt")
 
             return change_id, change_details
 
@@ -1049,7 +1049,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             )
 
         if change.last_seen_status == "ABANDONED":
-            step = self.m.step(reason, None)
+            step = self.m.step.empty(reason)
         else:
             # Capitalize the first letter and add a period for stylistic
             # consistency with comments added by CQ and by Gerrit itself.

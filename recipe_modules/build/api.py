@@ -951,7 +951,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     gn_results, stats_gcs_bucket, upload_namespace, fint_build_artifacts
                 )
             except Exception as e:
-                self.m.step("upload buildstats failure", None).presentation.logs[
+                self.m.step.empty("upload buildstats failure").presentation.logs[
                     "exception"
                 ] = str(e).splitlines()
 

@@ -60,7 +60,7 @@ def RunSteps(api, props):
 
     source_repo = api.git.read_commit_footer(commit_msg, ROLLED_REPO_FOOTER)
     if not source_repo:
-        api.step('no "%s" footer in commit message' % ROLLED_REPO_FOOTER, None)
+        api.step.empty('no "%s" footer in commit message' % ROLLED_REPO_FOOTER)
         return
 
     commit_range = api.git.read_commit_footer(commit_msg, ROLLED_COMMITS_FOOTER)

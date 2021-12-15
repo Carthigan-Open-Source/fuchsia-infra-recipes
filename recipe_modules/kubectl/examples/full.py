@@ -15,7 +15,7 @@ DEPS = [
 def RunSteps(api):
     version = api.kubectl.version
     if version:
-        api.step("log version", cmd=None).presentation.step_text = version
+        api.step.empty("log version", step_text=version)
 
 
 def GenTests(api):

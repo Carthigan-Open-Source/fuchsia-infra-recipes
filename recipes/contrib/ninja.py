@@ -56,7 +56,7 @@ def RunSteps(api):
         test_data='\nconst char* kNinjaVersion = "1.10.2.git";\n',
     )
     ninja_version = read_revision(api, version_data)
-    api.step("ninja version", None).presentation.step_text = ninja_version
+    api.step.empty("ninja version", step_text=ninja_version)
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")

@@ -78,8 +78,7 @@ TEST_DATA_OLD_REV = "123abc"
 def RunSteps(api, props):
     with api.context(infra_steps=True):
         if props.owners:
-            owners_step = api.step("owners", None)
-            owners_step.presentation.step_summary_text = ", ".join(props.owners)
+            api.step.empty("owners", step_text=", ".join(props.owners))
 
         with api.step.nest("checkout"):
             api.jiri.init()

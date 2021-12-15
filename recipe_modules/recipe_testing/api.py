@@ -158,7 +158,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 f for f in changed_files if should_test_all_recipes(f)
             ]
             if special_changed_files:
-                step = self.m.step("mark all recipes as affected", None)
+                step = self.m.step.empty("mark all recipes as affected")
                 step.presentation.step_summary_text = (
                     "because these files were changed:"
                 )

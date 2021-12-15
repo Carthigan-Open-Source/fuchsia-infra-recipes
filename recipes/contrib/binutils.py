@@ -339,8 +339,9 @@ exec %s "$@"
                     log = api.file.read_text(
                         "config.log", binutils_build_dir.join("config.log")
                     ).splitlines()
-                    step_result = api.step("binutils configure failure", cmd=None)
-                    step_result.presentation.logs["config.log"] = log
+                    api.step.empty("binutils configure failure").presentation.logs[
+                        "config.log"
+                    ] = log
                     raise error
 
                 def binutils_make_step(name, jobs, *make_args):
@@ -376,7 +377,7 @@ exec %s "$@"
                             ).splitlines()
                         except:  # pragma: no cover
                             pass
-                    step_result = api.step("binutils config.log files", cmd=None)
+                    step_result = api.step.empty("binutils config.log files")
                     for name, text in sorted(logs.items()):
                         step_result.presentation.logs[name] = text
 
@@ -400,7 +401,7 @@ exec %s "$@"
                                 ).splitlines()
                             except:
                                 pass
-                        step_result = api.step("binutils test failure", cmd=None)
+                        step_result = api.step.empty("binutils test failure")
                         for name, text in sorted(logs.items()):
                             step_result.presentation.logs[name] = text
                         raise error

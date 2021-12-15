@@ -49,5 +49,5 @@ class BuilderStateApi(recipe_api.RecipeApi):
 
         So that it can be fetched by the next build.
         """
-        step = self.m.step("record state", [])
+        step = self.m.step.empty("record state")
         step.presentation.properties["state"] = self.m.json.dumps(state)

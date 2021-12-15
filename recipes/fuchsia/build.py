@@ -439,9 +439,10 @@ def postprocess_build(
             ),
         )
         orchestration_inputs_digest = orchestration_inputs.upload()
-        step_result = api.step("logging orchestration_inputs_hash", cmd=None)
         dest_property = api.build.test_orchestration_inputs_property_name(without_cl)
-        step_result.presentation.properties[dest_property] = orchestration_inputs_digest
+        api.step.empty("emit orchestration_inputs_hash").presentation.properties[
+            dest_property
+        ] = orchestration_inputs_digest
 
     if spec.artifact_gcs_bucket:
         api.artifacts.upload(

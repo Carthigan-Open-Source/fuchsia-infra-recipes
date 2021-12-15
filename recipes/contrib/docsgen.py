@@ -64,7 +64,7 @@ def RunSteps(api, dry_run, manifest, remote, fint_params_path):
 
     with api.context(cwd=reference_docs_dir):
         if dry_run:
-            api.step("dry run - skipping git push", None)
+            api.step.empty("dry run - skipping git push")
         else:
             api.git.push(refs=["HEAD:main"])
 

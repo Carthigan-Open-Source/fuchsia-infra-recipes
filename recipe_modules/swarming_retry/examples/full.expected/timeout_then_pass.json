@@ -31,7 +31,7 @@
     "name": "launch/collect.0.launch.task (attempt 0).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@100@@@"
+      "@@@STEP_TEXT@100@@@"
     ]
   },
   {
@@ -189,7 +189,7 @@
     "name": "launch/collect.1.launch.task (attempt 1).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@101@@@"
+      "@@@STEP_TEXT@101@@@"
     ]
   },
   {

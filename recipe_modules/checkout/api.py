@@ -773,7 +773,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "warning: skipping patch for %s which is not in the checkout"
                     % patch_input.project
                 )
-                self.m.step(warning, [])
+                self.m.step.empty(warning)
                 continue
 
             # Strip protocol if present.

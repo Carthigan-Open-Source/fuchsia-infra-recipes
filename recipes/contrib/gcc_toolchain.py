@@ -290,10 +290,9 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             log = api.file.read_text(
                                 "config.log", binutils_build_dir.join("config.log")
                             ).splitlines()
-                            step_result = api.step(
-                                "binutils configure failure", cmd=None
-                            )
-                            step_result.presentation.logs["config.log"] = log
+                            api.step.empty(
+                                "binutils configure failure"
+                            ).presentation.logs["config.log"] = log
                             raise error
                         try:
                             binutils_make_step("build", "all", compile_jobs)
@@ -309,7 +308,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                     ("gold", "config.log"),
                                 ]
                             }
-                            step_result = api.step("binutils build failure", cmd=None)
+                            step_result = api.step.empty("binutils build failure")
                             for name, text in sorted(logs.items()):
                                 step_result.presentation.logs[name] = text
                             raise error
@@ -329,7 +328,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                     ("gold", "testsuite", "test-suite.log"),
                                 ]
                             }
-                            step_result = api.step("binutils test failure", cmd=None)
+                            step_result = api.step.empty("binutils test failure")
                             for name, text in sorted(logs.items()):
                                 step_result.presentation.logs[name] = text
                             raise error
@@ -412,7 +411,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                         ("gcc", "testsuite", "g++", "g++.log"),
                                     ]
                                 }
-                                step_result = api.step("test logs", cmd=None)
+                                step_result = api.step.empty("test logs")
                                 for name, text in sorted(logs.items()):
                                     step_result.presentation.logs[name] = text
                         gcc_make_step(

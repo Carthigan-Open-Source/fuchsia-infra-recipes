@@ -146,7 +146,7 @@ class FuchsiaTestResults(object):
                 else:
                     status = "failed"
 
-                step = self._api.step("%s: %s" % (status, test["name"]), None)
+                step = self._api.step.empty("%s: %s" % (status, test["name"]))
                 for output_file in test["output_files"]:
                     # Failed test output files should have been read into
                     # self._outputs by Task.process_result().
@@ -748,7 +748,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # If no shards have been provided, then we have successfully run the empty
         # set of tests.
         if not orchestration_inputs.task_requests:
-            self.m.step("no tests to run", None)
+            self.m.step.empty("no tests to run")
             return []
 
         launch_deadline_time = None

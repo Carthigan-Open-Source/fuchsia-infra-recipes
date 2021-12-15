@@ -31,7 +31,7 @@
     "name": "launch/collect.0.launch.pass (attempt 0).launch pass",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@100@@@"
+      "@@@STEP_TEXT@100@@@"
     ]
   },
   {
@@ -47,7 +47,7 @@
     "name": "launch/collect.0.launch.flake (attempt 0).launch flake",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@200@@@"
+      "@@@STEP_TEXT@200@@@"
     ]
   },
   {
@@ -63,7 +63,7 @@
     "name": "launch/collect.0.launch.fail (attempt 0).launch fail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@300@@@"
+      "@@@STEP_TEXT@300@@@"
     ]
   },
   {
@@ -79,7 +79,7 @@
     "name": "launch/collect.0.launch.pass_long (attempt 0).launch pass_long",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@400@@@"
+      "@@@STEP_TEXT@400@@@"
     ]
   },
   {
@@ -95,7 +95,7 @@
     "name": "launch/collect.0.launch.flake_long (attempt 0).launch flake_long",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@500@@@"
+      "@@@STEP_TEXT@500@@@"
     ]
   },
   {
@@ -111,7 +111,7 @@
     "name": "launch/collect.0.launch.fail_long (attempt 0).launch fail_long",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@600@@@"
+      "@@@STEP_TEXT@600@@@"
     ]
   },
   {
@@ -352,7 +352,7 @@
     "name": "launch/collect.1.launch.flake (attempt 1).launch flake",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@201@@@"
+      "@@@STEP_TEXT@201@@@"
     ]
   },
   {
@@ -368,7 +368,7 @@
     "name": "launch/collect.1.launch.fail (attempt 1).launch fail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@301@@@"
+      "@@@STEP_TEXT@301@@@"
     ]
   },
   {

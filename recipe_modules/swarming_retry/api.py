@@ -246,7 +246,7 @@ class TaskTracker(object):
             try:
                 self._task.process_result(attempt)
             except recipe_api.StepFailure as e:
-                error_step = self._api.step("exception", None)
+                error_step = self._api.step.empty("exception")
                 error_step.presentation.step_summary_text = str(e)
                 attempt.failure_reason = "exception during result processing"
                 if e.name and e.exc_result:
@@ -726,7 +726,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 )
 
         if not failed_tasks and not incomplete_tasks:
-            self.m.step("all tasks passed", None)  # pragma: no cover
+            self.m.step.empty("all tasks passed")  # pragma: no cover
 
     def raise_failures(self, tasks):
         """Raise an exception if any tasks failed.

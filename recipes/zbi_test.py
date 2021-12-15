@@ -237,7 +237,7 @@ class Task(swarming_retry_api.TriggeredTask):
     def present_attempt(self, task_step, attempt, **kwargs):
         del task_step, kwargs  # Unused.
         name = "%s (%s)" % (attempt.name, "pass" if attempt.success else "fail")
-        step = self._api.step(name, None)
+        step = self._api.step.empty(name)
         step.presentation.step_summary_text = attempt.failure_reason
         step.presentation.links["task UI"] = attempt.task_ui_link
 
@@ -261,7 +261,7 @@ def RunSteps(api, props):
     )
 
     if not build_results:
-        step = api.step("build is unaffected", None)
+        step = api.step.empty("build is unaffected")
         step.presentation.properties["skipped_because_unaffected"] = True
         return
 

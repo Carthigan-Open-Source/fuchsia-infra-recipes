@@ -31,7 +31,7 @@
     "name": "launch/collect.0.launch.task (attempt 0).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@100@@@"
+      "@@@STEP_TEXT@100@@@"
     ]
   },
   {
@@ -211,7 +211,7 @@
     "name": "launch/collect.1.launch.task (attempt 1).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@101@@@"
+      "@@@STEP_TEXT@101@@@"
     ]
   },
   {
@@ -336,7 +336,7 @@
     "name": "launch/collect.2.launch.task (attempt 2).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@102@@@"
+      "@@@STEP_TEXT@102@@@"
     ]
   },
   {
@@ -461,7 +461,7 @@
     "name": "launch/collect.3.launch.task (attempt 3).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@103@@@"
+      "@@@STEP_TEXT@103@@@"
     ]
   },
   {
@@ -586,7 +586,7 @@
     "name": "launch/collect.4.launch.task (attempt 4).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@104@@@"
+      "@@@STEP_TEXT@104@@@"
     ]
   },
   {

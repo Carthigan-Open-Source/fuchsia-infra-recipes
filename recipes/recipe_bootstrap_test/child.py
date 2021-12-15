@@ -31,7 +31,7 @@ def RunSteps(api, props):
             status=common_pb2.FAILURE,
         )
 
-    step = api.step("recipe_bootstrap passed all checks", None)
+    step = api.step.empty("recipe_bootstrap passed all checks")
     # The parent recipe will check that this property is set.
     step.presentation.properties["output_property"] = "arbitrary-value"
 

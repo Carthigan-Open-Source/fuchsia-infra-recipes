@@ -72,7 +72,7 @@ def RunSteps(api):
         char * 3,
         truncation_message,
     ), truncated_summary
-    api.step("summary", None).presentation.step_text = truncated_summary
+    api.step.empty("summary", step_text=truncated_summary)
 
     # pylint: disable=pointless-statement
     api.buildbucket_util.triggering_branch

@@ -85,7 +85,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
     updated_deps = update_crashpad_deps(api, revision, manifest_path)
 
     if not updated_deps:
-        api.step("manifest up-to-date; nothing to roll", None)
+        api.step.empty("manifest up-to-date; nothing to roll")
         return api.auto_roller.nothing_to_roll()
 
     # Update lockfiles

@@ -184,8 +184,9 @@ def RunSteps(
     )
 
     task_requests_data = [r.to_jsonish() for r in task_requests]
-    step = api.step("task requests", None)
-    step.presentation.logs["requests"] = api.json.dumps(task_requests_data, indent=2)
+    api.step.empty("task requests").presentation.logs["requests"] = api.json.dumps(
+        task_requests_data, indent=2
+    )
 
 
 def assert_raises(expected_exception, func):

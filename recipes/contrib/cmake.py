@@ -159,7 +159,7 @@ def RunSteps(api):
             test_data='\n#define CMake_VERSION "3.22.20211015-gc5ae200"\n',
         )
         cmake_version = read_revision(api, version_data)
-        api.step("cmake version", None).presentation.step_text = cmake_version
+        api.step.empty("cmake version", step_text=cmake_version)
         api.step("build", [cipd_dir.join("ninja")])
         # TODO: CMake tests are failing, disable them until we figure out why.
         # api.step('test', [cipd_dir.join('ninja'), 'test'])

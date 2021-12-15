@@ -459,7 +459,7 @@ def process_coverage(
             no_clobber=True,
         )
     finally:
-        coverage_report_step = api.step("coverage report", None)
+        coverage_report_step = api.step.empty("coverage report")
         link = api.gsutil._http_url(
             gcs_bucket,
             api.gsutil.join(

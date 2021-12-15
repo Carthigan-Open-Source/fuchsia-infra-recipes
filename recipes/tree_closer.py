@@ -105,8 +105,9 @@ def RunSteps(api, props):
 
         # Log the bug title so someone looking at the build results page can
         # understand why the builder is closing the tree.
-        step = api.step(closure_reason.bug_title(), None)
-        step.presentation.status = api.step.FAILURE
+        api.step.empty(
+            closure_reason.bug_title(), status=api.step.FAILURE, raise_on_failure=False
+        )
 
         bug_link = file_bug(
             api, console, closure_reason, props.bug_components, props.bug_labels

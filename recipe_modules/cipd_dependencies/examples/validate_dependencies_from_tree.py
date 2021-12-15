@@ -5,7 +5,6 @@
 import copy
 
 from recipe_engine.recipe_api import Property
-from recipe_engine.post_process import StepSuccess, StepFailure
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -30,10 +29,7 @@ def RunSteps(api, is_package):
         versions_dict={"engine_version": "engine_version_xyz"},
         is_package=is_package,
     )
-    if summary:
-        api.step("summary", cmd=None).presentation.status = api.step.FAILURE
-    else:
-        api.step("summary", cmd=None).presentation.status = api.step.SUCCESS
+    api.step.empty("summary", status=api.step.FAILURE if summary else api.step.SUCCESS)
 
 
 def GenTests(api):
@@ -46,10 +42,9 @@ def GenTests(api):
         },
     ]
     yield (
-        api.status_check.test("package_dependencies_not_satisfied")
+        api.status_check.test("package_dependencies_not_satisfied", status="failure")
         + api.properties(is_package=True)
         + api.step_data("jiri package", api.jiri.package(package_test_data))
-        + api.post_process(StepFailure, "summary")
     )
 
     package_correct_versions = copy.deepcopy(package_test_data)
@@ -58,7 +53,6 @@ def GenTests(api):
         api.status_check.test("package_dependencies_satisfied")
         + api.properties(is_package=True)
         + api.step_data("jiri package", api.jiri.package(package_correct_versions))
-        + api.post_process(StepSuccess, "summary")
     )
 
     project_test_data = [
@@ -70,10 +64,9 @@ def GenTests(api):
         }
     ]
     yield (
-        api.status_check.test("project_dependencies_not_satisfied")
+        api.status_check.test("project_dependencies_not_satisfied", status="failure")
         + api.properties(is_package=False)
         + api.step_data("jiri project", api.jiri.package(project_test_data))
-        + api.post_process(StepFailure, "summary")
     )
 
     project_correct_versions = copy.deepcopy(project_test_data)
@@ -82,5 +75,4 @@ def GenTests(api):
         api.status_check.test("project_dependencies_satisfied")
         + api.properties(is_package=False)
         + api.step_data("jiri project", api.jiri.package(project_correct_versions))
-        + api.post_process(StepSuccess, "summary")
     )

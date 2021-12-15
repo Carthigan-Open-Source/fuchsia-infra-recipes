@@ -236,9 +236,9 @@ def find_common_tags(api, packages, packages_requiring_ref, tag, ref):
             found_outdated_package = True
             common_tags = tags
             index = 0
-            step = api.step("package out of date", None)
-            step.presentation.step_text = (
-                "\nbacktracking to check older versions of previous packages"
+            api.step.empty(
+                "package out of date",
+                step_text="\nbacktracking to check older versions of previous packages",
             )
         else:
             # We should "backtrack" at most once (i.e., find a package whose `ref`
@@ -395,8 +395,7 @@ def RunSteps(api, props):
     props.ref = props.ref or "latest"
 
     if props.owners:
-        owners_step = api.step("owners", None)
-        owners_step.presentation.step_text = ", ".join(props.owners)
+        api.step.empty("owners", step_text=", ".join(props.owners))
 
     checkout_dir = api.path["start_dir"]
     api.checkout.with_options(

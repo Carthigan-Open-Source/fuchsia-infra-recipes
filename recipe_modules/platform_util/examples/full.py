@@ -21,7 +21,7 @@ def RunSteps(api):
     assert platform != api.platform_util.host
     assert platform != "foo"
     assert platform != 1
-    step_result = api.step("platform things", cmd=None)
+    step_result = api.step.empty("platform things")
     step_result.presentation.logs["name"] = [platform.os]
     step_result.presentation.logs["arch"] = [platform.arch]
     step_result.presentation.logs["platform"] = [platform.platform]

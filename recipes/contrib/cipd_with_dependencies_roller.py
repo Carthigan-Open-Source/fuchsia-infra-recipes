@@ -144,7 +144,7 @@ def RunSteps(
 
         # Is there a new version to roll?
         if cipd_description.tags[0].tag == deps_info.json.output[0]["version"]:
-            api.step("manifest up-to-date; nothing to roll", None)
+            api.step.empty("manifest up-to-date; nothing to roll")
             return
 
         version = cipd_description.tags[0].tag
@@ -158,14 +158,14 @@ def RunSteps(
             versions_dict=versions_json,
         )
         if summary:
-            api.step("package dependencies not satisfied: {}".format(summary), None)
+            api.step.empty("package dependencies not satisfied: {}".format(summary))
             return
         # Verify source dependencies are satisfied.
         summary = api.cipd_dependencies.validate_against_tree(
             package, project_dependencies, versions_json, is_package=False
         )
         if summary:
-            api.step("project dependencies not satisfied: {}".format(summary), None)
+            api.step.empty("project dependencies not satisfied: {}".format(summary))
             return
 
         changes = api.jiri.edit_manifest(import_in, packages=[(package, version)])

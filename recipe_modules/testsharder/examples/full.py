@@ -60,7 +60,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
     # pylint: disable=pointless-statement
     for shard in shards:
         shard.dimensions
-        api.step(str(shard.device_type), None)
+        api.step.empty(str(shard.device_type))
         shard.os
         shard.targets_fuchsia
         if disabled_device_types:
