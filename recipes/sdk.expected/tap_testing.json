@@ -1923,7 +1923,7 @@
     "name": "run tap tests",
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
-      "@@@STEP_LINK@tests@http://test/test-id@@@"
+      "@@@STEP_LINK@tap_tests@http://test/test-id@@@"
     ]
   },
   {
@@ -2058,7 +2058,7 @@
       "builder",
       "-json-output",
       "/path/to/tmp/json",
-      "-project",
+      "-tap-project",
       "foo",
       "-sdk"
     ],
@@ -2079,7 +2079,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"request_id\": \"test-id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"test-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -2089,10 +2089,10 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
       "monitor",
-      "-request-id",
-      "test-id",
       "-timeout",
-      "3600"
+      "3600",
+      "-tap-request-id",
+      "test-id"
     ],
     "luci_context": {
       "realm": {

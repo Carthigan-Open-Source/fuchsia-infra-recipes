@@ -275,14 +275,14 @@ def run_tap_tests(api, presentation, sdk_id, bucket, tap_testing):
         bucket=bucket,
         namespace=sdk_id,
         name=api.buildbucket.builder_name,
-        projects=tap_testing.tap_projects,
+        tap_projects=tap_testing.tap_projects,
         sdk_mode=True,
         presentation=presentation,
     )
     try:
         api.fxt.monitor(
             step_name="monitor",
-            request_id=resp["request_id"],
+            tap_request_id=resp["tap_request_id"],
             timeout_secs=tap_testing.timeout_secs,
         )
     finally:
@@ -857,7 +857,7 @@ def GenTests(api):
         + api.fxt.launch(
             "run tap tests.launch",
             test_data={
-                "request_id": "test-id",
+                "tap_request_id": "test-id",
                 "workspace": "test-ws",
                 "change_num": 12345,
             },

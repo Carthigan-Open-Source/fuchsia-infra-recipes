@@ -350,13 +350,13 @@ def run_external_test_steps(api, presentation, spec):
         bucket=api.artifacts.gcs_bucket,
         namespace=api.artifacts.namespace,
         name=spec.external_tests.system_image,
-        projects=spec.external_tests.tap_projects,
+        tap_projects=spec.external_tests.tap_projects,
         presentation=presentation,
     )
     try:
         api.fxt.monitor(
             step_name="monitor",
-            request_id=resp["request_id"],
+            tap_request_id=resp["tap_request_id"],
             timeout_secs=spec.external_tests.timeout_secs,
         )
     finally:
@@ -470,7 +470,7 @@ def GenTests(api):
             api.fxt.launch(
                 "run external tests.launch",
                 test_data={
-                    "request_id": "test-id",
+                    "tap_request_id": "test-id",
                     "workspace": "test-ws",
                     "change_num": 12345,
                 },
