@@ -18,13 +18,18 @@ def RunSteps(api):
             bucket="foo-bucket",
             namespace="123456",
             name="test-name",
-            tap_projects=["test-project1", "test-project2"],
+            tap_projects=["tap-project1", "tap-project2"],
+            guitar_projects={
+                "guitar-project1": "guitar-cluster2",
+                "guitar-project2": "guitar-cluster2",
+            },
             sdk_mode=True,
             presentation=presentation,
         )
         api.fxt.monitor(
             "monitor tests",
             tap_request_id=resp["tap_request_id"],
+            guitar_project_request_ids=resp["guitar_project_request_ids"],
         )
         api.fxt.cleanup("cleanup workspace", workspace=resp["workspace"])
 
@@ -32,12 +37,14 @@ def RunSteps(api):
         api.fxt.monitor(
             "monitor tests using staging host",
             tap_request_id=resp["tap_request_id"],
+            guitar_project_request_ids=resp["guitar_project_request_ids"],
         )
 
 
 def GenTests(api):
     test_data = {
-        "tap_request_id": "test-id",
+        "tap_request_id": "tap-id",
+        "guitar_project_request_ids": ["guitar-project-id1", "guitar-project-id2"],
         "workspace": "test-ws",
         "change_num": 12345,
     }

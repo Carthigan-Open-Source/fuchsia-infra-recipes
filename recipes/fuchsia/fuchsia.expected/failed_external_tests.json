@@ -507,7 +507,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "external tests failed: see Tap test [tests UI](http://test/test-id)"
+      "humanReason": "external tests failed\nsee Tap test [tests UI](http://test/test-id)"
     },
     "name": "$result"
   }

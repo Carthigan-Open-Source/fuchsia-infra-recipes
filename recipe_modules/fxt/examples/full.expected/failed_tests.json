@@ -4,7 +4,8 @@
     "name": "test",
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
-      "@@@STEP_LINK@tap_tests@http://test/test-id@@@",
+      "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
+      "@@@STEP_LINK@guitar_tests@['http://fusion2/guitar-project-id1',%20'http://fusion2/guitar-project-id2']@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -105,9 +106,13 @@
       "-json-output",
       "/path/to/tmp/json",
       "-tap-project",
-      "test-project1",
+      "tap-project1",
       "-tap-project",
-      "test-project2",
+      "tap-project2",
+      "-guitar-project",
+      "guitar-project1=guitar-cluster2",
+      "-guitar-project",
+      "guitar-project2=guitar-cluster2",
       "-sdk"
     ],
     "name": "test.launch tests",
@@ -115,7 +120,11 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"test-id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"guitar_project_request_ids\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -128,7 +137,11 @@
       "-timeout",
       "2400",
       "-tap-request-id",
-      "test-id"
+      "tap-id",
+      "-guitar-project-request-id",
+      "guitar-project-id1",
+      "-guitar-project-request-id",
+      "guitar-project-id2"
     ],
     "name": "test.monitor tests",
     "~followup_annotations": [
@@ -139,7 +152,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "external tests failed: see Tap test [tests UI](http://test/test-id)"
+      "humanReason": "external tests failed\nsee Tap test [tests UI](http://test/tap-id)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id1)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id2)"
     },
     "name": "$result"
   }
