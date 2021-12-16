@@ -245,13 +245,16 @@ message Fuchsia {
     // Whether to enable using ffx in infra.
     bool use_ffx = 24;
 
+    // Whether to enable using experimental ffx features in infra.
+    bool use_ffx_experimental = 25;
+
     // Whether to use CAS to transfer test artifacts.
-    bool use_cas = 25;
+    bool use_cas = 26;
 
     // A list of device types to NOT run tests on.
     // This should only be used to avoid running on physical devices where
     // there are capacity concerns.
-    repeated string disabled_device_types = 26;
+    repeated string disabled_device_types = 27;
   }
 
   // Describes how to test Fuchsia in external infrastructures.

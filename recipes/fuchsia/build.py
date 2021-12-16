@@ -427,6 +427,7 @@ def postprocess_build(
             gcem_cloud_project=spec.test.gce_mediator.cloud_project,
             gcem_machine_shape=spec.test.gce_mediator.machine_shape,
             use_ffx=spec.test.use_ffx,
+            use_ffx_experimental=spec.test.use_ffx_experimental,
             use_cas=spec.test.use_cas,
         )
 

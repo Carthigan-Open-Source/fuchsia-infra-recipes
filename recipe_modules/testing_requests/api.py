@@ -51,6 +51,7 @@ class TaskRequester(object):
     _gcem_host = attr.ib(type=str, default=None)
     _gcem_machine_shape = attr.ib(type=str, default=None)
     _use_ffx = attr.ib(type=bool, default=False)
+    _use_ffx_experimental = attr.ib(type=bool, default=False)
     _use_cas = attr.ib(type=bool, default=False)
 
     def testrunner_request(self, shard, build_results):
@@ -121,8 +122,10 @@ class TaskRequester(object):
         ]
         if self._use_runtests:
             cmd.append("-use-runtests")
-        if self._use_ffx:
+        if self._use_ffx or self._use_ffx_experimental:
             cmd.extend(["-ffx", "./ffx"])
+            if self._use_ffx_experimental:
+                cmd.append("-ffx-experimental")
             task_input_tools.append("ffx")
         cmd.append(test_manifest)
 
@@ -516,6 +519,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         gcem_cloud_project=None,
         gcem_machine_shape=None,
         use_ffx=False,
+        use_ffx_experimental=False,
         use_cas=False,
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
@@ -546,6 +550,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           gcem_cloud_project (str): The cloud project the Mediator should create VMs in.
           gcem_machine_shape (str): The machine shape the Mediator should create.
           use_ffx (bool): Whether to enable using ffx in infra.
+          use_ffx_experimental (bool): Whether to enable using experimental ffx
+            features in infra.
           use_cas (bool): Whether to deliver images and blobs via CAS.
         """
         # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
@@ -584,6 +590,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             gcem_cloud_project=gcem_cloud_project,
             gcem_machine_shape=gcem_machine_shape,
             use_ffx=use_ffx,
+            use_ffx_experimental=use_ffx_experimental,
             use_cas=use_cas,
         )
         task_requests = []
