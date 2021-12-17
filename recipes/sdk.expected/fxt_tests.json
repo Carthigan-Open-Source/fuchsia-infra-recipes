@@ -1920,15 +1920,16 @@
   },
   {
     "cmd": [],
-    "name": "run tap tests",
+    "name": "run fxt tests",
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
-      "@@@STEP_LINK@tap_tests@http://test/test-id@@@"
+      "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
+      "@@@STEP_LINK@guitar_tests@['http://fusion2/guitar-project-id1']@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "run tap tests.ensure fxt",
+    "name": "run fxt tests.ensure fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1957,7 +1958,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run tap tests.ensure fxt.read manifest",
+    "name": "run fxt tests.ensure fxt.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -1969,7 +1970,7 @@
   },
   {
     "cmd": [],
-    "name": "run tap tests.ensure fxt.install path/to/fxt",
+    "name": "run fxt tests.ensure fxt.install path/to/fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1999,7 +2000,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run tap tests.ensure fxt.install path/to/fxt.ensure package directory",
+    "name": "run fxt tests.ensure fxt.install path/to/fxt.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2030,7 +2031,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run tap tests.ensure fxt.install path/to/fxt.ensure_installed",
+    "name": "run fxt tests.ensure fxt.install path/to/fxt.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2060,6 +2061,8 @@
       "/path/to/tmp/json",
       "-tap-project",
       "foo",
+      "-guitar-project",
+      "guitar-project-id=guitar-cluster-id",
       "-sdk"
     ],
     "luci_context": {
@@ -2074,12 +2077,15 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run tap tests.launch",
+    "name": "run fxt tests.launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"test-id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"guitar_project_request_ids\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -2092,7 +2098,9 @@
       "-timeout",
       "3600",
       "-tap-request-id",
-      "test-id"
+      "tap-id",
+      "-guitar-project-request-id",
+      "guitar-project-id1"
     ],
     "luci_context": {
       "realm": {
@@ -2106,7 +2114,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run tap tests.monitor",
+    "name": "run fxt tests.monitor",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2131,7 +2139,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run tap tests.cleanup",
+    "name": "run fxt tests.cleanup",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -52,7 +52,7 @@ message InputProperties {
   // Timeout for collecting subbuilds.
   int32 subbuild_collect_timeout_secs = 9;
 
-  // How to test the SDK in external infrastructures. See ExternalTesting docs.
+  // How to test the SDK in external infrastructures. See ExternalTesting message.
   ExternalTesting external_testing = 10;
 
   message ExternalTesting {
@@ -94,11 +94,11 @@ message InputProperties {
     string ref = 12;
   }
 
-  // How to test the SDK in TAP. See TapTesting docs.
+  // How to test the SDK in TAP. See TapTesting message.
   TapTesting tap_testing = 11;
 
+  // TODO(fxbug.dev/90091): Deprecate TapTesting for FxtTests.
   message TapTesting {
-    // TAP projects to trigger.
     repeated string tap_projects = 1;
 
     // Whether to use staging host for RPCs.
@@ -111,4 +111,21 @@ message InputProperties {
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
   string fint_params_path = 12;
+
+  // How to test the SDK in TAP. See TapTesting message.
+  FxtTests fxt_tests = 13;
+
+  message FxtTests {
+    // TAP projects to trigger.
+    repeated string tap_projects = 1;
+
+    // Guitar projects to trigger.
+    map<string, string> guitar_projects = 2;
+
+    // Whether to use staging host for RPCs.
+    bool use_staging_host = 3;
+
+    // How long to wait for external tests to finish.
+    int32 timeout_secs = 4;
+  }
 }
