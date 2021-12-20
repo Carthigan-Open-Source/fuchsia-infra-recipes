@@ -21,9 +21,12 @@
       "@@@STEP_LOG_LINE@properties@    \"external_tests\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"system_image\": \"core-x64\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"tap_projects\": [@@@",
-      "@@@STEP_LOG_LINE@properties@        \"fuchsia.tests\"@@@",
+      "@@@STEP_LOG_LINE@properties@        \"fuchsia.tap\"@@@",
       "@@@STEP_LOG_LINE@properties@      ], @@@",
-      "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 3600@@@",
+      "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 3600, @@@",
+      "@@@STEP_LOG_LINE@properties@      \"guitar_projects\": {@@@",
+      "@@@STEP_LOG_LINE@properties@        \"guitar-project-id\": \"guitar-cluster-id\"@@@",
+      "@@@STEP_LOG_LINE@properties@      }@@@",
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  }, @@@",
       "@@@STEP_LOG_LINE@properties@  \"$recipe_engine/buildbucket\": {@@@",
@@ -290,7 +293,8 @@
     "name": "run external tests",
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
-      "@@@STEP_LINK@tap_tests@http://test/test-id@@@"
+      "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
+      "@@@STEP_LINK@guitar_tests@['http://fusion2/guitar-project-id']@@@"
     ]
   },
   {
@@ -426,7 +430,9 @@
       "-json-output",
       "/path/to/tmp/json",
       "-tap-project",
-      "fuchsia.tests"
+      "fuchsia.tap",
+      "-guitar-project",
+      "guitar-project-id=guitar-cluster-id"
     ],
     "luci_context": {
       "realm": {
@@ -445,7 +451,10 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"test-id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"guitar_project_request_ids\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -458,7 +467,9 @@
       "-timeout",
       "3600",
       "-tap-request-id",
-      "test-id"
+      "tap-id",
+      "-guitar-project-request-id",
+      "guitar-project-id"
     ],
     "luci_context": {
       "realm": {

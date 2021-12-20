@@ -76,7 +76,11 @@ def RunSteps(api, props):
     child_build_id = int(props.child_build_id) if props.child_build_id else None
 
     orchestrator_id = api.buildbucket_util.id
-    if not spec.build.run_tests and not spec.external_tests.tap_projects:
+    if (
+        not spec.build.run_tests
+        and not spec.external_tests.tap_projects
+        and not spec.external_tests.guitar_projects
+    ):
         raise api.step.InfraFailure(
             "if not running tests, use the fuchsia/build recipe directly"
         )
@@ -104,7 +108,11 @@ def RunSteps(api, props):
             child_input_properties,
         )
 
-        if spec.build.run_tests or spec.external_tests.tap_projects:
+        if (
+            spec.build.run_tests
+            or spec.external_tests.tap_projects
+            or spec.external_tests.guitar_projects
+        ):
             skipped_because_unaffected = bool(
                 child_props.get("skipped_because_unaffected")
             )
@@ -199,7 +207,7 @@ def RunSteps(api, props):
                 results_with_cl,
             )
 
-    if spec.external_tests.tap_projects:
+    if spec.external_tests.tap_projects or spec.external_tests.guitar_projects:
         with api.step.nest("run external tests") as presentation:
             run_external_test_steps(api, presentation, spec)
 
@@ -351,12 +359,14 @@ def run_external_test_steps(api, presentation, spec):
         namespace=api.artifacts.namespace,
         name=spec.external_tests.system_image,
         tap_projects=spec.external_tests.tap_projects,
+        guitar_projects=spec.external_tests.guitar_projects,
         presentation=presentation,
     )
     try:
         api.fxt.monitor(
             step_name="monitor",
             tap_request_id=resp["tap_request_id"],
+            guitar_project_request_ids=resp["guitar_project_request_ids"],
             timeout_secs=spec.external_tests.timeout_secs,
         )
     finally:
@@ -465,15 +475,19 @@ def GenTests(api):
             + api.testing.test_step_data(shard_name=shard_name, failure=failure)
         )
 
-    def external_tests_step_data(success=True):
+    def external_tests_step_data(
+        success=True, tap_request_id="", guitar_project_request_ids=()
+    ):
+        test_data = {
+            "workspace": "test-ws",
+            "change_num": 12345,
+            "tap_request_id": tap_request_id,
+            "guitar_project_request_ids": guitar_project_request_ids,
+        }
         return (
             api.fxt.launch(
                 "run external tests.launch",
-                test_data={
-                    "tap_request_id": "test-id",
-                    "workspace": "test-ws",
-                    "change_num": 12345,
-                },
+                test_data=test_data,
             )
             + api.fxt.monitor("run external tests.monitor", success=success)
         )
@@ -484,6 +498,8 @@ def GenTests(api):
         artifact_gcs_bucket=None,
         max_attempts=None,
         retry_task_on_test_failure=False,
+        tap_projects=(),
+        guitar_projects=None,
         **kwargs
     ):
         test_spec = None
@@ -503,7 +519,8 @@ def GenTests(api):
         if run_external_tests:
             external_tests_spec = Fuchsia.ExternalTests(
                 system_image="core-x64",
-                tap_projects=["fuchsia.tests"],
+                tap_projects=tap_projects,
+                guitar_projects=guitar_projects or {},
                 timeout_secs=60 * 60,
             )
         return api.properties(
@@ -884,9 +901,37 @@ def GenTests(api):
             artifact_gcs_bucket="gcs-bucket",
             run_tests=False,
             run_external_tests=True,
+            tap_projects=["fuchsia.tap"],
+            guitar_projects={"guitar-project-id": "guitar-cluster-id"},
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + external_tests_step_data()
+        + external_tests_step_data(
+            tap_request_id="tap-id", guitar_project_request_ids=["guitar-project-id"]
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("successful_external_tests_tap_only")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            run_tests=False,
+            run_external_tests=True,
+            tap_projects=["fuchsia.tap"],
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + external_tests_step_data(tap_request_id="tap-id")
+    )
+
+    yield (
+        api.buildbucket_util.test("successful_external_tests_guitar_only")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            run_tests=False,
+            run_external_tests=True,
+            guitar_projects={"guitar-project-id": "guitar-cluster-id"},
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + external_tests_step_data(guitar_project_request_ids=["guitar-project-id"])
     )
 
     yield (
@@ -895,9 +940,15 @@ def GenTests(api):
             artifact_gcs_bucket="gcs-bucket",
             run_tests=False,
             run_external_tests=True,
+            tap_projects=["fuchsia.tap"],
+            guitar_projects={"guitar-project-id": "guitar-cluster-id"},
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + external_tests_step_data(success=False)
+        + external_tests_step_data(
+            tap_request_id="tap-id",
+            guitar_project_request_ids=["guitar-project-id"],
+            success=False,
+        )
     )
 
     yield (

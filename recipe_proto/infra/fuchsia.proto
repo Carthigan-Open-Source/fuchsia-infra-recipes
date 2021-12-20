@@ -270,5 +270,8 @@ message Fuchsia {
 
     // How long to wait for external tests to finish.
     int32 timeout_secs = 4;
+
+    // Guitar projects to trigger.
+    map<string, string> guitar_projects = 5;
   }
 }
