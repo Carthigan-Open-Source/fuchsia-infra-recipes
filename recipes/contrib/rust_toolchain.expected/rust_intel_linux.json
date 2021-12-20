@@ -497,6 +497,8 @@
       "environment",
       "--targets",
       "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,wasm32-unknown-unknown",
+      "--source",
+      "[START_DIR]/rust",
       "--clang-prefix",
       "[START_DIR]/cipd",
       "--sdk-dir",

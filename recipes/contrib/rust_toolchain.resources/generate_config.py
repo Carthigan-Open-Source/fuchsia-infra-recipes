@@ -4,7 +4,7 @@
 # found in the LICENSE file.
 
 from collections import OrderedDict
-from os import path
+from os import path, getcwd
 import argparse
 import json
 import platform
@@ -125,6 +125,12 @@ def generate_env(args):
     if args.revision:
         env["CFG_VERSION"] = args.revision
 
+    common_rustflags = [
+        # Remap std paths to where they end up in the prebuilt.
+        "--remap-path-prefix %s=rustlib/src/rust"
+        % args.source
+    ]
+
     # Configure Fuchsia targets.
     for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
         triple_lower = target.replace("-", "_").lower()
@@ -150,7 +156,8 @@ def generate_env(args):
             args.clang_prefix, "bin", "llvm-ar"
         )
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
-            [
+            common_rustflags
+            + [
                 "-C link-arg=--sysroot=%s"
                 % path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
                 "-Lnative=%s/lib" % path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
@@ -198,7 +205,8 @@ def generate_env(args):
             args.clang_prefix, "bin", "llvm-ar"
         )
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
-            ["-C link-arg=--target=%s" % target, "-C link-arg=--sysroot=%s" % sysroot]
+            common_rustflags
+            + ["-C link-arg=--target=%s" % target, "-C link-arg=--sysroot=%s" % sysroot]
             + (["-C link-arg=-fuse-ld=lld"] if "apple" not in target else [])
         )
 
@@ -276,6 +284,7 @@ def main():
     parser_config.set_defaults(func=generate_config_toml)
     parser_config.set_defaults(is_mac=is_mac)
 
+    parser_env.add_argument("--source", help="rust source path", default=getcwd())
     parser_env.add_argument("--sdk-dir", help="path to Fuchsia SDK", required=True)
     parser_env.add_argument("--linux-amd64-sysroot", help="path to Linux amd64 sysroot")
     parser_env.add_argument("--linux-arm64-sysroot", help="path to Linux arm64 sysroot")

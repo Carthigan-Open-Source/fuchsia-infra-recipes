@@ -159,6 +159,8 @@ def RunSteps(api, repository, branch, revision, package, builders):
                 "environment",
                 "--targets",
                 ",".join(targets),
+                "--source",
+                rust_dir,
                 "--clang-prefix",
                 cipd_dir,
                 "--sdk-dir",
