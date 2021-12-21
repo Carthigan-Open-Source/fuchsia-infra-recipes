@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Jiri."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.jiri import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -23,11 +23,7 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-}
+PROPERTIES = InputProperties
 
 # The current list of platforms that we build for.
 GO_OS_ARCH = (
@@ -37,17 +33,17 @@ GO_OS_ARCH = (
 )
 
 
-def RunSteps(api, project, manifest, remote):
+def RunSteps(api, props):
     start_dir = api.path["start_dir"]
 
     with api.context(infra_steps=True):
         api.checkout.with_options(
             path=start_dir,
-            manifest=manifest,
-            remote=remote,
-            project=project,
+            manifest=props.manifest,
+            remote=props.remote,
+            project=props.project,
         )
-        revision = api.checkout.project(project)["revision"]
+        revision = api.checkout.project(props.project)["revision"]
 
     staging_dir = api.path.mkdtemp("jiri")
 
@@ -94,7 +90,7 @@ def RunSteps(api, project, manifest, remote):
                             staging_dir,
                             [staging_dir.join("jiri")],
                             {"git_revision": revision},
-                            repository=remote,
+                            repository=props.remote,
                         )
 
                         api.gsutil.upload(
