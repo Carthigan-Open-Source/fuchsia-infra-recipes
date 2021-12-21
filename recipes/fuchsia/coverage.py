@@ -115,7 +115,7 @@ PLASA_LIST = "test_coverage_report.plasa.json"
 
 
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
-ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:346843315"
+ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:416501045"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION = "incremental_coverage_google3_cl:351634601"
 COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"
@@ -201,7 +201,7 @@ def upload_incremental(api, test_coverage, build_dir):
         "--coverage_file=%s" % test_coverage,
         "--insert_dir_prefix=%s" % build_dir,
     ]
-    api.step("upload to incremental coverage service", cmd, ok_ret="any")
+    api.step("upload to incremental coverage service", cmd)
 
 
 def upload_absolute(
@@ -223,12 +223,12 @@ def upload_absolute(
         "--uploader_id=%s" % api.buildbucket_util.id,
         "--llvm_json_file=%s" % test_coverage,
         "--insert_path_prefix=%s" % build_dir,
+        "--timeout=5m",
     ]
 
     api.step(
         "upload to absolute coverage service for %s" % gitiles_commit.id,
         cmd + ["--commit_id=%s" % gitiles_commit.id],
-        ok_ret="any",
     )
 
 
@@ -406,13 +406,45 @@ def process_coverage(
     if api.buildbucket_util.is_tryjob:
         upload_incremental(api, test_coverage, build_dir)
     elif absolute_coverage_args and not _is_cts_coverage(api):
-        upload_absolute(
-            api,
+        # TODO(fxbug.dev/90510): Remove when issue is fixed.
+        # Split test_coverage to upload in smaller chunks.
+        # Data looks like {"data": [{"files": []}]}. We want to split by files.
+        data = api.file.read_json(
+            "read coverage data",
             test_coverage,
-            absolute_coverage_args,
-            build_dir,
-            gitiles_commit,
+            include_log=False,
+            test_data={"version": "1", "data": [{"files": [{"filename": "file1"}]}]},
         )
+        split_files = []
+        # The chunk size is an empirically chosen value to avoid timing out in
+        # the upload step.
+        chunk_size = 10000
+        new_data = {k: v for k, v in data.items() if k != "data"}
+        for i, d in enumerate(data["data"]):
+            files = d["files"]
+            split_data = [
+                files[j : j + chunk_size] for j in range(0, len(files), chunk_size)
+            ]
+            for j, chunk in enumerate(split_data):
+                new_data["data"] = []
+                new_data["data"].append({"files": chunk})
+                tmp = api.path.join(temp_dir, "%d_%d_%s" % (i, j, COVERAGE_DATA_JSON))
+                api.file.write_json(
+                    "write %s" % api.path.basename(tmp),
+                    tmp,
+                    new_data,
+                    include_log=False,
+                )
+                split_files.append(tmp)
+
+        for coverage_file in split_files:
+            upload_absolute(
+                api,
+                coverage_file,
+                absolute_coverage_args,
+                build_dir,
+                gitiles_commit,
+            )
 
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic

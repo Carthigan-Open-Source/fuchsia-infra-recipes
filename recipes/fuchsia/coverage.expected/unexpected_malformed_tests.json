@@ -2033,6 +2033,60 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/covargs_tmp_1/coverage.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read coverage data"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"data\": [{\"files\": [{\"filename\": \"file1\"}]}], \"version\": \"1\"}",
+      "[CLEANUP]/covargs_tmp_1/0_0_coverage.json"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write 0_0_coverage.json"
+  },
+  {
     "cmd": [],
     "name": "install fuchsia/coverage/upload-absolute-amd64"
   },
@@ -2046,7 +2100,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315"
+      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A416501045"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -2072,9 +2126,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315",
+      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A416501045",
       "-ensure-file",
-      "fuchsia/coverage/upload-absolute-amd64 absolute_coverage_google3_cl:346843315",
+      "fuchsia/coverage/upload-absolute-amd64 absolute_coverage_google3_cl:416501045",
       "-max-threads",
       "0",
       "-json-output",
@@ -2112,15 +2166,16 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315/llvm_cloud_uploader",
+      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A416501045/llvm_cloud_uploader",
       "--absolute_coverage_service_env=prod",
       "--host=fuchsia",
       "--project=fuchsia",
       "--ref=refs/heads/main",
       "--uploader_name=builder",
       "--uploader_id=8945511751514863184",
-      "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
+      "--llvm_json_file=[CLEANUP]/covargs_tmp_1/0_0_coverage.json",
       "--insert_path_prefix=out/not-default",
+      "--timeout=5m",
       "--commit_id=2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
