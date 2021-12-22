@@ -4,10 +4,9 @@
 
 """Recipe for checks that require a checkout but not a full build."""
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
+from PB.recipes.fuchsia.static_checks import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -25,33 +24,24 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "check_licenses_configs": Property(
-        kind=List(str),
-        help="Config file paths to pass to check-licenses, relative to checkout root",
-        default=(),
-    ),
-    "fint_params_path": Property(kind=str, help="Spec path to pass to fint"),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, remote, manifest, check_licenses_configs, fint_params_path):
+def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
-        manifest=manifest,
-        remote=remote,
+        manifest=props.manifest,
+        remote=props.remote,
     )
 
     try:
         build_results = api.build.with_options(
-            checkout=checkout, fint_params_path=fint_params_path
+            checkout=checkout, fint_params_path=props.fint_params_path
         )
         with api.context(cwd=checkout.root_dir):
             check_docs(api, build_results.tool("doc-checker"))
             check_gn_formatting(api, checkout, build_results.tool("gn"))
             check_licenses(
-                api, build_results.tool("check-licenses"), check_licenses_configs
+                api, build_results.tool("check-licenses"), props.check_licenses_configs
             )
     except api.step.StepFailure as exc:
         if api.buildbucket_util.is_tryjob:
