@@ -40,7 +40,14 @@ class UtilsApi(recipe_api.RecipeApi):
         for attempt in range(max_attempts):
             try:
                 return func()
-            except self.m.step.StepFailure:
+            except self.m.step.StepFailure as ex:
+                # We shouldn't retry if the step was cancelled because the build
+                # is likely being shut down.
+                #
+                # As of 2021-12-22 there's no way to simulate step cancellation
+                # in tests, so disable coverage.
+                if ex.was_cancelled:  # pragma: no cover
+                    raise
                 if attempt == max_attempts - 1:
                     raise
 

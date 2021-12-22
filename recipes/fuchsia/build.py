@@ -129,6 +129,8 @@ def RunSteps(api, props):
             use_affected_tests=use_affected_tests,
         )
     except api.step.StepFailure as exc:
+        if exc.was_cancelled:  # pragma: no cover
+            raise
         if api.buildbucket_util.is_tryjob:
             with api.step.nest("check for correlated failures") as parent_step:
                 api.autocorrelator.check_try(
