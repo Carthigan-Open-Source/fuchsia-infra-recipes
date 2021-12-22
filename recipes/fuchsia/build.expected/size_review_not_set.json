@@ -4135,37 +4135,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "binary size creep budget(s) exceeded",
-      "[CLEANUP]/summary_md_tmp_1"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for correlated failures.check try.write summary markdown",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary_md_tmp_1@binary size creep budget(s) exceeded@@@",
-      "@@@STEP_LOG_END@summary_md_tmp_1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "check for correlated failures.check try.ensure autocorrelator",
     "~followup_annotations": [
@@ -4296,7 +4265,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "[CLEANUP]/summary_md_tmp_1",
+      "binary size creep budget(s) exceeded",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",

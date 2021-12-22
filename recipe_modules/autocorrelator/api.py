@@ -62,7 +62,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "-build-status",
                 self.m.buildbucket_util.build_status(exception),
                 "-summary-markdown-path",
-                self._summary_markdown_path(summary_markdown),
+                self.m.raw_io.input_text(summary_markdown),
                 "-json-output",
                 self.m.json.output(),
             ]
@@ -138,7 +138,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "-build-status",
                 self.m.buildbucket_util.build_status(exception),
                 "-summary-markdown-path",
-                self._summary_markdown_path(summary_markdown),
+                self.m.raw_io.input_text(summary_markdown),
                 "-scrub-header",
                 AUTOCORRELATOR_HEADER,
                 "-scrub-footer",
@@ -237,12 +237,6 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         return self.m.step(
             step_name, [self._autocorrelator_tool] + args, infra_step=True
         )
-
-    def _summary_markdown_path(self, summary_markdown):
-        """Write summary markdown to a file and return the Path."""
-        path = self.m.path.mkstemp("summary_md")
-        self.m.file.write_text("write summary markdown", path, summary_markdown)
-        return path
 
     @cached_property
     def _autocorrelator_tool(self):

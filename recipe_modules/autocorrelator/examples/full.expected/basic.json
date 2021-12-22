@@ -4,37 +4,6 @@
     "name": "check ci"
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "2 tests failed",
-      "[CLEANUP]/summary_md_tmp_1"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check ci.write summary markdown",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary_md_tmp_1@2 tests failed@@@",
-      "@@@STEP_LOG_END@summary_md_tmp_1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "check ci.ensure autocorrelator",
     "~followup_annotations": [
@@ -165,7 +134,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "[CLEANUP]/summary_md_tmp_1",
+      "2 tests failed",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -201,37 +170,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "2 tests failed",
-      "[CLEANUP]/summary_md_tmp_2"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check try.write summary markdown",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary_md_tmp_2@2 tests failed@@@",
-      "@@@STEP_LOG_END@summary_md_tmp_2@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-try",
       "-builder",
@@ -241,7 +179,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "[CLEANUP]/summary_md_tmp_2",
+      "2 tests failed",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -302,37 +240,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "2 tests failed",
-      "[CLEANUP]/summary_md_tmp_3"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check try with implicit inputs.write summary markdown",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary_md_tmp_3@2 tests failed@@@",
-      "@@@STEP_LOG_END@summary_md_tmp_3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-try",
       "-builder",
@@ -342,7 +249,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "[CLEANUP]/summary_md_tmp_3",
+      "2 tests failed",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",

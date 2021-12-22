@@ -11,9 +11,8 @@ DEPS = [
     "fuchsia/ensure_tool",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
-    "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/path",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 

@@ -2256,37 +2256,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "Unrecognized fint build failure, see stdout for details",
-      "[CLEANUP]/summary_md_tmp_1"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for correlated failures.check try.write summary markdown",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary_md_tmp_1@Unrecognized fint build failure, see stdout for details@@@",
-      "@@@STEP_LOG_END@summary_md_tmp_1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "check for correlated failures.check try.ensure autocorrelator",
     "~followup_annotations": [
@@ -2417,7 +2386,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "[CLEANUP]/summary_md_tmp_1",
+      "Unrecognized fint build failure, see stdout for details",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -2461,37 +2430,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "Unrecognized fint build failure, see stdout for details",
-      "[CLEANUP]/summary_md_tmp_2"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for correlated failures.check ci.write summary markdown",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary_md_tmp_2@Unrecognized fint build failure, see stdout for details@@@",
-      "@@@STEP_LOG_END@summary_md_tmp_2@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
       "check-ci",
       "-base-commit",
@@ -2501,7 +2439,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "[CLEANUP]/summary_md_tmp_2",
+      "Unrecognized fint build failure, see stdout for details",
       "-json-output",
       "/path/to/tmp/json"
     ],
