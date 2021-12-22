@@ -19,6 +19,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -38,7 +39,7 @@ def RunSteps(api, props):
 
     with api.context(cwd=checkout.root_dir):
         # jiri projects
-        api.jiri.project()
+        jiri_projects = api.jiri.project().json.output
         # cipd snapshot files
         snapshot_file = api.path["cleanup"].join("jiri.snapshot")
         api.jiri.snapshot(snapshot_file, cipd=True)
@@ -46,6 +47,7 @@ def RunSteps(api, props):
     revision = str(api.buildbucket.build.input.gitiles_commit.id)
     api.step("print commit id", ["echo", revision])
     last_successful_build = api.buildbucket_util.last_build(status=common.SUCCESS)
+    prev_revision = ""
     if last_successful_build:
         prev_revision = str(last_successful_build.input.gitiles_commit.id)
         api.step("print previous commit id", ["echo", prev_revision])
@@ -71,6 +73,21 @@ def RunSteps(api, props):
             )
         api.git.raw_checkout(ref=revision)
         message = api.git.get_commit_message(commit=revision)
+
+    # Print JSON inputs as a temporary debugging helper
+    host = api.buildbucket.build.input.gitiles_commit.host
+    project = api.buildbucket.build.input.gitiles_commit.project
+    inputs = {
+        "super_project": super_project_path,
+        "jiri_projects": jiri_projects,
+        "snapshot_path": snapshot_file,
+        "current_revision": revision,
+        "previous_revision": prev_revision,
+        "host": host,
+        "project": project,
+        "git_message": message,
+    }
+    api.step.empty("print json inputs", stdout_text=api.json.dumps(inputs, indent=2))
 
     with api.context(cwd=super_project_path):
         api.git.commit(message=message, all_tracked=True)
