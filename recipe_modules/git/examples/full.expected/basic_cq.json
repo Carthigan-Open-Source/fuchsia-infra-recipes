@@ -1617,6 +1617,52 @@
   {
     "cmd": [
       "git",
+      "show",
+      "abcde",
+      "-s",
+      "--format=%an"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get commit author name"
+  },
+  {
+    "cmd": [
+      "git",
+      "show",
+      "abcde",
+      "-s",
+      "--format=%ae"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get commit author email"
+  },
+  {
+    "cmd": [
+      "git",
       "merge-base",
       "--is-ancestor",
       "abcdef",

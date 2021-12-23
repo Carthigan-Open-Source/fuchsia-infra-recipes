@@ -675,6 +675,28 @@
   {
     "cmd": [
       "git",
+      "show",
+      "abcde",
+      "-s",
+      "--format=%an"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "get commit author name"
+  },
+  {
+    "cmd": [
+      "git",
+      "show",
+      "abcde",
+      "-s",
+      "--format=%ae"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "get commit author email"
+  },
+  {
+    "cmd": [
+      "git",
       "merge-base",
       "--is-ancestor",
       "abcdef",

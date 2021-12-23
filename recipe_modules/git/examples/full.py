@@ -165,6 +165,12 @@ def RunSteps(
             allow_empty=True,
         )
 
+        # Get author name of the commit
+        api.git.get_author_name(commit="abcde")
+
+        # Get author email of the commit
+        api.git.get_author_email(commit="abcde")
+
         # check if commit_1 is ancestor of commit_2
         api.git.is_ancestor(commit_1="abcdef", commit_2="ghjklm")
 

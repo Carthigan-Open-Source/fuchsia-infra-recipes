@@ -935,6 +935,66 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs
         ).stdout.strip()
 
+    def get_author_name(
+        self, step_name="get commit author name", commit="HEAD", **kwargs
+    ):
+        """Find and return the author name of the given commit.
+
+        Args:
+          step_name (str): Name of the step.
+          commit (str): Ref to get author name for.
+        """
+        step_test_data = kwargs.pop(
+            "step_test_data",
+            lambda: self.m.raw_io.test_api.stream_output_text(
+                "global-integration-roller"
+            ),
+        )
+        args = [
+            "show",
+            commit,
+            "-s",
+            "--format=%an",
+        ]
+
+        return self(
+            step_name,
+            *args,
+            step_test_data=step_test_data,
+            stdout=self.m.raw_io.output_text(),
+            **kwargs
+        ).stdout.strip()
+
+    def get_author_email(
+        self, step_name="get commit author email", commit="HEAD", **kwargs
+    ):
+        """Find and return the author email of the given commit.
+
+        Args:
+          step_name (str): Name of the step.
+          commit (str): Ref to get author email for.
+        """
+        step_test_data = kwargs.pop(
+            "step_test_data",
+            lambda: self.m.raw_io.test_api.stream_output_text(
+                "global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com"
+            ),
+        )
+        args = [
+            "show",
+            commit,
+            "-s",
+            "--format=%ae",
+        ]
+
+        return self(
+            step_name,
+            *args,
+            step_test_data=step_test_data,
+            stdout=self.m.raw_io.output_text(),
+            **kwargs
+        ).stdout.strip()
+
     def get_commit_message(
         self, step_name="get commit msg", commit="HEAD", oneline=False, **kwargs
     ):
