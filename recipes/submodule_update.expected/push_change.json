@@ -1172,6 +1172,52 @@
       "git",
       "show",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "-s",
+      "--format=%an"
+    ],
+    "cwd": "[START_DIR]/super_project/integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get commit author name"
+  },
+  {
+    "cmd": [
+      "git",
+      "show",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "-s",
+      "--format=%ae"
+    ],
+    "cwd": "[START_DIR]/super_project/integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get commit author email"
+  },
+  {
+    "cmd": [
+      "git",
+      "show",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "--format=%B",
       "--no-patch"
     ],
@@ -1200,8 +1246,10 @@
     "name": "print json inputs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@{@@@",
+      "@@@STEP_LOG_LINE@stdout@  \"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", @@@",
+      "@@@STEP_LOG_LINE@stdout@  \"commit_author_name\": \"global-integration-roller\", @@@",
+      "@@@STEP_LOG_LINE@stdout@  \"commit_message\": \"[foo] bar\\nbaz\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
-      "@@@STEP_LOG_LINE@stdout@  \"git_message\": \"[foo] bar\\nbaz\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"host\": \"fuchsia.googlesource.com\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"jiri_projects\": [], @@@",
       "@@@STEP_LOG_LINE@stdout@  \"previous_revision\": \"\", @@@",

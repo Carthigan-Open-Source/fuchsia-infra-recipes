@@ -72,6 +72,8 @@ def RunSteps(api, props):
                 status=common.SUCCESS,
             )
         api.git.raw_checkout(ref=revision)
+        author_name = api.git.get_author_name(commit=revision)
+        author_email = api.git.get_author_email(commit=revision)
         message = api.git.get_commit_message(commit=revision)
 
     # Print JSON inputs as a temporary debugging helper
@@ -85,7 +87,9 @@ def RunSteps(api, props):
         "previous_revision": prev_revision,
         "host": host,
         "project": project,
-        "git_message": message,
+        "commit_author_name": author_name,
+        "commit_author_email": author_email,
+        "commit_message": message,
     }
     api.step.empty("print json inputs", stdout_text=api.json.dumps(inputs, indent=2))
 
