@@ -294,7 +294,7 @@
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
       "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
-      "@@@STEP_LINK@guitar_tests@['http://fusion2/guitar-project-id']@@@",
+      "@@@STEP_LINK@guitar_tests_0@http://fusion2/guitar-project-id@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
