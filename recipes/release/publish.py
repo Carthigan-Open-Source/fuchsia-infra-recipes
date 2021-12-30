@@ -4,6 +4,8 @@
 
 """Publish one or more releases to channels."""
 
+from operator import xor
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.publish import InputProperties
@@ -15,6 +17,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
+    "fuchsia/lkg",
     "fuchsia/publish",
     "fuchsia/release",
     "fuchsia/sso",
@@ -33,20 +36,25 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
-        if (props.release_version and props.target_branch) or (
-            not props.release_version and not props.target_branch
+        if not (
+            xor(bool(props.lkg_builders), bool(props.release_version))
+            or xor(bool(props.release_version), bool(props.target_branch))
         ):
             api.step.empty(
                 "invalid version input",
                 step_text=(
-                    "must specify exactly one of `release_version` or `target_branch`"
+                    "must specify exactly one of `lkg_builders`, "
+                    "`release_version`, or `target_branch`"
                 ),
                 status=api.step.FAILURE,
             )
-        if props.target_branch and not props.remote:
+        if (props.lkg_builders or props.target_branch) and not props.remote:
             api.step.empty(
                 "missing remote input",
-                step_text="`remote` must be specified if `target_branch` is",
+                step_text=(
+                    "`remote` must be specified if `lkg_builders` or "
+                    "`target_branch` is"
+                ),
                 status=api.step.FAILURE,
             )
         if props.target_branch and not api.release.validate_branch(props.target_branch):
@@ -56,18 +64,40 @@ def RunSteps(api, props):
                 status=api.step.FAILURE,
             )
 
+    with api.step.nest("resolve checkout ref"):
+        checkout_ref = resolve_checkout_ref(
+            api,
+            props.lkg_builders,
+            props.target_branch,
+            props.release_version,
+        )
+
     checkout_dir = api.path["start_dir"].join("checkout")
     https_remote = api.sso.sso_to_https(props.remote)
+
     with api.step.nest("checkout"):
         revision = api.git.checkout(
             url=https_remote,
-            ref=props.target_branch or "refs/tags/releases/%s" % props.release_version,
+            ref=checkout_ref,
             path=checkout_dir,
             cache=False,
         )
+
     with api.step.nest("resolve release version"), api.context(cwd=checkout_dir):
-        release_version = props.release_version
-        if props.target_branch:
+        # If we're computing a revision from LKG builders, compute a synthetic
+        # release version based on revision count (HEAD should be pointing to
+        # the LKG at this point). There is no use-case yet for resolving an LKG
+        # revision to a release version based on git tags.
+        if props.lkg_builders:
+            # TODO(fxbug.dev/89996): The synthetic release version is
+            # conventionally computed from rev_list_count. Move this to
+            # release/api.py so it can be properly shared with run_script.py.
+            release_version = "0.0.0.{rev_count}".format(
+                rev_count=api.git.rev_list_count("HEAD"),
+            )
+        elif props.release_version:
+            release_version = props.release_version
+        else:
             branch_version = api.release.ref_to_release_version(revision, checkout_dir)
             if not branch_version:
                 api.step.empty(
@@ -138,6 +168,16 @@ def RunSteps(api, props):
             ),
             status=common_pb2.FAILURE,
         )
+
+
+def resolve_checkout_ref(api, lkg_builders, target_branch, release_version):
+    if lkg_builders:
+        return api.lkg.revision(
+            step_name="get last-known-good revision",
+            builders=lkg_builders,
+            test_data="lkgrevision",
+        )
+    return target_branch or "refs/tags/releases/%s" % release_version
 
 
 def update_channel_branch(
@@ -239,6 +279,27 @@ def GenTests(api):
         )
         + api.step_data(
             "propose release for product 1.20210101.0.1 to channel",
+            api.json.output({"proposal": "http://releases/proposal"}),
+        )
+    )
+    yield (
+        api.status_check.test("publish_from_lkg")
+        + api.properties(
+            channels=[
+                {
+                    "product_shortname": "product",
+                    "channel": "channel",
+                }
+            ],
+            lkg_builders=["project/bucket/builder"],
+            remote="sso://fuchsia/integration",
+        )
+        + api.step_data(
+            "resolve release version.git rev-list --count",
+            api.raw_io.stream_output_text("1"),
+        )
+        + api.step_data(
+            "propose release for product 0.0.0.1 to channel",
             api.json.output({"proposal": "http://releases/proposal"}),
         )
     )

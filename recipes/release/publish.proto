@@ -21,16 +21,21 @@ message InputProperties {
   // Channel(s) to publish to.
   repeated ChannelInfo channels = 1;
 
+  // Builders to compute last-known-good-revision, which will be used to derive
+  // the release version.
+  // Mutually exclusive with `release_version` and `target_branch`.
+  repeated string lkg_builders = 2;
+
   // Release version to publish.
-  // Cannot be used with `target_branch`.
-  string release_version = 2;
+  // Mutually exclusive with `lkg_builders` or `target_branch`.
+  string release_version = 3;
 
   // Name of the branch to publish from. Must start with "releases/".
   // If specified, the release version corresponding to the branch HEAD is
   // published.
   // Must be combined with `remote`.
-  // Cannot be used with `release_version`.
-  string target_branch = 3;
+  // Mutually exclusive with `lkg_builders` or `release_version`.
+  string target_branch = 4;
 
   // API host override to pass to publish tool.
   string publish_host = 5;

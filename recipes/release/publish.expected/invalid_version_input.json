@@ -11,7 +11,7 @@
     "name": "check inputs.invalid version input",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@must specify exactly one of `release_version` or `target_branch`@@@",
+      "@@@STEP_TEXT@must specify exactly one of `lkg_builders`, `release_version`, or `target_branch`@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

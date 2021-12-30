@@ -5,6 +5,10 @@
   },
   {
     "cmd": [],
+    "name": "resolve checkout ref"
+  },
+  {
+    "cmd": [],
     "name": "checkout"
   },
   {
