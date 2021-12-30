@@ -1,4 +1,4 @@
 {
   "path": "turquoise_internal/infra/publish/${platform}",
-  "version": "git_revision:79a6c08cf622c573e4b303115915a343fda69460"
+  "version": "git_revision:0f60f06e3590d25ba895b53ee0d431bada94a3ff"
 }
