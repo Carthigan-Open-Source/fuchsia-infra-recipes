@@ -15,6 +15,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -47,6 +48,60 @@ def RunSteps(api, props):
         )
 
     with api.context(cwd=super_manifest_project_path):
+        with api.step.nest("reset submodule state"):
+            submodule_configs = (
+                api.git.config(
+                    "--name-only",
+                    "--null",
+                    "--file",
+                    ".gitmodules",
+                    "--get-regexp",
+                    "submodule.*path",
+                    step_name="get submodule configs",
+                    stdout=api.raw_io.output_text(),
+                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                        "\x00".join(
+                            [
+                                "submodule.a.path",
+                                "submodule.b.path",
+                            ]
+                        )
+                    ),
+                )
+                .stdout.rstrip("\x00")
+                .split("\x00")
+            )
+            for submodule_config in submodule_configs:
+                submodule_path = api.git.config(
+                    "--null",
+                    "--file",
+                    ".gitmodules",
+                    "--get",
+                    submodule_config,
+                    step_name="get submodule path",
+                    stdout=api.raw_io.output_text(),
+                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                        "path/to/submodule\x00"
+                    ),
+                ).stdout.rstrip("\x00")
+                api.git(
+                    "rm %s" % submodule_path,
+                    "rm",
+                    "--cached",
+                    "--",
+                    submodule_path,
+                    ok_ret="any",
+                )
+                submodule_section_name = submodule_config[: -len(".path")]
+                api.git.config(
+                    "--file",
+                    ".gitmodules",
+                    "--remove-section",
+                    submodule_section_name,
+                    step_name="remove section %s" % submodule_section_name,
+                )
+                api.git.add(add_all=True, force=True)
+            api.git.commit(message="Reset submodule states")
         if props.preserve_root:
             # Add our local fuchsia.git checkout as a new remote of the super
             # manifest project's Git repo, and merge in the history.
@@ -79,7 +134,9 @@ def RunSteps(api, props):
         if api.git.diff(
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
-            api.git.commit(message="Update submodules based on jiri manifest")
+            api.git.reset(ref="origin/main")
+            api.git.add(add_all=True, force=True)
+            api.git.commit(message="Update to %s" % checkout.integration_revision)
             # Skip pushing entirely instead of setting --dry-run because a dry
             # run push may fail if it races with a production build.
             if not props.dry_run:
@@ -90,6 +147,15 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
+    source_info = [
+        {
+            "name": "integration",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+    ]
+
     def props(**kwargs):
         return api.properties(
             remote="https://fuchsia.googlesource.com/integration",
@@ -98,11 +164,18 @@ def GenTests(api):
             **kwargs
         )
 
-    yield api.status_check.test("no_diff") + props()
+    yield api.status_check.test("no_diff") + props() + api.checkout.source_info(
+        source_info
+    )
+
     yield api.status_check.test("yes_diff") + props() + api.step_data(
         "git diff", retcode=1
-    )
+    ) + api.checkout.source_info(source_info)
+
     yield api.status_check.test("dry_run") + props(dry_run=True) + api.step_data(
         "git diff", retcode=1
-    )
-    yield api.status_check.test("preserve_root") + props(preserve_root=True)
+    ) + api.checkout.source_info(source_info)
+
+    yield api.status_check.test("preserve_root") + props(
+        preserve_root=True
+    ) + api.checkout.source_info(source_info)

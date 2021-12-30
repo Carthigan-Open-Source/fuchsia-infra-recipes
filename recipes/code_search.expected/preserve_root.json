@@ -239,7 +239,14 @@
     "name": "checkout.source-info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
@@ -582,6 +589,156 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "reset submodule state"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--name-only",
+      "--null",
+      "--file",
+      ".gitmodules",
+      "--get-regexp",
+      "submodule.*path"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.get submodule configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--null",
+      "--file",
+      ".gitmodules",
+      "--get",
+      "submodule.a.path"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.get submodule path",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rm",
+      "--cached",
+      "--",
+      "path/to/submodule"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.rm path/to/submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--file",
+      ".gitmodules",
+      "--remove-section",
+      "submodule.a"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.remove section submodule.a",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "add",
+      "--all",
+      "--force"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.git add",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--null",
+      "--file",
+      ".gitmodules",
+      "--get",
+      "submodule.b.path"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.get submodule path (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rm",
+      "--cached",
+      "--",
+      "path/to/submodule"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.rm path/to/submodule (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--file",
+      ".gitmodules",
+      "--remove-section",
+      "submodule.b"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.remove section submodule.b",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "add",
+      "--all",
+      "--force"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.git add (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "commit",
+      "-m",
+      "Reset submodule states"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "reset submodule state.git commit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
