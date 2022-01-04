@@ -3778,7 +3778,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git ls-remote"
+    "name": "git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [

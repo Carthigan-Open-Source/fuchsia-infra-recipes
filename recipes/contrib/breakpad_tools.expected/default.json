@@ -7,7 +7,11 @@
       "https://chromium.googlesource.com/breakpad/breakpad",
       "refs/heads/main"
     ],
-    "name": "git ls-remote"
+    "name": "git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@9eac2058b70615519b2c4d8c6bdbfca1bd079e39\tarbitrary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [

@@ -361,7 +361,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git ls-remote"
+    "name": "git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@12f5bb2064821020115eb172863068ffbb49943d\trefs/heads/main@@@",
+      "@@@STEP_LOG_LINE@stdout@e87d786e9d81b327ad958c2ea98c24b30186517c\trefs/heads/CaseyHillers-patch-1@@@",
+      "@@@STEP_LOG_LINE@stdout@aee9e94c21009bfc6c08f442eacde06f001c25f9\trefs/heads/flutter-1.17-candidate.0@@@",
+      "@@@STEP_LOG_LINE@stdout@d14a301e419af7f3eff7cc3a49bf936c75d2b2f0\trefs/heads/flutter-1.17-candidate.1@@@",
+      "@@@STEP_LOG_LINE@stdout@14f3a36abaace74aeba3e40001ce905336fef415\trefs/heads/flutter-1.18-candidate.0@@@",
+      "@@@STEP_LOG_LINE@stdout@2f05751973f3ddfb5462f5ff4136c573ba4f39c9\trefs/heads/flutter-2.2-candidate.0@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [

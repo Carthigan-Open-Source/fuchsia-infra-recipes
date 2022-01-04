@@ -395,7 +395,9 @@
     "infra_step": true,
     "name": "update channel branches.product-channel.get channel branch HEAD",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/channels/product-channel@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {

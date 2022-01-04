@@ -2556,7 +2556,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git ls-remote"
+    "name": "git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\tarbitrary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [

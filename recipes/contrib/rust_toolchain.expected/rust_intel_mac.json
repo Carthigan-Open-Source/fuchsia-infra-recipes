@@ -41,7 +41,11 @@
       "https://fuchsia.googlesource.com/third_party/rust",
       "refs/heads/main"
     ],
-    "name": "git ls-remote"
+    "name": "git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@75b05681239cb309a23fcb4f8864f177e5aa62da\tarbitrary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1072,7 +1076,11 @@
       "https://fuchsia.googlesource.com/integration",
       "refs/heads/releases/canary"
     ],
-    "name": "git ls-remote (2)"
+    "name": "git ls-remote (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [

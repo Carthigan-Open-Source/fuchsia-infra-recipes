@@ -160,7 +160,11 @@
       "https://fuchsia.googlesource.com/third_party/crashpad",
       "refs/heads/master"
     ],
-    "name": "git ls-remote"
+    "name": "git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@fc4dc762688d2263b254208f444f5c0a4b91bc07\tarbitrary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [],

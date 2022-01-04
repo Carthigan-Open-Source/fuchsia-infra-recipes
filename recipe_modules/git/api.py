@@ -1234,6 +1234,7 @@ class GitApi(recipe_api.RecipeApi):
             step_test_data=step_test_data
         )
         stdout = step.stdout.strip()
+        step.presentation.logs["stdout"] = stdout
         heads = [line.split() for line in stdout.split("\n")] if stdout else []
         # Build a dictionary of names to commit SHA1s.
         return {name: rev for rev, name in heads}

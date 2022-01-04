@@ -13,7 +13,9 @@
     ],
     "name": "check inputs.get target branch HEAD",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
@@ -654,7 +656,9 @@
     "infra_step": true,
     "name": "snap petals.get foo branch HEAD",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
@@ -1125,7 +1129,9 @@
     "infra_step": true,
     "name": "snap petals.get bar branch HEAD",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@deadbeef\trefs/heads/branch@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {

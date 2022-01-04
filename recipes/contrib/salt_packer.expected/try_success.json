@@ -185,7 +185,9 @@
     },
     "name": "resolve base commit.git ls-remote",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/main@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
