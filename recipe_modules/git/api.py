@@ -1067,8 +1067,9 @@ class GitApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(),
             **kwargs
         )
-        files = step.stdout.strip("\0").split("\0")
-        step.presentation.logs["files"] = files
+        stdout = step.stdout.strip("\0")
+        files = stdout.split("\0") if stdout else []
+        step.presentation.logs["files"] = self.m.json.dumps(files, indent=2)
         return files
 
     def snap_branch(

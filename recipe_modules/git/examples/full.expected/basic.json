@@ -371,7 +371,9 @@
     "cwd": "[START_DIR]/fuchsia",
     "name": "git diff-tree",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@files@foo.txt@@@",
+      "@@@STEP_LOG_LINE@files@[@@@",
+      "@@@STEP_LOG_LINE@files@  \"foo.txt\"@@@",
+      "@@@STEP_LOG_LINE@files@]@@@",
       "@@@STEP_LOG_END@files@@@"
     ]
   },

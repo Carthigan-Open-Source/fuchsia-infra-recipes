@@ -116,7 +116,9 @@
     "name": "get_affected_recipes.git diff-tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@files@recipe_proto/infra/fuchsia.proto@@@",
+      "@@@STEP_LOG_LINE@files@[@@@",
+      "@@@STEP_LOG_LINE@files@  \"recipe_proto/infra/fuchsia.proto\"@@@",
+      "@@@STEP_LOG_LINE@files@]@@@",
       "@@@STEP_LOG_END@files@@@"
     ]
   },

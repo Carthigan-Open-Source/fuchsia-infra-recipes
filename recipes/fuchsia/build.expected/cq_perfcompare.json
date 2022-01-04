@@ -1413,8 +1413,10 @@
     "name": "build.get changed files.git diff-tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@files@foo.cc@@@",
-      "@@@STEP_LOG_LINE@files@bar.cc@@@",
+      "@@@STEP_LOG_LINE@files@[@@@",
+      "@@@STEP_LOG_LINE@files@  \"foo.cc\", @@@",
+      "@@@STEP_LOG_LINE@files@  \"bar.cc\"@@@",
+      "@@@STEP_LOG_LINE@files@]@@@",
       "@@@STEP_LOG_END@files@@@"
     ]
   },

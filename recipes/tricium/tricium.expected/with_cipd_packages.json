@@ -983,8 +983,10 @@
     },
     "name": "get changed files",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@files@BUILD.gn@@@",
-      "@@@STEP_LOG_LINE@files@hello.go@@@",
+      "@@@STEP_LOG_LINE@files@[@@@",
+      "@@@STEP_LOG_LINE@files@  \"BUILD.gn\", @@@",
+      "@@@STEP_LOG_LINE@files@  \"hello.go\"@@@",
+      "@@@STEP_LOG_LINE@files@]@@@",
       "@@@STEP_LOG_END@files@@@"
     ]
   },
