@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/autocorrelator/${platform}",
-  "version": "git_revision:e7756d06996852bcaf41496c6cbf6deab14dea41"
+  "version": "git_revision:7abe61129afc135dc70eae6d444b1e960cf1cd68"
 }
