@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for generating docs."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.docs_roller import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -23,13 +23,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "fint_params_paths": Property(
-        kind=dict, help="Mapping from target arch to fint parameter file path"
-    ),
-}
+PROPERTIES = InputProperties
 
 COMMIT_MESSAGE = """\
 [gndoc] Update GN build arguments documentation
@@ -37,19 +31,19 @@ COMMIT_MESSAGE = """\
 """
 
 
-def RunSteps(api, manifest, remote, fint_params_paths):
+def RunSteps(api, props):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(
-        manifest=manifest,
-        remote=remote,
+        manifest=props.manifest,
+        remote=props.remote,
     )
     docs_dir = checkout.root_dir.join("docs", "gen")
 
     gn_args_files = []
 
     # Generate a GN args JSON file for each build target.
-    for target_arch, fint_params_path in fint_params_paths.items():
+    for target_arch, fint_params_path in props.fint_params_paths.items():
         with api.step.nest(target_arch) as presentation:
             gn_results = api.build.gen(
                 checkout, fint_params_path, presentation=presentation
@@ -67,7 +61,7 @@ def RunSteps(api, manifest, remote, fint_params_paths):
         )
 
     change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(remote),
+        api.gerrit.host_from_remote_url(props.remote),
         gerrit_project="fuchsia",
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE,
