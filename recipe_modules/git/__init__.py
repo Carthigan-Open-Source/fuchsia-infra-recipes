@@ -14,18 +14,3 @@ DEPS = [
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
-
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single
-
-PROPERTIES = {
-    "$fuchsia/git": Property(
-        help="Properties specifically for the git module",
-        param_name="git_properties",
-        kind=ConfigGroup(
-            # The named cache path.
-            cache_path=Single(str),
-        ),
-        default={},
-    ),
-}

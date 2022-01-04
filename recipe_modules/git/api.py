@@ -20,10 +20,6 @@ class GitApi(recipe_api.RecipeApi):
 
     _GIT_HASH_RE = re.compile("[0-9a-fA-F]{40}")
 
-    def __init__(self, git_properties, *args, **kwargs):
-        super(GitApi, self).__init__(*args, **kwargs)
-        self._cache_path = git_properties.get("cache_path", "git")
-
     def __call__(self, step_name, *args, **kwargs):
         """Return a git command step.
 
@@ -292,12 +288,10 @@ class GitApi(recipe_api.RecipeApi):
                 **kwargs
             )
             if cache:
-                with self.m.step.nest("cache"), self.m.cache.guard(
-                    cache=self._cache_path
-                ):
+                with self.m.step.nest("cache"), self.m.cache.guard("git"):
                     o = urlparse(url)
                     dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
-                    cache_path = self.m.path["cache"].join(self._cache_path, dirname)
+                    cache_path = self.m.path["cache"].join("git", dirname)
 
                     self.m.file.ensure_directory("makedirs", cache_path)
 
