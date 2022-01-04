@@ -91,7 +91,7 @@ def RunSteps(api, props):
         "commit_author_email": author_email,
         "commit_message": message,
     }
-    api.step.empty("print json inputs", stdout_text=api.json.dumps(inputs, indent=2))
+    api.step.empty("print json inputs", log_text=api.json.dumps(inputs, indent=2))
 
     with api.context(cwd=super_project_path):
         api.git.commit(message=message, all_tracked=True)
