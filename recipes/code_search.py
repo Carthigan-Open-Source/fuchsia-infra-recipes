@@ -113,6 +113,8 @@ def RunSteps(api, props):
                 "merge",
                 "-m",
                 "merge upstream changes",
+                "-X",
+                "theirs",
                 "--allow-unrelated-histories",
                 "%s/%s" % (source_remote, LOCAL_BRANCH_NAME),
             )

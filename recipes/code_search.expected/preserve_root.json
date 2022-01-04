@@ -769,6 +769,8 @@
       "merge",
       "-m",
       "merge upstream changes",
+      "-X",
+      "theirs",
       "--allow-unrelated-histories",
       "local-upstream/latest"
     ],
