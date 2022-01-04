@@ -450,17 +450,15 @@ def GenTests(api):
             status="failure",
         )
         + api.autocorrelator.check_try(
-            "check for correlated failures.check try",
-            test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
+            [{"build_id": "456", "score": 0.98, "is_green": False}]
         )
         + api.autocorrelator.check_ci(
-            "check for correlated failures.check ci",
-            test_data={
+            {
                 "build_id": "789",
                 "score": 0.95,
                 "is_green": False,
                 "commit_dist": 0,
-            },
+            }
         )
         + api.properties(**{"$fuchsia/autocorrelator": {"ci_bucket": "ci"}})
     )

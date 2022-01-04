@@ -65,7 +65,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 raise
             if self.m.buildbucket_util.is_tryjob:
                 with self.m.step.nest("check for correlated failures") as presentation:
-                    self.check_try(
+                    self._check_try(
                         "check try",
                         exc,
                         exc.reason,
@@ -73,16 +73,18 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                         ignore_failed_build=ignore_failed_build,
                         ignore_skipped_tests=ignore_skipped_tests,
                     )
-                    self.check_ci(
+                    self._check_ci(
                         "check ci",
                         ci_base_commit,
                         exc,
                         exc.reason,
                     )
-                    self.set_properties(presentation)
-            raise self.compose_exception(exc)
+                    presentation.properties["num_autocorrelator_findings"] = len(
+                        self.findings
+                    )
+            raise self._compose_exception(exc)
 
-    def check_ci(
+    def _check_ci(
         self,
         step_name,
         base_commit,
@@ -104,7 +106,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         """
         assert self.m.buildbucket_util.is_tryjob, "invalid command in non-try"
         if not self.ci_bucket:
-            return None
+            return
         with self.m.step.nest(step_name):
             args = [
                 "check-ci",
@@ -129,7 +131,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             step = self._run("run autocorrelator", args)
             finding = step.json.output
             if not finding or finding["is_green"]:
-                return step
+                return
             score = finding["score"]
             if score >= score_threshold:
                 ci_build_link = self.m.buildbucket.build_url(
@@ -141,9 +143,8 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                     "commit distance\n\n- %s"
                     % (score, finding["commit_dist"], ci_build_link),
                 )
-            return step
 
-    def check_try(
+    def _check_try(
         self,
         step_name,
         exception,
@@ -215,7 +216,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             step = self._run("run autocorrelator", args)
             findings = step.json.output
             if not findings:
-                return step
+                return
             findings_meeting_threshold = []
             for finding in findings:
                 if finding["score"] >= score_threshold:
@@ -241,11 +242,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                     ),
                 )
 
-    def set_properties(self, presentation):
-        """Set output properties for current autocorrelator findings."""
-        presentation.properties["num_autocorrelator_findings"] = len(self.findings)
-
-    def compose_exception(self, original_exc):
+    def _compose_exception(self, original_exc):
         """Compose a modified StepFailure with the current autocorrelator
         findings.
 
