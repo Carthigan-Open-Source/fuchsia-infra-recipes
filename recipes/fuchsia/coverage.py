@@ -403,9 +403,15 @@ def process_coverage(
     # TODO(ihuh): Output the coverage.json to the output directory instead of
     # the temp directory used for debugging purposes.
     test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
-    if api.buildbucket_util.is_tryjob:
+    # TODO(fxbug.dev/70826): Don't upload to incremental/absolute coverage
+    # service for internal builders until permissions are granted.
+    if api.buildbucket_util.is_tryjob and not use_authenticated_url:
         upload_incremental(api, test_coverage, build_dir)
-    elif absolute_coverage_args and not _is_cts_coverage(api):
+    elif (
+        absolute_coverage_args
+        and not _is_cts_coverage(api)
+        and not use_authenticated_url
+    ):
         # TODO(fxbug.dev/90510): Remove when issue is fixed.
         # Split test_coverage to upload in smaller chunks.
         # Data looks like {"data": [{"files": []}]}. We want to split by files.
