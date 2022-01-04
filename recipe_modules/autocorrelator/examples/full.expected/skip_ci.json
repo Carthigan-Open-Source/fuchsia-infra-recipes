@@ -1,13 +1,39 @@
 [
   {
     "cmd": [],
-    "name": "check try"
+    "name": "autocorrelator context",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "check try.ensure autocorrelator",
+    "name": "autocorrelator context.failed step",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "autocorrelator context.check for correlated failures",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "autocorrelator context.check for correlated failures.check try",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "autocorrelator context.check for correlated failures.check try.ensure autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -34,9 +60,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check try.ensure autocorrelator.read manifest",
+    "name": "autocorrelator context.check for correlated failures.check try.ensure autocorrelator.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/autocorrelator\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -46,9 +72,9 @@
   },
   {
     "cmd": [],
-    "name": "check try.ensure autocorrelator.install path/to/autocorrelator",
+    "name": "autocorrelator context.check for correlated failures.check try.ensure autocorrelator.install path/to/autocorrelator",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -76,9 +102,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check try.ensure autocorrelator.install path/to/autocorrelator.ensure package directory",
+    "name": "autocorrelator context.check for correlated failures.check try.ensure autocorrelator.install path/to/autocorrelator.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -107,9 +133,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check try.ensure autocorrelator.install path/to/autocorrelator.ensure_installed",
+    "name": "autocorrelator context.check for correlated failures.check try.ensure autocorrelator.install path/to/autocorrelator.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -122,6 +148,50 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
+      "check-try",
+      "-builder",
+      "fuchsia/try/builder",
+      "-change-num",
+      "123456",
+      "-build-status",
+      "20",
+      "-summary-markdown-path",
+      "Step('autocorrelator context.failed step') (retcode: 0)",
+      "-scrub-header",
+      "This failure may be a false rejection.",
+      "-scrub-footer",
+      "Original failure continues below.",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "autocorrelator context.check for correlated failures.check try.run autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check try"
   },
   {
     "cmd": [

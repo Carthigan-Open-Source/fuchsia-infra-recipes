@@ -327,32 +327,16 @@ def RunSteps(api, props):
                         )
                     )
 
-    try:
+    with api.autocorrelator.context(
+        ci_base_commit=checkout.integration_revision,
+        ignore_failed_build=True,
+        ignore_skipped_tests=True,
+    ):
         api.swarming_retry.run_and_present_tasks(
             tasks,
             collect_output_dir=api.path.mkdtemp("swarming"),
             max_attempts=props.max_attempts_per_test,
         )
-    except api.step.StepFailure as exc:
-        if exc.was_cancelled:  # pragma: no cover
-            raise
-        if api.buildbucket_util.is_tryjob:
-            with api.step.nest("check for correlated failures") as parent_step:
-                api.autocorrelator.check_try(
-                    "check try",
-                    exc,
-                    exc.reason,
-                    ignore_failed_build=True,
-                    ignore_skipped_tests=True,
-                )
-                api.autocorrelator.check_ci(
-                    "check ci",
-                    checkout.integration_revision,
-                    exc,
-                    exc.reason,
-                )
-                api.autocorrelator.set_properties(parent_step)
-        raise api.autocorrelator.compose_exception(exc)
 
 
 def GenTests(api):

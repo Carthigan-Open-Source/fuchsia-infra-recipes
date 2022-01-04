@@ -2377,7 +2377,7 @@
     "cmd": [],
     "name": "check for correlated failures",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@2@@@"
+      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@0@@@"
     ]
   },
   {
@@ -2542,69 +2542,15 @@
     "name": "check for correlated failures.check try.run autocorrelator",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"build_id\": \"456\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"is_green\": false, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"score\": 0.98@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "check for correlated failures.check ci",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/autocorrelator/version%3Apinned-version/autocorrelator",
-      "check-ci",
-      "-base-commit",
-      "a491082dc1b632bbcd60ba3618d20b503c2de738",
-      "-builder",
-      "fuchsia/ci/builder",
-      "-build-status",
-      "20",
-      "-summary-markdown-path",
-      "2 files not formatted: \n\n- ../../foo/BUILD.gn\n- ../../bar/BUILD.gn",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check for correlated failures.check ci.run autocorrelator",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"build_id\": \"789\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"commit_dist\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"is_green\": false, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"score\": 0.96@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@789@https://cr-buildbucket.appspot.com/build/789@@@"
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "This failure may be a false rejection.\n\nSimilar failures found in try: 0.98 avg similarity in 1 build\n\n- https://cr-buildbucket.appspot.com/build/456\n\nCorrelated failure found in CI: 0.96 similarity, 0 git commit distance\n\n- https://cr-buildbucket.appspot.com/build/789\n\nOriginal failure continues below.\n\n2 files not formatted: \n\n- ../../foo/BUILD.gn\n- ../../bar/BUILD.gn"
+      "humanReason": "2 files not formatted: \n\n- ../../foo/BUILD.gn\n- ../../bar/BUILD.gn"
     },
     "name": "$result"
   }

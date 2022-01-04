@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import contextlib
+
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
@@ -21,6 +23,64 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         self.ci_bucket = props.ci_bucket
         self.ci_builder = props.ci_builder
         self.findings = []
+
+    @contextlib.contextmanager
+    def context(
+        self,
+        ci_base_commit,
+        ignore_failed_build=False,
+        ignore_skipped_build=False,
+        ignore_skipped_tests=False,
+    ):
+        """Context manager that analyzes failures using autocorrelator.
+
+        If the wrapped code raises a StepFailure that matches the summary
+        markdown of recent CI or CQ builds, raises a new wrapper StepFailure
+        passed through `compose_exception`.
+
+        Most recipes that use the autocorrelator should access it through this
+        high-level method.
+
+        Usage:
+
+            with api.autocorrelator.context(ci_base_commit="abc123"):
+                run_steps_that_might_fail()
+
+        Args:
+            ci_base_commit (str): Passed through to `check_ci`.
+            ignore_failed_build (bool): Passed through to `check_try`.
+            ignore_skipped_build (bool): Passed through to `check_try`.
+            ignore_skipped_tests (bool): Passed through to `check_try`.
+        """
+        try:
+            yield
+        except self.m.step.StepFailure as exc:
+            # "no cover" because recipes don't provide a way to mock cancelled
+            # steps.
+            if exc.was_cancelled:  # pragma: no cover
+                # The build was cancelled, likely manually or by CQ. This is
+                # probably an expected result so we don't need to try to
+                # correlate it, plus the recipe engine doesn't allow running
+                # more steps after a cancellation anyway.
+                raise
+            if self.m.buildbucket_util.is_tryjob:
+                with self.m.step.nest("check for correlated failures") as presentation:
+                    self.check_try(
+                        "check try",
+                        exc,
+                        exc.reason,
+                        ignore_skipped_build=ignore_skipped_build,
+                        ignore_failed_build=ignore_failed_build,
+                        ignore_skipped_tests=ignore_skipped_tests,
+                    )
+                    self.check_ci(
+                        "check ci",
+                        ci_base_commit,
+                        exc,
+                        exc.reason,
+                    )
+                    self.set_properties(presentation)
+            raise self.compose_exception(exc)
 
     def check_ci(
         self,

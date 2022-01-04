@@ -13,6 +13,13 @@ DEPS = [
 
 
 def RunSteps(api):
+    with api.step.nest("autocorrelator context"):
+        try:
+            with api.autocorrelator.context(ci_base_commit="foo"):
+                api.step.empty("failed step", status=api.step.FAILURE)
+        except api.step.StepFailure:
+            pass
+
     summary_markdown = "2 tests failed"
     api.autocorrelator.check_ci(
         "check ci",

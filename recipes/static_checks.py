@@ -33,7 +33,7 @@ def RunSteps(api, props):
         remote=props.remote,
     )
 
-    try:
+    with api.autocorrelator.context(ci_base_commit=checkout.integration_revision):
         build_results = api.build.with_options(
             checkout=checkout, fint_params_path=props.fint_params_path
         )
@@ -43,24 +43,6 @@ def RunSteps(api, props):
             check_licenses(
                 api, build_results.tool("check-licenses"), props.check_licenses_configs
             )
-    except api.step.StepFailure as exc:
-        if exc.was_cancelled:  # pragma: no cover
-            raise
-        if api.buildbucket_util.is_tryjob:
-            with api.step.nest("check for correlated failures") as parent_step:
-                api.autocorrelator.check_try(
-                    "check try",
-                    exc,
-                    exc.reason,
-                )
-                api.autocorrelator.check_ci(
-                    "check ci",
-                    checkout.integration_revision,
-                    exc,
-                    exc.reason,
-                )
-                api.autocorrelator.set_properties(parent_step)
-        raise api.autocorrelator.compose_exception(exc)
 
 
 def check_docs(api, doc_checker_tool):
@@ -213,68 +195,51 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default_ci", tryjob=False)
         + props(check_licenses_configs=["config1.json", "config2.json"])
+        + api.checkout.source_info(source_info)
     )
 
-    yield api.buildbucket_util.test("default_cq", tryjob=True) + props()
-
-    autocorrelator_props = {
-        "$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}
-    }
-
-    def autocorrelator_test_data():
-        return api.autocorrelator.check_try(
-            "check for correlated failures.check try",
-            test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
-        ) + api.autocorrelator.check_ci(
-            "check for correlated failures.check ci",
-            test_data={
-                "build_id": "789",
-                "score": 0.96,
-                "is_green": False,
-                "commit_dist": 0,
-            },
-        )
+    yield (
+        api.buildbucket_util.test("default_cq", tryjob=True)
+        + props()
+        + api.checkout.source_info(source_info)
+    )
 
     yield (
         api.buildbucket_util.test("failed_build", tryjob=True, status="failure")
+        + props()
         + api.checkout.source_info(source_info)
         + api.step_data("build.ninja", retcode=1)
-        + autocorrelator_test_data()
-        + props(**autocorrelator_props)
     )
 
     yield (
         api.buildbucket_util.test("failed_doc_check", tryjob=True, status="failure")
+        + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
             "doc check", api.raw_io.stream_output_text("Found 2 errors."), retcode=1
         )
-        + autocorrelator_test_data()
-        + props(**autocorrelator_props)
     )
 
     yield (
         api.buildbucket_util.test("failed_gn_format", tryjob=True, status="failure")
+        + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
             "gn format.gn format --dry-run",
             api.raw_io.stream_output_text("foo/BUILD.gn\nbar/BUILD.gn\n"),
             retcode=2,
         )
-        + autocorrelator_test_data()
-        + props(**autocorrelator_props)
     )
 
     yield (
         api.buildbucket_util.test(
             "failed_licenses_check", tryjob=True, status="failure"
         )
+        + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
             "check licenses",
             stderr=api.raw_io.output_text("Encountered prohibited license types."),
             retcode=1,
         )
-        + autocorrelator_test_data()
-        + props(**autocorrelator_props)
     )

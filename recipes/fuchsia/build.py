@@ -116,7 +116,9 @@ def RunSteps(api, props):
         props.affected_tests_only or not props.collect_coverage
     )
 
-    try:
+    with api.autocorrelator.context(
+        ci_base_commit=checkout.integration_revision, ignore_skipped_build=True
+    ):
         run_build_steps(
             api,
             props,
@@ -128,25 +130,6 @@ def RunSteps(api, props):
             without_cl=False,
             use_affected_tests=use_affected_tests,
         )
-    except api.step.StepFailure as exc:
-        if exc.was_cancelled:  # pragma: no cover
-            raise
-        if api.buildbucket_util.is_tryjob:
-            with api.step.nest("check for correlated failures") as parent_step:
-                api.autocorrelator.check_try(
-                    "check try",
-                    exc,
-                    exc.reason,
-                    ignore_skipped_build=True,
-                )
-                api.autocorrelator.check_ci(
-                    "check ci",
-                    checkout.integration_revision,
-                    exc,
-                    exc.reason,
-                )
-                api.autocorrelator.set_properties(parent_step)
-        raise api.autocorrelator.compose_exception(exc)
 
     if props.perfcompare:
         with api.step.nest("build without CL"):

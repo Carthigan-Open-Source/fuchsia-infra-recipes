@@ -165,30 +165,14 @@ def RunSteps(api, props):
 
     if spec.build.run_tests:
         runs_per_shard = boots_per_revision if props.perfcompare else 1
-        try:
+        with api.autocorrelator.context(
+            ci_base_commit=child_props.get(api.checkout.GOT_REVISION_PROPERTY),
+            ignore_failed_build=True,
+            ignore_skipped_tests=True,
+        ):
             results_with_cl = run_test_steps(
                 api, orchestration_inputs, spec, runs_per_shard
             )
-        except api.step.StepFailure as exc:
-            if exc.was_cancelled:  # pragma: no cover
-                raise
-            if api.buildbucket_util.is_tryjob:
-                with api.step.nest("check for correlated failures") as parent_step:
-                    api.autocorrelator.check_try(
-                        "check try",
-                        exc,
-                        exc.reason,
-                        ignore_failed_build=True,
-                        ignore_skipped_tests=True,
-                    )
-                    api.autocorrelator.check_ci(
-                        "check ci",
-                        child_props.get(api.checkout.GOT_REVISION_PROPERTY),
-                        exc,
-                        exc.reason,
-                    )
-                    api.autocorrelator.set_properties(parent_step)
-            raise api.autocorrelator.compose_exception(exc)
 
         if props.perfcompare:
             with api.step.nest("test without CL"):
