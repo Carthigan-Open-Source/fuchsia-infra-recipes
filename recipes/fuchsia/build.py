@@ -511,11 +511,11 @@ def report_size_creep(api, gerrit_change, size_creep_label=None):
                 "to %s+1 exemption."
             )
         else:
-            # TODO(fxbug.dev/85953): Add size rotation link for reviewer.
             message += (
                 "\n\nIf this change cannot be reworked to fit under the creep "
-                "budgets, request a %s+1 exemption and then retry the build."
-                % size_creep_label
+                "budgets, request a %s+1 review from "
+                "http://go/fuchsia-size-rotation. Then retry the build / CQ "
+                "attempt." % size_creep_label
             )
             exempt = False
 
