@@ -4,7 +4,7 @@
 """Recipe for building and testing Cobalt."""
 
 from recipe_engine.post_process import StatusSuccess
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.cobalt import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -18,18 +18,15 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, manifest, remote):
+def RunSteps(api, props):
     api.goma.ensure()
     with api.context(infra_steps=True):
         checkout = api.checkout.fuchsia_with_options(
-            manifest=manifest,
-            remote=remote,
+            manifest=props.manifest,
+            remote=props.remote,
         )
 
     # Start the cobalt build process.
