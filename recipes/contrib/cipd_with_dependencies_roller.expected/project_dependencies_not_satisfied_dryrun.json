@@ -259,46 +259,27 @@
   {
     "cmd": [
       "cipd",
-      "pkg-fetch",
-      "flutter/dependent/${platform}",
-      "-version",
-      "resolved-instance_id-of-dependent_versio",
-      "-out",
-      "[CLEANUP]/cipd_tmp_1/cipd.zip",
+      "ensure",
+      "-root",
+      "[CLEANUP]/cipd_tmp_1",
+      "-ensure-file",
+      "flutter/dependent/${platform} resolved-instance_id-of-dependent_versio",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "cipd pkg-fetch flutter/dependent/${platform}",
+    "name": "download flutter/dependent/${platform}",
     "~followup_annotations": [
-      "@@@STEP_TEXT@flutter/dependent/resolved-platform resolved-instance_id-of-dependent_versio@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"resolved-instance_id-of-dependent_versio\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"flutter/dependent/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
-      "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/cipd_tmp_1/cipd.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/cipd_tmp_1/output\", \"safe_mode\": true}",
-      "--json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "extract cipd.zip",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-dependent_versio\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"flutter/dependent/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -312,7 +293,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/cipd_tmp_1/output/flutter/versions.json",
+      "[CLEANUP]/cipd_tmp_1/flutter/versions.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,

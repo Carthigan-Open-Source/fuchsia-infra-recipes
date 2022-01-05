@@ -18,19 +18,15 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
           instance_id: (str) the id of the package to download and extract.
           versions_file: (str) the path to the dependencies file within the
             package.
+
         Returns:
           A dictionary with package/project dependencies as keys and their
           versions as values.
         """
-        tmp_dir = self.m.path.mkdtemp("cipd")
-        cipd_file = tmp_dir.join("cipd.zip")
-        self.m.cipd.pkg_fetch(cipd_file, package, instance_id)
-        output_dir = tmp_dir.join("output")
-        self.m.archive.extract(
-            step_name="extract cipd.zip", archive_file=cipd_file, output=output_dir
-        )
-        versions_path = output_dir.join(versions_file)
-        return self.m.file.read_json(name, versions_path)
+        pkg_dir = self.m.path.mkdtemp("cipd")
+        pkgs = self.m.cipd.EnsureFile().add_package(package, instance_id)
+        self.m.cipd.ensure(pkg_dir, pkgs, "download %s" % package)
+        return self.m.file.read_json(name, pkg_dir.join(versions_file))
 
     def validate_against_tree(
         self, package, dependencies, versions_dict, is_package=True

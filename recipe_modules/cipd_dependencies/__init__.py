@@ -6,7 +6,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/jiri",
-    "recipe_engine/archive",
     "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/path",
