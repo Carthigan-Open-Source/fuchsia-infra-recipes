@@ -59,6 +59,7 @@ codegen-units-std = 1
 channel = "nightly"
 lld = true
 llvm-libunwind = "in-tree"
+jemalloc = true
 
 # Enable full debuginfo for libstd.
 debuginfo-level-std = 2
