@@ -26,6 +26,7 @@ _PRIVATE_KEY_PATH = "private_key"
 
 CATALYST_CIPD_REVISION = "git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293"
 GCSPROXY_CIPD_REVISION = "git_revision:8dbecb3c28c703cb6fef687d778fe69bcb570051"
+NSJAIL_CIPD_REVISION = "build_id:8840659429159557552"
 
 
 @attr.s
@@ -127,7 +128,6 @@ class TaskRequester(object):
             if self._use_ffx_experimental:
                 cmd.append("-ffx-experimental")
             task_input_tools.append("ffx")
-        cmd.append(test_manifest)
 
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
@@ -136,6 +136,14 @@ class TaskRequester(object):
             # the x64 variation is available in the checkout and we have nothing
             # that runs on an arm host that needs symbolizing.
             task_input_tools.append("llvm-symbolizer")
+
+        is_linux = not shard.os or shard.os.lower() == "linux"
+        is_gce_type = shard.device_type == "GCE"
+        # TODO(rudymathu): Eventually we may want to distribute nsjail to ARM64
+        # bots, but we don't have an nsjail build on ARM set up yet.
+        if is_linux and not is_gce_type and test_bot_cpu == "x64":
+            cmd.extend(["-nsjail", "./nsjail"])
+        cmd.append(test_manifest)
 
         # If targeting emu we include a private key corresponding to an authorized
         # key already in the boot image; this is needed as we do not pave emu.
@@ -264,7 +272,12 @@ class TaskRequester(object):
 
         # Ensure we use GCE VMs whenever possible.
         is_linux = not shard.os or shard.os.lower() == "linux"
-        if is_linux and not is_gce_type:
+        if is_linux and not is_gce_type and test_bot_cpu == "x64":
+            ensure_file.add_package(
+                "infra/3pp/tools/nsjail/${platform}",
+                NSJAIL_CIPD_REVISION,
+                subdir=relative_cwd,
+            )
             dimensions["kvm"] = "1"
         if (
             (is_emu_type or not shard.device_type)
