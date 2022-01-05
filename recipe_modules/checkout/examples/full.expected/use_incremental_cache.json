@@ -629,32 +629,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "check-clean",
-      "-vv",
-      "-time",
-      "-j=8"
-    ],
-    "cwd": "[CACHE]/incremental",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.jiri check-clean",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "upload checkout results",
     "~followup_annotations": [
@@ -921,29 +895,6 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@source_manifest.json@https://storage.cloud.google.com/artifact_gcs_bucket/builds/8945511751514863184/source_manifest.json@@@"
     ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "check-clean",
-      "-vv",
-      "-time",
-      "-j=8"
-    ],
-    "cwd": "[CACHE]/incremental",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "jiri check-clean"
   },
   {
     "name": "$result"

@@ -89,7 +89,6 @@ def RunSteps(
     checkout.release_version  # pylint: disable=pointless-statement
     checkout.changed_files()
     checkout.upload_results("artifact_gcs_bucket")
-    checkout.check_clean()
 
 
 def GenTests(api):

@@ -162,8 +162,6 @@ def RunSteps(api, override):
         ".gitmodules", generate_script="foo.py", redirect_root=True
     )
 
-    api.jiri.check_clean()
-
 
 def GenTests(api):
     yield (
