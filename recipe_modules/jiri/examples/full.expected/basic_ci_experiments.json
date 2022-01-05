@@ -699,6 +699,16 @@
     "name": "jiri generate-gitmodules"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "check-clean",
+      "-vv",
+      "-time",
+      "-j=8"
+    ],
+    "name": "jiri check-clean"
+  },
+  {
     "name": "$result"
   }
 ]
