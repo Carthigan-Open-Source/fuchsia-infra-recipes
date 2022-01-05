@@ -3,8 +3,7 @@
 # found in the LICENSE file.
 """Recipe for generating docs for uploading Fuchsia.dev."""
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.docsgen import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -23,27 +22,15 @@ DEPS = [
 
 REFERENCE_DOCS_REPOSITORY = "https://fuchsia.googlesource.com/reference-docs"
 
-PROPERTIES = {
-    "dry_run": Property(
-        kind=bool,
-        help="Does not push changes to the reference-docs repository.",
-        default=False,
-    ),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(
-        kind=str,
-        help="Remote manifest repository",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
-    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, dry_run, manifest, remote, fint_params_path):
-
-    checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
+def RunSteps(api, props):
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest, remote=props.remote
+    )
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=fint_params_path
+        checkout=checkout, fint_params_path=props.fint_params_path
     )
 
     reference_docs_dir = api.path["start_dir"].join("reference-docs")
@@ -63,7 +50,7 @@ def RunSteps(api, dry_run, manifest, remote, fint_params_path):
             )
 
     with api.context(cwd=reference_docs_dir):
-        if dry_run:
+        if props.dry_run:
             api.step.empty("dry run - skipping git push")
         else:
             api.git.push(refs=["HEAD:main"])
@@ -131,6 +118,15 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir):
 
 
 def GenTests(api):
+    def properties(**kwargs):
+        props = {
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "fint_params_path": "docsgen.textproto",
+            "manifest": "flower",
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
     json_contents = [
         {
             "name": "driversdoc",
@@ -156,22 +152,14 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("basic")
-        + api.properties(fint_params_path="docsgen.textproto", manifest="flower")
-        + api.step_data(
-            "read generated_docs.json",
-            api.file.read_json(json_contents),
-        )
+        + properties()
+        + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
         + api.step_data("driversdoc.git diff", retcode=1)
     )
 
     yield (
         api.buildbucket_util.test("dryrun")
-        + api.properties(
-            fint_params_path="docsgen.textproto", manifest="flower", dry_run=True
-        )
-        + api.step_data(
-            "read generated_docs.json",
-            api.file.read_json(json_contents),
-        )
+        + properties(dry_run=True)
+        + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
         + api.step_data("driversdoc.git diff", retcode=1)
     )
