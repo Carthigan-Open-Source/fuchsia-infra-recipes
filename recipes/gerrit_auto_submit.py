@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for triggering CQ+2 on changes which meet submitability criteria and have opted in via Auto-Submit+1."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.gerrit_auto_submit import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -13,13 +13,11 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
-PROPERTIES = {
-    "dry_run": Property(kind=bool, help="", default=False),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, dry_run):
-    return api.gerrit_auto_submit(dry_run=dry_run)
+def RunSteps(api, props):
+    return api.gerrit_auto_submit(dry_run=props.dry_run)
 
 
 def GenTests(api):

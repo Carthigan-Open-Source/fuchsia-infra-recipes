@@ -103,7 +103,7 @@ def main(filename):
         }.get(kind, "FIXME(%s)" % kind)
 
         docstring = kwargs.get("help", "").s
-        if not docstring.endswith("."):
+        if docstring and not docstring.endswith("."):
             docstring += "."
         default = kwargs.get("default")
         if not default:
@@ -137,7 +137,8 @@ def main(filename):
     lines = []
     for field in fields:
         field_lines = []
-        field_lines.append("// %s" % field.docstring)
+        if field.docstring:
+            field_lines.append("// %s" % field.docstring)
         field_lines.append(
             "%s%s %s = %s;"
             % (
