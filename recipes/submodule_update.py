@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/submodule_update",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -92,6 +93,12 @@ def RunSteps(api, props):
         "commit_message": message,
     }
     api.step.empty("print json inputs", log_text=api.json.dumps(inputs, indent=2))
+
+    # Calls the submodule_update tool integration update.
+    # TODO(yupingz): returns a json file with submodules needed for updates.
+    api.submodule_update.integration_update(
+        "integration update", api.json.input(inputs)
+    )
 
     with api.context(cwd=super_project_path):
         api.git.commit(message=message, all_tracked=True)
