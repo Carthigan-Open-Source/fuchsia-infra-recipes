@@ -40,7 +40,8 @@ def RunSteps(api, props):
 
     with api.context(cwd=checkout.root_dir):
         # jiri projects
-        jiri_projects = api.jiri.project().json.output
+        jiri_projects_path = api.path.mkstemp("jiri-projects-json")
+        api.jiri.project(out=jiri_projects_path)
         # cipd snapshot files
         snapshot_file = api.path["cleanup"].join("jiri.snapshot")
         api.jiri.snapshot(snapshot_file, cipd=True)
@@ -82,7 +83,7 @@ def RunSteps(api, props):
     project = api.buildbucket.build.input.gitiles_commit.project
     inputs = {
         "super_project": super_project_path,
-        "jiri_projects": jiri_projects,
+        "jiri_projects_path": jiri_projects_path,
         "snapshot_path": snapshot_file,
         "current_revision": revision,
         "previous_revision": prev_revision,

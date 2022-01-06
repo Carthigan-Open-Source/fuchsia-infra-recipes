@@ -473,7 +473,7 @@
       "-time",
       "-j=8",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/jiri-projects-json_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
