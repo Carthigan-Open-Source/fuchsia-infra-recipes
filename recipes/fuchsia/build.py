@@ -491,7 +491,7 @@ def report_size_creep(api, gerrit_change, size_creep_label=None):
         if change_details.get("labels", {}).get(size_creep_label, {}).get("approved"):
             message += (
                 "\n\nNote: size creep checks are bypassed on this change due "
-                "to %s+1 exemption."
+                "to %s+1 exemption." % size_creep_label
             )
         else:
             message += (

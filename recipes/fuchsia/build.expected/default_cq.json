@@ -4107,7 +4107,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"123456\", \"input\": {\"message\": \"One or more binary size creep budget(s) were exceeded in build https://ci.chromium.org/b/8945511751514863184. See the binary size table in Gerrit for more details.\\n\\nNote: size creep checks are bypassed on this change due to %s+1 exemption.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"123456\", \"input\": {\"message\": \"One or more binary size creep budget(s) were exceeded in build https://ci.chromium.org/b/8945511751514863184. See the binary size table in Gerrit for more details.\\n\\nNote: size creep checks are bypassed on this change due to Size-Review+1 exemption.\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -4131,7 +4131,7 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"One or more binary size creep budget(s) were exceeded in build https://ci.chromium.org/b/8945511751514863184. See the binary size table in Gerrit for more details.\\n\\nNote: size creep checks are bypassed on this change due to %s+1 exemption.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"One or more binary size creep budget(s) were exceeded in build https://ci.chromium.org/b/8945511751514863184. See the binary size table in Gerrit for more details.\\n\\nNote: size creep checks are bypassed on this change due to Size-Review+1 exemption.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }, @@@",
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
