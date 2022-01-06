@@ -14,7 +14,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -33,14 +32,13 @@ PROPERTIES = {
 
 def RunSteps(api, project, manifest, remote, lockfile_script):
     with api.context(infra_steps=True):
-        api.checkout.with_options(
-            path=api.path["start_dir"],
+        checkout_dir = api.checkout.with_options(
             manifest=manifest,
             remote=remote,
             project=project,
         )
 
-    project_dir = api.path["start_dir"].join(*project.split("/"))
+    project_dir = checkout_dir.join(*project.split("/"))
     lockfile_script_path = project_dir.join(lockfile_script)
     with api.context(cwd=project_dir):
         diff_before_script = api.git.diff().stdout.strip()

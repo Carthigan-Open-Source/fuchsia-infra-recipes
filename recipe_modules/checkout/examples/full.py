@@ -18,8 +18,10 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/release",
     "fuchsia/status_check",
+    "recipe_engine/assertions",
     "recipe_engine/file",
     "recipe_engine/json",
+    "recipe_engine/path",
     "recipe_engine/properties",
 ]
 
@@ -90,6 +92,16 @@ def RunSteps(
     checkout.changed_files()
     checkout.upload_results("artifact_gcs_bucket")
     checkout.check_clean()
+
+    # Checkouts should not be allowed to be rooted in start_dir.
+    with api.assertions.assertRaises(ValueError):
+        api.checkout.with_options(
+            manifest=manifest, remote=remote, path=api.path["start_dir"]
+        )
+
+    # manifest and remote are required.
+    with api.assertions.assertRaises(AssertionError):
+        api.checkout.with_options(manifest="", remote="")
 
 
 def GenTests(api):

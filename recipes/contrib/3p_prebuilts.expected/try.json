@@ -17,7 +17,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/3p_prebuilts"
+      "[START_DIR]/fuchsia-manifest"
     ],
     "infra_step": true,
     "luci_context": {
@@ -55,7 +55,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -98,7 +98,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -130,7 +130,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -171,7 +171,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -227,7 +227,7 @@
       "https://fuchsia.googlesource.com/manifest",
       "main"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -266,7 +266,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -309,7 +309,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -341,7 +341,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -382,9 +382,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]/3p_prebuilts"
+      "[START_DIR]/fuchsia-manifest"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -417,7 +417,7 @@
       "third_party/prebuilts",
       "https://fuchsia.googlesource.com/manifest"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -447,7 +447,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -479,7 +479,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -508,7 +508,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -545,7 +545,7 @@
       "main",
       "refs/changes/00/100/7"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -574,7 +574,7 @@
       "/path/to/tmp/json",
       "fuchsia"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -597,7 +597,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/3p_prebuilts/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-manifest/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -612,7 +612,7 @@
       "rev-parse",
       "origin/main"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-manifest/fuchsia",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -638,10 +638,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/3p_prebuilts/fuchsia/patches.json",
+      "[START_DIR]/fuchsia-manifest/fuchsia/patches.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -670,7 +670,7 @@
       "-n",
       "10"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-manifest/fuchsia",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -698,9 +698,9 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "env": {
-      "HOME": "[START_DIR]/3p_prebuilts",
+      "HOME": "[START_DIR]/fuchsia-manifest",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -732,7 +732,7 @@
       "/path/to/tmp/json",
       "third_party/prebuilts"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -755,7 +755,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/prebuilts\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/3p_prebuilts/third_party/prebuilts\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-manifest/third_party/prebuilts\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"third_party/prebuilts\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/third_party/prebuilts\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -776,7 +776,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/3p_prebuilts/contents.json",
+      "[START_DIR]/fuchsia-manifest/contents.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -852,7 +852,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/3p_prebuilts/data/bar.txt",
+      "[START_DIR]/fuchsia-manifest/data/bar.txt",
       "[CLEANUP]/3p_prebuilts.staging_tmp_1/baz"
     ],
     "infra_step": true,
@@ -881,7 +881,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/3p_prebuilts/data/foo.json",
+      "[START_DIR]/fuchsia-manifest/data/foo.json",
       "[CLEANUP]/3p_prebuilts.staging_tmp_1/baz"
     ],
     "infra_step": true,
@@ -904,7 +904,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/3p_prebuilts/generate.sh",
+      "[START_DIR]/fuchsia-manifest/generate.sh",
       "[CLEANUP]/3p_prebuilts.output_tmp_1"
     ],
     "cwd": "[CLEANUP]/3p_prebuilts.staging_tmp_1",

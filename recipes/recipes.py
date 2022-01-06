@@ -16,7 +16,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -47,8 +46,7 @@ def RunSteps(api, props):
     api.build_input_resolver.resolve()
 
     with api.context(infra_steps=True):
-        api.checkout.with_options(
-            path=api.path["start_dir"],
+        checkout_dir = api.checkout.with_options(
             manifest=props.manifest,
             remote=props.remote,
             project=props.project,
@@ -56,7 +54,7 @@ def RunSteps(api, props):
             skip_patch_projects=(),
         )
 
-    recipes_path = api.path["start_dir"].join("infra", "recipes")
+    recipes_path = checkout_dir.join("infra", "recipes")
 
     if props.check_deps:
         with api.context(cwd=recipes_path):

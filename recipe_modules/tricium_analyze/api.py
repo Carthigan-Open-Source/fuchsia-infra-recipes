@@ -747,7 +747,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     self.m.step.active_result.presentation.status = "WARNING"
                 errors = self._parse_warnings(warnings_file)
 
-                self.m.path.mock_add_paths("[START_DIR]/path/to/file.cpp")
+                self.m.path.mock_add_paths(
+                    self.checkout.root_dir.join("path", "to", "file.cpp")
+                )
                 # We iterate through all produced error sets...
                 for check in errors:
                     # ...and for each check, iterate through all the errors it produced...

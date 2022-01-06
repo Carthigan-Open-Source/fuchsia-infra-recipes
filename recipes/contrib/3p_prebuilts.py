@@ -65,9 +65,7 @@ CONTENTS_JSON_TEST_DATA = [
 def RunSteps(
     api, project, manifest, remote, content_manifest, packing_script, cipd_pkg_name
 ):
-    checkout_root = api.path["start_dir"].join("3p_prebuilts")
-    api.checkout.with_options(
-        path=checkout_root,
+    checkout_root = api.checkout.with_options(
         manifest=manifest,
         remote=remote,
         project=project,

@@ -208,7 +208,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia-infra-recipes"
     ],
     "infra_step": true,
     "luci_context": {
@@ -239,6 +239,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -294,6 +295,7 @@
       "https://fuchsia.googlesource.com/infra/recipes",
       "main"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -332,6 +334,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -374,6 +377,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -405,6 +409,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -445,8 +450,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia-infra-recipes"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -477,6 +483,7 @@
       "manifest/minimal",
       "https://fuchsia.googlesource.com/infra/recipes"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -506,6 +513,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -537,6 +545,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -565,6 +574,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -601,6 +611,7 @@
       "main",
       "refs/changes/00/100/7"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -629,6 +640,7 @@
       "/path/to/tmp/json",
       "infra/recipes"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -651,7 +663,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"infra/recipes\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/infra/recipes\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-infra-recipes/infra/recipes\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"infra/recipes\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/infra/recipes\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -666,7 +678,7 @@
       "rev-parse",
       "origin/main"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes/infra/recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -692,9 +704,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/infra/recipes/patches.json",
+      "[START_DIR]/fuchsia-infra-recipes/infra/recipes/patches.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -723,7 +736,7 @@
       "-n",
       "10"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes/infra/recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -751,8 +764,9 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "env": {
-      "HOME": "[START_DIR]",
+      "HOME": "[START_DIR]/fuchsia-infra-recipes",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -775,12 +789,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]/infra/recipes/scripts/cleanup_deps.py",
+      "[START_DIR]/fuchsia-infra-recipes/infra/recipes/scripts/cleanup_deps.py",
       "--check",
       "--json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes/infra/recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -801,12 +815,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]/infra/recipes/recipes.py",
+      "[START_DIR]/fuchsia-infra-recipes/infra/recipes/recipes.py",
       "lint",
       "--allowlist",
       "^pipes$"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes/infra/recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -823,11 +837,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/infra/recipes/recipes.py",
+      "[START_DIR]/fuchsia-infra-recipes/infra/recipes/recipes.py",
       "test",
       "run"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes/infra/recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -940,7 +954,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/infra/recipes/recipes",
+      "[START_DIR]/fuchsia-infra-recipes/infra/recipes/recipes",
       "--recursive"
     ],
     "infra_step": true,
@@ -959,10 +973,10 @@
     "name": "get_affected_recipes.ls-recipes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/foo@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/fuchsia.py@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/recipes.py@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/sdk.expected@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-infra-recipes/infra/recipes/recipes/foo@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-infra-recipes/infra/recipes/recipes/fuchsia.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-infra-recipes/infra/recipes/recipes/recipes.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-infra-recipes/infra/recipes/recipes/sdk.expected@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -976,7 +990,7 @@
       "-z",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes/infra/recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1005,7 +1019,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/infra/recipes/recipes.py",
+      "[START_DIR]/fuchsia-infra-recipes/infra/recipes/recipes.py",
       "analyze",
       "{\"files\": [\"recipes/fuchsia.py\", \"recipes/foo\", \"recipes/non_expected_json_file.json\"], \"recipes\": [\"fuchsia\", \"recipes\"]}",
       "/path/to/tmp/json"
@@ -1067,7 +1081,7 @@
       "-predicate",
       "{\"builder\": {\"bucket\": \"try\", \"builder\": \"secret-tryjob\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes/infra/recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {

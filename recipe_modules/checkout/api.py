@@ -284,8 +284,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 manifest/minimal).
             remote (str): A URL to the remote repository which Jiri will be
                 pointed at.
-            path (Path or None): Path to a directory in which to check out
-                Fuchsia.
             project (str): The name that jiri should assign to the project.
             is_release_version (bool): Whether the checkout is a release
                 version.
@@ -298,7 +296,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         Returns:
             A _CheckoutResults containing details of the checkout.
         """
-        if not path:
+        if path is None:
             path = self.m.path["start_dir"].join("fuchsia")
             if use_incremental_cache:
                 path = self.m.path["cache"].join("incremental")
@@ -317,9 +315,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             cache_ctx = contextlib.nullcontext()
         with cache_ctx:
             self.with_options(
-                path,
-                manifest,
-                remote,
+                manifest=manifest,
+                remote=remote,
+                path=path,
                 project=project,
                 timeout_secs=timeout_secs,
                 use_incremental_cache=use_incremental_cache,
@@ -356,7 +354,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         return checkout_result
 
     @_nest
-    def with_options(self, path, *args, **kwargs):
+    def with_options(self, remote, path=None, **kwargs):
         """Wrapper to avoid deeply nesting the function body.
 
         Only context manager-related logic should go in this function. All
@@ -364,15 +362,20 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Args: see _with_options().
         """
+        if path is None:
+            url = urlparse(remote)
+            dirname = url.netloc.split(".")[0] + url.path.replace("/", "-")
+            path = self.m.path["start_dir"].join(dirname)
         self.m.file.ensure_directory("ensure checkout dir", path)
+
         with self.m.context(infra_steps=True, cwd=path):
-            return self._with_options(path, *args, **kwargs)
+            return self._with_options(remote=remote, path=path, **kwargs)
 
     def _with_options(
         self,
-        path,
         manifest,
         remote,
+        path=None,
         project=None,
         attributes=(),
         build_input=None,
@@ -390,9 +393,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         gitiles_commit from the property.
 
         Args:
-            path (Path): The Fuchsia checkout root.
             manifest (str): Relative path to the manifest in the remote repository.
             remote (str): URL to the remote repository.
+            path (Path): The Fuchsia checkout root. If unset, a dedicated
+                checkout directory will be created and returned.
             project (str): The name that jiri should assign to the project.
             attributes (seq(str)): A list of jiri manifest attributes; projects or
                 packages with matching attributes - otherwise regarded as optional -
@@ -415,9 +419,16 @@ class CheckoutApi(recipe_api.RecipeApi):
             min_rebase_distance (int): The minimum number of revisions needed
                 between the cached checkout revision and HEAD to trigger a
                 rebase to HEAD. Ignored if use_incremental_cache is False.
+
+        Returns: A Path to the checkout root.
         """
         assert manifest, "'manifest' must be set"
         assert remote, "'remote' must be set"
+
+        if path == self.m.path["start_dir"]:
+            # start_dir tends to be a dumping ground, so to keep the checkout
+            # clean it's best to use a dedicated directory.
+            raise ValueError("checkout must not be rooted at start_dir")
 
         build_input = build_input or self.m.buildbucket.build.input
         if self._gitiles_commit:
@@ -639,6 +650,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         # This information is consumed by a variety of incremental builder
         # dashboards.
         self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
+
+        return path
 
     def project(self, project_name, checkout_root=None, **kwargs):
         """Returns metadata for a project in the checkout.

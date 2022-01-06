@@ -17,7 +17,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/checkout"
     ],
     "infra_step": true,
     "luci_context": {
@@ -55,6 +55,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -97,6 +98,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -128,6 +130,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -168,6 +171,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -223,6 +227,7 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "main"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -261,6 +266,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -303,6 +309,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -334,6 +341,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -374,8 +382,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/checkout"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -408,6 +417,7 @@
       "minimal",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -437,6 +447,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -468,6 +479,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -497,6 +509,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -533,6 +546,7 @@
       "main",
       "refs/changes/00/100/3"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -561,6 +575,7 @@
       "/path/to/tmp/json",
       "fuchsia"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -583,7 +598,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/checkout/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -598,7 +613,7 @@
       "rev-parse",
       "origin/main"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/checkout/fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -624,9 +639,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/patches.json",
+      "[START_DIR]/checkout/fuchsia/patches.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -655,7 +671,7 @@
       "-n",
       "10"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/checkout/fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -684,8 +700,9 @@
       "-hook-timeout=9",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
-      "HOME": "[START_DIR]",
+      "HOME": "[START_DIR]/checkout",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -716,6 +733,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -745,6 +763,7 @@
       "-j=8",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -774,6 +793,7 @@
       "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -801,6 +821,7 @@
       "-time",
       "-j=8"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -904,9 +925,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fint_params/tricium.textproto",
+      "[START_DIR]/checkout/fint_params/tricium.textproto",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -945,6 +967,7 @@
       "/path/to/tmp/json",
       "fuchsia"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -963,7 +986,7 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/checkout/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -979,7 +1002,7 @@
       "-z",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/checkout/fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1004,10 +1027,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tools/integration/bootstrap.sh",
+      "[START_DIR]/checkout/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1030,10 +1054,11 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/fint_params/tricium.textproto",
+      "[START_DIR]/checkout/fint_params/tricium.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/checkout\"\nbuild_dir: \"[START_DIR]/checkout/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -1050,8 +1075,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/checkout\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/checkout/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/foo.cc\"@@@",
@@ -1075,6 +1100,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1116,9 +1142,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
+      "[START_DIR]/checkout/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1154,9 +1181,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tests.json",
+      "[START_DIR]/checkout/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1184,9 +1212,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/rbe_config.json",
+      "[START_DIR]/checkout/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1221,14 +1250,15 @@
   {
     "cmd": [
       "python3",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/checkout/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/checkout/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1263,10 +1293,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
-      "--re_proxy=[START_DIR]/out/not-default/linux_x64/reproxy",
-      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+      "[START_DIR]/checkout/out/not-default/linux_x64/bootstrap",
+      "--re_proxy=[START_DIR]/checkout/out/not-default/linux_x64/reproxy",
+      "--cfg=[START_DIR]/checkout/path/to/rbe/config.cfg"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1303,10 +1334,11 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
-      "[START_DIR]/fint_params/tricium.textproto",
+      "[START_DIR]/checkout/fint_params/tricium.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/checkout\"\nbuild_dir: \"[START_DIR]/checkout/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1337,8 +1369,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint build`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/checkout\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/checkout/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/foo.cc\"@@@",
@@ -1360,10 +1392,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "[START_DIR]/checkout/out/not-default/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/checkout/path/to/rbe/config.cfg"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1406,6 +1439,7 @@
       "[CLEANUP]/rbe_tmp_1/bootstrap.WARNING",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1450,6 +1484,7 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.txt",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1494,6 +1529,7 @@
       "[CLEANUP]/rbe_tmp_1/reproxy.WARNING",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1538,6 +1574,7 @@
       "[CLEANUP]/rbe_tmp_1/reproxy_outerr.log",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1582,6 +1619,7 @@
       "[CLEANUP]/rbe_tmp_1/rewrapper.WARNING",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1626,6 +1664,7 @@
       "[CLEANUP]/rbe_tmp_1",
       "*.rrpl"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1670,6 +1709,7 @@
       "[CLEANUP]/rbe_tmp_1/reproxy_2021-10-16_22_52_23.rrpl",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1714,6 +1754,7 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.pb",
       "/path/to/tmp/pb"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1772,6 +1813,7 @@
       "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1827,6 +1869,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1871,6 +1914,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1919,6 +1963,7 @@
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1973,15 +2018,16 @@
   {
     "cmd": [
       "python3",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/checkout/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
-      "[START_DIR]/out/not-default/linux_x64/jsonstatus"
+      "[START_DIR]/checkout/out/not-default/linux_x64/jsonstatus"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/checkout/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -2020,14 +2066,15 @@
   {
     "cmd": [
       "python3",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/checkout/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/checkout/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -2055,14 +2102,15 @@
   {
     "cmd": [
       "python3",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/checkout/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/checkout/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -2098,6 +2146,7 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2130,9 +2179,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "[START_DIR]/checkout/out/not-default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2170,6 +2220,7 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}"
     ],
+    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2202,6 +2253,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2270,6 +2322,7 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2296,6 +2349,7 @@
       "-time",
       "-j=8"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2325,9 +2379,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.cml",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.cml",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2357,6 +2442,7 @@
       "--",
       "path/to/file.cml"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2382,9 +2468,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.cpp",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.cpp",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2414,6 +2531,7 @@
       "--",
       "path/to/file.cpp"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2439,9 +2557,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.go",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.go",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2471,6 +2620,7 @@
       "--",
       "path/to/file.go"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2496,9 +2646,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.gn",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.gn",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2528,6 +2709,7 @@
       "--",
       "path/to/file.gn"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2553,9 +2735,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.dart",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (5)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.dart",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2585,6 +2798,7 @@
       "--",
       "path/to/file.dart"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2610,9 +2824,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.md",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (6)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.md",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2642,6 +2887,7 @@
       "--",
       "path/to/file.md"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2667,9 +2913,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.rs",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (7)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.rs",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2699,6 +2976,7 @@
       "--",
       "path/to/file.rs"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2724,9 +3002,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.py",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (8)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.py",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2756,6 +3065,7 @@
       "--",
       "path/to/file.py"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2781,9 +3091,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.o",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (9)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.o",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2813,6 +3154,7 @@
       "--",
       "path/to/file.o"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2838,9 +3180,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.fidl",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (10)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.fidl",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2870,6 +3243,7 @@
       "--",
       "path/to/file.fidl"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2895,9 +3269,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.test.fidl",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (11)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.test.fidl",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2927,6 +3332,7 @@
       "--",
       "path/to/file.test.fidl"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -2952,9 +3358,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/file.triage",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (12)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/path/to/file.triage",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2984,6 +3421,7 @@
       "--",
       "path/to/file.triage"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -3002,6 +3440,36 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/checkout/tools/mdlint/rules/respectful_code_words.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for inclusivity.reading inclusive words file (13)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "run luci analyzers"
   },
@@ -3015,8 +3483,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/tricium/data"
+      "[START_DIR]/checkout/tricium/data"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3044,8 +3513,9 @@
       "/path/to/tmp/json",
       "copy",
       "{\n  \"commitMessage\": \"[foo] Add tests\",\n  \"files\": [\n    {\n      \"path\": \"path/to/file.cml\"\n    },\n    {\n      \"path\": \"path/to/file.cpp\"\n    },\n    {\n      \"path\": \"path/to/file.go\"\n    },\n    {\n      \"path\": \"path/to/file.gn\"\n    },\n    {\n      \"path\": \"path/to/file.dart\"\n    },\n    {\n      \"path\": \"path/to/file.md\"\n    },\n    {\n      \"path\": \"path/to/file.rs\"\n    },\n    {\n      \"path\": \"path/to/file.py\"\n    },\n    {\n      \"path\": \"path/to/file.o\"\n    },\n    {\n      \"path\": \"path/to/file.fidl\"\n    },\n    {\n      \"path\": \"path/to/file.test.fidl\"\n    },\n    {\n      \"path\": \"path/to/file.triage\"\n    }\n  ]\n}",
-      "[START_DIR]/tricium/data/files.json"
+      "[START_DIR]/checkout/tricium/data/files.json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3129,6 +3599,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -3161,7 +3632,7 @@
     "cmd": [
       "[CLEANUP]/Spellchecker/package/spellchecker",
       "-input",
-      "[START_DIR]",
+      "[START_DIR]/checkout",
       "-output",
       "[CLEANUP]/Spellchecker/out"
     ],
@@ -3181,7 +3652,7 @@
     "name": "run luci analyzers.Spellchecker.run analyzer",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@cmd@[CLEANUP]/Spellchecker/package/spellchecker -input [START_DIR] -output [CLEANUP]/Spellchecker/out@@@",
+      "@@@STEP_LOG_LINE@cmd@[CLEANUP]/Spellchecker/package/spellchecker -input [START_DIR]/checkout -output [CLEANUP]/Spellchecker/out@@@",
       "@@@STEP_LOG_END@cmd@@@"
     ]
   },
@@ -3197,6 +3668,7 @@
       "0777",
       "[CLEANUP]/Spellchecker/out/tricium/data"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3226,6 +3698,7 @@
       "[CLEANUP]/Spellchecker/out/tricium/data/results.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3254,8 +3727,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/tricium"
+      "[START_DIR]/checkout/tricium"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3287,10 +3761,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/fidl-lint",
+      "[START_DIR]/checkout/out/not-default/linux_x64/fidl-lint",
       "--format=json",
       "path/to/file.fidl"
     ],
+    "cwd": "[START_DIR]/checkout",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -3353,7 +3828,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Lint/FidlLint\\\",\\n\\\"endChar\\\": 20,\\n\\\"endLine\\\": 29,\\n\\\"message\\\": \\\"Specify bounds for vector.\\\",\\n\\\"path\\\": \\\"../src/foo.fidl\\\",\\n\\\"startChar\\\": 14,\\n\\\"startLine\\\": 29\\n},\\n{\\n\\\"category\\\": \\\"Lint/FidlLint\\\",\\n\\\"endChar\\\": 29,\\n\\\"endLine\\\": 23,\\n\\\"message\\\": \\\"Structs must be named in UpperCamelCase. Change 'this_is_another_struct' to 'ThisIsAnotherStruct'.\\\",\\n\\\"path\\\": \\\"../zircon/tools/fidl/examples/types.test.fidl\\\",\\n\\\"startChar\\\": 7,\\n\\\"startLine\\\": 23\\n}\\n]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Inclusivity\\\",\\n\\\"message\\\": \\\"Please avoid 'foo'. Suggested replacements: ['bar', 'baz'].\\\\n\\\\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code\\\",\\n\\\"startLine\\\": 1\\n},\\n{\\n\\\"category\\\": \\\"Lint/FidlLint\\\",\\n\\\"endChar\\\": 20,\\n\\\"endLine\\\": 29,\\n\\\"message\\\": \\\"Specify bounds for vector.\\\",\\n\\\"path\\\": \\\"../../src/foo.fidl\\\",\\n\\\"startChar\\\": 14,\\n\\\"startLine\\\": 29\\n},\\n{\\n\\\"category\\\": \\\"Lint/FidlLint\\\",\\n\\\"endChar\\\": 29,\\n\\\"endLine\\\": 23,\\n\\\"message\\\": \\\"Structs must be named in UpperCamelCase. Change 'this_is_another_struct' to 'ThisIsAnotherStruct'.\\\",\\n\\\"path\\\": \\\"../../zircon/tools/fidl/examples/types.test.fidl\\\",\\n\\\"startChar\\\": 7,\\n\\\"startLine\\\": 23\\n}\\n]\\n}\"@@@"
     ]
   },
   {

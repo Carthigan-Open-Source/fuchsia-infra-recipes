@@ -69,7 +69,6 @@ def RunSteps(api, props):
         )
     else:
         checkout = api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"].join("fuchsia"),
             manifest=props.manifest,
             remote=props.remote,
             # TODO(phosek): We should be able to do the following.

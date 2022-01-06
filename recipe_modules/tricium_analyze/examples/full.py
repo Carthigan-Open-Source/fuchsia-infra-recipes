@@ -33,9 +33,12 @@ PROPERTIES = {
 
 def RunSteps(api, enabled_analyzers, suggest_fx):
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path["start_dir"],
         manifest="minimal",
+        path=api.path["start_dir"].join("checkout"),
         remote="https://fuchsia.googlesource.com/fuchsia",
+    )
+    api.path.mock_add_paths(
+        checkout.root_dir.join("tools", "mdlint", "rules", "respectful_code_words.json")
     )
 
     api.tricium_analyze.suggest_fx = suggest_fx
@@ -164,11 +167,11 @@ go: extracting golang.org/x/text v0.3.2
 	"fuchsia.googlesource.com/tools/artifacts": {
 		"unreachable": [
 			{
-				"posn": "[START_DIR]/path/to/file.go:39:2",
+				"posn": "[START_DIR]/checkout/path/to/file.go:39:2",
 				"message": "unreachable code"
 			},
 			{
-				"posn": "[START_DIR]/path/to/other_file.go:10:2",
+				"posn": "[START_DIR]/checkout/path/to/other_file.go:10:2",
 				"message": "unreachable code"
 			}
 		]
@@ -574,28 +577,6 @@ master
     yield (
         api.status_check.test("non_inclusive_word")
         + try_build
-        + api.step_data(
-            "check commit tags.get change details",
-            api.json.output(non_inclusive_commit_message),
-        )
-        + api.step_data(
-            "check for inclusivity.get change diff for path/to/file.md",
-            api.raw_io.stream_output_text(diff.format("path/to/file.md")),
-        )
-        + api.step_data(
-            "check for inclusivity.read path/to/file.md",
-            api.file.read_text(file_contents),
-        )
-    )
-
-    yield (
-        api.status_check.test("non_inclusive_word_with_inclusive_file")
-        + try_build
-        + api.path.exists(
-            api.path["start_dir"].join(
-                "tools", "mdlint", "rules", "respectful_code_words.json"
-            )
-        )
         + api.step_data(
             "check commit tags.get change details",
             api.json.output(non_inclusive_commit_message),

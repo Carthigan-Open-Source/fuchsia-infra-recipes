@@ -17,7 +17,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/checkout"
+      "[START_DIR]/fuchsia-integration"
     ],
     "infra_step": true,
     "name": "checkout.ensure checkout dir",
@@ -33,7 +33,7 @@
       "https://fuchsia.googlesource.com/integration",
       "main"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
@@ -60,7 +60,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.ensure jiri.read manifest",
     "~followup_annotations": [
@@ -91,7 +91,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.ensure jiri.install path/to/jiri.ensure package directory",
     "~followup_annotations": [
@@ -111,7 +111,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.ensure jiri.install path/to/jiri.ensure_installed",
     "~followup_annotations": [
@@ -140,9 +140,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]/checkout"
+      "[START_DIR]/fuchsia-integration"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -161,7 +161,7 @@
       "fuchsia/flower",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -179,7 +179,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.write guard file",
     "~followup_annotations": [
@@ -199,7 +199,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.jiri update",
     "~followup_annotations": [
@@ -216,7 +216,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout.remove guard file",
     "~followup_annotations": [
@@ -365,7 +365,7 @@
       "[CLEANUP]/workdir_tmp_1/test_manifest.json",
       "[CLEANUP]/workdir_tmp_1/test_owners.json"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "find owners"
   },
   {

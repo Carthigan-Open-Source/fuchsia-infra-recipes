@@ -17,7 +17,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia-manifest"
     ],
     "infra_step": true,
     "luci_context": {
@@ -55,6 +55,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -97,6 +98,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -128,6 +130,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -168,6 +171,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -223,6 +227,7 @@
       "https://fuchsia.googlesource.com/manifest",
       "main"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -261,6 +266,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -303,6 +309,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -334,6 +341,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -374,8 +382,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia-manifest"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -408,6 +417,7 @@
       "jiri",
       "https://fuchsia.googlesource.com/manifest"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -437,6 +447,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -468,6 +479,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -496,6 +508,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -532,6 +545,7 @@
       "main",
       "refs/changes/00/100/7"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -560,6 +574,7 @@
       "/path/to/tmp/json",
       "jiri"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -582,7 +597,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"jiri\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/jiri\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-manifest/jiri\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"jiri\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/jiri\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -597,7 +612,7 @@
       "rev-parse",
       "origin/main"
     ],
-    "cwd": "[START_DIR]/jiri",
+    "cwd": "[START_DIR]/fuchsia-manifest/jiri",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -623,9 +638,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/jiri/patches.json",
+      "[START_DIR]/fuchsia-manifest/jiri/patches.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -658,6 +674,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -691,6 +708,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -718,6 +736,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -743,7 +762,7 @@
       "-n",
       "10"
     ],
-    "cwd": "[START_DIR]/jiri",
+    "cwd": "[START_DIR]/fuchsia-manifest/jiri",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -771,8 +790,9 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "env": {
-      "HOME": "[START_DIR]",
+      "HOME": "[START_DIR]/fuchsia-manifest",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -804,6 +824,7 @@
       "/path/to/tmp/json",
       "jiri"
     ],
+    "cwd": "[START_DIR]/fuchsia-manifest",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -826,7 +847,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"jiri\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/jiri\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-manifest/jiri\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"jiri\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/jiri\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -887,7 +908,7 @@
       "build",
       "./..."
     ],
-    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -917,7 +938,7 @@
       "-v",
       "./..."
     ],
-    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -948,7 +969,7 @@
       "-race",
       "./..."
     ],
-    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
@@ -983,7 +1004,7 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "./cmd/jiri"
     ],
-    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -1023,7 +1044,7 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "./cmd/jiri"
     ],
-    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
@@ -1063,7 +1084,7 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "./cmd/jiri"
     ],
-    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
+    "cwd": "[START_DIR]/fuchsia-manifest/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",

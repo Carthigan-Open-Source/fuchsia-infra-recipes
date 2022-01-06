@@ -397,9 +397,7 @@ def RunSteps(api, props):
     if props.owners:
         api.step.empty("owners", step_text=", ".join(props.owners))
 
-    checkout_dir = api.path["start_dir"]
-    api.checkout.with_options(
-        path=checkout_dir,
+    checkout_dir = api.checkout.with_options(
         manifest=props.checkout_manifest,
         remote=props.remote,
         project=props.project,

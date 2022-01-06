@@ -62,9 +62,7 @@ WHERE
 
 
 def RunSteps(api, props):
-    checkout_dir = api.path["start_dir"].join("checkout")
-    api.checkout.with_options(
-        path=checkout_dir,
+    checkout_dir = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
         # No need to fetch CIPD packages, we only need to look at OWNERS

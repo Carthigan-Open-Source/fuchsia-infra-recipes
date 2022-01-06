@@ -75,13 +75,13 @@ def tool_name(pkg_path):
 
 def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, publish):
     with api.context(infra_steps=True):
-        api.checkout.with_options(
-            path=api.path["start_dir"],
+        checkout_dir = api.checkout.with_options(
             manifest=manifest,
             remote=remote,
             project=project,
         )
-        project_info = api.checkout.project(project)
+        with api.context(cwd=checkout_dir):
+            project_info = api.checkout.project(project)
 
     revision = project_info["revision"]
     project_dir = api.path.abs_to_path(project_info["path"])

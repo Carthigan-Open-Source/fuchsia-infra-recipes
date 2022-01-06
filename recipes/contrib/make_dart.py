@@ -36,16 +36,15 @@ TEST_OUTDIR = "TEST_OUTDIR"
 
 
 def RunSteps(api, project, manifest, remote, build_dir):
-    api.checkout.with_options(
+    checkout_dir = api.checkout.with_options(
         build_input=api.buildbucket.build.input,
         manifest=manifest,
-        path=api.path["start_dir"],
         project=project,
         remote=remote,
     )
 
     with api.macos_sdk(), api.context(
-        cwd=api.path["start_dir"].join(build_dir), env={"CI_BUILD": "true"}
+        cwd=checkout_dir.join(build_dir), env={"CI_BUILD": "true"}
     ):
         api.step("fetch dependencies", ["make", "packages"])
         api.step("check formatting", ["make", "fmt"])
