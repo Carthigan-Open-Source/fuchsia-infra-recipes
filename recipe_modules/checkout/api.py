@@ -183,6 +183,10 @@ class _CheckoutResults(object):
                 self._changed_files_cache = (cache_key, changed_files)
         return self._changed_files_cache[1]
 
+    def check_clean(self):
+        with self._api.context(cwd=self._root_dir):
+            self._api.jiri.check_clean()
+
 
 def _nest(func):
     """Nest function call within "checkout" step.
@@ -338,13 +342,18 @@ class CheckoutApi(recipe_api.RecipeApi):
                 release_version = self._get_release_version(path)
                 release_branch = self._get_release_branch()
 
-        return self.CheckoutResults(
+        checkout_result = self.CheckoutResults(
             root_dir=path,
             snapshot_file=snapshot_file,
             release_branch=release_branch,
             release_version=release_version,
             source_info=source_info,
         )
+
+        # Verify the checkout starts in a clean state.
+        checkout_result.check_clean()
+
+        return checkout_result
 
     @_nest
     def with_options(self, path, *args, **kwargs):

@@ -727,12 +727,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             if self.can_exit_early_if_unaffected(checkout) and gn_results.skip_build:
                 return None
 
-            return self._build(
+            build_result = self._build(
                 checkout=checkout,
                 gn_results=gn_results,
                 presentation=presentation,
                 **kwargs
             )
+
+            # Verify the checkout is not dirtied by a build.
+            checkout.check_clean()
+
+            return build_result
 
     def gen(
         self,

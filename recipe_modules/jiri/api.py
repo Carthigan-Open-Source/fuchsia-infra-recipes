@@ -194,6 +194,11 @@ class JiriApi(recipe_api.RecipeApi):
 
         return self._run(*cmd)
 
+    def check_clean(self):
+        """Check whether all repos in the checkout are in a clean state."""
+        cmd = ["check-clean"]
+        return self._run(*cmd)
+
     def update(
         self,
         gc=False,
