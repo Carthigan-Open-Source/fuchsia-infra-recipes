@@ -13,7 +13,7 @@ uses to assign bugs for flaky tests to the tests' owners and put the bugs in
 the appropriate components.
 """
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.test_owners import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -31,16 +31,7 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "owners_gcs_bucket": Property(kind=str, help="GCS bucket to upload test owners to"),
-    "owners_gcs_path": Property(
-        kind=str,
-        help="Path within `owners_gcs_bucket` to upload the test owners manifest to",
-    ),
-    "dry_run": Property(kind=bool, help="Don't upload results to GCS", default=False),
-}
+PROPERTIES = InputProperties
 
 BIGQUERY_PROJECT = "fuchsia-infra"
 
@@ -70,12 +61,12 @@ WHERE
 """
 
 
-def RunSteps(api, manifest, remote, owners_gcs_bucket, owners_gcs_path, dry_run):
+def RunSteps(api, props):
     checkout_dir = api.path["start_dir"].join("checkout")
     api.checkout.with_options(
         path=checkout_dir,
-        manifest=manifest,
-        remote=remote,
+        manifest=props.manifest,
+        remote=props.remote,
         # No need to fetch CIPD packages, we only need to look at OWNERS
         # files and those are always checked into git.
         fetch_packages=False,
@@ -89,7 +80,7 @@ def RunSteps(api, manifest, remote, owners_gcs_bucket, owners_gcs_path, dry_run)
         TEST_NAMES_QUERY,
         test_manifest_path,
     )
-    if dry_run:
+    if props.dry_run:
         api.file.read_text("log test_manifest.json", test_manifest_path)
 
     owners_path = workdir.join("test_owners.json")
@@ -124,12 +115,12 @@ def RunSteps(api, manifest, remote, owners_gcs_bucket, owners_gcs_path, dry_run)
             row.update(test)
             bq_rows.append(row)
 
-    if not dry_run:
+    if not props.dry_run:
         api.gsutil.upload(
             name="upload to GCS",
             src=owners_path,
-            bucket=owners_gcs_bucket,
-            dst=owners_gcs_path,
+            bucket=props.owners_gcs_bucket,
+            dst=props.owners_gcs_path,
         )
         api.bqupload.insert(
             "upload to bigquery",
