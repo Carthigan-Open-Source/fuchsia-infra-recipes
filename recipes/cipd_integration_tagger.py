@@ -13,7 +13,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/status_check",
     "recipe_engine/cipd",
-    "recipe_engine/path",
+    "recipe_engine/context",
     "recipe_engine/properties",
 ]
 
@@ -41,26 +41,26 @@ def RunSteps(api, manifest, remote, packages, ref):
     # Fuchsia. Jiri doesn't currently expose this as an explicit option, it
     # may be possible to do it by running int + import + using remote
     # manifests.
-    api.checkout.fuchsia_with_options(
+    checkout = api.checkout.fuchsia_with_options(
         manifest=manifest,
-        path=api.path["start_dir"],
         remote=remote,
     )
 
-    package_data = api.jiri.package(packages).json.output
+    with api.context(cwd=checkout.root_dir):
+        package_data = api.jiri.package(packages).json.output
 
-    for package in package_data:
-        platforms = package.get("platforms", None)
-        if not platforms:
-            api.cipd.set_ref(
-                package_name=package["name"], version=package["version"], refs=[ref]
-            )
-            continue
-        for platform in platforms:
-            package_name = package["name"].replace("${platform}", platform)
-            api.cipd.set_ref(
-                package_name=package_name, version=package["version"], refs=[ref]
-            )
+        for package in package_data:
+            platforms = package.get("platforms", None)
+            if not platforms:
+                api.cipd.set_ref(
+                    package_name=package["name"], version=package["version"], refs=[ref]
+                )
+                continue
+            for platform in platforms:
+                package_name = package["name"].replace("${platform}", platform)
+                api.cipd.set_ref(
+                    package_name=package_name, version=package["version"], refs=[ref]
+                )
 
 
 def GenTests(api):
