@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/status_check",
     "recipe_engine/cipd",
-    "recipe_engine/path",
     "recipe_engine/properties",
 ]
 
@@ -43,7 +42,6 @@ def RunSteps(api, manifest, remote, packages, ref):
     # manifests.
     api.checkout.fuchsia_with_options(
         manifest=manifest,
-        path=api.path["start_dir"],
         remote=remote,
     )
 
