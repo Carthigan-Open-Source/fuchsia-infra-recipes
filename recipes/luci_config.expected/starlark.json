@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia-infra-config"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,6 +38,7 @@
       "git",
       "init"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -64,6 +65,7 @@
       "origin",
       "https://fuchsia.googlesource.com/infra/config"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -89,6 +91,7 @@
       "fetch.uriprotocols",
       "https"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -125,6 +128,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -155,6 +159,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-infra-config"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -315,8 +320,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/.git/objects/info"
+      "[START_DIR]/fuchsia-infra-config/.git/objects/info"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -344,8 +350,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-infra-config/objects\n",
-      "[START_DIR]/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-infra-config/.git/objects/info/alternates"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -376,6 +383,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -401,6 +409,7 @@
       "--tags",
       "origin"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -426,6 +435,7 @@
       "-f",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -450,6 +460,7 @@
       "rev-parse",
       "HEAD"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -476,6 +487,7 @@
       "-d",
       "-x"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -507,6 +519,7 @@
       "submodule",
       "sync"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -534,6 +547,7 @@
       "--jobs",
       "4"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -586,7 +600,7 @@
       "-root",
       "[CLEANUP]/lucicfg_tmp_1",
       "-ensure-file",
-      "[START_DIR]/cipd.ensure",
+      "[START_DIR]/fuchsia-infra-config/cipd.ensure",
       "-max-threads",
       "0",
       "-json-output",
@@ -622,7 +636,7 @@
       "validate",
       "-strict",
       "-fail-on-warnings",
-      "[START_DIR]/main.star"
+      "[START_DIR]/fuchsia-infra-config/main.star"
     ],
     "luci_context": {
       "realm": {
@@ -647,7 +661,7 @@
       "validate",
       "-strict",
       "-fail-on-warnings",
-      "[START_DIR]/dev.star"
+      "[START_DIR]/fuchsia-infra-config/dev.star"
     ],
     "luci_context": {
       "realm": {
@@ -685,7 +699,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/generated"
+      "[START_DIR]/fuchsia-infra-config/generated"
     ],
     "infra_step": true,
     "luci_context": {
@@ -703,9 +717,9 @@
     "name": "check for config deployment race conditions.find projects",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/generated/foo.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/generated/fuchsia@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/generated/fuchsia_internal@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-infra-config/generated/foo.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-infra-config/generated/fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-infra-config/generated/fuchsia_internal@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -780,7 +794,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/generated/fuchsia/luci/cr-buildbucket.cfg",
+      "[START_DIR]/fuchsia-infra-config/generated/fuchsia/luci/cr-buildbucket.cfg",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -881,7 +895,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/generated/fuchsia_internal/luci/cr-buildbucket.cfg",
+      "[START_DIR]/fuchsia-infra-config/generated/fuchsia_internal/luci/cr-buildbucket.cfg",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -911,7 +925,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/generated/fuchsia/luci/commit-queue.cfg",
+      "[START_DIR]/fuchsia-infra-config/generated/fuchsia/luci/commit-queue.cfg",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1004,7 +1018,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/generated/fuchsia_internal/luci/commit-queue.cfg",
+      "[START_DIR]/fuchsia-infra-config/generated/fuchsia_internal/luci/commit-queue.cfg",
       "/path/to/tmp/"
     ],
     "infra_step": true,

@@ -19,7 +19,6 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/futures",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -37,10 +36,7 @@ def RunSteps(api, repo, dry_run):
     # Resolve the build input to always contain a Gitiles commit.
     api.build_input_resolver.resolve(default_project_url=repo)
 
-    salt_path = api.path["start_dir"].join("salt")
-    revision = api.git.checkout_from_build_input(
-        path=salt_path, repo=repo, rebase_merges=True
-    )
+    salt_path, revision = api.git.checkout_from_build_input(repo, rebase_merges=True)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):
@@ -95,7 +91,7 @@ def RunSteps(api, repo, dry_run):
 
         api.futures.wait(builds)
 
-        if any([not build.result() for build in builds]):
+        if any(not build.result() for build in builds):
             raise api.step.StepFailure("BUILDS FAILED")
 
 

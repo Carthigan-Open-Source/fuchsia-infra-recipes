@@ -69,10 +69,8 @@ def RunSteps(api, repository, revision, dry_run):
             revision = "main"
 
     # Fetch gclient.
-    with api.step.nest("fetch gclient"):
-        depot_tools_path = api.path["start_dir"].join("depot_tools")
-        with api.context(infra_steps=True):
-            api.git.checkout(DEPOT_TOOLS_GIT, depot_tools_path)
+    with api.step.nest("fetch gclient"), api.context(infra_steps=True):
+        depot_tools_path, _ = api.git.checkout(DEPOT_TOOLS_GIT)
     # Fetch goma-client
     with api.step.nest("fetch goma-client"):
         goma_client_path = api.path["start_dir"].join("goma")

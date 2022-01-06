@@ -32,8 +32,6 @@ RUST_PKG = ("fuchsia/third_party/rust/${platform}", "latest")
 
 
 def RunSteps(api, props):
-    dir_name = props.remote.split("/")[-1]
-    src_dir = api.path["start_dir"].join(dir_name)
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
@@ -41,10 +39,7 @@ def RunSteps(api, props):
             pkgs.add_package(*pkg)
         api.cipd.ensure(cipd_dir, pkgs)
 
-    revision = api.git.checkout_from_build_input(
-        repo=props.remote,
-        path=src_dir,
-    )
+    src_dir, revision = api.git.checkout_from_build_input(props.remote)
 
     install_dir = api.path["start_dir"].join("install")
     with api.step.nest("build"), api.macos_sdk(), api.context(

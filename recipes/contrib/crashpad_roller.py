@@ -160,16 +160,10 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
 
     # Only check for sub-dependency changes if Crashpad's revision has been updated
     if updated_deps:
-        tmp_dir = api.path.mkdtemp("git_checkout")
-        crashpad_dir = tmp_dir.join("crashpad")
-        crashpad_deps_path = crashpad_dir.join("DEPS")
         # Checkout the Crashpad revision that we are rolling to in order to view
         # its sub-dependencies which are defined in the Crashpad repo's DEPS file
-        api.git.checkout(
-            url=CRASHPAD_REMOTE,
-            path=crashpad_dir,
-            ref=crashpad_revision,
-        )
+        crashpad_dir, _ = api.git.checkout(CRASHPAD_REMOTE, ref=crashpad_revision)
+        crashpad_deps_path = crashpad_dir.join("DEPS")
         mini_chromium_revision = extract_revision_from_deps(
             api, crashpad_deps_path, "mini_chromium"
         )

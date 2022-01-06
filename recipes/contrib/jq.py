@@ -45,7 +45,6 @@ LINUX_SYSROOT_PKG = (
 
 def RunSteps(api, props):
     cipd_dir = api.path["start_dir"].join("cipd")
-    src_dir = api.path["start_dir"].join("jq")
     with api.context(infra_steps=True):
         to_ensure = list(CIPD_DEPENDENCIES)
         if api.platform.is_linux:
@@ -56,8 +55,8 @@ def RunSteps(api, props):
             pkgs.add_package(*pkg)
         api.cipd.ensure(cipd_dir, pkgs)
 
-    revision = api.git.checkout_from_build_input(
-        repo=JQ_REPO_URL, path=src_dir, recursive=True, submodules=True
+    src_dir, revision = api.git.checkout_from_build_input(
+        JQ_REPO_URL, recursive=True, submodules=True
     )
 
     install_dir = api.path["start_dir"].join("install")

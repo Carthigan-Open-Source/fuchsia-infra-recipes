@@ -32,7 +32,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia-integration"
     ],
     "infra_step": true,
     "name": "checkout base revision.makedirs",
@@ -45,6 +45,7 @@
       "git",
       "init"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.git init",
     "~followup_annotations": [
@@ -59,6 +60,7 @@
       "origin",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.git remote",
     "~followup_annotations": [
@@ -72,6 +74,7 @@
       "fetch.uriprotocols",
       "https"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.set fetch.uriprotocols",
     "~followup_annotations": [
@@ -86,6 +89,7 @@
       "origin",
       "h3ll0"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.git fetch",
     "~followup_annotations": [
@@ -99,6 +103,7 @@
       "-f",
       "FETCH_HEAD"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.git checkout",
     "~followup_annotations": [
@@ -111,6 +116,7 @@
       "rev-parse",
       "HEAD"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.git rev-parse",
     "~followup_annotations": [
@@ -125,6 +131,7 @@
       "-d",
       "-x"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.git clean",
     "~followup_annotations": [
@@ -144,6 +151,7 @@
       "submodule",
       "sync"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.submodule.git submodule sync",
     "~followup_annotations": [
@@ -159,6 +167,7 @@
       "--jobs",
       "4"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "checkout base revision.submodule.git submodule update",
     "~followup_annotations": [
@@ -180,6 +189,7 @@
       "--exact-match",
       "h3ll0"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "resolve release version.ref to release version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

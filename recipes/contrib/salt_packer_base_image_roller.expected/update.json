@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/salt"
+      "[START_DIR]/fuchsia-infra-salt"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -65,7 +65,7 @@
       "origin",
       "https://fuchsia.googlesource.com/infra/salt"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -91,7 +91,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -128,7 +128,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -159,7 +159,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-infra-salt"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -320,9 +320,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/salt/.git/objects/info"
+      "[START_DIR]/fuchsia-infra-salt/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -350,9 +350,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-infra-salt/objects\n",
-      "[START_DIR]/salt/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-infra-salt/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -383,7 +383,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -409,7 +409,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -435,7 +435,7 @@
       "-f",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -460,7 +460,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -487,7 +487,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -519,7 +519,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -547,7 +547,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -573,7 +573,7 @@
       "--short",
       "deadbeef"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -596,7 +596,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/salt/packer/template.json",
+      "[START_DIR]/fuchsia-infra-salt/packer/template.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -785,7 +785,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\n  \"builders\": [\n    {\n      \"name\": \"needs_update\", \n      \"source_image\": \"new\", \n      \"source_image_family\": \"bar\", \n      \"source_image_project_id\": \"foo\"\n    }\n  ]\n}",
-      "[START_DIR]/salt/packer/template.json"
+      "[START_DIR]/fuchsia-infra-salt/packer/template.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -821,7 +821,7 @@
       "validate",
       "-var",
       "revision=",
-      "[START_DIR]/salt/packer/template.json"
+      "[START_DIR]/fuchsia-infra-salt/packer/template.json"
     ],
     "env": {
       "CHECKPOINT_DISABLE": "1",
@@ -850,7 +850,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -875,7 +875,7 @@
       "add",
       "--update"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -897,7 +897,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -927,7 +927,7 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -966,7 +966,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder########"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1000,7 +1000,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1043,7 +1043,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1075,7 +1075,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1116,7 +1116,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1156,7 +1156,7 @@
       "Rolling Salt Packer Base Images:\n\nneeds_update: old -> new\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1181,7 +1181,7 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
-    "cwd": "[START_DIR]/salt",
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {

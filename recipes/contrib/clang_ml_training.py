@@ -42,17 +42,12 @@ def RunSteps(api, props):
     props.step_iterations = props.step_iterations or 1000
     props.total_iterations = props.total_iterations or 3000
 
-    with api.step.nest("ml-compiler-opt"):
-        ml_compiler_opt_dir = api.path["start_dir"].join("ml-compiler-opt")
-
-        with api.step.nest("git"), api.context(infra_steps=True):
-            api.git.checkout(
-                "https://github.com/google/ml-compiler-opt",
-                path=ml_compiler_opt_dir,
-                ref="64624883b15c122bb0ffe9b1d123660c2a67a16d",
-            )
-
-        compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
+    with api.step.nest("git"), api.context(infra_steps=True):
+        ml_compiler_opt_dir, _ = api.git.checkout(
+            "https://github.com/google/ml-compiler-opt",
+            ref="64624883b15c122bb0ffe9b1d123660c2a67a16d",
+        )
+    compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
     if (
         props.clang_cas_digest
@@ -107,15 +102,12 @@ def RunSteps(api, props):
             clang_version = package_data[0]["version"].split(":", 1)[1]
 
         with api.step.nest("llvm"):
-            llvm_dir = api.path["start_dir"].join("llvm")
-            llvm_project_dir = llvm_dir.join("llvm-project")
-
             with api.step.nest("git"), api.context(infra_steps=True):
-                api.git.checkout(
-                    "https://llvm.googlesource.com/llvm-project",
-                    path=llvm_project_dir,
-                    ref=clang_version,
+                llvm_dir, _ = api.git.checkout(
+                    "https://llvm.googlesource.com/llvm-project", ref=clang_version
                 )
+
+            llvm_project_dir = llvm_dir.join("llvm-project")
 
             cipd_dir = api.path["start_dir"].join("cipd")
             pkgs = api.cipd.EnsureFile()

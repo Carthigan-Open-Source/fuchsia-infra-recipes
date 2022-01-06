@@ -45,8 +45,7 @@ def read_revision(api, source):
 def RunSteps(api):
     manifest = Manifest()
 
-    src_dir = api.path["start_dir"].join("ninja")
-    revision = api.git.checkout_from_build_input(src_dir, GIT_URL)
+    src_dir, revision = api.git.checkout_from_build_input(GIT_URL)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
     git_checkout.revision = revision

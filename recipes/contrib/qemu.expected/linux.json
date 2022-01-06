@@ -1621,36 +1621,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/qemu/src"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "qemu.qemu/src",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/qemu/src"
+      "[START_DIR]/fuchsia-third_party-qemu"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1674,7 +1645,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1699,7 +1670,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/qemu"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1723,7 +1694,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1758,7 +1729,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1788,7 +1759,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1938,9 +1909,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/qemu/src/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-qemu/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1967,9 +1938,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu/objects\n",
-      "[START_DIR]/qemu/src/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-third_party-qemu/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1999,7 +1970,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2024,7 +1995,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2048,7 +2019,7 @@
       "-f",
       "75b05681239cb309a23fcb4f8864f177e5aa62da"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2071,7 +2042,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2096,7 +2067,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2126,7 +2097,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2152,7 +2123,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/qemu/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2229,7 +2200,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/qemu/src/configure",
+      "[START_DIR]/fuchsia-third_party-qemu/configure",
       "--disable-attr",
       "--disable-auth-pam",
       "--disable-bochs",
@@ -2389,7 +2360,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/qemu/src/VERSION",
+      "[START_DIR]/fuchsia-third_party-qemu/VERSION",
       "/path/to/tmp/"
     ],
     "env": {

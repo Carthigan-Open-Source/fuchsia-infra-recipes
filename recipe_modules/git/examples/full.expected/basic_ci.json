@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia"
+      "[START_DIR]/fuchsia-fuchsia"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -65,7 +65,7 @@
       "origin",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -91,7 +91,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -118,7 +118,7 @@
       "origin",
       "--recurse-submodules"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -144,7 +144,7 @@
       "-f",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -169,7 +169,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -196,7 +196,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -228,7 +228,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -258,7 +258,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -287,7 +287,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia"
+      "[START_DIR]/fuchsia-fuchsia"
     ],
     "infra_step": true,
     "luci_context": {
@@ -309,7 +309,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -332,7 +332,7 @@
       "origin",
       "https://fuchsia.googlesource.com/fuchsia.git"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -354,7 +354,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -378,7 +378,7 @@
       "main",
       "--recurse-submodules"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -400,7 +400,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -421,7 +421,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -444,7 +444,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -469,7 +469,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -498,7 +498,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "luci_context": {
       "realm": {
         "name": "project:ci"

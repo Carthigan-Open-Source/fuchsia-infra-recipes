@@ -402,7 +402,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/git_checkout_tmp_1/crashpad"
+      "[START_DIR]/fuchsia-third_party-crashpad"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -412,7 +412,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "git init"
   },
   {
@@ -423,7 +423,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/crashpad"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "git remote"
   },
   {
@@ -433,7 +433,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "set fetch.uriprotocols"
   },
   {
@@ -451,7 +451,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "infra_step": true,
     "name": "cache.write guard file",
     "~followup_annotations": [
@@ -470,7 +470,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -554,9 +554,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/git_checkout_tmp_1/crashpad/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-crashpad/.git/objects/info"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -572,9 +572,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad/objects\n",
-      "[CLEANUP]/git_checkout_tmp_1/crashpad/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-third_party-crashpad/.git/objects/info/alternates"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
@@ -593,7 +593,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "infra_step": true,
     "name": "cache.remove guard file",
     "~followup_annotations": [
@@ -608,7 +608,7 @@
       "origin",
       "abc123"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "git fetch"
   },
   {
@@ -618,7 +618,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "git checkout"
   },
   {
@@ -627,7 +627,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "git rev-parse"
   },
   {
@@ -638,7 +638,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "git clean"
   },
   {
@@ -651,7 +651,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -666,7 +666,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
+    "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -680,7 +680,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/git_checkout_tmp_1/crashpad/DEPS",
+      "[START_DIR]/fuchsia-third_party-crashpad/DEPS",
       "/path/to/tmp/"
     ],
     "infra_step": true,

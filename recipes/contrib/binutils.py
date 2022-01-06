@@ -55,9 +55,8 @@ def RunSteps(api):
 
     prod = api.buildbucket.builder_id.bucket == "prod"
 
-    binutils_dir = api.path["start_dir"].join("binutils-gdb")
-    binutils_revision = api.git.checkout_from_build_input(
-        binutils_dir, BINUTILS_GIT, fallback_ref=BINUTILS_REF
+    binutils_dir, binutils_revision = api.git.checkout_from_build_input(
+        BINUTILS_GIT, fallback_ref=BINUTILS_REF
     )
     with api.context(cwd=binutils_dir, infra_steps=True):
         git_url = api.git.get_remote_url(

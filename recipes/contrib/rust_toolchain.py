@@ -92,8 +92,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
             sdk_dir = cipd_dir.join("sdk")
 
     with api.context(infra_steps=True):
-        rust_dir = api.path["start_dir"].join("rust")
-        api.git.checkout(repository, rust_dir, ref=revision, recursive=True)
+        rust_dir, _ = api.git.checkout(repository, ref=revision, recursive=True)
 
     # build rust
     staging_dir = api.path["start_dir"].join("staging")

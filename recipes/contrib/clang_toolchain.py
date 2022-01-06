@@ -76,7 +76,7 @@ def slashes(api, path):
 def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
     zlib_dir = api.path["start_dir"].join("zlib")
     src_dir = zlib_dir.join("src")
-    revision = api.git.checkout(ZLIB_GIT, src_dir, ref="refs/tags/v1.2.11")
+    _, revision = api.git.checkout(ZLIB_GIT, src_dir, ref="refs/tags/v1.2.11")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = ZLIB_GIT
     git_checkout.revision = revision
@@ -147,7 +147,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
 
     libxml2_dir = api.path["start_dir"].join("libxml2")
     src_dir = libxml2_dir.join("src")
-    revision = api.git.checkout(LIBXML2_GIT, src_dir, ref="refs/tags/v2.9.12")
+    _, revision = api.git.checkout(LIBXML2_GIT, path=src_dir, ref="refs/tags/v2.9.12")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = LIBXML2_GIT
     git_checkout.revision = revision
@@ -346,11 +346,8 @@ def RunSteps(
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
-    llvm_dir = api.path["start_dir"].join("llvm-project")
-    revision = api.git.checkout_from_build_input(
-        path=llvm_dir,
-        repo=repository,
-        fallback_ref=revision,
+    llvm_dir, revision = api.git.checkout_from_build_input(
+        repository, fallback_ref=revision
     )
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
     git_checkout.repo_url = repository

@@ -67,7 +67,7 @@ def RunSteps(
     # Checkout Goma source
     go_path_dir = api.path["start_dir"].join("go")
     goma_server_dir = go_path_dir.join("src").join(*(source_root.split("/")))
-    git_revision = api.git.checkout(url=repository, path=goma_server_dir, ref=revision)
+    _, git_revision = api.git.checkout(repository, path=goma_server_dir, ref=revision)
     # Build goma server
     # TODO: Abstract building go tool logic into a fuchsia recipe module.
     with api.step.nest("build gomatools"):

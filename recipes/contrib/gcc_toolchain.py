@@ -76,13 +76,13 @@ def RunSteps(api, props):
 
     with api.context(infra_steps=True):
         with api.step.nest("binutils-gdb"):
-            binutils_revision = api.git.checkout(*projects["binutils-gdb"])
+            _, binutils_revision = api.git.checkout(*projects["binutils-gdb"])
             binutils_pkgversion = "%s %s" % (
                 projects["binutils-gdb"][0],
                 binutils_revision,
             )
         with api.step.nest("gcc"):
-            gcc_revision = api.git.checkout(*projects["gcc"])
+            _, gcc_revision = api.git.checkout(*projects["gcc"])
             gcc_pkgversion = "%s %s" % (projects["gcc"][0], gcc_revision)
 
     with api.step.nest("ensure_packages"):

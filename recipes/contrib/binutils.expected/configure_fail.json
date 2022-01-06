@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/binutils-gdb"
+      "[START_DIR]/gnu-binutils-gdb"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -65,7 +65,7 @@
       "origin",
       "https://gnu.googlesource.com/binutils-gdb"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -91,7 +91,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -128,7 +128,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -159,7 +159,7 @@
       "0777",
       "[CACHE]/git/gnu.googlesource.com-binutils--gdb"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -320,9 +320,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/binutils-gdb/.git/objects/info"
+      "[START_DIR]/gnu-binutils-gdb/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -350,9 +350,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/gnu.googlesource.com-binutils--gdb/objects\n",
-      "[START_DIR]/binutils-gdb/.git/objects/info/alternates"
+      "[START_DIR]/gnu-binutils-gdb/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -383,7 +383,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -409,7 +409,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -435,7 +435,7 @@
       "-f",
       "3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -460,7 +460,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -487,7 +487,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -519,7 +519,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -547,7 +547,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -572,7 +572,7 @@
       "config",
       "remote.origin.url"
     ],
-    "cwd": "[START_DIR]/binutils-gdb",
+    "cwd": "[START_DIR]/gnu-binutils-gdb",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1513,7 +1513,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/binutils-gdb/configure",
+      "[START_DIR]/gnu-binutils-gdb/configure",
       "--with-pkgversion=https://gnu.googlesource.com/binutils-gdb deadbeef",
       "--disable-silent-rules",
       "--prefix=",

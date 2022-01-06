@@ -187,11 +187,9 @@ def RunSteps(
 ):
     api.gcloud("config", "set", "project", project, step_name="set gcloud project")
     # checkout
-    infra_config_dir = api.path["start_dir"].join("config")
+    infra_config_dir, _ = api.git.checkout(repository, submodules=False, cache=False)
     goma_config_dir = infra_config_dir.join(config_root)
-    api.git.checkout(
-        url=repository, path=infra_config_dir, submodules=False, cache=False
-    )
+
     # for recipe tests, add mock files.
     api.path.mock_add_paths(goma_config_dir.join("gke", "rbe-dev", "cluster.yaml"))
     api.path.mock_add_paths(goma_config_dir.join("gke-res", "rbe-dev", "storage.yaml"))

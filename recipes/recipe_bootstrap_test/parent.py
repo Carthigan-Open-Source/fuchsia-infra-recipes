@@ -44,8 +44,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    checkout_dir = api.path["start_dir"].join("infra")
-    api.git.checkout_from_build_input(path=checkout_dir, repo=props.repo)
+    checkout_dir, _ = api.git.checkout_from_build_input(props.repo)
 
     recipe_bootstrap = api.path.mkdtemp("build").join("recipe_bootstrap")
     with api.context(cwd=checkout_dir):

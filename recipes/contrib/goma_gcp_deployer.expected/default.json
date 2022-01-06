@@ -150,7 +150,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/config"
+      "[START_DIR]/fuchsia-infra-config"
     ],
     "infra_step": true,
     "luci_context": {
@@ -172,7 +172,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -195,7 +195,7 @@
       "origin",
       "https://fuchsia.googlesource.com/infra/config"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -217,7 +217,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -240,7 +240,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -262,7 +262,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -283,7 +283,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -306,7 +306,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -331,7 +331,7 @@
       "create",
       "rbe-dev-global-addr",
       "--config",
-      "[START_DIR]/config/goma/gke-res/rbe-dev/global-addr.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/gke-res/rbe-dev/global-addr.yaml"
     ],
     "luci_context": {
       "realm": {
@@ -357,7 +357,7 @@
       "create",
       "rbe-dev-storage",
       "--config",
-      "[START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/gke-res/rbe-dev/storage.yaml"
     ],
     "luci_context": {
       "realm": {
@@ -383,7 +383,7 @@
       "create",
       "rbe-dev",
       "--config",
-      "[START_DIR]/config/goma/gke/rbe-dev/cluster.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/gke/rbe-dev/cluster.yaml"
     ],
     "luci_context": {
       "realm": {
@@ -433,7 +433,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/goma/endpoints/api_config.yaml.in",
+      "[START_DIR]/fuchsia-infra-config/goma/endpoints/api_config.yaml.in",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -449,7 +449,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read input template [START_DIR]/config/goma/endpoints/api_config.yaml.in",
+    "name": "read input template [START_DIR]/fuchsia-infra-config/goma/endpoints/api_config.yaml.in",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@api_config.yaml.in@@@@",
       "@@@STEP_LOG_LINE@api_config.yaml.in@type: google.api.Service@@@",
@@ -630,7 +630,7 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
-      "[START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/gke-res/rbe-dev/storage.yaml"
     ],
     "luci_context": {
       "realm": {
@@ -871,7 +871,7 @@
       "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version/kubectl",
       "apply",
       "-f",
-      "[START_DIR]/config/goma/k8s/rbe-dev/goma"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma"
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
@@ -923,7 +923,7 @@
       "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version/kubectl",
       "apply",
       "-f",
-      "[START_DIR]/config/goma/k8s/rbe-dev/backend-config"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/backend-config"
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
@@ -948,7 +948,7 @@
       "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version/kubectl",
       "apply",
       "-f",
-      "[START_DIR]/config/goma/k8s/rbe-dev/ingress"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/ingress"
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",

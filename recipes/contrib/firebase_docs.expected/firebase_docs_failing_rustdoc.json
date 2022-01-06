@@ -101,7 +101,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/api-docs-resources"
+      "[START_DIR]/fuchsia-api-docs-resources"
     ],
     "infra_step": true,
     "luci_context": {
@@ -126,7 +126,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -152,7 +152,7 @@
       "origin",
       "https://fuchsia.googlesource.com/api-docs-resources"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -177,7 +177,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -213,7 +213,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -244,7 +244,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -400,9 +400,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/api-docs-resources/.git/objects/info"
+      "[START_DIR]/fuchsia-api-docs-resources/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -430,9 +430,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources/objects\n",
-      "[START_DIR]/api-docs-resources/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-api-docs-resources/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -463,7 +463,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -490,7 +490,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -515,7 +515,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -539,7 +539,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -565,7 +565,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -596,7 +596,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -623,7 +623,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/api-docs-resources",
+    "cwd": "[START_DIR]/fuchsia-api-docs-resources",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2544,7 +2544,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/api-docs-resources",
+      "[START_DIR]/fuchsia-api-docs-resources",
       "[START_DIR]/fuchsia/firebase"
     ],
     "infra_step": true,

@@ -23,7 +23,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/depot_tools"
+      "[START_DIR]/chromium-chromium-tools-depot_tools"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -33,7 +33,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "git init"
   },
@@ -45,7 +45,7 @@
       "origin",
       "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "git remote"
   },
@@ -56,7 +56,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "set fetch.uriprotocols"
   },
@@ -75,7 +75,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "cache.write guard file",
     "~followup_annotations": [
@@ -94,7 +94,7 @@
       "0777",
       "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -183,9 +183,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/depot_tools/.git/objects/info"
+      "[START_DIR]/chromium-chromium-tools-depot_tools/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -201,9 +201,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git/objects\n",
-      "[START_DIR]/depot_tools/.git/objects/info/alternates"
+      "[START_DIR]/chromium-chromium-tools-depot_tools/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
@@ -222,7 +222,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "cache.remove guard file",
     "~followup_annotations": [
@@ -237,7 +237,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "git fetch"
   },
@@ -248,7 +248,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "git checkout"
   },
@@ -258,7 +258,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "git rev-parse"
   },
@@ -270,7 +270,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "git clean"
   },
@@ -284,7 +284,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
@@ -300,7 +300,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/depot_tools",
+    "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "submodule.git submodule update",
     "~followup_annotations": [
@@ -334,7 +334,7 @@
     "cwd": "[START_DIR]/breakpad",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/depot_tools"
+        "[START_DIR]/chromium-chromium-tools-depot_tools"
       ]
     },
     "infra_step": true,
@@ -348,7 +348,7 @@
     "cwd": "[START_DIR]/breakpad",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/depot_tools"
+        "[START_DIR]/chromium-chromium-tools-depot_tools"
       ]
     },
     "infra_step": true,
@@ -363,7 +363,7 @@
     "cwd": "[START_DIR]/breakpad/src",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/depot_tools"
+        "[START_DIR]/chromium-chromium-tools-depot_tools"
       ]
     },
     "infra_step": true,
@@ -380,7 +380,7 @@
     "cwd": "[START_DIR]/breakpad/src",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/depot_tools"
+        "[START_DIR]/chromium-chromium-tools-depot_tools"
       ]
     },
     "infra_step": true,
@@ -399,7 +399,7 @@
     "cwd": "[START_DIR]/breakpad/src",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/depot_tools"
+        "[START_DIR]/chromium-chromium-tools-depot_tools"
       ]
     },
     "infra_step": true,
@@ -413,7 +413,7 @@
     "cwd": "[START_DIR]/breakpad/src",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/depot_tools"
+        "[START_DIR]/chromium-chromium-tools-depot_tools"
       ]
     },
     "infra_step": true,

@@ -9,6 +9,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/git",
     "fuchsia/status_check",
+    "recipe_engine/assertions",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -67,8 +68,11 @@ def RunSteps(
         cache=cache,
         depth=depth,
     )
-    api.git.checkout_from_build_input(rebase_merges=True, repo=URL, **checkout_kwargs)
+    api.git.checkout_from_build_input(URL, rebase_merges=True, **checkout_kwargs)
     api.git.checkout(URL + ".git", ref=revision, **checkout_kwargs)
+    # Checkouts should not be allowed to be rooted in start_dir.
+    with api.assertions.assertRaises(ValueError):
+        api.git.checkout(URL, path=api.path["start_dir"])
     api.git.fetch(URL + ".git", refspec=revision, recurse_submodules=False)
     api.git.fetch(all_remotes=True)
 

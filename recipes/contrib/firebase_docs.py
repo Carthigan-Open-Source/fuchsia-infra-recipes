@@ -67,9 +67,8 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
         pkgs.add_package("infra/npm/firebase-tools", "latest")
         api.cipd.ensure(node_modules_dir, pkgs)
 
-    resources_dir = api.path["start_dir"].join("api-docs-resources")
     with api.step.nest("checkout api docs"):
-        api.git.checkout(API_DOCS_RESOURCES_REPOSITORY, path=resources_dir)
+        resources_dir, _ = api.git.checkout(API_DOCS_RESOURCES_REPOSITORY)
 
     checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
 

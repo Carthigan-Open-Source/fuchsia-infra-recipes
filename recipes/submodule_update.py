@@ -19,7 +19,6 @@ DEPS = [
     "fuchsia/submodule_update",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -55,14 +54,7 @@ def RunSteps(api, props):
         api.step("print previous commit id", ["echo", prev_revision])
 
     with api.step.nest("checkout super project"):
-        super_project_path = api.path["start_dir"].join("super_project")
-        api.file.ensure_directory("make dirs", super_project_path)
-
-        api.git.checkout(
-            url=props.super_project,
-            path=super_project_path,
-            submodules=False,
-        )
+        super_project_path, _ = api.git.checkout(props.super_project, submodules=False)
 
         with api.context(cwd=super_project_path):
             api.git.update_submodule(paths=["integration"])

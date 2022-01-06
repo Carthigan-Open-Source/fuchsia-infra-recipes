@@ -1351,7 +1351,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/-"
     ],
     "infra_step": true,
     "luci_context": {

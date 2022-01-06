@@ -548,10 +548,8 @@ glib_cv_uscore=no
 
 
 def build_qemu(api, cipd_dir, platform, host, revision, prod):
-    src_dir = api.path["start_dir"].join("qemu", "src")
-    api.file.ensure_directory("qemu/src", src_dir)
     repository = "https://fuchsia.googlesource.com/third_party/qemu"
-    revision = api.git.checkout(repository, src_dir, ref=revision, submodules=True)
+    src_dir, revision = api.git.checkout(repository, ref=revision, submodules=True)
     build_dir = api.path["start_dir"].join("qemu", "build")
     api.file.ensure_directory("qemu/build", build_dir)
     install_dir = api.path["start_dir"].join("qemu", "install")

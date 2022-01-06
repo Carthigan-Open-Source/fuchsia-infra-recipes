@@ -235,6 +235,23 @@ class GitApi(recipe_api.RecipeApi):
             step_test_data=step_test_data,
         )
 
+    def remote_alias(self, remote):
+        """Convert a git remote URL to a short distinctive string.
+
+        The result is based on the prefix of the remote's hostname as well as
+        the path.
+
+        E.g. "https://fuchsia.googlesource.com/foo/bar.git" becomes
+        "fuchsia-foo-bar".
+        """
+        url = urlparse(remote)
+        path = url.path
+        if path.endswith(".git"):  # https://host/foobar.git
+            path = path[: -len(".git")]
+        path = path.strip("/")
+        host = url.netloc.split(".")[0]
+        return host + "-" + path.replace("/", "-")
+
     def checkout(
         self,
         url,
@@ -250,7 +267,7 @@ class GitApi(recipe_api.RecipeApi):
         depth=None,
         **kwargs
     ):
-        """Checkout a given ref and return the checked out revision.
+        """Checkout a repo and return the checked out directory and revision.
 
         Args:
           url (str): URL of remote repo to use as upstream.
@@ -266,12 +283,10 @@ class GitApi(recipe_api.RecipeApi):
           depth (int or None): Depth in history of checkout. If None, do a full
             checkout.
         """
-        if not path:
-            path = url.rsplit("/", 1)[-1]
-            if path.endswith(".git"):  # https://host/foobar.git
-                path = path[: -len(".git")]
-            path = path or path.rsplit("/", 1)[-1]  # ssh://host:repo/foobar/.git
-            path = self.m.path["start_dir"].join(path)
+        if path is None:
+            path = self.m.path["start_dir"].join(self.remote_alias(url))
+        elif path == self.m.path["start_dir"]:
+            raise ValueError("checkout must not be rooted at start_dir")
 
         self.m.file.ensure_directory("makedirs", path)
 
@@ -372,7 +387,7 @@ class GitApi(recipe_api.RecipeApi):
                         paths=submodule_paths,
                         **kwargs
                     )
-            return sha
+            return path, sha
 
     def clean(
         self,
@@ -491,14 +506,14 @@ class GitApi(recipe_api.RecipeApi):
         url = "https://%s/%s" % (cl.host.replace("-review", ""), cl.project)
         ref = "refs/changes/%02d/%d/%d" % (cl.change % 100, cl.change, cl.patchset)
         with self.m.step.nest("fetch %s" % onto):
-            onto = self.checkout(url, path=path, ref=onto, **kwargs)
+            path, onto = self.checkout(url, path=path, ref=onto, **kwargs)
         checkout_result = self.checkout(url, path=path, ref=ref, **kwargs)
         with self.m.context(cwd=path):
             self.rebase(onto, rebase_merges=rebase_merges)
         return checkout_result
 
     def checkout_from_build_input(
-        self, path, repo, rebase_merges=False, fallback_ref=None, **kwargs
+        self, repo, path=None, rebase_merges=False, fallback_ref=None, **kwargs
     ):
         """Use the Buildbucket input to checkout the triggering revision.
 

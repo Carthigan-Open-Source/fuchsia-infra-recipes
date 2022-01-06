@@ -31,9 +31,8 @@ PROPERTIES = {
 def RunSteps(api, url, ref):
     revision = api.git.get_remote_branch_head(url, ref)
 
-    depot_tools_path = api.path["start_dir"].join("depot_tools")
     with api.context(infra_steps=True):
-        api.git.checkout(DEPOT_TOOLS_GIT, depot_tools_path)
+        depot_tools_path, _ = api.git.checkout(DEPOT_TOOLS_GIT)
 
     # Use gclient to fetch the DEPS.
     tree_root_dir = api.path["start_dir"].join("breakpad")

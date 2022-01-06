@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/edk2"
+      "[START_DIR]/fuchsia-third_party-edk2"
     ],
     "infra_step": true,
     "name": "checkout edk2.makedirs",
@@ -26,7 +26,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -40,7 +40,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/edk2"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -53,7 +53,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -77,7 +77,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
     "name": "checkout edk2.cache.write guard file",
     "~followup_annotations": [
@@ -96,7 +96,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
     "name": "checkout edk2.cache.makedirs",
     "~followup_annotations": [
@@ -180,9 +180,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/edk2/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-edk2/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
     "name": "checkout edk2.cache.makedirs object/info",
     "~followup_annotations": [
@@ -198,9 +198,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2/objects\n",
-      "[START_DIR]/edk2/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-third_party-edk2/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
     "name": "checkout edk2.cache.alternates",
     "~followup_annotations": [
@@ -219,7 +219,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
     "name": "checkout edk2.cache.remove guard file",
     "~followup_annotations": [
@@ -234,7 +234,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -247,7 +247,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -259,7 +259,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -273,7 +273,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -292,7 +292,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -307,7 +307,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "checkout edk2.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -319,7 +319,7 @@
       "-C",
       "BaseTools"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "build BaseTools"
   },
   {
@@ -328,7 +328,7 @@
       "--arch=X64",
       "--buildtarget=RELEASE"
     ],
-    "cwd": "[START_DIR]/edk2",
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "name": "build OVMF binaries"
   },
   {
@@ -339,8 +339,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/edk2/License.txt",
-      "[START_DIR]/edk2/Build/OvmfX64/RELEASE_GCC5/FV"
+      "[START_DIR]/fuchsia-third_party-edk2/License.txt",
+      "[START_DIR]/fuchsia-third_party-edk2/Build/OvmfX64/RELEASE_GCC5/FV"
     ],
     "infra_step": true,
     "name": "relocate License"
@@ -378,7 +378,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/ovmf.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/firmware/ovmf/amd64\", \"root\": \"[START_DIR]/edk2/Build/OvmfX64/RELEASE_GCC5/FV\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/ovmf.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/firmware/ovmf/amd64\", \"root\": \"[START_DIR]/fuchsia-third_party-edk2/Build/OvmfX64/RELEASE_GCC5/FV\"}",
       "-hash-algo",
       "sha256",
       "-ref",

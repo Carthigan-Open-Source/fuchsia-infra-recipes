@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia"
+      "[START_DIR]/fuchsia-fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.makedirs",
@@ -26,7 +26,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git init",
     "~followup_annotations": [
@@ -41,7 +41,7 @@
       "origin",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git remote",
     "~followup_annotations": [
@@ -55,7 +55,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.set fetch.uriprotocols",
     "~followup_annotations": [
@@ -80,7 +80,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.write guard file",
     "~followup_annotations": [
@@ -99,7 +99,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.makedirs",
     "~followup_annotations": [
@@ -188,9 +188,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia/.git/objects/info"
+      "[START_DIR]/fuchsia-fuchsia/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
@@ -206,9 +206,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-fuchsia/objects\n",
-      "[START_DIR]/fuchsia/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-fuchsia/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
@@ -227,7 +227,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.remove guard file",
     "~followup_annotations": [
@@ -243,7 +243,7 @@
       "main",
       "--recurse-submodules"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git fetch",
     "~followup_annotations": [
@@ -257,7 +257,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git checkout",
     "~followup_annotations": [
@@ -270,7 +270,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "~followup_annotations": [
@@ -285,7 +285,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git clean",
     "~followup_annotations": [
@@ -305,7 +305,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
@@ -323,7 +323,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
@@ -340,7 +340,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia"
+      "[START_DIR]/fuchsia-fuchsia"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -352,7 +352,7 @@
       "--remove-section",
       "remote.None"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "remove section"
   },
   {
@@ -363,7 +363,7 @@
       "origin",
       "https://fuchsia.googlesource.com/fuchsia.git"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "git remote"
   },
   {
@@ -373,7 +373,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "set fetch.uriprotocols"
   },
   {
@@ -391,7 +391,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "cache.write guard file",
     "~followup_annotations": [
@@ -410,7 +410,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -494,9 +494,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia/.git/objects/info"
+      "[START_DIR]/fuchsia-fuchsia/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -512,9 +512,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git/objects\n",
-      "[START_DIR]/fuchsia/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-fuchsia/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
@@ -533,7 +533,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "cache.remove guard file",
     "~followup_annotations": [
@@ -548,7 +548,7 @@
       "origin",
       "--recurse-submodules"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "git fetch"
   },
   {
@@ -558,7 +558,7 @@
       "-f",
       "abcdef0123456789abcdef0123456789abcdef01"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "git checkout"
   },
   {
@@ -567,7 +567,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "git rev-parse"
   },
   {
@@ -578,7 +578,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "git clean"
   },
   {
@@ -591,7 +591,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -608,7 +608,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

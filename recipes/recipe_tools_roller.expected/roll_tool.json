@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/checkout"
+      "[START_DIR]/fuchsia-infra-recipes"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -65,7 +65,7 @@
       "origin",
       "https://fuchsia.googlesource.com/infra/recipes"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -91,7 +91,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -128,7 +128,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -159,7 +159,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-infra-recipes"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -320,9 +320,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/checkout/.git/objects/info"
+      "[START_DIR]/fuchsia-infra-recipes/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -350,9 +350,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-infra-recipes/objects\n",
-      "[START_DIR]/checkout/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-infra-recipes/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -383,7 +383,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -410,7 +410,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -436,7 +436,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -461,7 +461,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -488,7 +488,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -520,7 +520,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -548,7 +548,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -575,7 +575,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/checkout/recipe_modules",
+      "[START_DIR]/fuchsia-infra-recipes/recipe_modules",
       "*/resources/**/tool_manifest.json"
     ],
     "infra_step": true,
@@ -593,9 +593,9 @@
     },
     "name": "find tool manifests",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/checkout/recipe_modules/module_a/resources/tool_manifest.json@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/checkout/recipe_modules/module_b/resources/tool_manifest.json@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/checkout/recipe_modules/module_c/resources/tool_manifest.json@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_a/resources/tool_manifest.json@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_b/resources/tool_manifest.json@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_c/resources/tool_manifest.json@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -611,7 +611,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/checkout/recipe_modules/module_a/resources/tool_manifest.json",
+      "[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_a/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -759,7 +759,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/checkout/recipe_modules/module_b/resources/tool_manifest.json",
+      "[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_b/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -904,7 +904,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\n  \"path\": \"path/to/tool\",\n  \"version\": \"version:new-version-to-pin\"\n}",
-      "[START_DIR]/checkout/recipe_modules/module_b/resources/tool_manifest.json"
+      "[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_b/resources/tool_manifest.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -944,7 +944,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/checkout/recipe_modules/module_c/resources/tool_manifest.json",
+      "[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_c/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -979,7 +979,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1004,7 +1004,7 @@
       "add",
       "--update"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1026,7 +1026,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1056,7 +1056,7 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1095,7 +1095,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder########"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1129,7 +1129,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1172,7 +1172,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1204,7 +1204,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1245,7 +1245,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1285,7 +1285,7 @@
       "[roll] Update tools to latest\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1310,7 +1310,7 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "infra_step": true,
     "luci_context": {
       "realm": {

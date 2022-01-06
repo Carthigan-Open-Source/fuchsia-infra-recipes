@@ -39,9 +39,8 @@ def RunSteps(api, props):
     api.goma.ensure()
     target_platform = props.platform or api.cipd_util.platform_name
 
-    checkout_root = api.path["start_dir"].join("bloaty_src")
-    revision = api.git.checkout_from_build_input(
-        checkout_root, repo=repo, rebase_merges=True
+    checkout_root, revision = api.git.checkout_from_build_input(
+        repo, rebase_merges=True
     )
 
     build_dir = api.path["start_dir"].join("bloaty_build")

@@ -67,8 +67,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
         else:  # pragma: no cover
             assert False, "unsupported clang_toolchain package type"
 
-    test_suite_dir = api.path["start_dir"].join("llvm-test-suite")
-    revision = api.git.checkout_from_build_input(test_suite_dir, repository)
+    test_suite_dir, _ = api.git.checkout_from_build_input(repository)
 
     build_dir = api.path["start_dir"].join("test-suite-build")
     api.file.ensure_directory("create test-suite-build dir", build_dir)

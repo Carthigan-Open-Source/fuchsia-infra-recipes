@@ -15,7 +15,6 @@ DEPS = [
     "fuchsia/macos_sdk",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -55,9 +54,8 @@ def RunSteps(api, platform):
     host_platform = api.cipd_util.platform_name
     target_platform = platform or host_platform
 
-    go_dir = api.path["start_dir"].join("go")
-    revision = api.git.checkout_from_build_input(
-        path=go_dir, repo=FUCHSIA_THIRD_PARTY_GO_REPO, rebase_merges=True
+    go_dir, revision = api.git.checkout_from_build_input(
+        repo=FUCHSIA_THIRD_PARTY_GO_REPO, rebase_merges=True
     )
 
     cipd_os, cipd_cpu = target_platform.split("-")

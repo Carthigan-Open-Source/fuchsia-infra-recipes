@@ -33,9 +33,8 @@ def RunSteps(api, props):
         checkout=checkout, fint_params_path=props.fint_params_path
     )
 
-    reference_docs_dir = api.path["start_dir"].join("reference-docs")
     with api.step.nest("checkout reference-docs"):
-        api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=reference_docs_dir)
+        reference_docs_dir, _ = api.git.checkout(REFERENCE_DOCS_REPOSITORY)
 
     gen_docs_dict = api.file.read_json(
         "read generated_docs.json", build_results.build_dir.join("generated_docs.json")

@@ -28,8 +28,7 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     target_ref = props.ref or "latest"
 
-    checkout_root = api.path["start_dir"].join("checkout")
-    api.git.checkout_from_build_input(repo=props.remote, path=checkout_root)
+    checkout_root, _ = api.git.checkout_from_build_input(repo=props.remote)
 
     # Find all tool manifests.
     modules_dir = checkout_root.join("recipe_modules")

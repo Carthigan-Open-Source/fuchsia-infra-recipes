@@ -125,15 +125,12 @@ def RunSteps(
 ):
     timestamp = generate_time_stamp(api)
     # checkout
-    infra_config_dir = api.path["start_dir"].join("config")
+    infra_config_dir, _ = api.git.checkout(repository, submodules=False, cache=False)
     goma_config_dir = infra_config_dir.join(config_root)
     # for recipe tests, add mock files.
     api.path.mock_add_paths(goma_config_dir.join("gke", "rbe-dev", "cluster.yaml"))
     api.path.mock_add_paths(goma_config_dir.join("gke-res", "rbe-dev", "storage.yaml"))
 
-    api.git.checkout(
-        url=repository, path=infra_config_dir, submodules=False, cache=False
-    )
     with api.step.nest("configurate goma GCP backend"):
         api.path.mock_add_paths(goma_config_dir.join("gke", cluster, "cluster.yaml"))
         config_cluster(

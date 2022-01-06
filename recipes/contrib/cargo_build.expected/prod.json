@@ -46,7 +46,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/rust-bindgen"
+      "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen"
     ],
     "infra_step": true,
     "name": "checkout.makedirs",
@@ -59,7 +59,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.git init",
     "~followup_annotations": [
@@ -74,7 +74,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.git remote",
     "~followup_annotations": [
@@ -88,7 +88,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.set fetch.uriprotocols",
     "~followup_annotations": [
@@ -113,7 +113,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.write guard file",
     "~followup_annotations": [
@@ -132,7 +132,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.makedirs",
     "~followup_annotations": [
@@ -221,9 +221,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/rust-bindgen/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
@@ -239,9 +239,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen/objects\n",
-      "[START_DIR]/rust-bindgen/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
@@ -260,7 +260,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.remove guard file",
     "~followup_annotations": [
@@ -275,7 +275,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.git fetch",
     "~followup_annotations": [
@@ -289,7 +289,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.git checkout",
     "~followup_annotations": [
@@ -302,7 +302,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "~followup_annotations": [
@@ -317,7 +317,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.git clean",
     "~followup_annotations": [
@@ -337,7 +337,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
@@ -353,7 +353,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
@@ -464,7 +464,7 @@
       "--features",
       "bogus-feature-for-testing,second-fake-feature"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -487,7 +487,7 @@
       "0777",
       "[START_DIR]/install"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -507,10 +507,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/rust-bindgen/target/release/bindgen",
+      "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen/target/release/bindgen",
       "[START_DIR]/install/bindgen"
     ],
-    "cwd": "[START_DIR]/rust-bindgen",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"

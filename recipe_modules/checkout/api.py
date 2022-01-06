@@ -363,9 +363,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         Args: see _with_options().
         """
         if path is None:
-            url = urlparse(remote)
-            dirname = url.netloc.split(".")[0] + url.path.replace("/", "-")
-            path = self.m.path["start_dir"].join(dirname)
+            path = self.m.path["start_dir"].join(self.m.git.remote_alias(remote))
         self.m.file.ensure_directory("ensure checkout dir", path)
 
         with self.m.context(infra_steps=True, cwd=path):

@@ -19,7 +19,6 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -34,8 +33,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, repo, dry_run):
-    salt_path = api.path["start_dir"].join("salt")
-    revision = api.git.checkout_from_build_input(salt_path, repo)
+    salt_path, revision = api.git.checkout_from_build_input(repo)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):

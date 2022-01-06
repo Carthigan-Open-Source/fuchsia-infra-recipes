@@ -25,7 +25,6 @@ DEPS = [
     "fuchsia/utils",
     "recipe_engine/context",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -72,15 +71,11 @@ def RunSteps(api, props):
             props.release_version,
         )
 
-    checkout_dir = api.path["start_dir"].join("checkout")
     https_remote = api.sso.sso_to_https(props.remote)
 
     with api.step.nest("checkout"):
-        revision = api.git.checkout(
-            url=https_remote,
-            ref=checkout_ref,
-            path=checkout_dir,
-            cache=False,
+        checkout_dir, revision = api.git.checkout(
+            https_remote, ref=checkout_ref, cache=False
         )
 
     with api.step.nest("resolve release version"), api.context(cwd=checkout_dir):

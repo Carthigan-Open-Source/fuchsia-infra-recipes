@@ -24,7 +24,6 @@ DEPS = [
     "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -68,14 +67,8 @@ def RunSteps(api, props):
                 status=api.step.FAILURE,
             )
 
-    checkout_root = api.path["start_dir"]
     with api.step.nest("checkout base revision"), api.context(infra_steps=True):
-        api.git.checkout(
-            ref=revision,
-            url=https_remote,
-            path=checkout_root,
-            cache=False,
-        )
+        checkout_root, _ = api.git.checkout(https_remote, ref=revision, cache=False)
 
     with api.step.nest("resolve release version"):
         release_version = api.release.get_next_candidate_version(

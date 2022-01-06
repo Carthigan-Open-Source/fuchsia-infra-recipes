@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cmake"
+      "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -65,7 +65,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -91,7 +91,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -128,7 +128,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -159,7 +159,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-Kitware-CMake"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -320,9 +320,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cmake/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -350,9 +350,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-Kitware-CMake/objects\n",
-      "[START_DIR]/cmake/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -383,7 +383,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -409,7 +409,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -435,7 +435,7 @@
       "-f",
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -460,7 +460,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -487,7 +487,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -519,7 +519,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -547,7 +547,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/cmake",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -682,7 +682,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[CLEANUP]/cmake_tmp_1/cmake/source_manifest.json"
     ],
     "infra_step": true,
@@ -716,7 +716,7 @@
       "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cmake\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
@@ -907,7 +907,7 @@
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "[START_DIR]/cmake"
+      "[START_DIR]/fuchsia-third_party-github.com-Kitware-CMake"
     ],
     "cwd": "[CLEANUP]/cmake_tmp_1/cmake_build_dir",
     "luci_context": {

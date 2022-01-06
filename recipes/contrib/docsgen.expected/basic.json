@@ -1883,7 +1883,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/reference-docs"
+      "[START_DIR]/fuchsia-reference-docs"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1908,7 +1908,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1934,7 +1934,7 @@
       "origin",
       "https://fuchsia.googlesource.com/reference-docs"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1959,7 +1959,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1995,7 +1995,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2026,7 +2026,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-reference--docs"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2182,9 +2182,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/reference-docs/.git/objects/info"
+      "[START_DIR]/fuchsia-reference-docs/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2212,9 +2212,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-reference--docs/objects\n",
-      "[START_DIR]/reference-docs/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-reference-docs/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2245,7 +2245,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2272,7 +2272,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2297,7 +2297,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2321,7 +2321,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2347,7 +2347,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2378,7 +2378,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2405,7 +2405,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2517,7 +2517,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/reference-docs/sdk/drivers"
+      "[START_DIR]/fuchsia-reference-docs/sdk/drivers"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2546,7 +2546,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/driversdoc_tmp_1",
-      "[START_DIR]/reference-docs/sdk/drivers"
+      "[START_DIR]/fuchsia-reference-docs/sdk/drivers"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2572,7 +2572,7 @@
       "add",
       "--all"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2597,7 +2597,7 @@
       "--cached",
       "--exit-code"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2622,7 +2622,7 @@
       "-m",
       "[driversdoc] Update reference docs"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2687,7 +2687,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/reference-docs/sdk/tools/clidoc"
+      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2716,7 +2716,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/clidoc_tmp_1/archive/clidoc",
-      "[START_DIR]/reference-docs/sdk/tools/clidoc"
+      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2742,7 +2742,7 @@
       "add",
       "--all"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2767,7 +2767,7 @@
       "--cached",
       "--exit-code"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2832,7 +2832,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/reference-docs/sdk/tools/clidoc2"
+      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2861,7 +2861,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/clidoc2_tmp_1/archive",
-      "[START_DIR]/reference-docs/sdk/tools/clidoc2"
+      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2887,7 +2887,7 @@
       "add",
       "--all"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2912,7 +2912,7 @@
       "--cached",
       "--exit-code"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2937,7 +2937,7 @@
       "origin",
       "HEAD:main"
     ],
-    "cwd": "[START_DIR]/reference-docs",
+    "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

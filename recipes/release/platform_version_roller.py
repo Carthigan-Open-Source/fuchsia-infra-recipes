@@ -27,7 +27,6 @@ DEPS = [
     "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -39,9 +38,8 @@ COMMIT_MESSAGE = """[roll] Update platform version from {current} to {target}"""
 def RunSteps(api, props):
     # This should be a minimal checkout only so that we can read the state of
     # the integration repository's branches.
-    integration_dir = api.path.mkdtemp("integration")
     with api.step.nest("checkout integration"):
-        api.git.checkout(api.sso.sso_to_https(props.remote), path=integration_dir)
+        integration_dir, _ = api.git.checkout(api.sso.sso_to_https(props.remote))
 
     with api.step.nest("resolve target platform version"), api.context(
         cwd=integration_dir

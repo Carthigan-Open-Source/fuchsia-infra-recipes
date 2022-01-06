@@ -611,37 +611,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/super_project"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout super project.make dirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/super_project"
+      "[START_DIR]/fuchsia-superproject"
     ],
     "infra_step": true,
     "luci_context": {
@@ -666,7 +636,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -692,7 +662,7 @@
       "origin",
       "https://fuchsia.googlesource.com/superproject"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -717,7 +687,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -753,7 +723,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -784,7 +754,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-superproject"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -940,9 +910,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/super_project/.git/objects/info"
+      "[START_DIR]/fuchsia-superproject/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -970,9 +940,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-superproject/objects\n",
-      "[START_DIR]/super_project/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-superproject/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1003,7 +973,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1030,7 +1000,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1055,7 +1025,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1079,7 +1049,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1105,7 +1075,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1133,7 +1103,7 @@
       "4",
       "integration"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1159,7 +1129,7 @@
       "2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/super_project/integration",
+    "cwd": "[START_DIR]/fuchsia-superproject/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1180,7 +1150,7 @@
       "checkout",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
-    "cwd": "[START_DIR]/super_project/integration",
+    "cwd": "[START_DIR]/fuchsia-superproject/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1203,7 +1173,7 @@
       "-s",
       "--format=%an"
     ],
-    "cwd": "[START_DIR]/super_project/integration",
+    "cwd": "[START_DIR]/fuchsia-superproject/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1226,7 +1196,7 @@
       "-s",
       "--format=%ae"
     ],
-    "cwd": "[START_DIR]/super_project/integration",
+    "cwd": "[START_DIR]/fuchsia-superproject/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1249,7 +1219,7 @@
       "--format=%B",
       "--no-patch"
     ],
-    "cwd": "[START_DIR]/super_project/integration",
+    "cwd": "[START_DIR]/fuchsia-superproject/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1283,7 +1253,7 @@
       "@@@STEP_LOG_LINE@stdout@  \"previous_revision\": \"\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"project\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"snapshot_path\": \"[CLEANUP]/jiri.snapshot\", @@@",
-      "@@@STEP_LOG_LINE@stdout@  \"super_project\": \"[START_DIR]/super_project\"@@@",
+      "@@@STEP_LOG_LINE@stdout@  \"super_project\": \"[START_DIR]/fuchsia-superproject\"@@@",
       "@@@STEP_LOG_LINE@stdout@}@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
@@ -1410,7 +1380,7 @@
       "[START_DIR]/cipd_tool/path/to/submodule_update/version%3Apinned-version/submodule_update",
       "integration_update",
       "-json-input",
-      "{\"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", \"commit_author_name\": \"global-integration-roller\", \"commit_message\": \"[foo] bar\\nbaz\", \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"previous_revision\": \"\", \"project\": \"fuchsia\", \"snapshot_path\": \"[CLEANUP]/jiri.snapshot\", \"super_project\": \"[START_DIR]/super_project\"}",
+      "{\"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", \"commit_author_name\": \"global-integration-roller\", \"commit_message\": \"[foo] bar\\nbaz\", \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"previous_revision\": \"\", \"project\": \"fuchsia\", \"snapshot_path\": \"[CLEANUP]/jiri.snapshot\", \"super_project\": \"[START_DIR]/fuchsia-superproject\"}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1441,7 +1411,7 @@
       "[foo] bar\nbaz",
       "-a"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1463,7 +1433,7 @@
       "origin",
       "HEAD:refs/heads/main"
     ],
-    "cwd": "[START_DIR]/super_project",
+    "cwd": "[START_DIR]/fuchsia-superproject",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

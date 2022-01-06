@@ -63,7 +63,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/bloaty_src"
+      "[START_DIR]/fuchsia-third_party-bloaty"
     ],
     "infra_step": true,
     "luci_context": {
@@ -88,7 +88,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -115,7 +115,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/bloaty"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -141,7 +141,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -178,7 +178,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -209,7 +209,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -370,9 +370,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/bloaty_src/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-bloaty/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -400,9 +400,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty/objects\n",
-      "[START_DIR]/bloaty_src/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-third_party-bloaty/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -433,7 +433,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -459,7 +459,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -485,7 +485,7 @@
       "-f",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -510,7 +510,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -537,7 +537,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -569,7 +569,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -597,7 +597,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/bloaty_src",
+    "cwd": "[START_DIR]/fuchsia-third_party-bloaty",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -767,7 +767,7 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
-      "[START_DIR]/bloaty_src"
+      "[START_DIR]/fuchsia-third_party-bloaty"
     ],
     "cwd": "[START_DIR]/bloaty_build",
     "env": {

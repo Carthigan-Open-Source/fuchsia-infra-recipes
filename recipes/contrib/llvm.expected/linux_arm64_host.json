@@ -96,7 +96,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/llvm-project"
+      "[START_DIR]/fuchsia-third_party-llvm-project"
     ],
     "infra_step": true,
     "luci_context": {
@@ -118,7 +118,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -142,7 +142,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/llvm-project"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -165,7 +165,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -196,7 +196,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -227,7 +227,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -388,9 +388,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/llvm-project/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-llvm-project/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -418,9 +418,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects\n",
-      "[START_DIR]/llvm-project/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-third_party-llvm-project/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -451,7 +451,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -477,7 +477,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -500,7 +500,7 @@
       "-f",
       "75b05681239cb309a23fcb4f8864f177e5aa62da"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -522,7 +522,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -546,7 +546,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -572,7 +572,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -600,7 +600,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -680,7 +680,7 @@
       "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
       "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
-      "[START_DIR]/llvm-project/llvm"
+      "[START_DIR]/fuchsia-third_party-llvm-project/llvm"
     ],
     "cwd": "[START_DIR]/staging/llvm_aarch64_linux_gnu_build_dir",
     "luci_context": {
@@ -779,7 +779,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/llvm-project/llvm/LICENSE.TXT",
+      "[START_DIR]/fuchsia-third_party-llvm-project/llvm/LICENSE.TXT",
       "[START_DIR]/staging/root"
     ],
     "infra_step": true,

@@ -129,8 +129,7 @@ def RunSteps(api, repository, revision, platform, version, components):
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 
     with api.context(infra_steps=True):
-        llvm_dir = api.path["start_dir"].join("llvm-project")
-        revision = api.git.checkout(repository, llvm_dir, ref=revision)
+        llvm_dir, revision = api.git.checkout(repository, ref=revision)
 
     # build llvm
     with api.macos_sdk(), goma_context:

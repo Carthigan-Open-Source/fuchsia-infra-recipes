@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/go"
+      "[START_DIR]/fuchsia-third_party-go"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -65,7 +65,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/go"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -91,7 +91,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -128,7 +128,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -159,7 +159,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-go"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -320,9 +320,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/go/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-go/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -350,9 +350,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-go/objects\n",
-      "[START_DIR]/go/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia-third_party-go/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -383,7 +383,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -410,7 +410,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -436,7 +436,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -461,7 +461,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -488,7 +488,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -520,7 +520,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -548,7 +548,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/go",
+    "cwd": "[START_DIR]/fuchsia-third_party-go",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -625,9 +625,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/go/.gitattributes"
+      "[START_DIR]/fuchsia-third_party-go/.gitattributes"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -659,9 +659,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/go/.gitignore"
+      "[START_DIR]/fuchsia-third_party-go/.gitignore"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -693,9 +693,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/go/.hgignore"
+      "[START_DIR]/fuchsia-third_party-go/.hgignore"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -727,9 +727,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/go/.hgtags"
+      "[START_DIR]/fuchsia-third_party-go/.hgtags"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -761,9 +761,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/go/misc/dashboard"
+      "[START_DIR]/fuchsia-third_party-go/misc/dashboard"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -795,9 +795,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/go/misc/makerelease"
+      "[START_DIR]/fuchsia-third_party-go/misc/makerelease"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -829,9 +829,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/go/.git"
+      "[START_DIR]/fuchsia-third_party-go/.git"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -863,9 +863,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/go/.github"
+      "[START_DIR]/fuchsia-third_party-go/.github"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -891,9 +891,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/go/src/make.bash"
+      "[START_DIR]/fuchsia-third_party-go/src/make.bash"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -915,10 +915,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/go/src/run.bash",
+      "[START_DIR]/fuchsia-third_party-go/src/run.bash",
       "--no-rebuild"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/fuchsia-third_party-go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -926,7 +926,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/go/bin"
+        "[START_DIR]/fuchsia-third_party-go/bin"
       ]
     },
     "luci_context": {
@@ -955,7 +955,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/go/VERSION.cache"
+      "[START_DIR]/fuchsia-third_party-go/VERSION.cache"
     ],
     "infra_step": true,
     "luci_context": {
@@ -983,7 +983,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/go/pkg/bootstrap"
+      "[START_DIR]/fuchsia-third_party-go/pkg/bootstrap"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1011,7 +1011,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/go/pkg/obj"
+      "[START_DIR]/fuchsia-third_party-go/pkg/obj"
     ],
     "infra_step": true,
     "luci_context": {

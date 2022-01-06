@@ -9,7 +9,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/config"
+      "[START_DIR]/fuchsia-infra-config"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -19,7 +19,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git init"
   },
   {
@@ -30,7 +30,7 @@
       "origin",
       "https://fuchsia.googlesource.com/infra/config"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git remote"
   },
   {
@@ -40,7 +40,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "set fetch.uriprotocols"
   },
   {
@@ -51,7 +51,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git fetch"
   },
   {
@@ -61,7 +61,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git checkout"
   },
   {
@@ -70,7 +70,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git rev-parse"
   },
   {
@@ -81,7 +81,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git clean"
   },
   {
@@ -103,14 +103,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/config/goma/k8s/rbe-dev/rbe-dev",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/rbe-dev",
       "*/*.yaml"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.Remove existing k8s configurations.glob existing configurations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/rbe-dev/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/rbe-dev/goma/configmap_nginx-extra-conf.yaml@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/rbe-dev/goma/configmap_nginx-extra-conf.yaml@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -122,10 +122,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/config/goma/k8s/rbe-dev/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/rbe-dev/goma/configmap_nginx-extra-conf.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/rbe-dev/goma/configmap_nginx-extra-conf.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.Remove existing k8s configurations.remove [START_DIR]/config/goma/k8s/rbe-dev/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/rbe-dev/goma/configmap_nginx-extra-conf.yaml",
+    "name": "configurate goma GCP backend.Remove existing k8s configurations.remove [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/rbe-dev/goma/configmap_nginx-extra-conf.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -139,7 +139,7 @@
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -152,15 +152,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/config/goma/k8s/templates-rbe",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe",
       "*/*yaml*"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.glob template dir [START_DIR]/config/goma/k8s/templates-rbe",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.glob template dir [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -174,17 +174,17 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.ensure directory",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.ensure directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -197,11 +197,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.read input template [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.read input template [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@deploy_auth-server.yaml.custom.in@# Copyright 2020 Google Inc. All Rights Reserved.@@@",
@@ -262,7 +262,7 @@
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -279,7 +279,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.read manifest",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -291,7 +291,7 @@
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.install path/to/gcloud",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.install path/to/gcloud",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -309,7 +309,7 @@
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.install path/to/gcloud.ensure package directory",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.install path/to/gcloud.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@6@@@"
     ]
@@ -328,7 +328,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.install path/to/gcloud.ensure_installed",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.ensure gcloud.install path/to/gcloud.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@6@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -359,7 +359,7 @@
       "1",
       "--format=get(digest)"
     ],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.retrieve digest for gcr.io/goma-fuchsia/auth-server",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.retrieve digest for gcr.io/goma-fuchsia/auth-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -373,10 +373,10 @@
       "/path/to/tmp/json",
       "copy",
       "# Copyright 2020 Google Inc. All Rights Reserved.\n  apiVersion: apps/v1beta2\n  kind: Deployment\n  metadata:\n  labels:\n      app: auth-server\n  annotations:\n      imagetag: latest\n      buildtag: 20120514_125321\n  name: auth-server\n  spec:\n  replicas: 2\n  selector:\n      matchLabels:\n      app: auth-server\n  template:\n      metadata:\n      labels:\n          app: auth-server\n      spec:\n      containers:\n      - command:\n          - /opt/goma/bin/auth_server\n          - --project-id=goma-fuchsia\n          name: auth-server\n          image: gcr.io/goma-fuchsia/auth-server@\n          ports:\n          - containerPort: 5050\n          protocol: TCP\n          - containerPort: 8081\n          protocol: TCP\n          resources:\n          limits:\n              cpu: 1500m\n              memory: 1500Mi\n          requests:\n              cpu: 100m\n              memory: 100Mi\n          # following could be configured by PodPreset?\n          livenessProbe:\n          httpGet:\n              path: /healthz\n              port: 8081\n              scheme: HTTP\n          initialDelaySeconds: 3\n          periodSeconds: 5\n          readinessProbe:\n          httpGet:\n              path: /healthz\n              port: 8081\n              scheme: HTTP\n          initialDelaySeconds: 3\n          periodSeconds: 5",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.generate yaml [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.write gke yaml [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml.write gke yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_auth-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@deploy_auth-server.yaml@# Copyright 2020 Google Inc. All Rights Reserved.@@@",
@@ -445,10 +445,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.ensure directory (2)",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.ensure directory (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -461,10 +461,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.remove [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.remove [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -477,18 +477,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/templates-rbe.copy [START_DIR]/config/goma/k8s/templates-rbe/[START_DIR]/config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe.copy [START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/[START_DIR]/fuchsia-infra-config/goma/k8s/templates-rbe/goma/deploy_cmd-cache-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -501,15 +501,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/config/goma/k8s/rbe-dev/templates",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates",
       "*/*yaml*"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.glob template dir [START_DIR]/config/goma/k8s/rbe-dev/templates",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.glob template dir [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -523,17 +523,17 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.ensure directory",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.ensure directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.generate yaml [START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -546,11 +546,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.generate yaml [START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.read input template [START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.read input template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@deploy_auth-server.yaml.custom.in@# Copyright 2020 Google Inc. All Rights Reserved.@@@",
@@ -624,7 +624,7 @@
       "1",
       "--format=get(digest)"
     ],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.generate yaml [START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.retrieve digest for gcr.io/goma-fuchsia/auth-server",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.retrieve digest for gcr.io/goma-fuchsia/auth-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -638,10 +638,10 @@
       "/path/to/tmp/json",
       "copy",
       "# Copyright 2020 Google Inc. All Rights Reserved.\n  apiVersion: apps/v1beta2\n  kind: Deployment\n  metadata:\n  labels:\n      app: auth-server\n  annotations:\n      imagetag: latest\n      buildtag: 20120514_125321\n  name: auth-server\n  spec:\n  replicas: 2\n  selector:\n      matchLabels:\n      app: auth-server\n  template:\n      metadata:\n      labels:\n          app: auth-server\n      spec:\n      containers:\n      - command:\n          - /opt/goma/bin/auth_server\n          - --project-id=goma-fuchsia\n          name: auth-server\n          image: gcr.io/goma-fuchsia/auth-server@\n          ports:\n          - containerPort: 5050\n          protocol: TCP\n          - containerPort: 8081\n          protocol: TCP\n          resources:\n          limits:\n              cpu: 1500m\n              memory: 1500Mi\n          requests:\n              cpu: 100m\n              memory: 100Mi\n          # following could be configured by PodPreset?\n          livenessProbe:\n          httpGet:\n              path: /healthz\n              port: 8081\n              scheme: HTTP\n          initialDelaySeconds: 3\n          periodSeconds: 5\n          readinessProbe:\n          httpGet:\n              path: /healthz\n              port: 8081\n              scheme: HTTP\n          initialDelaySeconds: 3\n          periodSeconds: 5",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.generate yaml [START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.write gke yaml [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml.write gke yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_auth-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@deploy_auth-server.yaml@# Copyright 2020 Google Inc. All Rights Reserved.@@@",
@@ -710,10 +710,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.ensure directory (2)",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.ensure directory (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -726,10 +726,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.remove [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.remove [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -742,18 +742,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates.copy [START_DIR]/config/goma/k8s/rbe-dev/templates/[START_DIR]/config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates.copy [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates/goma/deploy_cmd-cache-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -766,15 +766,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia",
       "*/*yaml*"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.glob template dir [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.glob template dir [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -788,17 +788,17 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.ensure directory",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.ensure directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.generate yaml [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -811,11 +811,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.generate yaml [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.read input template [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.read input template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@deploy_auth-server.yaml.custom.in@# Copyright 2020 Google Inc. All Rights Reserved.@@@",
@@ -889,7 +889,7 @@
       "1",
       "--format=get(digest)"
     ],
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.generate yaml [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.retrieve digest for gcr.io/goma-fuchsia/auth-server",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.retrieve digest for gcr.io/goma-fuchsia/auth-server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -903,10 +903,10 @@
       "/path/to/tmp/json",
       "copy",
       "# Copyright 2020 Google Inc. All Rights Reserved.\n  apiVersion: apps/v1beta2\n  kind: Deployment\n  metadata:\n  labels:\n      app: auth-server\n  annotations:\n      imagetag: latest\n      buildtag: 20120514_125321\n  name: auth-server\n  spec:\n  replicas: 2\n  selector:\n      matchLabels:\n      app: auth-server\n  template:\n      metadata:\n      labels:\n          app: auth-server\n      spec:\n      containers:\n      - command:\n          - /opt/goma/bin/auth_server\n          - --project-id=goma-fuchsia\n          name: auth-server\n          image: gcr.io/goma-fuchsia/auth-server@\n          ports:\n          - containerPort: 5050\n          protocol: TCP\n          - containerPort: 8081\n          protocol: TCP\n          resources:\n          limits:\n              cpu: 1500m\n              memory: 1500Mi\n          requests:\n              cpu: 100m\n              memory: 100Mi\n          # following could be configured by PodPreset?\n          livenessProbe:\n          httpGet:\n              path: /healthz\n              port: 8081\n              scheme: HTTP\n          initialDelaySeconds: 3\n          periodSeconds: 5\n          readinessProbe:\n          httpGet:\n              path: /healthz\n              port: 8081\n              scheme: HTTP\n          initialDelaySeconds: 3\n          periodSeconds: 5",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.generate yaml [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.write gke yaml [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.generate yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.custom.in from template [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml.write gke yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_auth-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@deploy_auth-server.yaml@# Copyright 2020 Google Inc. All Rights Reserved.@@@",
@@ -975,10 +975,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.ensure directory (2)",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.ensure directory (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -991,10 +991,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.remove [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.remove [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1007,11 +1007,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia.copy [START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.generate yaml from template directory [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia.copy [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/templates-goma-fuchsia/goma/deploy_cmd-cache-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1031,14 +1031,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/config/goma/k8s/rbe-dev",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev",
       "*/*.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.glob yaml dir [START_DIR]/config/goma/k8s/rbe-dev",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.glob yaml dir [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -1050,14 +1050,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/config/goma/k8s/rbe-dev/patches",
-      "[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml.*"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/patches",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml.*"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.glob patch dir [START_DIR]/config/goma/k8s/rbe-dev/patches",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.glob patch dir [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/patches",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/goma/k8s/rbe-dev/patches/[START_DIR]/config/goma/k8s/rbe-dev/patches/goma/deploy_exec-server.yaml.replica.strategic@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/patches/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/patches/goma/deploy_exec-server.yaml.replica.strategic@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -1069,11 +1069,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/goma/k8s/rbe-dev/patches/[START_DIR]/config/goma/k8s/rbe-dev/patches/goma/deploy_exec-server.yaml.replica.strategic",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/patches/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/patches/goma/deploy_exec-server.yaml.replica.strategic",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.read patch [START_DIR]/config/goma/k8s/rbe-dev/patches/[START_DIR]/config/goma/k8s/rbe-dev/patches/goma/deploy_exec-server.yaml.replica.strategic",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.read patch [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/patches/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/patches/goma/deploy_exec-server.yaml.replica.strategic",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@deploy_exec-server.yaml.replica.strategic@@@"
@@ -1201,7 +1201,7 @@
       "[START_DIR]/cipd_tool/path/to/kubectl/version%3Apinned-version/kubectl",
       "patch",
       "-f",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",
       "--local=true",
       "--type=strategic",
       "--patch",
@@ -1209,7 +1209,7 @@
       "-o",
       "yaml"
     ],
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.patch [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.patch [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1223,10 +1223,10 @@
       "/path/to/tmp/json",
       "copy",
       "",
-      "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.write patched yaml [START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.write patched yaml [START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@deploy_exec-server.yaml@@@"
@@ -1242,7 +1242,7 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
-      "[START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/gke-res/rbe-dev/storage.yaml"
     ],
     "name": "configurate goma GCP backend.generate memory store.read storage.yaml",
     "~followup_annotations": [
@@ -1304,7 +1304,7 @@
       "/path/to/tmp/json",
       "copy",
       "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: memorystore\ndata:\n  REDISHOST: \"\"\n  REDISPORT: \"\"\n",
-      "[START_DIR]/config/goma/k8s/rbe-dev/goma/configmap-memorystore.yaml"
+      "[START_DIR]/fuchsia-infra-config/goma/k8s/rbe-dev/goma/configmap-memorystore.yaml"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.generate memory store.write configmap-memorystore.yaml file",
@@ -1327,7 +1327,7 @@
       "--all",
       "--intent-to-add"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git add"
   },
   {
@@ -1335,7 +1335,7 @@
       "git",
       "diff"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git diff"
   },
   {
@@ -1344,7 +1344,7 @@
       "hash-object",
       "a diff"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git hash-object"
   },
   {
@@ -1353,7 +1353,7 @@
       "add",
       "--all"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git add (2)"
   },
   {
@@ -1363,7 +1363,7 @@
       "-m",
       "[goma] Update config for goma-fuchsia/rbe-dev:\n\nUsing gomatools tag: latest\n\nExempt-From-Owner-Approval: Roller.\n\nChange-Id: Iabc123\n"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git commit"
   },
   {
@@ -1372,7 +1372,7 @@
       "diff",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "diff",
     "~followup_annotations": [
       "@@@STEP_LOG_END@diff@@@"
@@ -1385,7 +1385,7 @@
       "origin",
       "HEAD:refs/for/main"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git push"
   },
   {
@@ -1403,7 +1403,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "name": "ensure gerrit.read manifest",
     "~followup_annotations": [
@@ -1434,7 +1434,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "name": "ensure gerrit.install path/to/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -1454,7 +1454,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "infra_step": true,
     "name": "ensure gerrit.install path/to/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -1483,7 +1483,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "submit to commit queue",
     "timeout": 600,
     "~followup_annotations": [
@@ -1514,7 +1514,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "submit",
     "timeout": 600,
     "~followup_annotations": [

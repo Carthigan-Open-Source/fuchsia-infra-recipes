@@ -119,7 +119,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/checkout"
+      "[START_DIR]/fuchsia-integration"
     ],
     "infra_step": true,
     "name": "checkout.makedirs",
@@ -132,7 +132,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -146,7 +146,7 @@
       "origin",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -159,7 +159,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -173,7 +173,7 @@
       "origin",
       "lkgrevision"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -186,7 +186,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -198,7 +198,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -212,7 +212,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -231,7 +231,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -246,7 +246,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -263,7 +263,7 @@
       "--count",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "name": "resolve release version.git rev-list --count",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -391,7 +391,7 @@
       "https://fuchsia.googlesource.com/integration",
       "releases/channels/product-channel"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.get channel branch HEAD",
     "~followup_annotations": [
@@ -407,7 +407,7 @@
       "origin",
       "releases/channels/product-channel"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.git fetch",
     "~followup_annotations": [
@@ -420,7 +420,7 @@
       "checkout",
       "h3ll0"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.git checkout",
     "~followup_annotations": [
@@ -440,7 +440,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.snap branch.git rev-parse",
     "~followup_annotations": [
@@ -454,7 +454,7 @@
       "origin",
       "HEAD:refs/heads/releases/channels/product-channel"
     ],
-    "cwd": "[START_DIR]/checkout",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.git push",
     "~followup_annotations": [
