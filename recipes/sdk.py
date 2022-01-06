@@ -75,7 +75,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/build",
-    "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/bundle_fetcher",
     "fuchsia/cas_util",
@@ -301,9 +300,6 @@ def run_fxt_tests(api, presentation, sdk_id, bucket, tap_testing, fxt_tests):
 
 
 def RunSteps(api, props):
-    api.build_input_resolver.resolve(
-        default_project_url="https://fuchsia.googlesource.com/fuchsia"
-    )
     build = api.buildbucket.build
     sdk_id = api.buildbucket_util.id
     checkout = api.checkout.fuchsia_with_options(

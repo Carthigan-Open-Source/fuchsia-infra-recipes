@@ -642,8 +642,14 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         Returns:
           A dict mapping string env var names to string values.
         """
-        # build = self.m.buildbucket.build
+        # Note that this will sometimes point to the wrong commit for tryjobs,
+        # which re-resolve HEAD on the fly rather than respecting the input
+        # commit. Therefore its `id` field should not be used.
         commit = build.input.gitiles_commit
+        commit_host = commit.host
+        commit_ref = commit.ref
+        del commit
+
         llvm_symbolizer = self.m.path.basename(build_results.tool("llvm-symbolizer"))
         env_vars = dict(
             # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
@@ -666,7 +672,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # Used by e2e tests.
             FUCHSIA_DEVICE_TYPE=device_type,
             # Used by e2e tests.
-            INPUT_COMMIT_HOST=commit.host,
+            INPUT_COMMIT_HOST=commit_host,
             RELEASE_BRANCH=release_branch,
             # Used by performance tests.
             RELEASE_VERSION=release_version,
@@ -680,7 +686,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
         env_vars.update(
             self.get_catapult_dashboard_env_vars(
-                catapult_dashboard_master, catapult_dashboard_bot, commit.ref
+                catapult_dashboard_master, catapult_dashboard_bot, commit_ref
             )
         )
         # For some reason, empty string environment variables sent to the swarming

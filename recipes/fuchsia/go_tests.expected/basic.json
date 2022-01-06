@@ -1,26 +1,6 @@
 [
   {
     "cmd": [],
-    "name": "resolve base commit"
-  },
-  {
-    "cmd": [
-      "git",
-      "ls-remote",
-      "--heads",
-      "https://fuchsia.googlesource.com/fuchsia",
-      "refs/heads/main"
-    ],
-    "infra_step": true,
-    "name": "resolve base commit.git ls-remote",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/main@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
@@ -186,25 +166,6 @@
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "override",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-revision",
-      "h3ll0",
-      "fuchsia",
-      "https://fuchsia.googlesource.com/fuchsia"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

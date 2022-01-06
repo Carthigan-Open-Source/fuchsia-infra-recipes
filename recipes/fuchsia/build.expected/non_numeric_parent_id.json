@@ -8,10 +8,6 @@
   },
   {
     "cmd": [],
-    "name": "resolve base commit"
-  },
-  {
-    "cmd": [],
     "name": "input properties",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",

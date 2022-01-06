@@ -12,7 +12,6 @@ import re
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/build_input_resolver",
     "fuchsia/git",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -33,9 +32,6 @@ PROPERTIES = {
 
 
 def RunSteps(api, repo, dry_run):
-    # Resolve the build input to always contain a Gitiles commit.
-    api.build_input_resolver.resolve(default_project_url=repo)
-
     salt_path, revision = api.git.checkout_from_build_input(repo, rebase_merges=True)
 
     # Get a short revision, image names must be < 64 characters
@@ -208,7 +204,6 @@ def GenTests(api):
     yield (
         api.status_check.test("try_failure", status="failure")
         + api.buildbucket.try_build(project="infra/salt", git_repo=repo)
-        + api.build_input_resolver.set_gerrit_branch()
         + api.properties(repo=repo, dry_run=True)
         + api.step_data(
             "load packer template",
@@ -227,7 +222,6 @@ def GenTests(api):
     yield (
         api.status_check.test("try_success")
         + api.buildbucket.try_build(project="infra/salt", git_repo=repo)
-        + api.build_input_resolver.set_gerrit_branch()
         + api.properties(repo=repo, dry_run=True)
         + api.step_data(
             "load packer template",

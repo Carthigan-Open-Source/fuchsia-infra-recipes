@@ -5,10 +5,6 @@
   },
   {
     "cmd": [],
-    "name": "resolve base commit"
-  },
-  {
-    "cmd": [],
     "name": "launch builders",
     "~followup_annotations": [
       "@@@STEP_LINK@coverage-builder2@https://ci.chromium.org/b/8945511751514863185@@@"

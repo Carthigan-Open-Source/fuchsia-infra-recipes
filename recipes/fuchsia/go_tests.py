@@ -20,7 +20,6 @@ from PB.recipes.fuchsia.fuchsia.go_tests import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/build_input_resolver",
     "fuchsia/checkout",
     "fuchsia/status_check",
     "recipe_engine/context",
@@ -40,9 +39,6 @@ FILTER_TAG = "build_with_native_toolchain"
 
 
 def RunSteps(api, props):
-    api.build_input_resolver.resolve(
-        default_project_url="https://fuchsia.googlesource.com/fuchsia"
-    )
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,

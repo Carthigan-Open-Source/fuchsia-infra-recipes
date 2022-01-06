@@ -8,7 +8,6 @@ from PB.recipes.fuchsia.recipes import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/build_input_resolver",
     "fuchsia/checkout",
     "fuchsia/commit_queue",
     "fuchsia/recipe_testing",
@@ -41,10 +40,6 @@ SELFTEST_BUILDER = "fuchsia/try/bringup.x64-debug-no_opt-build_only"
 
 def RunSteps(api, props):
     """Run tests for recipes."""
-
-    # Resolve the build input to always contain a Gitiles commit.
-    api.build_input_resolver.resolve()
-
     with api.context(infra_steps=True):
         checkout_dir = api.checkout.with_options(
             manifest=props.manifest,

@@ -8,7 +8,6 @@ from PB.recipes.fuchsia.contrib.bloaty import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
@@ -35,7 +34,6 @@ PLATFORM_TO_TRIPLE = {
 
 def RunSteps(api, props):
     repo = props.repository or "https://fuchsia.googlesource.com/third_party/bloaty"
-    api.build_input_resolver.resolve(default_project_url=repo)
     api.goma.ensure()
     target_platform = props.platform or api.cipd_util.platform_name
 

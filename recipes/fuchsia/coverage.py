@@ -33,7 +33,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
-    "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
@@ -611,10 +610,6 @@ def RunSteps(
 
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
-
-    api.build_input_resolver.resolve(
-        default_project_url="https://fuchsia.googlesource.com/fuchsia"
-    )
 
     build_ids = child_build_ids
     if not child_build_ids:

@@ -9,7 +9,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/build",
-    "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
@@ -29,9 +28,6 @@ PACKAGE = "fuchsia/third_party/sysroot/linux"
 
 
 def RunSteps(api, manifest, remote, fint_params_path):
-    api.build_input_resolver.resolve(
-        default_project_url="https://fuchsia.googlesource.com/fuchsia"
-    )
     bb_build = api.buildbucket.build
 
     checkout = api.checkout.fuchsia_with_options(

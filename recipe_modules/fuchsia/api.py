@@ -10,9 +10,6 @@ from recipe_engine import recipe_api
 class FuchsiaApi(recipe_api.RecipeApi):
     def setup(self, spec):
         """Runs common setup logic for recipes that build fuchsia."""
-        self.m.build_input_resolver.resolve(
-            default_project_url="https://fuchsia.googlesource.com/fuchsia"
-        )
         with self.m.step.nest("input properties") as presentation:
             properties = collections.OrderedDict(
                 sorted(

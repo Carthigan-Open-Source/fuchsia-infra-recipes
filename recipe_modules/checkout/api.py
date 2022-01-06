@@ -77,8 +77,8 @@ class _CheckoutResults(object):
 
     @property
     def integration_revision(self):
-        # If triggered by integration CQ, then build_input_resolver will ensure
-        # the input gitiles_commit is what we want.
+        # If triggered by integration CQ, then recipe_bootstrap will ensure the
+        # input gitiles_commit is what we want.
         if self.contains_integration_patch:
             return self._api.buildbucket.build.input.gitiles_commit.id
         # Otherwise just use the revision that we actually checked out.
@@ -456,10 +456,10 @@ class CheckoutApi(recipe_api.RecipeApi):
 
             change_details = self._get_change_details(gerrit_change)
             # Re-resolve HEAD rather than using the base commit resolved by
-            # build_input_resolver, even for integration patches, because we
-            # want to wait as late as possible to choose a base commit for the
-            # checkout. This will make it more likely that we'll catch merge
-            # conflicts and other types of collisions between changes.
+            # recipe_bootstrap, even for integration patches, because we want to
+            # wait as late as possible to choose a base commit for the checkout.
+            # This will make it more likely that we'll catch merge conflicts and
+            # other types of collisions between changes.
             #
             # The most notable risk of doing this is that the properties already
             # resolved by recipe_bootstrap might come from a different version
