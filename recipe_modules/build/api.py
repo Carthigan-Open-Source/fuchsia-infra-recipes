@@ -306,15 +306,18 @@ class _FuchsiaBuildResults(object):
                 raise self._api.step.StepFailure("binary size checks failed")
             return sizes_json
 
-    def compute_size_diff(
+    def check_size_creep(
         self,
         gitiles_remote,
         base_commit,
         ci_bucket,
         binary_sizes,
         ci_builder=None,
+        gerrit_changes=None,
+        size_creep_label=None,
     ):
-        """Attempts to compute the size diff against the matching CI builder.
+        """Attempts to compute the size diff against the matching CI builder
+        and checks for size creep failures.
 
         Args:
             gitiles_remote (str): Gitiles remote for base commit.
@@ -323,21 +326,53 @@ class _FuchsiaBuildResults(object):
             binary_sizes (dict): Input binary sizes object.
             ci_builder (str): Builder name of the CI builder to inspect.
               Defaults to the current builder's name.
+            gerrit_changes (seq<GerritChange>): Current Gerrit change(s). If
+              this argument is not set, size creep will not be enforced.
+            size_creep_label (str): Gerrit label which must be approved in order
+              to be exempt from size creep. If this argument is not set, size
+              creep will not be enforced.
 
-        Returns:
-            dict: Binary size diff.
+        Raises:
+            StepFailure: One or more size creep budgets were exceeded.
         """
-        return self._api.size_diff.ci(
-            "diff ci",
-            gitiles_remote,
-            base_commit,
-            builder_pb2.BuilderID(
-                project=self._api.buildbucket.build.builder.project,
-                bucket=ci_bucket,
-                builder=ci_builder or self._api.buildbucket.build.builder.builder,
-            ),
-            self._api.json.input(binary_sizes),
-        )
+        with self._api.step.nest("check size creep") as presentation:
+            diff = self._api.size_diff.ci(
+                "diff ci",
+                gitiles_remote,
+                base_commit,
+                builder_pb2.BuilderID(
+                    project=self._api.buildbucket.build.builder.project,
+                    bucket=ci_bucket,
+                    builder=ci_builder or self._api.buildbucket.build.builder.builder,
+                ),
+                self._api.json.input(binary_sizes),
+            )
+            if (
+                diff
+                and diff["creep_budget_exceeded"]
+                and gerrit_changes
+                and size_creep_label
+            ):
+                change_details = self._api.gerrit.change_details(
+                    name="get change details",
+                    change_id=str(gerrit_changes[0].change),
+                ).json.output
+                if (
+                    change_details.get("labels", {})
+                    .get(size_creep_label, {})
+                    .get("approved")
+                ):
+                    return
+
+                presentation.status = self._api.step.FAILURE
+                raise self._api.step.StepFailure(
+                    "One or more binary size creep budgets were exceeded. See "
+                    "the binary size table in Gerrit for more details.\n\n If "
+                    "this change cannot be reworked to fit under the creep "
+                    "budgets, request a %s+1 review from "
+                    "http://go/fuchsia-size-rotation. Then retry the "
+                    "build / CQ attempt." % size_creep_label
+                )
 
     def generate_codesize_report(self):
         """Generates a codesize report and presents the output JSON."""

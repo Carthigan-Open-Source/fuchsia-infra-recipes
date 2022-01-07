@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cache",
     "fuchsia/cas_util",
+    "fuchsia/gerrit",
     "fuchsia/goma",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",

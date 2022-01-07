@@ -453,57 +453,16 @@ def postprocess_build(
             )
 
     if spec.build.size_diff_ci_bucket and binary_sizes:
-        # Run this step as late as possible to increase the odds that a baseline
-        # CI build is found.
-        with api.step.nest("check size creep") as presentation:
-            check_size_creep(
-                api,
-                presentation,
-                build_results,
-                api.sso.sso_to_https(spec.checkout.remote),
-                checkout.integration_revision,
-                spec.build.size_diff_ci_bucket,
-                binary_sizes,
-                ci_builder=spec.build.size_diff_ci_builder,
-                gerrit_changes=bb_input.gerrit_changes,
-                size_creep_label=spec.build.size_creep_label,
-            )
-
-
-def check_size_creep(
-    api,
-    presentation,
-    build_results,
-    remote,
-    integration_revision,
-    size_diff_ci_bucket,
-    binary_sizes,
-    ci_builder=None,
-    gerrit_changes=None,
-    size_creep_label=None,
-):
-    diff = build_results.compute_size_diff(
-        remote,
-        integration_revision,
-        size_diff_ci_bucket,
-        binary_sizes,
-        ci_builder=ci_builder,
-    )
-    if diff and diff["creep_budget_exceeded"] and gerrit_changes and size_creep_label:
-        change_details = api.gerrit.change_details(
-            name="get change details",
-            change_id=str(gerrit_changes[0].change),
-        ).json.output
-        if change_details.get("labels", {}).get(size_creep_label, {}).get("approved"):
-            return
-
-        presentation.status = api.step.FAILURE
-        raise api.step.StepFailure(
-            "One or more binary size creep budget(s) were exceeded. See the "
-            "binary size table in Gerrit for more details.\n\n If this change "
-            "cannot be reworked to fit under the creep budgets, request a %s+1 "
-            "review from http://go/fuchsia-size-rotation. Then retry the "
-            "build / CQ attempt." % size_creep_label
+        # Run this check as late as possible to increase the odds that a
+        # baseline CI build is found.
+        build_results.check_size_creep(
+            api.sso.sso_to_https(spec.checkout.remote),
+            checkout.integration_revision,
+            spec.build.size_diff_ci_bucket,
+            binary_sizes,
+            ci_builder=spec.build.size_diff_ci_builder,
+            gerrit_changes=bb_input.gerrit_changes,
+            size_creep_label=spec.build.size_creep_label,
         )
 
 
@@ -749,45 +708,6 @@ def GenTests(api):
                     },
                 }
             ),
-        )
-    )
-
-    yield (
-        test("size_review_not_set", tryjob=True, status="failure")
-        + properties(
-            gcs_bucket="fuchsia-infra",
-            size_diff_ci_bucket="ci",
-            size_creep_label="Size-Review",
-            run_codesize=True,
-            run_tests=True,
-            max_attempts_per_test=5,
-            build_timeout_secs=120 * 60,
-        )
-        + api.build.create_shards()
-        + api.step_data(
-            "check size creep.diff ci",
-            api.json.output(
-                {
-                    "component_diffs": [
-                        {
-                            "name": "componentA",
-                            "baseline_size": 16,
-                            "size": 32,
-                            "size_diff": 16,
-                            "budget": 48,
-                            "creep_budget": 8,
-                            "budget_exceeded": False,
-                            "creep_budget_exceeded": True,
-                        },
-                    ],
-                    "creep_budget_exceeded": True,
-                    "baseline_build_id": 123456,
-                }
-            ),
-        )
-        + api.step_data(
-            "check size creep.get change details",
-            api.json.output({"labels": {}}),
         )
     )
 

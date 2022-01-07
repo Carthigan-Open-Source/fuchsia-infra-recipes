@@ -122,15 +122,18 @@ def RunSteps(
 
     try:
         binary_sizes = build_results.check_binary_sizes()
-        if size_diff_ci_bucket:
-            build_results.compute_size_diff(
-                "https://fuchsia.googlesource.com/integration",
-                "basecommit",
-                size_diff_ci_bucket,
-                binary_sizes,
-            )
     except api.step.StepFailure:
         pass
+
+    if size_diff_ci_bucket:
+        build_results.check_size_creep(
+            "https://fuchsia.googlesource.com/integration",
+            "basecommit",
+            size_diff_ci_bucket,
+            binary_sizes,
+            gerrit_changes=api.buildbucket.build.input.gerrit_changes,
+            size_creep_label="Size-Review",
+        )
 
     build_results.generate_codesize_report()
 
@@ -185,7 +188,7 @@ def GenTests(api):
         + api.build.create_shards(with_multipliers=True)
         + api.properties(size_diff_ci_bucket="ci")
         + api.step_data(
-            "diff ci",
+            "check size creep.diff ci",
             api.json.output(
                 {
                     "component_diffs": [
@@ -204,6 +207,52 @@ def GenTests(api):
                     "baseline_build_id": 123456,
                 }
             ),
+        )
+        + api.step_data(
+            "check size creep.get change details",
+            api.json.output(
+                {
+                    "labels": {
+                        "Size-Review": {
+                            "approved": {
+                                "email": "size-approver@google.com",
+                            }
+                        },
+                    },
+                }
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "size_creep_label_not_approved", tryjob=True, status="failure"
+        )
+        + api.properties(size_diff_ci_bucket="ci")
+        + api.step_data(
+            "check size creep.diff ci",
+            api.json.output(
+                {
+                    "component_diffs": [
+                        {
+                            "name": "componentA",
+                            "baseline_size": 16,
+                            "size": 32,
+                            "size_diff": 16,
+                            "budget": 48,
+                            "creep_budget": 8,
+                            "budget_exceeded": False,
+                            "creep_budget_exceeded": True,
+                        },
+                    ],
+                    "creep_budget_exceeded": True,
+                    "baseline_build_id": 123456,
+                }
+            ),
+        )
+        + api.step_data(
+            "check size creep.get change details",
+            api.json.output({"labels": {}}),
         )
     )
 
