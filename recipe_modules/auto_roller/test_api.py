@@ -110,12 +110,3 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "labels": kwargs.pop("labels", {"Commit-Queue": {"approved": {}}}),
         }
         return self._check_done_step_data(output, *args, **kwargs)
-
-    def redirected_push(self, branch):
-        return self.step_data(
-            "git push",
-            stdout=self.m.raw_io.output_text(
-                "remote: Update redirected to refs/for/refs/heads/{}"
-                "%l=Bot-Commit+1,l=Commit-Queue+2.".format(branch),
-            ),
-        )

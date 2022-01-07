@@ -136,7 +136,27 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("successful_roll", execution_timeout=60 * 60)
         + properties(poll_timeout_secs=None)
-        + api.auto_roller.redirected_push("new-main")
+        + api.step_data(
+            "git push",
+            stdout=api.raw_io.output_text(
+                "remote: Update redirected to refs/for/refs/heads/new-main"
+                "%l=Bot-Commit+1,l=Commit-Queue+2."
+            ),
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        api.buildbucket_util.test("retry_push")
+        + properties()
+        + api.step_data("git push", retcode=1)
+        # If a push step fails because the change was already pushed, it should
+        # be considered a success.
+        + api.step_data(
+            "git push (2)",
+            stdout=api.raw_io.output_text("push failed (no new changes)"),
+            retcode=1,
+        )
         + api.auto_roller.success()
     )
 
