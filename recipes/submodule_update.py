@@ -54,12 +54,12 @@ def RunSteps(api, props):
         api.step("print previous commit id", ["echo", prev_revision])
 
     with api.step.nest("checkout super project"):
-        super_project_path, _ = api.git.checkout(props.super_project, submodules=False)
+        superproject_path, _ = api.git.checkout(props.superproject, submodules=False)
 
-        with api.context(cwd=super_project_path):
+        with api.context(cwd=superproject_path):
             api.git.update_submodule(paths=["integration"])
 
-    with api.context(cwd=super_project_path.join("integration")):
+    with api.context(cwd=superproject_path.join("integration")):
         if api.git.is_ancestor(commit_1=revision):
             return result.RawResult(
                 summary_markdown="commit already exists: %s" % revision,
@@ -74,7 +74,7 @@ def RunSteps(api, props):
     host = api.buildbucket.build.input.gitiles_commit.host
     project = api.buildbucket.build.input.gitiles_commit.project
     inputs = {
-        "super_project": super_project_path,
+        "superproject_path": superproject_path,
         "jiri_projects_path": jiri_projects_path,
         "snapshot_path": snapshot_file,
         "current_revision": revision,
@@ -93,7 +93,7 @@ def RunSteps(api, props):
         "integration update", api.json.input(inputs)
     )
 
-    with api.context(cwd=super_project_path):
+    with api.context(cwd=superproject_path):
         api.git.commit(message=message, all_tracked=True)
         api.git.push("HEAD:refs/heads/main")
 
@@ -102,7 +102,7 @@ def GenTests(api):
     properties = {
         "manifest": "flower",
         "remote": "https://fuchsia.googlesource.com/integration",
-        "super_project": "https://fuchsia.googlesource.com/superproject",
+        "superproject": "https://fuchsia.googlesource.com/superproject",
     }
 
     yield (
