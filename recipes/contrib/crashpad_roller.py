@@ -1,7 +1,7 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for automatically updating Crasphad and its sub-dependencies - mini_chromium & lss."""
+"""Recipe for automatically updating Crasphad and its sub-dependency - mini_chromium."""
 
 from collections import OrderedDict
 
@@ -49,7 +49,6 @@ PROPERTIES = {
 
 CRASHPAD_PROJECT_NAME = "third_party/crashpad"
 MINI_CHROMIUM_PROJECT_NAME = "third_party/mini_chromium"
-LSS_PROJECT_NAME = "third_party/lss"
 CRASHPAD_REMOTE = "https://fuchsia.googlesource.com/third_party/crashpad"
 
 COMMIT_MESSAGE = """\
@@ -167,7 +166,6 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
         mini_chromium_revision = extract_revision_from_deps(
             api, crashpad_deps_path, "mini_chromium"
         )
-        lss_revision = extract_revision_from_deps(api, crashpad_deps_path, "lss")
 
         with api.step.nest("mini_chromium"):
             update_manifest_project(
@@ -178,14 +176,6 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
                 updated_deps=updated_deps,
             )
 
-        with api.step.nest("lss"):
-            update_manifest_project(
-                api,
-                manifest=manifest,
-                project_name=LSS_PROJECT_NAME,
-                revision=lss_revision,
-                updated_deps=updated_deps,
-            )
     return updated_deps
 
 
@@ -253,7 +243,6 @@ def GenTests(api):
     project_names = {
         "crashpad": CRASHPAD_PROJECT_NAME,
         "mini_chromium": MINI_CHROMIUM_PROJECT_NAME,
-        "lss": LSS_PROJECT_NAME,
     }
 
     noop_edit = lambda name: api.step_data(
@@ -283,14 +272,6 @@ def GenTests(api):
     )
     mini_chromium_log_data = log_data("mini_chromium")
 
-    lss_check_data = api.jiri.read_manifest_element(
-        manifest="fuchsia/third_party/flower",
-        element_name=project_names["lss"],
-        element_type="project",
-        test_output={"remote": "https://fuchsia.googlesource.com/third_party/crashpad"},
-        nesting="lss",
-    )
-    lss_log_data = log_data("lss")
     yield (
         api.status_check.test("noop_roll")
         + api.properties(
@@ -333,8 +314,6 @@ def GenTests(api):
         + crashpad_log_data
         + mini_chromium_check_data
         + noop_edit("mini_chromium")
-        + lss_check_data
-        + noop_edit("lss")
         + api.auto_roller.success()
     )
 
@@ -351,8 +330,6 @@ def GenTests(api):
         + crashpad_log_data
         + mini_chromium_check_data
         + noop_edit("mini_chromium")
-        + lss_check_data
-        + noop_edit("lss")
         + api.auto_roller.success()
     )
 
@@ -368,8 +345,6 @@ def GenTests(api):
         + crashpad_log_data
         + mini_chromium_check_data
         + noop_edit("mini_chromium")
-        + lss_check_data
-        + noop_edit("lss")
         + api.auto_roller.success()
     )
 
@@ -385,24 +360,5 @@ def GenTests(api):
         + crashpad_log_data
         + mini_chromium_check_data
         + mini_chromium_log_data
-        + lss_check_data
-        + noop_edit("lss")
-        + api.auto_roller.success()
-    )
-
-    yield (
-        api.status_check.test("crashpad_mini_chromium_and_lss")
-        + api.properties(
-            revision="abc123",
-            project="integration",
-            manifest="fuchsia/minimal",
-            remote="sso://integration",
-        )
-        + crashpad_check_data
-        + crashpad_log_data
-        + mini_chromium_check_data
-        + mini_chromium_log_data
-        + lss_check_data
-        + lss_log_data
         + api.auto_roller.success()
     )

@@ -706,26 +706,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia-third_party-crashpad/DEPS",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "read DEPS file for lss",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@DEPS@  'crashpad/third_party/lss/lss':@@@",
-      "@@@STEP_LOG_LINE@DEPS@      Var('chromium_git') + '/linux-syscall-support.git@' +@@@",
-      "@@@STEP_LOG_LINE@DEPS@      '8048ece6c16c91acfe0d36d1d3cc0890ab6e945c',@@@",
-      "@@@STEP_LOG_END@DEPS@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "mini_chromium"
   },
@@ -765,55 +745,6 @@
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
     "name": "mini_chromium.jiri edit third_party/mini_chromium",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@manifest up-to-date, nothing to roll@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "lss"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-element",
-      "third_party/lss",
-      "-template",
-      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "[START_DIR]/integration/fuchsia/third_party/flower"
-    ],
-    "name": "lss.read manifest for third_party/lss",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/crashpad\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "edit",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-project",
-      "third_party/lss=8048ece6c16c91acfe0d36d1d3cc0890ab6e945c",
-      "[START_DIR]/integration/fuchsia/third_party/flower"
-    ],
-    "name": "lss.jiri edit third_party/lss",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@manifest up-to-date, nothing to roll@@@",
