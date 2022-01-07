@@ -1995,14 +1995,7 @@
   },
   {
     "cmd": [],
-    "name": "compute size diff"
-  },
-  {
-    "cmd": [],
-    "name": "compute size diff.ensure size_diff",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure size_diff"
   },
   {
     "cmd": [
@@ -2028,9 +2021,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute size diff.ensure size_diff.read manifest",
+    "name": "ensure size_diff.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/size_diff\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -2040,9 +2033,9 @@
   },
   {
     "cmd": [],
-    "name": "compute size diff.ensure size_diff.install path/to/size_diff",
+    "name": "ensure size_diff.install path/to/size_diff",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2070,9 +2063,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute size diff.ensure size_diff.install path/to/size_diff.ensure package directory",
+    "name": "ensure size_diff.install path/to/size_diff.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2101,9 +2094,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute size diff.ensure size_diff.install path/to/size_diff.ensure_installed",
+    "name": "ensure size_diff.install path/to/size_diff.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2144,9 +2137,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute size diff.diff ci",
+    "name": "diff ci",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"baseline_build_id\": 123456, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"component_diffs\": [@@@",

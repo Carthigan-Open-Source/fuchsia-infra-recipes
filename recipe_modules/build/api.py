@@ -327,18 +327,17 @@ class _FuchsiaBuildResults(object):
         Returns:
             dict: Binary size diff.
         """
-        with self._api.step.nest("compute size diff"):
-            return self._api.size_diff.ci(
-                "diff ci",
-                gitiles_remote,
-                base_commit,
-                builder_pb2.BuilderID(
-                    project=self._api.buildbucket.build.builder.project,
-                    bucket=ci_bucket,
-                    builder=ci_builder or self._api.buildbucket.build.builder.builder,
-                ),
-                self._api.json.input(binary_sizes),
-            )
+        return self._api.size_diff.ci(
+            "diff ci",
+            gitiles_remote,
+            base_commit,
+            builder_pb2.BuilderID(
+                project=self._api.buildbucket.build.builder.project,
+                bucket=ci_bucket,
+                builder=ci_builder or self._api.buildbucket.build.builder.builder,
+            ),
+            self._api.json.input(binary_sizes),
+        )
 
     def generate_codesize_report(self):
         """Generates a codesize report and presents the output JSON."""

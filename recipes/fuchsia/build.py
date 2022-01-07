@@ -455,63 +455,56 @@ def postprocess_build(
     if spec.build.size_diff_ci_bucket and binary_sizes:
         # Run this step as late as possible to increase the odds that a baseline
         # CI build is found.
-        diff = build_results.compute_size_diff(
-            api.sso.sso_to_https(spec.checkout.remote),
-            checkout.integration_revision,
-            spec.build.size_diff_ci_bucket,
-            binary_sizes,
-            ci_builder=spec.build.size_diff_ci_builder,
-        )
-        # It's possible that the build was scheduled manually without a CL
-        # input, so we shouldn't attempt to report size creep in this case. Also
-        # skip if the diff was not computed.
-        if bb_input.gerrit_changes and diff and diff["creep_budget_exceeded"]:
-            report_size_creep(
+        with api.step.nest("check size creep") as presentation:
+            check_size_creep(
                 api,
-                bb_input.gerrit_changes[0],
+                presentation,
+                build_results,
+                api.sso.sso_to_https(spec.checkout.remote),
+                checkout.integration_revision,
+                spec.build.size_diff_ci_bucket,
+                binary_sizes,
+                ci_builder=spec.build.size_diff_ci_builder,
+                gerrit_changes=bb_input.gerrit_changes,
                 size_creep_label=spec.build.size_creep_label,
             )
 
 
-def report_size_creep(api, gerrit_change, size_creep_label=None):
-    exempt = True
-
-    # Include a link to the build for posterity, but recommend the binary size
-    # table in Gerrit for the preferred UI.
-    message = (
-        "One or more binary size creep budget(s) were exceeded in build %s. "
-        "See the binary size table in Gerrit for more details."
-        % api.buildbucket_util.build_url
+def check_size_creep(
+    api,
+    presentation,
+    build_results,
+    remote,
+    integration_revision,
+    size_diff_ci_bucket,
+    binary_sizes,
+    ci_builder=None,
+    gerrit_changes=None,
+    size_creep_label=None,
+):
+    diff = build_results.compute_size_diff(
+        remote,
+        integration_revision,
+        size_diff_ci_bucket,
+        binary_sizes,
+        ci_builder=ci_builder,
     )
-
-    if size_creep_label:
+    if diff and diff["creep_budget_exceeded"] and gerrit_changes and size_creep_label:
         change_details = api.gerrit.change_details(
             name="get change details",
-            change_id=str(gerrit_change.change),
+            change_id=str(gerrit_changes[0].change),
         ).json.output
         if change_details.get("labels", {}).get(size_creep_label, {}).get("approved"):
-            message += (
-                "\n\nNote: size creep checks are bypassed on this change due "
-                "to %s+1 exemption." % size_creep_label
-            )
-        else:
-            message += (
-                "\n\nIf this change cannot be reworked to fit under the creep "
-                "budgets, request a %s+1 review from "
-                "http://go/fuchsia-size-rotation. Then retry the build / CQ "
-                "attempt." % size_creep_label
-            )
-            exempt = False
+            return
 
-    set_gerrit_comment(
-        api,
-        "report size creep",
-        gerrit_change,
-        message,
-    )
-
-    if not exempt:
-        raise api.step.StepFailure("binary size creep budget(s) exceeded")
+        presentation.status = api.step.FAILURE
+        raise api.step.StepFailure(
+            "One or more binary size creep budget(s) were exceeded. See the "
+            "binary size table in Gerrit for more details.\n\n If this change "
+            "cannot be reworked to fit under the creep budgets, request a %s+1 "
+            "review from http://go/fuchsia-size-rotation. Then retry the "
+            "build / CQ attempt." % size_creep_label
+        )
 
 
 def parent_build_url(api, parent_id):
@@ -723,7 +716,7 @@ def GenTests(api):
         )
         + api.build.create_shards()
         + api.step_data(
-            "compute size diff.diff ci",
+            "check size creep.diff ci",
             api.json.output(
                 {
                     "component_diffs": [
@@ -744,7 +737,7 @@ def GenTests(api):
             ),
         )
         + api.step_data(
-            "get change details",
+            "check size creep.get change details",
             api.json.output(
                 {
                     "labels": {
@@ -772,7 +765,7 @@ def GenTests(api):
         )
         + api.build.create_shards()
         + api.step_data(
-            "compute size diff.diff ci",
+            "check size creep.diff ci",
             api.json.output(
                 {
                     "component_diffs": [
@@ -793,7 +786,7 @@ def GenTests(api):
             ),
         )
         + api.step_data(
-            "get change details",
+            "check size creep.get change details",
             api.json.output({"labels": {}}),
         )
     )

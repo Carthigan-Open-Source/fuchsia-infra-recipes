@@ -3863,11 +3863,11 @@
   },
   {
     "cmd": [],
-    "name": "compute size diff"
+    "name": "check size creep"
   },
   {
     "cmd": [],
-    "name": "compute size diff.ensure size_diff",
+    "name": "check size creep.ensure size_diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3896,7 +3896,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute size diff.ensure size_diff.read manifest",
+    "name": "check size creep.ensure size_diff.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -3908,7 +3908,7 @@
   },
   {
     "cmd": [],
-    "name": "compute size diff.ensure size_diff.install path/to/size_diff",
+    "name": "check size creep.ensure size_diff.install path/to/size_diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3938,7 +3938,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute size diff.ensure size_diff.install path/to/size_diff.ensure package directory",
+    "name": "check size creep.ensure size_diff.install path/to/size_diff.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3969,7 +3969,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute size diff.ensure size_diff.install path/to/size_diff.ensure_installed",
+    "name": "check size creep.ensure size_diff.install path/to/size_diff.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4012,7 +4012,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "compute size diff.diff ci",
+    "name": "check size creep.diff ci",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4060,9 +4060,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get change details",
+    "name": "check size creep.get change details",
     "timeout": 600,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"Size-Review\": {@@@",
@@ -4075,45 +4076,6 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\"@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/123456@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
-      "set-review",
-      "-host",
-      "https://fuchsia-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"123456\", \"input\": {\"message\": \"One or more binary size creep budget(s) were exceeded in build https://ci.chromium.org/b/8945511751514863184. See the binary size table in Gerrit for more details.\\n\\nNote: size creep checks are bypassed on this change due to Size-Review+1 exemption.\"}, \"revision_id\": \"current\"}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "report size creep",
-    "timeout": 600,
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\", @@@",
-      "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"One or more binary size creep budget(s) were exceeded in build https://ci.chromium.org/b/8945511751514863184. See the binary size table in Gerrit for more details.\\n\\nNote: size creep checks are bypassed on this change due to Size-Review+1 exemption.\"@@@",
-      "@@@STEP_LOG_LINE@json.input@  }, @@@",
-      "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/123456@@@"

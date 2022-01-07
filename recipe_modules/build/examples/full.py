@@ -185,7 +185,7 @@ def GenTests(api):
         + api.build.create_shards(with_multipliers=True)
         + api.properties(size_diff_ci_bucket="ci")
         + api.step_data(
-            "compute size diff.diff ci",
+            "diff ci",
             api.json.output(
                 {
                     "component_diffs": [
