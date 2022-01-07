@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building and publishing tools."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.tools import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -22,20 +22,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "output_name_map": Property(
-        kind=dict, help="Mapping from tool to binary name", default={}
-    ),
-    "extra_arch_map": Property(
-        kind=dict,
-        help="Mapping from tool to list of extra platforms to build for",
-        default={},
-    ),
-    "publish": Property(kind=bool, help="Whether to publish the tools", default=False),
-}
+PROPERTIES = InputProperties
 
 # The current list of platforms that we build for.
 GO_OS_ARCH = [
@@ -73,15 +60,15 @@ def tool_name(pkg_path):
     return tokens[-1]
 
 
-def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, publish):
+def RunSteps(api, props):
     with api.context(infra_steps=True):
         checkout_dir = api.checkout.with_options(
-            manifest=manifest,
-            remote=remote,
-            project=project,
+            manifest=props.manifest,
+            remote=props.remote,
+            project=props.project,
         )
         with api.context(cwd=checkout_dir):
-            project_info = api.checkout.project(project)
+            project_info = api.checkout.project(props.project)
 
     revision = project_info["revision"]
     project_dir = api.path.abs_to_path(project_info["path"])
@@ -97,12 +84,14 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
         for pkg in list_main_packages(api, "./..."):
             with api.step.nest(pkg):
                 name = tool_name(pkg)
-                for goos, goarch in GO_OS_ARCH + extra_arch_map.get(name, []):
+                for goos, goarch in GO_OS_ARCH + list(
+                    props.extra_arch_map.get(name, [])
+                ):
                     env = {"GOOS": goos, "GOARCH": goarch}
                     platform = "%s-%s" % (goos.replace("darwin", "mac"), goarch)
                     with api.context(env=env), api.step.nest(platform):
                         # Rename the tool binary if a renaming is specified.
-                        binary_name = output_name_map.get(name, name)
+                        binary_name = props.output_name_map.get(name, name)
                         # Specially handle Windows because using the -o flag
                         # overrides the default behavior of adding the .exe
                         # extension.
@@ -122,7 +111,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                         api.go(*args)
 
                         # Upload the outputs.
-                        if publish:
+                        if props.publish:
                             gitiles_commit = api.buildbucket.build.input.gitiles_commit
                             assert (
                                 gitiles_commit.host
@@ -135,14 +124,14 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                                 "%s/%s/%s/%s"
                                 % (
                                     cipd_dir,
-                                    api.path.basename(project),
+                                    api.path.basename(props.project),
                                     name,
                                     platform,
                                 ),
                                 staging_dir,
                                 [binary_path],
                                 {"git_revision": revision},
-                                repository=remote,
+                                repository=props.remote,
                             )
                         else:
                             api.cas_util.upload(staging_dir, output_property="isolated")
@@ -154,7 +143,7 @@ def GenTests(api):
         "go.fuchsia.dev/tools/symbolizer/cmd",
     ]
     output_name_map = {"gndoc": "renamed_gndoc"}
-    extra_arch_map = {"gndoc": [("windows", "amd64")]}
+    extra_arch_map = {"gndoc": [["windows", "amd64"]]}
     list_entries = ["%s,main" % pkg for pkg in packages]
     list_step_data = api.step_data(
         "go list", stdout=api.raw_io.output_text("\n".join(list_entries))
