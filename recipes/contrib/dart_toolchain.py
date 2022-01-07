@@ -86,13 +86,15 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             # TODO(phosek): Move this to a named cache so it's shared across builds.
             depot_tools_dir, _ = api.git.checkout(DEPOT_TOOLS_GIT, submodules=False)
 
+        dart_dir = api.path["start_dir"].join("dart")
+        sdk_dir = dart_dir.join("sdk")
+
         with api.step.nest("dart-sdk"):
-            sdk_dir, revision = api.git.checkout(
-                repository, ref=revision, submodules=False
+            _, revision = api.git.checkout(
+                repository, path=sdk_dir, ref=revision, submodules=False
             )
 
     # Use gclient to fetch the DEPS, but don't let it change dart/sdk itself.
-    dart_dir = api.path["start_dir"].join("dart")
     with api.context(
         infra_steps=True, cwd=dart_dir, env_prefixes={"PATH": [depot_tools_dir]}
     ):

@@ -613,7 +613,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/dart-sdk"
+      "[START_DIR]/dart/sdk"
     ],
     "infra_step": true,
     "luci_context": {
@@ -638,7 +638,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -665,7 +665,7 @@
       "origin",
       "https://dart.googlesource.com/sdk"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -691,7 +691,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -728,7 +728,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -759,7 +759,7 @@
       "0777",
       "[CACHE]/git/dart.googlesource.com-sdk"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -920,9 +920,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/dart-sdk/.git/objects/info"
+      "[START_DIR]/dart/sdk/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -950,9 +950,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/dart.googlesource.com-sdk/objects\n",
-      "[START_DIR]/dart-sdk/.git/objects/info/alternates"
+      "[START_DIR]/dart/sdk/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -983,7 +983,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1009,7 +1009,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1035,7 +1035,7 @@
       "-f",
       "301b5a1f16414bc031091eb214ddd6c589e6ed9a"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1060,7 +1060,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1087,7 +1087,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1354,7 +1354,7 @@
       "macosx",
       "--show-sdk-path"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1388,7 +1388,7 @@
       "--arch=x64",
       "--platform-sdk"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1416,7 +1416,7 @@
       "--target-sysroot=simarm64=/some/xcode/path,x64=/some/xcode/path",
       "--arch=simarm64"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1440,12 +1440,12 @@
       "[START_DIR]/cipd/ninja",
       "-j80",
       "-C",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseX64",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseX64",
       "create_sdk",
       "gen_snapshot",
       "gen_snapshot_product"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1469,12 +1469,12 @@
       "[START_DIR]/cipd/ninja",
       "-j80",
       "-C",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseSIMARM64",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64",
       "gen_snapshot_fuchsia",
       "gen_snapshot_product_fuchsia",
       "runtime"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1498,12 +1498,12 @@
       "[START_DIR]/cipd/ninja",
       "-j80",
       "-C",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseX64",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseX64",
       "gen_snapshot_fuchsia",
       "gen_snapshot_product_fuchsia",
       "runtime"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1537,7 +1537,7 @@
       "vm",
       "language"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1571,7 +1571,7 @@
       "vm",
       "language"
     ],
-    "cwd": "[START_DIR]/dart-sdk",
+    "cwd": "[START_DIR]/dart/sdk",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1981,7 +1981,7 @@
       "/path/to/tmp/json",
       "copytree",
       "--symlinks",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseX64/dart-sdk",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseX64/dart-sdk",
       "[CLEANUP]/dart-sdk"
     ],
     "infra_step": true,
@@ -2010,7 +2010,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseX64/exe.stripped/gen_snapshot",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseX64/exe.stripped/gen_snapshot",
       "[CLEANUP]/dart-sdk/bin/gen_snapshot.mac-x64"
     ],
     "infra_step": true,
@@ -2039,7 +2039,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseX64/exe.stripped/gen_snapshot_product",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseX64/exe.stripped/gen_snapshot_product",
       "[CLEANUP]/dart-sdk/bin/gen_snapshot_product.mac-x64"
     ],
     "infra_step": true,
@@ -2068,7 +2068,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseSIMARM64/exe.stripped/gen_snapshot_fuchsia",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64/exe.stripped/gen_snapshot_fuchsia",
       "[CLEANUP]/dart-sdk/bin/gen_snapshot.fuchsia-arm64"
     ],
     "infra_step": true,
@@ -2097,7 +2097,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseSIMARM64/exe.stripped/gen_snapshot_product_fuchsia",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64/exe.stripped/gen_snapshot_product_fuchsia",
       "[CLEANUP]/dart-sdk/bin/gen_snapshot_product.fuchsia-arm64"
     ],
     "infra_step": true,
@@ -2126,7 +2126,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseX64/exe.stripped/gen_snapshot_fuchsia",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseX64/exe.stripped/gen_snapshot_fuchsia",
       "[CLEANUP]/dart-sdk/bin/gen_snapshot.fuchsia-x64"
     ],
     "infra_step": true,
@@ -2155,7 +2155,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/dart-sdk/xcodebuild/ReleaseX64/exe.stripped/gen_snapshot_product_fuchsia",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseX64/exe.stripped/gen_snapshot_product_fuchsia",
       "[CLEANUP]/dart-sdk/bin/gen_snapshot_product.fuchsia-x64"
     ],
     "infra_step": true,
