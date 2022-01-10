@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for checking lockfile integrity."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.lockfile import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -18,27 +18,20 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "lockfile_script": Property(
-        kind=str,
-        help="Script file that updates the lockfiles",
-        default="update-lockfiles.sh",
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, project, manifest, remote, lockfile_script):
+def RunSteps(api, props):
     with api.context(infra_steps=True):
         checkout_dir = api.checkout.with_options(
-            manifest=manifest,
-            remote=remote,
-            project=project,
+            manifest=props.manifest,
+            remote=props.remote,
+            project=props.project,
         )
 
-    project_dir = checkout_dir.join(*project.split("/"))
+    project_dir = checkout_dir.join(*props.project.split("/"))
+    lockfile_script = props.lockfile_script or "update-lockfiles.sh"
+
     lockfile_script_path = project_dir.join(lockfile_script)
     with api.context(cwd=project_dir):
         diff_before_script = api.git.diff().stdout.strip()
