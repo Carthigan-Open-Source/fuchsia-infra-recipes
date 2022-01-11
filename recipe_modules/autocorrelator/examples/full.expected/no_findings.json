@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "wrapped step",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "check for correlated failures",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@0@@@"
@@ -144,7 +151,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "failure",
+      "Step('wrapped step') (retcode: 0)",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -193,7 +200,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "failure",
+      "Step('wrapped step') (retcode: 0)",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -218,6 +225,10 @@
     ]
   },
   {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('wrapped step') (retcode: 0)"
+    },
     "name": "$result"
   }
 ]

@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "wrapped step",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "check for correlated failures",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@1@@@"
@@ -142,9 +149,9 @@
       "-change-num",
       "123456",
       "-build-status",
-      "20",
+      "36",
       "-summary-markdown-path",
-      "failure",
+      "Infra Failure: Step('wrapped step') (retcode: 0)",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -200,6 +207,9 @@
     ]
   },
   {
+    "failure": {
+      "humanReason": "This failure may be a false rejection.\n\nSimilar failures found in try: 0.98 avg similarity in 3 builds\n\n- https://cr-buildbucket.appspot.com/build/456\n- https://cr-buildbucket.appspot.com/build/987\n- https://cr-buildbucket.appspot.com/build/654\n\nOriginal failure continues below.\n\nInfra Failure: Step('wrapped step') (retcode: 0)"
+    },
     "name": "$result"
   }
 ]

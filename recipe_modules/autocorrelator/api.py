@@ -55,9 +55,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         try:
             yield
         except self.m.step.StepFailure as exc:
-            # "no cover" because recipes don't provide a way to mock cancelled
-            # steps.
-            if exc.was_cancelled:  # pragma: no cover
+            if self.m.runtime.in_global_shutdown:
                 # The build was cancelled, likely manually or by CQ. This is
                 # probably an expected result so we don't need to try to
                 # correlate it, plus the recipe engine doesn't allow running

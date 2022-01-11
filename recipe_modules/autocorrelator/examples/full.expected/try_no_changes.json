@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "wrapped step",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "check for correlated failures",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@0@@@"
@@ -15,6 +22,10 @@
     ]
   },
   {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('wrapped step') (retcode: 0)"
+    },
     "name": "$result"
   }
 ]

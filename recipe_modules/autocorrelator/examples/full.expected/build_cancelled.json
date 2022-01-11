@@ -1,0 +1,15 @@
+[
+  {
+    "cmd": [],
+    "name": "wrapped step",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "failure": {
+      "humanReason": "Infra Failure: Step('wrapped step') (canceled) (retcode: None)"
+    },
+    "name": "$result"
+  }
+]
