@@ -46,6 +46,7 @@ def RunSteps(api, props):
         api.jiri.snapshot(snapshot_file, cipd=True)
 
     revision = str(api.buildbucket.build.input.gitiles_commit.id)
+    branch = str(api.buildbucket.build.input.gitiles_commit.ref)
     api.step("print commit id", ["echo", revision])
     last_successful_build = api.buildbucket_util.last_build(status=common.SUCCESS)
     prev_revision = ""
@@ -54,7 +55,9 @@ def RunSteps(api, props):
         api.step("print previous commit id", ["echo", prev_revision])
 
     with api.step.nest("checkout super project"):
-        superproject_path, _ = api.git.checkout(props.superproject, submodules=False)
+        superproject_path, _ = api.git.checkout(
+            props.superproject, submodules=False, ref=branch
+        )
 
         with api.context(cwd=superproject_path):
             api.git.update_submodule(paths=["integration"])
@@ -81,6 +84,7 @@ def RunSteps(api, props):
         "previous_revision": prev_revision,
         "host": host,
         "project": project,
+        "branch": branch,
         "commit_author_name": author_name,
         "commit_author_email": author_email,
         "commit_message": message,

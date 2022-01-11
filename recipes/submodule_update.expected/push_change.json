@@ -1244,6 +1244,7 @@
     "name": "print json inputs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@{@@@",
+      "@@@STEP_LOG_LINE@stdout@  \"branch\": \"refs/heads/main\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"commit_author_name\": \"global-integration-roller\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"commit_message\": \"[foo] bar\\nbaz\", @@@",
@@ -1380,7 +1381,7 @@
       "[START_DIR]/cipd_tool/path/to/submodule_update/version%3Apinned-version/submodule_update",
       "integration_update",
       "-json-input",
-      "{\"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", \"commit_author_name\": \"global-integration-roller\", \"commit_message\": \"[foo] bar\\nbaz\", \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"previous_revision\": \"\", \"project\": \"fuchsia\", \"snapshot_path\": \"[CLEANUP]/jiri.snapshot\", \"superproject_path\": \"[START_DIR]/fuchsia-superproject\"}",
+      "{\"branch\": \"refs/heads/main\", \"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", \"commit_author_name\": \"global-integration-roller\", \"commit_message\": \"[foo] bar\\nbaz\", \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"previous_revision\": \"\", \"project\": \"fuchsia\", \"snapshot_path\": \"[CLEANUP]/jiri.snapshot\", \"superproject_path\": \"[START_DIR]/fuchsia-superproject\"}",
       "-json-output",
       "/path/to/tmp/json"
     ],
