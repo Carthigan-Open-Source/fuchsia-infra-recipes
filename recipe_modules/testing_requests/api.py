@@ -142,7 +142,18 @@ class TaskRequester(object):
         # TODO(rudymathu): Eventually we may want to distribute nsjail to ARM64
         # bots, but we don't have an nsjail build on ARM set up yet.
         if is_linux and not is_gce_type and test_bot_cpu == "x64":
-            cmd.extend(["-nsjail", "./nsjail"])
+            cmd.extend(
+                [
+                    "-nsjail",
+                    "./nsjail",
+                    "-nsjail-root",
+                    # nsjail is run within relative_cwd but needs the root
+                    # directory containing all the task inputs to mount.
+                    self._api.path.relpath(
+                        task_input_tree.root, task_input_tree.root.join(relative_cwd)
+                    ),
+                ]
+            )
         cmd.append(test_manifest)
 
         # If targeting emu we include a private key corresponding to an authorized

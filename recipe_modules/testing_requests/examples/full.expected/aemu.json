@@ -438,6 +438,8 @@
       "@@@STEP_LOG_LINE@requests@            \"-ffx-experimental\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-nsjail\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"./nsjail\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-nsjail-root\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"../..\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"tests.json\"@@@",
       "@@@STEP_LOG_LINE@requests@          ], @@@",
       "@@@STEP_LOG_LINE@requests@          \"containment\": {@@@",
