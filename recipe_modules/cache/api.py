@@ -21,9 +21,10 @@ class CacheApi(recipe_api.RecipeApi):
             yield
         # This block is covered by git.cache_failure but recipe_engine says its not.
         except:  # pragma: no cover
-            self.m.file.rmcontents(
-                name="%s cache corrupted; purging" % cache, source=cache_path
-            )
+            if not self.m.runtime.in_global_shutdown:
+                self.m.file.rmcontents(
+                    name="%s cache corrupted; purging" % cache, source=cache_path
+                )
             raise
         else:
             self.m.file.remove(name="remove guard file", source=cache_guard_file)

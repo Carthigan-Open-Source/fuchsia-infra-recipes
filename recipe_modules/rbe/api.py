@@ -45,7 +45,8 @@ class RbeApi(recipe_api.RecipeApi):
                 with self.m.context(infra_steps=is_infra_step):
                     yield
             finally:
-                self._stop(working_dir)
+                if not self.m.runtime.in_global_shutdown:
+                    self._stop(working_dir)
 
     @property
     def _bootstrap_path(self):

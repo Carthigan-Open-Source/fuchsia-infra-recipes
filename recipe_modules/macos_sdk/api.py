@@ -102,8 +102,10 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             yield
         finally:
             self._enabled = False
-            with self.m.context(infra_steps=True):
-                self.m.step("reset XCode", ["sudo", "xcode-select", "--reset"])
+            if not self.m.runtime.in_global_shutdown:
+                self.m.step(
+                    "reset XCode", ["sudo", "xcode-select", "--reset"], infra_step=True
+                )
 
     def _ensure_xcode(self, kind, version, dir):
         """Ensures the MacOS SDK packages are installed.

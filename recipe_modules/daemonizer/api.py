@@ -30,7 +30,8 @@ class DaemonizerApi(recipe_api.RecipeApi):
             self.start(pidfile, cmd, **kwargs)
             yield
         finally:
-            self.stop(pidfile, **kwargs)
+            if not self.m.runtime.in_global_shutdown:
+                self.stop(pidfile, **kwargs)
 
     def _run(self, *args, **kwargs):
         """Return a git command step."""

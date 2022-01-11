@@ -47,13 +47,14 @@ class WindowsSDKApi(recipe_api.RecipeApi):
             with self.m.context(**self._sdk_env(self._sdk_dir)):
                 yield
         finally:
-            # cl.exe automatically starts background mspdbsrv.exe daemon which
-            # needs to be manually stopped so Swarming can tidy up after itself.
-            self.m.step(
-                "taskkill mspdbsrv",
-                ["taskkill.exe", "/f", "/t", "/im", "mspdbsrv.exe"],
-                ok_ret=(0, 128),
-            )
+            if not self.m.runtime.in_global_shutdown:
+                # cl.exe automatically starts background mspdbsrv.exe daemon which
+                # needs to be manually stopped so Swarming can tidy up after itself.
+                self.m.step(
+                    "taskkill mspdbsrv",
+                    ["taskkill.exe", "/f", "/t", "/im", "mspdbsrv.exe"],
+                    ok_ret=(0, 128),
+                )
 
     def _ensure_sdk(self):
         """Ensures the Windows SDK CIPD package is installed.

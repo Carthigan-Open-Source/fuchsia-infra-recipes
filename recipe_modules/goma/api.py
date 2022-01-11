@@ -339,4 +339,5 @@ class GomaApi(recipe_api.RecipeApi):
             try:
                 yield
             finally:
-                self.stop()
+                if not self.m.runtime.in_global_shutdown:
+                    self.stop()
