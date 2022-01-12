@@ -785,6 +785,17 @@
   {
     "cmd": [
       "git",
+      "diff",
+      "deadbeef",
+      "--cached",
+      "--exit-code"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "git diff"
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "Update submodules to a491082dc1b632bbcd60ba3618d20b503c2de738"
@@ -796,11 +807,12 @@
     "cmd": [
       "git",
       "diff",
+      "deadbeef",
       "--cached",
       "--exit-code"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
-    "name": "git diff"
+    "name": "check for push"
   },
   {
     "name": "$result"

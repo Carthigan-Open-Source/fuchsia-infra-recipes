@@ -41,7 +41,7 @@ def RunSteps(api, props):
         super_manifest_project_path = checkout.root_dir.join("super")
         api.file.ensure_directory("make dirs", super_manifest_project_path)
 
-        api.git.checkout(
+        _, base_revision = api.git.checkout(
             url=props.super_manifest_project,
             path=super_manifest_project_path,
             submodules=False,
@@ -115,9 +115,13 @@ def RunSteps(api, props):
         api.file.remove("remove %s" % GENERATE_SCRIPT, generate_script_path)
 
         api.git.add(add_all=True, force=True)
-        api.git.commit(
-            message="Update submodules to %s" % checkout.integration_revision
-        )
+        # Only commit if we have a diff, otherwise commit fails.
+        if api.git.diff(
+            ref_base=base_revision, cached=True, exit_code=True, ok_ret="any"
+        ).retcode:
+            api.git.commit(
+                message="Update submodules to %s" % checkout.integration_revision
+            )
 
         if props.preserve_root:
             # Add our local fuchsia.git checkout as a new remote of the super
@@ -135,9 +139,13 @@ def RunSteps(api, props):
                 "--allow-unrelated-histories",
                 "%s/%s" % (source_remote, LOCAL_BRANCH_NAME),
             )
-        # Only commit and push if we have a diff, otherwise commit fails.
+        # Only push if we have a diff.
         if api.git.diff(
-            ref_base=None, cached=True, exit_code=True, ok_ret="any"
+            step_name="check for push",
+            ref_base=base_revision,
+            cached=True,
+            exit_code=True,
+            ok_ret="any",
         ).retcode:
             # Skip pushing entirely instead of setting --dry-run because a dry
             # run push may fail if it races with a production build.
@@ -172,11 +180,15 @@ def GenTests(api):
 
     yield api.status_check.test("yes_diff") + props() + api.step_data(
         "git diff", retcode=1
-    ) + api.checkout.source_info(source_info)
+    ) + api.checkout.source_info(source_info) + api.step_data(
+        "check for push", retcode=1
+    )
 
     yield api.status_check.test("dry_run") + props(dry_run=True) + api.step_data(
         "git diff", retcode=1
-    ) + api.checkout.source_info(source_info)
+    ) + api.checkout.source_info(source_info) + api.step_data(
+        "check for push", retcode=1
+    )
 
     yield api.status_check.test("preserve_root") + props(
         preserve_root=True
