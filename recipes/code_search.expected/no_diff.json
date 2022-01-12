@@ -738,19 +738,6 @@
   },
   {
     "cmd": [
-      "git",
-      "commit",
-      "-m",
-      "Reset submodule states"
-    ],
-    "cwd": "[START_DIR]/fuchsia/super",
-    "name": "reset submodule state.git commit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "generate-gitmodules",
       "-vv",
@@ -789,11 +776,21 @@
     "cmd": [
       "git",
       "add",
-      "--force",
-      ".gitmodules"
+      "--all",
+      "--force"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "git add"
+  },
+  {
+    "cmd": [
+      "git",
+      "commit",
+      "-m",
+      "Update submodules to a491082dc1b632bbcd60ba3618d20b503c2de738"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "git commit"
   },
   {
     "cmd": [

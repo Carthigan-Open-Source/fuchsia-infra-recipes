@@ -748,53 +748,6 @@
   },
   {
     "cmd": [
-      "git",
-      "commit",
-      "-m",
-      "Reset submodule states"
-    ],
-    "cwd": "[START_DIR]/fuchsia/super",
-    "name": "reset submodule state.git commit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "local-upstream",
-      "[START_DIR]/fuchsia"
-    ],
-    "cwd": "[START_DIR]/fuchsia/super",
-    "name": "git remote"
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "local-upstream"
-    ],
-    "cwd": "[START_DIR]/fuchsia/super",
-    "name": "git fetch"
-  },
-  {
-    "cmd": [
-      "git",
-      "merge",
-      "-m",
-      "merge upstream changes",
-      "-X",
-      "theirs",
-      "--allow-unrelated-histories",
-      "local-upstream/latest"
-    ],
-    "cwd": "[START_DIR]/fuchsia/super",
-    "name": "git merge"
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "generate-gitmodules",
       "-vv",
@@ -832,11 +785,55 @@
     "cmd": [
       "git",
       "add",
-      "--force",
-      ".gitmodules"
+      "--all",
+      "--force"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "git add"
+  },
+  {
+    "cmd": [
+      "git",
+      "commit",
+      "-m",
+      "Update submodules to a491082dc1b632bbcd60ba3618d20b503c2de738"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "git commit"
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "local-upstream",
+      "[START_DIR]/fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "git remote"
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "local-upstream"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "git fetch"
+  },
+  {
+    "cmd": [
+      "git",
+      "merge",
+      "-m",
+      "merge upstream changes",
+      "-X",
+      "theirs",
+      "--allow-unrelated-histories",
+      "local-upstream/latest"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "git merge"
   },
   {
     "cmd": [

@@ -101,7 +101,24 @@ def RunSteps(api, props):
                     step_name="remove section %s" % submodule_section_name,
                 )
                 api.git.add(add_all=True, force=True)
-            api.git.commit(message="Reset submodule states")
+
+        # For details, see:
+        # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
+        generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
+        api.jiri.generate_gitmodules(
+            ".gitmodules",
+            generate_script=generate_script_path,
+            redirect_root=not props.preserve_root,
+        )
+
+        api.step("run %s" % GENERATE_SCRIPT, [generate_script_path])
+        api.file.remove("remove %s" % GENERATE_SCRIPT, generate_script_path)
+
+        api.git.add(add_all=True, force=True)
+        api.git.commit(
+            message="Update submodules to %s" % checkout.integration_revision
+        )
+
         if props.preserve_root:
             # Add our local fuchsia.git checkout as a new remote of the super
             # manifest project's Git repo, and merge in the history.
@@ -118,27 +135,10 @@ def RunSteps(api, props):
                 "--allow-unrelated-histories",
                 "%s/%s" % (source_remote, LOCAL_BRANCH_NAME),
             )
-
-        # For details, see:
-        # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
-        generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
-        api.jiri.generate_gitmodules(
-            ".gitmodules",
-            generate_script=generate_script_path,
-            redirect_root=not props.preserve_root,
-        )
-
-        api.step("run %s" % GENERATE_SCRIPT, [generate_script_path])
-        api.file.remove("remove %s" % GENERATE_SCRIPT, generate_script_path)
-
-        api.git.add(pathspec=".gitmodules", force=True)
         # Only commit and push if we have a diff, otherwise commit fails.
         if api.git.diff(
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
-            api.git.reset(ref="origin/main")
-            api.git.add(add_all=True, force=True)
-            api.git.commit(message="Update to %s" % checkout.integration_revision)
             # Skip pushing entirely instead of setting --dry-run because a dry
             # run push may fail if it races with a production build.
             if not props.dry_run:
