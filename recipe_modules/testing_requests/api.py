@@ -123,11 +123,6 @@ class TaskRequester(object):
         ]
         if self._use_runtests:
             cmd.append("-use-runtests")
-        if self._use_ffx or self._use_ffx_experimental:
-            cmd.extend(["-ffx", "./ffx"])
-            if self._use_ffx_experimental:
-                cmd.append("-ffx-experimental")
-            task_input_tools.append("ffx")
 
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
@@ -347,6 +342,12 @@ class TaskRequester(object):
                     "%ds" % shard_timeout_secs,
                 ]
             )
+
+            if self._use_ffx or self._use_ffx_experimental:
+                cmd.extend(["-ffx", "./ffx"])
+                if self._use_ffx_experimental:
+                    cmd.append("-ffx-experimental")
+                task_input_tools.append("ffx")
 
             if shard.pkg_repo:
                 cmd.extend(["-local-repo", shard.pkg_repo])
