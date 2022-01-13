@@ -145,6 +145,7 @@
       }
     },
     "name": "depot_tools.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -172,6 +173,7 @@
       }
     },
     "name": "depot_tools.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -198,6 +200,7 @@
       }
     },
     "name": "depot_tools.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -291,6 +294,7 @@
       }
     },
     "name": "depot_tools.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -317,6 +321,7 @@
       }
     },
     "name": "depot_tools.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -343,6 +348,7 @@
       }
     },
     "name": "depot_tools.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -371,6 +377,7 @@
       }
     },
     "name": "depot_tools.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -398,6 +405,7 @@
       }
     },
     "name": "depot_tools.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -517,6 +525,7 @@
       }
     },
     "name": "depot_tools.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -543,6 +552,7 @@
       }
     },
     "name": "depot_tools.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -568,6 +578,7 @@
       }
     },
     "name": "depot_tools.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -595,6 +606,7 @@
       }
     },
     "name": "depot_tools.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -653,6 +665,7 @@
       }
     },
     "name": "dart-sdk.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -680,6 +693,7 @@
       }
     },
     "name": "dart-sdk.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -706,6 +720,7 @@
       }
     },
     "name": "dart-sdk.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -799,6 +814,7 @@
       }
     },
     "name": "dart-sdk.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -825,6 +841,7 @@
       }
     },
     "name": "dart-sdk.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -851,6 +868,7 @@
       }
     },
     "name": "dart-sdk.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -879,6 +897,7 @@
       }
     },
     "name": "dart-sdk.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -906,6 +925,7 @@
       }
     },
     "name": "dart-sdk.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1024,6 +1044,7 @@
       }
     },
     "name": "dart-sdk.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1050,6 +1071,7 @@
       }
     },
     "name": "dart-sdk.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1075,6 +1097,7 @@
       }
     },
     "name": "dart-sdk.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1102,6 +1125,7 @@
       }
     },
     "name": "dart-sdk.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -242,6 +242,7 @@
       }
     },
     "name": "checkout.resolve head of 'main' branch",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
@@ -627,6 +628,7 @@
       }
     },
     "name": "checkout.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -685,6 +687,7 @@
       }
     },
     "name": "checkout.git log",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -965,6 +968,7 @@
       }
     },
     "name": "get changed files",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"hello.go\", @@@",
@@ -1001,6 +1005,7 @@
       }
     },
     "name": "filter tricium-disabled files.check git attributes for files 0-2",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@file attributes@[@@@",
@@ -1129,6 +1134,7 @@
       }
     },
     "name": "build.get changed files.git diff-tree",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
@@ -2539,6 +2545,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for hello.go",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2598,6 +2605,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for BUILD.gn",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2634,6 +2642,7 @@
       }
     },
     "name": "analyze hello.go.get change diff",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=1, end=5)]@@@",
@@ -2703,6 +2712,7 @@
       }
     },
     "name": "analyze BUILD.gn.get change diff",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=1, end=5)]@@@",
@@ -2765,6 +2775,7 @@
       }
     },
     "name": "analyze BUILD.gn.get formatted diff",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@formatted_line_ranges@[Range(start=1, end=3)]@@@",
@@ -2792,6 +2803,7 @@
       }
     },
     "name": "analyze BUILD.gn.reset",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

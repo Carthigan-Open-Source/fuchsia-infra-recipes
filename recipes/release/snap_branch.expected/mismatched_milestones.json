@@ -12,6 +12,7 @@
       "releases/targetbranch"
     ],
     "name": "check inputs.get target branch HEAD",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",
@@ -408,7 +409,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "git fetch"
+    "name": "git fetch",
+    "timeout": 1200.0
   },
   {
     "cmd": [],
@@ -424,6 +426,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.ref to release version",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -438,6 +441,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.get release versions on origin/releases/targetbranch",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -470,6 +474,7 @@
       "releases/0.20120514.0.1"
     ],
     "name": "resolve release version.get remote tag",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -507,6 +512,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -522,6 +528,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -536,6 +543,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -551,6 +559,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -565,6 +574,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -578,6 +588,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -593,6 +604,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -613,6 +625,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -629,6 +642,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "resolve release version.checkout HEAD.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

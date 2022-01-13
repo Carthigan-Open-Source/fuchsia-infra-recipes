@@ -12,6 +12,7 @@
       "releases/targetbranch"
     ],
     "name": "check inputs.get target branch HEAD",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",
@@ -310,7 +311,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "git fetch"
+    "name": "git fetch",
+    "timeout": 1200.0
   },
   {
     "cmd": [],
@@ -326,6 +328,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.ref to release version",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -340,6 +343,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.get release versions on origin/releases/targetbranch",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -372,6 +376,7 @@
       "releases/0.20120514.0.1"
     ],
     "name": "resolve release version.get remote tag",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -391,6 +396,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.ref to release version",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -421,6 +427,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -436,6 +443,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -450,6 +458,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -465,6 +474,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -479,6 +489,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -492,6 +503,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -507,6 +519,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -527,6 +540,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -543,6 +557,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -563,6 +578,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.snap branch.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -578,6 +594,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.snap branch.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -592,6 +609,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.snap branch.git reset",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -609,6 +627,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.snap branch.git merge",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -669,6 +688,7 @@
     ],
     "infra_step": true,
     "name": "snap petals.get foo branch HEAD",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",
@@ -709,6 +729,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -724,6 +745,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -738,6 +760,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -795,6 +818,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
     "name": "snap petals.snap foo.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -809,6 +833,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
     "name": "snap petals.snap foo.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -823,6 +848,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
     "name": "snap petals.snap foo.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -839,6 +865,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
     "name": "snap petals.snap foo.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -854,6 +881,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
     "infra_step": true,
     "name": "snap petals.snap foo.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -925,6 +953,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -939,6 +968,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -952,6 +982,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -967,6 +998,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -987,6 +1019,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1003,6 +1036,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1016,6 +1050,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git rev-parse (2)",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1031,6 +1066,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git checkout (2)",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1045,6 +1081,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git reset",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1062,6 +1099,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git merge",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1075,6 +1113,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1142,6 +1181,7 @@
     ],
     "infra_step": true,
     "name": "snap petals.get bar branch HEAD",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@deadbeef\trefs/heads/branch@@@",
@@ -1182,6 +1222,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1197,6 +1238,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1211,6 +1253,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1268,6 +1311,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
     "name": "snap petals.snap bar.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1282,6 +1326,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
     "name": "snap petals.snap bar.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1296,6 +1341,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
     "name": "snap petals.snap bar.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1312,6 +1358,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
     "name": "snap petals.snap bar.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1327,6 +1374,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-bar",
     "infra_step": true,
     "name": "snap petals.snap bar.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1398,6 +1446,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1412,6 +1461,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1425,6 +1475,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1440,6 +1491,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1460,6 +1512,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1476,6 +1529,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1489,6 +1543,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.snap bar.git rev-parse (2)",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1502,6 +1557,7 @@
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
     "name": "snap petals.git rev-parse (2)",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1516,6 +1572,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.push commit",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1538,6 +1595,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "push integration.add petal syncs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1552,6 +1610,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "push integration.squash petal syncs",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1565,6 +1624,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "push integration.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1578,6 +1638,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "push integration.tag release",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1594,6 +1655,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "push integration.push release",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

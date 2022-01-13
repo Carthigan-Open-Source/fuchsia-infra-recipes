@@ -220,6 +220,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "edit manifest.git ls-remote",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@fc4dc762688d2263b254208f444f5c0a4b91bc07\tarbitrary@@@",
@@ -465,6 +466,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for no-op commit",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -478,7 +480,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git add"
+    "name": "git add",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -488,7 +491,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -507,6 +511,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
@@ -534,6 +539,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -663,7 +669,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git commit"
+    "name": "git commit",
+    "timeout": 600.0
   },
   {
     "cmd": [

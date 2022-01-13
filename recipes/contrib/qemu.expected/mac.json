@@ -42,6 +42,7 @@
       "refs/heads/main"
     ],
     "name": "git ls-remote",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@75b05681239cb309a23fcb4f8864f177e5aa62da\tarbitrary@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -1987,6 +1988,7 @@
       ]
     },
     "name": "qemu.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2012,6 +2014,7 @@
       ]
     },
     "name": "qemu.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2036,6 +2039,7 @@
       ]
     },
     "name": "qemu.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2125,6 +2129,7 @@
       ]
     },
     "name": "qemu.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2149,6 +2154,7 @@
       ]
     },
     "name": "qemu.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2173,6 +2179,7 @@
       ]
     },
     "name": "qemu.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2199,6 +2206,7 @@
       ]
     },
     "name": "qemu.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2224,6 +2232,7 @@
       ]
     },
     "name": "qemu.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2337,6 +2346,7 @@
       ]
     },
     "name": "qemu.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2361,6 +2371,7 @@
       ]
     },
     "name": "qemu.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2384,6 +2395,7 @@
       ]
     },
     "name": "qemu.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2409,6 +2421,7 @@
       ]
     },
     "name": "qemu.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2439,6 +2452,7 @@
       ]
     },
     "name": "qemu.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2465,6 +2479,7 @@
       ]
     },
     "name": "qemu.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

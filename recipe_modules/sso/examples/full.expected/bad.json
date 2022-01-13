@@ -13,6 +13,7 @@
       "sso://fuchsia.googlesource.com"
     ],
     "name": "sso.git insteadof sso://fuchsia.googlesource.com",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -27,6 +28,7 @@
       "sso://fuchsia"
     ],
     "name": "sso.git insteadof sso://fuchsia",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -48,6 +50,7 @@
       "sso://purple"
     ],
     "name": "steps.git insteadof sso://purple",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -117,6 +120,7 @@
       "sso://fuch-sia"
     ],
     "name": "steps.git insteadof sso://fuch-sia",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

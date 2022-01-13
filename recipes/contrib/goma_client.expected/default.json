@@ -53,6 +53,7 @@
       }
     },
     "name": "fetch gclient.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -80,6 +81,7 @@
       }
     },
     "name": "fetch gclient.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -106,6 +108,7 @@
       }
     },
     "name": "fetch gclient.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -199,6 +202,7 @@
       }
     },
     "name": "fetch gclient.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -225,6 +229,7 @@
       }
     },
     "name": "fetch gclient.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -251,6 +256,7 @@
       }
     },
     "name": "fetch gclient.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -279,6 +285,7 @@
       }
     },
     "name": "fetch gclient.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -306,6 +313,7 @@
       }
     },
     "name": "fetch gclient.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -425,6 +433,7 @@
       }
     },
     "name": "fetch gclient.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -451,6 +460,7 @@
       }
     },
     "name": "fetch gclient.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -476,6 +486,7 @@
       }
     },
     "name": "fetch gclient.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -503,6 +514,7 @@
       }
     },
     "name": "fetch gclient.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -535,6 +547,7 @@
       }
     },
     "name": "fetch gclient.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -563,6 +576,7 @@
       }
     },
     "name": "fetch gclient.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -689,6 +703,7 @@
       }
     },
     "name": "fetch goma-client.pin revision",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -719,6 +734,7 @@
       }
     },
     "name": "fetch goma-client.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

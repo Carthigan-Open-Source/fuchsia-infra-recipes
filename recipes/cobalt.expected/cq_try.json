@@ -288,6 +288,7 @@
       }
     },
     "name": "checkout.resolve head of 'main' branch",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
@@ -673,6 +674,7 @@
       }
     },
     "name": "checkout.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -731,6 +733,7 @@
       }
     },
     "name": "checkout.git log",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

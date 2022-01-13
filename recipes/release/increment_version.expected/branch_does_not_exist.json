@@ -15,6 +15,7 @@
       "releases/targetbranch"
     ],
     "name": "check inputs.get target branch HEAD",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@@@@",

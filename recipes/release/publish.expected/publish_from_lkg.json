@@ -134,6 +134,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -148,6 +149,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -161,6 +163,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -175,6 +178,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -188,6 +192,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -200,6 +205,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -214,6 +220,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -233,6 +240,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -248,6 +256,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "checkout.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -265,6 +274,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "name": "resolve release version.git rev-list --count",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -394,6 +404,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.get channel branch HEAD",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/channels/product-channel@@@",
@@ -410,6 +421,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -423,6 +435,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -443,6 +456,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.snap branch.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -457,6 +471,7 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "name": "update channel branches.product-channel.git push",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

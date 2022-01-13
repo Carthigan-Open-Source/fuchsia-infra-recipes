@@ -8,6 +8,7 @@
       "refs/heads/main"
     ],
     "name": "git ls-remote",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@75b05681239cb309a23fcb4f8864f177e5aa62da\tarbitrary@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -99,7 +100,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git init"
+    "name": "git init",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -111,7 +113,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git remote"
+    "name": "git remote",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -122,7 +125,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "set fetch.uriprotocols"
+    "name": "set fetch.uriprotocols",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -174,6 +178,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "name": "cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -188,6 +193,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "name": "cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -202,6 +208,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "name": "cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -218,6 +225,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "name": "cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -233,6 +241,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "name": "cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -303,7 +312,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git fetch"
+    "name": "git fetch",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -314,7 +324,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git checkout"
+    "name": "git checkout",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -324,7 +335,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -336,7 +348,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git clean"
+    "name": "git clean",
+    "timeout": 600.0
   },
   {
     "cmd": [],
@@ -351,6 +364,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "name": "submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -368,6 +382,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
     "name": "submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

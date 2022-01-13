@@ -8,7 +8,8 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "ref to release version"
+    "name": "ref to release version",
+    "timeout": 60.0
   },
   {
     "failure": {

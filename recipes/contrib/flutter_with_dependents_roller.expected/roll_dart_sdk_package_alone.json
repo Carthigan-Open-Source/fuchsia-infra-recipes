@@ -230,6 +230,7 @@
       "https://flutter.googlesource.com/mirrors/flutter"
     ],
     "name": "git ls-remote",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@12f5bb2064821020115eb172863068ffbb49943d\trefs/heads/main@@@",
       "@@@STEP_LOG_LINE@stdout@e87d786e9d81b327ad958c2ea98c24b30186517c\trefs/heads/CaseyHillers-patch-1@@@",
@@ -389,6 +390,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "name": "third-party dart packages.git fetch",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -401,6 +403,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "name": "third-party dart packages.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -431,6 +434,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "name": "third-party dart packages.check for no-op commit",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@hello@@@",
@@ -446,6 +450,7 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.git add",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -459,6 +464,7 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -481,6 +487,7 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.calculate Change-Id.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
@@ -508,6 +515,7 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.calculate Change-Id.git hash-object",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -642,6 +650,7 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.git commit",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -779,6 +788,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "name": "check for no-op commit",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -792,7 +802,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git add"
+    "name": "git add",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -802,7 +813,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -821,6 +833,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
@@ -848,6 +861,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -893,7 +907,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git commit"
+    "name": "git commit",
+    "timeout": 600.0
   },
   {
     "cmd": [

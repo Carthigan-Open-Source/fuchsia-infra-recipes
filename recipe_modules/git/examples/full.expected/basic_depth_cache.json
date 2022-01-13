@@ -29,6 +29,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -44,6 +45,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -58,6 +60,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -115,6 +118,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -129,6 +133,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -143,6 +148,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -159,6 +165,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -176,6 +183,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
     "name": "checkout.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -250,6 +258,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -264,6 +273,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -277,6 +287,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -292,6 +303,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -312,6 +324,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -330,6 +343,7 @@
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -357,7 +371,8 @@
       "remote.None"
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
-    "name": "remove section"
+    "name": "remove section",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -368,7 +383,8 @@
       "https://fuchsia.googlesource.com/fuchsia.git"
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
-    "name": "git remote"
+    "name": "git remote",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -378,7 +394,8 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
-    "name": "set fetch.uriprotocols"
+    "name": "set fetch.uriprotocols",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -429,6 +446,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
     "name": "cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -442,6 +460,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
     "name": "cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -455,6 +474,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
     "name": "cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -470,6 +490,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
     "name": "cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -486,6 +507,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
     "name": "cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -558,7 +580,8 @@
       "10"
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
-    "name": "git fetch"
+    "name": "git fetch",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -568,7 +591,8 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
-    "name": "git checkout"
+    "name": "git checkout",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -577,7 +601,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -588,7 +613,8 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
-    "name": "git clean"
+    "name": "git clean",
+    "timeout": 600.0
   },
   {
     "cmd": [],
@@ -602,6 +628,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -619,6 +646,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "name": "submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -630,7 +658,8 @@
       "https://fuchsia.googlesource.com/fuchsia.git",
       "--no-recurse-submodules"
     ],
-    "name": "git fetch (2)"
+    "name": "git fetch (2)",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -638,7 +667,8 @@
       "fetch",
       "--all"
     ],
-    "name": "git fetch (3)"
+    "name": "git fetch (3)",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -647,7 +677,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git rev-parse (2)"
+    "name": "git rev-parse (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -656,7 +687,8 @@
       "remote.origin.url"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "config"
+    "name": "config",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -667,7 +699,8 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "get commit ts"
+    "name": "get commit ts",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -679,6 +712,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "get commit msg",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -696,6 +730,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "get commit msg (2)",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -716,6 +751,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git diff-tree",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"foo.bar\", @@@",
@@ -732,7 +768,8 @@
       "status"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git status"
+    "name": "git status",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -743,6 +780,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git branch",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -758,6 +796,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git branch remotes",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -770,7 +809,8 @@
       "origin/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git rebase"
+    "name": "git rebase",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -782,7 +822,8 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git describe"
+    "name": "git describe",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -794,7 +835,8 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git describe (2)"
+    "name": "git describe (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -806,7 +848,8 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git describe (3)"
+    "name": "git describe (3)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -817,7 +860,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git ls-remote --symref HEAD"
+    "name": "git ls-remote --symref HEAD",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -829,6 +873,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git ls-remote",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -843,6 +888,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git ls-remote (2)",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll01\trefs/heads/custom_branch@@@",
@@ -858,7 +904,8 @@
       "testtag"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "get remote tag"
+    "name": "get remote tag",
+    "timeout": 120.0
   },
   {
     "cmd": [
@@ -887,7 +934,8 @@
       "[START_DIR]/fuchsia/time.txt"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git add"
+    "name": "git add",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -898,7 +946,8 @@
       "--force"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git add (2)"
+    "name": "git add (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -913,7 +962,8 @@
       "*.txt"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git ls-files"
+    "name": "git ls-files",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -928,7 +978,8 @@
       "c"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git submodule update"
+    "name": "git submodule update",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -941,7 +992,8 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git submodule update (2)"
+    "name": "git submodule update (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -951,7 +1003,8 @@
       "example change 1"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit"
+    "name": "git commit",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -962,7 +1015,8 @@
       "[START_DIR]/fuchsia/time.txt"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit (2)"
+    "name": "git commit (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -973,7 +1027,8 @@
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit (3)"
+    "name": "git commit (3)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -982,7 +1037,8 @@
       "--all"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git add (3)"
+    "name": "git add (3)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -992,7 +1048,8 @@
       "example change 4"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit (4)"
+    "name": "git commit (4)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1003,7 +1060,8 @@
       "--amend"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit (5)"
+    "name": "git commit (5)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1013,7 +1071,8 @@
       "--amend"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit (6)"
+    "name": "git commit (6)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1026,7 +1085,8 @@
       "foo <bar@example.com>"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit (7)"
+    "name": "git commit (7)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1037,7 +1097,8 @@
       "--format=%an"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "get commit author name"
+    "name": "get commit author name",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1048,7 +1109,8 @@
       "--format=%ae"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "get commit author email"
+    "name": "get commit author email",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1059,7 +1121,8 @@
       "ghjklm"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "is ancestor"
+    "name": "is ancestor",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1070,7 +1133,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "is ancestor (2)"
+    "name": "is ancestor (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1079,7 +1143,8 @@
       "v1.0.0"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git tag"
+    "name": "git tag",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1090,7 +1155,8 @@
       "theirs"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git cherry-pick"
+    "name": "git cherry-pick",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1101,7 +1167,8 @@
       "ours"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git revert"
+    "name": "git revert",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1110,7 +1177,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git diff"
+    "name": "git diff",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1123,7 +1191,8 @@
       "--exit-code"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git diff (2)"
+    "name": "git diff (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1134,7 +1203,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git checkout (2)"
+    "name": "git checkout (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1143,7 +1213,8 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git hash-object"
+    "name": "git hash-object",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1155,7 +1226,8 @@
       "10"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git log"
+    "name": "git log",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1164,7 +1236,8 @@
       "[TMP_BASE]/git.patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "apply patch"
+    "name": "apply patch",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1175,7 +1248,8 @@
       "HEAD:refs/for/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git push"
+    "name": "git push",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1187,7 +1261,8 @@
       "HEAD:refs/for/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git push (2)"
+    "name": "git push (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1199,7 +1274,8 @@
       "refs/tags/foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git push (3)"
+    "name": "git push (3)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1209,7 +1285,8 @@
       "feature.experimental"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "remove section (2)"
+    "name": "remove section (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1219,7 +1296,8 @@
       "foo..bar"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git rev-list --count"
+    "name": "git rev-list --count",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1229,7 +1307,8 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git rev-list --count (2)"
+    "name": "git rev-list --count (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -1248,6 +1327,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "remotes.get remotes",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

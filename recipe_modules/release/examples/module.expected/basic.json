@@ -8,7 +8,8 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "ref to release version"
+    "name": "ref to release version",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -17,6 +18,7 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "get branches",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@  main@@@",
       "@@@STEP_LOG_LINE@stdout@  releases/foo@@@",
@@ -82,6 +84,7 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "parent step.ref to release version",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -93,6 +96,7 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "parent step.get branches",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@  main@@@",
@@ -128,7 +132,8 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "get release versions on foo"
+    "name": "get release versions on foo",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -157,7 +162,8 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "ref to release version (2)"
+    "name": "ref to release version (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -168,7 +174,8 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "ref to release version (3)"
+    "name": "ref to release version (3)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -179,7 +186,8 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "get release versions on foo (2)"
+    "name": "get release versions on foo (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -190,7 +198,8 @@
       "not_a_tag"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "ref to release version (4)"
+    "name": "ref to release version (4)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -201,7 +210,8 @@
       ""
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "ref to release version (5)"
+    "name": "ref to release version (5)",
+    "timeout": 60.0
   },
   {
     "cmd": [],

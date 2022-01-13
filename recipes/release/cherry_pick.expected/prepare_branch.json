@@ -12,6 +12,7 @@
       "releases/targetbranch"
     ],
     "name": "check inputs.get target branch HEAD",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",
@@ -310,6 +311,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.ref to release version",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -323,6 +325,7 @@
       "releases/0.20200101.0.2"
     ],
     "name": "resolve release version.get remote tag",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -529,6 +532,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.check project branch exists",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",

@@ -53,6 +53,7 @@
       }
     },
     "name": "checkout.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -80,6 +81,7 @@
       }
     },
     "name": "checkout.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -106,6 +108,7 @@
       }
     },
     "name": "checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -133,6 +136,7 @@
       }
     },
     "name": "checkout.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -159,6 +163,7 @@
       }
     },
     "name": "checkout.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -184,6 +189,7 @@
       }
     },
     "name": "checkout.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -211,6 +217,7 @@
       }
     },
     "name": "checkout.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -243,6 +250,7 @@
       }
     },
     "name": "checkout.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -273,6 +281,7 @@
       }
     },
     "name": "checkout.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -322,7 +331,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git init"
+    "name": "git init",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -345,7 +355,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git remote"
+    "name": "git remote",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -367,7 +378,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "set fetch.uriprotocols"
+    "name": "set fetch.uriprotocols",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -391,7 +403,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git fetch"
+    "name": "git fetch",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -413,7 +426,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git checkout"
+    "name": "git checkout",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -434,7 +448,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -457,7 +472,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git clean"
+    "name": "git clean",
+    "timeout": 600.0
   },
   {
     "cmd": [],
@@ -483,6 +499,7 @@
       }
     },
     "name": "submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -512,6 +529,7 @@
       }
     },
     "name": "submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -535,7 +553,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git fetch (2)"
+    "name": "git fetch (2)",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -555,7 +574,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git fetch (3)"
+    "name": "git fetch (3)",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -576,7 +596,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-parse (2)"
+    "name": "git rev-parse (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -597,7 +618,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "config"
+    "name": "config",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -620,7 +642,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get commit ts"
+    "name": "get commit ts",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -644,6 +667,7 @@
       }
     },
     "name": "get commit msg",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -673,6 +697,7 @@
       }
     },
     "name": "get commit msg (2)",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -705,6 +730,7 @@
       }
     },
     "name": "git diff-tree",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@[@@@",
       "@@@STEP_LOG_LINE@files@  \"foo.bar\", @@@",
@@ -733,7 +759,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git status"
+    "name": "git status",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -756,6 +783,7 @@
       }
     },
     "name": "git branch",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@  a@@@",
       "@@@STEP_LOG_LINE@stdout@  b@@@",
@@ -784,6 +812,7 @@
       }
     },
     "name": "git branch remotes",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@  origin/c@@@",
       "@@@STEP_LOG_LINE@stdout@  origin/d@@@",
@@ -809,7 +838,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rebase"
+    "name": "git rebase",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -833,7 +863,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git describe"
+    "name": "git describe",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -857,7 +888,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git describe (2)"
+    "name": "git describe (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -881,7 +913,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git describe (3)"
+    "name": "git describe (3)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -904,7 +937,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git ls-remote --symref HEAD"
+    "name": "git ls-remote --symref HEAD",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -928,6 +962,7 @@
       }
     },
     "name": "git ls-remote",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -954,6 +989,7 @@
       }
     },
     "name": "git ls-remote (2)",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll01\trefs/heads/custom_branch@@@",
@@ -981,7 +1017,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get remote tag"
+    "name": "get remote tag",
+    "timeout": 120.0
   },
   {
     "cmd": [
@@ -1034,7 +1071,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git add"
+    "name": "git add",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1057,7 +1095,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git add (2)"
+    "name": "git add (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1084,7 +1123,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git ls-files"
+    "name": "git ls-files",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1111,7 +1151,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git submodule update"
+    "name": "git submodule update",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1136,7 +1177,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git submodule update (2)"
+    "name": "git submodule update (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1158,7 +1200,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git commit"
+    "name": "git commit",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1181,7 +1224,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git commit (2)"
+    "name": "git commit (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1204,7 +1248,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git commit (3)"
+    "name": "git commit (3)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1225,7 +1270,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git add (3)"
+    "name": "git add (3)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1247,7 +1293,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git commit (4)"
+    "name": "git commit (4)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1270,7 +1317,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git commit (5)"
+    "name": "git commit (5)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1292,7 +1340,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git commit (6)"
+    "name": "git commit (6)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1317,7 +1366,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git commit (7)"
+    "name": "git commit (7)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1340,7 +1390,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get commit author name"
+    "name": "get commit author name",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1363,7 +1414,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get commit author email"
+    "name": "get commit author email",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1386,7 +1438,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "is ancestor"
+    "name": "is ancestor",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1409,7 +1462,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "is ancestor (2)"
+    "name": "is ancestor (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1430,7 +1484,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git tag"
+    "name": "git tag",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1453,7 +1508,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git cherry-pick"
+    "name": "git cherry-pick",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1476,7 +1532,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git revert"
+    "name": "git revert",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1497,7 +1554,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git diff"
+    "name": "git diff",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1522,7 +1580,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git diff (2)"
+    "name": "git diff (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1545,7 +1604,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git checkout (2)"
+    "name": "git checkout (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1566,7 +1626,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git hash-object"
+    "name": "git hash-object",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1590,7 +1651,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git log"
+    "name": "git log",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1611,7 +1673,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "apply patch"
+    "name": "apply patch",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1634,7 +1697,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git push"
+    "name": "git push",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1658,7 +1722,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git push (2)"
+    "name": "git push (2)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1682,7 +1747,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git push (3)"
+    "name": "git push (3)",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1704,7 +1770,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "remove section"
+    "name": "remove section",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1726,7 +1793,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-list --count"
+    "name": "git rev-list --count",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1748,7 +1816,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-list --count (2)"
+    "name": "git rev-list --count (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -1779,6 +1848,7 @@
       }
     },
     "name": "remotes.get remotes",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

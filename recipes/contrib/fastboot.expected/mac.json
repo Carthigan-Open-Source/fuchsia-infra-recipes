@@ -236,7 +236,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "config"
+    "name": "config",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -257,7 +258,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [],

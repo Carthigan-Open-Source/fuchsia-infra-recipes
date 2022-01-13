@@ -60,6 +60,7 @@
       }
     },
     "name": "checkout.resolve head of 'main' branch",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
@@ -650,6 +651,7 @@
       }
     },
     "name": "checkout super project.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -676,6 +678,7 @@
       }
     },
     "name": "checkout super project.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -701,6 +704,7 @@
       }
     },
     "name": "checkout super project.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -793,6 +797,7 @@
       }
     },
     "name": "checkout super project.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -818,6 +823,7 @@
       }
     },
     "name": "checkout super project.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -843,6 +849,7 @@
       }
     },
     "name": "checkout super project.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -870,6 +877,7 @@
       }
     },
     "name": "checkout super project.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -896,6 +904,7 @@
       }
     },
     "name": "checkout super project.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1014,6 +1023,7 @@
       }
     },
     "name": "checkout super project.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1039,6 +1049,7 @@
       }
     },
     "name": "checkout super project.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1063,6 +1074,7 @@
       }
     },
     "name": "checkout super project.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1089,6 +1101,7 @@
       }
     },
     "name": "checkout super project.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1117,6 +1130,7 @@
       }
     },
     "name": "checkout super project.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1142,7 +1156,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "is ancestor"
+    "name": "is ancestor",
+    "timeout": 60.0
   },
   {
     "name": "$result"

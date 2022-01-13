@@ -60,6 +60,7 @@
       }
     },
     "name": "checkout.resolve head of 'main' branch",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
@@ -1922,6 +1923,7 @@
       }
     },
     "name": "checkout reference-docs.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1948,6 +1950,7 @@
       }
     },
     "name": "checkout reference-docs.git remote",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1973,6 +1976,7 @@
       }
     },
     "name": "checkout reference-docs.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2065,6 +2069,7 @@
       }
     },
     "name": "checkout reference-docs.cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2090,6 +2095,7 @@
       }
     },
     "name": "checkout reference-docs.cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2115,6 +2121,7 @@
       }
     },
     "name": "checkout reference-docs.cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2142,6 +2149,7 @@
       }
     },
     "name": "checkout reference-docs.cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2168,6 +2176,7 @@
       }
     },
     "name": "checkout reference-docs.cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2286,6 +2295,7 @@
       }
     },
     "name": "checkout reference-docs.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2311,6 +2321,7 @@
       }
     },
     "name": "checkout reference-docs.git checkout",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2335,6 +2346,7 @@
       }
     },
     "name": "checkout reference-docs.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2361,6 +2373,7 @@
       }
     },
     "name": "checkout reference-docs.git clean",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2392,6 +2405,7 @@
       }
     },
     "name": "checkout reference-docs.submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2419,6 +2433,7 @@
       }
     },
     "name": "checkout reference-docs.submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2586,6 +2601,7 @@
       }
     },
     "name": "driversdoc.git add",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2611,6 +2627,7 @@
       }
     },
     "name": "driversdoc.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2636,6 +2653,7 @@
       }
     },
     "name": "driversdoc.git commit",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2756,6 +2774,7 @@
       }
     },
     "name": "clidoc.git add",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2781,6 +2800,7 @@
       }
     },
     "name": "clidoc.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2901,6 +2921,7 @@
       }
     },
     "name": "clidoc2.git add",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2926,6 +2947,7 @@
       }
     },
     "name": "clidoc2.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

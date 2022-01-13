@@ -251,6 +251,7 @@
       }
     },
     "name": "get snapshot.get foo/bar HEAD",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -275,6 +276,7 @@
       }
     },
     "name": "get snapshot.get bar/baz HEAD",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

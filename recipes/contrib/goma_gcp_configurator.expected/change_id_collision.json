@@ -20,7 +20,8 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git init"
+    "name": "git init",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -31,7 +32,8 @@
       "https://fuchsia.googlesource.com/infra/config"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git remote"
+    "name": "git remote",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -41,7 +43,8 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "set fetch.uriprotocols"
+    "name": "set fetch.uriprotocols",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -52,7 +55,8 @@
       "main"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git fetch"
+    "name": "git fetch",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -62,7 +66,8 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git checkout"
+    "name": "git checkout",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -71,7 +76,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -82,7 +88,8 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git clean"
+    "name": "git clean",
+    "timeout": 600.0
   },
   {
     "cmd": [],
@@ -1328,7 +1335,8 @@
       "--intent-to-add"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git add"
+    "name": "git add",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1336,7 +1344,8 @@
       "diff"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git diff"
+    "name": "git diff",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1345,7 +1354,8 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git hash-object"
+    "name": "git hash-object",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1354,7 +1364,8 @@
       "--all"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git add (2)"
+    "name": "git add (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -1364,7 +1375,8 @@
       "[goma] Update config for goma-fuchsia/rbe-dev:\n\nUsing gomatools tag: latest\n\nExempt-From-Owner-Approval: Roller.\n\nChange-Id: Iabc123\n"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git commit"
+    "name": "git commit",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -1387,6 +1399,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
     "name": "git push",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_TEXT@<br/>Change is identical to a previous CL@@@",
       "@@@STEP_SUMMARY_TEXT@rejected by gerrit@@@"

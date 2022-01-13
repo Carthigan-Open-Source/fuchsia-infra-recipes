@@ -12,6 +12,7 @@
       "releases/newbranch"
     ],
     "name": "check inputs.get remote branch",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@@@@",
@@ -310,6 +311,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "resolve release version.ref to release version",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -323,6 +325,7 @@
       "releases/0.20200102.0.2"
     ],
     "name": "resolve release version.get remote tag",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -346,6 +349,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.ref to release version",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -360,6 +364,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.create release commit",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -372,6 +377,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.tag release",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -384,6 +390,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -399,6 +406,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.push release",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

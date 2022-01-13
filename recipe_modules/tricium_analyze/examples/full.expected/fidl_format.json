@@ -242,6 +242,7 @@
       }
     },
     "name": "checkout.resolve head of 'main' branch",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
@@ -627,6 +628,7 @@
       }
     },
     "name": "checkout.git rev-parse",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -685,6 +687,7 @@
       }
     },
     "name": "checkout.git log",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1016,6 +1019,7 @@
       }
     },
     "name": "build.get changed files.git diff-tree",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
@@ -2456,6 +2460,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.cml",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2545,6 +2550,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.cpp",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2634,6 +2640,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.go",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2723,6 +2730,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.gn",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2812,6 +2820,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.dart",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2901,6 +2910,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.md",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2990,6 +3000,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.rs",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3079,6 +3090,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.py",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3168,6 +3180,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.o",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3257,6 +3270,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.fidl",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3346,6 +3360,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.test.fidl",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3435,6 +3450,7 @@
       }
     },
     "name": "check for inclusivity.get change diff for path/to/file.triage",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3777,6 +3793,7 @@
       }
     },
     "name": "analyze path/to/file.fidl.get change diff",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=26, end=49), Range(start=360, end=394), Range(start=414, end=414)]@@@",
@@ -3839,6 +3856,7 @@
       }
     },
     "name": "analyze path/to/file.fidl.get formatted diff",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@formatted_line_ranges@[Range(start=32, end=33), Range(start=33, end=33), Range(start=46, end=47), Range(start=369, end=371), Range(start=374, end=374)]@@@",
@@ -3866,6 +3884,7 @@
       }
     },
     "name": "analyze path/to/file.fidl.reset",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

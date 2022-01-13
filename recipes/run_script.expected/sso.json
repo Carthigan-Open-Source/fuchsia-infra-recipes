@@ -20,7 +20,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git insteadof sso://fuchsia"
+    "name": "git insteadof sso://fuchsia",
+    "timeout": 600.0
   },
   {
     "cmd": [],
@@ -273,7 +274,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-list --count"
+    "name": "git rev-list --count",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -438,6 +440,7 @@
       }
     },
     "name": "check for no-op commit",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -463,7 +466,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git add"
+    "name": "git add",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -485,7 +489,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -516,6 +521,7 @@
       }
     },
     "name": "calculate Change-Id.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
@@ -555,6 +561,7 @@
       }
     },
     "name": "calculate Change-Id.git hash-object",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -744,7 +751,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git commit"
+    "name": "git commit",
+    "timeout": 600.0
   },
   {
     "cmd": [

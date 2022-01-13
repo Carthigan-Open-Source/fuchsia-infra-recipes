@@ -413,7 +413,8 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
-    "name": "git init"
+    "name": "git init",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -424,7 +425,8 @@
       "https://fuchsia.googlesource.com/third_party/crashpad"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
-    "name": "git remote"
+    "name": "git remote",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -434,7 +436,8 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
-    "name": "set fetch.uriprotocols"
+    "name": "set fetch.uriprotocols",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -485,6 +488,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.git init",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -498,6 +502,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.remote set-url",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -511,6 +516,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.set fetch.uriprotocols",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -526,6 +532,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.replace fetch configs",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -540,6 +547,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-crashpad",
     "name": "cache.git fetch",
+    "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -609,7 +617,8 @@
       "abc123"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
-    "name": "git fetch"
+    "name": "git fetch",
+    "timeout": 1200.0
   },
   {
     "cmd": [
@@ -619,7 +628,8 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
-    "name": "git checkout"
+    "name": "git checkout",
+    "timeout": 600.0
   },
   {
     "cmd": [
@@ -628,7 +638,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -639,7 +650,8 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
-    "name": "git clean"
+    "name": "git clean",
+    "timeout": 600.0
   },
   {
     "cmd": [],
@@ -653,6 +665,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "submodule.git submodule sync",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -668,6 +681,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "name": "submodule.git submodule update",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -772,6 +786,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "name": "check for no-op commit",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -785,7 +800,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git add"
+    "name": "git add",
+    "timeout": 60.0
   },
   {
     "cmd": [
@@ -795,7 +811,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git rev-parse (2)"
+    "name": "git rev-parse (2)",
+    "timeout": 60.0
   },
   {
     "cmd": [],
@@ -814,6 +831,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
@@ -841,6 +859,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -970,7 +989,8 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git commit"
+    "name": "git commit",
+    "timeout": 600.0
   },
   {
     "cmd": [

@@ -230,6 +230,7 @@
       "https://flutter.googlesource.com/mirrors/flutter"
     ],
     "name": "git ls-remote",
+    "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@12f5bb2064821020115eb172863068ffbb49943d\trefs/heads/main@@@",
       "@@@STEP_LOG_LINE@stdout@e87d786e9d81b327ad958c2ea98c24b30186517c\trefs/heads/CaseyHillers-patch-1@@@",

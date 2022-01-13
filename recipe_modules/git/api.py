@@ -6,6 +6,7 @@ from future.moves.urllib.parse import urlparse
 from past.builtins import basestring
 
 import collections
+import datetime
 import hashlib
 import re
 
@@ -14,6 +15,9 @@ from recipe_engine import recipe_api
 
 class GitApi(recipe_api.RecipeApi):
     """GitApi provides support for Git."""
+
+    LOCAL_OPERATION_TIMEOUT = datetime.timedelta(minutes=1)
+    REMOTE_OPERATION_TIMEOUT = datetime.timedelta(minutes=2)
 
     class RebaseError(recipe_api.StepFailure):
         pass
@@ -30,6 +34,8 @@ class GitApi(recipe_api.RecipeApi):
         for k, v in sorted(kwargs.pop("config", {}).items()):
             cmd.extend(["-c", "%s=%s" % (k, v)])
         cmd += list(args)
+        # Default timeout for generic git operations.
+        kwargs.setdefault("timeout", datetime.timedelta(minutes=10))
         return self.m.step(step_name, cmd, **kwargs)
 
     def apply(self, patch, **kwargs):
@@ -38,6 +44,7 @@ class GitApi(recipe_api.RecipeApi):
         Args:
           patch (str): Path to git patch file.
         """
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self("apply patch", "apply", patch, **kwargs)
 
     def branch(self, contains=None, remotes=False, step_name="git branch"):
@@ -52,7 +59,12 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--remotes")
         if contains:
             args += ["--contains", contains]
-        step = self(step_name, stdout=self.m.raw_io.output_text(), *args)
+        timeout = (
+            self.REMOTE_OPERATION_TIMEOUT if remotes else self.LOCAL_OPERATION_TIMEOUT
+        )
+        step = self(
+            step_name, *args, timeout=timeout, stdout=self.m.raw_io.output_text()
+        )
         step.presentation.logs["stdout"] = step.stdout
         lines = step.stdout.strip().split("\n")
         branches = []
@@ -74,6 +86,7 @@ class GitApi(recipe_api.RecipeApi):
         args = ["init"]
         if bare:
             args.append("--bare")
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self("git init", *args, **kwargs)
 
     def config(self, *args, **kwargs):
@@ -83,6 +96,7 @@ class GitApi(recipe_api.RecipeApi):
           args (list of str): Command-line arguments to 'git config'.
         """
         step_name = kwargs.pop("step_name", "config")
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(step_name, "config", *args, **kwargs)
 
     def config_remove_section(self, section, step_name="remove section", **kwargs):
@@ -92,6 +106,7 @@ class GitApi(recipe_api.RecipeApi):
           step_name (str): Name of the step.
           section (str): Section to remove.
         """
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(step_name, "config", "--remove-section", section, **kwargs)
 
     def config_replace_all(
@@ -112,6 +127,7 @@ class GitApi(recipe_api.RecipeApi):
         args = ["config", "--replace-all", name, value]
         if value_regex:
             args.append(value_regex)
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(step_name, *args, **kwargs)
 
     def fetch(
@@ -169,6 +185,8 @@ class GitApi(recipe_api.RecipeApi):
 
         if depth:
             args.extend(["--depth", depth])
+        # Fetch can be slow, and we want to allow time for retries by git-retry.
+        kwargs.setdefault("timeout", datetime.timedelta(minutes=20))
         return self(step_name, *args, **kwargs)
 
     def remote_add(self, remote, url, **kwargs):
@@ -186,6 +204,7 @@ class GitApi(recipe_api.RecipeApi):
         Args:
           ref (str): Git ref to parse into revision.
         """
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(
             step_name, "rev-parse", ref, stdout=self.m.raw_io.output_text(), **kwargs
         ).stdout.strip()
@@ -209,6 +228,7 @@ class GitApi(recipe_api.RecipeApi):
             "rev-list",
             "--count",
             rev_string,
+            timeout=self.LOCAL_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
         ).stdout.strip()
@@ -231,6 +251,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name,
             "hash-object",
             self.m.raw_io.input(hash_input),
+            timeout=self.LOCAL_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
         )
@@ -607,7 +628,7 @@ class GitApi(recipe_api.RecipeApi):
         Args:
           name (str): Name of tag.
         """
-        return self(step_name, "tag", name)
+        return self(step_name, "tag", name, timeout=self.LOCAL_OPERATION_TIMEOUT)
 
     def add(
         self,
@@ -642,6 +663,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--force")
         if pathspec:
             args.append(pathspec)
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(step_name, *args, **kwargs)
 
     def ls_files(
@@ -682,6 +704,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("-z")
         if file:
             args += ["--", file]
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(
             step_name,
             *args,
@@ -742,6 +765,9 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--cached")
         if exit_code:
             args.append("--exit-code")
+        # Raise the timeout if it takes more time, commits that "rewrite the
+        # world" could take more time.
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(
             step_name,
             *args,
@@ -763,7 +789,9 @@ class GitApi(recipe_api.RecipeApi):
         if directory:
             args += ["-C", directory]
         args += ["log", "-n", depth]
-        return self(step_name, *args)
+        # Raise the timeout if it takes more time, very long log requests could
+        # take a while.
+        return self(step_name, *args, timeout=self.LOCAL_OPERATION_TIMEOUT)
 
     def push(
         self,
@@ -811,7 +839,8 @@ class GitApi(recipe_api.RecipeApi):
         args = ["cherry-pick", commit]
         if strategy_option:
             args += ["--strategy-option", strategy_option]
-        return self(step_name, *args)
+        # Raise the timeout if it takes more time.
+        return self(step_name, *args, timeout=self.LOCAL_OPERATION_TIMEOUT)
 
     def revert(self, commit, strategy_option=None, step_name="git revert"):
         """Revert a commit.
@@ -824,7 +853,8 @@ class GitApi(recipe_api.RecipeApi):
         args = ["revert", commit]
         if strategy_option:
             args += ["--strategy-option", strategy_option]
-        return self(step_name, *args)
+        # Raise the timeout if it takes more time.
+        return self(step_name, *args, timeout=self.LOCAL_OPERATION_TIMEOUT)
 
     def rebase(self, ref, rebase_merges=False, **kwargs):
         """Run rebase with the given arguments.
@@ -836,6 +866,8 @@ class GitApi(recipe_api.RecipeApi):
         if rebase_merges:
             args.append("--rebase-merges")
         args.append(ref)
+        # Raise the timeout if it takes more time.
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         try:
             self("git rebase", *args, **kwargs)
         except self.m.step.StepFailure:  # pragma: no cover
@@ -891,6 +923,7 @@ class GitApi(recipe_api.RecipeApi):
         if exact_match is True:
             cmd.append("--exact-match")
         cmd.append(commit)
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         step = self(
             step_name,
             *cmd,
@@ -936,6 +969,7 @@ class GitApi(recipe_api.RecipeApi):
             lambda: self.m.raw_io.test_api.stream_output_text("1473312770"),
         )
         args = ["show", commit, "--format=%at", "--no-patch"]
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(
             step_name,
             *args,
@@ -966,6 +1000,7 @@ class GitApi(recipe_api.RecipeApi):
             "--format=%an",
         ]
 
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(
             step_name,
             *args,
@@ -996,6 +1031,7 @@ class GitApi(recipe_api.RecipeApi):
             "--format=%ae",
         ]
 
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(
             step_name,
             *args,
@@ -1026,6 +1062,7 @@ class GitApi(recipe_api.RecipeApi):
         ]
         if oneline is True:
             args.append("--oneline")
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         step = self(
             step_name,
             *args,
@@ -1073,6 +1110,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--ignore-submodules=all")
         args.append(commit)
 
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         step = self(
             step_name,
             *args,
@@ -1154,7 +1192,7 @@ class GitApi(recipe_api.RecipeApi):
         args.append(ref)
         if message:
             args += ["--message", message]
-        self(step_name, *args)
+        self(step_name, *args, timeout=self.REMOTE_OPERATION_TIMEOUT)
 
     def is_ancestor(self, step_name="is ancestor", commit_1="HEAD", commit_2="HEAD"):
         """Check if commit_1 is an ancestor of commit_2.
@@ -1171,7 +1209,12 @@ class GitApi(recipe_api.RecipeApi):
           StepFailure: git command returns exit code >=2.
         """
         args = ["merge-base", "--is-ancestor", commit_1, commit_2]
-        return self(step_name, *args, ok_ret=(0, 1)).retcode == 0
+        return (
+            self(
+                step_name, *args, timeout=self.LOCAL_OPERATION_TIMEOUT, ok_ret=(0, 1)
+            ).retcode
+            == 0
+        )
 
     def reset(self, ref, step_name="git reset", hard=False):
         """Reset current HEAD to specified ref.
@@ -1184,7 +1227,7 @@ class GitApi(recipe_api.RecipeApi):
         if hard:
             args.append("--hard")
         args.append(ref)
-        self(step_name, *args)
+        self(step_name, *args, timeout=self.REMOTE_OPERATION_TIMEOUT)
 
     def get_default_remote_branch(
         self, url, step_name="git ls-remote --symref HEAD", step_test_data=None
@@ -1208,6 +1251,7 @@ class GitApi(recipe_api.RecipeApi):
             "--symref",
             url,
             "HEAD",
+            timeout=self.LOCAL_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
         )
@@ -1245,6 +1289,7 @@ class GitApi(recipe_api.RecipeApi):
         step = self(
             step_name,
             *args,
+            timeout=self.REMOTE_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data
         )
@@ -1301,6 +1346,7 @@ class GitApi(recipe_api.RecipeApi):
             "--tags",
             url,
             tag,
+            timeout=self.REMOTE_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
         ).stdout.strip()
