@@ -45,6 +45,10 @@ ZLIB_GIT = "https://fuchsia.googlesource.com/third_party/zlib"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
+# TODD(fxbug.dev/91157): Restore the file name once
+# path length issue is properly fixed.
+RESULTDB_JSON = "r.j"
+
 PROPERTIES = {
     "repository": Property(
         kind=str,
@@ -116,10 +120,10 @@ def upload_to_resultdb(api, build_dir):
     results_paths = api.file.glob_paths(
         "collect results.json",
         build_dir,
-        "**/results.json",
+        "**/%s" % RESULTDB_JSON,
         test_data=[
-            build_dir.join("results.json"),
-            build_dir.join("test", "results.json"),
+            build_dir.join(RESULTDB_JSON),
+            build_dir.join("test", RESULTDB_JSON),
         ],
     )
     if not results_paths:
@@ -675,7 +679,7 @@ def RunSteps(
                 "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
-                "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=results.json",
+                "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s" % RESULTDB_JSON,
             ]
         )
 

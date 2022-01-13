@@ -2629,7 +2629,7 @@
       "-DLINUX_i386-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DFUCHSIA_SDK=[START_DIR]/cipd/sdk",
-      "-DLLVM_LIT_ARGS=--resultdb-output=results.json",
+      "-DLLVM_LIT_ARGS=--resultdb-output=r.j",
       "-DLLVM_ENABLE_LTO=False",
       "-DLLVM_ENABLE_ASSERTIONS=True",
       "-DLLVM_ENABLE_BACKTRACES=True",
@@ -2788,7 +2788,7 @@
       "/path/to/tmp/json",
       "glob",
       "[START_DIR]/staging/llvm_build",
-      "**/results.json"
+      "**/r.j"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
@@ -2816,8 +2816,8 @@
     "name": "clang.collect results.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/results.json@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/results.json@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/r.j@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/r.j@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -2836,8 +2836,8 @@
       "--",
       "vpython",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/resultdb.py",
-      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/results.json",
-      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/results.json"
+      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/r.j",
+      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/r.j"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
