@@ -117,15 +117,25 @@ def resultdb_context(api, build_dir):
 def upload_to_resultdb(api, build_dir):
     if not api.resultdb.enabled:
         return  # pragma: no cover
-    results_paths = api.file.glob_paths(
-        "collect results.json",
-        build_dir,
-        "**/%s" % RESULTDB_JSON,
-        test_data=[
-            build_dir.join(RESULTDB_JSON),
-            build_dir.join("test", RESULTDB_JSON),
-        ],
+    test_data = "%s\n%s\n" % (
+        build_dir.join(RESULTDB_JSON),
+        build_dir.join("test", RESULTDB_JSON),
     )
+
+    results = api.step(
+        name="collect results.json",
+        cmd=[
+            "python3.exe" if api.platform.is_win else "python3",
+            api.resource("find_resultdb.py"),
+            "--dir",
+            build_dir,
+            "--pattern",
+            "**/%s" % RESULTDB_JSON,
+        ],
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
+        stdout=api.raw_io.output_text(add_output_log=True),
+    )
+    results_paths = results.stdout.splitlines()
     if not results_paths:
         return  # pragma: no cover
     resultdb_base_variant = {

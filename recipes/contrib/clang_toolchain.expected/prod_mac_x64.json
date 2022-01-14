@@ -2920,13 +2920,11 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
+      "python3",
+      "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_resultdb.py",
+      "--dir",
       "[START_DIR]/staging/llvm_build",
+      "--pattern",
       "**/r.j"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
@@ -2939,7 +2937,6 @@
         "[START_DIR]/cipd/bin"
       ]
     },
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2955,9 +2952,9 @@
     "name": "clang.collect results.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/r.j@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/r.j@@@",
-      "@@@STEP_LOG_END@glob@@@"
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/r.j@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/test/r.j@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
@@ -2975,8 +2972,8 @@
       "--",
       "vpython",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/resultdb.py",
-      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/r.j",
-      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/r.j"
+      "--json=[START_DIR]/staging/llvm_build/r.j",
+      "--json=[START_DIR]/staging/llvm_build/test/r.j"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
