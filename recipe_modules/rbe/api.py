@@ -20,6 +20,9 @@ class RbeApi(recipe_api.RecipeApi):
         self._rbe_path = None
         self._config_path = None
         self._instance = props.instance
+
+        if not self._instance and self._test_data.enabled:
+            self._instance = "fake_rbe_instance"
         self._log_format = props.log_format or "reducedtext"
         self._started = False
 
@@ -30,6 +33,11 @@ class RbeApi(recipe_api.RecipeApi):
         Raises:
             StepFailure or InfraFailure if it fails to start/stop.
         """
+
+        # If we do not override this value, then it user-controlled and a
+        # malicious user could manipulate the value in the fuchsia.git
+        # config file to send requests to a compromised backend (leak).
+        assert self._instance, "No RBE backend in builder properties."
 
         # Save current value of infra_step so we can reset it when we
         # yield back.
