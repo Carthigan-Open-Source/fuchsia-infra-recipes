@@ -12,7 +12,7 @@
       "releases/newbranch"
     ],
     "name": "check inputs.get remote branch",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/newbranch@@@",

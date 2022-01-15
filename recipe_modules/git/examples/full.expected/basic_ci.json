@@ -812,7 +812,7 @@
       }
     },
     "name": "git branch remotes",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@  origin/c@@@",
       "@@@STEP_LOG_LINE@stdout@  origin/d@@@",
@@ -962,7 +962,7 @@
       }
     },
     "name": "git ls-remote",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -989,7 +989,7 @@
       }
     },
     "name": "git ls-remote (2)",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll01\trefs/heads/custom_branch@@@",
@@ -1018,7 +1018,7 @@
       }
     },
     "name": "get remote tag",
-    "timeout": 120.0
+    "timeout": 600.0
   },
   {
     "cmd": [

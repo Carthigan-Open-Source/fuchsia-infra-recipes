@@ -444,7 +444,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git branch remotes",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -521,7 +521,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git ls-remote",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -536,7 +536,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git ls-remote (2)",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll01\trefs/heads/custom_branch@@@",
@@ -553,7 +553,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "get remote tag",
-    "timeout": 120.0
+    "timeout": 600.0
   },
   {
     "cmd": [

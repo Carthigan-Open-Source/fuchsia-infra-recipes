@@ -12,7 +12,7 @@
       "releases/targetbranch"
     ],
     "name": "check inputs.get target branch HEAD",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",
@@ -376,7 +376,7 @@
       "releases/0.20120514.0.1"
     ],
     "name": "resolve release version.get remote tag",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -609,7 +609,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.snap branch.git reset",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -627,7 +627,7 @@
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "snap integration.snap branch.git merge",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -688,7 +688,7 @@
     ],
     "infra_step": true,
     "name": "snap petals.get foo branch HEAD",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",
@@ -1081,7 +1081,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git reset",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1099,7 +1099,7 @@
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
     "name": "snap petals.snap foo.git merge",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1181,7 +1181,7 @@
     ],
     "infra_step": true,
     "name": "snap petals.get bar branch HEAD",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/releases/targetbranch@@@",

@@ -42,7 +42,7 @@
       "refs/heads/main"
     ],
     "name": "git ls-remote",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@75b05681239cb309a23fcb4f8864f177e5aa62da\tarbitrary@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -1092,7 +1092,7 @@
       "refs/heads/releases/canary"
     ],
     "name": "git ls-remote (2)",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
       "@@@STEP_LOG_END@stdout@@@"

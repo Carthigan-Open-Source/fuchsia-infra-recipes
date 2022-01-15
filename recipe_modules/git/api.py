@@ -17,7 +17,7 @@ class GitApi(recipe_api.RecipeApi):
     """GitApi provides support for Git."""
 
     LOCAL_OPERATION_TIMEOUT = datetime.timedelta(minutes=1)
-    REMOTE_OPERATION_TIMEOUT = datetime.timedelta(minutes=2)
+    REMOTE_OPERATION_TIMEOUT = datetime.timedelta(minutes=10)
 
     class RebaseError(recipe_api.StepFailure):
         pass

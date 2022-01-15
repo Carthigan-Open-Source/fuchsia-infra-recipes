@@ -3620,7 +3620,7 @@
       }
     },
     "name": "git ls-remote",
-    "timeout": 120.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\tarbitrary@@@",
       "@@@STEP_LOG_END@stdout@@@"
