@@ -98,7 +98,6 @@ def RunSteps(api, props):
     )
 
     with api.context(cwd=superproject_path):
-        api.git.commit(message=message, all_tracked=True)
         api.git.push("HEAD:refs/heads/main")
 
 
