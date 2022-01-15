@@ -295,10 +295,14 @@ class FuchsiaTestResults(object):
         cmd.append("--summary=%s" % summary_path)
         for tag in tags:
             cmd.append("--tag=%s" % tag)
-        self._api.step(
-            "resultdb",
-            self._api.resultdb.wrap(cmd, base_variant=base_variant, include=True),
-        )
+        try:
+            self._api.step(
+                "resultdb",
+                self._api.resultdb.wrap(cmd, base_variant=base_variant, include=True),
+            )
+        except self._api.InfraFailure:  # pragma: no cover
+            # Temporary: https://fxbug.dev/91570
+            pass
 
     def _upload_outputs(self, gcs_bucket):
         self._api.gsutil.upload_namespaced_directory(
