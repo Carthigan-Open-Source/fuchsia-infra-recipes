@@ -511,12 +511,12 @@ def process_coverage(
             "read malformed binaries",
             temp_dir.join("malformed_binaries.txt"),
         ).splitlines()
-        malformed_test_labels = {
+        malformed_test_labels = [
             # The labels are in the form of //path/to/target($toolchain). Strip
             # the toolchain to match the labels in the allowlist.
             build_ids_to_labels.get(str(m), "").rsplit("(", 1)[0]
             for m in malformed
-        }
+        ]
         unexpected_valid_tests = []
         # There are currently no tests in the malformed_tests_allowlist, so the
         # following block won't be covered.
@@ -526,6 +526,12 @@ def process_coverage(
                 break
             unexpected_valid_tests.append(test)
 
+        if len(malformed_test_labels) > 3:
+            step = api.step("malformed test labels", None)
+            step.presentation.step_text = "\n".join(malformed_test_labels)
+            raise api.step.StepFailure(
+                "more than 3 malformed tests. See `malformed test labels` step for full list."
+            )
         if malformed_test_labels or unexpected_valid_tests:
             raise api.step.StepFailure(
                 "unexpected malformed tests: %r\nunexpected valid tests: %r"
@@ -1041,6 +1047,34 @@ def GenTests(api):
         + api.step_data(
             "check malformed binaries.read malformed binaries",
             api.file.read_text("valid_id"),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "too_many_unexpected_malformed_tests", tryjob=False, status="failure"
+        )
+        + properties_with_malformed_tests()
+        + collect_steps
+        + api.subbuild.child_build_steps(
+            builds=[coverage_build, coverage_build_without_tasks],
+            launch_step="launch builders",
+            collect_step="collect builds",
+        )
+        + api.step_data(
+            "read build-ids.json",
+            api.file.read_json(
+                {
+                    "valid_id": "//expected/valid/test",
+                    "valid_id2": "//expected/valid/test2",
+                    "valid_id3": "//expected/valid/test3",
+                    "valid_id4": "//expected/valid/test4",
+                }
+            ),
+        )
+        + api.step_data(
+            "check malformed binaries.read malformed binaries",
+            api.file.read_text("valid_id\nvalid_id2\nvalid_id3\nvalid_id4"),
         )
     )
 
