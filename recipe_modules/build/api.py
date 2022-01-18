@@ -663,7 +663,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._gcc_toolchain_dir = ""
         self._rust_toolchain = props.rust_toolchain
         self._rust_toolchain_dir = ""
-        self._emitted_ninja_duration = False
+        self._emitted_output_properties = False
 
     @property
     def clang_toolchain_dir(self):
@@ -984,11 +984,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # only build once. For builders like perfcompare that build twice,
         # the second build is incremental, so it is very fast and its duration
         # is less meaningful than the original build's duration.
-        if not self._emitted_ninja_duration:
+        # Also include metrics like action counts.
+        if not self._emitted_output_properties:
             presentation.properties[
                 "ninja_duration_seconds"
             ] = fint_build_artifacts.ninja_duration_seconds
-            self._emitted_ninja_duration = True
+            presentation.properties["ninja_action_metrics"] = jsonpb.MessageToDict(
+                fint_build_artifacts.ninja_action_metrics,
+                including_default_value_fields=False,  # avoid breaking tests on proto-update
+                preserving_proto_field_name=True,
+            )
+            self._emitted_output_properties = True
 
         if stats_gcs_bucket and upload_namespace:
             try:
