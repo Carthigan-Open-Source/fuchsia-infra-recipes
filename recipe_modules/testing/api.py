@@ -300,9 +300,11 @@ class FuchsiaTestResults(object):
                 "resultdb",
                 self._api.resultdb.wrap(cmd, base_variant=base_variant, include=True),
             )
-        except self._api.InfraFailure:  # pragma: no cover
-            # Temporary: https://fxbug.dev/91570
-            pass
+        except self._api.InfraFailure:  # pragma: no cover  # pylint: disable=try-except-raise
+            # When there is a reliability issues with ResultDB, replace the
+            # following statement from 'raise' to 'pass' so the step stays an
+            # infra failure but the build is not affected:
+            raise
 
     def _upload_outputs(self, gcs_bucket):
         self._api.gsutil.upload_namespaced_directory(
