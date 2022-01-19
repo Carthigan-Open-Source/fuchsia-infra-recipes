@@ -494,6 +494,58 @@
   },
   {
     "cmd": [
+      "echo",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "print commit id"
+  },
+  {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1",
+      "-fields",
+      "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "buildbucket.search",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
@@ -548,9 +600,13 @@
   },
   {
     "cmd": [
-      "echo",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
+      "git",
+      "show",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "-s",
+      "--format=%an"
     ],
+    "cwd": "[START_DIR]/fuchsia/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -563,24 +619,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "print commit id"
+    "name": "get commit author name",
+    "timeout": 60.0
   },
   {
     "cmd": [
-      "bb",
-      "ls",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "-json",
-      "-nopage",
-      "-n",
-      "1",
-      "-fields",
-      "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
-      "-predicate",
-      "{\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
+      "git",
+      "show",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "-s",
+      "--format=%ae"
     ],
-    "infra_step": true,
+    "cwd": "[START_DIR]/fuchsia/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -593,9 +643,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "buildbucket.search",
+    "name": "get commit author email",
+    "timeout": 60.0
+  },
+  {
+    "cmd": [
+      "git",
+      "show",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "--format=%B",
+      "--no-patch"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get commit msg",
+    "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_LOG_END@raw_io.output_text@@@"
+      "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
+      "@@@STEP_LOG_LINE@commit message@baz@@@",
+      "@@@STEP_LOG_END@commit message@@@"
     ]
   },
   {
@@ -1104,158 +1181,6 @@
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4",
-      "integration"
-    ],
-    "cwd": "[START_DIR]/fuchsia-superproject",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout super project.git submodule update",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "merge-base",
-      "--is-ancestor",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/fuchsia-superproject/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "is ancestor",
-    "timeout": 60.0
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
-    ],
-    "cwd": "[START_DIR]/fuchsia-superproject/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "git checkout",
-    "timeout": 600.0
-  },
-  {
-    "cmd": [
-      "git",
-      "show",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "-s",
-      "--format=%an"
-    ],
-    "cwd": "[START_DIR]/fuchsia-superproject/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get commit author name",
-    "timeout": 60.0
-  },
-  {
-    "cmd": [
-      "git",
-      "show",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "-s",
-      "--format=%ae"
-    ],
-    "cwd": "[START_DIR]/fuchsia-superproject/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get commit author email",
-    "timeout": 60.0
-  },
-  {
-    "cmd": [
-      "git",
-      "show",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "--format=%B",
-      "--no-patch"
-    ],
-    "cwd": "[START_DIR]/fuchsia-superproject/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get commit msg",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
-      "@@@STEP_LOG_LINE@commit message@baz@@@",
-      "@@@STEP_LOG_END@commit message@@@"
     ]
   },
   {

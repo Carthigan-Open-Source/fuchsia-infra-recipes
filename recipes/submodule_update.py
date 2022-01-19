@@ -37,14 +37,6 @@ def RunSteps(api, props):
         fetch_packages=False,
     )
 
-    with api.context(cwd=checkout.root_dir):
-        # jiri projects
-        jiri_projects_path = api.path.mkstemp("jiri-projects-json")
-        api.jiri.project(out=jiri_projects_path)
-        # cipd snapshot files
-        snapshot_file = api.path["cleanup"].join("jiri.snapshot")
-        api.jiri.snapshot(snapshot_file, cipd=True)
-
     revision = str(api.buildbucket.build.input.gitiles_commit.id)
     branch = str(api.buildbucket.build.input.gitiles_commit.ref)
     api.step("print commit id", ["echo", revision])
@@ -54,24 +46,20 @@ def RunSteps(api, props):
         prev_revision = str(last_successful_build.input.gitiles_commit.id)
         api.step("print previous commit id", ["echo", prev_revision])
 
+    with api.context(cwd=checkout.root_dir):
+        jiri_projects_path = api.path.mkstemp("jiri-projects-json")
+        api.jiri.project(out=jiri_projects_path)
+        snapshot_file = api.path["cleanup"].join("jiri.snapshot")
+        api.jiri.snapshot(snapshot_file, cipd=True)
+        with api.context(checkout.root_dir.join("integration")):
+            author_name = api.git.get_author_name(commit=revision)
+            author_email = api.git.get_author_email(commit=revision)
+            message = api.git.get_commit_message(commit=revision)
+
     with api.step.nest("checkout super project"):
         superproject_path, _ = api.git.checkout(
             props.superproject, submodules=False, ref=branch
         )
-
-        with api.context(cwd=superproject_path):
-            api.git.update_submodule(paths=["integration"])
-
-    with api.context(cwd=superproject_path.join("integration")):
-        if api.git.is_ancestor(commit_1=revision):
-            return result.RawResult(
-                summary_markdown="commit already exists: %s" % revision,
-                status=common.SUCCESS,
-            )
-        api.git.raw_checkout(ref=revision)
-        author_name = api.git.get_author_name(commit=revision)
-        author_email = api.git.get_author_email(commit=revision)
-        message = api.git.get_commit_message(commit=revision)
 
     # Print JSON inputs as a temporary debugging helper
     host = api.buildbucket.build.input.gitiles_commit.host
@@ -116,15 +104,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("commit_already_exists")
-        + api.properties(**properties)
-        + api.step_data("is ancestor", retcode=0)
-        + api.post_check(post_process.StatusSuccess)
-    )
-
-    yield (
         api.buildbucket_util.test("push_change")
         + api.properties(**properties)
-        + api.step_data("is ancestor", retcode=1)
         + api.post_check(post_process.StatusSuccess)
     )
