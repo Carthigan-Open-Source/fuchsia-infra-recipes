@@ -1531,43 +1531,14 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[START_DIR]/fuchsia/archives/123/core.tar.gz",
-      "[CLEANUP]/merged_sdk_archive.tar.gz"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "merge archives.create merged_sdk_archive.tar.gz",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/python3",
       "[START_DIR]/fuchsia/scripts/sdk/merger/merge.py",
       "--first-archive",
       "[START_DIR]/fuchsia/archives/456/core.tar.gz",
       "--second-archive",
-      "[CLEANUP]/merged_sdk_archive.tar.gz",
+      "[START_DIR]/fuchsia/archives/123/core.tar.gz",
       "--output-archive",
-      "[CLEANUP]/merged_sdk_archive.tar.gz"
+      "[CLEANUP]/merge_tmp_1"
     ],
     "env_prefixes": {
       "PATH": [
@@ -1587,7 +1558,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "merge archives.merge [START_DIR]/fuchsia/archives/456/core.tar.gz",
+    "name": "merge archives.merge core.tar.gz and core.tar.gz",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/merge_tmp_1",
+      "[CLEANUP]/merged_sdk_archive.tar.gz"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "merge archives.create merged_sdk_archive.tar.gz",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

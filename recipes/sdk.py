@@ -94,6 +94,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/futures",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -618,23 +619,44 @@ def merge_archives(api, checkout_dir, sdk_builds, run_python):
         "*/*.tar.gz",
         test_data=["%s/core.tar.gz" % b for b in sdk_builds],
     )
-    api.file.move(
-        "create merged_sdk_archive.tar.gz", sdk_archives_paths[0], full_archive_path
-    )
 
-    for sdk_archives_path in sdk_archives_paths[1:]:
+    def merge_pair(first, second):
+        output = api.path.mkstemp("merge")
         run_python(
-            "merge %s" % sdk_archives_path,
+            "merge %s and %s" % (api.path.basename(first), api.path.basename(second)),
             [
                 merge_path,
                 "--first-archive",
-                sdk_archives_path,
+                first,
                 "--second-archive",
-                full_archive_path,
+                second,
                 "--output-archive",
-                full_archive_path,
+                output,
             ],
         )
+        return output
+
+    # Concurrently merge pairs of archives until we're left with a single
+    # archive.
+    stack = sdk_archives_paths
+    futures = []
+    while len(stack) > 1:
+        # Create Futures out of pairs in the stack.
+        while len(stack) > 1:
+            futures.append(api.futures.spawn(merge_pair, stack.pop(), stack.pop()))
+        # Perform merge pair operations and add results back to the stack as
+        # soon as the stack can grow to length-2, so that more Future(s) can be
+        # spawned.
+        done = api.futures.wait(futures, count=2 - len(stack))
+        for f in done:
+            futures.remove(f)
+            stack.append(f.result())
+
+    api.file.move(
+        "create merged_sdk_archive.tar.gz",
+        stack[0],
+        full_archive_path,
+    )
 
     return full_archive_path
 
