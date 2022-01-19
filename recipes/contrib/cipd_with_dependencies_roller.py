@@ -12,8 +12,7 @@ will just present a message notifying is waiting for a given version.
 
 import re
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.cipd_with_dependencies_roller import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -33,64 +32,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifests": Property(
-        kind=List(dict),
-        help=("A list of dictionaries with project, manifest and remote key."),
-    ),
-    "import_in": Property(
-        kind=str, help="Path to the manifest to edit relative to $project"
-    ),
-    "package": Property(
-        kind=str, help="The list of CIPD packages to update in $import_in"
-    ),
-    "lockfiles": Property(
-        kind=List(str),
-        default=(),
-        help='The list of lockfiles to update in "${manifest}=${lockfile}" format',
-    ),
-    "dry_run": Property(
-        kind=bool,
-        default=False,
-        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
-    ),
-    "ref": Property(
-        kind=str,
-        default="latest",
-        help="A common CIPD ref to resolve when rolling a set of packages",
-    ),
-    "owners": Property(
-        kind=List(str),
-        default=(),
-        help=(
-            "The owners responsible for watching this roller "
-            '(example: "username@google.com").'
-        ),
-    ),
-    "package_dependencies": Property(
-        kind=List(str),
-        default=(),
-        help=(
-            "List of package dependencies in the form of "
-            "package_name=package_key where package_name is the "
-            "cipd package name and package_key is the key in "
-            "versions file with the expected version for the "
-            "dependency cipd package."
-        ),
-    ),
-    "project_dependencies": Property(
-        kind=List(str),
-        default=(),
-        help="List of project dependencies in the form of project_name=package_key",
-    ),
-    "version_file": Property(
-        kind=str,
-        help=(
-            "A string with the path to the versions file inside " "the CIPD package."
-        ),
-    ),
-}
+PROPERTIES = InputProperties
 
 COMMIT_MESSAGE_TITLE = """{prepend}[{type}] {type_descr} {roller} CIPD packages:"""
 
@@ -109,28 +51,16 @@ Test: CQ
 CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 
 
-def RunSteps(
-    api,
-    manifests,
-    import_in,
-    package,
-    lockfiles,
-    dry_run,
-    ref,
-    owners,
-    package_dependencies,
-    version_file,
-    project_dependencies,
-    project,
-):
+def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
+    ref = props.ref or "latest"
     with api.context(infra_steps=True):
-        gerrit_host = api.gerrit.host_from_remote_url(manifests[0]["remote"])
-        if owners:
+        gerrit_host = api.gerrit.host_from_remote_url(props.manifests[0]["remote"])
+        if props.owners:
             with api.step.nest("owners") as owners_presentation:
-                owners_presentation.step_summary_text = ", ".join(owners)
+                owners_presentation.step_summary_text = ", ".join(props.owners)
 
         api.jiri.init(use_lock_file=True)
-        for manifest_config in manifests:
+        for manifest_config in props.manifests:
             api.jiri.import_manifest(
                 manifest=manifest_config["manifest"],
                 remote=manifest_config["remote"],
@@ -139,8 +69,8 @@ def RunSteps(
         api.jiri.update(run_hooks=False)
         with api.context(cwd=api.path["start_dir"]):
             api.jiri.run_hooks()
-        deps_info = api.jiri.package([package])
-        cipd_description = api.cipd.describe(package, ref)
+        deps_info = api.jiri.package([props.package])
+        cipd_description = api.cipd.describe(props.package, ref)
 
         # Is there a new version to roll?
         if cipd_description.tags[0].tag == deps_info.json.output[0]["version"]:
@@ -150,11 +80,14 @@ def RunSteps(
         version = cipd_description.tags[0].tag
         # We need to roll the new version.
         versions_json = api.cipd_dependencies.get_dependencies(
-            "read versions", package, cipd_description.pin.instance_id, version_file
+            "read versions",
+            props.package,
+            cipd_description.pin.instance_id,
+            props.version_file,
         )
         summary = api.cipd_dependencies.validate_against_tree(
-            package=package,
-            dependencies=package_dependencies,
+            package=props.package,
+            dependencies=props.package_dependencies,
             versions_dict=versions_json,
         )
         if summary:
@@ -162,27 +95,31 @@ def RunSteps(
             return
         # Verify source dependencies are satisfied.
         summary = api.cipd_dependencies.validate_against_tree(
-            package, project_dependencies, versions_json, is_package=False
+            props.package, props.project_dependencies, versions_json, is_package=False
         )
         if summary:
             api.step.empty("project dependencies not satisfied: {}".format(summary))
             return
 
-        changes = api.jiri.edit_manifest(import_in, packages=[(package, version)])
+        changes = api.jiri.edit_manifest(
+            props.import_in, packages=[(props.package, version)]
+        )
         old_version = changes["packages"][0]["old_version"]
         exact_packages = set()
 
         # Update the lockfiles.
-        for lock_entry in lockfiles:
+        for lock_entry in props.lockfiles:
             fields = lock_entry.split("=")
             manifest = fields[0]
             lock = fields[1]
             resolve_output = api.jiri.resolve(
                 local_manifest=True, output=lock, manifests=[manifest]
             ).stdout
-            platform_pkgs = get_platform_specific_packages(package, resolve_output)
+            platform_pkgs = get_platform_specific_packages(
+                props.package, resolve_output
+            )
             exact_packages = exact_packages.union(platform_pkgs)
-            exact_packages.add(package)
+            exact_packages.add(props.package)
 
         exact_packages = sorted(exact_packages)
         packages_with_urls = append_urls(exact_packages, old_version, version)
@@ -193,19 +130,19 @@ def RunSteps(
             old_version=old_version,
             version=version,
             build_id=api.buildbucket_util.id,
-            dry_run=dry_run,
+            dry_run=props.dry_run,
         )
 
         # Land the changes.
-        project_dir = api.path["start_dir"].join(*project.split("/"))
+        project_dir = api.path["start_dir"].join(*props.project.split("/"))
         with api.context(cwd=project_dir):
             change = api.auto_roller.attempt_roll(
                 gerrit_host,
-                gerrit_project=project,
+                gerrit_project=props.project,
                 repo_dir=project_dir,
                 commit_message=message,
-                dry_run=dry_run,
-                roller_owners=owners,
+                dry_run=props.dry_run,
+                roller_owners=props.owners,
             )
             return api.auto_roller.raw_result(change)
 
