@@ -6482,7 +6482,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_files\": [\"foo_test (1)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_files\": [\"foo_test (2)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_files\": [\"foo_test (3)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_files\": [\"foo_test (4)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_files\": [\"foo_test (5)/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_files\": [\"foo_test (1)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_files\": [\"foo_test (2)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_files\": [\"foo_test (3)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_files\": [\"foo_test (4)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_files\": [\"foo_test (5)/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -6522,7 +6522,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -6535,7 +6535,7 @@
   },
   {
     "cmd": [],
-    "name": "passes.fuchsia-0003.attempt 0 (fail).timed out: hello",
+    "name": "passes.fuchsia-0003.attempt 0 (fail).failed: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
@@ -6544,7 +6544,7 @@
   },
   {
     "cmd": [],
-    "name": "passes.fuchsia-0003.attempt 0 (fail).timed out: goodbye",
+    "name": "passes.fuchsia-0003.attempt 0 (fail).failed: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
@@ -6571,7 +6571,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -6618,7 +6618,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -6632,7 +6632,7 @@
   },
   {
     "cmd": [],
-    "name": "flakes.fuchsia-0003.attempt 0 (fail).timed out: hello",
+    "name": "flakes.fuchsia-0003.attempt 0 (fail).failed: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
@@ -6642,7 +6642,7 @@
   },
   {
     "cmd": [],
-    "name": "flakes.fuchsia-0003.attempt 0 (fail).timed out: goodbye",
+    "name": "flakes.fuchsia-0003.attempt 0 (fail).failed: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
@@ -6670,7 +6670,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -6719,7 +6719,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -6733,7 +6733,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0001.attempt 0 (fail).timed out: hello",
+    "name": "failures.fuchsia-0001.attempt 0 (fail).failed: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
@@ -6743,7 +6743,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0001.attempt 0 (fail).timed out: goodbye",
+    "name": "failures.fuchsia-0001.attempt 0 (fail).failed: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
@@ -6772,7 +6772,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -6786,7 +6786,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0001.attempt 1 (fail).timed out: hello",
+    "name": "failures.fuchsia-0001.attempt 1 (fail).failed: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
@@ -6796,7 +6796,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0001.attempt 1 (fail).timed out: goodbye",
+    "name": "failures.fuchsia-0001.attempt 1 (fail).failed: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
@@ -6890,7 +6890,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_files\": [\"foo_test (1)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_files\": [\"foo_test (2)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_files\": [\"foo_test (3)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_files\": [\"foo_test (4)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_files\": [\"foo_test (5)/stdio.txt\"], \"result\": \"PASS\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_files\": [\"foo_test (1)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_files\": [\"foo_test (2)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_files\": [\"foo_test (3)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_files\": [\"foo_test (4)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_files\": [\"foo_test (5)/stdio.txt\"], \"result\": \"PASS\"}]}",
       "[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
     "infra_step": true,
@@ -6909,7 +6909,7 @@
     "name": "upload fuchsia-0000 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_files\": [\"foo_test (1)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_files\": [\"foo_test (2)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_files\": [\"foo_test (3)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_files\": [\"foo_test (4)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_files\": [\"foo_test (5)/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_files\": [\"foo_test (1)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_files\": [\"foo_test (2)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_files\": [\"foo_test (3)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_files\": [\"foo_test (4)/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_files\": [\"foo_test (5)/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -7216,7 +7216,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}",
       "[CLEANUP]/swarming_tmp_1/711/summary.json"
     ],
     "infra_step": true,
@@ -7235,7 +7235,7 @@
     "name": "upload fuchsia-0001 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -7617,7 +7617,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}",
       "[CLEANUP]/swarming_tmp_1/911/summary.json"
     ],
     "infra_step": true,
@@ -7636,7 +7636,7 @@
     "name": "upload fuchsia-0003 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_files\": [\"hello/stdio.txt\"], \"result\": \"PASS\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_files\": [\"goodbye/stdio.txt\"], \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },

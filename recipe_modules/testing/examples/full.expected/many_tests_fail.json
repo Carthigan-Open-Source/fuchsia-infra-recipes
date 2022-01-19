@@ -2106,7 +2106,7 @@
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"ABORT\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -2120,7 +2120,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test00",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test00",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test00:test00(//toolchain)@@@",
@@ -2130,7 +2130,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test00 (2)",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test00 (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test00:test00(//toolchain)@@@",
@@ -2140,7 +2140,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test01",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test01",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test01:test01(//toolchain)@@@",
@@ -2150,7 +2150,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test02",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test02",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test02:test02(//toolchain)@@@",
@@ -2160,7 +2160,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test03",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test03",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test03:test03(//toolchain)@@@",
@@ -2170,7 +2170,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test04",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test04",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test04:test04(//toolchain)@@@",
@@ -2180,7 +2180,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test05",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test05",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test05:test05(//toolchain)@@@",
@@ -2190,7 +2190,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test06",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test06",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test06:test06(//toolchain)@@@",
@@ -2200,7 +2200,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test07",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test07",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test07:test07(//toolchain)@@@",
@@ -2210,7 +2210,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test08",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test08",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test08:test08(//toolchain)@@@",
@@ -2220,7 +2220,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test09",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test09",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test09:test09(//toolchain)@@@",
@@ -2230,7 +2230,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test10",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test10",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test10:test10(//toolchain)@@@",
@@ -2240,7 +2240,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test11",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test11",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test11:test11(//toolchain)@@@",
@@ -2250,7 +2250,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test12",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test12",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test12:test12(//toolchain)@@@",
@@ -2260,7 +2260,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test13",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test13",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test13:test13(//toolchain)@@@",
@@ -2270,7 +2270,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test14",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test14",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test14:test14(//toolchain)@@@",
@@ -2280,7 +2280,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test15",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test15",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test15:test15(//toolchain)@@@",
@@ -2290,7 +2290,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test16",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test16",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test16:test16(//toolchain)@@@",
@@ -2300,7 +2300,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test17",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test17",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test17:test17(//toolchain)@@@",
@@ -2310,7 +2310,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test18",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test18",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test18:test18(//toolchain)@@@",
@@ -2320,7 +2320,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test19",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).timed out: test19",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@//path/to/test19:test19(//toolchain)@@@",
@@ -2348,7 +2348,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"ABORT\"}]}",
       "[CLEANUP]/swarming_tmp_1/611/summary.json"
     ],
     "infra_step": true,
@@ -2367,7 +2367,7 @@
     "name": "upload fuchsia-0000 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_files\": [\"test01/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_files\": [\"test02/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_files\": [\"test03/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_files\": [\"test04/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_files\": [\"test05/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_files\": [\"test06/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_files\": [\"test07/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_files\": [\"test08/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_files\": [\"test09/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_files\": [\"test10/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_files\": [\"test11/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_files\": [\"test12/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_files\": [\"test13/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_files\": [\"test14/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_files\": [\"test15/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_files\": [\"test16/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_files\": [\"test17/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_files\": [\"test18/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_files\": [\"test19/stdio.txt\"], \"result\": \"ABORT\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_files\": [\"test00/stdio.txt\"], \"result\": \"ABORT\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },

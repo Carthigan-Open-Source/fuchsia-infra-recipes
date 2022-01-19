@@ -79,6 +79,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         self,
         base_name=None,
         failure=False,
+        test_status=None,
         tefmocheck_failure=False,
         shard_name=None,
         iteration=0,
@@ -90,6 +91,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
         Args:
           failure (bool): Whether a test failed or not.
+          test_status (string): Status to set for each test in summary.json. By
+            default, determined based on `failure`.
           tefmocheck_failure (bool): Whether a test failed for a testing_failure_mode.
           shard_name (str): name of the shard for step name
           iteration (int): iteration of launch/collect step for step name
@@ -101,6 +104,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         Returns:
           RecipeTestApi.step_data for the extract_results step and related steps.
         """
+        if test_status is None:
+            test_status = "FAIL" if failure else "PASS"
+
         if base_name is None:
             base_name = "launch/collect.%d.process results" % iteration
             if shard_name:
@@ -109,7 +115,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         extract_step_name = base_name + ".get extracted files"
         if output_dir_contents is None:
             output_dir_contents = self._output_dir_contents(
-                failure=failure,
+                test_status=test_status,
                 tefmocheck_failure=tefmocheck_failure,
                 tests=tests,
                 run_count_per_test=run_count_per_test,
@@ -126,18 +132,16 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     def _output_dir_contents(
         self,
-        failure=False,
-        tefmocheck_failure=False,
-        tests=(),
-        run_count_per_test=1,
+        test_status,
+        tefmocheck_failure,
+        tests,
+        run_count_per_test,
     ):
         """Returns mock data for the test results directory.
 
         Returns:
           A map of files in the test results dir to their contents.
         """
-        result = "FAIL" if failure else "PASS"
-
         output_dir_contents = {
             "goodbye.txt": "goodbye",
             "benchmark.catapult_json": '["mock_catapult_data"]',
@@ -149,10 +153,10 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             for attempt_index in range(run_count_per_test):
                 summary_test = {
                     "name": name,
-                    "result": result,
+                    "result": test_status,
                     "output_files": [output_file],
                     "is_testing_failure_mode": tefmocheck_failure,
-                    "duration_milliseconds": 1e5,
+                    "duration_milliseconds": 1000,
                 }
                 summary_test["gn_label"] = "//path/to/%s:%s(//toolchain)" % (
                     name,

@@ -36,7 +36,6 @@ class FuchsiaTestResults(object):
       summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
       is_multiplied (bool): Whether the test results are for a multiplier
         shard.
-      per_test_timeout_secs (int): The timeout applied to all tests.
     """
 
     from_fuchsia = attr.ib(type=bool)
@@ -49,7 +48,6 @@ class FuchsiaTestResults(object):
     _api = attr.ib(type=recipe_api.RecipeApi)
     _summary_bytes = attr.ib(type=bytes)
     _is_multiplied = attr.ib(type=bool)
-    _per_test_timeout_secs = attr.ib(type=int)
 
     # A mapping of relative paths to files in the results_dir containing
     # stdout+stderr data to strings containing those contents.
@@ -61,9 +59,12 @@ class FuchsiaTestResults(object):
 
     # Constants representing the result of running a test. These enumerate the
     # values of the 'results' field of the entries in the summary.json file
-    # obtained from the target device.
+    # obtained from the target device. Any other value is considered to
+    # represent a failure.
     _TEST_RESULT_PASS = "PASS"
     _TEST_RESULT_FAIL = "FAIL"
+    _TEST_RESULT_TIMEOUT = "ABORT"
+    _TEST_RESULT_SKIP = "SKIP"
 
     @cached_property
     def summary(self):
@@ -134,15 +135,10 @@ class FuchsiaTestResults(object):
     def present_tests(self, show_failures_in_red, show_passed):
         def show_failed_tests(tests):
             for test in tests:
-                # TODO(fxbug.dev/49266): Have testrunner mark tests as timed
-                # out instead of using this heuristic, and stop plumbing
-                # per_test_timeout_secs into this recipe module.
-                if (
-                    test["duration_milliseconds"]
-                    >= 1000 * self._per_test_timeout_secs
-                    > 0
-                ):
+                if test["result"] == self._TEST_RESULT_TIMEOUT:
                     status = "timed out"
+                elif test["result"] == self._TEST_RESULT_SKIP:
+                    status = "skipped"
                 else:
                     status = "failed"
 
@@ -360,14 +356,12 @@ class Task(swarming_retry_api.TriggeredTask):
         orchestration_inputs,
         debug_symbol_url,
         retry_task_on_test_failure=False,
-        per_test_timeout_secs=0,
         **kwargs
     ):
         super(Task, self).__init__(request, api, **kwargs)
         self._orchestration_inputs = orchestration_inputs
         self._debug_symbol_url = debug_symbol_url
         self._retry_task_on_test_failure = retry_task_on_test_failure
-        self._per_test_timeout_secs = per_test_timeout_secs
         # Test shards with the 'multiplied:' prefix come from
         # tools/integration/testsharder/shard.go in fuchsia.git. They were
         # specifically created to run a test or set of tests many times to look
@@ -538,7 +532,6 @@ class Task(swarming_retry_api.TriggeredTask):
             task_output_dir=result.output_dir,
             summary_bytes=summary_bytes,
             is_multiplied=self._is_multiplied,
-            per_test_timeout_secs=self._per_test_timeout_secs,
         )
         attempt.test_results = test_results
         flaked_tests = test_results.flaked_tests
@@ -725,7 +718,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         rerun_budget_secs=None,
         runs_per_shard=1,
         retry_task_on_test_failure=False,
-        per_test_timeout_secs=0,
     ):
         """Tests a Fuchsia build by sharding.
 
@@ -744,7 +736,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             retry_task_on_test_failure (bool): Retry tasks on all test
                 failures. If false, retry whole tasks on tefmocheck failures
                 but not on regular test failures.
-            per_test_timeout_secs (int): The timeout set for each test.
 
         Returns:
             A list of swarming_retry.Tasks representing the completed test
@@ -777,7 +768,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     orchestration_inputs=orchestration_inputs,
                     debug_symbol_url=debug_symbol_url,
                     retry_task_on_test_failure=retry_task_on_test_failure,
-                    per_test_timeout_secs=per_test_timeout_secs,
                 )
             )
 

@@ -36,11 +36,6 @@ PROPERTIES = {
         kind=bool, help="Passed through to spec field Fuchsia.Test.pave", default=True
     ),
     "upload_to_catapult": Property(kind=bool, default=False),
-    "per_test_timeout_secs": Property(
-        kind=int,
-        help="Passed through to spec field Fuchsia.Test.per_test_timeout_secs",
-        default=0,
-    ),
     "rerun_budget_secs": Property(
         kind=int,
         help="Passed through to spec field Fuchsia.Test.rerun_budget_secs",
@@ -60,7 +55,6 @@ def RunSteps(
     gcs_bucket,
     pave,
     upload_to_catapult,
-    per_test_timeout_secs,
     rerun_budget_secs,
     use_runtests,
     max_attempts,
@@ -94,7 +88,6 @@ def RunSteps(
     test_spec = Fuchsia.Test(
         pave=pave,
         pool="fuchsia.tests",
-        per_test_timeout_secs=per_test_timeout_secs,
         use_runtests=use_runtests,
         default_service_account="default_service_account",
         rerun_budget_secs=rerun_budget_secs,
@@ -127,7 +120,6 @@ def RunSteps(
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs,
         retry_task_on_test_failure=False,
-        per_test_timeout_secs=spec.test.per_test_timeout_secs,
     )
 
     # Upload test results
@@ -192,8 +184,6 @@ def GenTests(api):
         api.buildbucket_util.test("mixed_failure", status="failure")
         + api.properties(
             max_attempts=0,  # 0 means default
-            # Here to get coverage for this path without adding another test.
-            per_test_timeout_secs=1,
         )
         + api.testsharder.execute(
             "load test shards",
@@ -292,7 +282,6 @@ def GenTests(api):
     multiplied_tests = ["test0"] * 5
     yield (
         api.buildbucket_util.test("single_attempt", status="failure")
-        + api.properties(per_test_timeout_secs=1)
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -425,7 +414,8 @@ def GenTests(api):
             shard_name="fuchsia-0000",
             tests=tests,
             iteration=0,
-            failure=True,
+            # Cover the timeout handling code path.
+            test_status="ABORT",
         )
     )
 
@@ -541,7 +531,10 @@ def GenTests(api):
             collect_iteration=2,
         )
         + api.testing.test_step_data(
-            shard_name="affected:fuchsia-0000", failure=True, iteration=1
+            shard_name="affected:fuchsia-0000",
+            # Cover the code path that handles skipped tests.
+            test_status="SKIP",
+            iteration=1,
         )
         + api.testing.test_step_data(shard_name="affected:fuchsia-0002", iteration=2)
         + api.testing.test_step_data(
