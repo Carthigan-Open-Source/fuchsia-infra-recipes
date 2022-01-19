@@ -189,10 +189,7 @@ class _TestOrchestrationInputs(object):
           (str) CAS digest.
         """
         with self._api.step.nest("isolate test orchestration inputs"):
-            root = self._api.path.mkdtemp("test_orchestration_inputs")
-            symlink_tree = self._api.cas_util.tree(root)
-            self._symlink(symlink_tree, root)
-            symlink_tree.create_links("create links")
+            root = self._construct_file_tree()
             digest = self._api.cas_util.upload(root)
             # When using CAS, files are copied into the tree instead of
             # linked, so remove the tree after uploading it to save disk
@@ -200,13 +197,16 @@ class _TestOrchestrationInputs(object):
             self._api.file.rmtree("remove archive tree", root)
             return digest
 
-    def _symlink(self, symlink_tree, root):
-        """Adds TestOrchestrationInputs to a SymlinkTree.
+    def _construct_file_tree(self):
+        """Writes orchestration inputs to disk.
 
-        Args:
-            symlink_tree (SymlinkTree): The tree of symlinks to write to.
-            root (Path): Root of symlink_tree
+        Returns the path to the directory to which all the orchestration inputs
+        were written. This directory will be uploaded to CAS and eventually
+        downloaded and "deserialized" by `download()`.
         """
+        root = self._api.path.mkdtemp("test_orchestration_inputs")
+        symlink_tree = self._api.cas_util.tree(root)
+
         for path in self.generated_sources:
             symlink_tree.register_link(
                 linkname=root.join(GENERATED_SOURCES_DIR, path),
@@ -218,39 +218,23 @@ class _TestOrchestrationInputs(object):
                 target=self.triage_sources_root.join(path),
             )
 
-        temp_dir = self._api.path.mkdtemp("test-orchestration-inputs")
-
-        task_requests_file = temp_dir.join(TASK_REQUESTS_JSON)
         self._api.file.write_json(
             "write %s" % TASK_REQUESTS_JSON,
             data=[r.to_jsonish() for r in self.task_requests],
-            dest=task_requests_file,
+            dest=root.join(TASK_REQUESTS_JSON),
             indent=2,
         )
-        symlink_tree.register_link(
-            linkname=root.join(TASK_REQUESTS_JSON), target=task_requests_file
-        )
-
-        fint_set_metadata_file = temp_dir.join(FINT_SET_METADATA_JSON)
         self._api.file.write_proto(
             "write %s" % FINT_SET_METADATA_JSON,
-            fint_set_metadata_file,
-            self.fint_set_metadata,
+            proto_msg=self.fint_set_metadata,
+            dest=root.join(FINT_SET_METADATA_JSON),
             codec="JSONPB",
         )
-        symlink_tree.register_link(
-            linkname=root.join(FINT_SET_METADATA_JSON), target=fint_set_metadata_file
-        )
-
-        triage_sources_json = temp_dir.join(TRIAGE_SOURCES_JSON)
         self._api.file.write_json(
             "write %s" % TRIAGE_SOURCES_JSON,
             data=self.triage_sources,
-            dest=triage_sources_json,
+            dest=root.join(TRIAGE_SOURCES_JSON),
             indent=2,
-        )
-        symlink_tree.register_link(
-            linkname=root.join(TRIAGE_SOURCES_JSON), target=triage_sources_json
         )
 
         for attrib in attr.fields(type(self)):
@@ -263,3 +247,6 @@ class _TestOrchestrationInputs(object):
                 symlink_tree.register_link(
                     linkname=root.join(tool_kwargs["name"]), target=target_path
                 )
+
+        symlink_tree.create_links("create links")
+        return root
