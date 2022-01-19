@@ -398,34 +398,9 @@ def RunSteps(api, props):
             api.step(step_name, [python3] + cmd, **kwargs)
 
     with api.step.nest("merge archives"):
-        # Merge the SDK archives for each target into a single archive.
-        merge_path = checkout.root_dir.join("scripts", "sdk", "merger", "merge.py")
-        full_archive_path = api.path["cleanup"].join("merged_sdk_archive.tar.gz")
-
-        sdk_archives_dir = checkout.root_dir.join("archives")
-        sdk_archives_paths = api.file.glob_paths(
-            "get sdk paths",
-            sdk_archives_dir,
-            "*/*.tar.gz",
-            test_data=["%s/core.tar.gz" % b for b in sdk_builds],
+        full_archive_path = merge_archives(
+            api, checkout.root_dir, sdk_builds, run_python
         )
-        api.file.move(
-            "create merged_sdk_archive.tar.gz", sdk_archives_paths[0], full_archive_path
-        )
-
-        for sdk_archives_path in sdk_archives_paths[1:]:
-            run_python(
-                "merge %s" % sdk_archives_path,
-                [
-                    merge_path,
-                    "--first-archive",
-                    sdk_archives_path,
-                    "--second-archive",
-                    full_archive_path,
-                    "--output-archive",
-                    full_archive_path,
-                ],
-            )
 
     # Generate a Bazel workspace along with its tests.
     # These tests are being run for every SDK flavor.
@@ -629,6 +604,39 @@ def RunSteps(api, props):
                 tap_testing=props.tap_testing,
                 fxt_tests=props.fxt_tests,
             )
+
+
+def merge_archives(api, checkout_dir, sdk_builds, run_python):
+    """Merge the SDK archives for each target into a single archive."""
+    merge_path = checkout_dir.join("scripts", "sdk", "merger", "merge.py")
+    full_archive_path = api.path["cleanup"].join("merged_sdk_archive.tar.gz")
+
+    sdk_archives_dir = checkout_dir.join("archives")
+    sdk_archives_paths = api.file.glob_paths(
+        "get sdk paths",
+        sdk_archives_dir,
+        "*/*.tar.gz",
+        test_data=["%s/core.tar.gz" % b for b in sdk_builds],
+    )
+    api.file.move(
+        "create merged_sdk_archive.tar.gz", sdk_archives_paths[0], full_archive_path
+    )
+
+    for sdk_archives_path in sdk_archives_paths[1:]:
+        run_python(
+            "merge %s" % sdk_archives_path,
+            [
+                merge_path,
+                "--first-archive",
+                sdk_archives_path,
+                "--second-archive",
+                full_archive_path,
+                "--output-archive",
+                full_archive_path,
+            ],
+        )
+
+    return full_archive_path
 
 
 def upload_core(
