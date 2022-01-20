@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building AEMU."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.aemu import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -27,9 +27,7 @@ DEPS = [
 REPO_CIPD_PKG = "fuchsia/third_party/repo"
 REPO_CIPD_VERSION = "version:2.8"
 
-PROPERTIES = {
-    "platform": Property(kind=str, help="CIPD target platform", default=None),
-}
+PROPERTIES = InputProperties
 
 PLATFORM_TO_TARGET = {
     "linux-amd64": "linux",
@@ -43,7 +41,7 @@ BREAKPAD_UPLOAD_KEY_PATH = {
 }
 
 
-def RunSteps(api, platform):
+def RunSteps(api, props):
     is_prod = api.buildbucket.build.builder.bucket == "prod"
 
     # AEMU build expects the breakpad upload key in $HOME, so create a fake
@@ -92,8 +90,8 @@ def RunSteps(api, platform):
             install_dir,
         ]
 
-        if platform:
-            cmd.extend(["--target", PLATFORM_TO_TARGET[platform]])
+        if props.platform:
+            cmd.extend(["--target", PLATFORM_TO_TARGET[props.platform]])
         if is_prod:
             cmd.extend(["--crash", "prod"])
 
@@ -111,7 +109,8 @@ def RunSteps(api, platform):
 
     if is_prod:
         api.cipd_util.upload_package(
-            "fuchsia/third_party/aemu/%s" % (platform or api.cipd_util.platform_name),
+            "fuchsia/third_party/aemu/%s"
+            % (props.platform or api.cipd_util.platform_name),
             pkg_dir,
             [pkg_dir],
             {"git_revision": revision},
