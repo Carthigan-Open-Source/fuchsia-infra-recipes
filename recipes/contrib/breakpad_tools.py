@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building some Breakpad tools."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.breakpad_tools import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -22,13 +22,12 @@ DEPS = [
 BREAKPAD_GIT = "https://chromium.googlesource.com/breakpad/breakpad"
 DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
 
-PROPERTIES = {
-    "url": Property(kind=str, help="Git repository URL", default=BREAKPAD_GIT),
-    "ref": Property(kind=str, help="Git reference", default="refs/heads/main"),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, url, ref):
+def RunSteps(api, props):
+    url = props.url or BREAKPAD_GIT
+    ref = props.ref or "refs/heads/main"
     revision = api.git.get_remote_branch_head(url, ref)
 
     with api.context(infra_steps=True):
