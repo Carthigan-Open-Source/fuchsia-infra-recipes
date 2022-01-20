@@ -296,7 +296,7 @@ class FuchsiaTestResults(object):
                 "resultdb",
                 self._api.resultdb.wrap(cmd, base_variant=base_variant, include=True),
             )
-        except self._api.InfraFailure:  # pragma: no cover  # pylint: disable=try-except-raise
+        except self._api.step.InfraFailure:  # pragma: no cover  # pylint: disable=try-except-raise
             # When there is a reliability issues with ResultDB, replace the
             # following statement from 'raise' to 'pass' so the step stays an
             # infra failure but the build is not affected:
