@@ -25,8 +25,6 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {}
-
 BINUTILS_PROJECT = "binutils-gdb"
 BINUTILS_GIT = "https://gnu.googlesource.com/" + BINUTILS_PROJECT
 BINUTILS_REF = "HEAD"
