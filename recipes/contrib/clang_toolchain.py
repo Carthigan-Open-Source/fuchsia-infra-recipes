@@ -341,7 +341,6 @@ def RunSteps(
                 "linux",
             )
             if use_inliner_model:
-                pkgs.add_package("fuchsia/model/inlining", "latest", "model")
                 pkgs.add_package(
                     "fuchsia/model/inlining/${platform}", "latest", "model"
                 )
@@ -739,8 +738,6 @@ def RunSteps(
             options.extend(
                 [
                     "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % tensorflow_path,
-                    "-D{STAGE2_}LLVM_INLINER_MODEL_PATH=%s"
-                    % cipd_dir.join("model", "saved_policy"),
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
                     % cipd_dir.join("model", "InlinerSizeModel.h"),
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
