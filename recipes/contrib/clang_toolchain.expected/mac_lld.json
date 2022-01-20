@@ -2761,6 +2761,7 @@
       "-DTENSORFLOW_AOT_PATH=[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
       "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
+      "-DLLVM_RAEVICT_MODEL_PATH=none",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake",
       "[START_DIR]/llvm-llvm-project/llvm"

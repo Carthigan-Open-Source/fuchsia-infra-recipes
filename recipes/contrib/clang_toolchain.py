@@ -742,6 +742,7 @@ def RunSteps(
                     % cipd_dir.join("model", "InlinerSizeModel.h"),
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
                     % cipd_dir.join("model", "InlinerSizeModel.o"),
+                    "-D{STAGE2_}LLVM_RAEVICT_MODEL_PATH=none",
                 ]
             )
 
