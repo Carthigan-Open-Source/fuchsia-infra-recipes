@@ -349,11 +349,6 @@ def RunSteps(api, props):
                 SubbuildProperties(sdk_id=sdk_id),
                 preserving_proto_field_name=True,
             ),
-            # TODO(olivernewman): Swarming currently breaks if many builds
-            # are launched simultaneously with the same
-            # swarming_parent_run_id. Set the swarming_parent_run_id param
-            # here after that bug is fixed.
-            set_swarming_parent_run_id=False,
         )
 
     with api.step.nest("collect SDK subbuilds"):
