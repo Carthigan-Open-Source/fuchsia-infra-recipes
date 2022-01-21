@@ -1219,6 +1219,13 @@
       "@@@STEP_LOG_LINE@stdout@  \"previous_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"project\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"snapshot_path\": \"[CLEANUP]/jiri.snapshot\", @@@",
+      "@@@STEP_LOG_LINE@stdout@  \"snapshot_paths\": {@@@",
+      "@@@STEP_LOG_LINE@stdout@    \"ensure\": \"[CLEANUP]/jiri.snapshot/.ensure\", @@@",
+      "@@@STEP_LOG_LINE@stdout@    \"internal_ensure\": \"[CLEANUP]/jiri.snapshot/_internal.ensure\", @@@",
+      "@@@STEP_LOG_LINE@stdout@    \"internal_version\": \"[CLEANUP]/jiri.snapshot/_internal.version\", @@@",
+      "@@@STEP_LOG_LINE@stdout@    \"snapshot\": \"[CLEANUP]/jiri.snapshot\", @@@",
+      "@@@STEP_LOG_LINE@stdout@    \"version\": \"[CLEANUP]/jiri.snapshot/.version\"@@@",
+      "@@@STEP_LOG_LINE@stdout@  }, @@@",
       "@@@STEP_LOG_LINE@stdout@  \"superproject_path\": \"[START_DIR]/fuchsia-superproject\"@@@",
       "@@@STEP_LOG_LINE@stdout@}@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -1346,7 +1353,7 @@
       "[START_DIR]/cipd_tool/path/to/submodule_update/version%3Apinned-version/submodule_update",
       "integration_update",
       "-json-input",
-      "{\"branch\": \"refs/heads/main\", \"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", \"commit_author_name\": \"global-integration-roller\", \"commit_message\": \"[foo] bar\\nbaz\", \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"previous_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"snapshot_path\": \"[CLEANUP]/jiri.snapshot\", \"superproject_path\": \"[START_DIR]/fuchsia-superproject\"}",
+      "{\"branch\": \"refs/heads/main\", \"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", \"commit_author_name\": \"global-integration-roller\", \"commit_message\": \"[foo] bar\\nbaz\", \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"previous_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"snapshot_path\": \"[CLEANUP]/jiri.snapshot\", \"snapshot_paths\": {\"ensure\": \"[CLEANUP]/jiri.snapshot/.ensure\", \"internal_ensure\": \"[CLEANUP]/jiri.snapshot/_internal.ensure\", \"internal_version\": \"[CLEANUP]/jiri.snapshot/_internal.version\", \"snapshot\": \"[CLEANUP]/jiri.snapshot\", \"version\": \"[CLEANUP]/jiri.snapshot/.version\"}, \"superproject_path\": \"[START_DIR]/fuchsia-superproject\"}",
       "-json-output",
       "/path/to/tmp/json"
     ],
