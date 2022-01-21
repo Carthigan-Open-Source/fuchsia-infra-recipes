@@ -118,6 +118,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
         try:
             step = self.m.step(step_name, cmd, timeout=timeout_secs)
         except self.m.step.StepFailure as e:
+            if e.exc_result.was_cancelled:
+                raise
             if e.exc_result.had_timeout:
                 self.m.step.active_result.presentation.status = self.m.step.EXCEPTION
                 raise self.m.step.InfraFailure(
@@ -129,7 +131,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
                     "Transient GCS error during artifact upload. See '%s' stdout for details."
                     % step_name
                 )
-            raise e
+            raise
 
         step.presentation.links["build_artifacts"] = self.cloud_storage_url()
 

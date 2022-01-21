@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can
 # found in the LICENSE file.
 
+from recipe_engine.post_process import StepCanceled
+
 from RECIPE_MODULES.fuchsia.artifacts.api import TRANSIENT_ERROR_RETCODE
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -59,6 +61,11 @@ def GenTests(api):
     yield (
         api.status_check.test("non_transient_failure", status="failure")
         + api.step_data("upload artifacts", retcode=1)
+    )
+    yield (
+        api.status_check.test("build_cancelled", status="infra_failure")
+        + api.step_data("upload artifacts", cancel=True)
+        + api.post_process(StepCanceled, "upload artifacts")
     )
     yield (
         api.status_check.test("timeout", status="infra_failure")
