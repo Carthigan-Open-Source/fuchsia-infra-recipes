@@ -145,7 +145,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "binutils-gdb.cache.write guard file",
+    "name": "binutils-gdb.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -405,7 +405,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "binutils-gdb.cache.remove guard file",
+    "name": "binutils-gdb.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -726,7 +726,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gcc.cache.write guard file",
+    "name": "gcc.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -986,7 +986,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gcc.cache.remove guard file",
+    "name": "gcc.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

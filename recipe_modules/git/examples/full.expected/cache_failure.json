@@ -89,7 +89,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
-    "name": "checkout.cache.write guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

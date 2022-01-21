@@ -1746,7 +1746,7 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.write guard file",
+    "name": "qemu.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1992,7 +1992,7 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.remove guard file",
+    "name": "qemu.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

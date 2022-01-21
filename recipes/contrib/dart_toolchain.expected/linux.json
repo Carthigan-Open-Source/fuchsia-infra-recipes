@@ -241,7 +241,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "depot_tools.cache.write guard file",
+    "name": "depot_tools.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -501,7 +501,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "depot_tools.cache.remove guard file",
+    "name": "depot_tools.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -761,7 +761,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dart-sdk.cache.write guard file",
+    "name": "dart-sdk.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1021,7 +1021,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "dart-sdk.cache.remove guard file",
+    "name": "dart-sdk.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

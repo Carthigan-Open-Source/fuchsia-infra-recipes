@@ -8,12 +8,19 @@ DEPS = [
     "fuchsia/cache",
     "fuchsia/status_check",
     "recipe_engine/path",
+    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
     with api.cache.guard(cache="example"):
-        return
+        pass
+
+    try:
+        with api.cache.guard(cache="example"):
+            api.step.empty("failing step", status=api.step.FAILURE)
+    except api.step.StepFailure:
+        pass
 
 
 def GenTests(api):

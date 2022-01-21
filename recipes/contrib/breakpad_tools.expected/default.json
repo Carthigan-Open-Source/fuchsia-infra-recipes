@@ -81,7 +81,7 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "cache.write guard file",
+    "name": "cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -233,7 +233,7 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "cache.remove guard file",
+    "name": "cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -142,7 +142,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "checkout.write guard file",
+    "name": "checkout.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -175,7 +175,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "checkout.remove guard file",
+    "name": "checkout.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -229,7 +229,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "write guard file"
+    "name": "write git cache guard file"
   },
   {
     "cmd": [
@@ -280,7 +280,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "remove guard file"
+    "name": "remove git cache guard file"
   },
   {
     "cmd": [

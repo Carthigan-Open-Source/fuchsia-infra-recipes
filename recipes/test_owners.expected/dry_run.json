@@ -182,7 +182,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "checkout.write guard file",
+    "name": "checkout.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -219,7 +219,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "checkout.remove guard file",
+    "name": "checkout.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

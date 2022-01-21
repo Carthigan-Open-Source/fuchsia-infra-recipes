@@ -163,7 +163,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.write guard file",
+    "name": "cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -418,7 +418,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.remove guard file",
+    "name": "cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -24,7 +24,7 @@
       "[CACHE]/example/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file"
+    "name": "write example cache guard file"
   },
   {
     "cmd": [
@@ -37,7 +37,41 @@
       "[CACHE]/example/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "remove guard file"
+    "name": "remove example cache guard file"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/example/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write example cache guard file (2)"
+  },
+  {
+    "cmd": [],
+    "name": "failing step",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmcontents",
+      "[CACHE]/example"
+    ],
+    "infra_step": true,
+    "name": "example cache corrupted; purging (2)"
   },
   {
     "name": "$result"

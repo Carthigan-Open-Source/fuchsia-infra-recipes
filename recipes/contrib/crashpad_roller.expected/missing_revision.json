@@ -123,7 +123,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file"
+    "name": "write git cache guard file"
   },
   {
     "cmd": [
@@ -150,7 +150,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "remove guard file"
+    "name": "remove git cache guard file"
   },
   {
     "cmd": [
@@ -471,7 +471,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "infra_step": true,
-    "name": "cache.write guard file",
+    "name": "cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -618,7 +618,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-crashpad",
     "infra_step": true,
-    "name": "cache.remove guard file",
+    "name": "cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

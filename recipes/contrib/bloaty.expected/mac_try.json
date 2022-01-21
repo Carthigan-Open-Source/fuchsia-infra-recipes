@@ -198,7 +198,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.fetch refs/heads/main.cache.write guard file",
+    "name": "checkout.fetch refs/heads/main.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -458,7 +458,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.fetch refs/heads/main.cache.remove guard file",
+    "name": "checkout.fetch refs/heads/main.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -778,7 +778,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.cache.write guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1038,7 +1038,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.cache.remove guard file",
+    "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

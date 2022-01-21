@@ -157,7 +157,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file"
+    "name": "write git cache guard file"
   },
   {
     "cmd": [
@@ -187,7 +187,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "remove guard file"
+    "name": "remove git cache guard file"
   },
   {
     "cmd": [
@@ -357,7 +357,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file (2)"
+    "name": "write git cache guard file (2)"
   },
   {
     "cmd": [
@@ -384,7 +384,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "remove guard file (2)"
+    "name": "remove git cache guard file (2)"
   },
   {
     "cmd": [
@@ -416,7 +416,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file (3)"
+    "name": "write git cache guard file (3)"
   },
   {
     "cmd": [
@@ -443,7 +443,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "remove guard file (3)"
+    "name": "remove git cache guard file (3)"
   },
   {
     "cmd": [

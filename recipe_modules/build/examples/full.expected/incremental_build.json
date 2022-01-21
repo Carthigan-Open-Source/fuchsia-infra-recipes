@@ -37,7 +37,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.write guard file",
+    "name": "build.write incremental cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

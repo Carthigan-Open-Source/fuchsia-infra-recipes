@@ -190,7 +190,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "checkout.write guard file",
+    "name": "checkout.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -228,7 +228,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "checkout.remove guard file",
+    "name": "checkout.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -785,7 +785,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap foo.cache.write guard file",
+    "name": "snap petals.snap foo.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -937,7 +937,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/foo",
     "infra_step": true,
-    "name": "snap petals.snap foo.cache.remove guard file",
+    "name": "snap petals.snap foo.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1278,7 +1278,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap bar.cache.write guard file",
+    "name": "snap petals.snap bar.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1430,7 +1430,7 @@
     ],
     "cwd": "[START_DIR]/local/path/to/bar",
     "infra_step": true,
-    "name": "snap petals.snap bar.cache.remove guard file",
+    "name": "snap petals.snap bar.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

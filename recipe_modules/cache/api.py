@@ -13,18 +13,22 @@ class CacheApi(recipe_api.RecipeApi):
         cache_path = self.m.path["cache"].join(cache)
         cache_guard_file = cache_path.join(".GUARD_FILE")
         if self.m.path.exists(cache_guard_file):
-            self.m.file.rmcontents(
-                name="%s cache corrupted; purging" % cache, source=cache_path
-            )
-        self.m.file.write_raw(name="write guard file", dest=cache_guard_file, data="")
+            self._purge(cache, cache_path)
+        self.m.file.write_raw(
+            name="write %s cache guard file" % cache, dest=cache_guard_file, data=""
+        )
         try:
             yield
-        # This block is covered by git.cache_failure but recipe_engine says its not.
-        except:  # pragma: no cover
+        except:
             if not self.m.runtime.in_global_shutdown:
-                self.m.file.rmcontents(
-                    name="%s cache corrupted; purging" % cache, source=cache_path
-                )
+                self._purge(cache, cache_path)
             raise
         else:
-            self.m.file.remove(name="remove guard file", source=cache_guard_file)
+            self.m.file.remove(
+                name="remove %s cache guard file" % cache, source=cache_guard_file
+            )
+
+    def _purge(self, cache, cache_path):
+        self.m.file.rmcontents(
+            name="%s cache corrupted; purging" % cache, source=cache_path
+        )

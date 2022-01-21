@@ -249,7 +249,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "jiri-manifests.write guard file",
+    "name": "jiri-manifests.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -306,7 +306,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "jiri-manifests.remove guard file",
+    "name": "jiri-manifests.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -138,7 +138,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-stedolan-jq",
     "infra_step": true,
-    "name": "checkout.cache.write guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -290,7 +290,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-stedolan-jq",
     "infra_step": true,
-    "name": "checkout.cache.remove guard file",
+    "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

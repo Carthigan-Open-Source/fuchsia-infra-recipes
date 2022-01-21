@@ -145,7 +145,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.write guard file",
+    "name": "git.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -405,7 +405,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.remove guard file",
+    "name": "git.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -892,7 +892,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.write guard file",
+    "name": "checkout.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -954,7 +954,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.remove guard file",
+    "name": "checkout.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1346,7 +1346,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "llvm.git.cache.write guard file",
+    "name": "llvm.git.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1606,7 +1606,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "llvm.git.cache.remove guard file",
+    "name": "llvm.git.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

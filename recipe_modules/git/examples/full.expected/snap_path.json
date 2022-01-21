@@ -1060,7 +1060,7 @@
     ],
     "cwd": "[START_DIR]/snap_workdir",
     "infra_step": true,
-    "name": "snap branch.cache.write guard file",
+    "name": "snap branch.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1207,7 +1207,7 @@
     ],
     "cwd": "[START_DIR]/snap_workdir",
     "infra_step": true,
-    "name": "snap branch.cache.remove guard file",
+    "name": "snap branch.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

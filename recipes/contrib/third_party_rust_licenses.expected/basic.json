@@ -120,7 +120,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file"
+    "name": "write git cache guard file"
   },
   {
     "cmd": [
@@ -146,7 +146,7 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "remove guard file"
+    "name": "remove git cache guard file"
   },
   {
     "cmd": [
