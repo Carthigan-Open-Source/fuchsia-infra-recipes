@@ -357,6 +357,19 @@
   {
     "cmd": [
       "git",
+      "add",
+      "--all"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "create release branch.git add",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "[release] Initialize branch releases/newbranch to revision foo (equal to 0.20200101.0.1)",

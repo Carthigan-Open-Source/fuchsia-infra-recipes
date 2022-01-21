@@ -139,7 +139,6 @@ def RunSteps(api, props):
                 str(source_version).replace("releases/", ""),
             )
 
-        commit_configs = False
         if props.incremental_settings_path:
             incremental_settings_path = integration_root.join(
                 props.incremental_settings_path
@@ -165,15 +164,14 @@ def RunSteps(api, props):
                     "generate configs",
                     [integration_root.join(props.config_generator_path)],
                 )
-                commit_configs = True
 
         # Create commit to mark the creation of the branch, possibly including
         # any config changes from above.
         api.git.commit(
             step_name="create release commit",
             message=create_message,
-            allow_empty=not commit_configs,
-            all_files=commit_configs,
+            allow_empty=True,
+            all_files=True,
         )
         api.git.tag(step_name="tag release", name=str(release_version))
         release_revision = api.git.get_hash()

@@ -443,7 +443,8 @@
       "git",
       "commit",
       "-m",
-      "[release] Initialize branch releases/newbranch to revision foo"
+      "[release] Initialize branch releases/newbranch to revision foo",
+      "--allow-empty"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "create release branch.create release commit",
