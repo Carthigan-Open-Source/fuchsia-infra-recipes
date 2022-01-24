@@ -49,8 +49,9 @@ def RunSteps(api, props):
     with api.context(cwd=checkout.root_dir):
         jiri_projects_path = api.path.mkstemp("jiri-projects-json")
         api.jiri.project(out=jiri_projects_path)
-        snapshot_file = api.path["cleanup"].join("jiri.snapshot")
-        snapshot_files = api.jiri.snapshot(snapshot_file, cipd=True)
+        snapshot_files = api.jiri.snapshot(
+            api.path["cleanup"].join("jiri.snapshot"), cipd=True
+        )
         with api.context(checkout.root_dir.join("integration")):
             author_name = api.git.get_author_name(commit=revision)
             author_email = api.git.get_author_email(commit=revision)
@@ -67,7 +68,6 @@ def RunSteps(api, props):
     inputs = {
         "superproject_path": superproject_path,
         "jiri_projects_path": jiri_projects_path,
-        "snapshot_path": snapshot_file,
         "snapshot_paths": snapshot_files,
         "current_revision": revision,
         "previous_revision": prev_revision,
