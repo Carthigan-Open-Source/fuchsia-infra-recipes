@@ -521,17 +521,26 @@ class GitApi(recipe_api.RecipeApi):
 
         Args:
           (see `checkout()` for others)
-          cl (common_pb2.GerritChange or None): The CL to check out.
+          cl (common_pb2.GerritChange): The CL to check out.
           onto (str): The ref to rebase the CL onto.
         """
-        url = "https://%s/%s" % (cl.host.replace("-review", ""), cl.project)
-        ref = "refs/changes/%02d/%d/%d" % (cl.change % 100, cl.change, cl.patchset)
+        url, ref = self._resolve_cl(cl)
         with self.m.step.nest("fetch %s" % onto):
             path, onto = self.checkout(url, path=path, ref=onto, **kwargs)
         checkout_result = self.checkout(url, path=path, ref=ref, **kwargs)
         with self.m.context(cwd=path):
             self.rebase(onto, rebase_merges=rebase_merges)
         return checkout_result
+
+    def cherry_pick_cl(self, cl, **kwargs):
+        """Cherry-pick a CL.
+
+        Args:
+          cl (common_pb2.GerritChange): The CL to cherry-pick.
+        """
+        url, ref = self._resolve_cl(cl)
+        self.fetch(url, ref, **kwargs)
+        self.cherry_pick("FETCH_HEAD")
 
     def checkout_from_build_input(
         self, repo, path=None, rebase_merges=False, fallback_ref=None, **kwargs
@@ -1394,3 +1403,9 @@ class GitApi(recipe_api.RecipeApi):
             match = re.search(r"^remote.([^.]*).url\s+(.+)\s*$", line)
             if match:
                 yield Remote(name=match.group(1), url=match.group(2))
+
+    def _resolve_cl(self, cl):
+        """Resolve a CL to a URL and ref."""
+        url = "https://%s/%s" % (cl.host.replace("-review", ""), cl.project)
+        ref = "refs/changes/%02d/%d/%d" % (cl.change % 100, cl.change, cl.patchset)
+        return url, ref

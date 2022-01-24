@@ -1831,6 +1831,51 @@
   {
     "cmd": [
       "git",
+      "fetch",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "refs/changes/56/123456/7"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git fetch (4)",
+    "timeout": 1200.0
+  },
+  {
+    "cmd": [
+      "git",
+      "cherry-pick",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git cherry-pick (2)",
+    "timeout": 60.0
+  },
+  {
+    "cmd": [
+      "git",
       "revert",
       "abcdef",
       "--strategy-option",

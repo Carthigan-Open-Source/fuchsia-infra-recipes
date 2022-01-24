@@ -187,6 +187,10 @@ def RunSteps(
         # Cherry-pick a commit.
         api.git.cherry_pick("abcdef", strategy_option="theirs")
 
+        # Cherry-pick the input Gerrit change.
+        if api.buildbucket.build.input.gerrit_changes:
+            api.git.cherry_pick_cl(api.buildbucket.build.input.gerrit_changes[0])
+
         # Revert the commit.
         api.git.revert("abcdef", strategy_option="ours")
 
