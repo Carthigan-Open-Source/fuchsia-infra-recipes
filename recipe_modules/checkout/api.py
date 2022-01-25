@@ -454,7 +454,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         commit = None
         gerrit_change = None
-        skip_partial = []
         patches = []  # Details of projects to patch (used in CQ).
         overrides = []  # Details of projects to override (used in local CI).
         if build_input.gerrit_changes:
@@ -462,10 +461,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 len(build_input.gerrit_changes) == 1
             ), "build input contains more than one gerrit_change"
             gerrit_change = build_input.gerrit_changes[0]
-            skip_partial.append(
-                "https://%s/%s"
-                % (gerrit_change.host.replace("-review", ""), gerrit_change.project)
-            )
 
             change_details = self._get_change_details(gerrit_change)
             # Re-resolve HEAD rather than using the base commit resolved by
@@ -568,7 +563,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.jiri.init(
                 directory=path,
                 attributes=attributes,
-                skip_partial=skip_partial,
                 use_lock_file=use_lock_file,
             )
             self.m.jiri.import_manifest(

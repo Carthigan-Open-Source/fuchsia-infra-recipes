@@ -42,22 +42,13 @@ class JiriApi(recipe_api.RecipeApi):
     def jiri(self):
         return self.m.ensure_tool("jiri", self.resource("tool_manifest.json"))
 
-    def init(
-        self,
-        directory=None,
-        use_lock_file=False,
-        attributes=(),
-        skip_partial=(),
-        **kwargs
-    ):
+    def init(self, directory=None, use_lock_file=False, attributes=(), **kwargs):
         """
         Args:
           directory (str): The directory to init a .jiri_root/ in.
           use_lock_file (bool): Whether to enforce lock files in the jiri root.
           attributes (seq(str)): A list of attributes used to identify optional
             projects to be added to the checkout.
-          skip_partial (seq(str)): A list of remotes to skip when using partial
-            checkouts.
 
         Returns:
           A step to provide structured info on existing projects and branches.
@@ -69,10 +60,6 @@ class JiriApi(recipe_api.RecipeApi):
             "-cache",
             self.m.path["cache"].join("git"),
         ]
-        if self.m.experimental.partial_checkout:
-            cmd.append("-partial")
-            for s in skip_partial:
-                cmd.extend(["-skip-partial", s])
         if use_lock_file:
             cmd.append("-enable-lockfile=true")
         if attributes:

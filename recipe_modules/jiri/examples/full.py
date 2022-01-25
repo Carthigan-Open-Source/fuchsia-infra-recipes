@@ -27,7 +27,7 @@ PROPERTIES = {
 
 def RunSteps(api, override):
     # Setup a new jiri root.
-    api.jiri.init("dir", use_lock_file=True, attributes=["a", "b"], skip_partial=["c"])
+    api.jiri.init("dir", use_lock_file=True, attributes=["a", "b"])
 
     # Get jiri executable.
     assert api.jiri.jiri
@@ -238,9 +238,4 @@ def GenTests(api):
         + api.step_data(
             "jiri resolve", stdout=api.jiri.example_resolve_data("public/package")
         )
-    )
-
-    yield (
-        api.status_check.test("basic_ci_experiments")
-        + api.properties(**{"experimental.partial_checkout": True})
     )
