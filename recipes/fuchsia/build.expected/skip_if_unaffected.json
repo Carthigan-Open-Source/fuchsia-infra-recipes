@@ -625,6 +625,7 @@
       "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1313,6 +1314,7 @@
       "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"

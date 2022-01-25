@@ -660,7 +660,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         """
         if not checkout_root:
             checkout_root = self.m.context.cwd
-        with self.m.context(cwd=checkout_root):
+        with self.m.context(cwd=checkout_root, infra_steps=True):
             output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
         if not output:
             raise self.m.jiri.NoSuchProjectError(

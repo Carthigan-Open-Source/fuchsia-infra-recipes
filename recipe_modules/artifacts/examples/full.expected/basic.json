@@ -541,6 +541,7 @@
       "project"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -905,6 +906,7 @@
       "project"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"

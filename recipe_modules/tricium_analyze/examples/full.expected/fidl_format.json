@@ -541,6 +541,7 @@
       "fuchsia"
     ],
     "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -972,6 +973,7 @@
       "fuchsia"
     ],
     "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"

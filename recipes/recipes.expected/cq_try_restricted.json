@@ -538,6 +538,7 @@
       "infra/recipes"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-recipes",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"

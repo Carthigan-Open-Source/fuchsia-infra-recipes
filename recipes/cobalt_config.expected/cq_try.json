@@ -587,6 +587,7 @@
       "cobalt-registry"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"
@@ -993,6 +994,7 @@
       "cobalt-registry"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"

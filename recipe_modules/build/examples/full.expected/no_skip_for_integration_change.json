@@ -181,6 +181,7 @@
       "/path/to/tmp/json",
       "integration"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"

@@ -1092,6 +1092,7 @@
       "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",

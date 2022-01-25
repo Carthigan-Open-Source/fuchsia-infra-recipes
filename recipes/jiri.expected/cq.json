@@ -540,6 +540,7 @@
       "jiri"
     ],
     "cwd": "[START_DIR]/fuchsia-manifest",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "project:try"
