@@ -709,28 +709,29 @@ class CheckoutApi(recipe_api.RecipeApi):
         is_manifest_patch,
         timeout_secs,
     ):
-        rebase_branch = change_details["branch"]
+        target_branch = change_details["branch"]
+        project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
+
         self.m.jiri.patch(
             patch_ref,
             host="https://%s" % gerrit_change.host,
             project=patch_project,
             rebase=True,
-            rebase_branch=rebase_branch,
+            rebase_branch=target_branch,
         )
 
-        project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
         with self.m.context(cwd=project_dir):
             # Resolve the revision that we patched on top of, which is the tip
             # of the target branch at this moment in time.
             patch_base_revision = self.m.git.rev_parse(
-                "origin/%s" % rebase_branch,
+                "origin/%s" % target_branch,
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
                     "abc123"
                 ),
             )
 
         # Handle patches.json, if present.
-        self._apply_patchfile(path, gerrit_change, rebase_branch)
+        self._apply_patchfile(path, gerrit_change, target_branch)
 
         if is_manifest_patch:
             self.m.jiri.update(
@@ -751,7 +752,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.git.log(depth=10)
         return patch_base_revision
 
-    def _apply_patchfile(self, path, gerrit_change, rebase_branch):
+    def _apply_patchfile(self, path, gerrit_change, target_branch):
         """Parses and applies the PatchFile for the given gerrit change."""
         # TODO: This is a fragile assumption that relies on integration.git
         # being checked out at //integration. Find a better way to derive path
@@ -808,7 +809,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 host="https://%s" % host,
                 project=patch_input.project,
                 rebase=True,
-                rebase_branch=rebase_branch,
+                rebase_branch=target_branch,
             )
 
     def _get_change_details(self, gerrit_change):
