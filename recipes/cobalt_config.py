@@ -35,10 +35,9 @@ def RunSteps(api, props):
     api.goma.ensure()
 
     # Check out the project from the specified manifest.
-    with api.context(infra_steps=True):
-        checkout = api.checkout.fuchsia_with_options(
-            manifest=props.manifest, remote=props.remote
-        )
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest, remote=props.remote
+    )
 
     with api.context(cwd=checkout.root_dir):
         cobalt_config_projects = api.jiri.project(

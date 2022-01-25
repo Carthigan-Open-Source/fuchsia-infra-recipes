@@ -197,18 +197,30 @@ def _nest(func):
 
     @functools.wraps(func)
     def wrapper(self, *args, **kwargs):
-        if not self._presentation:
-            with self.m.step.nest("checkout") as pres:
-                self._presentation = pres
-                try:
-                    ret = func(self, *args, **kwargs)
-                except:
-                    pres.properties[CHECKOUT_FAILED_PROPERTY] = True
-                    raise
-                self._presentation = None
-                return ret
-        else:
+        if self._presentation:
+            # Nesting was already set up by a parent function call, no need to
+            # do anything else.
             return func(self, *args, **kwargs)
+
+        # The various checkout methods should internally categorize each
+        # internal step correctly as infra or non-infra. Wrapping the entire
+        # call with infra_steps=True would cause each step to be an infra step
+        # by default rather than a non-infra step, leading to steps being
+        # incorrectly marked as infra failures.
+        assert not self.m.context.infra_step, (
+            "api.checkout.%s() must not be wrapped with api.context(infra_steps=True)"
+            % func.__name__
+        )
+
+        with self.m.step.nest("checkout") as pres:
+            self._presentation = pres
+            try:
+                ret = func(self, *args, **kwargs)
+            except:
+                pres.properties[CHECKOUT_FAILED_PROPERTY] = True
+                raise
+        self._presentation = None
+        return ret
 
     return wrapper
 

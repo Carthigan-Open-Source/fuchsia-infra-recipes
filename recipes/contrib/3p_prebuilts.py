@@ -70,8 +70,7 @@ def RunSteps(
         remote=remote,
         project=project,
     )
-    with api.context(infra_steps=True, cwd=checkout_root):
-        revision = api.checkout.project(project)["revision"]
+    revision = api.checkout.project(project, checkout_root=checkout_root)["revision"]
 
     staging_dir = api.path.mkdtemp("3p_prebuilts.staging")
 

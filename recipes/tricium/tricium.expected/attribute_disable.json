@@ -826,7 +826,6 @@
       "-j=8"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"

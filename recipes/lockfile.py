@@ -22,12 +22,11 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    with api.context(infra_steps=True):
-        checkout_dir = api.checkout.with_options(
-            manifest=props.manifest,
-            remote=props.remote,
-            project=props.project,
-        )
+    checkout_dir = api.checkout.with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+    )
 
     project_dir = checkout_dir.join(*props.project.split("/"))
     lockfile_script = props.lockfile_script or "update-lockfiles.sh"

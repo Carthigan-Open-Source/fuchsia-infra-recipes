@@ -345,7 +345,6 @@
       "-j=8"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
     "name": "checkout.jiri check-clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

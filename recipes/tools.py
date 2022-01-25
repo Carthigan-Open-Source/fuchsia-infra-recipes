@@ -61,14 +61,12 @@ def tool_name(pkg_path):
 
 
 def RunSteps(api, props):
-    with api.context(infra_steps=True):
-        checkout_dir = api.checkout.with_options(
-            manifest=props.manifest,
-            remote=props.remote,
-            project=props.project,
-        )
-        with api.context(cwd=checkout_dir):
-            project_info = api.checkout.project(props.project)
+    checkout_dir = api.checkout.with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+    )
+    project_info = api.checkout.project(props.project, checkout_root=checkout_dir)
 
     revision = project_info["revision"]
     project_dir = api.path.abs_to_path(project_info["path"])

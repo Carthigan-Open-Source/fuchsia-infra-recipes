@@ -23,11 +23,10 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     api.goma.ensure()
-    with api.context(infra_steps=True):
-        checkout = api.checkout.fuchsia_with_options(
-            manifest=props.manifest,
-            remote=props.remote,
-        )
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+    )
 
     # Start the cobalt build process.
     with api.context(cwd=checkout.root_dir.join("cobalt")):

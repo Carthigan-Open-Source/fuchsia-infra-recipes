@@ -34,15 +34,14 @@ GO_OS_ARCH = (
 
 
 def RunSteps(api, props):
-    with api.context(infra_steps=True):
-        checkout_dir = api.checkout.with_options(
-            manifest=props.manifest,
-            remote=props.remote,
-            project=props.project,
-        )
-        revision = api.checkout.project(props.project, checkout_root=checkout_dir)[
-            "revision"
-        ]
+    checkout_dir = api.checkout.with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+    )
+    revision = api.checkout.project(props.project, checkout_root=checkout_dir)[
+        "revision"
+    ]
 
     staging_dir = api.path.mkdtemp("jiri")
 

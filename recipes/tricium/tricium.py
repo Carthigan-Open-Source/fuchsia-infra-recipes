@@ -77,15 +77,14 @@ def RunSteps(
     fint_params_path,
     incremental_build,
 ):
-    with api.context(infra_steps=True):
-        checkout = api.checkout.fuchsia_with_options(
-            manifest=manifest,
-            remote=remote,
-            # Tricium should always be triggered on CLs that affect projects in
-            # the checkout, so we shouldn't skip patching any CLs.
-            skip_patch_projects=(),
-            use_incremental_cache=incremental_build,
-        )
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=manifest,
+        remote=remote,
+        # Tricium should always be triggered on CLs that affect projects in
+        # the checkout, so we shouldn't skip patching any CLs.
+        skip_patch_projects=(),
+        use_incremental_cache=incremental_build,
+    )
 
     project_name = api.buildbucket.build.input.gerrit_changes[0].project
 

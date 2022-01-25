@@ -947,7 +947,6 @@
       "-j=8"
     ],
     "cwd": "[CACHE]/incremental",
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"

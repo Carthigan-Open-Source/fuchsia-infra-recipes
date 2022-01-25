@@ -40,14 +40,13 @@ SELFTEST_BUILDER = "fuchsia/try/bringup.x64-debug-no_opt-build_only"
 
 def RunSteps(api, props):
     """Run tests for recipes."""
-    with api.context(infra_steps=True):
-        checkout_dir = api.checkout.with_options(
-            manifest=props.manifest,
-            remote=props.remote,
-            project=props.project,
-            # Override defaults. We should always attempt to patch.
-            skip_patch_projects=(),
-        )
+    checkout_dir = api.checkout.with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+        # Override defaults. We should always attempt to patch.
+        skip_patch_projects=(),
+    )
 
     recipes_path = checkout_dir.join("infra", "recipes")
 
