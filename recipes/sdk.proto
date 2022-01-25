@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.sdk;
 
+import "google/protobuf/struct.proto";
+
 // Sdk fully describes how to execute an SDK CI/CQ task.
 message InputProperties {
   // Manifest to checkout.
@@ -119,6 +121,7 @@ message InputProperties {
     // TAP projects to trigger.
     repeated string tap_projects = 1;
 
+    // TODO(fxr/90091): Deprecate guitar_projects for guitar_config.
     // Guitar projects to trigger.
     map<string, string> guitar_projects = 2;
 
@@ -127,5 +130,8 @@ message InputProperties {
 
     // How long to wait for external tests to finish.
     int32 timeout_secs = 4;
+
+    // Config to run guitar tests.
+    google.protobuf.Struct guitar_config = 5;
   }
 }

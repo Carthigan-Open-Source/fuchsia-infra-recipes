@@ -21,7 +21,10 @@
       "@@@STEP_LOG_LINE@properties@      ], @@@",
       "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 3600, @@@",
       "@@@STEP_LOG_LINE@properties@      \"guitar_projects\": {@@@",
-      "@@@STEP_LOG_LINE@properties@        \"guitar-project-id\": \"guitar-cluster-id\"@@@",
+      "@@@STEP_LOG_LINE@properties@        \"guitar-project-id1\": \"guitar-cluster-id1\"@@@",
+      "@@@STEP_LOG_LINE@properties@      }, @@@",
+      "@@@STEP_LOG_LINE@properties@      \"guitar_config\": {@@@",
+      "@@@STEP_LOG_LINE@properties@        \"projectfoo\": \"bar\"@@@",
       "@@@STEP_LOG_LINE@properties@      }@@@",
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  }, @@@",
@@ -290,7 +293,8 @@
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
       "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
-      "@@@STEP_LINK@guitar_tests_0@http://fusion2/guitar-project-id@@@",
+      "@@@STEP_LINK@guitar_tests_0@http://fusion2/guitar-project-id1@@@",
+      "@@@STEP_LINK@guitar_tests_1@http://fusion2/guitar-project-id2@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -429,7 +433,9 @@
       "-tap-project",
       "fuchsia.tap",
       "-guitar-project",
-      "guitar-project-id=guitar-cluster-id"
+      "guitar-project-id1=guitar-cluster-id1",
+      "-guitar-config-file",
+      "{\n  \"projectfoo\": \"bar\"\n}"
     ],
     "luci_context": {
       "realm": {
@@ -449,7 +455,8 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"guitar_project_request_ids\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
@@ -466,7 +473,9 @@
       "-tap-request-id",
       "tap-id",
       "-guitar-project-request-id",
-      "guitar-project-id"
+      "guitar-project-id1",
+      "-guitar-project-request-id",
+      "guitar-project-id2"
     ],
     "luci_context": {
       "realm": {
@@ -514,7 +523,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "external tests failed\nsee Tap test [tests UI](http://test/tap-id)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id)"
+      "humanReason": "external tests failed\nsee Tap test [tests UI](http://test/tap-id)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id1)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id2)"
     },
     "name": "$result"
   }

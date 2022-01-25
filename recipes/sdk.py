@@ -67,6 +67,7 @@ If Fxt tests were triggered, wait on Fxt to complete and report success or fail.
 import datetime
 
 from google.protobuf import json_format as jsonpb
+from google.protobuf import struct_pb2
 
 from PB.recipes.fuchsia.sdk import InputProperties
 from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
@@ -286,6 +287,7 @@ def run_fxt_tests(api, presentation, sdk_id, bucket, tap_testing, fxt_tests):
         name=api.buildbucket.builder_name,
         tap_projects=tap_projects,
         guitar_projects=fxt_tests.guitar_projects,
+        guitar_config=fxt_tests.guitar_config,
         sdk_mode=True,
         presentation=presentation,
     )
@@ -590,6 +592,7 @@ def RunSteps(api, props):
         props.tap_testing.tap_projects
         or props.fxt_tests.tap_projects
         or props.fxt_tests.guitar_projects
+        or props.fxt_tests.guitar_config
     ):
         with api.step.nest("run fxt tests") as presentation:
             run_fxt_tests(
@@ -909,7 +912,10 @@ def GenTests(api):
         + properties(
             fxt_tests=InputProperties.FxtTests(
                 tap_projects=["foo"],
-                guitar_projects={"guitar-project-id": "guitar-cluster-id"},
+                guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
+                guitar_config=jsonpb.ParseDict(
+                    {"projectfoo": "bar"}, struct_pb2.Struct()
+                ),
                 use_staging_host=False,
                 timeout_secs=60 * 60,
             ),
@@ -919,7 +925,10 @@ def GenTests(api):
             "run fxt tests.launch",
             test_data={
                 "tap_request_id": "tap-id",
-                "guitar_project_request_ids": ["guitar-project-id1"],
+                "guitar_project_request_ids": [
+                    "guitar-project-id1",
+                    "guitar-project-id2",
+                ],
                 "workspace": "test-ws",
                 "change_num": 12345,
             },
@@ -936,7 +945,10 @@ def GenTests(api):
             ),
             fxt_tests=InputProperties.FxtTests(
                 tap_projects=["foo_fxt"],
-                guitar_projects={"guitar-project-id": "guitar-cluster-id"},
+                guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
+                guitar_config=jsonpb.ParseDict(
+                    {"projectfoo": "bar"}, struct_pb2.Struct()
+                ),
                 use_staging_host=False,
                 timeout_secs=60 * 60,
             ),
@@ -946,7 +958,10 @@ def GenTests(api):
             "run fxt tests.launch",
             test_data={
                 "tap_request_id": "tap_fxt-id",
-                "guitar_project_request_ids": ["guitar-project-id1"],
+                "guitar_project_request_ids": [
+                    "guitar-project-id1",
+                    "guitar-project-id2",
+                ],
                 "workspace": "test-ws",
                 "change_num": 12345,
             },

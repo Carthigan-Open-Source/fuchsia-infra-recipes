@@ -7,6 +7,7 @@
       "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
       "@@@STEP_LINK@guitar_tests_0@http://fusion2/guitar-project-id1@@@",
       "@@@STEP_LINK@guitar_tests_1@http://fusion2/guitar-project-id2@@@",
+      "@@@STEP_LINK@guitar_tests_2@http://fusion2/guitar-project-id3@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -111,9 +112,11 @@
       "-tap-project",
       "tap-project2",
       "-guitar-project",
-      "guitar-project1=guitar-cluster2",
+      "guitar-project1=guitar-cluster1",
       "-guitar-project",
       "guitar-project2=guitar-cluster2",
+      "-guitar-config-file",
+      "{\n  \"projectfoo\": \"bar\"\n}",
       "-sdk"
     ],
     "name": "test.launch tests",
@@ -123,7 +126,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"guitar_project_request_ids\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id3\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
@@ -142,7 +146,9 @@
       "-guitar-project-request-id",
       "guitar-project-id1",
       "-guitar-project-request-id",
-      "guitar-project-id2"
+      "guitar-project-id2",
+      "-guitar-project-request-id",
+      "guitar-project-id3"
     ],
     "name": "test.monitor tests",
     "~followup_annotations": [
@@ -153,7 +159,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "external tests failed\nsee Tap test [tests UI](http://test/tap-id)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id1)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id2)"
+      "humanReason": "external tests failed\nsee Tap test [tests UI](http://test/tap-id)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id1)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id2)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id3)"
     },
     "name": "$result"
   }

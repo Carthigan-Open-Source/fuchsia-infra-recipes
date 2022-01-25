@@ -8,5 +8,6 @@ DEPS = [
     "fuchsia/ensure_tool",
     "fuchsia/utils",
     "recipe_engine/json",
+    "recipe_engine/proto",
     "recipe_engine/step",
 ]

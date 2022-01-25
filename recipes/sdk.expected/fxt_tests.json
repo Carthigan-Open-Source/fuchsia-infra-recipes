@@ -1955,7 +1955,8 @@
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
       "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
-      "@@@STEP_LINK@guitar_tests_0@http://fusion2/guitar-project-id1@@@"
+      "@@@STEP_LINK@guitar_tests_0@http://fusion2/guitar-project-id1@@@",
+      "@@@STEP_LINK@guitar_tests_1@http://fusion2/guitar-project-id2@@@"
     ]
   },
   {
@@ -2093,7 +2094,9 @@
       "-tap-project",
       "foo",
       "-guitar-project",
-      "guitar-project-id=guitar-cluster-id",
+      "guitar-project-id1=guitar-cluster-id1",
+      "-guitar-config-file",
+      "{\n  \"projectfoo\": \"bar\"\n}",
       "-sdk"
     ],
     "luci_context": {
@@ -2114,7 +2117,8 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"guitar_project_request_ids\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
@@ -2131,7 +2135,9 @@
       "-tap-request-id",
       "tap-id",
       "-guitar-project-request-id",
-      "guitar-project-id1"
+      "guitar-project-id1",
+      "-guitar-project-request-id",
+      "guitar-project-id2"
     ],
     "luci_context": {
       "realm": {

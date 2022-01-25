@@ -5,6 +5,7 @@
 syntax = "proto3";
 
 import "go.chromium.org/luci/common/proto/options.proto";
+import "google/protobuf/struct.proto";
 
 package infra.fuchsia;  // `from PB.infra.fuchsia import Fuchsia`
 
@@ -268,5 +269,8 @@ message Fuchsia {
 
     // Guitar projects to trigger.
     map<string, string> guitar_projects = 5;
+
+    // Config to run guitar tests.
+    google.protobuf.Struct guitar_config = 6;
   }
 }

@@ -26,6 +26,7 @@ reports the results.
 """
 
 from google.protobuf import json_format
+from google.protobuf import struct_pb2
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.fuchsia import Fuchsia
@@ -80,6 +81,7 @@ def RunSteps(api, props):
         not spec.build.run_tests
         and not spec.external_tests.tap_projects
         and not spec.external_tests.guitar_projects
+        and not spec.external_tests.guitar_config
     ):
         raise api.step.InfraFailure(
             "if not running tests, use the fuchsia/build recipe directly"
@@ -112,6 +114,7 @@ def RunSteps(api, props):
             spec.build.run_tests
             or spec.external_tests.tap_projects
             or spec.external_tests.guitar_projects
+            or spec.external_tests.guitar_config
         ):
             skipped_because_unaffected = bool(
                 child_props.get("skipped_because_unaffected")
@@ -193,7 +196,11 @@ def RunSteps(api, props):
                 results_with_cl,
             )
 
-    if spec.external_tests.tap_projects or spec.external_tests.guitar_projects:
+    if (
+        spec.external_tests.tap_projects
+        or spec.external_tests.guitar_projects
+        or spec.external_tests.guitar_config
+    ):
         with api.step.nest("run external tests") as presentation:
             run_external_test_steps(api, presentation, spec)
 
@@ -345,6 +352,7 @@ def run_external_test_steps(api, presentation, spec):
         name=spec.external_tests.system_image,
         tap_projects=spec.external_tests.tap_projects,
         guitar_projects=spec.external_tests.guitar_projects,
+        guitar_config=spec.external_tests.guitar_config,
         presentation=presentation,
     )
     try:
@@ -485,6 +493,7 @@ def GenTests(api):
         retry_task_on_test_failure=False,
         tap_projects=(),
         guitar_projects=None,
+        guitar_config=None,
         **kwargs
     ):
         test_spec = None
@@ -506,6 +515,7 @@ def GenTests(api):
                 system_image="core-x64",
                 tap_projects=tap_projects,
                 guitar_projects=guitar_projects or {},
+                guitar_config=guitar_config,
                 timeout_secs=60 * 60,
             )
         return api.properties(
@@ -885,11 +895,15 @@ def GenTests(api):
             run_tests=False,
             run_external_tests=True,
             tap_projects=["fuchsia.tap"],
-            guitar_projects={"guitar-project-id": "guitar-cluster-id"},
+            guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
+            guitar_config=json_format.ParseDict(
+                {"projectfoo": "bar"}, struct_pb2.Struct()
+            ),
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + external_tests_step_data(
-            tap_request_id="tap-id", guitar_project_request_ids=["guitar-project-id"]
+            tap_request_id="tap-id",
+            guitar_project_request_ids=["guitar-project-id1", "guitar-project-id2"],
         )
     )
 
@@ -911,10 +925,15 @@ def GenTests(api):
             artifact_gcs_bucket="gcs-bucket",
             run_tests=False,
             run_external_tests=True,
-            guitar_projects={"guitar-project-id": "guitar-cluster-id"},
+            guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
+            guitar_config=json_format.ParseDict(
+                {"projectfoo": "bar"}, struct_pb2.Struct()
+            ),
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + external_tests_step_data(guitar_project_request_ids=["guitar-project-id"])
+        + external_tests_step_data(
+            guitar_project_request_ids=["guitar-project-id1", "guitar-project-id2"]
+        )
     )
 
     yield (
@@ -924,12 +943,15 @@ def GenTests(api):
             run_tests=False,
             run_external_tests=True,
             tap_projects=["fuchsia.tap"],
-            guitar_projects={"guitar-project-id": "guitar-cluster-id"},
+            guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
+            guitar_config=json_format.ParseDict(
+                {"projectfoo": "bar"}, struct_pb2.Struct()
+            ),
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + external_tests_step_data(
             tap_request_id="tap-id",
-            guitar_project_request_ids=["guitar-project-id"],
+            guitar_project_request_ids=["guitar-project-id1", "guitar-project-id2"],
             success=False,
         )
     )
