@@ -237,6 +237,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._respect_gitiles_commit_with_gerrit_change = (
             props.respect_gitiles_commit_with_gerrit_change
         )
+        self._cherry_pick_patches = props.cherry_pick_patches
 
     def CheckoutResults(self, *args, **kwargs):
         """Return a CheckoutResults object.
@@ -712,13 +713,17 @@ class CheckoutApi(recipe_api.RecipeApi):
         target_branch = change_details["branch"]
         project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
 
-        self.m.jiri.patch(
-            patch_ref,
-            host="https://%s" % gerrit_change.host,
-            project=patch_project,
-            rebase=True,
-            rebase_branch=target_branch,
-        )
+        if self._cherry_pick_patches:
+            with self.m.context(cwd=project_dir):
+                self.m.git.cherry_pick_cl(gerrit_change)
+        else:
+            self.m.jiri.patch(
+                patch_ref,
+                host="https://%s" % gerrit_change.host,
+                project=patch_project,
+                rebase=True,
+                rebase_branch=target_branch,
+            )
 
         with self.m.context(cwd=project_dir):
             # Resolve the revision that we patched on top of, which is the tip

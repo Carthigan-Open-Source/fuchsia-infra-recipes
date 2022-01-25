@@ -128,7 +128,12 @@ def GenTests(api):
         )
         + api.checkout.source_info(source_info)
         + api.properties(
-            **{"$fuchsia/checkout": {"respect_gitiles_commit_with_gerrit_change": True}}
+            **{
+                "$fuchsia/checkout": {
+                    "respect_gitiles_commit_with_gerrit_change": True,
+                    "cherry_pick_patches": True,
+                }
+            }
         )
     )
 

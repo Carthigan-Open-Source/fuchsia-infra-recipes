@@ -9,7 +9,7 @@ package recipe_modules.fuchsia.checkout;
 
 message InputProperties {
   // Gitiles commit to checkout. This will replace the gitiles_commit in
-  // `api.buildbucket.build.input`
+  // `api.buildbucket.build.input`.
   //
   // This will be set in the case that the build input commit is tracking a
   // different repo than the one we want to checkout (as in the fuchsia builds
@@ -18,4 +18,19 @@ message InputProperties {
 
   // Whether to respect a Gitiles commit when set alongside a Gerrit change.
   bool respect_gitiles_commit_with_gerrit_change = 2;
+
+  // Whether to cherry-pick patches.
+  //
+  // By default (when this is false), patches are rebased onto their respective
+  // branches. When this is true, patches are instead cherry-picked onto their
+  // respective branches.
+  //
+  // Enabling this flag may be useful for applying patch(es) onto an older
+  // revision. Rebasing should be avoided in such cases, as it would apply
+  // newer commits which are unlikely to be compatible with the older revision.
+  // See https://fxbug.dev/87199 for more context.
+  //
+  // Note that rebasing can apply a stack of patches, whereas cherry-picking
+  // will ignore any parent patches.
+  bool cherry_pick_patches = 3;
 }
