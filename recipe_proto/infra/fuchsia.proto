@@ -72,14 +72,9 @@ message Fuchsia {
     // Whether or not checkout is a release version.
     bool is_release_version = 5;
 
-    // Whether or not to upload checkout results to cloud storage.
-    // If true, gcs_bucket must be set.
-    // TODO(fxbug.dev/65086): Delete once protos no longer reference it.
-    bool upload_results = 6;
-
     // The minimum distance between HEAD and a cached checkout revision
     // at which we enforce a rebase to HEAD.
-    int32 min_rebase_distance = 7;
+    int32 min_rebase_distance = 6;
   }
 
   // Describes how to build Fuchsia.
