@@ -439,7 +439,7 @@ def postprocess_build(
             sign_artifacts=spec.build.sign_artifacts,
         )
         if (
-            api.experimental.test_on_gce
+            (spec.test.test_on_gce or api.experimental.test_on_gce)
             and spec.build.run_tests
             and build_results.set_metadata.target_arch == "x64"
         ):
@@ -548,6 +548,7 @@ def GenTests(api):
         size_diff_ci_bucket=None,
         size_creep_label=None,
         run_codesize=False,
+        test_on_gce=False,
         build_timeout_secs=0,
         # We rely on the buildbucket test API using this same
         # ID for ci_build_message and the builds returned by get().
@@ -568,6 +569,7 @@ def GenTests(api):
                 swarming_io_timeout_secs=5 * 60,
                 default_service_account="service_account",
                 targets_serial=True,
+                test_on_gce=test_on_gce,
                 pave=pave,
                 catapult_dashboard_master=catapult_dashboard_master,
                 catapult_dashboard_bot=catapult_dashboard_bot,
@@ -797,7 +799,7 @@ def GenTests(api):
             gce_mediator=Fuchsia.Test.GCEMediator(
                 endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
             ),
-            **{"experimental.test_on_gce": True}
+            test_on_gce=True,
         )
         + api.buildbucket.build(
             build_pb2.Build(

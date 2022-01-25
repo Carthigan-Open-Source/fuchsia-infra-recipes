@@ -39,6 +39,7 @@ class ExperimentalApi(recipe_api.RecipeApi):
         return self._partial_checkout
 
     # fxbug.dev/9127
+    # TODO(fxbug.dev/88439): Delete once no longer used.
     @property
     def test_on_gce(self):
         return self._test_on_gce

@@ -539,6 +539,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         catapult_dashboard_bot=None,
         release_branch=None,
         release_version=None,
+        test_on_gce=False,
         zircon_args=(),
         gcem_host=None,
         gcem_cloud_project=None,
@@ -570,6 +571,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             the checkout. Passed as a task environment variable.
           release_version (str or None): The release version that we checked out.
             Passed as a task environment variable.
+          test_on_gce (bool): Whether to run shards with device_type=GCE.
           zircon_args (list(str)): Kernel command-line arguments to pass on boot.
           gcem_host (str): The endpoint the GCE Mediator can be found at.
           gcem_cloud_project (str): The cloud project the Mediator should create VMs in.
@@ -620,7 +622,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
         task_requests = []
         for s in shards:
-            if s.device_type == "GCE" and not self.m.experimental.test_on_gce:
+            if s.device_type == "GCE" and not (
+                test_on_gce or self.m.experimental.test_on_gce
+            ):
                 # Do not generate a task request for GCE shards if the
                 # test_on_gce flag is disabled.
                 continue

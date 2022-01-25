@@ -56,6 +56,7 @@ PROPERTIES = {
         help="Passed through to spec field Fuchsia.Test.timeout_secs",
         default=0,
     ),
+    "test_on_gce": Property(kind=bool, help="Whether to run GCE shards", default=False),
     "use_runtests": Property(kind=bool, help="Whether to use runtests", default=False),
     "variants": Property(kind=list, help="GN variants", default=[]),
     "zircon_args": Property(
@@ -76,6 +77,7 @@ def RunSteps(
     pave,
     target_arch,
     task_timeout_secs,
+    test_on_gce,
     use_runtests,
     variants,
     zircon_args,
@@ -176,6 +178,7 @@ def RunSteps(
         test_spec.pave,
         test_spec.targets_serial,
         release_version="0.20200531.0.1",
+        test_on_gce=test_on_gce,
         zircon_args=test_spec.zircon_args,
         gcem_host=test_spec.gce_mediator.endpoint,
         gcem_cloud_project=test_spec.gce_mediator.cloud_project,
@@ -312,11 +315,9 @@ def GenTests(api):
         **{"device_type": "GCE", "pool": "fuchsia.dev.tests"}
     )
     yield test("gce_dev") + api.properties(
-        **{
-            "experimental.test_on_gce": True,
-            "device_type": "GCE",
-            "pool": "fuchsia.dev.tests",
-        }
+        test_on_gce=True,
+        device_type="GCE",
+        pool="fuchsia.dev.tests",
     ) + api.buildbucket.build(
         build_pb2.Build(
             infra=build_pb2.BuildInfra(
@@ -328,11 +329,9 @@ def GenTests(api):
         )
     )
     yield test("gce_prod") + api.properties(
-        **{
-            "experimental.test_on_gce": True,
-            "device_type": "GCE",
-            "pool": "fuchsia.tests",
-        }
+        test_on_gce=True,
+        device_type="GCE",
+        pool="fuchsia.tests",
     ) + api.buildbucket.build(
         build_pb2.Build(
             infra=build_pb2.BuildInfra(

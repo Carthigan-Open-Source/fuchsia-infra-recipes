@@ -11,7 +11,6 @@
     "name": "input properties",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
-      "@@@STEP_LOG_LINE@properties@  \"experimental.test_on_gce\": true, @@@",
       "@@@STEP_LOG_LINE@properties@  \"parent_id\": \"8945511751514863184\", @@@",
       "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/build\", @@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",
@@ -40,7 +39,8 @@
       "@@@STEP_LOG_LINE@properties@      \"gce_mediator\": {@@@",
       "@@@STEP_LOG_LINE@properties@        \"endpoint\": \"gcem-endpoint\", @@@",
       "@@@STEP_LOG_LINE@properties@        \"cloud_project\": \"gcem-cloud-project\"@@@",
-      "@@@STEP_LOG_LINE@properties@      }@@@",
+      "@@@STEP_LOG_LINE@properties@      }, @@@",
+      "@@@STEP_LOG_LINE@properties@      \"test_on_gce\": true@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"gcs_bucket\": \"fuchsia-infra\", @@@",
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\"@@@",
