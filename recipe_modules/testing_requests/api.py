@@ -622,9 +622,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
         task_requests = []
         for s in shards:
-            if s.device_type == "GCE" and not (
-                test_on_gce or self.m.experimental.test_on_gce
-            ):
+            if s.device_type == "GCE" and not test_on_gce:
                 # Do not generate a task request for GCE shards if the
                 # test_on_gce flag is disabled.
                 continue

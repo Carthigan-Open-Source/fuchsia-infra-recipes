@@ -22,18 +22,11 @@ class ExperimentalApi(recipe_api.RecipeApi):
     in production, it should be deleted from this module.
     """
 
-    def __init__(self, resultstore, test_on_gce, *args, **kwargs):
+    def __init__(self, resultstore, *args, **kwargs):
         super(ExperimentalApi, self).__init__(*args, **kwargs)
         self._resultstore = resultstore
-        self._test_on_gce = test_on_gce
 
     # fxbug.dev/9714
     @property
     def resultstore(self):
         return self._resultstore
-
-    # fxbug.dev/9127
-    # TODO(fxbug.dev/88439): Delete once no longer used.
-    @property
-    def test_on_gce(self):
-        return self._test_on_gce

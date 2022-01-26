@@ -15,7 +15,6 @@ def RunSteps(api):
     # Test that the opposite of whatever default is set in __init__.py is negated
     # for every experimental property, to prove the setter works.
     assert api.experimental.resultstore
-    assert api.experimental.test_on_gce
 
 
 def GenTests(api):
@@ -23,7 +22,6 @@ def GenTests(api):
         **dict(
             {
                 "experimental.resultstore": True,
-                "experimental.test_on_gce": True,
             }
         )
     )

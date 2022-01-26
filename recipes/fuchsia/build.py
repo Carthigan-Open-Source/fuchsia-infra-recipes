@@ -24,7 +24,6 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
-    "fuchsia/experimental",
     "fuchsia/fuchsia",
     "fuchsia/gce",
     "fuchsia/gerrit",
@@ -440,7 +439,7 @@ def postprocess_build(
             sign_artifacts=spec.build.sign_artifacts,
         )
         if (
-            (spec.test.test_on_gce or api.experimental.test_on_gce)
+            spec.test.test_on_gce
             and spec.build.run_tests
             and build_results.set_metadata.target_arch == "x64"
         ):

@@ -8,7 +8,6 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/cas_util",
     "fuchsia/emu",
-    "fuchsia/experimental",
     "fuchsia/gce",
     "fuchsia/testsharder",
     "fuchsia/zbi",

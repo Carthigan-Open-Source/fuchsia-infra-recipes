@@ -13,10 +13,4 @@ PROPERTIES = {
         kind=bool,
         default=False,
     ),
-    "experimental.test_on_gce": Property(
-        help="Enables testing on gce",
-        param_name="test_on_gce",
-        kind=bool,
-        default=False,
-    ),
 }
