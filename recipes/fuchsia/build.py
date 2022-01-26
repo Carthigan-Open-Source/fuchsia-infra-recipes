@@ -408,6 +408,7 @@ def postprocess_build(
             catapult_dashboard_bot=spec.test.catapult_dashboard_bot,
             release_branch=checkout.release_branch,
             release_version=checkout.release_version,
+            test_on_gce=spec.test.test_on_gce,
             zircon_args=spec.test.zircon_args,
             gcem_host=spec.test.gce_mediator.endpoint,
             gcem_cloud_project=spec.test.gce_mediator.cloud_project,
