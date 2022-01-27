@@ -57,16 +57,21 @@ def RunSteps(api, props):
             tag_prefix = tool_metadata.version.split(":", 1)[0]
             current = api.cipd.describe(tool_metadata.path, tool_metadata.version)
             target = api.cipd.describe(tool_metadata.path, target_ref)
-            # Update the tool manifest to the most recent tag which starts with
-            # the tag prefix.
             if current.pin.instance_id == target.pin.instance_id:
+                # This tool is already pinned to the latest available instance,
+                # so no need to update it.
                 continue
+            # Update the tool manifest to the oldest tag which starts with the
+            # tag prefix. Using the oldest tag ensures that consecutive attempts
+            # to roll a tool to a given package instance will yield the same
+            # diff even if newer tags are added to the instance between
+            # attempts.
             tags = [t for t in target.tags if t.tag.startswith(tag_prefix)]
-            most_recent_tag = max(tags, key=lambda t: t.registered_ts)
+            oldest_tag = min(tags, key=lambda t: t.registered_ts)
             api.ensure_tool.write_tool_metadata(
                 tool_manifest_path,
                 tool_metadata.path,
-                most_recent_tag.tag,
+                oldest_tag.tag,
                 do_not_autoroll=tool_metadata.do_not_autoroll,
             )
 
