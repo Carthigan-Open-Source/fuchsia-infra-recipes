@@ -12,7 +12,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/display_util",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/scheduler",
@@ -51,7 +50,7 @@ def RunSteps(api, props):
         step_name="collect builds",
     )
     build_results = [build_dict[id] for id in build_ids]
-    api.display_util.display_builds(
+    api.buildbucket_util.display_builds(
         step_name="display builds", builds=build_results, raise_on_failure=True
     )
 

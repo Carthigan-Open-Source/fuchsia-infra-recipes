@@ -82,7 +82,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/cl_util",
-    "fuchsia/display_util",
     "fuchsia/fxt",
     "fuchsia/git",
     "fuchsia/gsutil",
@@ -360,7 +359,7 @@ def RunSteps(api, props):
 
     sdk_build_protos = [b.build_proto for b in sdk_builds.values()]
     # Display SDK builds status and show failures on UI, if any.
-    api.display_util.display_builds(
+    api.buildbucket_util.display_builds(
         step_name="display SDK subbuilds",
         builds=sdk_build_protos,
         raise_on_failure=True,
@@ -472,7 +471,7 @@ def RunSteps(api, props):
                 build_ids=[b.build_id for b in image_builds.values()],
             )
         # Display SDK builds status and show failures on UI, if any.
-        api.display_util.display_builds(
+        api.buildbucket_util.display_builds(
             step_name="display image subbuilds",
             builds=[b.build_proto for b in image_builds.values()],
             raise_on_failure=True,

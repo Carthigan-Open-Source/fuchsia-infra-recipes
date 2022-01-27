@@ -2,22 +2,16 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine.recipe_api import Property
-
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/display_util",
+    "fuchsia/buildbucket_util",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
 ]
 
-PROPERTIES = {
-    "raise_on_failure": Property(kind=bool, default=True),
-}
 
-
-def RunSteps(api, raise_on_failure):
+def RunSteps(api):
     builds = api.buildbucket.collect_builds(
         build_ids=[
             123456789012345678,
@@ -25,12 +19,8 @@ def RunSteps(api, raise_on_failure):
             112233445566778899,
             199887766554433221,
         ]
-    )
-    api.display_util.display_builds(
-        step_name="display builds",
-        builds=sorted(builds.values(), key=lambda b: b.id),
-        raise_on_failure=raise_on_failure,
-    )
+    ).values()
+    api.buildbucket_util.display_builds("display builds", builds, raise_on_failure=True)
 
 
 def GenTests(api):

@@ -213,7 +213,7 @@ class CLUtilApi(recipe_api.RecipeApi):
                 timeout=timeout_secs,
             )
             try:
-                self.m.display_util.display_builds(
+                self.m.buildbucket_util.display_builds(
                     step_name="display",
                     builds=builds.values(),
                     raise_on_failure=raise_on_failure,

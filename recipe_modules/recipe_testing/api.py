@@ -441,7 +441,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             results = self.m.subbuild.collect(
                 build_ids=[b.build_id for b in builds.values()],
             )
-            self.m.display_util.display_builds(
+            self.m.buildbucket_util.display_builds(
                 "check builds",
                 [b.build_proto for b in results.values()],
                 raise_on_failure=True,

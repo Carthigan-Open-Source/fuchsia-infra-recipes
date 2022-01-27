@@ -10,7 +10,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
+from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
 
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
@@ -134,6 +134,99 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
         assert len(builds) == 1
         return builds[0]
+
+    def display_builds(self, step_name, builds, raise_on_failure=False):
+        """Display build links and status for each input build.
+
+        Optionally raise on build failure(s).
+
+        Args:
+            step_name (str): Name of build group to display in step name.
+            builds (seq(buildbucket.v2.Build)): buildbucket Build objects.
+                See recipe_engine/buildbucket recipe module for more info.
+            raise_on_failure (bool): Raise InfraFailure or StepFailure on
+                failure.
+
+        Raises:
+            InfraFailure: One or more input builds had infra failure. Takes
+                priority over step failures.
+            StepFailure: One or more of input builds failed.
+        """
+        with self.m.step.nest(step_name) as presentation:
+            builds = sorted(
+                builds,
+                # Sort first by builder name, then by build ID.
+                key=lambda b: (b.builder.builder, b.id),
+            )
+
+            failures = []
+            infra_failures = []
+            for b in builds:
+                with self.m.step.nest(b.builder.builder) as display_step:
+                    display_step.presentation.links[
+                        str(b.id)
+                    ] = self.m.buildbucket.build_url(build_id=b.id)
+                    if b.status == common_pb2.INFRA_FAILURE:
+                        display_step.presentation.status = self.m.step.EXCEPTION
+                        infra_failures.append(b)
+                    elif b.status == common_pb2.FAILURE:
+                        display_step.presentation.status = self.m.step.FAILURE
+                        failures.append(b)
+                    else:
+                        if b.status != common_pb2.SUCCESS:
+                            # For any other status, use warning color.
+                            display_step.presentation.status = self.m.step.WARNING
+                        continue
+
+            num_failed = len(failures) + len(infra_failures)
+            if num_failed == 0:
+                return
+
+            failure_message_parts = []
+
+            # If the build failed, include it in the final message, truncating
+            # its summary_markdown. This is a very conservative estimate about
+            # how much of each build's summary we should truncate. May not work
+            # well with large numbers of failed builds.
+            truncate_length = self.MAX_SUMMARY_SIZE / (2 * num_failed)
+            for b in infra_failures + failures:
+                failure_message_parts.append(self._summary_section(b, truncate_length))
+
+            if not raise_on_failure:  # pragma: no cover
+                return
+
+            # If there were any infra failures, raise purple.
+            if infra_failures:
+                presentation.status = self.m.step.EXCEPTION
+                exception_type = self.m.step.InfraFailure
+            # Otherwise if there were any step failures, raise red.
+            else:
+                presentation.status = self.m.step.FAILURE
+                exception_type = self.m.step.StepFailure
+
+        raise exception_type(
+            "%s failed:\n\n%s"
+            % (pluralize("build", num_failed), "\n\n".join(failure_message_parts))
+        )
+
+    def _summary_section(self, build, truncate_length):
+        url = self.m.buildbucket.build_url(build_id=build.id)
+        failure_header = "[%s](%s)" % (build.builder.builder, url)
+        if build.status == common_pb2.INFRA_FAILURE:
+            failure_header += " (infra failure)"
+
+        summary = self.summary_message(
+            build.summary_markdown.strip(),
+            truncation_message="(truncated)",
+            escape_markdown=False,
+            truncate_length=truncate_length,
+        )
+        # Don't include an empty summary, or any summaries if we'll
+        # have to truncate them by so much that they won't contain much
+        # useful information.
+        if truncate_length < 75 or not summary:
+            return failure_header
+        return failure_header + ":\n\n%s" % summary
 
     def summary_message(
         self,
