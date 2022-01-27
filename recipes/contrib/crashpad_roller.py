@@ -48,7 +48,7 @@ PROPERTIES = {
 }
 
 CRASHPAD_PROJECT_NAME = "third_party/crashpad"
-MINI_CHROMIUM_PROJECT_NAME = "third_party/mini_chromium"
+MINI_CHROMIUM_PROJECT_NAME = "chromium/mini_chromium"
 CRASHPAD_REMOTE = "https://fuchsia.googlesource.com/third_party/crashpad"
 
 COMMIT_MESSAGE = """\

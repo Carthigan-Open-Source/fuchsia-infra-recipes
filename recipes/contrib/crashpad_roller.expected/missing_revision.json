@@ -732,12 +732,12 @@
       "-time",
       "-j=8",
       "-element",
-      "third_party/mini_chromium",
+      "chromium/mini_chromium",
       "-template",
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "name": "mini_chromium.read manifest for third_party/mini_chromium",
+    "name": "mini_chromium.read manifest for chromium/mini_chromium",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -756,10 +756,10 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "third_party/mini_chromium=8048ece6c16c91acfe0d36d1d3cc0890ab6e945c",
+      "chromium/mini_chromium=8048ece6c16c91acfe0d36d1d3cc0890ab6e945c",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "name": "mini_chromium.jiri edit third_party/mini_chromium",
+    "name": "mini_chromium.jiri edit chromium/mini_chromium",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@manifest up-to-date, nothing to roll@@@",

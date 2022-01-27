@@ -718,12 +718,12 @@
       "-time",
       "-j=8",
       "-element",
-      "third_party/mini_chromium",
+      "chromium/mini_chromium",
       "-template",
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "name": "mini_chromium.read manifest for third_party/mini_chromium",
+    "name": "mini_chromium.read manifest for chromium/mini_chromium",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -742,10 +742,10 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "third_party/mini_chromium=8048ece6c16c91acfe0d36d1d3cc0890ab6e945c",
+      "chromium/mini_chromium=8048ece6c16c91acfe0d36d1d3cc0890ab6e945c",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "name": "mini_chromium.jiri edit third_party/mini_chromium",
+    "name": "mini_chromium.jiri edit chromium/mini_chromium",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -769,7 +769,7 @@
       "abc123..def456"
     ],
     "infra_step": true,
-    "name": "mini_chromium.log third_party/mini_chromium",
+    "name": "mini_chromium.log chromium/mini_chromium",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1070,7 +1070,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update third_party/crashpad, third_party/mini_chromium\n\nthird_party/crashpad abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nthird_party/mini_chromium abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\n\nRoller-URL: https://ci.chromium.org/b/0\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
+      "[roll] Update third_party/crashpad, chromium/mini_chromium\n\nthird_party/crashpad abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nchromium/mini_chromium abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\n\nRoller-URL: https://ci.chromium.org/b/0\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
