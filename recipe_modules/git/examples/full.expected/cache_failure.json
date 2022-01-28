@@ -192,20 +192,45 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout.cache.git cache corrupted; purging",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "rmcontents",
-      "[CACHE]/git"
+      "move",
+      "[CACHE]/git",
+      "[CLEANUP]/git_cache_cleanup_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia-fuchsia",
     "infra_step": true,
-    "name": "checkout.cache.git cache corrupted; purging",
+    "name": "checkout.cache.git cache corrupted; purging.move cache dir to cleanup",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/git_cache_cleanup_tmp_1"
+    ],
+    "cwd": "[START_DIR]/fuchsia-fuchsia",
+    "infra_step": true,
+    "name": "checkout.cache.git cache corrupted; purging.delete cache dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
