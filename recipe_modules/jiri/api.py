@@ -556,10 +556,15 @@ class JiriApi(recipe_api.RecipeApi):
         )
         snapshot_files = {"snapshot": snapshot_file}
         if cipd:
-            snapshot_files["ensure"] = snapshot_file.join(".ensure")
-            snapshot_files["version"] = snapshot_file.join(".version")
-            snapshot_files["internal_ensure"] = snapshot_file.join("_internal.ensure")
-            snapshot_files["internal_version"] = snapshot_file.join("_internal.version")
+            dirname, basename = self.m.path.split(snapshot_file)
+            snapshot_files["ensure"] = dirname.join(basename + ".ensure")
+            snapshot_files["version"] = dirname.join(basename + ".version")
+            snapshot_files["internal_ensure"] = dirname.join(
+                basename + "_internal.ensure"
+            )
+            snapshot_files["internal_version"] = dirname.join(
+                basename + "_internal.version"
+            )
 
         return snapshot_files
 
