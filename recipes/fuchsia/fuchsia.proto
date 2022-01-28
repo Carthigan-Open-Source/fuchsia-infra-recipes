@@ -18,14 +18,19 @@ message InputProperties {
   // revisions.
   bool perfcompare = 2;
 
-  // Number of boots of Fuchsia to run performance tests on, in order to deal
-  // with cross-boot variation of performance. Only applies when perfcompare
-  // mode is enabled.
+  // Number of times to run each test shard.  The protobuf-level default of 0
+  // is translated to a default of >1 when perfcompare mode is enabled and a
+  // default of 1 otherwise.
   //
-  // This property is not intended to be set by a config.  It is just here so
+  // This parameter is effectively the number of boots of Fuchsia to run
+  // performance tests on, in order to deal with cross-boot variation of
+  // performance.
+  //
+  // This property is mostly useful for perfcompare mode (and exists partly so
   // that a test case can pass a smaller number in order to make the test
-  // expectations simpler.
-  int32 boots_per_revision = 3;
+  // expectations simpler), but it is also useful for gathering data for
+  // performance experiments without using perfcompare mode.
+  int32 runs_per_shard = 3;
 
   // Whether to only run affected tests.
   bool affected_tests_only = 4;

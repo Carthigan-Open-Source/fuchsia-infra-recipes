@@ -4,9 +4,9 @@
     "name": "input properties",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
-      "@@@STEP_LOG_LINE@properties@  \"boots_per_revision\": 2, @@@",
       "@@@STEP_LOG_LINE@properties@  \"perfcompare\": true, @@@",
       "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@properties@  \"runs_per_shard\": 2, @@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",
       "@@@STEP_LOG_LINE@properties@    \"checkout\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"manifest\": \"manifest\", @@@",

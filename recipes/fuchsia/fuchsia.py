@@ -69,7 +69,6 @@ def RunSteps(api, props):
     spec = props.spec
     api.fuchsia.setup(spec)
 
-    boots_per_revision = props.boots_per_revision or 5
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is
     # lossy, so we have to use a string properties and convert to int
@@ -167,7 +166,8 @@ def RunSteps(api, props):
             ] = orchestration_inputs_hash
 
     if spec.build.run_tests:
-        runs_per_shard = boots_per_revision if props.perfcompare else 1
+        default_runs_per_shard = 5 if props.perfcompare else 1
+        runs_per_shard = props.runs_per_shard or default_runs_per_shard
         with api.autocorrelator.context(
             ci_base_commit=child_props.get(api.checkout.GOT_REVISION_PROPERTY),
             ignore_failed_build=True,
@@ -809,13 +809,14 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("successful_build_and_test_perfcompare")
-        # Pass a smaller value for boots_per_revision than the default to
-        # reduce the size of the test expectations output, but use a number
-        # >1 in order to test multiple boots.
+        # Pass a smaller value for runs_per_shard than the default for
+        # perfcompare mode in order to reduce the size of the test
+        # expectations output, but use a number >1 in order to test
+        # multiple boots.
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             perfcompare=True,
-            boots_per_revision=2,
+            runs_per_shard=2,
         )
         + api.subbuild.child_build_steps(
             builds=[
