@@ -845,66 +845,6 @@
   },
   {
     "cmd": [],
-    "name": "check commit tags"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
-      "change-detail",
-      "-host",
-      "https://fuchsia-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"123456\", \"params\": {\"o\": [\"ALL_COMMITS\", \"ALL_REVISIONS\"]}}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "check commit tags.get change details",
-    "timeout": 600,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"123abc\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"Code-Review\": {}, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"Commit-Message-has-tags\": {}@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"123abc\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"_number\": 3, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"message\": \"[foo] Add tests\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\", @@@",
-      "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"ALL_COMMITS\", @@@",
-      "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\"@@@",
-      "@@@STEP_LOG_LINE@json.input@    ]@@@",
-      "@@@STEP_LOG_LINE@json.input@  }@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/123456@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
@@ -927,7 +867,6 @@
       "[START_DIR]/checkout/fint_params/tricium.textproto",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1185,7 +1124,6 @@
       "[START_DIR]/checkout/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1216,7 +1154,6 @@
       "[START_DIR]/checkout/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1254,7 +1191,6 @@
       "[START_DIR]/checkout/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -1298,7 +1234,6 @@
       "--re_proxy=[START_DIR]/checkout/out/not-default/linux_x64/reproxy",
       "--cfg=[START_DIR]/checkout/path/to/rbe/config.cfg"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1339,7 +1274,6 @@
       "-context",
       "checkout_dir: \"[START_DIR]/checkout\"\nbuild_dir: \"[START_DIR]/checkout/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1397,7 +1331,6 @@
       "--shutdown",
       "--cfg=[START_DIR]/checkout/path/to/rbe/config.cfg"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1440,7 +1373,6 @@
       "[CLEANUP]/rbe_tmp_1/bootstrap.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1485,7 +1417,6 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.txt",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1530,7 +1461,6 @@
       "[CLEANUP]/rbe_tmp_1/reproxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1575,7 +1505,6 @@
       "[CLEANUP]/rbe_tmp_1/reproxy_outerr.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1620,7 +1549,6 @@
       "[CLEANUP]/rbe_tmp_1/rewrapper.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1665,7 +1593,6 @@
       "[CLEANUP]/rbe_tmp_1",
       "*.rrpl"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1710,7 +1637,6 @@
       "[CLEANUP]/rbe_tmp_1/reproxy_2021-10-16_22_52_23.rrpl",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1755,7 +1681,6 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.pb",
       "/path/to/tmp/pb"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1814,7 +1739,6 @@
       "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1870,7 +1794,6 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1915,7 +1838,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1964,7 +1886,6 @@
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"instance\": \"fake_rbe_instance\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2023,7 +1944,6 @@
       "jsonstatus",
       "[START_DIR]/checkout/out/not-default/linux_x64/jsonstatus"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2070,7 +1990,6 @@
       "[START_DIR]/checkout/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2106,7 +2025,6 @@
       "[START_DIR]/checkout/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2147,7 +2065,6 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2183,7 +2100,6 @@
       "[START_DIR]/checkout/out/not-default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2221,7 +2137,6 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}"
     ],
-    "cwd": "[START_DIR]/checkout",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2254,7 +2169,6 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2323,7 +2237,6 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2366,6 +2279,66 @@
     "name": "build.jiri check-clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check commit tags"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"123456\", \"params\": {\"o\": [\"ALL_COMMITS\", \"ALL_REVISIONS\"]}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check commit tags.get change details",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"123abc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"Code-Review\": {}, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"Commit-Message-has-tags\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"123abc\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 3, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"message\": \"[foo] Add tests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_COMMITS\", @@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    ]@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/123456@@@"
     ]
   },
   {

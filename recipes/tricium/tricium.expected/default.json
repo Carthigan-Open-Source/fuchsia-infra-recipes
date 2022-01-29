@@ -1065,87 +1065,6 @@
     ]
   },
   {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--name-only",
-      "-r",
-      "-z",
-      "--diff-filter=d",
-      "--ignore-submodules=all",
-      "HEAD"
-    ],
-    "cwd": "[CACHE]/incremental/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get changed files",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@files@[@@@",
-      "@@@STEP_LOG_LINE@files@  \"BUILD.gn\", @@@",
-      "@@@STEP_LOG_LINE@files@  \"hello.go\"@@@",
-      "@@@STEP_LOG_LINE@files@]@@@",
-      "@@@STEP_LOG_END@files@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "filter tricium-disabled files"
-  },
-  {
-    "cmd": [
-      "git",
-      "check-attr",
-      "-z",
-      "tricium",
-      "--",
-      "BUILD.gn",
-      "hello.go"
-    ],
-    "cwd": "[CACHE]/incremental/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "filter tricium-disabled files.check git attributes for files 0-2",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@file attributes@[@@@",
-      "@@@STEP_LOG_LINE@file attributes@  [@@@",
-      "@@@STEP_LOG_LINE@file attributes@    \"BUILD.gn\", @@@",
-      "@@@STEP_LOG_LINE@file attributes@    \"tricium\", @@@",
-      "@@@STEP_LOG_LINE@file attributes@    \"unspecified\"@@@",
-      "@@@STEP_LOG_LINE@file attributes@  ], @@@",
-      "@@@STEP_LOG_LINE@file attributes@  [@@@",
-      "@@@STEP_LOG_LINE@file attributes@    \"hello.go\", @@@",
-      "@@@STEP_LOG_LINE@file attributes@    \"tricium\", @@@",
-      "@@@STEP_LOG_LINE@file attributes@    \"unspecified\"@@@",
-      "@@@STEP_LOG_LINE@file attributes@  ]@@@",
-      "@@@STEP_LOG_LINE@file attributes@]@@@",
-      "@@@STEP_LOG_END@file attributes@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
@@ -1169,7 +1088,6 @@
       "",
       "[CACHE]/incremental/.GUARD_FILE"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1199,7 +1117,6 @@
       "[CACHE]/incremental/fint_params/tricium.textproto",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1457,7 +1374,6 @@
       "[CACHE]/incremental/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1488,7 +1404,6 @@
       "[CACHE]/incremental/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1526,7 +1441,6 @@
       "[CACHE]/incremental/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -1570,7 +1484,6 @@
       "--re_proxy=[CACHE]/incremental/out/not-default/linux_x64/reproxy",
       "--cfg=[CACHE]/incremental/path/to/rbe/config.cfg"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1611,7 +1524,6 @@
       "-context",
       "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1669,7 +1581,6 @@
       "--shutdown",
       "--cfg=[CACHE]/incremental/path/to/rbe/config.cfg"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1712,7 +1623,6 @@
       "[CLEANUP]/rbe_tmp_1/bootstrap.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1757,7 +1667,6 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.txt",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1802,7 +1711,6 @@
       "[CLEANUP]/rbe_tmp_1/reproxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1847,7 +1755,6 @@
       "[CLEANUP]/rbe_tmp_1/reproxy_outerr.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1892,7 +1799,6 @@
       "[CLEANUP]/rbe_tmp_1/rewrapper.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1937,7 +1843,6 @@
       "[CLEANUP]/rbe_tmp_1",
       "*.rrpl"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1982,7 +1887,6 @@
       "[CLEANUP]/rbe_tmp_1/reproxy_2021-10-16_22_52_23.rrpl",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2027,7 +1931,6 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.pb",
       "/path/to/tmp/pb"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2086,7 +1989,6 @@
       "RECIPE_MODULE[fuchsia::bqupload]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2142,7 +2044,6 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2187,7 +2088,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2236,7 +2136,6 @@
       "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics",
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"instance\": \"fake_rbe_instance\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2295,7 +2194,6 @@
       "jsonstatus",
       "[CACHE]/incremental/out/not-default/linux_x64/jsonstatus"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2342,7 +2240,6 @@
       "[CACHE]/incremental/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2378,7 +2275,6 @@
       "[CACHE]/incremental/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -2419,7 +2315,6 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2455,7 +2350,6 @@
       "[CACHE]/incremental/out/not-default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2493,7 +2387,6 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2526,7 +2419,6 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2595,7 +2487,6 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2650,7 +2541,6 @@
       "remove",
       "[CACHE]/incremental/.GUARD_FILE"
     ],
-    "cwd": "[CACHE]/incremental/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2667,6 +2557,87 @@
     "name": "build.remove incremental cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      "-z",
+      "--diff-filter=d",
+      "--ignore-submodules=all",
+      "HEAD"
+    ],
+    "cwd": "[CACHE]/incremental/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get changed files",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@files@[@@@",
+      "@@@STEP_LOG_LINE@files@  \"BUILD.gn\", @@@",
+      "@@@STEP_LOG_LINE@files@  \"hello.go\"@@@",
+      "@@@STEP_LOG_LINE@files@]@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "filter tricium-disabled files"
+  },
+  {
+    "cmd": [
+      "git",
+      "check-attr",
+      "-z",
+      "tricium",
+      "--",
+      "BUILD.gn",
+      "hello.go"
+    ],
+    "cwd": "[CACHE]/incremental/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "filter tricium-disabled files.check git attributes for files 0-2",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@file attributes@[@@@",
+      "@@@STEP_LOG_LINE@file attributes@  [@@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"BUILD.gn\", @@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"tricium\", @@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"unspecified\"@@@",
+      "@@@STEP_LOG_LINE@file attributes@  ], @@@",
+      "@@@STEP_LOG_LINE@file attributes@  [@@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"hello.go\", @@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"tricium\", @@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"unspecified\"@@@",
+      "@@@STEP_LOG_LINE@file attributes@  ]@@@",
+      "@@@STEP_LOG_LINE@file attributes@]@@@",
+      "@@@STEP_LOG_END@file attributes@@@"
     ]
   },
   {

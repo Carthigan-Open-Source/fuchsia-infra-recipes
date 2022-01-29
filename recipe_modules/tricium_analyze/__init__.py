@@ -5,7 +5,6 @@
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/build",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/utils",

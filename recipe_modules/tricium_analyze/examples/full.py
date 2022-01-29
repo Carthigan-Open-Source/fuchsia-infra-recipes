@@ -11,6 +11,7 @@ from recipe_engine.config import List
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/status_check",
     "fuchsia/tricium_analyze",
@@ -36,6 +37,9 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         manifest="minimal",
         path=api.path["start_dir"].join("checkout"),
         remote="https://fuchsia.googlesource.com/fuchsia",
+    )
+    api.tricium_analyze.build_results = api.build.with_options(
+        checkout=checkout, fint_params_path="fint_params/tricium.textproto"
     )
     api.path.mock_add_paths(
         checkout.root_dir.join("tools", "mdlint", "rules", "respectful_code_words.json")
@@ -67,7 +71,6 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         # Re-analyzing another C++ file shouldn't re-run the analysis.
         api.tricium_analyze(
             filenames,
-            fint_params_path="fint_params/tricium.textproto",
             enabled_analyzers=enabled_analyzers,
             enabled_luci_analyzers=["Spellchecker"],
         )

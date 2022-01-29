@@ -12,6 +12,7 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
@@ -124,6 +125,13 @@ def RunSteps(
 
     api.tricium_analyze.check_commit_message()
 
+    if fint_params_path:
+        api.tricium_analyze.build_results = api.build.with_options(
+            checkout=checkout,
+            fint_params_path=fint_params_path,
+            incremental=incremental_build,
+        )
+
     with api.context(cwd=project_dir):
         paths = api.git.get_changed_files(
             "get changed files",
@@ -146,8 +154,6 @@ def RunSteps(
             paths,
             enabled_analyzers=analyses,
             enabled_luci_analyzers=luci_analyzers,
-            fint_params_path=fint_params_path,
-            incremental_build=incremental_build,
         )
 
 

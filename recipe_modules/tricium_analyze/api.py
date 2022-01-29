@@ -181,7 +181,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.yapf = None
 
         self.checkout = None
-        self._build_results = None
+        self.build_results = None
         # Whether to suggest the use of the fx tool.
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = True
@@ -189,10 +189,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def __call__(
         self,
         filenames,
-        fint_params_path,
         enabled_analyzers,
         enabled_luci_analyzers=(),
-        incremental_build=False,
     ):
         """Check for errors in the given files.
 
@@ -205,21 +203,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             enabled_analyzers (seq(str)): Names of enabled analyzers.
             enabled_luci_analyzers (seq(str)): Names of enabled analyzers
                 supported by the recipe engine's tricium recipe module.
-            fint_params_file (str): Path to a file containing instructions
-                for building Fuchsia. If set, we'll assume we're operating on
-                a Fuchsia checkout, and build all the necessary tools along
-                with generated sources.
-            incremental_build (bool): Whether to build incrementally.
         """
         enabled_analyzers = [a.lower() for a in enabled_analyzers]
 
-        if fint_params_path:
-            assert self.checkout
-            self._build_results = self.m.build.with_options(
-                checkout=self.checkout,
-                fint_params_path=fint_params_path,
-                incremental=incremental_build,
-            )
+        if self.build_results:  # pragma: no cover
+            assert self.checkout, "`build_results` must be set with `checkout`"
 
         with self.m.step.defer_results():
             with self.m.step.nest("check for inclusivity"):
@@ -461,14 +449,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             return
         with self._diff_format("FidlFormat", filename):
             with self.m.step.nest("fidl-format"):
-                fidl_format_path = self._build_results.tool("fidl-format")
+                fidl_format_path = self.build_results.tool("fidl-format")
                 self.m.step("run", [fidl_format_path, "-i", filename])
 
     def _CmlFormat(self, filename):
         assert self.checkout
         with self._diff_format("CmlFormat", filename):
             with self.m.step.nest("cmc"):
-                cmc_path = self._build_results.tool("cmc")
+                cmc_path = self.build_results.tool("cmc")
                 self.m.step(
                     "run",
                     [cmc_path, "format", "--cml", "--in-place", filename],
@@ -478,21 +466,22 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         with self._diff_format("GoFmt", filename):
             with self.m.step.nest("gofmt"):
                 if not self.gofmt:
-                    self.gofmt = self._build_results.tool("gofmt")
+                    self.gofmt = self.build_results.tool("gofmt")
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
 
     def _GNFormat(self, filename):
         with self._diff_format("GNFormat", filename):
             with self.m.step.nest("gn format"):
-                self.m.step("run", [self._build_results.tool("gn"), "format", filename])
+                self.m.step("run", [self.build_results.tool("gn"), "format", filename])
 
     def _RustFmt(self, filename):
+        assert self.checkout
         with self._diff_format("RustFmt", filename):
             with self.m.step.nest("rustfmt"):
                 self.m.step(
                     "run",
                     [
-                        self._build_results.tool("rustfmt"),
+                        self.build_results.tool("rustfmt"),
                         "--config-path={}".format(
                             self.checkout.root_dir.join("rustfmt.toml")
                         ),
@@ -509,14 +498,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         with self._diff_format("YAPF", filename, cmd_format):
             with self.m.step.nest("yapf"):
                 if not self.yapf:
-                    self.yapf = self._build_results.tool("yapf")
+                    self.yapf = self.build_results.tool("yapf")
                 self.m.step("run", [self.yapf, "--in-place", filename])
 
     def _DartFmt(self, filename):
         with self._diff_format("DartFmt", filename):
             with self.m.step.nest("dart format"):
                 self.m.step(
-                    "run", [self._build_results.tool("dart"), "format", filename]
+                    "run", [self.build_results.tool("dart"), "format", filename]
                 )
 
     def _ClangFormat(self, filename):
@@ -541,14 +530,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 cmd=[
                     "python3",
                     "-u",
-                    self._build_results.tool("clang-format-diff"),
+                    self.build_results.tool("clang-format-diff"),
                     "-p1",
                     "-i",
                     "-style=file",
                     "-fallback-style=Google",
                     "-sort-includes",
                     "-binary",
-                    self._build_results.tool("clang-format"),
+                    self.build_results.tool("clang-format"),
                 ],
                 stdin=self.m.raw_io.input_text(data=paths.stdout),
             )
@@ -566,7 +555,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             return
 
         with self.m.step.nest("fidl-lint"):
-            fidl_lint_path = self._build_results.tool("fidl-lint")
+            fidl_lint_path = self.build_results.tool("fidl-lint")
             results = self.m.step(
                 "run",
                 [fidl_lint_path, "--format=json", filename],
@@ -632,7 +621,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _go_vet_package(self, package_dir):
         with self.m.context(cwd=package_dir):
             if not self.go:
-                self.go = self._build_results.tool("go")
+                self.go = self.build_results.tool("go")
             step = self.m.step(
                 "run",
                 [self.go, "vet", "-json"],
@@ -700,8 +689,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
 
         with self.m.step.nest("clang-tidy"):
-            clang_tidy = self._build_results.tool("clang-tidy")
-            clang_tidy_diff = self._build_results.tool("clang-tidy-diff")
+            clang_tidy = self.build_results.tool("clang-tidy")
+            clang_tidy_diff = self.build_results.tool("clang-tidy-diff")
             warnings_file = self.m.path["cleanup"].join("clang_tidy_fixes.yaml")
 
             diff = self.m.git(
@@ -719,7 +708,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 clang_tidy_args = [
                     "-p1",
                     "-path",
-                    self._build_results.compdb_path,
+                    self.build_results.compdb_path,
                     "-export-fixes",
                     warnings_file,
                     "-clang-tidy-binary",
@@ -756,7 +745,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     for err in errors[check]:
                         # ...and extract the information from that error for a comment.
                         error_filepath = self.m.path.abspath(
-                            self._build_results.build_dir.join(
+                            self.build_results.build_dir.join(
                                 err["DiagnosticMessage"]["FilePath"]
                             )
                         )
@@ -798,7 +787,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
         with self._diff_format("Json5Format", filename):
             with self.m.step.nest("json5"):
-                formatjson5_path = self._build_results.tool("formatjson5")
+                formatjson5_path = self.build_results.tool("formatjson5")
                 self.m.step(
                     "run",
                     [formatjson5_path, "--replace", filename],
@@ -813,7 +802,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     @memoize
     def _run_mdlint_once(self):
         assert self.checkout
-        mdlint = self._build_results.tool("mdlint")
+        mdlint = self.build_results.tool("mdlint")
         with self.m.step.nest("mdlint"):
             step = self.m.step(
                 "run",

@@ -1,16 +1,55 @@
 [
   {
+    "cmd": [],
+    "name": "example cache corrupted; purging"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "rmcontents",
+      "move",
+      "[CACHE]/example",
+      "[CLEANUP]/example_cache_cleanup_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "example cache corrupted; purging.move cache dir to cleanup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/example_cache_cleanup_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "example cache corrupted; purging.delete cache dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
       "[CACHE]/example"
     ],
     "infra_step": true,
-    "name": "example cache corrupted; purging"
+    "name": "ensure example cache dir"
   },
   {
     "cmd": [
@@ -48,10 +87,10 @@
       "/path/to/tmp/json",
       "copy",
       "",
-      "[CACHE]/example/.GUARD_FILE"
+      "[CACHE]/failing/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write example cache guard file (2)"
+    "name": "write failing cache guard file"
   },
   {
     "cmd": [],
@@ -61,17 +100,41 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "failing cache corrupted; purging"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "rmcontents",
-      "[CACHE]/example"
+      "move",
+      "[CACHE]/failing",
+      "[CLEANUP]/failing_cache_cleanup_tmp_1"
     ],
     "infra_step": true,
-    "name": "example cache corrupted; purging (2)"
+    "name": "failing cache corrupted; purging.move cache dir to cleanup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/failing_cache_cleanup_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "failing cache corrupted; purging.delete cache dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"
