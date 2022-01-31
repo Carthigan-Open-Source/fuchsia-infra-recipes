@@ -2216,6 +2216,7 @@
       "fuchsia-infra.artifacts.binary_sizes",
       "{\"build_create_time_seconds\": 0, \"build_id\": \"0\", \"builder_name\": \"\", \"component\": \"component\", \"gitiles_commit_host\": \"\", \"gitiles_commit_id\": \"\", \"gitiles_commit_project\": \"\", \"size\": 1}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": ":"

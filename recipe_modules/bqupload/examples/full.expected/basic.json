@@ -86,6 +86,7 @@
       "gcloud_project.dataset.table",
       "{\"Name\": \"Name\", \"Value\": 1}\n{\"Name\": \"Other Name\", \"Value\": 2}"
     ],
+    "infra_step": true,
     "name": "bqupload insert"
   },
   {

@@ -574,6 +574,7 @@
       "fuchsia-infra.test_owners.test_owners",
       "{\"date_created\": \"2012-05-14\", \"owner\": \"x@gmail.com\", \"test_name\": \"test1\"}\n{\"date_created\": \"2012-05-14\", \"owner\": \"y@gmail.com\", \"test_name\": \"test1\"}\n{\"date_created\": \"2012-05-14\", \"owner\": \"x@gmail.com\", \"test_name\": \"test2\"}\n{\"date_created\": \"2012-05-14\", \"owner\": \"z@gmail.com\", \"test_name\": \"test2\"}"
     ],
+    "infra_step": true,
     "name": "upload to bigquery"
   },
   {

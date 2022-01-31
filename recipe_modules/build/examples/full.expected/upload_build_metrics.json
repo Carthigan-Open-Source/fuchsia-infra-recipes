@@ -1205,6 +1205,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2096,6 +2097,7 @@
       "fuchsia-infra.artifacts.binary_sizes",
       "{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"component\": \"component\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"fuchsia\", \"size\": 1}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2242,6 +2244,7 @@
       "fuchsia-infra.artifacts.builds_beta",
       "{\"arch\": \"x64\", \"board\": \"boards/x64.gni\", \"bucket\": \"luci.fuchsia.ci\", \"build_id\": 8945511751514863184, \"builder\": \"builder\", \"channel\": [\"\"], \"datetime\": \"2018-05-25 23:50:17\", \"gitiles_commit\": [\"2d72510e447ab60a9728aeea2362d8be2cbd7789\"], \"product\": \"products/core.gni\", \"repo\": \"fuchsia\", \"start_time\": \"1970-01-01 00:00:00\"}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
