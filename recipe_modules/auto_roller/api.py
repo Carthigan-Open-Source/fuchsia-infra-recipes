@@ -860,15 +860,17 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 options=["nokeycheck"],
                 timeout=datetime.timedelta(minutes=3),
                 stdout=self.m.raw_io.output_text(),
+                stderr=self.m.raw_io.output_text(),
                 ok_ret="any",
             )
             if step.retcode:
+                step.presentation.logs["stderr"] = step.stderr
                 # If push fails because the remote change has already been
                 # created ("no new changes"), that likely means that a previous
                 # failed push attempt actually succeeded on the server side but
                 # the success wasn't propagated to the client. So we should
                 # consider that to be a success.
-                if "(no new changes)" not in step.stdout:
+                if "(no new changes)" not in step.stderr:
                     step.presentation.status = self.m.step.INFRA_FAILURE
                     self.m.step.raise_on_failure(step)
 

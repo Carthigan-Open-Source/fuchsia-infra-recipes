@@ -154,7 +154,7 @@ def GenTests(api):
         # be considered a success.
         + api.step_data(
             "git push (2)",
-            stdout=api.raw_io.output_text("push failed (no new changes)"),
+            stderr=api.raw_io.output_text("push failed (no new changes)"),
             retcode=1,
         )
         + api.auto_roller.success()
