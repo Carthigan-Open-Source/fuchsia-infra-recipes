@@ -842,6 +842,8 @@
       "-DCMake_BUILD_LTO=ON",
       "-DBUILD_CursesDialog=OFF",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
+      "-DCMAKE_MT=mt.exe",
+      "-DCMAKE_RC=rc.exe",
       "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake"
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",

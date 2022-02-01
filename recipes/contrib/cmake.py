@@ -144,7 +144,13 @@ def RunSteps(api):
                 ]
             )
         elif api.platform.is_win:
-            options.extend(["-DCMAKE_SYSROOT=%s" % api.windows_sdk.sdk_dir])
+            options.extend(
+                [
+                    "-DCMAKE_SYSROOT=%s" % api.windows_sdk.sdk_dir,
+                    "-DCMAKE_MT=mt.exe",
+                    "-DCMAKE_RC=rc.exe",
+                ]
+            )
 
         api.step(
             "configure",
