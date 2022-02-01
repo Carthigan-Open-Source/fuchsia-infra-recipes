@@ -114,7 +114,7 @@
       "guitar-project1=guitar-cluster1",
       "-guitar-project",
       "guitar-project2=guitar-cluster2",
-      "-guitar-config-file",
+      "-guitar-config-json",
       "{\n  \"projectfoo\": \"bar\"\n}",
       "-sdk"
     ],
