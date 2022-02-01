@@ -21,14 +21,15 @@ message InputProperties {
 
   // Whether to cherry-pick patches.
   //
-  // By default (when this is false), patches are rebased onto their respective
-  // branches. When this is true, patches are instead cherry-picked onto their
-  // respective branches.
+  // By default (when this property is false), applying a Git commit from a
+  // Gerrit CL to a checkout will be done using "git rebase". When this
+  // property is true, this will instead be done using "git cherry-pick".
   //
-  // Enabling this flag may be useful for applying patch(es) onto an older
-  // revision. Rebasing should be avoided in such cases, as it would apply
-  // newer commits which are unlikely to be compatible with the older revision.
-  // See https://fxbug.dev/87199 for more context.
+  // Enabling this flag is useful for applying a commit onto an older
+  // revision. Rebasing does not work for the use case of applying a commit
+  // based on a newer revision R2 to an older revision R1, because it would
+  // also apply all the commits from R1 to R2 and hence reset the checkout to
+  // be based on revision R2. See https://fxbug.dev/87199 for more context.
   //
   // Note that rebasing can apply a stack of patches, whereas cherry-picking
   // will ignore any parent patches.
