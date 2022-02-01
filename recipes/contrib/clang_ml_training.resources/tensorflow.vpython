@@ -176,10 +176,6 @@ wheel: <
   version: "version:0.12.2"
 >
 wheel: <
-  name: "infra/python/wheels/tf-agents-py3"
-  version: "version:0.7.1"
->
-wheel: <
   name: "infra/python/wheels/termcolor-py2_py3"
   version: "version:1.1.0"
 >
