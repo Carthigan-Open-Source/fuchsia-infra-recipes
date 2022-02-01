@@ -92,8 +92,12 @@ message InputProperties {
     // Whether to explicitly trigger tryjobs instead of applying CQ label.
     bool trigger_tryjobs = 11;
 
+    // Whether to skip creating a CL and instead trigger tryjobs directly
+    // through the Buildbucket API.
+    bool skip_cl = 12;
+
     // Test against this ref.
-    string ref = 12;
+    string ref = 13;
   }
 
   // How to test the SDK in TAP. See TapTesting message.

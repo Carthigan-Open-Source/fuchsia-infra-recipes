@@ -14,7 +14,11 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 
 
 class CLUtilApi(recipe_api.RecipeApi):
-    """APIs for manipulating CLs."""
+    """APIs for manipulating CLs.
+
+    TODO(atyfto): Rename this module as it's being generalized to work for
+    non-CL-based presubmits.
+    """
 
     def __init__(self, *args, **kwargs):
         super(CLUtilApi, self).__init__(*args, **kwargs)
@@ -96,15 +100,15 @@ class CLUtilApi(recipe_api.RecipeApi):
         self._run(step_name, "abandon-cl", args, infra_step=True)
 
     def trigger_tryjobs(
-        self, step_name, change_num, patchset_num, builders, gerrit_host=None
+        self, step_name, builders, change_num=None, patchset_num=None, gerrit_host=None
     ):
-        """Trigger tryjobs on a change's patchset.
+        """Trigger tryjobs on a Buildbucket-based presubmit.
 
         Args:
             step_name (str): Name of the step.
-            change_num (int): Gerrit change number.
-            patchset_num (int): Gerrit change's patchset number.
             builders (seq(str)): A sequence of builder names to trigger.
+            change_num (int or None): Gerrit change number.
+            patchset_num (int or None): Gerrit change's patchset number.
             gerrit_host (str): If specified, trigger tryjobs under this Gerrit
               host. Otherwise, use module's Gerrit host.
         """
@@ -123,7 +127,9 @@ class CLUtilApi(recipe_api.RecipeApi):
                         change=change_num,
                         patchset=patchset_num,
                     ),
-                ],
+                ]
+                if change_num
+                else None,
                 # Use the server-defined settings rather than inheriting the
                 # parent build's settings. The parent build's settings should
                 # not necessarily match the tryjobs' settings, e.g. when
@@ -141,22 +147,22 @@ class CLUtilApi(recipe_api.RecipeApi):
     def collect_tryjobs(
         self,
         step_name,
-        change_num,
-        patchset_num,
         builders=None,
+        change_num=None,
+        patchset_num=None,
         build_ids=None,
         gerrit_host=None,
         timeout_secs=3600,
         raise_on_failure=True,
     ):
-        """Collect tryjobs for a patchset.
+        """Collect tryjobs on a Buildbucket-based presubmit.
 
         Args:
           step_name (str): Name of the step.
-          change_num (int): Gerrit change number.
-          patchset_num (int): Gerrit change's patchset number.
           builders (seq(str)): A sequence of builder names to collect. Cannot
             be combined with `build_ids`.
+          change_num (int or None): Gerrit change number.
+          patchset_num (int or None): Gerrit change's patchset number.
           build_ids (seq(str)): A sequence of build ids to collect. Cannot be
             be combined with `builders`.
           gerrit_host (str): If specified, search tryjobs registered under this
@@ -173,6 +179,9 @@ class CLUtilApi(recipe_api.RecipeApi):
                 builders or build_ids
             ), "only one of builders or build_ids may be specified"
             if builders:
+                assert (
+                    change_num and patchset_num
+                ), "cannot search builders without a patchset"
                 predicates = []
                 for builder in builders:
                     project, bucket, builder_name = builder.split("/")
@@ -219,21 +228,21 @@ class CLUtilApi(recipe_api.RecipeApi):
                     raise_on_failure=raise_on_failure,
                 )
             except self.m.step.StepFailure:
-                gerrit_link = "https://%s/c/%s/+/%d" % (
-                    self.gerrit_host,
-                    self.gerrit_project,
-                    change_num,
-                )
                 failed_tryjobs = [
                     b.builder.builder
                     for b in builds.values()
                     if b.status != common_pb2.SUCCESS
                 ]
+                gerrit_link = "https://%s/c/%s/+/%d" % (
+                    self.gerrit_host,
+                    self.gerrit_project,
+                    change_num,
+                )
                 raise self.m.step.StepFailure(
-                    "%s failed: see [gerrit UI](%s):\n\n%s"
+                    "%s failed:%s\n\n%s"
                     % (
                         pluralize("external tryjob", len(failed_tryjobs)),
-                        gerrit_link,
+                        " see [gerrit UI](%s):" % gerrit_link if change_num else "",
                         "\n".join(["- %s" % t for t in failed_tryjobs]),
                     )
                 )
