@@ -44,7 +44,7 @@ deleting them.
 # TODO(olivernewman): Convert each repository that uses this recipe to declare a
 # compatible lucicfg version in a cipd.ensure checked into the repo that this
 # recipe can use. Then remove support for installing a default version.
-DEFAULT_LUCICFG_VERSION = "git_revision:735bda925c07e16382897e9786a3761b66eb6998"
+DEFAULT_LUCICFG_VERSION = "git_revision:23d142175f4dc17791ff85df9b8af144377d73a1"
 LUCICFG_CIPD_PACKAGE = "infra/tools/luci/lucicfg/${platform}"
 
 

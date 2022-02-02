@@ -595,7 +595,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A735bda925c07e16382897e9786a3761b66eb6998"
+      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A23d142175f4dc17791ff85df9b8af144377d73a1"
     ],
     "infra_step": true,
     "luci_context": {
@@ -620,9 +620,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A735bda925c07e16382897e9786a3761b66eb6998",
+      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A23d142175f4dc17791ff85df9b8af144377d73a1",
       "-ensure-file",
-      "infra/tools/luci/lucicfg/${platform} git_revision:735bda925c07e16382897e9786a3761b66eb6998",
+      "infra/tools/luci/lucicfg/${platform} git_revision:23d142175f4dc17791ff85df9b8af144377d73a1",
       "-max-threads",
       "0",
       "-json-output",
@@ -648,7 +648,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:735\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:23d\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/lucicfg/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -663,7 +663,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A735bda925c07e16382897e9786a3761b66eb6998/lucicfg",
+      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A23d142175f4dc17791ff85df9b8af144377d73a1/lucicfg",
       "validate",
       "-strict",
       "-fail-on-warnings",
@@ -688,7 +688,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A735bda925c07e16382897e9786a3761b66eb6998/lucicfg",
+      "[START_DIR]/cipd_tool/infra/tools/luci/lucicfg/git_revision%3A23d142175f4dc17791ff85df9b8af144377d73a1/lucicfg",
       "validate",
       "-strict",
       "-fail-on-warnings",
