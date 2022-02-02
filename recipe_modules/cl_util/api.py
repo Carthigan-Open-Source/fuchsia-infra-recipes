@@ -100,7 +100,13 @@ class CLUtilApi(recipe_api.RecipeApi):
         self._run(step_name, "abandon-cl", args, infra_step=True)
 
     def trigger_tryjobs(
-        self, step_name, builders, change_num=None, patchset_num=None, gerrit_host=None
+        self,
+        step_name,
+        builders,
+        change_num=None,
+        patchset_num=None,
+        gerrit_host=None,
+        properties=None,
     ):
         """Trigger tryjobs on a Buildbucket-based presubmit.
 
@@ -111,6 +117,7 @@ class CLUtilApi(recipe_api.RecipeApi):
             patchset_num (int or None): Gerrit change's patchset number.
             gerrit_host (str): If specified, trigger tryjobs under this Gerrit
               host. Otherwise, use module's Gerrit host.
+            properties (dict or None): Input properties for the tryjobs.
         """
         reqs = []
         for builder in builders:
@@ -129,7 +136,8 @@ class CLUtilApi(recipe_api.RecipeApi):
                     ),
                 ]
                 if change_num
-                else None,
+                else [],
+                properties=properties,
                 # Use the server-defined settings rather than inheriting the
                 # parent build's settings. The parent build's settings should
                 # not necessarily match the tryjobs' settings, e.g. when

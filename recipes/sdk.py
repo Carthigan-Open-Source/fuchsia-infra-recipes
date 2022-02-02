@@ -192,15 +192,13 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
     return None
 
 
-def run_external_tests(api, sdk_id, bucket, external_testing):
+def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
     """Dry-run SDK in an external Buildbucket-based presubmit.
 
     The external repository must support one of:
         1. SDK version and bucket overrides via `version_filepath` and
            `bucket_filepath` files.
-        2. SDK version and bucket overrides via properties. TODO(atyfto):
-           Implement this once we've decided on what properties should be
-           specified.
+        2. SDK version and bucket overrides via properties.
     """
     change_num = None
     patchset_num = None
@@ -231,6 +229,19 @@ def run_external_tests(api, sdk_id, bucket, external_testing):
         build_ids = None
         # If we are, build ids are provided by the trigger output.
         if external_testing.trigger_tryjobs:
+            properties = None
+            # If we're skipping the CL, the SDK override must instead be set
+            # through input properties. For now, we only support a specific
+            # override schema for gclient-based checkouts. We may generalize
+            # this if/when we need to support other types of non-CL-based
+            # presubmits.
+            if external_testing.skip_cl:
+                properties = {
+                    "gclient_variables": {
+                        "download_fuchsia_sdk": True,
+                        "fuchsia_sdk_path": gcs_archive_path,
+                    },
+                }
             build_ids = [
                 b.id
                 for b in api.cl_util.trigger_tryjobs(
@@ -239,6 +250,7 @@ def run_external_tests(api, sdk_id, bucket, external_testing):
                     patchset_num=patchset_num,
                     builders=external_testing.tryjobs,
                     gerrit_host=external_testing.tryjobs_gerrit_host,
+                    properties=properties,
                 )
             ]
         else:
@@ -584,12 +596,13 @@ def RunSteps(api, props):
                 metadata=cipd_metadata,
             )
 
-    if props.external_testing.gerrit_host:
+    if props.external_testing.gerrit_host or props.external_testing.skip_cl:
         with api.step.nest("run external tests") as presentation:
             run_external_tests(
                 api,
                 sdk_id=sdk_id,
                 bucket=props.gcs_bucket,
+                gcs_archive_path=gcs_archive_path,
                 external_testing=props.external_testing,
             )
     # TODO(atyfto): Currently we trigger and collect Gerrit-based external tests
@@ -1039,6 +1052,25 @@ def GenTests(api):
                 "revisions": {"foo": {"number": 1}},
             },
         )
+        + api.cl_util.trigger_tryjobs(
+            "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
+        )
+        + api.cl_util.collect_tryjobs(
+            "run external tests.collect tryjobs", tryjob_msgs=tryjob_msgs
+        )
+    )
+    yield (
+        api.buildbucket_util.test("explicit_tryjobs_without_cl")
+        + properties(
+            ref_settings=ref_settings,
+            external_testing=InputProperties.ExternalTesting(
+                timeout_secs=7200,
+                tryjobs=["chromium/try/fuchsia_x64"],
+                trigger_tryjobs=True,
+                skip_cl=True,
+            ),
+        )
+        + ci_subbuilds
         + api.cl_util.trigger_tryjobs(
             "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
         )
