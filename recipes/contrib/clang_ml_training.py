@@ -60,6 +60,17 @@ absl-py==0.11.0
         )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
+    # TODO(phosek): We would ideally generate the vocab from the corpus but the
+    # support for doing so isn't yet available in ml-compiler-opt so we use one
+    # generated manually.
+    vocab_dir = compiler_opt_dir.join("rl", "inlining", "vocab")
+    api.file.rmcontents("remove default vocab", vocab_dir)
+    api.cas.download(
+        "download fuchsia vocab",
+        "7b70a6e898241978e837c4bfbf1a514ca0be80c5842dbe341ea4cfe80420ed2c/3712",
+        vocab_dir,
+    )
+
     if (
         props.clang_cas_digest
         and props.corpus_cas_digest
