@@ -493,6 +493,13 @@ absl-py==0.11.0
                 ],
             )
 
+            tensorflow_aot_dir = api.path.abs_to_path(tensorflow_aot_path)
+            api.file.copytree(
+                "tensorflow headers for %s" % platform,
+                tensorflow_aot_dir.join("include"),
+                inliner_model_dir.join("tensorflow", "include"),
+            )
+
             api.cas.archive("archive %s" % platform, inliner_model_dir)
 
             if api.buildbucket.builder_id.bucket == "prod":
