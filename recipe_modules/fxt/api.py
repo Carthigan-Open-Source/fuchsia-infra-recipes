@@ -78,7 +78,7 @@ class FxtApi(recipe_api.RecipeApi):
         presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]
         if tap_projects:
             presentation.links["tap_tests"] = "http://test/%s" % resp["tap_request_id"]
-        if guitar_projects:
+        if guitar_projects or guitar_config:
             for i, request_id in enumerate(resp["guitar_project_request_ids"]):
                 presentation.links["guitar_tests_%s" % (i)] = "http://fusion2/%s" % (
                     request_id
