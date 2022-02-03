@@ -125,11 +125,9 @@ absl-py==0.11.0
 
         with api.step.nest("llvm"):
             with api.step.nest("git"), api.context(infra_steps=True):
-                llvm_dir, _ = api.git.checkout(
+                llvm_project_dir, _ = api.git.checkout(
                     "https://llvm.googlesource.com/llvm-project", ref=clang_version
                 )
-
-            llvm_project_dir = llvm_dir.join("llvm-project")
 
             cipd_dir = api.path["start_dir"].join("cipd")
             pkgs = api.cipd.EnsureFile()
@@ -177,7 +175,7 @@ absl-py==0.11.0
             ).stdout.strip()
 
             # Run CMake to configure Clang build.
-            build_dir = llvm_dir.join("build")
+            build_dir = api.path["start_dir"].join("llvm_build")
             api.step(
                 "configure",
                 [

@@ -2086,11 +2086,11 @@
       "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libstdc++",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-C",
-      "[START_DIR]/llvm-llvm-project/llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake",
+      "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake",
       "-S",
-      "[START_DIR]/llvm-llvm-project/llvm-project/llvm",
+      "[START_DIR]/llvm-llvm-project/llvm",
       "-B",
-      "[START_DIR]/llvm-llvm-project/build"
+      "[START_DIR]/llvm_build"
     ],
     "luci_context": {
       "realm": {
@@ -2113,7 +2113,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "-C",
-      "[START_DIR]/llvm-llvm-project/build",
+      "[START_DIR]/llvm_build",
       "distribution"
     ],
     "luci_context": {
@@ -2137,7 +2137,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "-C",
-      "[START_DIR]/llvm-llvm-project/build",
+      "[START_DIR]/llvm_build",
       "install-distribution"
     ],
     "env": {
