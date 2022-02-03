@@ -1,0 +1,22 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.code_search_superproject;
+
+message InputProperties {
+  // Remote superproejct repository.
+  string remote = 1;
+
+  // Super manifest project to update.
+  string super_manifest_project = 2;
+
+  // Don't push changes.
+  bool dry_run = 3;
+
+  // If the root of the Jiri workspace is itself a Git repository, use that
+  // repository as the root of the submodule workspace.
+  bool preserve_root = 4;
+}
