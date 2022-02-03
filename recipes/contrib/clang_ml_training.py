@@ -388,45 +388,46 @@ absl-py==0.11.0
 
             return
 
-    with api.step.nest("train"), api.context(
-        cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
-    ):
-        model_dir = api.path["start_dir"].join("model")
-        if props.model_cas_digest:
-            api.cas.download("download model", props.model_cas_digest, model_dir)
+    model_dir = api.path["start_dir"].join("model")
+    if props.model_cas_digest:
+        api.cas.download("download model", props.model_cas_digest, model_dir)
 
-        props.iterations += props.step_iterations
+    if props.iterations < props.total_iterations:
+        with api.step.nest("train"), api.context(
+            cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
+        ):
+            props.iterations += props.step_iterations
 
-        # Starting from the 'warmstart' model, train the optimized model.
-        api.step(
-            "train locally",
-            cmd=[
-                "vpython3",
-                "-vpython-spec",
-                api.resource("tensorflow.vpython"),
-                "-u",
-                compiler_opt_dir.join("rl", "train_locally.py"),
-                "--root_dir=%s" % model_dir,
-                "--data_path=%s" % corpus_dir,
-                "--clang_path=%s" % clang_dir.join("bin", "clang"),
-                "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
-                "--num_modules=100",
-                "--gin_files=%s"
-                % compiler_opt_dir.join(
-                    "rl", "inlining", "gin_configs", "ppo_nn_agent.gin"
-                ),
-                '--gin_bindings=train_eval.warmstart_policy_dir="%s"'
-                % warmstart_dir.join("saved_policy"),
-                "--gin_bindings=train_eval.num_policy_iterations=%d" % props.iterations,
-                # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
-                "--gin_bindings=train_eval.use_random_network_distillation=False",
-            ],
-        )
+            # Starting from the 'warmstart' model, train the optimized model.
+            api.step(
+                "train locally",
+                cmd=[
+                    "vpython3",
+                    "-vpython-spec",
+                    api.resource("tensorflow.vpython"),
+                    "-u",
+                    compiler_opt_dir.join("rl", "train_locally.py"),
+                    "--root_dir=%s" % model_dir,
+                    "--data_path=%s" % corpus_dir,
+                    "--clang_path=%s" % clang_dir.join("bin", "clang"),
+                    "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
+                    "--num_modules=100",
+                    "--gin_files=%s"
+                    % compiler_opt_dir.join(
+                        "rl", "inlining", "gin_configs", "ppo_nn_agent.gin"
+                    ),
+                    '--gin_bindings=train_eval.warmstart_policy_dir="%s"'
+                    % warmstart_dir.join("saved_policy"),
+                    "--gin_bindings=train_eval.num_policy_iterations=%d"
+                    % props.iterations,
+                    # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
+                    "--gin_bindings=train_eval.use_random_network_distillation=False",
+                ],
+            )
 
-        # Upload the model into CAS...
-        props.model_cas_digest = api.cas.archive("archive model", model_dir)
+            # Upload the model into CAS...
+            props.model_cas_digest = api.cas.archive("archive model", model_dir)
 
-        if props.iterations < props.total_iterations:
             api.scheduler.emit_trigger(
                 api.scheduler.BuildbucketTrigger(
                     properties=jsonpb.MessageToDict(
@@ -442,14 +443,14 @@ absl-py==0.11.0
             )
             return
 
-        if api.buildbucket.builder_id.bucket == "prod":
-            saved_policy_dir = model_dir.join("saved_policy")
-            api.cipd_util.upload_package(
-                "fuchsia/model/inlining",
-                saved_policy_dir,
-                [saved_policy_dir],
-                {"git_revision": props.fuchsia_git_revision},
-            )
+    if api.buildbucket.builder_id.bucket == "prod":
+        saved_policy_dir = model_dir.join("saved_policy")
+        api.cipd_util.upload_package(
+            "fuchsia/model/inlining",
+            saved_policy_dir,
+            [saved_policy_dir],
+            {"git_revision": props.fuchsia_git_revision},
+        )
 
     with api.step.nest("generate"):
         venv_dir = api.path["start_dir"].join("tensorflow-venv")
@@ -549,6 +550,26 @@ def GenTests(api):
             warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             model_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             iterations=200,
+            step_iterations=100,
+            total_iterations=300,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("generate", bucket="prod")
+        + api.properties(
+            manifest="fuchsia",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            fint_params_paths={
+                "arm64": "fint_params/clang-ml-training-arm64.textproto",
+                "x64": "fint_params/clang-ml-training-x64.textproto",
+            },
+            fuchsia_git_revision="a" * 40,
+            clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            model_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            iterations=300,
             step_iterations=100,
             total_iterations=300,
         )
