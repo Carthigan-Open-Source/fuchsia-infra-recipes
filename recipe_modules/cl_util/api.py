@@ -241,16 +241,18 @@ class CLUtilApi(recipe_api.RecipeApi):
                     for b in builds.values()
                     if b.status != common_pb2.SUCCESS
                 ]
-                gerrit_link = "https://%s/c/%s/+/%d" % (
-                    self.gerrit_host,
-                    self.gerrit_project,
-                    change_num,
-                )
+                gerrit_link = None
+                if change_num:
+                    gerrit_link = "https://%s/c/%s/+/%d" % (
+                        self.gerrit_host,
+                        self.gerrit_project,
+                        change_num,
+                    )
                 raise self.m.step.StepFailure(
                     "%s failed:%s\n\n%s"
                     % (
                         pluralize("external tryjob", len(failed_tryjobs)),
-                        " see [gerrit UI](%s):" % gerrit_link if change_num else "",
+                        " see [gerrit UI](%s):" % gerrit_link if gerrit_link else "",
                         "\n".join(["- %s" % t for t in failed_tryjobs]),
                     )
                 )
