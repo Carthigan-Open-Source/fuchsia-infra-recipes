@@ -91,8 +91,8 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-enable-lockfile=true",
       "-fetch-optional=a,b",
+      "-enable-lockfile=true",
       "dir"
     ],
     "name": "jiri init"

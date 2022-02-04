@@ -97,7 +97,8 @@
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
-      "[CACHE]/git"
+      "[CACHE]/git",
+      "-fetch-optional="
     ],
     "name": "checkout.jiri init",
     "~followup_annotations": [

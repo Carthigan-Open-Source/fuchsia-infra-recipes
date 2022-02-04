@@ -104,7 +104,8 @@
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
-      "[CACHE]/git"
+      "[CACHE]/git",
+      "-fetch-optional="
     ],
     "infra_step": true,
     "name": "checkout.jiri init",

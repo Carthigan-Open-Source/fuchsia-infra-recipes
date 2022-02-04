@@ -59,11 +59,10 @@ class JiriApi(recipe_api.RecipeApi):
             "-rewrite-sso-to-https=true",
             "-cache",
             self.m.path["cache"].join("git"),
+            "-fetch-optional=%s" % ",".join(attributes),
         ]
         if use_lock_file:
             cmd.append("-enable-lockfile=true")
-        if attributes:
-            cmd.append("-fetch-optional=%s" % ",".join(attributes))
         if directory:
             cmd.append(directory)
 

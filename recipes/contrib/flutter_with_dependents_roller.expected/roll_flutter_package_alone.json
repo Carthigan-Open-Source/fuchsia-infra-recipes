@@ -109,6 +109,7 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
+      "-fetch-optional=",
       "-enable-lockfile=true"
     ],
     "infra_step": true,

@@ -143,6 +143,7 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
+      "-fetch-optional=",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -651,7 +652,8 @@
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
-      "[CACHE]/git"
+      "[CACHE]/git",
+      "-fetch-optional="
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "update integration.jiri init",
