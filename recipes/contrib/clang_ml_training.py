@@ -45,7 +45,7 @@ def RunSteps(api, props):
     with api.step.nest("git"), api.context(infra_steps=True):
         ml_compiler_opt_dir, _ = api.git.checkout(
             "https://github.com/google/ml-compiler-opt",
-            ref="26cbe68fb0edb2269d31cc026cce78f432a50204",
+            ref="bae9462c86861fcfe9402b37eade92eb8a69877d",
         )
         # TODO(phosek): Remove this once TensorFlow 2.7.0 is
         # available as a wheel in CIPD.
