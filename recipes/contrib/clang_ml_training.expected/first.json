@@ -442,7 +442,7 @@
       "git",
       "checkout",
       "-f",
-      "bae9462c86861fcfe9402b37eade92eb8a69877d"
+      "0194fa41381d3898f28bced808d7c25bea642b44"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
     "infra_step": true,
