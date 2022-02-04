@@ -8,10 +8,13 @@ This script assumes that it's run in the root directory of a Fuchsia
 checkout.
 """
 
+import functools
 import json
 import os
 import re
 import sys
+import tempfile
+import unittest
 
 
 # OWNERS file lines that match this regex (a very crude email matcher) will be
@@ -22,8 +25,12 @@ OWNER_REGEX = re.compile(r"^\S+@\S+$")
 # `include /path/to/other/OWNERS`.
 INCLUDE_REGEX = re.compile(r"^include (\S+)$")
 
-# OWNERS file lines that match this regex indicate Monorail bug components.
-BUG_COMPONENT_REGEX = re.compile(r"^# COMPONENT: (\S+)$")
+# OWNERS file lines that match this regex indicate Monorail bug components.  A
+# line may contain multiple components separated by commas, with optional space
+# padding.
+BUG_COMPONENT_REGEX = re.compile(
+    r"^# ?(component): *(?P<components>.+)$", flags=re.IGNORECASE
+)
 
 
 def main():
@@ -92,7 +99,7 @@ def find_test_owners(checkout_dir, gn_label):
             if next_dir_to_check == checkout_dir:
                 break
             continue
-        owners, new_bug_components = parse_owners(owners_file)
+        owners, new_bug_components = load_owners(owners_file)
         if not bug_components:
             bug_components = new_bug_components
         # If we find an OWNERS file with only bug components and no owners,
@@ -105,23 +112,13 @@ def find_test_owners(checkout_dir, gn_label):
     return owners, bug_components
 
 
-# Used for memoizing OWNERS file reads.
-_OWNERS_CACHE = {}
-
-
-def parse_owners(owners_file):
+@functools.lru_cache(maxsize=None)
+def load_owners(owners_file):
     """Given an OWNERS file, return a list of owners and bug components.
 
     Ignores any per-file owners, only returning owner emails that are on
     their own lines.
     """
-    if owners_file not in _OWNERS_CACHE:
-        result = _parse_owners_once(owners_file)
-        _OWNERS_CACHE[owners_file] = result
-    return _OWNERS_CACHE[owners_file]
-
-
-def _parse_owners_once(owners_file):
     owners = []
     bug_components = []
     with open(owners_file) as f:
@@ -129,7 +126,10 @@ def _parse_owners_once(owners_file):
             line = line.strip()
             component_match = BUG_COMPONENT_REGEX.match(line)
             if component_match:
-                bug_components.append(component_match.group(1))
+                line_components = [
+                    c.strip() for c in component_match.group("components").split(",")
+                ]
+                bug_components.extend(line_components)
                 continue
             include_match = INCLUDE_REGEX.match(line)
             if include_match:
@@ -141,11 +141,38 @@ def _parse_owners_once(owners_file):
                     )
                 else:
                     path = os.path.join(os.getcwd(), *included_file_parts)
-                included_owners, _ = parse_owners(path)
+                included_owners, _ = load_owners(path)
                 owners.extend(included_owners)
             if OWNER_REGEX.match(line):
                 owners.append(line)
     return owners, bug_components
+
+
+# Run tests with recipes/test_owners.resources/run_resource_tests.sh
+class TestLoadOwners(unittest.TestCase):
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory("find_owners_tests")
+
+    def test_basic_file(self):
+        path = os.path.join(self.tempdir.name, "OWNERS")
+        with open(path, "w") as f:
+            f.write(
+                "\n".join(
+                    [
+                        "foo@example.com",
+                        "",
+                        "# component: C1, C2,C3",
+                        "# COMPONENT: Base>C4",
+                        "bar@example.com",
+                    ]
+                )
+            )
+        owners, bug_components = load_owners(path)
+        self.assertEqual(owners, ["foo@example.com", "bar@example.com"])
+        self.assertEqual(bug_components, ["C1", "C2", "C3", "Base>C4"])
+
+    def tearDown(self):
+        self.tempdir.cleanup()
 
 
 if __name__ == "__main__":
