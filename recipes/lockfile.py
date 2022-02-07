@@ -15,6 +15,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -33,16 +34,14 @@ def RunSteps(api, props):
 
     lockfile_script_path = project_dir.join(lockfile_script)
     with api.context(cwd=project_dir):
-        diff_before_script = api.git.diff().stdout.strip()
         api.step(
             "run %s" % lockfile_script, [lockfile_script_path, "--jiri", api.jiri.jiri]
         )
-        diff_after_script = api.git.diff().stdout.strip()
-        if diff_before_script != diff_after_script:  # pragma: no cover
+        diff = api.git.diff().stdout.strip()
+        if diff:
             raise api.step.StepFailure(
-                "lockfiles are not properly updated, please run {} and resubmit your change\nBefore:{}\nAfter:{}".format(
-                    lockfile_script, diff_before_script, diff_after_script
-                )
+                "Lockfiles are not properly updated. Please run %s and resubmit your "
+                "change. Diff:\n\n```\n%s\n```" % (lockfile_script, diff)
             )
 
 
@@ -54,8 +53,22 @@ def GenTests(api):
         lockfile_script="update-lockfiles.sh",
     )
 
-    yield api.status_check.test(
-        "default"
-    ) + default_properties + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
+    yield (
+        api.status_check.test("diff", status="failure")
+        + api.buildbucket.try_build(
+            git_repo="https://fuchsia.googlesource.com/integration"
+        )
+        + default_properties
+    )
+
+    yield (
+        api.status_check.test("no_diff")
+        + api.buildbucket.try_build(
+            git_repo="https://fuchsia.googlesource.com/integration"
+        )
+        + default_properties
+        + api.step_data(
+            "git diff",
+            api.raw_io.stream_output_text(""),
+        )
     )

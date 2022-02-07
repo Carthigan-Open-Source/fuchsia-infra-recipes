@@ -820,28 +820,6 @@
   },
   {
     "cmd": [
-      "git",
-      "diff",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
-    "luci_context": {
-      "realm": {
-        "name": "project:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "git diff",
-    "timeout": 60.0
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia-/integration/update-lockfiles.sh",
       "--jiri",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri"
@@ -880,7 +858,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git diff (2)",
+    "name": "git diff",
     "timeout": 60.0
   },
   {
