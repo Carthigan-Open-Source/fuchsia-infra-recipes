@@ -483,6 +483,7 @@ class GitApi(recipe_api.RecipeApi):
         step_name="git submodule update",
         recursive=False,
         force=False,
+        init=True,
         paths=None,
         **kwargs
     ):
@@ -492,9 +493,12 @@ class GitApi(recipe_api.RecipeApi):
           step_name (str): Name of the step.
           recursive (bool): Recursively update submodule.
           force (bool): Force-update submodule.
+          init (bool): Initialize uninitialized submodules.
           submodule_path (str): Path(s) to submodule(s).
         """
-        args = ["submodule", "update", "--init"]
+        args = ["submodule", "update"]
+        if init:
+            args.append("--init")
         if recursive:
             args.append("--recursive")
         if force:
