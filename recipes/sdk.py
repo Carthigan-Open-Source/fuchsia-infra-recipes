@@ -562,12 +562,13 @@ def RunSteps(api, props):
         sdk_name=props.sdk_name,
         gcs_archive_bucket=props.gcs_bucket,
         gcs_archive_path=gcs_archive_path,
-        cipd_pkg_name=cipd_pkg_name if props.is_release_version else None,
+        cipd_pkg_name=cipd_pkg_name,
         archive_path=full_archive_path,
         cipd_metadata=cipd_metadata,
         update_refs=update_refs,
         sdk_id=sdk_id,
         revision=revision,
+        is_release_version=props.is_release_version,
         checkout_root=checkout.root_dir,
     )
 
@@ -692,6 +693,7 @@ def upload_core(
     update_refs,
     revision,
     sdk_id,
+    is_release_version,
     checkout_root,
 ):
     sdk_dir = api.path["cleanup"].join(sdk_name)
@@ -745,8 +747,12 @@ def upload_core(
                 name="upload %s sdk_id" % update_ref,
             )
 
-        # Upload the SDK to CIPD as well.
-        if cipd_pkg_name:
+        # Upload SDK to CAS in try, such that it may be used by downstream
+        # presubmits.
+        if api.buildbucket_util.is_tryjob:
+            api.cas_util.upload(sdk_dir)
+        # Otherwise upload to CIPD for releases.
+        elif is_release_version:
             api.cipd_util.upload_package(
                 cipd_pkg_name,
                 sdk_dir,
