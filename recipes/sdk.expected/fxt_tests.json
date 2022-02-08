@@ -2097,7 +2097,7 @@
       "-guitar-project",
       "guitar-project-id1=guitar-cluster-id1",
       "-guitar-config-json",
-      "{\n  \"projectfoo\": \"bar\"\n}",
+      "{\"projectfoo\": \"bar\"}",
       "-sdk"
     ],
     "luci_context": {

@@ -115,7 +115,7 @@
       "-guitar-project",
       "guitar-project2=guitar-cluster2",
       "-guitar-config-json",
-      "{\n  \"projectfoo\": \"bar\"\n}",
+      "{\"projectfoo\": \"bar\"}",
       "-sdk"
     ],
     "name": "test.launch tests",

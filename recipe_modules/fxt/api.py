@@ -66,10 +66,7 @@ class FxtApi(recipe_api.RecipeApi):
         for project, cluster in guitar_projects.items():
             args += ["-guitar-project", "%s=%s" % (project, cluster)]
         if guitar_config:
-            # TODO(crrev.com/c/3413871): We are using self.m.proto.input instead of self.m.json.input
-            # because the fuchsia/sdk recipe puts guitar_config inside of a proto
-            # object. Unfortunately, the json.dumps is unable to serialize the Struct as a dictionary into a Json object.
-            args += ["-guitar-config-json", self.m.proto.input(guitar_config, "JSONPB")]
+            args += ["-guitar-config-json", self.m.json.input(guitar_config)]
         if sdk_mode:
             args.append("-sdk")
         step = self._run(step_name, args)
