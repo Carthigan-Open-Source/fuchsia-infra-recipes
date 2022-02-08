@@ -81,12 +81,12 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
-    "fuchsia/cl_util",
     "fuchsia/fxt",
     "fuchsia/git",
     "fuchsia/gsutil",
     "fuchsia/jiri",
     "fuchsia/macos_sdk",
+    "fuchsia/presubmit_util",
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/subbuild",
@@ -204,9 +204,9 @@ def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
     patchset_num = None
 
     if not external_testing.skip_cl:
-        api.cl_util.gerrit_host = external_testing.gerrit_host
-        api.cl_util.gerrit_project = external_testing.gerrit_project
-        change_info = api.cl_util.create_cl(
+        api.presubmit_util.gerrit_host = external_testing.gerrit_host
+        api.presubmit_util.gerrit_project = external_testing.gerrit_project
+        change_info = api.presubmit_util.create_cl(
             "create CL",
             subject="[test] Dryrun SDK version %s" % sdk_id,
             file_edits=[
@@ -244,7 +244,7 @@ def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
                 }
             build_ids = [
                 b.id
-                for b in api.cl_util.trigger_tryjobs(
+                for b in api.presubmit_util.trigger_tryjobs(
                     "trigger tryjobs",
                     change_num=change_num,
                     patchset_num=patchset_num,
@@ -254,7 +254,7 @@ def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
                 )
             ]
         else:
-            api.cl_util.trigger_cq(
+            api.presubmit_util.trigger_cq(
                 "trigger CQ+1",
                 change_num=change_num,
                 dry_run=True,
@@ -268,7 +268,7 @@ def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
             # tryjobs, not when we have triggered the tryjobs explicitly.
             if not external_testing.trigger_tryjobs:
                 api.time.sleep(external_testing.tryjobs_wait_secs)
-            api.cl_util.collect_tryjobs(
+            api.presubmit_util.collect_tryjobs(
                 "collect tryjobs",
                 change_num=change_num,
                 patchset_num=patchset_num,
@@ -282,7 +282,7 @@ def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
             )
     finally:
         if change_num:
-            api.cl_util.abandon_cl("abandon CL", change_num=change_num)
+            api.presubmit_util.abandon_cl("abandon CL", change_num=change_num)
 
 
 # TODO(fxbug.dev/90091): Deprecate tap_testing for fxt_tests.
@@ -1013,7 +1013,7 @@ def GenTests(api):
             ),
         )
         + ci_subbuilds
-        + api.cl_util.create_cl(
+        + api.presubmit_util.create_cl(
             "run external tests.create CL",
             test_data={
                 "number": 123456,
@@ -1021,7 +1021,7 @@ def GenTests(api):
                 "revisions": {"foo": {"number": 1}},
             },
         )
-        + api.cl_util.collect_tryjobs(
+        + api.presubmit_util.collect_tryjobs(
             "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
         )
     )
@@ -1050,7 +1050,7 @@ def GenTests(api):
             ),
         )
         + ci_subbuilds
-        + api.cl_util.create_cl(
+        + api.presubmit_util.create_cl(
             "run external tests.create CL",
             test_data={
                 "number": 123456,
@@ -1058,10 +1058,10 @@ def GenTests(api):
                 "revisions": {"foo": {"number": 1}},
             },
         )
-        + api.cl_util.trigger_tryjobs(
+        + api.presubmit_util.trigger_tryjobs(
             "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
         )
-        + api.cl_util.collect_tryjobs(
+        + api.presubmit_util.collect_tryjobs(
             "run external tests.collect tryjobs", tryjob_msgs=tryjob_msgs
         )
     )
@@ -1077,10 +1077,10 @@ def GenTests(api):
             ),
         )
         + ci_subbuilds
-        + api.cl_util.trigger_tryjobs(
+        + api.presubmit_util.trigger_tryjobs(
             "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
         )
-        + api.cl_util.collect_tryjobs(
+        + api.presubmit_util.collect_tryjobs(
             "run external tests.collect tryjobs", tryjob_msgs=tryjob_msgs
         )
     )

@@ -11,7 +11,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::cl_util]/resources/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::presubmit_util]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -127,7 +127,8 @@
       "123456",
       "-wait",
       "-timeout",
-      "3600s"
+      "3600s",
+      "-dryrun"
     ],
     "name": "trigger CQ"
   },
@@ -531,6 +532,20 @@
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@",
       "@@@STEP_WARNINGS@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version/cl-util",
+      "abandon-cl",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-change-num",
+      "123456"
+    ],
+    "infra_step": true,
+    "name": "abandon CL"
   },
   {
     "name": "$result"

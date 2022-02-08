@@ -13,15 +13,11 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 
 
-class CLUtilApi(recipe_api.RecipeApi):
-    """APIs for manipulating CLs.
-
-    TODO(atyfto): Rename this module as it's being generalized to work for
-    non-CL-based presubmits.
-    """
+class PresubmitUtilApi(recipe_api.RecipeApi):
+    """APIs for running presubmit tests in external projects."""
 
     def __init__(self, *args, **kwargs):
-        super(CLUtilApi, self).__init__(*args, **kwargs)
+        super(PresubmitUtilApi, self).__init__(*args, **kwargs)
         self.gerrit_host = None
         self.gerrit_project = None
 
@@ -262,7 +258,7 @@ class CLUtilApi(recipe_api.RecipeApi):
         assert self.gerrit_host
         assert self.gerrit_project
         cmd = [
-            self._cl_util_tool,
+            self._presubmit_util_tool,
             subcmd_name,
             "-gerrit-host",
             self.gerrit_host,
@@ -272,5 +268,5 @@ class CLUtilApi(recipe_api.RecipeApi):
         return self.m.step(step_name, cmd, infra_step=infra_step)
 
     @cached_property
-    def _cl_util_tool(self):
+    def _presubmit_util_tool(self):
         return self.m.ensure_tool("cl-util", self.resource("tool_manifest.json"))

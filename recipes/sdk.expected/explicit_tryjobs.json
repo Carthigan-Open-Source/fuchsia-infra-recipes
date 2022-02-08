@@ -1980,7 +1980,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::cl_util]/resources/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::presubmit_util]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
