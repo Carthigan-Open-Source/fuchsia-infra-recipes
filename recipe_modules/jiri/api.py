@@ -424,7 +424,6 @@ class JiriApi(recipe_api.RecipeApi):
         rebase=False,
         rebase_branch="",
         rebase_revision="",
-        cherrypick=False,
     ):
         """Patches in a CL to the current workspace.
 
@@ -438,7 +437,6 @@ class JiriApi(recipe_api.RecipeApi):
             rebase_revision after downloading it.
           rebase_branch (str): The branch on which to rebase.
           rebase_revision (str): The revision on which to rebase.
-          cherrypick (bool): Cherrypick instead of check out.
 
         Raises:
           RebaseError: If the command failed due to being unable to rebase the
@@ -461,8 +459,6 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-rebase-branch", rebase_branch])
         if rebase_revision:  # pragma: no cover
             cmd.extend(["-rebase-revision", rebase_revision])
-        if cherrypick:  # pragma: no cover
-            cmd.extend(["-cherry-pick=true"])
         cmd.extend([ref])
 
         step_result = self._run(
