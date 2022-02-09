@@ -690,7 +690,7 @@
       "config",
       "--null",
       "--file",
-      ".gitmodules",
+      "../.gitmodules",
       "--get",
       "submodule.a.path"
     ],
@@ -721,7 +721,7 @@
       "git",
       "config",
       "--file",
-      ".gitmodules",
+      "../.gitmodules",
       "--remove-section",
       "submodule.a"
     ],
@@ -752,7 +752,7 @@
       "config",
       "--null",
       "--file",
-      ".gitmodules",
+      "../.gitmodules",
       "--get",
       "submodule.b.path"
     ],
@@ -783,7 +783,7 @@
       "git",
       "config",
       "--file",
-      ".gitmodules",
+      "../.gitmodules",
       "--remove-section",
       "submodule.b"
     ],
@@ -901,7 +901,7 @@
       "-j=8",
       "--generate-script",
       "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super/setup.sh",
-      ".gitmodules"
+      "../.gitmodules"
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
     "name": "jiri generate-gitmodules"

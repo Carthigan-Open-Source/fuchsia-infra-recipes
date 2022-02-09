@@ -72,7 +72,7 @@ def RunSteps(api, props):
                 submodule_path = api.git.config(
                     "--null",
                     "--file",
-                    ".gitmodules",
+                    "../.gitmodules",
                     "--get",
                     submodule_config,
                     step_name="get submodule path",
@@ -92,7 +92,7 @@ def RunSteps(api, props):
                 submodule_section_name = submodule_config[: -len(".path")]
                 api.git.config(
                     "--file",
-                    ".gitmodules",
+                    "../.gitmodules",
                     "--remove-section",
                     submodule_section_name,
                     step_name="remove section %s" % submodule_section_name,
@@ -103,7 +103,7 @@ def RunSteps(api, props):
         # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
         generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
         api.jiri.generate_gitmodules(
-            ".gitmodules",
+            "../.gitmodules",
             generate_script=generate_script_path,
             redirect_root=not props.preserve_root,
         )
