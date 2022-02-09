@@ -469,6 +469,23 @@ class _GNResults(object):
             test_data=["generated_header.h"],
         )
 
+    @cached_property
+    def sdk_archives(self):
+        """Returns a list of absolute paths to the SDK archives."""
+        archives = self._api.file.read_json(
+            "read sdk_archives.json",
+            self.build_dir.join("sdk_archives.json"),
+            test_data=[{"path": "sdk_archives/foo_sdk.tar.gz"}],
+        )
+        return [
+            self._api.path.abs_to_path(
+                self._api.path.realpath(
+                    self.build_dir.join(archive["path"].lstrip("/"))
+                )
+            )
+            for archive in archives
+        ]
+
     def tool(self, name, cpu="x64", os=None, mock_for_tests=True):
         """Returns the path to the specified tool provided from the tool_paths
         manifest.

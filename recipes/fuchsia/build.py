@@ -308,22 +308,24 @@ def postprocess_build(
 
     # In SDK subbuild mode, upload SDK archive and ninja targets to CAS.
     if spec.build.sdk_subbuild:
-        sdk_archive_path = build_results.build_dir.join("sdk", "archive")
         upload_paths = []
-        # TODO(olivernewman): Move this target filtering logic into `fint build`.
-        sdk_ninja_targets = [
-            target
-            for target in build_results.fint_build_artifacts.built_targets
-            if target.startswith("sdk/archive")
-        ]
-        for ninja_target in sdk_ninja_targets:
-            upload_paths.append(build_results.build_dir.join(*ninja_target.split("/")))
-        sdk_archive_digest = api.cas_util.upload(
-            sdk_archive_path, upload_paths, step_name=SDK_ARCHIVE_STEP_NAME
-        )
-        api.step.active_result.presentation.properties[
-            SDK_ARCHIVE_OUTPUT_KEY
-        ] = sdk_archive_digest
+        for archive in build_results.gn_results.sdk_archives:
+            api.path.mock_add_paths(archive)
+            # TODO(fxbug.dev/92108): It will be safe to assume all archives are
+            # built after sdk builders are migrated to build the high-level sdk
+            # archives target.
+            if api.path.exists(archive):
+                upload_paths.append(archive)
+        if upload_paths:
+            sdk_archive_digest = api.cas_util.upload(
+                # Assumes all SDK archives are in the same directory.
+                api.path.dirname(upload_paths[0]),
+                upload_paths,
+                step_name=SDK_ARCHIVE_STEP_NAME,
+            )
+            api.step.active_result.presentation.properties[
+                SDK_ARCHIVE_OUTPUT_KEY
+            ] = sdk_archive_digest
 
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket

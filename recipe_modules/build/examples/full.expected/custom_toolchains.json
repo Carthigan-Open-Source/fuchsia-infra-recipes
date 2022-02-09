@@ -999,6 +999,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/out/not-default/sdk_archives.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read sdk_archives.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@sdk_archives.json@[@@@",
+      "@@@STEP_LOG_LINE@sdk_archives.json@  {@@@",
+      "@@@STEP_LOG_LINE@sdk_archives.json@    \"path\": \"sdk_archives/foo_sdk.tar.gz\"@@@",
+      "@@@STEP_LOG_LINE@sdk_archives.json@  }@@@",
+      "@@@STEP_LOG_LINE@sdk_archives.json@]@@@",
+      "@@@STEP_LOG_END@sdk_archives.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/zbi_tests.json",
       "/path/to/tmp/"
     ],
