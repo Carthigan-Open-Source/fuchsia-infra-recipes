@@ -51,7 +51,7 @@ def RunSteps(api, props):
                     "--name-only",
                     "--null",
                     "--file",
-                    ".gitmodules",
+                    "../.gitmodules",
                     "--get-regexp",
                     "submodule.*path",
                     step_name="get submodule configs",

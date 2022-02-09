@@ -662,7 +662,7 @@
       "--name-only",
       "--null",
       "--file",
-      ".gitmodules",
+      "../.gitmodules",
       "--get-regexp",
       "submodule.*path"
     ],
