@@ -759,12 +759,7 @@ def GenTests(api):
     yield (
         test("sdk", tryjob=False)
         + properties(run_tests=False, sdk_subbuild=True, sdk_id="sdk-id")
-        + api.build.fint_build_artifacts(
-            built_targets=[
-                "sdk/archive/core.tar.gz",
-                "sdk/archive/fuchsia_dart.tar.gz",
-            ],
-        )
+        + api.build.fint_build_artifacts()
     )
 
     cq_perfcompare_test = (
