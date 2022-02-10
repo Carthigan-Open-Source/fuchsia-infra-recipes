@@ -122,7 +122,11 @@ def RunSteps(api, repository, revision, platform, version, components):
             pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", version)
             if platform.startswith("linux"):
-                pkgs.add_package("fuchsia/sysroot/%s" % platform, "latest", "sysroot")
+                pkgs.add_package(
+                    "fuchsia/third_party/sysroot/linux",
+                    "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
+                    "sysroot",
+                )
             if platform.startswith("fuchsia"):
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             api.cipd.ensure(cipd_dir, pkgs)
