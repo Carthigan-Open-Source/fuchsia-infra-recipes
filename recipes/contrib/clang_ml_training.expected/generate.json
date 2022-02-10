@@ -1040,7 +1040,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate for linux-amd64.tensorflow headers for linux-amd64",
+    "name": "generate for linux-amd64.copy tensorflow headers",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/linux-amd64/tensorflow/xla_aot_runtime_src"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for linux-amd64.copy xla_aot_runtime_src",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1215,7 +1244,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate for linux-arm64.tensorflow headers for linux-arm64",
+    "name": "generate for linux-arm64.copy tensorflow headers",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/linux-arm64/tensorflow/xla_aot_runtime_src"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for linux-arm64.copy xla_aot_runtime_src",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1390,7 +1448,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate for mac-amd64.tensorflow headers for mac-amd64",
+    "name": "generate for mac-amd64.copy tensorflow headers",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/mac-amd64/tensorflow/xla_aot_runtime_src"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for mac-amd64.copy xla_aot_runtime_src",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1565,7 +1652,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate for mac-arm64.tensorflow headers for mac-arm64",
+    "name": "generate for mac-arm64.copy tensorflow headers",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/mac-arm64/tensorflow/xla_aot_runtime_src"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for mac-arm64.copy xla_aot_runtime_src",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1740,7 +1856,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate for windows-amd64.tensorflow headers for windows-amd64",
+    "name": "generate for windows-amd64.copy tensorflow headers",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/windows-amd64/tensorflow/xla_aot_runtime_src"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for windows-amd64.copy xla_aot_runtime_src",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1915,7 +2060,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate for windows-arm64.tensorflow headers for windows-arm64",
+    "name": "generate for windows-arm64.copy tensorflow headers",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/windows-arm64/tensorflow/xla_aot_runtime_src"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for windows-arm64.copy xla_aot_runtime_src",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

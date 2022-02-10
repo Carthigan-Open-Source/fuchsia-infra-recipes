@@ -493,9 +493,14 @@ absl-py==0.11.0
 
             tensorflow_aot_dir = api.path.abs_to_path(tensorflow_aot_path)
             api.file.copytree(
-                "tensorflow headers for %s" % platform,
+                "copy tensorflow headers",
                 tensorflow_aot_dir.join("include"),
                 inliner_model_dir.join("tensorflow", "include"),
+            )
+            api.file.copytree(
+                "copy xla_aot_runtime_src",
+                tensorflow_aot_dir.join("xla_aot_runtime_src"),
+                inliner_model_dir.join("tensorflow", "xla_aot_runtime_src"),
             )
 
             api.cas.archive("archive %s" % platform, inliner_model_dir)
