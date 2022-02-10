@@ -93,7 +93,6 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             [cipd_dir.join("bin", "cmake")]
             + ["-DCMAKE_BUILD_TYPE=Release"]
             + [slashes(api, option.format(**arguments)) for option in options]
-            + (["-DAMD64=ON"] if not api.platform.is_win else [])
             + [src_dir],
         )
         api.step(

@@ -1513,7 +1513,6 @@
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-      "-DAMD64=ON",
       "[START_DIR]/zlib/src"
     ],
     "cwd": "[START_DIR]/zlib/build",
