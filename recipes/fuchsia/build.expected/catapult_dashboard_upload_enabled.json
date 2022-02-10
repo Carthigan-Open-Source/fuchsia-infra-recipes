@@ -23,7 +23,8 @@
       "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"fint_params/core.textproto\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"run_tests\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"upload_results\": true, @@@",
-      "@@@STEP_LOG_LINE@properties@      \"stats_gcs_bucket\": \"fuchsia-infra\"@@@",
+      "@@@STEP_LOG_LINE@properties@      \"stats_gcs_bucket\": \"fuchsia-infra\", @@@",
+      "@@@STEP_LOG_LINE@properties@      \"assembly_artifacts_cipd_package\": \"fuchsia/assembly-inputs/core.x64\"@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"test\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"pave\": true, @@@",
@@ -2575,6 +2576,194 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@blobstats@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/blobstats@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/cipd_assembly_artifacts.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.read cipd_assembly_artifacts.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@[@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@  {@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@    \"path\": \"obj/assembly_inputs.json\"@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@]@@@",
+      "@@@STEP_LOG_END@cipd_assembly_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/obj/assembly_inputs.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.read obj/assembly_inputs.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@[@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@  {@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@    \"destination\": \"host_x64/tool\",@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@    \"source\": \"host_x64/tool\"@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@  },@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@  {@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@    \"destination\": \"prebuilt/other-tool\",@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@    \"source\": \"../../prebuilt/other-tool\"@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@  }@@@",
+      "@@@STEP_LOG_LINE@assembly_inputs.json@]@@@",
+      "@@@STEP_LOG_END@assembly_inputs.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
+      "--link-json",
+      "{\"[START_DIR]/fuchsia/out/not-default/host_x64/tool\": [\"[CLEANUP]/assembly-artifacts_tmp_1/host_x64/tool\"], \"[START_DIR]/fuchsia/prebuilt/other-tool\": [\"[CLEANUP]/assembly-artifacts_tmp_1/prebuilt/other-tool\"]}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.create links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/assembly-inputs/core.x64\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/assembly-inputs/core.x64",
+      "-tag",
+      "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.cipd.cipd search fuchsia/assembly-inputs/core.x64 git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/assembly-inputs.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/assembly-inputs/core.x64\", \"root\": \"[CLEANUP]/assembly-artifacts_tmp_1\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
+      "-metadata",
+      "bbid:8945511751514863184",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.cipd.create fuchsia/assembly-inputs/core.x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/assembly-inputs/core.x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/assembly-inputs/core.x64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

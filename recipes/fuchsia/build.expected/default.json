@@ -1968,7 +1968,7 @@
   },
   {
     "cmd": [],
-    "name": "publish assembly artifacts to cipd"
+    "name": "publish assembly artifacts"
   },
   {
     "cmd": [
@@ -1994,7 +1994,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts to cipd.read cipd_assembly_artifacts.json",
+    "name": "publish assembly artifacts.read cipd_assembly_artifacts.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@cipd_assembly_artifacts.json@[@@@",
@@ -2029,7 +2029,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts to cipd.read obj/assembly_inputs.json",
+    "name": "publish assembly artifacts.read obj/assembly_inputs.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@assembly_inputs.json@[@@@",
@@ -2066,14 +2066,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts to cipd.create links",
+    "name": "publish assembly artifacts.create links",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "publish assembly artifacts to cipd.cipd",
+    "name": "publish assembly artifacts.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@git_revision@\"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@",
@@ -2103,7 +2103,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts to cipd.cipd.cipd search fuchsia/assembly-inputs/core.x64 git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
+    "name": "publish assembly artifacts.cipd.cipd search fuchsia/assembly-inputs/core.x64 git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2141,7 +2141,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts to cipd.cipd.create fuchsia/assembly-inputs/core.x64",
+    "name": "publish assembly artifacts.cipd.create fuchsia/assembly-inputs/core.x64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
