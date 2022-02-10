@@ -343,9 +343,12 @@ def RunSteps(
                 "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
                 "linux",
             )
-            if use_inliner_model:
+            if use_inliner_model and not target_platform in [
+                "linux-arm64",
+                "mac-arm64",
+            ]:
                 pkgs.add_package(
-                    "fuchsia/model/inlining/${platform}", "latest", "model"
+                    "fuchsia/model/inlining/%s" % target_platform, "latest", "model"
                 )
             if use_breakpad:
                 pkgs.add_package(
@@ -717,9 +720,7 @@ def RunSteps(
                 ]
             )
 
-        if use_inliner_model and not (
-            api.platform.arch == "arm" and api.platform.bits == 64
-        ):
+        if use_inliner_model and not target_platform in ["linux-arm64", "mac-arm64"]:
             venv_dir = api.path["start_dir"].join("tensorflow-venv")
             tensorflow_path = api.step(
                 "get tensorflow",
