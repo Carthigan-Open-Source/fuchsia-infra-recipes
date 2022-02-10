@@ -222,6 +222,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         checkout_dir=self.m.context.cwd or self.m.path["start_dir"],
                         filenames=filenames,
                     )
+
+            # TODO(fxbug.dev/82386): Move most analyzer logic into staticlints.
+            if "staticlints" in enabled_analyzers:
+                # staticlints runs on all files at once.
+                self._run_staticlints(filenames)
+
             for filename in filenames:
                 analyzers = self._analyzers_for_file(filename, enabled_analyzers)
                 if not analyzers:
@@ -348,6 +354,41 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             for analyzer_func in self._ext_to_analyzers.get(ext, [])
             if _analyzer_name(analyzer_func) in enabled_analyzers
         ]
+
+    def _run_staticlints(self, filenames):
+        assert self.checkout
+        step = self.m.step(
+            "run staticlints",
+            [
+                self.build_results.tool("staticlints"),
+                "-checkout-dir",
+                self.checkout.root_dir,
+                "-build-dir",
+                self.build_results.build_dir,
+                "-files-json",
+                self.m.json.input([{"path": f} for f in filenames]),
+                "-output-json",
+                # If the command fails then the output might be empty, so don't
+                # assume it's valid JSON.
+                self.m.raw_io.output(),
+            ],
+            # We don't want to raise an exception until after emitting any
+            # comments. As of 2022-02 the Tricium service ignores comments from
+            # failed builds, but that is likely to change in the future so we do
+            # want to make a best effort at emitting comments even if some
+            # analysis steps fail.
+            ok_ret="any",
+        )
+        findings = []
+        if step.raw_io.output.strip():
+            findings = self.m.json.loads(step.raw_io.output)
+        for finding in findings:
+            # staticlints emits JSON objects whose fields correspond exactly to
+            # those of the Tricium comment schema.
+            self.m.tricium.add_comment(**finding)
+        if step.retcode:
+            step.presentation.status = self.m.step.FAILURE
+            self.m.step.raise_on_failure(step)
 
     @contextmanager
     def _diff_format(self, category, filename, cmd_format="fx format-code --files=%s"):
