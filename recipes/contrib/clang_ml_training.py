@@ -34,7 +34,9 @@ PLATFORM_TO_TARGET = {
     "linux-amd64": "x86_64-unknown-linux-gnu",
     "linux-arm64": "aarch64-unknown-linux-gnu",
     "mac-amd64": "x86_64-apple-darwin",
+    "mac-arm64": "arm64-apple-darwin",
     "windows-amd64": "x86_64-pc-windows-msvc",
+    "windows-arm64": "aarch64-pc-windows-msvc",
 }
 
 
@@ -450,31 +452,29 @@ absl-py==0.11.0
             {"git_revision": props.fuchsia_git_revision},
         )
 
-    with api.step.nest("generate"):
-        venv_dir = api.path["start_dir"].join("tensorflow-venv")
-        tensorflow_aot_path = api.step(
-            "get tensorflow",
-            cmd=[
-                "python",
-                "-u",
-                api.resource("get_tensorflow.py"),
-                "-vpython-root",
-                venv_dir,
-            ],
-            stdout=api.raw_io.output_text(name="tensorflow-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                "%s" % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
-            ),
-        ).stdout.strip()
-        tensorflow_aot_compiler = (
-            tensorflow_aot_path + "/../../../../bin/saved_model_cli"
-        )
+    venv_dir = api.path["start_dir"].join("tensorflow-venv")
+    tensorflow_aot_path = api.step(
+        "get tensorflow",
+        cmd=[
+            "python",
+            "-u",
+            api.resource("get_tensorflow.py"),
+            "-vpython-root",
+            venv_dir,
+        ],
+        stdout=api.raw_io.output_text(name="tensorflow-path", add_output_log=True),
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+            "%s" % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
+        ),
+    ).stdout.strip()
+    tensorflow_aot_compiler = tensorflow_aot_path + "/../../../../bin/saved_model_cli"
 
-        # TODO(phosek): We would ideally read the targets from Jiri manifest as:
-        # for platform in package_data[0]["platforms"]:
-        #     if not platform in PLATFORM_TO_TARGET:
-        #         continue
-        for platform in sorted(PLATFORM_TO_TARGET.keys()):
+    # TODO(phosek): We would ideally read the targets from Jiri manifest as:
+    # for platform in package_data[0]["platforms"]:
+    #     if not platform in PLATFORM_TO_TARGET:
+    #         continue
+    for platform in sorted(PLATFORM_TO_TARGET.keys()):
+        with api.step.nest("generate for %s" % platform):
             inliner_model_dir = api.path["start_dir"].join("inliner_model", platform)
             api.step(
                 "aot_compile for %s" % platform,

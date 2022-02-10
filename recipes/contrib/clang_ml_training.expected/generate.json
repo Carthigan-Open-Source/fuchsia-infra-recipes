@@ -958,10 +958,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "generate"
-  },
-  {
     "cmd": [
       "python",
       "-u",
@@ -981,12 +977,15 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.get tensorflow",
+    "name": "get tensorflow",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[tensorflow-path]@[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
       "@@@STEP_LOG_END@raw_io.output_text[tensorflow-path]@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "generate for linux-amd64"
   },
   {
     "cmd": [
@@ -1012,7 +1011,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.aot_compile for linux-amd64",
+    "name": "generate for linux-amd64.aot_compile for linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1041,7 +1040,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.tensorflow headers for linux-amd64",
+    "name": "generate for linux-amd64.tensorflow headers for linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1070,7 +1069,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.archive linux-amd64",
+    "name": "generate for linux-amd64.archive linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -1078,7 +1077,7 @@
   },
   {
     "cmd": [],
-    "name": "generate.cipd",
+    "name": "generate for linux-amd64.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@git_revision@\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
@@ -1108,7 +1107,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.cipd.cipd search fuchsia/model/inlining/linux-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "generate for linux-amd64.cipd.cipd search fuchsia/model/inlining/linux-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1146,7 +1145,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.cipd.create fuchsia/model/inlining/linux-amd64",
+    "name": "generate for linux-amd64.cipd.create fuchsia/model/inlining/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1158,6 +1157,10 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "generate for linux-arm64"
   },
   {
     "cmd": [
@@ -1183,7 +1186,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.aot_compile for linux-arm64",
+    "name": "generate for linux-arm64.aot_compile for linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1212,7 +1215,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.tensorflow headers for linux-arm64",
+    "name": "generate for linux-arm64.tensorflow headers for linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1241,7 +1244,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.archive linux-arm64",
+    "name": "generate for linux-arm64.archive linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -1249,7 +1252,7 @@
   },
   {
     "cmd": [],
-    "name": "generate.cipd (2)",
+    "name": "generate for linux-arm64.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@git_revision@\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
@@ -1279,7 +1282,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.cipd (2).cipd search fuchsia/model/inlining/linux-arm64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "generate for linux-arm64.cipd.cipd search fuchsia/model/inlining/linux-arm64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1317,7 +1320,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.cipd (2).create fuchsia/model/inlining/linux-arm64",
+    "name": "generate for linux-arm64.cipd.create fuchsia/model/inlining/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1329,6 +1332,10 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "generate for mac-amd64"
   },
   {
     "cmd": [
@@ -1354,7 +1361,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.aot_compile for mac-amd64",
+    "name": "generate for mac-amd64.aot_compile for mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1383,7 +1390,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.tensorflow headers for mac-amd64",
+    "name": "generate for mac-amd64.tensorflow headers for mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1412,7 +1419,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.archive mac-amd64",
+    "name": "generate for mac-amd64.archive mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -1420,7 +1427,7 @@
   },
   {
     "cmd": [],
-    "name": "generate.cipd (3)",
+    "name": "generate for mac-amd64.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@git_revision@\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
@@ -1450,7 +1457,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.cipd (3).cipd search fuchsia/model/inlining/mac-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "generate for mac-amd64.cipd.cipd search fuchsia/model/inlining/mac-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1488,7 +1495,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.cipd (3).create fuchsia/model/inlining/mac-amd64",
+    "name": "generate for mac-amd64.cipd.create fuchsia/model/inlining/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1500,6 +1507,185 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "generate for mac-arm64"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/../../../../bin/saved_model_cli",
+      "aot_compile_cpu",
+      "--multithreading=false",
+      "--dir=[START_DIR]/model/saved_policy",
+      "--tag_set=serve",
+      "--signature_def_key=action",
+      "--output_prefix=[START_DIR]/inliner_model/mac-arm64/InlinerSizeModel",
+      "--cpp_class=llvm::InlinerSizeModel",
+      "--target_triple=arm64-apple-darwin"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for mac-arm64.aot_compile for mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
+      "[START_DIR]/inliner_model/mac-arm64/tensorflow/include"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for mac-arm64.tensorflow headers for mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths",
+      "[START_DIR]/inliner_model/mac-arm64:."
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for mac-arm64.archive mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate for mac-arm64.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/model/inlining/mac-arm64\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/model/inlining/mac-arm64",
+      "-tag",
+      "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for mac-arm64.cipd.cipd search fuchsia/model/inlining/mac-arm64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/mac-arm64\", \"root\": \"[START_DIR]/inliner_model/mac-arm64\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-metadata",
+      "bbid:8945511751514863184",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for mac-arm64.cipd.create fuchsia/model/inlining/mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining/mac-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate for windows-amd64"
   },
   {
     "cmd": [
@@ -1525,7 +1711,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.aot_compile for windows-amd64",
+    "name": "generate for windows-amd64.aot_compile for windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1554,7 +1740,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.tensorflow headers for windows-amd64",
+    "name": "generate for windows-amd64.tensorflow headers for windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1583,7 +1769,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.archive windows-amd64",
+    "name": "generate for windows-amd64.archive windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -1591,7 +1777,7 @@
   },
   {
     "cmd": [],
-    "name": "generate.cipd (4)",
+    "name": "generate for windows-amd64.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@git_revision@\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
@@ -1621,7 +1807,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.cipd (4).cipd search fuchsia/model/inlining/windows-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "generate for windows-amd64.cipd.cipd search fuchsia/model/inlining/windows-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1659,7 +1845,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.cipd (4).create fuchsia/model/inlining/windows-amd64",
+    "name": "generate for windows-amd64.cipd.create fuchsia/model/inlining/windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1670,6 +1856,181 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/windows-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate for windows-arm64"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/../../../../bin/saved_model_cli",
+      "aot_compile_cpu",
+      "--multithreading=false",
+      "--dir=[START_DIR]/model/saved_policy",
+      "--tag_set=serve",
+      "--signature_def_key=action",
+      "--output_prefix=[START_DIR]/inliner_model/windows-arm64/InlinerSizeModel",
+      "--cpp_class=llvm::InlinerSizeModel",
+      "--target_triple=aarch64-pc-windows-msvc"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for windows-arm64.aot_compile for windows-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
+      "[START_DIR]/inliner_model/windows-arm64/tensorflow/include"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for windows-arm64.tensorflow headers for windows-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths",
+      "[START_DIR]/inliner_model/windows-arm64:."
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for windows-arm64.archive windows-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate for windows-arm64.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/model/inlining/windows-arm64\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/model/inlining/windows-arm64",
+      "-tag",
+      "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for windows-arm64.cipd.cipd search fuchsia/model/inlining/windows-arm64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/windows-arm64\", \"root\": \"[START_DIR]/inliner_model/windows-arm64\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "-metadata",
+      "bbid:8945511751514863184",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate for windows-arm64.cipd.create fuchsia/model/inlining/windows-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining/windows-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/windows-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
