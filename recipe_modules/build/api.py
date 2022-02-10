@@ -92,7 +92,6 @@ class _FuchsiaBuildResults(object):
     images = attr.ib(factory=list)
     archives = attr.ib(factory=list)
     _size_check_failed = attr.ib(init=False, default=False)
-    ninja_targets = attr.ib(factory=list)
     zedboot_images = attr.ib(factory=list)
     zbi_test_qemu_kernel_images = attr.ib(factory=dict)
     fint_build_artifacts = attr.ib(
@@ -977,7 +976,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 # be any affected tests even in CQ with changed files. But it's
                 # simplest if we just configure the mock affected tests here.
                 affected_tests=["test1", "test2"] if checkout.changed_files() else [],
-                built_targets=["target1", "target2"],
                 built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
             ),
         )
@@ -1061,7 +1059,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gn_results=gn_results,
             images=artifacts_dict["built_images"],
             archives=artifacts_dict["built_archives"],
-            ninja_targets=artifacts_dict["built_targets"],
             zedboot_images=artifacts_dict["built_zedboot_images"],
             zbi_test_qemu_kernel_images=artifacts_dict["zbi_test_qemu_kernel_images"],
             fint_build_artifacts=fint_build_artifacts,
