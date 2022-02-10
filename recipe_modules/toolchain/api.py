@@ -18,6 +18,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         "linux-amd64": "x86_64-unknown-linux-gnu",
         "linux-arm64": "aarch64-unknown-linux-gnu",
         "mac-amd64": "x86_64-apple-darwin",
+        "mac-arm64": "arm64-apple-darwin",
         "windows-amd64": "x86_64-pc-windows-msvc",
     }
 

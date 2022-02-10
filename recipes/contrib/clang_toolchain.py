@@ -65,6 +65,7 @@ PROPERTIES = {
     "enable_assertions": Property(kind=bool, help="Enable assertions", default=False),
     "enable_backtraces": Property(kind=bool, help="Enable backtraces", default=False),
     "use_inliner_model": Property(kind=bool, help="Use inliner model", default=True),
+    "upload_package": Property(kind=bool, help="Upload package to CIPD", default=None),
     "builders": Property(
         kind=dict,
         help="Mapping from platform name to list of builders to trigger",
@@ -279,6 +280,7 @@ def RunSteps(
     enable_assertions,
     enable_backtraces,
     use_inliner_model,
+    upload_package,
     builders,
 ):
     use_goma = (
@@ -298,6 +300,8 @@ def RunSteps(
     if enable_lto is None:
         if not do_2stage:
             enable_lto = False
+    if upload_package is None:
+        upload_package = api.buildbucket.builder_id.bucket == "prod"
 
     host_platform = api.cipd_util.platform_name
     target_platform = platform or host_platform
@@ -914,7 +918,7 @@ def RunSteps(
 
     digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
-    if api.buildbucket.builder_id.bucket == "prod":
+    if upload_package:
         # The published package has the same name for every platform.
         api.cipd_util.upload_package(
             "fuchsia/third_party/clang/%s" % target_platform,
@@ -926,7 +930,7 @@ def RunSteps(
         )
 
     # TODO(phosek): move this logic to clang_trigger.py recipe.
-    if not target_platform in ["linux-arm64", "windows-amd64"]:
+    if not target_platform in ["linux-arm64", "mac-arm64", "windows-amd64"]:
         # Do a full integration build. This will use the just-built toolchain
         # to build all of Fuchsia to check whether there are any regressions.
         api.toolchain.trigger_build(
@@ -1000,6 +1004,20 @@ def GenTests(api):
         + api.properties(
             platform="linux-arm64", use_inliner_model=True, builders=builders
         )
+    )
+
+    yield (
+        api.status_check.test("mac_arm64")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="prod",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("mac")
+        + api.platform.arch("arm")
+        + api.platform.bits(64)
+        + api.properties(platform="mac-arm64", upload_package=False, builders=builders)
     )
 
     yield (
