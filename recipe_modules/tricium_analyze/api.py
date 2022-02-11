@@ -370,7 +370,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 "-output-json",
                 # If the command fails then the output might be empty, so don't
                 # assume it's valid JSON.
-                self.m.raw_io.output(),
+                self.m.raw_io.output(add_output_log=True),
             ],
             # We don't want to raise an exception until after emitting any
             # comments. As of 2022-02 the Tricium service ignores comments from

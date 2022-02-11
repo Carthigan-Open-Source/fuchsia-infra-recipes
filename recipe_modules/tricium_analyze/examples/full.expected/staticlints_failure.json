@@ -3765,6 +3765,8 @@
     },
     "name": "run staticlints",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output@[{\"category\": \"somelinter/undefined-variable\", \"message\": \"undefined variable 'x'\", \"path\": \"\"}]@@@",
+      "@@@STEP_LOG_END@raw_io.output@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

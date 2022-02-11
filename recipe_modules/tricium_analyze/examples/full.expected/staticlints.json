@@ -3763,7 +3763,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run staticlints"
+    "name": "run staticlints",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output@[{\"category\": \"somelinter/undefined-variable\", \"end_char\": 7, \"end_line\": 5, \"message\": \"undefined variable 'x'\", \"path\": \"path/to/file.cc\", \"start_char\": 3, \"start_line\": 5}]@@@",
+      "@@@STEP_LOG_END@raw_io.output@@@"
+    ]
   },
   {
     "cmd": [],
