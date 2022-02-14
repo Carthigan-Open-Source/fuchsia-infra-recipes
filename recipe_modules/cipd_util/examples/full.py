@@ -24,9 +24,9 @@ def RunSteps(api):
     api.cipd_util.upload_package(
         "fuchsia/foo/${platform}",
         source_dir,
-        upload_paths,
-        {"git_revision": "abc1234"},
-        "tools",
+        pkg_paths=upload_paths,
+        search_tag={"git_revision": "abc1234"},
+        repository="https://fuchsia.googlesource.com/tools",
         metadata=[("version", "abc1234"), api.cipd.Metadata("extra_tag", "value")],
     )
 

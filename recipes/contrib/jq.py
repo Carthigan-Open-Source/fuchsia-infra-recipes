@@ -120,8 +120,7 @@ def RunSteps(api, props):
         api.cipd_util.upload_package(
             "fuchsia/third_party/jq/%s" % api.cipd_util.platform_name,
             install_dir,
-            [install_dir],
-            {"git_revision": revision},
+            search_tag={"git_revision": revision},
         )
 
 

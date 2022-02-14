@@ -182,8 +182,8 @@ def RunSteps(api):
         api.cipd_util.upload_package(
             "fuchsia/third_party/ninja/${platform}",
             pkg_dir,
-            [ninja, copied_ninja],
-            {"git_revision": revision},
+            pkg_paths=[ninja, copied_ninja],
+            search_tag={"git_revision": revision},
             repository=GIT_URL,
             metadata=[("version", ninja_version)],
         )

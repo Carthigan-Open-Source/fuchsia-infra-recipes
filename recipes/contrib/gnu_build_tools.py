@@ -248,8 +248,7 @@ def build(
         api.cipd_util.upload_package(
             "fuchsia/third_party/%s/%s" % (name, api.cipd_util.platform_name),
             install_dir,
-            [install_dir],
-            {"version": version},
+            search_tag={"version": version},
         )
 
     return install_dir

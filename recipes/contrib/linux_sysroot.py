@@ -54,7 +54,6 @@ def RunSteps(api, manifest, remote, fint_params_path):
     api.cipd_util.upload_package(
         PACKAGE,
         sysroot_dir,
-        [sysroot_dir],
         search_tag={"git_revision": commit.id},
         repository=repository,
     )

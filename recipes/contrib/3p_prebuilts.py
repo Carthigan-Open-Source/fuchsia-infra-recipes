@@ -100,7 +100,6 @@ def RunSteps(
             api.cipd_util.upload_package(
                 pkg_name=cipd_pkg_name,
                 pkg_root=output_dir,
-                pkg_paths=[output_dir],
                 search_tag={"git_revision": revision},
             )
 

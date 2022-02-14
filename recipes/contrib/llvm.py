@@ -315,8 +315,7 @@ def RunSteps(api, repository, revision, platform, version, components):
     api.cipd_util.upload_package(
         "fuchsia/third_party/llvm/%s" % platform,
         pkg_dir,
-        [pkg_dir],
-        {"git_revision": revision},
+        search_tag={"git_revision": revision},
         repository=repository,
         metadata=[("version", llvm_version)],
     )

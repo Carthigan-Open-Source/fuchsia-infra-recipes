@@ -58,7 +58,7 @@
       "-metadata",
       "extra_tag:value",
       "-metadata",
-      "git_repository:tools",
+      "git_repository:https://fuchsia.googlesource.com/tools",
       "-metadata",
       "version:abc1234",
       "-json-output",

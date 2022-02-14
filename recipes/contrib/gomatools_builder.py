@@ -133,9 +133,8 @@ def RunSteps(
         api.cipd_util.upload_package(
             package_prefix + "/gomatools/linux-amd64",
             pkg_dir,
-            [pkg_dir],
-            {"git_revision": git_revision},
-            repository,
+            search_tag={"git_revision": git_revision},
+            repository=repository,
         )
     # Build and push docker images
     image_stamp = "git_revision_" + git_revision

@@ -302,7 +302,6 @@ def postprocess_build(
                 api.cipd_util.upload_package(
                     pkg_name=spec.build.assembly_artifacts_cipd_package,
                     pkg_root=tree.root,
-                    pkg_paths=[tree.root],
                     search_tag={"git_revision": checkout.integration_revision},
                 )
             else:

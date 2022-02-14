@@ -82,8 +82,8 @@ def RunSteps(api, props):
     api.cipd_util.upload_package(
         "fuchsia/tools/breakpad/${platform}",
         build_dir,
-        [dump_syms_file],
-        {"git_revision": revision},
+        pkg_paths=[dump_syms_file],
+        search_tag={"git_revision": revision},
         repository=url,
     )
 

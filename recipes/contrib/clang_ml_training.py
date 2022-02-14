@@ -448,8 +448,7 @@ absl-py==0.11.0
         api.cipd_util.upload_package(
             "fuchsia/model/inlining",
             saved_policy_dir,
-            [saved_policy_dir],
-            {"git_revision": props.fuchsia_git_revision},
+            search_tag={"git_revision": props.fuchsia_git_revision},
         )
 
     venv_dir = api.path["start_dir"].join("tensorflow-venv")
@@ -509,8 +508,7 @@ absl-py==0.11.0
                 api.cipd_util.upload_package(
                     "fuchsia/model/inlining/%s" % platform,
                     inliner_model_dir,
-                    [inliner_model_dir],
-                    {"git_revision": props.fuchsia_git_revision},
+                    search_tag={"git_revision": props.fuchsia_git_revision},
                 )
 
 

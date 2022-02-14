@@ -183,8 +183,7 @@ def RunSteps(api):
         api.cipd_util.upload_package(
             "fuchsia/third_party/cmake/${platform}",
             pkg_dir,
-            [pkg_dir],
-            {"git_revision": revision},
+            search_tag={"git_revision": revision},
             repository=GIT_URL,
             metadata=[("version", cmake_version)],
         )

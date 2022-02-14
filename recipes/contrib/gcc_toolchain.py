@@ -463,8 +463,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         api.cipd_util.upload_package(
             "fuchsia/third_party/gcc/${platform}",
             pkg_dir,
-            [pkg_dir],
-            {"git_revision": cipd_git_revision},
+            search_tag={"git_revision": cipd_git_revision},
             repository=cipd_git_repository,
             metadata=[("version", version)],
         )

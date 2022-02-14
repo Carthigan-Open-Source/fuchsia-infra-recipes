@@ -86,8 +86,8 @@ def RunSteps(api, props):
                         api.cipd_util.upload_package(
                             "fuchsia/tools/jiri/%s" % platform,
                             staging_dir,
-                            [staging_dir.join("jiri")],
-                            {"git_revision": revision},
+                            pkg_paths=[staging_dir.join("jiri")],
+                            search_tag={"git_revision": revision},
                             repository=props.remote,
                         )
 

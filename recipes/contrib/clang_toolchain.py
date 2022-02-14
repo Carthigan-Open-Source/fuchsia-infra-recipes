@@ -923,8 +923,7 @@ def RunSteps(
         api.cipd_util.upload_package(
             "fuchsia/third_party/clang/%s" % target_platform,
             pkg_dir,
-            [pkg_dir],
-            {"git_revision": revision},
+            search_tag={"git_revision": revision},
             repository=repository,
             metadata=[("version", clang_version)],
         )

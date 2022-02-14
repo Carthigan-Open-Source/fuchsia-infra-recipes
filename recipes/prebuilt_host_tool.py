@@ -49,8 +49,8 @@ def upload_to_cipd(api, tool, path, remote, revision):
     api.cipd_util.upload_package(
         tool.cipd_package,
         api.path.dirname(path),
-        [path],
-        {"git_revision": revision},
+        pkg_paths=[path],
+        search_tag={"git_revision": revision},
         repository=remote,
         install_mode=None,
         step_name="upload %s to cipd" % tool.name,

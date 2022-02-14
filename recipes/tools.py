@@ -127,8 +127,8 @@ def RunSteps(api, props):
                                     platform,
                                 ),
                                 staging_dir,
-                                [binary_path],
-                                {"git_revision": revision},
+                                pkg_paths=[binary_path],
+                                search_tag={"git_revision": revision},
                                 repository=props.remote,
                             )
                         else:

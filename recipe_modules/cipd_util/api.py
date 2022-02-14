@@ -25,8 +25,8 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
         self,
         pkg_name,
         pkg_root,
-        pkg_paths,
         search_tag,
+        pkg_paths=None,
         repository=None,
         install_mode="copy",
         refs=("latest",),
@@ -43,11 +43,11 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
             pkg_name (basestr): The CIPD package to publish to.
             pkg_root (Path): The absolute path to the parent directory of the
                 package.
-            pkg_paths (list(Path)): A list of Path objects which specify the
-                paths to directories or files to upload.
             search_tag (dict): The tag to search for the CIPD pin with. This
                 should contain one element and be either `git_revision` or
                 `version`.
+            pkg_paths (list(Path)): A list of Path objects which specify the
+                paths to directories or files to upload. Defaults to [pkg_root].
             repository (str or None): The git repository where code for the
                 package lives.
             install_mode (str or None): The install mode for the package.
@@ -63,6 +63,8 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
         Returns:
             The CIPDApi.Pin instance_id.
         """
+        pkg_paths = pkg_paths or [pkg_root]
+
         with self.m.step.nest(step_name) as step:
             if self.m.buildbucket_util.is_tryjob:
                 raise self.m.step.StepFailure(

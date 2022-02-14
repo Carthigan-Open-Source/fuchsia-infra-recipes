@@ -100,7 +100,7 @@ def RunSteps(api):
         api.cipd_util.upload_package(
             FASTBOOT_CIPD_PKG,
             out_bin_dir,
-            upload_paths,
+            pkg_paths=upload_paths,
             search_tag={"git_revision": revision},
             metadata=[("git_branch", ANDROID_SOURCE_BRANCH)],
             repository=repository,

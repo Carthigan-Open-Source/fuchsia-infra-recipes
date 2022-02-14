@@ -63,8 +63,7 @@ def RunSteps(api, props):
         api.cipd_util.upload_package(
             props.cipd_package,
             install_dir,
-            [install_dir],
-            {"git_revision": revision},
+            search_tag={"git_revision": revision},
         )
 
 

@@ -692,8 +692,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
         api.cipd_util.upload_package(
             "fuchsia/third_party/qemu/" + platform,
             install_dir,
-            [install_dir],
-            {"git_revision": revision},
+            search_tag={"git_revision": revision},
             repository=repository,
         )
 
