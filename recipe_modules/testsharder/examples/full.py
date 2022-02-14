@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/testsharder",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -176,7 +177,7 @@ def multiplier_unittests(api):
 
 
 def GenTests(api):
-    def step_data(name="shard test specs", multiply=False, no_tests=False, stdout=None):
+    def shards_data(name="shard test specs", multiply=False, no_tests=False):
         shards = [
             api.testsharder.shard(
                 name="QEMU",
@@ -220,18 +221,30 @@ def GenTests(api):
                     dimensions=dict(device_type="QEMU"),
                 )
             )
-        return api.testsharder.execute(
-            step_name=name, shards=shards, stdout=stdout
-        ) + api.properties(**properties)
+        return api.testsharder.execute(step_name=name, shards=shards) + api.properties(
+            **properties
+        )
 
     yield (
         api.status_check.test("basic")
-        + step_data(stdout="success")
         + api.properties(disabled_device_types=["NUC"])
+        + shards_data()
     )
 
     yield (
-        api.status_check.test("shard_with_multiplied_tests") + step_data(multiply=True)
+        api.status_check.test("failure", status="failure")
+        + api.step_data(
+            "shard test specs",
+            api.raw_io.stream_output_text("something went wrong", stream="stderr"),
+            retcode=1,
+        )
     )
 
-    yield api.status_check.test("no_tests", status="failure") + step_data(no_tests=True)
+    yield (
+        api.status_check.test("shard_with_multiplied_tests")
+        + shards_data(multiply=True)
+    )
+
+    yield (
+        api.status_check.test("no_tests", status="failure") + shards_data(no_tests=True)
+    )

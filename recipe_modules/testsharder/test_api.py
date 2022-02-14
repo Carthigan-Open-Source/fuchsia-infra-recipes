@@ -17,22 +17,17 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         kwargs.setdefault("timeout_secs", 30 * 60)
         return Shard(**kwargs)
 
-    def execute(self, step_name, shards, stdout=None):
+    def execute(self, step_name, shards):
         """Mocks the result from a call to execute.
 
         Args:
           step_name (str): The name of the step to mock.
           shards (seq[Shard]): A sequence of Shard objects that will be mocked in
             as the result for an execute call.
-          stdout (str): The mock stdout of testsharder.
         """
-        kwargs = {}
-        if stdout:
-            kwargs["stdout"] = self.m.raw_io.output_text(stdout)
         return self.step_data(
             step_name,
             self.m.json.output([self._shard_to_dict(shard) for shard in shards]),
-            **kwargs
         )
 
     def _shard_to_dict(self, shard):

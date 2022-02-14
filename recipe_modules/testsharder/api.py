@@ -129,10 +129,6 @@ class TestsharderApi(recipe_api.RecipeApi):
     Shard = Shard
     TestModifier = TestModifier
 
-    def __init__(self, *args, **kwargs):
-        super(TestsharderApi, self).__init__(*args, **kwargs)
-        self._testsharder_path = None
-
     def execute(
         self,
         step_name,
@@ -246,12 +242,29 @@ class TestsharderApi(recipe_api.RecipeApi):
         if pave:
             cmd.append("-pave")
 
-        try:
-            step = self.m.step(step_name, cmd, stdout=self.m.raw_io.output_text())
-        finally:
-            self.m.step.active_result.presentation.step_summary_text = (
-                self.m.step.active_result.stdout
+        step = self.m.step(
+            step_name,
+            cmd,
+            stderr=self.m.raw_io.output_text(add_output_log="on_failure"),
+            ok_ret="any",
+        )
+        if step.retcode > 0:
+            step.presentation.status = self.m.step.FAILURE
+            if not step.stderr.strip():  # pragma: no cover
+                # In the unlikely event that there are no logs to explain the
+                # failure, emit a regular step failure error message.
+                self.m.step.raise_on_failure(step)
+            raise self.m.step.StepFailure(
+                "testsharder failed:\n\n%s"
+                % (
+                    self.m.buildbucket_util.summary_message(
+                        step.stderr,
+                        truncation_message="(truncated, see %s stderr for details)"
+                        % step_name,
+                    )
+                )
             )
+
         shards = []
         for s in step.json.output:
             shard = Shard.from_jsonish(s)

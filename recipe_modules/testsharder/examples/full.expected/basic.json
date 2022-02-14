@@ -36,7 +36,6 @@
     ],
     "name": "shard test specs",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@success@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"deps\": [], @@@",
