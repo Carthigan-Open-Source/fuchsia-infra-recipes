@@ -747,12 +747,9 @@ def upload_core(
                 name="upload %s sdk_id" % update_ref,
             )
 
-        # Upload SDK to CAS in try, such that it may be used by downstream
-        # presubmits.
-        if api.buildbucket_util.is_tryjob:
-            api.cas_util.upload(sdk_dir)
-        # Otherwise upload to CIPD for releases.
-        elif is_release_version:
+        # Upload to CIPD for releases, otherwise upload to CAS such that it may
+        # be used by downstream presubmits.
+        if is_release_version:
             api.cipd_util.upload_package(
                 cipd_pkg_name,
                 sdk_dir,
@@ -762,6 +759,8 @@ def upload_core(
                 refs=update_refs,
                 metadata=cipd_metadata,
             )
+        else:
+            api.cas_util.upload(sdk_dir)
 
 
 def GenTests(api):
