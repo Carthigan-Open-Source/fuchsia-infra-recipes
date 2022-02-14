@@ -28,6 +28,7 @@ DEPS = [
     "fuchsia/gce",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/swarming_retry",
     "fuchsia/testing_requests",
@@ -295,17 +296,17 @@ def postprocess_build(
             for dest, source in build_results.cipd_assembly_artifacts.items():
                 tree.register_link(source, tree.root.join(dest))
             tree.create_links("create links")
-            # Upload artifacts to CAS in try, such that they may be used by
-            # downstream presubmits.
-            if api.buildbucket_util.is_tryjob:
-                api.cas_util.upload(tree.root)
-            else:
+            # Upload to CIPD for releases, otherwise upload to CAS such that it
+            # may be used by downstream presubmits.
+            if spec.checkout.is_release_version:
                 api.cipd_util.upload_package(
                     pkg_name=spec.build.assembly_artifacts_cipd_package,
                     pkg_root=tree.root,
                     pkg_paths=[tree.root],
                     search_tag={"git_revision": checkout.integration_revision},
                 )
+            else:
+                api.cas_util.upload(tree.root)
 
     binary_sizes = build_results.check_binary_sizes()
     if spec.build.run_codesize:
@@ -553,6 +554,7 @@ def GenTests(api):
         # We rely on the buildbucket test API using this same
         # ID for ci_build_message and the builds returned by get().
         parent_id=str(api.buildbucket.ci_build_message().id),
+        is_release_version=False,
         **kwargs
     ):
         test_spec = None
@@ -583,6 +585,7 @@ def GenTests(api):
                     manifest="minimal",
                     project="integration",
                     remote="https://fuchsia.googlesource.com/manifest",
+                    is_release_version=is_release_version,
                 ),
                 build=Fuchsia.Build(
                     run_tests=run_tests,
@@ -761,7 +764,12 @@ def GenTests(api):
 
     yield (
         test("sdk", tryjob=False)
-        + properties(run_tests=False, sdk_subbuild=True, sdk_id="sdk-id")
+        + properties(
+            run_tests=False, sdk_subbuild=True, sdk_id="sdk-id", is_release_version=True
+        )
+        + api.release.ref_to_release_version(
+            "releases/0.20191018.0.1", nesting="checkout.resolve release version"
+        )
         + api.build.fint_build_artifacts()
     )
 
