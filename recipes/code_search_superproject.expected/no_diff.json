@@ -1,7 +1,311 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"flower\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": []}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia"
+    ],
+    "infra_step": true,
+    "name": "checkout.ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "main"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.resolve head of 'main' branch",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.ensure jiri.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure jiri.install path/to/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/jiri version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/jiri\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-fetch-optional=",
+      "[START_DIR]/fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-name",
+      "integration",
+      "-revision",
+      "h3ll0",
+      "flower",
+      "https://fuchsia.googlesource.com/integration"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-gc=true",
+      "-run-hooks=false",
+      "-fetch-packages=false"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.jiri update",
+    "timeout": 2700,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.source-info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=8",
+      "[CLEANUP]/jiri_snapshot.xml"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.jiri snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/jiri_snapshot.xml",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.read snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "check-clean",
+      "-vv",
+      "-time",
+      "-j=8"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri check-clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout (2)"
   },
   {
     "cmd": [
@@ -16,7 +320,7 @@
       "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject"
     ],
     "infra_step": true,
-    "name": "checkout.makedirs",
+    "name": "checkout (2).makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -28,7 +332,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.git init",
+    "name": "checkout (2).git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -44,7 +348,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.git remote",
+    "name": "checkout (2).git remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -59,7 +363,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.set fetch.uriprotocols",
+    "name": "checkout (2).set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -67,7 +371,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.cache",
+    "name": "checkout (2).cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -85,7 +389,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.write git cache guard file",
+    "name": "checkout (2).cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -104,7 +408,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.makedirs",
+    "name": "checkout (2).cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -117,7 +421,7 @@
     ],
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.git init",
+    "name": "checkout (2).cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -132,7 +436,7 @@
     ],
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.remote set-url",
+    "name": "checkout (2).cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -147,7 +451,7 @@
     ],
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.set fetch.uriprotocols",
+    "name": "checkout (2).cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -164,7 +468,7 @@
     ],
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.replace fetch configs",
+    "name": "checkout (2).cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -180,7 +484,7 @@
     ],
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.git fetch",
+    "name": "checkout (2).cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -200,7 +504,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.makedirs object/info",
+    "name": "checkout (2).cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -218,7 +522,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.alternates",
+    "name": "checkout (2).cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject/objects@@@",
@@ -237,7 +541,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.cache.remove git cache guard file",
+    "name": "checkout (2).cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -252,7 +556,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.git fetch",
+    "name": "checkout (2).git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -267,7 +571,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.git checkout",
+    "name": "checkout (2).git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -281,7 +585,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.git rev-parse",
+    "name": "checkout (2).git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -297,7 +601,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.git clean",
+    "name": "checkout (2).git clean",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -305,7 +609,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.submodule",
+    "name": "checkout (2).submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -318,7 +622,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.submodule.git submodule sync",
+    "name": "checkout (2).submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -335,7 +639,7 @@
     ],
     "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject",
     "infra_step": true,
-    "name": "checkout.submodule.git submodule update",
+    "name": "checkout (2).submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -355,7 +659,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super"
+      "[START_DIR]/fuchsia/super"
     ],
     "infra_step": true,
     "name": "checkout super manifest project.make dirs",
@@ -373,7 +677,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super"
+      "[START_DIR]/fuchsia/super"
     ],
     "infra_step": true,
     "name": "checkout super manifest project.makedirs",
@@ -386,7 +690,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git init",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -399,9 +703,9 @@
       "remote",
       "add",
       "origin",
-      "https://turquoise-internal.googlesource.com/turquoise"
+      "https://fuchsia.googlesource.com/super"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -415,7 +719,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -440,7 +744,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.write git cache guard file",
     "~followup_annotations": [
@@ -457,9 +761,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/turquoise-internal.googlesource.com-turquoise"
+      "[CACHE]/git/fuchsia.googlesource.com-super"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.makedirs",
     "~followup_annotations": [
@@ -472,7 +776,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-turquoise",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "name": "checkout super manifest project.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -484,9 +788,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://turquoise-internal.googlesource.com/turquoise"
+      "https://fuchsia.googlesource.com/super"
     ],
-    "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-turquoise",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "name": "checkout super manifest project.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -500,7 +804,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-turquoise",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "name": "checkout super manifest project.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -516,7 +820,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-turquoise",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "name": "checkout super manifest project.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -531,7 +835,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-turquoise",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
     "name": "checkout super manifest project.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
@@ -548,9 +852,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super/.git/objects/info"
+      "[START_DIR]/fuchsia/super/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.makedirs object/info",
     "~followup_annotations": [
@@ -565,15 +869,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/turquoise-internal.googlesource.com-turquoise/objects\n",
-      "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-super/objects\n",
+      "[START_DIR]/fuchsia/super/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/turquoise-internal.googlesource.com-turquoise/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-super/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -587,7 +891,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.remove git cache guard file",
     "~followup_annotations": [
@@ -602,7 +906,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
@@ -616,7 +920,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -629,7 +933,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -644,7 +948,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -662,11 +966,11 @@
       "--name-only",
       "--null",
       "--file",
-      "../.gitmodules",
+      "/.gitmodules",
       "--get-regexp",
       "submodule.*path"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.get submodule configs",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -679,11 +983,11 @@
       "config",
       "--null",
       "--file",
-      "../.gitmodules",
+      "/.gitmodules",
       "--get",
       "submodule.a.path"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.get submodule path",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -698,7 +1002,7 @@
       "--",
       "path/to/submodule"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.rm path/to/submodule",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -710,11 +1014,11 @@
       "git",
       "config",
       "--file",
-      "../.gitmodules",
+      "/.gitmodules",
       "--remove-section",
       "submodule.a"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.remove section submodule.a",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -728,7 +1032,7 @@
       "--all",
       "--force"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.git add",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -741,11 +1045,11 @@
       "config",
       "--null",
       "--file",
-      "../.gitmodules",
+      "/.gitmodules",
       "--get",
       "submodule.b.path"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.get submodule path (2)",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -760,7 +1064,7 @@
       "--",
       "path/to/submodule"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.rm path/to/submodule (2)",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -772,11 +1076,11 @@
       "git",
       "config",
       "--file",
-      "../.gitmodules",
+      "/.gitmodules",
       "--remove-section",
       "submodule.b"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.remove section submodule.b",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -790,95 +1094,11 @@
       "--all",
       "--force"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "reset submodule state.git add (2)",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure jiri"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
-    "infra_step": true,
-    "name": "ensure jiri.read manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure jiri.install path/to/jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
-    ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
-    "infra_step": true,
-    "name": "ensure jiri.install path/to/jiri.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
-      "-ensure-file",
-      "path/to/jiri version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
-    "infra_step": true,
-    "name": "ensure jiri.install path/to/jiri.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/jiri\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -890,17 +1110,17 @@
       "-j=8",
       "--redir-root",
       "--generate-script",
-      "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super/setup.sh",
-      "../.gitmodules"
+      "[START_DIR]/fuchsia/super/setup.sh",
+      "./.gitmodules"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "jiri generate-gitmodules"
   },
   {
     "cmd": [
-      "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super/setup.sh"
+      "[START_DIR]/fuchsia/super/setup.sh"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "run setup.sh"
   },
   {
@@ -911,9 +1131,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super/setup.sh"
+      "[START_DIR]/fuchsia/super/setup.sh"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "remove setup.sh"
   },
@@ -924,7 +1144,7 @@
       "--all",
       "--force"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git add",
     "timeout": 60.0
   },
@@ -936,7 +1156,7 @@
       "--cached",
       "--exit-code"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git diff",
     "timeout": 60.0
   },
@@ -948,7 +1168,7 @@
       "--cached",
       "--exit-code"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-sandbox-iankaz-public-superproject/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "check for push",
     "timeout": 60.0
   },

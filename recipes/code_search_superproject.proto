@@ -7,16 +7,22 @@ syntax = "proto3";
 package recipes.fuchsia.code_search_superproject;
 
 message InputProperties {
-  // Remote superproejct repository.
-  string remote = 1;
+  // Jiri manifest to use.
+  string manifest = 1;
+
+  // Remote manifest repository.
+  string remote = 2;
+
+  // Superproject sandbox repository.
+  string superproject_remote = 3;
 
   // Super manifest project to update.
-  string super_manifest_project = 2;
+  string super_manifest_project = 4;
 
   // Don't push changes.
-  bool dry_run = 3;
+  bool dry_run = 5;
 
   // If the root of the Jiri workspace is itself a Git repository, use that
   // repository as the root of the submodule workspace.
-  bool preserve_root = 4;
+  bool preserve_root = 6;
 }

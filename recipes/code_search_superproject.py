@@ -8,6 +8,7 @@ from PB.recipes.fuchsia.code_search_superproject import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/status_check",
@@ -26,16 +27,22 @@ LOCAL_BRANCH_NAME = "latest"
 
 
 def RunSteps(api, props):
-    checkout_root, checkout_revision = api.git.checkout_from_build_input(
-        repo=props.remote
+    fuchsia_checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        fetch_packages=False,
+    )
+
+    superproject_checkout_root, checkout_revision = api.git.checkout_from_build_input(
+        repo=props.superproject_remote
     )
 
     if props.preserve_root:
-        with api.context(cwd=checkout_root):
+        with api.context(cwd=fuchsia_checkout.root_dir):
             api.git.raw_checkout(branch=LOCAL_BRANCH_NAME)
 
     with api.step.nest("checkout super manifest project"):
-        super_manifest_project_path = checkout_root.join("super")
+        super_manifest_project_path = fuchsia_checkout.root_dir.join("super")
         api.file.ensure_directory("make dirs", super_manifest_project_path)
 
         _, base_revision = api.git.checkout(
@@ -51,7 +58,7 @@ def RunSteps(api, props):
                     "--name-only",
                     "--null",
                     "--file",
-                    "../.gitmodules",
+                    "/.gitmodules",
                     "--get-regexp",
                     "submodule.*path",
                     step_name="get submodule configs",
@@ -72,7 +79,7 @@ def RunSteps(api, props):
                 submodule_path = api.git.config(
                     "--null",
                     "--file",
-                    "../.gitmodules",
+                    "/.gitmodules",
                     "--get",
                     submodule_config,
                     step_name="get submodule path",
@@ -92,7 +99,7 @@ def RunSteps(api, props):
                 submodule_section_name = submodule_config[: -len(".path")]
                 api.git.config(
                     "--file",
-                    "../.gitmodules",
+                    "/.gitmodules",
                     "--remove-section",
                     submodule_section_name,
                     step_name="remove section %s" % submodule_section_name,
@@ -103,7 +110,7 @@ def RunSteps(api, props):
         # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
         generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
         api.jiri.generate_gitmodules(
-            "../.gitmodules",
+            "./.gitmodules",
             generate_script=generate_script_path,
             redirect_root=not props.preserve_root,
         )
@@ -119,10 +126,11 @@ def RunSteps(api, props):
             api.git.commit(message="Update submodules to %s" % checkout_revision)
 
         if props.preserve_root:
-            # Add our local fuchsia.git checkout as a new remote of the super
+            # Add our local sandbox superproject checkout as a new remote of the super
             # manifest project's Git repo, and merge in the history.
+            # TODO(yupingz): Resolve merge conflicts.
             source_remote = "local-upstream"
-            api.git.remote_add(source_remote, checkout_root)
+            api.git.remote_add(source_remote, superproject_checkout_root)
             api.git.fetch(source_remote)
             api.git(
                 "git merge",
@@ -152,17 +160,34 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
+    source_info = [
+        {
+            "name": "integration",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+    ]
+
     def props(**kwargs):
         return api.properties(
-            remote="https://turquoise-internal.googlesource.com/sandbox/iankaz/public/superproject",
-            super_manifest_project="https://turquoise-internal.googlesource.com/turquoise",
+            remote="https://fuchsia.googlesource.com/integration",
+            manifest="flower",
+            superproject_remote="https://turquoise-internal.googlesource.com/sandbox/iankaz/public/superproject",
+            super_manifest_project="https://fuchsia.googlesource.com/super",
             **kwargs
         )
 
-    yield api.status_check.test("preserve_root") + props(preserve_root=True)
+    yield api.status_check.test("preserve_root") + props(
+        preserve_root=True
+    ) + api.checkout.source_info(source_info)
 
-    yield api.status_check.test("no_diff") + props()
+    yield api.status_check.test("no_diff") + props() + api.checkout.source_info(
+        source_info
+    )
 
     yield api.status_check.test("yes_diff") + props() + api.step_data(
         "git diff", retcode=1
-    ) + api.step_data("check for push", retcode=1)
+    ) + api.checkout.source_info(source_info) + api.step_data(
+        "check for push", retcode=1
+    )
