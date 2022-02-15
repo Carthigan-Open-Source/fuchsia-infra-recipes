@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import json
+
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
@@ -20,6 +22,28 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         super(PresubmitUtilApi, self).__init__(*args, **kwargs)
         self.gerrit_host = None
         self.gerrit_project = None
+
+    def package_overrides(self, step_name, packages_by_manifest, cas_digest_by_package):
+        """Return JSON which conforms to the package_overrides.json schema.
+
+        Args:
+          step_name (str): Name of the step.
+          packages_by_manifest (dict(str,list)): Mapping from manifest path
+            to list of packages that are pinned in that manifest and should be
+            overridden.
+          cas_digest_by_package (dict(str,str)): Mapping from package to CAS
+            digest.
+        """
+        package_overrides = {}
+        for manifest, packages in packages_by_manifest.items():
+            package_overrides[manifest] = [
+                [package, cas_digest_by_package[package]] for package in packages
+            ]
+        package_overrides_json = json.dumps(package_overrides, indent=2, sort_keys=True)
+        self.m.step.empty(step_name).presentation.logs[
+            "package_overrides_json"
+        ] = package_overrides_json
+        return package_overrides_json
 
     def create_cl(self, step_name, subject, file_edits, ref=None, presentation=None):
         """Create a CL.

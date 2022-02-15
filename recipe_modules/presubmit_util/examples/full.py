@@ -26,6 +26,11 @@ PROPERTIES = {
 def RunSteps(api, dry_run):
     api.presubmit_util.gerrit_host = "fuchsia-review.googlesource.com"
     api.presubmit_util.gerrit_project = "infra/test"
+    api.presubmit_util.package_overrides(
+        "format package overrides",
+        packages_by_manifest={"manifest": ["package"]},
+        cas_digest_by_package={"package": "abcdef"},
+    )
     change_info = api.presubmit_util.create_cl(
         "create CL",
         subject="[infra] Very good code",
