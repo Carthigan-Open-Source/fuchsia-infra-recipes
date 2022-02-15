@@ -100,7 +100,6 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
-    "recipe_engine/time",
 ]
 
 # The name of the output file from bundle_fetcher describing the product bundles
@@ -193,96 +192,37 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
 
 
 def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
-    """Dry-run SDK in an external Buildbucket-based presubmit.
-
-    The external repository must support one of:
-        1. SDK version and bucket overrides via `version_filepath` and
-           `bucket_filepath` files.
-        2. SDK version and bucket overrides via properties.
-    """
-    change_num = None
-    patchset_num = None
-
-    if not external_testing.skip_cl:
-        api.presubmit_util.gerrit_host = external_testing.gerrit_host
-        api.presubmit_util.gerrit_project = external_testing.gerrit_project
-        change_info = api.presubmit_util.create_cl(
-            "create CL",
-            subject="[test] Dryrun SDK version %s" % sdk_id,
-            file_edits=[
-                (external_testing.bucket_filepath, bucket),
-                (external_testing.version_filepath, sdk_id),
-                (
-                    external_testing.version_list_filepath,
-                    external_testing.version_list_contents,
-                ),
-            ],
-            ref=external_testing.ref,
-        )
-        change_num = change_info["number"]
-        patchset_num = change_info["revisions"][change_info["current_revision"]][
-            "number"
-        ]
-    try:
-        # If we aren't explicitly triggering tryjobs, build ids are resolved
-        # during collection.
-        build_ids = None
-        # If we are, build ids are provided by the trigger output.
-        if external_testing.trigger_tryjobs:
-            properties = None
-            # If we're skipping the CL, the SDK override must instead be set
-            # through input properties. For now, we only support a specific
-            # override schema for gclient-based checkouts. We may generalize
-            # this if/when we need to support other types of non-CL-based
-            # presubmits.
-            if external_testing.skip_cl:
-                properties = {
-                    "gclient_variables": {
-                        "download_fuchsia_sdk": True,
-                        "fuchsia_sdk_path": gcs_archive_path,
-                    },
-                }
-            build_ids = [
-                b.id
-                for b in api.presubmit_util.trigger_tryjobs(
-                    "trigger tryjobs",
-                    change_num=change_num,
-                    patchset_num=patchset_num,
-                    builders=external_testing.tryjobs,
-                    gerrit_host=external_testing.tryjobs_gerrit_host,
-                    properties=properties,
-                )
-            ]
-        else:
-            api.presubmit_util.trigger_cq(
-                "trigger CQ+1",
-                change_num=change_num,
-                dry_run=True,
-                # If we're collecting tryjobs, don't wait on CQ to complete.
-                wait=not bool(external_testing.tryjobs),
-                timeout_secs=external_testing.timeout_secs,
-            )
-        if external_testing.tryjobs:
-            # Give tryjobs time to start after applying CQ label.
-            # This is only required in the case that we used CQ to trigger
-            # tryjobs, not when we have triggered the tryjobs explicitly.
-            if not external_testing.trigger_tryjobs:
-                api.time.sleep(external_testing.tryjobs_wait_secs)
-            api.presubmit_util.collect_tryjobs(
-                "collect tryjobs",
-                change_num=change_num,
-                patchset_num=patchset_num,
-                # If build ids are not known, then we implicitly created tryjobs
-                # by applying CQ label, and must specify the builders to search
-                # for.
-                builders=external_testing.tryjobs if not build_ids else None,
-                build_ids=build_ids,
-                gerrit_host=external_testing.tryjobs_gerrit_host,
-                timeout_secs=external_testing.timeout_secs,
-            )
-    finally:
-        if change_num:
-            api.presubmit_util.abandon_cl("abandon CL", change_num=change_num)
+    """Dry-run SDK in an external Buildbucket-based presubmit."""
+    api.presubmit_util.gerrit_host = external_testing.gerrit_host
+    api.presubmit_util.gerrit_project = external_testing.gerrit_project
+    gclient_variables = None
+    # If we're skipping the CL, the SDK override must instead be set through
+    # input properties. For now, we only support a specific override schema for
+    # gclient-based checkouts. We may generalize this if/when we need to support
+    # other types of non-CL-based presubmits.
+    if external_testing.skip_cl:
+        gclient_variables = {
+            "download_fuchsia_sdk": True,
+            "fuchsia_sdk_path": gcs_archive_path,
+        }
+    api.presubmit_util.orchestrate(
+        cl_subject="[test] Dryrun SDK version %s" % sdk_id,
+        file_edits=[
+            (external_testing.bucket_filepath, bucket),
+            (external_testing.version_filepath, sdk_id),
+            (
+                external_testing.version_list_filepath,
+                external_testing.version_list_contents,
+            ),
+        ],
+        gclient_variables=gclient_variables,
+        ref=external_testing.ref,
+        timeout_secs=external_testing.timeout_secs,
+        tryjobs=external_testing.tryjobs,
+        tryjobs_gerrit_host=external_testing.tryjobs_gerrit_host,
+        trigger_tryjobs=external_testing.trigger_tryjobs,
+        tryjobs_wait_secs=external_testing.tryjobs_wait_secs,
+    )
 
 
 # TODO(fxbug.dev/90091): Deprecate tap_testing for fxt_tests.

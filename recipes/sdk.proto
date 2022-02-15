@@ -79,7 +79,7 @@ message InputProperties {
     // Timeout for external tests completion.
     int32 timeout_secs = 7;
 
-    // Builder names of tryjobs to collect.
+    // Builder names of tryjobs to orchestrate.
     repeated string tryjobs = 8;
 
     // Alternate Gerrit hostname for searching tryjobs, as they may be

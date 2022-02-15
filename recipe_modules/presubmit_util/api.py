@@ -23,6 +23,106 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         self.gerrit_host = None
         self.gerrit_project = None
 
+    def orchestrate(
+        self,
+        cl_subject=None,
+        file_edits=None,
+        gclient_variables=None,
+        ref=None,
+        timeout_secs=None,
+        tryjobs=None,
+        tryjobs_gerrit_host=None,
+        trigger_tryjobs=False,
+        tryjobs_wait_secs=None,
+    ):
+        """Orchestrate a presubmit run in an external project.
+
+        The external project support one of:
+          1. File-edit-based overrides.
+          2. Overrides via gclient properties.
+
+        TODO(fxbug.dev/91556): Add support for package_overrides.json.
+
+        Args:
+          cl_subject (str): Subject of the CL for informational purposes.
+          gclient_variables (dict): Variables to pass to gclient.
+          ref (str): Test against this ref.
+          timeout_secs (int): Timeout for external tests completion.
+          tryjobs (list(str)): Builder names of tryjobs to orchestrate.
+          tryjobs_gerrit_host (str): Alternate Gerrit hostname for searching
+            tryjobs, as they may be registered under a different host than
+            self.gerrit_host.
+          trigger_tryjobs (bool): Whether to explicitly trigger tryjobs instead
+            of applying CQ label.
+          tryjobs_wait_secs (int): Time to wait for tryjobs to initialize after
+            applying CQ label.
+        """
+        change_num = None
+        patchset_num = None
+
+        if not gclient_variables:
+            change_info = self._create_cl(
+                "create CL",
+                subject=cl_subject,
+                file_edits=file_edits,
+                ref=ref,
+            )
+            change_num = change_info["number"]
+            patchset_num = change_info["revisions"][change_info["current_revision"]][
+                "number"
+            ]
+        try:
+            # If we aren't explicitly triggering tryjobs, build IDs are resolved
+            # during collection.
+            build_ids = None
+            # If we are, build IDs are provided by the trigger output.
+            if trigger_tryjobs:
+                properties = None
+                if gclient_variables:
+                    properties = {
+                        "gclient_variables": gclient_variables,
+                    }
+                build_ids = [
+                    b.id
+                    for b in self._trigger_tryjobs(
+                        "trigger tryjobs",
+                        change_num=change_num,
+                        patchset_num=patchset_num,
+                        builders=tryjobs,
+                        gerrit_host=tryjobs_gerrit_host,
+                        properties=properties,
+                    )
+                ]
+            else:
+                self._trigger_cq(
+                    "trigger CQ+1",
+                    change_num=change_num,
+                    # If we're collecting tryjobs, don't wait on CQ to complete.
+                    wait=not bool(tryjobs),
+                    timeout_secs=timeout_secs,
+                )
+            if tryjobs:
+                # Give tryjobs time to start after applying CQ label.
+                # This is only required in the case that we used CQ to trigger
+                # tryjobs, not when we have triggered the tryjobs explicitly.
+                if not trigger_tryjobs:
+                    self.m.time.sleep(tryjobs_wait_secs)
+                self._collect_tryjobs(
+                    "collect tryjobs",
+                    change_num=change_num,
+                    patchset_num=patchset_num,
+                    # If build ids are not known, then we implicitly created
+                    # tryjobs by applying the CQ label, and must specify the
+                    # builders to search for.
+                    builders=tryjobs if not build_ids else None,
+                    build_ids=build_ids,
+                    gerrit_host=tryjobs_gerrit_host,
+                    timeout_secs=timeout_secs,
+                )
+        finally:
+            if change_num:
+                self._abandon_cl("abandon CL", change_num=change_num)
+
     def package_overrides(self, step_name, packages_by_manifest, cas_digest_by_package):
         """Return JSON which conforms to the package_overrides.json schema.
 
@@ -45,7 +145,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         ] = package_overrides_json
         return package_overrides_json
 
-    def create_cl(self, step_name, subject, file_edits, ref=None, presentation=None):
+    def _create_cl(self, step_name, subject, file_edits, ref=None, presentation=None):
         """Create a CL.
 
         Args:
@@ -80,17 +180,20 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         )
         return change_info
 
-    def trigger_cq(
-        self, step_name, change_num, wait=False, timeout_secs=3600, dry_run=False
+    def _trigger_cq(
+        self,
+        step_name,
+        change_num,
+        wait=False,
+        timeout_secs=3600,
     ):
-        """Trigger CQ on a CL and optionally wait for completion.
+        """Trigger dryrun on a CL and optionally wait for completion.
 
         Args:
           step_name (str): Name of the step.
           change_num (int): Gerrit change number.
           wait (bool): If set, wait for completion.
           timeout (str): How long to wait for completion in seconds.
-          dry_run (bool): If set, apply CQ+1 instead of CQ+2.
         """
         args = [
             "-change-num",
@@ -102,11 +205,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 "-timeout",
                 "%ds" % timeout_secs,
             ]
-        if dry_run:
-            args.append("-dryrun")
+        args.append("-dryrun")
         self._run(step_name, "trigger-cq", args)
 
-    def abandon_cl(self, step_name, change_num):
+    def _abandon_cl(self, step_name, change_num):
         """Abandon a CL.
 
         Args:
@@ -119,7 +221,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         ]
         self._run(step_name, "abandon-cl", args, infra_step=True)
 
-    def trigger_tryjobs(
+    def _trigger_tryjobs(
         self,
         step_name,
         builders,
@@ -172,7 +274,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         with self.m.step.nest(step_name):
             return self.m.buildbucket.schedule(reqs, step_name="schedule")
 
-    def collect_tryjobs(
+    def _collect_tryjobs(
         self,
         step_name,
         builders=None,

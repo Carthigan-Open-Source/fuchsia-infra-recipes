@@ -140,11 +140,9 @@
       "infra/test",
       "-change-num",
       "123456",
-      "-wait",
-      "-timeout",
-      "3600s"
+      "-dryrun"
     ],
-    "name": "trigger CQ"
+    "name": "trigger CQ+1"
   },
   {
     "cmd": [],
@@ -166,9 +164,9 @@
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
       "-predicate",
-      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.x64-debug\", \"project\": \"fuchsia\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}]}",
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.x64-debug\", \"project\": \"fuchsia\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"alternate-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}]}",
       "-predicate",
-      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.arm64-debug\", \"project\": \"fuchsia\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}]}"
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.arm64-debug\", \"project\": \"fuchsia\"}, \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"alternate-review.googlesource.com\", \"patchset\": \"1\", \"project\": \"infra/test\"}]}"
     ],
     "infra_step": true,
     "name": "collect tryjobs.search",
@@ -201,7 +199,7 @@
     ],
     "infra_step": true,
     "name": "collect tryjobs.collect.wait",
-    "timeout": 3600,
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -343,6 +341,20 @@
       "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@",
       "@@@STEP_FAILURE@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version/cl-util",
+      "abandon-cl",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-change-num",
+      "123456"
+    ],
+    "infra_step": true,
+    "name": "abandon CL"
   },
   {
     "failure": {

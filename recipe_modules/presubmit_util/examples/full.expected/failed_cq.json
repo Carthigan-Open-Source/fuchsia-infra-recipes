@@ -142,17 +142,32 @@
       "123456",
       "-wait",
       "-timeout",
-      "3600s"
+      "1800s",
+      "-dryrun"
     ],
-    "name": "trigger CQ",
+    "name": "trigger CQ+1",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version/cl-util",
+      "abandon-cl",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-change-num",
+      "123456"
+    ],
+    "infra_step": true,
+    "name": "abandon CL"
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('trigger CQ') (retcode: 1)"
+      "humanReason": "Step('trigger CQ+1') (retcode: 1)"
     },
     "name": "$result"
   }
