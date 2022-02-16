@@ -391,11 +391,6 @@ def postprocess_build(
             gerrit_change = bb_input.gerrit_changes[0]
             report_multipliers(api, shards, gerrit_change, build_url)
 
-        # TODO(ihuh): Remove once builders are using ffx_experiment_level.
-        if (
-            spec.test.ffx_experiment_level == 0 and spec.test.use_ffx_experimental
-        ):  # pragma: nocover
-            spec.test.ffx_experiment_level = 2
         task_requests = api.testing_requests.task_requests(
             build_results,
             buildbucket_build,
