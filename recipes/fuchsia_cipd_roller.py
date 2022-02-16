@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for rolling CIPD prebuilts into Fuchsia."""
 
-import re
-
 from google.protobuf import json_format as jsonpb
 
 from recipe_engine.post_process import DoesNotRunRE
@@ -12,18 +10,16 @@ from recipe_engine.post_process import DoesNotRunRE
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_cipd_roller import InputProperties
 
-from RECIPE_MODULES.fuchsia.utils import memoize
-
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_resolver",
     "fuchsia/debug_symbols",
     "fuchsia/gerrit",
     "fuchsia/jiri",
-    "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -54,201 +50,11 @@ To: {version}
 
 CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 
-# cipd will return an error message matching this regex if the requested
-# version (identified by either a ref or a tag) of the package doesn't exist.
-MISSING_VERSION_REGEX = re.compile(r"no such (ref|tag)")
-
 # The CIPD CLI will substitute this string in a package name for the name of
 # the platform that the CLI is running on. Some Jiri manifests use this feature
 # to avoid requiring multiple manifest elements for packages that support
 # multiple platforms.
 CIPD_PLATFORM_MAGIC_STRING = "${platform}"
-
-
-@memoize
-def get_tags_from_cipd(api, cipd_pkg, tag_prefix, version):
-    """Returns all tags for a given CIPD package instance.
-
-    Args:
-      api (RecipeApi): The recipe api to use.
-      cipd_pkg (str): The name of the CIPD package.
-      tag_prefix (str): The tag prefix to filter by.
-      version (str): The ref or a tag of the desired instance.
-
-    Returns:
-      The package's tags that start with the given prefix, or an empty set if
-      the specified version wasn't found.
-    """
-    try:
-        all_tags = api.cipd.describe(cipd_pkg, version).tags
-    except api.cipd.Error as e:
-        # If the tag/ref wasn't found, return an empty set. If another error
-        # occurred, propagate it.
-        match = MISSING_VERSION_REGEX.search(e.reason)
-        if not match:
-            raise
-        describe_step = api.step.active_result
-        describe_step.presentation.step_text = match.group()
-        # These errors are generally recoverable, so mark the step as passed so
-        # it doesn't clutter up the Milo UI unnecessarily.
-        describe_step.presentation.status = "SUCCESS"
-        return set()
-
-    filtered_tags = [t for t in all_tags if t.tag.startswith(tag_prefix)]
-    # Sort tags so that we'll present the newest ones first.
-    filtered_tags.sort(key=lambda t: t.registered_ts, reverse=True)
-
-    tag_names = [t.tag for t in filtered_tags]
-
-    step_text_lines = tag_names
-    max_step_text_lines = 10
-    if len(step_text_lines) > max_step_text_lines:
-        num_excluded = len(step_text_lines) - max_step_text_lines
-        step_text_lines = step_text_lines[:max_step_text_lines]
-        step_text_lines.append("(%d more)" % num_excluded)
-    api.step.active_result.presentation.step_text = "".join(
-        "\n" + line for line in step_text_lines
-    )
-
-    return set(tag_names)
-
-
-def find_common_tags(api, packages, packages_requiring_ref, tag, ref):
-    """Returns the tags shared by the latest possible instances of all the
-    packages.
-
-    The chosen instances of all of the packages listed in
-    `packages_requiring_ref` will have the given `ref` (or else an
-    `AssertionError` will be raised in the case where the `ref` instances of
-    the `packages_requiring_ref` don't have a shared tag). If
-    `packages_requiring_ref` is empty, then at least one (and generally most,
-    if not all) of the chosen instances will have the given `ref`.
-
-    The only time that some of the chosen instances won't currently have that
-    ref is when some of the packages have been updated to a later version and
-    some haven't (e.g. if another roller that does the updating is running in
-    parallel with this recipe). In that case, we'll choose older instances of
-    the updated packages, whose versions correspond to the `ref` instances of
-    the non-updated packages.
-
-    Args:
-      api (RecipeApi): The recipe API to use.
-      packages (seq(str)): The names of the packages to search.
-      packages_requiring_ref (seq(str)): The subset of packages that MUST be
-        pinned to the specified `ref`.
-      tag (str): The prefix to filter by when searching for a common tag. E.g.,
-        if `tag` is "version", then the common tag returned will start with
-        "version".
-      ref (str): The CIPD ref that we should try to pin the packages to, e.g.
-        "latest".
-
-    Returns:
-        A set of tags such that:
-        - Either:
-            - each of the packages in `packages_requiring_ref` has an instance
-              with the specified `ref` that has all those tags.
-            - OR if `packages_requiring_ref` is empty, at least one package
-              in `packages` has an instance with the specified `ref` that has
-              all those tags.
-        - AND every other package in `packages` has *some* instance with all
-          of those tags (although not necessarily the instance with the
-          specified `ref`).
-
-        Conceptually, the packages can be considered "in sync" as long as
-        they're all pinned to one of these tags.
-    """
-    # The set of packages that don't need to be pinned to `ref`.
-    # We use a list comprehension instead of set operations here to preserve the
-    # ordering of the packages, which makes writing tests much easier.
-    flexible_packages = [pkg for pkg in packages if pkg not in packages_requiring_ref]
-
-    index = 0
-    if packages_requiring_ref:
-        common_tags = set.intersection(
-            *(
-                get_tags_from_cipd(api, pkg, tag, ref)
-                for pkg in sorted(packages_requiring_ref)
-            )
-        )
-        if not common_tags:
-            raise api.step.StepFailure("Unable to find common tag to roll.")
-    else:
-        # Fetch the `ref` instance of the first package that actually has an
-        # instance with `ref`. We'll consider it to be the "representative"
-        # instance; we'll try to find a subset of its tags that are shared by the
-        # `ref` instances of all the other packages.
-        # Note that we'll have some duplicated `get_tags_from_cipd` calls in the
-        # main while loop below, which is ok since that function is memoized.
-        common_tags = set()
-        for pkg in flexible_packages:
-            common_tags = get_tags_from_cipd(api, pkg, tag, ref)
-            if common_tags:
-                break
-        if not common_tags:
-            raise api.step.StepFailure(
-                "none of the packages has an instance with the %r ref" % ref
-            )
-
-    found_outdated_package = False
-    while index < len(flexible_packages):
-        pkg = flexible_packages[index]
-        index += 1
-        tags = get_tags_from_cipd(api, pkg, tag, ref)
-        intersection = common_tags.intersection(tags)
-        if intersection:
-            # This package's `ref` instance shares some tags with the previous
-            # packages' `ref` instances, so we still have some common tag
-            # candidates and can move on to the next package.
-            common_tags = intersection
-            continue
-
-        # Else, the instance of `pkg` at `ref` does not share any tags with all
-        # the previous packages' fetched instances. We'll see if `pkg` has any
-        # (probably older) instance that has a shared tag with all the previous
-        # packages' chosen instances.
-        for common_tag in common_tags:
-            older_instance_tags = get_tags_from_cipd(api, pkg, tag, common_tag)
-            if older_instance_tags:
-                break
-
-        if older_instance_tags:
-            # The representative package instance has not yet been updated to
-            # this package's `ref` version (or at least the representative
-            # hadn't been updated at the time that we fetched its tags), but
-            # there is an older instances of this package that *does* match the
-            # version of the representative instance, so we'll use that one
-            # instead instead.
-            # NOTE: There is a chance that `pkg` was actually
-            # out of date relative to the representative package, but got
-            # updated to the same version as the previous packages in the time
-            # between "cipd describe" and "cipd search", in which case the
-            # "older" instance will actually be newer than the original
-            # instance and we will end up with the same result as if `pkg` had
-            # already been up-to-date when we first "cipd described" it.
-            common_tags.intersection_update(older_instance_tags)
-            assert common_tags  # should contain at least `common_tag`
-        elif not found_outdated_package and not packages_requiring_ref:
-            # This package has not yet been updated to the version of the
-            # representative package instance. Go back and start over with *this*
-            # package as the new representative *unless* we have some packages that
-            # must be pinned to `ref`, in which case we've already hit a dead end
-            # as it will be impossible to satisfy that requirement.
-            found_outdated_package = True
-            common_tags = tags
-            index = 0
-            api.step.empty(
-                "package out of date",
-                step_text="\nbacktracking to check older versions of previous packages",
-            )
-        else:
-            # We should "backtrack" at most once (i.e., find a package whose `ref`
-            # instance version doesn't correspond to a version of all the other
-            # packages), or zero times if there are `packages_requiring_ref`. If it
-            # happens twice, there's probably something weird going on and we won't
-            # be able to reconcile the tags by continuing.
-            raise api.step.StepFailure("unable to find common tag to roll")
-
-    return common_tags
 
 
 def manifest_up_to_date(api, manifest, packages, candidate_versions):
@@ -441,11 +247,16 @@ def RunSteps(api, props):
         all_packages
     ), "`packages_requiring_ref` must be a subset of the specified packages"
 
-    with api.step.nest("find common tags", status="last"):
-        candidate_versions = find_common_tags(
-            api, all_packages, packages_requiring_ref, props.tag, props.ref
-        )
-        version = sorted(candidate_versions)[-1]
+    candidate_versions = api.cipd_resolver.resolve_common_tags(
+        ref=props.ref,
+        tag_name=props.tag,
+        packages=all_packages,
+        packages_requiring_ref=packages_requiring_ref,
+    )
+    if not candidate_versions:
+        raise api.step.StepFailure("Failed to resolve a tag to roll to.")
+
+    version = candidate_versions[0]
 
     with api.step.nest("edit manifests") as presentation, api.context(cwd=project_dir):
         changed_packages = []
@@ -579,43 +390,6 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    def cipd_describe(
-        pkg, instance_id, tags, older=False, backtracked=False, error=None
-    ):
-        """Mock a `cipd describe` call that fetches a package's tags.
-
-        Args:
-          pkg (str): The name of the package.
-          instance_id (str): The mock instance ID to return. If None, the step
-            will be considered to have failed.
-          tags (seq(str)): The mocked tags to return (generally each tag starts
-            with "version:").
-          older (bool): Whether we're describing an older instance of this
-            package, after finding out its `ref` version is ahead of the `ref`
-            versions of other packages.
-          backtracked (bool): Whether this describe attempt happens after we've
-            already hit an out-of-date package and backtracked.
-          error (str or None): If set, the mock data will be an error
-            response with this value in the "error" field.
-        """
-        name = "find common tags.cipd describe {pkg}{suffix}".format(
-            pkg=pkg, suffix=" (2)" if backtracked or older else ""
-        )
-        if error is not None:
-            return api.step_data(name, api.json.output({"error": error}), retcode=1)
-        return api.step_data(
-            name,
-            api.cipd.example_describe(
-                package_name=pkg, version=instance_id, test_data_tags=tags
-            ),
-        )
-
-    def failed_cipd_describe(pkg, error="no such ref", **kwargs):
-        return cipd_describe(pkg, instance_id=None, error=error, tags=[], **kwargs)
-
-    def cipd_describe_tag(pkg, instance_id, tag):
-        return cipd_describe(pkg, instance_id, [tag], older=True, backtracked=True)
-
     def check_current_version(pkg, version):
         return api.jiri.read_manifest_element(
             element_name=pkg,
@@ -643,18 +417,24 @@ def GenTests(api):
     def assert_no_roll():
         return api.post_process(DoesNotRunRE, r".*commit.*")
 
+    def resolved_tags(tags):
+        return api.step_data("resolve common tags", api.json.output_stream(tags))
+
     yield (
         api.buildbucket_util.test("default_with_multipliers", builder="chromium-roller")
-        + properties(test_multipliers=[{"name": "test1", "total_runs": 5}])
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + cipd_describe(
-            # Cover presentation of large sets of tags.
-            "pkgC",
-            instance_id="C2",
-            tags=["version:%d" % i for i in range(1, 20)],
+        + properties(
+            packages_requiring_ref=default_packages[:1],
+            test_multipliers=[{"name": "test1", "total_runs": 5}],
         )
+        + resolved_tags(["version:2", "version:3"])
         + api.auto_roller.success()
+    )
+
+    yield (
+        api.buildbucket_util.test("tag_resolution_failed", status="failure")
+        + properties()
+        + resolved_tags([])
+        + assert_no_roll()
     )
 
     yield (
@@ -666,9 +446,7 @@ def GenTests(api):
             },
             test_multipliers=[{"name": "test1", "total_runs": 5}],
         )
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + cipd_describe("pkgC", instance_id="C2", tags=["version:2", "version:1"])
+        + resolved_tags(["version:2"])
         # pkgA is already up-to-date and is the only package in its manifest,
         # so that manifest need not be updated.
         + check_current_version("pkgA", "version:2")
@@ -686,8 +464,7 @@ def GenTests(api):
             },
             max_stale_days=1,
         )
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
+        + resolved_tags(["version:2"])
         # pkgA and pkgB are already up-to-date so the manifests don't need to
         # be updated.
         + check_current_version("pkgA", "version:2")
@@ -713,128 +490,9 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("last_package_out_of_date", builder="tools-roller")
-        + properties()
-        # These two packages share a version tag; all good so far.
-        + cipd_describe("pkgA", instance_id="102", tags=["version:2"])
-        + cipd_describe("pkgB", instance_id="202", tags=["version:2"])
-        # But pkgC's latest instance doesn't share a tag with the other two
-        # packages' latest instances.
-        + cipd_describe("pkgC", instance_id="301", tags=["version:1"])
-        # So we look search for versions of pkgC that *do* share a tag with the
-        # other two packages' latest instances (but there are none).
-        + failed_cipd_describe("pkgC", older=True)
-        # So instead, we'll go back and see if the previous packages have
-        # instances that correspond to the pkgC's package's latest version.
-        + cipd_describe_tag("pkgA", tag="version:1", instance_id="101")
-        + cipd_describe_tag("pkgB", tag="version:1", instance_id="201")
-        # We succeed in finding such instances, so there should be a roll.
-        + api.auto_roller.success()
-    )
-
-    yield (
-        api.buildbucket_util.test("first_package_out_of_date", builder="tools-roller")
-        + properties()
-        + cipd_describe("pkgA", instance_id="A1", tags=["version:1"])
-        # No shared tag with previous package.
-        # So we look search for versions of this package that *do* share a tag
-        # with the first package's latest instance, and we find one.
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + cipd_describe_tag("pkgB", tag="version:1", instance_id="B1")
-        # No shared tag with previous chosen packages.
-        # So we look search for versions of the webrunner package that *do* share
-        # a tag with the other two package's latest instances, and find one.
-        + cipd_describe("pkgC", instance_id="C2", tags=["version:2"])
-        + cipd_describe_tag("pkgC", tag="version:1", instance_id="C1")
-        + api.auto_roller.success()
-    )
-
-    yield (
-        api.buildbucket_util.test("packages_requiring_ref", builder="tools-roller")
-        + properties(packages_requiring_ref=["pkgA", "pkgB"])
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:1"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:1"])
-        + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
-        + api.auto_roller.success()
-    )
-
-    yield (
-        # If there aren't any tags shared by all `ref` instances of the
-        # `packages_requiring_ref` packages, then there's no valid tag that
-        # we can pin the package to, so the build should fail.
-        api.buildbucket_util.test(
-            "inconsistent_packages_requiring_ref", status="failure"
-        )
-        + properties(packages_requiring_ref=["pkgA", "pkgB"])
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:1"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + assert_no_roll()
-    )
-
-    yield (
-        # The packages requiring `ref` share a tag, but the other package doesn't
-        # have any instance with that tag. So we should abort rather than
-        # backtracking, since pkgA and pkgB MUST be pinned to the `ref`
-        # instances.
-        api.buildbucket_util.test("cant_use_required_ref", status="failure")
-        + properties(packages_requiring_ref=["pkgA", "pkgB"])
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + cipd_describe("pkgC", instance_id="301", tags=["version:1"])
-        + failed_cipd_describe("pkgC", older=True, error="no such tag")
-        + assert_no_roll()
-    )
-
-    yield (
-        # If only one flexible package is missing the ref, we can just pin it to
-        # the same tag as the other packages that do have the ref.
-        api.buildbucket_util.test("package_missing_ref", builder="tools-roller")
-        + properties(packages_requiring_ref=["pkgA", "pkgB"])
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:1"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:1"])
-        + failed_cipd_describe("pkgC")
-        + cipd_describe_tag("pkgC", tag="version:1", instance_id="C1")
-        + api.auto_roller.success()
-    )
-
-    yield (
-        # If no package has the specified ref, then we have no starting instance
-        # to initialize our common tags.
-        api.buildbucket_util.test(
-            "no_package_has_ref", builder="tools-roller", status="failure"
-        )
-        + properties()
-        + failed_cipd_describe("pkgA")
-        + failed_cipd_describe("pkgB")
-        + failed_cipd_describe("pkgC")
-        + assert_no_roll()
-    )
-
-    yield (
-        api.buildbucket_util.test("inconsistent_versions", status="failure")
-        + properties()
-        # These two packages share a version tag; all good so far.
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        # But pkgC's latest instance doesn't share a tag with the other two
-        # packages' latest instances.
-        + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
-        # So we look search for a version of pkgC that *does* share a tag with
-        # the other two packages' latest instances (but it doesn't exist).
-        + failed_cipd_describe("pkgC", older=True, error="no such tag")
-        # So we'll go back and see if the previous packages have instances that
-        # correspond to the pkgC's latest version. But this package doesn't have
-        # an instance that matches that version, which should trigger a failure.
-        + failed_cipd_describe("pkgA", backtracked=True)
-        + assert_no_roll()
-    )
-
-    yield (
         api.buildbucket_util.test("noop")
         + properties()
-        + cipd_describe("pkgA", instance_id="A1", tags=["version:1"])
-        + cipd_describe("pkgB", instance_id="B1", tags=["version:1"])
-        + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
+        + resolved_tags(["version:1"])
         + api.step_data(
             "edit manifests.jiri edit chromium/chromium",
             api.json.output({"packages": []}),
@@ -851,13 +509,7 @@ def GenTests(api):
         )
         + get_platforms("pkgM/${platform}", ["mac-amd64", "linux-amd64"])
         + get_platforms("pkgN/${platform}", ["linux-amd64"])
-        + cipd_describe(
-            "pkgM/mac-amd64",
-            instance_id="M1",
-            tags=["git_revision:a", "git_revision:b"],
-        )
-        + cipd_describe("pkgM/linux-amd64", instance_id="M2", tags=["git_revision:a"])
-        + cipd_describe("pkgN/linux-amd64", instance_id="N1", tags=["git_revision:a"])
+        + resolved_tags(["git_revision:a", "git_revision:b"])
         + api.auto_roller.success()
     )
 
@@ -884,11 +536,7 @@ def GenTests(api):
             postroll_debug_symbol_gcs_buckets=["baz-bucket"],
         )
         + get_platforms("pkgX/debug/${platform}", ["linux-amd64"])
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + cipd_describe("pkgC", instance_id="C2", tags=["version:2"])
-        + cipd_describe("pkgX/debug/linux-amd64", instance_id="X2", tags=["version:2"])
-        + cipd_describe("pkgY/debug", instance_id="Y2", tags=["version:2"])
+        + resolved_tags(["version:2"])
         + fetch_debug_symbols(
             "pkgX/debug/${platform}", attributes="debug-symbols,debug-symbols-amd64"
         )
@@ -904,17 +552,6 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("dry_run", builder="chromium-dryrun-roller")
         + properties(dry_run=True)
-        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
-        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + cipd_describe("pkgC", instance_id="C2", tags=["version:2", "version:1"])
+        + resolved_tags(["version:2"])
         + api.auto_roller.dry_run_success()
-    )
-
-    yield (
-        api.buildbucket_util.test("no_such_package", status="failure")
-        + properties()
-        + failed_cipd_describe("pkgA", error="no such package")
-        # The roller should exit immediately if it encounters an unexpected error.
-        + api.post_process(DoesNotRunRE, "pkgB")
-        + api.post_process(DoesNotRunRE, "pkgC")
     )
