@@ -98,7 +98,7 @@ def RunSteps(api, props):
     )
 
     if props.preserve_root:
-        with api.context(cwd=fuchsia_checkout.root_dir):
+        with api.context(cwd=superproject_checkout_root):
             api.git.raw_checkout(branch=LOCAL_BRANCH_NAME)
 
     with api.step.nest("checkout super manifest project"):
