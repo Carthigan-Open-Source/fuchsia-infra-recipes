@@ -37,11 +37,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
     ):
         """Orchestrate a presubmit run in an external project.
 
-        The external project support one of:
+        The external project must support one of:
           1. File-edit-based overrides.
           2. Overrides via gclient properties.
-
-        TODO(fxbug.dev/91556): Add support for package_overrides.json.
 
         Args:
           cl_subject (str): Subject of the CL for informational purposes.

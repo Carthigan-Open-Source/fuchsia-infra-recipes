@@ -98,6 +98,10 @@ message InputProperties {
 
     // Test against this ref.
     string ref = 13;
+
+    // Mapping from manifest path relative to the external repo root to list of
+    // packages that are pinned in that manifest and should be overridden.
+    map<string, google.protobuf.ListValue> packages_by_manifest = 14;
   }
 
   // Path to a fint parameters file within the fuchsia checkout. If set will use

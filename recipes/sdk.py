@@ -191,10 +191,13 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
     return None
 
 
-def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
+def run_external_tests(
+    api, sdk_id, bucket, gcs_archive_path, cipd_pkg_name, cas_digest, external_testing
+):
     """Dry-run SDK in an external Buildbucket-based presubmit."""
     api.presubmit_util.gerrit_host = external_testing.gerrit_host
     api.presubmit_util.gerrit_project = external_testing.gerrit_project
+    file_edits = None
     gclient_variables = None
     # If we're skipping the CL, the SDK override must instead be set through
     # input properties. For now, we only support a specific override schema for
@@ -205,16 +208,29 @@ def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": gcs_archive_path,
         }
-    api.presubmit_util.orchestrate(
-        cl_subject="[test] Dryrun SDK version %s" % sdk_id,
-        file_edits=[
+    elif external_testing.packages_by_manifest:
+        file_edits = [
+            (
+                "package_overrides.json",
+                api.presubmit_util.package_overrides(
+                    "format package overrides",
+                    external_testing.packages_by_manifest,
+                    {cipd_pkg_name: cas_digest},
+                ),
+            ),
+        ]
+    else:
+        file_edits = [
             (external_testing.bucket_filepath, bucket),
             (external_testing.version_filepath, sdk_id),
             (
                 external_testing.version_list_filepath,
                 external_testing.version_list_contents,
             ),
-        ],
+        ]
+    api.presubmit_util.orchestrate(
+        cl_subject="[test] Dryrun SDK version %s" % sdk_id,
+        file_edits=file_edits,
         gclient_variables=gclient_variables,
         ref=external_testing.ref,
         timeout_secs=external_testing.timeout_secs,
@@ -479,7 +495,9 @@ def RunSteps(api, props):
         ("version", sdk_id),
     ]
     revision = build.input.gitiles_commit.id
-    upload_core(
+    # The return value will be a CAS digest if we've uploaded to CAS, otherwise
+    # it will be None.
+    cas_digest = upload_core(
         api,
         sdk_name=props.sdk_name,
         gcs_archive_bucket=props.gcs_bucket,
@@ -525,6 +543,8 @@ def RunSteps(api, props):
                 sdk_id=sdk_id,
                 bucket=props.gcs_bucket,
                 gcs_archive_path=gcs_archive_path,
+                cipd_pkg_name=cipd_pkg_name,
+                cas_digest=cas_digest,
                 external_testing=props.external_testing,
             )
     # TODO(atyfto): Currently we trigger and collect Gerrit-based external tests
@@ -676,8 +696,8 @@ def upload_core(
                 refs=update_refs,
                 metadata=cipd_metadata,
             )
-        else:
-            api.cas_util.upload(sdk_dir)
+            return None
+        return api.cas_util.upload(sdk_dir)
 
 
 def GenTests(api):
@@ -944,6 +964,32 @@ def GenTests(api):
         )
         + api.presubmit_util.collect_tryjobs(
             "run external tests.collect tryjobs", tryjob_msgs=tryjob_msgs
+        )
+    )
+    yield (
+        api.buildbucket_util.test("package_overrides")
+        + properties(
+            ref_settings=ref_settings,
+            external_testing=InputProperties.ExternalTesting(
+                gerrit_host="chromium-review.googlesource.com",
+                gerrit_project="chromium/src",
+                tryjobs=["chromium/try/fuchsia_x64"],
+                packages_by_manifest=jsonpb.ParseDict(
+                    {"manifest": ["fuchsia/sdk/core/${platform}"]}, struct_pb2.Struct()
+                ),
+            ),
+        )
+        + ci_subbuilds
+        + api.presubmit_util.create_cl(
+            "run external tests.create CL",
+            test_data={
+                "number": 123456,
+                "current_revision": "foo",
+                "revisions": {"foo": {"number": 1}},
+            },
+        )
+        + api.presubmit_util.collect_tryjobs(
+            "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
         )
     )
     yield (
