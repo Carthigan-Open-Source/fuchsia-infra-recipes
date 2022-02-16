@@ -27,9 +27,9 @@ GENERATE_SCRIPT = "setup.sh"
 LOCAL_BRANCH_NAME = "latest"
 
 
-def reset_submodule_state(api):
+def reset_submodule_state(api, project_path):
     """Reset submodule state if .gitmodules file already exists."""
-    if not api.path.exists(api.path["start_dir"].join(".gitmodules")):
+    if not api.path.exists(project_path.join(".gitmodules")):
         return
     with api.step.nest("reset submodule state"):
         submodule_configs = (
@@ -112,7 +112,7 @@ def RunSteps(api, props):
         )
 
     with api.context(cwd=super_manifest_project_path):
-        reset_submodule_state(api)
+        reset_submodule_state(api, super_manifest_project_path)
         # For details, see:
         # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
         generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
@@ -188,19 +188,19 @@ def GenTests(api):
     yield api.status_check.test("preserve_root") + props(
         preserve_root=True
     ) + api.path.exists(
-        api.path["start_dir"].join(".gitmodules")
+        api.path["start_dir"].join("fuchsia", "super", ".gitmodules")
     ) + api.checkout.source_info(
         source_info
     )
 
     yield api.status_check.test("no_diff") + props() + api.checkout.source_info(
         source_info
-    ) + api.path.exists(api.path["start_dir"].join(".gitmodules"))
+    ) + api.path.exists(api.path["start_dir"].join("fuchsia", "super", ".gitmodules"))
 
     yield api.status_check.test("yes_diff") + props() + api.step_data(
         "git diff", retcode=1
     ) + api.path.exists(
-        api.path["start_dir"].join(".gitmodules")
+        api.path["start_dir"].join("fuchsia", "super", ".gitmodules")
     ) + api.checkout.source_info(
         source_info
     ) + api.step_data(
