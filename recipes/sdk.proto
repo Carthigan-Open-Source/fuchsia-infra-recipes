@@ -100,20 +100,6 @@ message InputProperties {
     string ref = 13;
   }
 
-  // How to test the SDK in TAP. See TapTesting message.
-  TapTesting tap_testing = 11;
-
-  // TODO(fxbug.dev/90091): Deprecate TapTesting for FxtTests.
-  message TapTesting {
-    repeated string tap_projects = 1;
-
-    // Whether to use staging host for RPCs.
-    bool use_staging_host = 2;
-
-    // How long to wait for external tests to finish.
-    int32 timeout_secs = 3;
-  }
-
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
   string fint_params_path = 12;

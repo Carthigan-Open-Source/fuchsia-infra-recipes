@@ -116,9 +116,10 @@
       "guitar-project2=guitar-cluster2",
       "-guitar-config-json",
       "{\"projectfoo\": \"bar\"}",
-      "-sdk"
+      "-sdk",
+      "-use-staging-host"
     ],
-    "name": "test.launch tests",
+    "name": "test.launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -147,9 +148,10 @@
       "-guitar-project-request-id",
       "guitar-project-id2",
       "-guitar-project-request-id",
-      "guitar-project-id3"
+      "guitar-project-id3",
+      "-use-staging-host"
     ],
-    "name": "test.monitor tests",
+    "name": "test.monitor",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -159,31 +161,11 @@
       "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
       "cleanup",
       "-workspace",
-      "test-ws"
-    ],
-    "infra_step": true,
-    "name": "test.cleanup workspace",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version/fxt",
-      "monitor",
-      "-timeout",
-      "2400",
-      "-tap-request-id",
-      "tap-id",
-      "-guitar-project-request-id",
-      "guitar-project-id1",
-      "-guitar-project-request-id",
-      "guitar-project-id2",
-      "-guitar-project-request-id",
-      "guitar-project-id3",
+      "test-ws",
       "-use-staging-host"
     ],
-    "name": "test.monitor tests using staging host",
+    "infra_step": true,
+    "name": "test.cleanup",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

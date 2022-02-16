@@ -344,26 +344,18 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
 
 
 def run_external_test_steps(api, presentation, spec):
-    api.fxt.use_staging_host = spec.external_tests.use_staging_host
-    resp = api.fxt.launch(
-        step_name="launch",
+    api.fxt.orchestrate_fxt_tests(
         bucket=api.artifacts.gcs_bucket,
         namespace=api.artifacts.namespace,
         name=spec.external_tests.system_image,
+        use_staging_host=spec.external_tests.use_staging_host,
         tap_projects=spec.external_tests.tap_projects,
         guitar_projects=spec.external_tests.guitar_projects,
         guitar_config=spec.external_tests.guitar_config,
+        sdk_mode=False,
         presentation=presentation,
+        timeout_secs=spec.external_tests.timeout_secs,
     )
-    try:
-        api.fxt.monitor(
-            step_name="monitor",
-            tap_request_id=resp["tap_request_id"],
-            guitar_project_request_ids=resp["guitar_project_request_ids"],
-            timeout_secs=spec.external_tests.timeout_secs,
-        )
-    finally:
-        api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
 
 
 def collect_test_orchestration_inputs(api, build_proto, without_cl):
@@ -477,12 +469,11 @@ def GenTests(api):
             "tap_request_id": tap_request_id,
             "guitar_project_request_ids": guitar_project_request_ids,
         }
-        return (
-            api.fxt.launch(
-                "run external tests.launch",
-                test_data=test_data,
-            )
-            + api.fxt.monitor("run external tests.monitor", success=success)
+        return api.fxt.orchestrate_fxt_tests(
+            "run external tests.launch",
+            test_data,
+            "run external tests.monitor",
+            success,
         )
 
     def properties(

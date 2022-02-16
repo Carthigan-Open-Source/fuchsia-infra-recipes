@@ -225,42 +225,24 @@ def run_external_tests(api, sdk_id, bucket, gcs_archive_path, external_testing):
     )
 
 
-# TODO(fxbug.dev/90091): Deprecate tap_testing for fxt_tests.
-def run_fxt_tests(api, presentation, sdk_id, bucket, tap_testing, fxt_tests):
+def run_fxt_tests(api, presentation, sdk_id, bucket, fxt_tests):
     """Dry-run SDK against one or more TAP projects.
 
     The TAP projects must respect custom Fuchsia SDK parameters on a CL, which
     are specified by the bucket and namespace overrides.
     """
-    api.fxt.use_staging_host = fxt_tests.use_staging_host
-    tap_projects = fxt_tests.tap_projects
-    timeout_secs = fxt_tests.timeout_secs
-    # Use tap_testing.tap_projects if not empty
-    if tap_testing.tap_projects:
-        api.fxt.use_staging_host = tap_testing.use_staging_host
-        tap_projects = tap_testing.tap_projects
-        timeout_secs = tap_testing.timeout_secs
-
-    resp = api.fxt.launch(
-        step_name="launch",
+    api.fxt.orchestrate_fxt_tests(
         bucket=bucket,
         namespace=sdk_id,
         name=api.buildbucket.builder_name,
-        tap_projects=tap_projects,
+        use_staging_host=fxt_tests.use_staging_host,
+        tap_projects=fxt_tests.tap_projects,
         guitar_projects=fxt_tests.guitar_projects,
         guitar_config=fxt_tests.guitar_config,
         sdk_mode=True,
         presentation=presentation,
+        timeout_secs=fxt_tests.timeout_secs,
     )
-    try:
-        api.fxt.monitor(
-            step_name="monitor",
-            tap_request_id=resp["tap_request_id"],
-            guitar_project_request_ids=resp["guitar_project_request_ids"],
-            timeout_secs=timeout_secs,
-        )
-    finally:
-        api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
 
 
 def RunSteps(api, props):
@@ -549,10 +531,8 @@ def RunSteps(api, props):
     # and TAP tests serially, which is not efficient if both are specified by
     # the proto. If we ever have builders which want to run both, we should
     # frontload both triggers ahead of their respective collects.
-    # TODO(fxbug.dev/90091): Deprecate tap_testing for fxt_tests.
     if (
-        props.tap_testing.tap_projects
-        or props.fxt_tests.tap_projects
+        props.fxt_tests.tap_projects
         or props.fxt_tests.guitar_projects
         or props.fxt_tests.guitar_config
     ):
@@ -562,7 +542,6 @@ def RunSteps(api, props):
                 presentation=presentation,
                 sdk_id=sdk_id,
                 bucket=props.gcs_bucket,
-                tap_testing=props.tap_testing,
                 fxt_tests=props.fxt_tests,
             )
 
@@ -850,28 +829,6 @@ def GenTests(api):
     ]
 
     yield api.buildbucket_util.test("cq", tryjob=True) + properties() + cq_subbuilds
-    # TODO(fxbug.dev/90091): Deprecate tap_testing for fxt_tests.
-    yield (
-        api.buildbucket_util.test("tap_tests")
-        + properties(
-            tap_testing=InputProperties.TapTesting(
-                tap_projects=["foo"],
-                use_staging_host=False,
-                timeout_secs=60 * 60,
-            ),
-        )
-        + ci_subbuilds
-        + api.fxt.launch(
-            "run fxt tests.launch",
-            test_data={
-                "tap_request_id": "tap-id",
-                "guitar_project_request_ids": [],
-                "workspace": "test-ws",
-                "change_num": 12345,
-            },
-        )
-        + api.fxt.monitor("run fxt tests.monitor", success=True)
-    )
     yield (
         api.buildbucket_util.test("fxt_tests")
         + properties(
@@ -886,9 +843,9 @@ def GenTests(api):
             ),
         )
         + ci_subbuilds
-        + api.fxt.launch(
+        + api.fxt.orchestrate_fxt_tests(
             "run fxt tests.launch",
-            test_data={
+            {
                 "tap_request_id": "tap-id",
                 "guitar_project_request_ids": [
                     "guitar-project-id1",
@@ -897,41 +854,9 @@ def GenTests(api):
                 "workspace": "test-ws",
                 "change_num": 12345,
             },
+            "run fxt tests.monitor",
+            True,
         )
-        + api.fxt.monitor("run fxt tests.monitor", success=True)
-    )
-    yield (
-        api.buildbucket_util.test("tap_and_fxt_tests")
-        + properties(
-            tap_testing=InputProperties.TapTesting(
-                tap_projects=["foo_tap"],
-                use_staging_host=False,
-                timeout_secs=60 * 60,
-            ),
-            fxt_tests=InputProperties.FxtTests(
-                tap_projects=["foo_fxt"],
-                guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
-                guitar_config=jsonpb.ParseDict(
-                    {"projectfoo": "bar"}, struct_pb2.Struct()
-                ),
-                use_staging_host=False,
-                timeout_secs=60 * 60,
-            ),
-        )
-        + ci_subbuilds
-        + api.fxt.launch(
-            "run fxt tests.launch",
-            test_data={
-                "tap_request_id": "tap_fxt-id",
-                "guitar_project_request_ids": [
-                    "guitar-project-id1",
-                    "guitar-project-id2",
-                ],
-                "workspace": "test-ws",
-                "change_num": 12345,
-            },
-        )
-        + api.fxt.monitor("run fxt tests.monitor", success=True)
     )
     yield (
         api.buildbucket_util.test("external_testing")

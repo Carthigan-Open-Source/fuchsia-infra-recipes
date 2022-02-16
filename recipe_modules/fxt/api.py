@@ -14,7 +14,43 @@ class FxtApi(recipe_api.RecipeApi):
         super(FxtApi, self).__init__(*args, **kwargs)
         self.use_staging_host = False
 
-    def launch(
+    def orchestrate_fxt_tests(
+        self,
+        bucket,
+        namespace,
+        name,
+        use_staging_host=False,
+        tap_projects=(),
+        guitar_projects=None,
+        guitar_config=None,
+        sdk_mode=False,
+        presentation=None,
+        timeout_secs=40 * 60,
+    ):
+        self.use_staging_host = use_staging_host
+        resp = self._launch(
+            "launch",
+            bucket,
+            namespace,
+            name,
+            tap_projects=tap_projects,
+            guitar_projects=guitar_projects,
+            guitar_config=guitar_config,
+            sdk_mode=sdk_mode,
+            presentation=presentation,
+        )
+        try:
+            self._monitor(
+                "monitor",
+                tap_request_id=resp["tap_request_id"],
+                guitar_project_request_ids=resp["guitar_project_request_ids"],
+                timeout_secs=timeout_secs,
+            )
+        finally:
+            if resp["workspace"]:
+                self._cleanup("cleanup", workspace=resp["workspace"])
+
+    def _launch(
         self,
         step_name,
         bucket,
@@ -82,7 +118,7 @@ class FxtApi(recipe_api.RecipeApi):
                 )
         return resp
 
-    def monitor(
+    def _monitor(
         self,
         step_name,
         tap_request_id=None,
@@ -120,7 +156,7 @@ class FxtApi(recipe_api.RecipeApi):
                 )
             raise self.m.step.StepFailure(error_msg)
 
-    def cleanup(self, step_name, workspace):
+    def _cleanup(self, step_name, workspace):
         """Cleanup external workspace.
 
         Args:
