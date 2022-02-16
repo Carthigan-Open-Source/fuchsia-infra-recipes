@@ -2367,7 +2367,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "One or more binary size creep budgets were exceeded. See the binary size table in Gerrit for more details.\n\n If this change cannot be reworked to fit under the creep budgets, request a Size-Review+1 review from http://go/fuchsia-size-rotation. Then retry the build / CQ attempt."
+      "humanReason": "One or more binary size creep budgets were exceeded. See the binary size table in Gerrit for more details.\n\n If this change cannot be reworked to fit under the creep budgets, request a Size-Review+1 by adding fuchsia-size-reviews@google.com as a reviewer on your CL, and a size reviewer will be automatically assigned. Once you have Size-Review+1, retry the build / CQ attempt."
     },
     "name": "$result"
   }
