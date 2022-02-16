@@ -110,10 +110,9 @@ class GomaApi(recipe_api.RecipeApi):
 
     def _run_jsonstatus(self):
         with self.m.context(env=self._goma_ctl_env):
-            jsonstatus_result = self.m.step(
-                name="goma jsonstatus",
-                cmd=[
-                    "python3.exe" if self.m.platform.is_win else "python3",
+            jsonstatus_result = self.m.python3(
+                "goma jsonstatus",
+                [
                     self.goma_ctl,
                     "jsonstatus",
                     self.m.json.output(leak_to=self.json_path),
@@ -165,7 +164,7 @@ class GomaApi(recipe_api.RecipeApi):
             ok_ret="all",
         )
 
-    def start(self, **kwargs):
+    def start(self):
         """Start goma compiler_proxy.
 
         A user MUST execute ensure_goma beforehand. It is user's
@@ -226,15 +225,10 @@ class GomaApi(recipe_api.RecipeApi):
 
             try:
                 with self.m.context(env=goma_ctl_env):
-                    self.m.step(
-                        name="start goma",
-                        cmd=[
-                            "python3.exe" if self.m.platform.is_win else "python3",
-                            self.goma_ctl,
-                            "restart",
-                        ],
+                    self.m.python3(
+                        "start goma",
+                        [self.goma_ctl, "restart"],
                         infra_step=True,
-                        **kwargs
                     )
                 self._goma_started = True
             except self.m.step.InfraFailure as e:  # pragma: no cover
@@ -244,19 +238,14 @@ class GomaApi(recipe_api.RecipeApi):
                         self.m.daemonizer.stop(self._http2_proxy_pid_file)
 
                     with self.m.context(env=self._goma_ctl_env):
-                        self.m.step(
-                            name="stop goma (start failure)",
-                            cmd=[
-                                "python3.exe" if self.m.platform.is_win else "python3",
-                                self.goma_ctl,
-                                "stop",
-                            ],
-                            **kwargs
+                        self.m.python3(
+                            "stop goma (start failure)",
+                            [self.goma_ctl, "stop"],
                         )
                 nested_result.presentation.status = self.m.step.EXCEPTION
                 raise e
 
-    def stop(self, **kwargs):
+    def stop(self):
         """Stop goma compiler_proxy.
 
         A user MUST execute start beforehand.
@@ -276,24 +265,8 @@ class GomaApi(recipe_api.RecipeApi):
                         self.m.daemonizer.stop(self._http2_proxy_pid_file)
 
                     with self.m.context(env=self._goma_ctl_env):
-                        self.m.step(
-                            name="goma stats",
-                            cmd=[
-                                "python3.exe" if self.m.platform.is_win else "python3",
-                                self.goma_ctl,
-                                "stat",
-                            ],
-                            **kwargs
-                        )
-                        self.m.step(
-                            name="stop goma",
-                            cmd=[
-                                "python3.exe" if self.m.platform.is_win else "python3",
-                                self.goma_ctl,
-                                "stop",
-                            ],
-                            **kwargs
-                        )
+                        self.m.python3("goma stats", [self.goma_ctl, "stat"])
+                        self.m.python3("stop goma", [self.goma_ctl, "stop"])
                 self._goma_started = False
 
                 if self._goma_log_dir:

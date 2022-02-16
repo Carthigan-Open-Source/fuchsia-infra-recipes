@@ -566,11 +566,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 stdout=self.m.raw_io.output_text(),
             )
 
-            self.m.step(
-                name="clang-format-diff.py",
-                cmd=[
-                    "python3",
-                    "-u",
+            self.m.python3(
+                "clang-format-diff.py",
+                [
                     self.build_results.tool("clang-format-diff"),
                     "-p1",
                     "-i",

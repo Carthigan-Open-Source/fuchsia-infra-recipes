@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/python3",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
@@ -122,10 +123,9 @@ def upload_to_resultdb(api, build_dir):
         build_dir.join("test", RESULTDB_JSON),
     )
 
-    results = api.step(
-        name="collect results.json",
-        cmd=[
-            "python3.exe" if api.platform.is_win else "python3",
+    results = api.python3(
+        "collect results.json",
+        [
             api.resource("find_resultdb.py"),
             "--dir",
             build_dir,

@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
+    "fuchsia/python3",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -146,10 +147,9 @@ def RunSteps(api, repository, revision, dry_run):
         # TODO(fxbug.dev/88199): Re-enable the unit test step on Windows
         # after the symlink permission issue is resolved.
         if not api.platform.is_win:
-            api.step(
-                name="tests",
-                cmd=[
-                    "python3.exe" if api.platform.is_win else "python3",
+            api.python3(
+                "tests",
+                [
                     goma_src_path.join("build", "run_unittest.py"),
                     "--build-dir",
                     goma_src_path.join("out"),
@@ -160,10 +160,9 @@ def RunSteps(api, repository, revision, dry_run):
             )
 
         # Create archive.
-        api.step(
-            name="archive",
-            cmd=[
-                "python3.exe" if api.platform.is_win else "python3",
+        api.python3(
+            "archive",
+            [
                 goma_src_path.join("build", "archive.py"),
                 "--platform",
                 api.platform.name,

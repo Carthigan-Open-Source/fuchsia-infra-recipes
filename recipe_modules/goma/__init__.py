@@ -9,6 +9,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/bqupload",
     "fuchsia/daemonizer",
+    "fuchsia/python3",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",

@@ -7,6 +7,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/python3",
     "fuchsia/utils",
     "fuchsia/yaml",
     "recipe_engine/buildbucket",

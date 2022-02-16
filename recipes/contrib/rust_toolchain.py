@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/python3",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "recipe_engine/cipd",
@@ -190,11 +191,9 @@ def RunSteps(api, repository, branch, revision, package, builders):
 
         env_prefixes = {"PATH": [cipd_dir, cipd_dir.join("bin")]}
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
-            api.step(
+            api.python3(
                 "rust install",
-                cmd=[
-                    "python3",
-                    "-u",
+                [
                     rust_dir.join("x.py"),
                     "install",
                     "--config",
@@ -218,11 +217,9 @@ def RunSteps(api, repository, branch, revision, package, builders):
                     ]
                     test_args.append("--target-panic=abort")
                     try:
-                        api.step(
+                        api.python3(
                             "rust test {}".format(target),
-                            cmd=[
-                                "python3",
-                                "-u",
+                            [
                                 rust_dir.join("x.py"),
                                 "test",
                                 "src/test/ui",

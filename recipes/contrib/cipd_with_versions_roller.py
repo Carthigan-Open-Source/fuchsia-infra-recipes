@@ -46,6 +46,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/python3",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -420,11 +421,9 @@ def update_3p_packages(
         flutter_flags = (
             ["--flutter-revision", flutter_revision] if flutter_revision else []
         )
-        api.step(
+        api.python3(
             "update dart 3p packages",
-            cmd=[
-                "python3",
-                "-u",
+            [
                 checkout_root.join("scripts", "dart", "update_3p_packages.py"),
                 "--debug",
             ]
