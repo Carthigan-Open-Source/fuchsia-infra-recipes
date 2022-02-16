@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -24,6 +25,65 @@ PROPERTIES = InputProperties
 GENERATE_SCRIPT = "setup.sh"
 
 LOCAL_BRANCH_NAME = "latest"
+
+
+def reset_submodule_state(api):
+    """Reset submodule state if .gitmodules file already exists."""
+    if not api.path.exists(api.path["start_dir"].join(".gitmodules")):
+        return
+    with api.step.nest("reset submodule state"):
+        submodule_configs = (
+            api.git.config(
+                "--name-only",
+                "--null",
+                "--file",
+                ".gitmodules",
+                "--get-regexp",
+                "submodule.*path",
+                step_name="get submodule configs",
+                stdout=api.raw_io.output_text(),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    "\x00".join(
+                        [
+                            "submodule.a.path",
+                            "submodule.b.path",
+                        ]
+                    )
+                ),
+            )
+            .stdout.rstrip("\x00")
+            .split("\x00")
+        )
+        for submodule_config in submodule_configs:
+            submodule_path = api.git.config(
+                "--null",
+                "--file",
+                ".gitmodules",
+                "--get",
+                submodule_config,
+                step_name="get submodule path",
+                stdout=api.raw_io.output_text(),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    "path/to/submodule\x00"
+                ),
+            ).stdout.rstrip("\x00")
+            api.git(
+                "rm %s" % submodule_path,
+                "rm",
+                "--cached",
+                "--",
+                submodule_path,
+                ok_ret="any",
+            )
+            submodule_section_name = submodule_config[: -len(".path")]
+            api.git.config(
+                "--file",
+                ".gitmodules",
+                "--remove-section",
+                submodule_section_name,
+                step_name="remove section %s" % submodule_section_name,
+            )
+            api.git.add(add_all=True, force=True)
 
 
 def RunSteps(api, props):
@@ -52,60 +112,7 @@ def RunSteps(api, props):
         )
 
     with api.context(cwd=super_manifest_project_path):
-        with api.step.nest("reset submodule state"):
-            submodule_configs = (
-                api.git.config(
-                    "--name-only",
-                    "--null",
-                    "--file",
-                    ".gitmodules",
-                    "--get-regexp",
-                    "submodule.*path",
-                    step_name="get submodule configs",
-                    stdout=api.raw_io.output_text(),
-                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                        "\x00".join(
-                            [
-                                "submodule.a.path",
-                                "submodule.b.path",
-                            ]
-                        )
-                    ),
-                )
-                .stdout.rstrip("\x00")
-                .split("\x00")
-            )
-            for submodule_config in submodule_configs:
-                submodule_path = api.git.config(
-                    "--null",
-                    "--file",
-                    ".gitmodules",
-                    "--get",
-                    submodule_config,
-                    step_name="get submodule path",
-                    stdout=api.raw_io.output_text(),
-                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                        "path/to/submodule\x00"
-                    ),
-                ).stdout.rstrip("\x00")
-                api.git(
-                    "rm %s" % submodule_path,
-                    "rm",
-                    "--cached",
-                    "--",
-                    submodule_path,
-                    ok_ret="any",
-                )
-                submodule_section_name = submodule_config[: -len(".path")]
-                api.git.config(
-                    "--file",
-                    ".gitmodules",
-                    "--remove-section",
-                    submodule_section_name,
-                    step_name="remove section %s" % submodule_section_name,
-                )
-                api.git.add(add_all=True, force=True)
-
+        reset_submodule_state(api)
         # For details, see:
         # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
         generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
@@ -180,13 +187,27 @@ def GenTests(api):
 
     yield api.status_check.test("preserve_root") + props(
         preserve_root=True
-    ) + api.checkout.source_info(source_info)
-
-    yield api.status_check.test("no_diff") + props() + api.checkout.source_info(
+    ) + api.path.exists(
+        api.path["start_dir"].join(".gitmodules")
+    ) + api.checkout.source_info(
         source_info
     )
 
+    yield api.status_check.test("no_diff") + props() + api.checkout.source_info(
+        source_info
+    ) + api.path.exists(api.path["start_dir"].join(".gitmodules"))
+
     yield api.status_check.test("yes_diff") + props() + api.step_data(
+        "git diff", retcode=1
+    ) + api.path.exists(
+        api.path["start_dir"].join(".gitmodules")
+    ) + api.checkout.source_info(
+        source_info
+    ) + api.step_data(
+        "check for push", retcode=1
+    )
+
+    yield api.status_check.test("yes_diff_no_modules") + props() + api.step_data(
         "git diff", retcode=1
     ) + api.checkout.source_info(source_info) + api.step_data(
         "check for push", retcode=1
