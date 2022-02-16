@@ -34,6 +34,7 @@ class CacheApi(recipe_api.RecipeApi):
         guard_file = cache_path.join(GUARD_FILE_NAME)
         if self.m.path.exists(guard_file):
             self._purge(cache, cache_path)
+        if not self.m.path.exists(cache_path):
             self.m.file.ensure_directory("ensure %s cache dir" % cache, cache_path)
         self.m.file.write_raw(
             name="write %s cache guard file" % cache, dest=guard_file, data=""
