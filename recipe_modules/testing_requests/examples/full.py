@@ -142,7 +142,7 @@ def RunSteps(
             machine_shape="n2-standard-4",
         ),
         use_ffx=use_ffx,
-        use_ffx_experimental=use_ffx,
+        ffx_experiment_level=2 if use_ffx else 0,
         use_cas=use_cas,
     )
 
@@ -184,7 +184,7 @@ def RunSteps(
         gcem_cloud_project=test_spec.gce_mediator.cloud_project,
         gcem_machine_shape=test_spec.gce_mediator.machine_shape,
         use_ffx=test_spec.use_ffx,
-        use_ffx_experimental=test_spec.use_ffx_experimental,
+        ffx_experiment_level=test_spec.ffx_experiment_level,
         use_cas=test_spec.use_cas,
     )
 

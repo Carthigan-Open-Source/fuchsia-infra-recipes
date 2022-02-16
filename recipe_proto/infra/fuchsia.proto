@@ -241,8 +241,8 @@ message Fuchsia {
     // Whether to enable using ffx in infra.
     bool use_ffx = 24;
 
-    // Whether to enable using experimental ffx features in infra.
-    bool use_ffx_experimental = 25;
+    // The level of experimental ffx features to enable in infra.
+    int32 ffx_experiment_level = 25;
 
     // Whether to use CAS to transfer test artifacts.
     bool use_cas = 26;
@@ -256,6 +256,9 @@ message Fuchsia {
     // with device_type=GCE will be skipped).
     // TODO(https://fxbug.dev/9127): Remove when it's the default.
     bool test_on_gce = 28;
+
+    // TODO(ihuh): Remove once builders are using ffx_experiment_level.
+    bool use_ffx_experimental = 29;
   }
 
   // Describes how to test Fuchsia in external infrastructures.
