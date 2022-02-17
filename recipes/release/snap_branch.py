@@ -140,7 +140,8 @@ def RunSteps(api, props):
         # Skip for faster checkout.
         fetch_packages=False,
     )
-    integration_root = checkout.root_dir.join(props.project)
+    integration_root = api.release.get_project_path(checkout.root_dir, props.project)
+
     with api.context(cwd=integration_root, infra_steps=True):
         # Ensure tags are up-to-date.
         api.git.fetch("origin", tags=True, refspec=props.target_branch)

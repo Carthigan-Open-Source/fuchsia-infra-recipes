@@ -113,7 +113,7 @@ def RunSteps(api, props):
         # Skip for faster checkout.
         fetch_packages=False,
     )
-    integration_root = checkout.root_dir.join(props.project)
+    integration_root = api.release.get_project_path(checkout.root_dir, props.project)
 
     with api.step.nest("resolve release version"):
         # Attempt to increment candidate version.

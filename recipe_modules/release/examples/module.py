@@ -22,7 +22,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, ref, date):
-    repo_path = api.path.mkdtemp()
+    repo_path = api.release.get_project_path(api.path["start_dir"], "project")
     api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
     api.release.get_branches(repo_path=repo_path)
     with api.step.nest("parent step") as presentation:

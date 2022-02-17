@@ -1,5 +1,117 @@
 [
   {
+    "cmd": [],
+    "name": "ensure jiri"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure jiri.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/jiri\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure jiri.install path/to/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "ensure jiri.install path/to/jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/jiri version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure jiri.install path/to/jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/jiri\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-list-remote-projects",
+      "project"
+    ],
+    "name": "get project path",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"project/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "describe",
@@ -7,7 +119,7 @@
       "--exact-match",
       "foo"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "ref to release version",
     "timeout": 60.0
   },
@@ -16,7 +128,7 @@
       "git",
       "branch"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "get branches",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -44,7 +156,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_1/MILESTONE",
+      "[START_DIR]/project/MILESTONE",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -64,7 +176,7 @@
       "/path/to/tmp/json",
       "copy",
       "3\n",
-      "[CLEANUP]/tmp_tmp_1/MILESTONE"
+      "[START_DIR]/project/MILESTONE"
     ],
     "infra_step": true,
     "name": "parent step.write major number",
@@ -82,7 +194,7 @@
       "--exact-match",
       "foo"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "parent step.ref to release version",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -94,7 +206,7 @@
       "git",
       "branch"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "parent step.get branches",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -113,7 +225,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_1/MILESTONE",
+      "[START_DIR]/project/MILESTONE",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -131,7 +243,7 @@
       "--merged",
       "foo"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "get release versions on foo",
     "timeout": 600.0
   },
@@ -143,7 +255,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_1/MILESTONE",
+      "[START_DIR]/project/MILESTONE",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -161,7 +273,7 @@
       "--exact-match",
       "foo"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "ref to release version (2)",
     "timeout": 60.0
   },
@@ -173,7 +285,7 @@
       "--exact-match",
       "foo"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "ref to release version (3)",
     "timeout": 60.0
   },
@@ -185,7 +297,7 @@
       "--merged",
       "foo"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "get release versions on foo (2)",
     "timeout": 600.0
   },
@@ -197,7 +309,7 @@
       "--exact-match",
       "not_a_tag"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "ref to release version (4)",
     "timeout": 60.0
   },
@@ -209,7 +321,7 @@
       "--exact-match",
       ""
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/project",
     "name": "ref to release version (5)",
     "timeout": 60.0
   },
