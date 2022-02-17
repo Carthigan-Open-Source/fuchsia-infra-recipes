@@ -20,12 +20,30 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
+    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
 GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja"
+
+# Leave GIT_REVISION empty to use the latest buildbucket input
+GIT_REVISION = None
+
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
+
+# On select platforms, link the Ninja executable against rpmalloc for a small 10% speed boost.
+RPMALLOC_GIT_URL = (
+    "https://fuchsia.googlesource.com/third_party/github.com/mjansson/rpmalloc"
+)
+RPMALLOC_REVISION = "f4b7c52c858675f732a76bd1c73447e0fcf84b1e"
+
+# Used to convert os and arch strings to rpmalloc format
+RPMALLOC_MAP = {
+    "intel": "x86-64",
+    "amd64": "x86-64",
+    "mac": "macos",
+}
 
 
 def slashes(api, path):
@@ -42,10 +60,61 @@ def read_revision(api, source):
     raise api.step.StepFailure("revision string not found")  # pragma no cover
 
 
+def _get_platform_triple(platform):
+    platform_arch = platform.name.replace("win", "windows") + "-" + platform.arch
+    return {
+        "linux-intel": "x86_64-linux-gnu",
+        "linux-arm": "aarch64-linux-gnu",
+        "mac-intel": "x86_64-apple-darwin",
+        "mac-arm": "arm64-apple-darwin",
+    }.get(platform_arch, platform_arch)
+
+
+def _get_build_config(api, cipd_dir):
+    config = {}
+    if api.platform.is_win:
+        config.update(
+            {
+                "cc": cipd_dir.join("bin", "clang-cl.exe"),
+                "cxx": cipd_dir.join("bin", "clang-cl.exe"),
+                "ninja": cipd_dir.join("ninja.exe"),
+                "sysroot": api.windows_sdk.sdk_dir,
+            }
+        )
+    else:
+        config.update(
+            {
+                "cc": cipd_dir.join("bin", "clang"),
+                "cxx": cipd_dir.join("bin", "clang++"),
+                "ninja": cipd_dir.join("ninja"),
+                "sysroot": cipd_dir.join("sysroot"),
+            }
+        )
+
+    if api.platform.is_mac:
+        config["sysroot"] = api.step(
+            "xcrun",
+            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
+            stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                "/some/xcode/path"
+            ),
+        ).stdout.strip()
+        config["link_flags"] = "-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")
+
+    return config
+
+
 def RunSteps(api):
     manifest = Manifest()
 
-    src_dir, revision = api.git.checkout_from_build_input(GIT_URL)
+    if not GIT_REVISION:
+        src_dir, revision = api.git.checkout_from_build_input(GIT_URL)
+    else:
+        src_dir, revision = api.git.checkout(
+            GIT_URL, ref=GIT_REVISION
+        )  # pragma: nocover
+
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
     git_checkout.revision = revision
@@ -86,30 +155,83 @@ def RunSteps(api):
         "source manifest", src_dir.join("source_manifest.json"), manifest, "JSONPB"
     )
 
+    use_rpmalloc = api.platform.is_linux or api.platform.is_mac
+    if use_rpmalloc:
+        with api.step.nest("rpmalloc"):
+            rpmalloc_src_dir, _ = api.git.checkout(
+                RPMALLOC_GIT_URL, ref=RPMALLOC_REVISION
+            )
+
+            with api.macos_sdk(), api.windows_sdk():
+                rpmalloc_os, rpmalloc_arch = api.platform.name, api.platform.arch
+                rpmalloc_os = RPMALLOC_MAP.get(rpmalloc_os, rpmalloc_os)
+                rpmalloc_arch = RPMALLOC_MAP.get(rpmalloc_arch, rpmalloc_arch)
+
+                config = _get_build_config(api, cipd_dir)
+                triple = "--target=%s" % _get_platform_triple(api.platform)
+                env = {
+                    "CC": config["cc"],
+                    "CXX": config["cxx"],
+                    "AR": "%s" % cipd_dir.join("bin", "llvm-ar"),
+                    "CFLAGS": "%s --sysroot=%s" % (triple, config["sysroot"]),
+                }
+                env["LDFLAGS"] = triple
+                if "link_flags" in config:
+                    env["LDFLAGS"] += " %s" % config["link_flags"]
+
+                with api.step.nest("build rpmalloc-" + api.platform.name), api.context(
+                    env=env, cwd=rpmalloc_src_dir
+                ):
+                    api.python(
+                        "configure",
+                        rpmalloc_src_dir.join("configure.py"),
+                        args=["-c", "release", "-a", rpmalloc_arch, "--lto"],
+                    )
+
+                    # NOTE: Only build the static library.
+                    rpmalloc_static_lib = api.path.join(
+                        "lib",
+                        rpmalloc_os,
+                        "release",
+                        rpmalloc_arch,
+                        "librpmallocwrap.a",
+                    )
+                    api.step("ninja", [cipd_dir.join("ninja"), rpmalloc_static_lib])
+
     staging_dir = api.path.mkdtemp("ninja")
     build_dir = staging_dir.join("ninja_build_dir")
     api.file.ensure_directory("create build dir", build_dir)
     pkg_dir = staging_dir.join("ninja")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
+    cmake_src_dir = src_dir
+
+    if use_rpmalloc:
+        # Building Ninja with rpmalloc without modifying the upstream project.
+        # See https://github.com/ninja-build/ninja/pull/2071
+        # In a nutshell, generate a tiny CMakeList.txt file in a different directory
+        cmake_src_dir = staging_dir.join("rpmalloc_link_src_dir")
+        api.file.ensure_directory("create rpmalloc_link source dir", cmake_src_dir)
+        cmakelists_txt_file = cmake_src_dir.join("CMakeLists.txt")
+        cmake_ninja_src_dir = api.path.relpath(src_dir, cmake_src_dir)
+        cmake_rpmalloc_lib = api.path.abspath(
+            api.path.join(rpmalloc_src_dir, rpmalloc_static_lib)
+        )
+        api.file.write_text(
+            "generate rpmalloc_link CMakeLists.txt",
+            cmakelists_txt_file,
+            """cmake_minimum_required(VERSION 3.15)
+project(ninja-rpmalloc)
+include(CTest)
+add_subdirectory("%s" ninja)
+target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
+"""
+            % (cmake_ninja_src_dir, cmake_rpmalloc_lib),
+        )
+
     arguments = {}
     with api.macos_sdk(), api.windows_sdk(), api.context(cwd=build_dir):
-        if api.platform.is_win:
-            arguments.update(
-                {
-                    "cc": cipd_dir.join("bin", "clang-cl.exe"),
-                    "cxx": cipd_dir.join("bin", "clang-cl.exe"),
-                    "ninja": cipd_dir.join("ninja.exe"),
-                }
-            )
-        else:
-            arguments.update(
-                {
-                    "cc": cipd_dir.join("bin", "clang"),
-                    "cxx": cipd_dir.join("bin", "clang++"),
-                    "ninja": cipd_dir.join("ninja"),
-                }
-            )
+        arguments = _get_build_config(api, cipd_dir)
         options = [
             "-GNinja",
             "-DCMAKE_C_COMPILER={cc}",
@@ -118,46 +240,31 @@ def RunSteps(api):
             "-DCMAKE_MAKE_PROGRAM={ninja}",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=",
+            "-DCMAKE_SYSROOT={sysroot}",
         ]
 
         if api.platform.is_linux:
             options.extend(
                 [
-                    "-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot"),
                     # TODO(phosek): see https://github.com/ninja-build/ninja/issues/1821
                     "-DCMAKE_C_FLAGS=-DUSE_PPOLL",
                     "-DCMAKE_CXX_FLAGS=-DUSE_PPOLL",
                 ]
             )
-        elif api.platform.is_mac:
+
+        if "link_flags" in arguments:
             options.extend(
                 [
-                    "-DCMAKE_SYSROOT=%s"
-                    % api.step(
-                        "xcrun",
-                        ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                        stdout=api.raw_io.output_text(
-                            name="sdk-path", add_output_log=True
-                        ),
-                        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                            "/some/xcode/path"
-                        ),
-                    ).stdout.strip(),
-                ]
-                + [
-                    "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                    % (mode, cipd_dir.join("lib", "libc++.a"))
+                    "-DCMAKE_%s_LINKER_FLAGS={link_flags}" % mode
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
-        elif api.platform.is_win:
-            options.extend(["-DCMAKE_SYSROOT=%s" % api.windows_sdk.sdk_dir])
 
         api.step(
             "configure",
             [cipd_dir.join("bin", "cmake")]
             + [slashes(api, option.format(**arguments)) for option in options]
-            + [src_dir],
+            + [cmake_src_dir],
         )
         api.step("build", [cipd_dir.join("ninja")])
         api.step("test", [cipd_dir.join("ninja"), "test"])
