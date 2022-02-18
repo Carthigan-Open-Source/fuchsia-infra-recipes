@@ -2021,7 +2021,7 @@
   },
   {
     "cmd": [],
-    "name": "run fxt tests",
+    "name": "run external tests",
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
       "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
@@ -2031,7 +2031,7 @@
   },
   {
     "cmd": [],
-    "name": "run fxt tests.ensure fxt",
+    "name": "run external tests.ensure fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2060,7 +2060,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run fxt tests.ensure fxt.read manifest",
+    "name": "run external tests.ensure fxt.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -2072,7 +2072,7 @@
   },
   {
     "cmd": [],
-    "name": "run fxt tests.ensure fxt.install path/to/fxt",
+    "name": "run external tests.ensure fxt.install path/to/fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2102,7 +2102,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run fxt tests.ensure fxt.install path/to/fxt.ensure package directory",
+    "name": "run external tests.ensure fxt.install path/to/fxt.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2133,7 +2133,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run fxt tests.ensure fxt.install path/to/fxt.ensure_installed",
+    "name": "run external tests.ensure fxt.install path/to/fxt.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2157,17 +2157,15 @@
       "fuchsia",
       "-namespace",
       "8945511751514863184",
-      "-name",
-      "builder",
       "-json-output",
       "/path/to/tmp/json",
+      "-sdk",
       "-tap-project",
       "foo",
       "-guitar-project",
       "guitar-project-id1=guitar-cluster-id1",
       "-guitar-config-json",
-      "{\"projectfoo\": \"bar\"}",
-      "-sdk"
+      "{\"projectfoo\": \"bar\"}"
     ],
     "luci_context": {
       "realm": {
@@ -2181,7 +2179,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run fxt tests.launch",
+    "name": "run external tests.launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2221,7 +2219,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run fxt tests.monitor",
+    "name": "run external tests.monitor",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2246,7 +2244,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run fxt tests.cleanup",
+    "name": "run external tests.cleanup",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

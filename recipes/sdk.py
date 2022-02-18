@@ -241,26 +241,6 @@ def run_external_tests(
     )
 
 
-def run_fxt_tests(api, presentation, sdk_id, bucket, fxt_tests):
-    """Dry-run SDK against one or more TAP projects.
-
-    The TAP projects must respect custom Fuchsia SDK parameters on a CL, which
-    are specified by the bucket and namespace overrides.
-    """
-    api.fxt.orchestrate_fxt_tests(
-        bucket=bucket,
-        namespace=sdk_id,
-        name=api.buildbucket.builder_name,
-        use_staging_host=fxt_tests.use_staging_host,
-        tap_projects=fxt_tests.tap_projects,
-        guitar_projects=fxt_tests.guitar_projects,
-        guitar_config=fxt_tests.guitar_config,
-        sdk_mode=True,
-        presentation=presentation,
-        timeout_secs=fxt_tests.timeout_secs,
-    )
-
-
 def RunSteps(api, props):
     build = api.buildbucket.build
     sdk_id = api.buildbucket_util.id
@@ -556,14 +536,16 @@ def RunSteps(api, props):
         or props.fxt_tests.guitar_projects
         or props.fxt_tests.guitar_config
     ):
-        with api.step.nest("run fxt tests") as presentation:
-            run_fxt_tests(
-                api,
-                presentation=presentation,
-                sdk_id=sdk_id,
-                bucket=props.gcs_bucket,
-                fxt_tests=props.fxt_tests,
-            )
+        api.fxt.orchestrate_fxt_tests(
+            bucket=props.gcs_bucket,
+            namespace=sdk_id,
+            use_staging_host=props.fxt_tests.use_staging_host,
+            tap_projects=props.fxt_tests.tap_projects,
+            guitar_projects=props.fxt_tests.guitar_projects,
+            guitar_config=props.fxt_tests.guitar_config,
+            sdk_mode=True,
+            timeout_secs=props.fxt_tests.timeout_secs,
+        )
 
 
 def merge_archives(api, checkout_dir, sdk_builds, run_python):
@@ -863,20 +845,7 @@ def GenTests(api):
             ),
         )
         + ci_subbuilds
-        + api.fxt.orchestrate_fxt_tests(
-            "run fxt tests.launch",
-            {
-                "tap_request_id": "tap-id",
-                "guitar_project_request_ids": [
-                    "guitar-project-id1",
-                    "guitar-project-id2",
-                ],
-                "workspace": "test-ws",
-                "change_num": 12345,
-            },
-            "run fxt tests.monitor",
-            True,
-        )
+        + api.fxt.orchestrate_fxt_tests()
     )
     yield (
         api.buildbucket_util.test("external_testing")

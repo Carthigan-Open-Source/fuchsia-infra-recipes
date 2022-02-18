@@ -421,10 +421,10 @@
       "gcs-bucket",
       "-namespace",
       "8945511751514863184",
-      "-name",
-      "core-x64",
       "-json-output",
       "/path/to/tmp/json",
+      "-name",
+      "core-x64",
       "-tap-project",
       "fuchsia.tap"
     ],

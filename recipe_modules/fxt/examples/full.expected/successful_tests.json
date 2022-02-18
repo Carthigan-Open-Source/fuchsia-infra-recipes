@@ -1,18 +1,17 @@
 [
   {
     "cmd": [],
-    "name": "test",
+    "name": "run external tests",
     "~followup_annotations": [
       "@@@STEP_LINK@changelist@http://cl/12345@@@",
       "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
       "@@@STEP_LINK@guitar_tests_0@http://fusion2/guitar-project-id1@@@",
-      "@@@STEP_LINK@guitar_tests_1@http://fusion2/guitar-project-id2@@@",
-      "@@@STEP_LINK@guitar_tests_2@http://fusion2/guitar-project-id3@@@"
+      "@@@STEP_LINK@guitar_tests_1@http://fusion2/guitar-project-id2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.ensure fxt",
+    "name": "run external tests.ensure fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -29,7 +28,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.ensure fxt.read manifest",
+    "name": "run external tests.ensure fxt.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -41,7 +40,7 @@
   },
   {
     "cmd": [],
-    "name": "test.ensure fxt.install path/to/fxt",
+    "name": "run external tests.ensure fxt.install path/to/fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -59,7 +58,7 @@
       "[START_DIR]/cipd_tool/path/to/fxt/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "test.ensure fxt.install path/to/fxt.ensure package directory",
+    "name": "run external tests.ensure fxt.install path/to/fxt.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -78,7 +77,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.ensure fxt.install path/to/fxt.ensure_installed",
+    "name": "run external tests.ensure fxt.install path/to/fxt.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -102,10 +101,10 @@
       "foo-bucket",
       "-namespace",
       "123456",
-      "-name",
-      "test-name",
       "-json-output",
       "/path/to/tmp/json",
+      "-name",
+      "test-name",
       "-tap-project",
       "tap-project1",
       "-tap-project",
@@ -116,18 +115,16 @@
       "guitar-project2=guitar-cluster2",
       "-guitar-config-json",
       "{\"projectfoo\": \"bar\"}",
-      "-sdk",
       "-use-staging-host"
     ],
-    "name": "test.launch",
+    "name": "run external tests.launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"guitar_project_request_ids\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id3\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"guitar-project-id2\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
@@ -147,11 +144,9 @@
       "guitar-project-id1",
       "-guitar-project-request-id",
       "guitar-project-id2",
-      "-guitar-project-request-id",
-      "guitar-project-id3",
       "-use-staging-host"
     ],
-    "name": "test.monitor",
+    "name": "run external tests.monitor",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -165,7 +160,7 @@
       "-use-staging-host"
     ],
     "infra_step": true,
-    "name": "test.cleanup",
+    "name": "run external tests.cleanup",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
