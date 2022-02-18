@@ -325,8 +325,6 @@ def snap_petals(
     """
     skip_snap_projects = set(skip_snap_projects or [])
     with api.context(cwd=checkout_root):
-        # Create .jiri_root so we can run `jiri` commands in the checkout root.
-        api.jiri.init()
         # Format test data with start directory.
         start_dir = api.path["start_dir"]
         for petal in PETALS_TEST_DATA_TEMPLATE:
@@ -379,6 +377,9 @@ def snap_petals(
             # For snapped petal, sync its manifest revision in global
             # integration to the new revision created by the snap.
             with api.context(cwd=checkout_root):
+                # Create .jiri_root so we can run `jiri` commands in the checkout
+                # root.
+                api.jiri.init()
                 api.jiri.edit_manifest(
                     manifest=petal["manifest"],
                     projects=[(petal["name"], new_petal_revision)],
