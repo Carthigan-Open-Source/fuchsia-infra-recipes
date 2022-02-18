@@ -61,8 +61,6 @@ class FxtApi(recipe_api.RecipeApi):
             change_num (int): Launch request changelist number.
             workspace (str): Launch request workspace name.
         """
-        # TODO(fxbug.dev/90091): Remove guitar_projects once turquoise.star is
-        # updated.
         args = [
             "launch",
             "-gcs-bucket",
@@ -84,8 +82,6 @@ class FxtApi(recipe_api.RecipeApi):
 
         for project in options.tap_projects:
             args += ["-tap-project", project]
-        for project, cluster in options.guitar_projects.items():
-            args += ["-guitar-project", "%s=%s" % (project, cluster)]
         if options.guitar_config:
             args += ["-guitar-config-json", self.m.json.input(options.guitar_config)]
 
@@ -95,7 +91,7 @@ class FxtApi(recipe_api.RecipeApi):
         presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]
         if options.tap_projects:
             presentation.links["tap_tests"] = "http://test/%s" % resp["tap_request_id"]
-        if options.guitar_projects or options.guitar_config:
+        if options.guitar_config:
             for i, request_id in enumerate(resp["guitar_project_request_ids"]):
                 presentation.links["guitar_tests_%s" % (i)] = "http://fusion2/%s" % (
                     request_id

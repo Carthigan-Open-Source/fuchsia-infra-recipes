@@ -9,9 +9,6 @@
       "@@@STEP_LOG_LINE@properties@    \"timeout_secs\": 3600, @@@",
       "@@@STEP_LOG_LINE@properties@    \"guitar_config\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"projectfoo\": \"bar\"@@@",
-      "@@@STEP_LOG_LINE@properties@    }, @@@",
-      "@@@STEP_LOG_LINE@properties@    \"guitar_projects\": {@@@",
-      "@@@STEP_LOG_LINE@properties@      \"guitar-project-id1\": \"guitar-cluster-id1\"@@@",
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  }, @@@",
       "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/fuchsia\", @@@",
@@ -429,8 +426,6 @@
       "/path/to/tmp/json",
       "-name",
       "core-x64",
-      "-guitar-project",
-      "guitar-project-id1=guitar-cluster-id1",
       "-guitar-config-json",
       "{\"projectfoo\": \"bar\"}"
     ],

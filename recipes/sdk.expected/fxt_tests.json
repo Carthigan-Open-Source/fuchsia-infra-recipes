@@ -2162,8 +2162,6 @@
       "-sdk",
       "-tap-project",
       "foo",
-      "-guitar-project",
-      "guitar-project-id1=guitar-cluster-id1",
       "-guitar-config-json",
       "{\"projectfoo\": \"bar\"}"
     ],

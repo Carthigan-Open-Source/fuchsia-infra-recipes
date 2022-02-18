@@ -78,9 +78,7 @@ def RunSteps(api, props):
     orchestrator_id = api.buildbucket_util.id
 
     run_fxt_tests = bool(
-        props.fxt_options.tap_projects
-        or props.fxt_options.guitar_projects
-        or props.fxt_options.guitar_config
+        props.fxt_options.tap_projects or props.fxt_options.guitar_config
     )
 
     if not spec.build.run_tests and not run_fxt_tests:
@@ -448,7 +446,6 @@ def GenTests(api):
         max_attempts=None,
         retry_task_on_test_failure=False,
         tap_projects=(),
-        guitar_projects=None,
         guitar_config=None,
         **kwargs
     ):
@@ -469,7 +466,6 @@ def GenTests(api):
             kwargs["fxt_options"] = api.fxt.Options(
                 image_name="core-x64",
                 tap_projects=tap_projects,
-                guitar_projects=guitar_projects or {},
                 guitar_config=guitar_config,
                 timeout_secs=60 * 60,
             )
@@ -850,7 +846,6 @@ def GenTests(api):
             run_tests=False,
             run_fxt_tests=True,
             tap_projects=["fuchsia.tap"],
-            guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
             guitar_config=json_format.ParseDict(
                 {"projectfoo": "bar"}, struct_pb2.Struct()
             ),
@@ -877,7 +872,6 @@ def GenTests(api):
             artifact_gcs_bucket="gcs-bucket",
             run_tests=False,
             run_fxt_tests=True,
-            guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
             guitar_config=json_format.ParseDict(
                 {"projectfoo": "bar"}, struct_pb2.Struct()
             ),
@@ -893,7 +887,6 @@ def GenTests(api):
             run_tests=False,
             run_fxt_tests=True,
             tap_projects=["fuchsia.tap"],
-            guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
             guitar_config=json_format.ParseDict(
                 {"projectfoo": "bar"}, struct_pb2.Struct()
             ),
