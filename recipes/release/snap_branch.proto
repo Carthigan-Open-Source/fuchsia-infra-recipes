@@ -47,4 +47,9 @@ message InputProperties {
   // Whether to skip snapping if the resolved release version's milestone number
   // does not match the milestone number at HEAD.
   bool must_match_milestone = 12;
+
+  // Projects to skip snapping. This is to circumvent snapping projects which
+  // are primarily downstream but are mirrored back into upstream for developer
+  // convenience.
+  repeated string skip_snap_projects = 13;
 }
