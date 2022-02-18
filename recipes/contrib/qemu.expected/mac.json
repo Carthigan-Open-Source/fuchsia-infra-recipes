@@ -2621,7 +2621,6 @@
       "--disable-libnfs",
       "--disable-libpmem",
       "--disable-libusb",
-      "--disable-libxml2",
       "--disable-linux-aio",
       "--disable-lzo",
       "--disable-nettle",
@@ -2635,13 +2634,10 @@
       "--disable-rdma",
       "--disable-sdl-image",
       "--disable-seccomp",
-      "--disable-sheepdog",
       "--disable-smartcard",
       "--disable-snappy",
       "--disable-spice",
-      "--disable-tasn1",
       "--disable-tcg-interpreter",
-      "--disable-tcmalloc",
       "--disable-tpm",
       "--disable-usb-redir",
       "--disable-vdi",
@@ -2656,15 +2652,18 @@
       "--disable-werror",
       "--disable-xen",
       "--enable-slirp=git",
-      "--prefix=",
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
-      "--without-system-fdt",
       "--cc=[START_DIR]/cipd/bin/clang",
       "--cxx=[START_DIR]/cipd/bin/clang++",
       "--enable-cocoa",
       "--extra-cflags=--sysroot=/some/xcode/path",
       "--extra-cxxflags=--sysroot=/some/xcode/path",
-      "--extra-ldflags=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
+      "--extra-ldflags=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "--disable-libxml2",
+      "--disable-sheepdog",
+      "--disable-tasn1",
+      "--disable-tcmalloc",
+      "--without-system-fdt"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
@@ -2709,8 +2708,6 @@
   },
   {
     "cmd": [
-      "make",
-      "install",
       "DESTDIR=[START_DIR]/qemu/install"
     ],
     "cwd": "[START_DIR]/qemu/build",

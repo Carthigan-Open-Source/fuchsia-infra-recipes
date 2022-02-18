@@ -46,6 +46,10 @@ PROPERTIES = {
 
 
 def RunSteps(api, repository, branch, revision, platform, prod):
+    # TODO(fxbug.dev/94023): temporary means to switch on whether we are
+    # attempting to build v6.2.
+    upstream = branch == "refs/heads/upstream/master" and not revision
+
     api.goma.ensure()
 
     if not revision:
@@ -180,7 +184,9 @@ def RunSteps(api, repository, branch, revision, platform, prod):
             build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
         with api.step.nest("qemu"):
-            build_qemu(api, cipd_dir, target_platform, host_platform, revision, prod)
+            build_qemu(
+                api, cipd_dir, target_platform, host_platform, revision, prod, upstream
+            )
 
 
 def platform_sysroot(api, cipd_dir, platform):
@@ -547,7 +553,7 @@ glib_cv_uscore=no
         api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
 
 
-def build_qemu(api, cipd_dir, platform, host, revision, prod):
+def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
     repository = "https://fuchsia.googlesource.com/third_party/qemu"
     src_dir, revision = api.git.checkout(repository, ref=revision, submodules=True)
     build_dir = api.path["start_dir"].join("qemu", "build")
@@ -577,7 +583,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 sysroot + target + opt + ["-static-libstdc++ -Qunused-arguments"]
             ),
             "--disable-gtk",
-            "--disable-x11",
             "--enable-sdl",
             "--enable-kvm",
         ],
@@ -593,6 +598,35 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             ),
         ],
     }[platform.split("-")[0]]
+
+    # TODO(fxbug.dev/94023): Once we bump the minimum supported version past
+    # 6.2, inline the first branch's options into the configure step's
+    # arguments and delete the second branch.
+    if upstream:
+        if platform != host:
+            extra_options.append("--cross-prefix=")
+        extra_options.extend(
+            [
+                "--disable-vhost-user",
+                "--enable-fdt=git",  # Build libfdt from scratch.
+                "--meson=git",  # Build meson from scratch.
+                "--ninja=%s" % cipd_dir.join("ninja"),
+                "--prefix=%s" % install_dir,
+            ]
+        )
+    else:
+        if platform.startswith("linux"):
+            # Later removed, with this as the default behaviour.
+            extra_options.append("--disable-x11")
+        extra_options.extend(
+            [
+                "--disable-libxml2",  # Later removed, with this as the default behaviour.
+                "--disable-sheepdog",  # Sheepdog was removed in 6.0.
+                "--disable-tasn1",  # Later removed, with this as the default behaviour.
+                "--disable-tcmalloc",  # Later removed, with this as the default behaviour.
+                "--without-system-fdt",  # Replaced with --enable-fdt=git.
+            ]
+        )
 
     # NOTE: We don't want to pass --static to configure since we still link libc
     # as a shared library, but we want everything else to use static linking.
@@ -634,7 +668,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 "--disable-libnfs",
                 "--disable-libpmem",
                 "--disable-libusb",
-                "--disable-libxml2",
                 "--disable-linux-aio",
                 "--disable-lzo",
                 "--disable-nettle",
@@ -648,13 +681,10 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 "--disable-rdma",
                 "--disable-sdl-image",
                 "--disable-seccomp",
-                "--disable-sheepdog",
                 "--disable-smartcard",
                 "--disable-snappy",
                 "--disable-spice",
-                "--disable-tasn1",
                 "--disable-tcg-interpreter",
-                "--disable-tcmalloc",
                 "--disable-tpm",
                 "--disable-usb-redir",
                 "--disable-vdi",
@@ -669,14 +699,15 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 "--disable-werror",
                 "--disable-xen",
                 "--enable-slirp=git",  # Use slirp built from source, not system one
-                "--prefix=",
                 "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
-                "--without-system-fdt",
             ]
             + extra_options,
         )
         api.step("build", ["make", "-j%d" % api.platform.cpu_count])
-        api.step("install", ["make", "install", "DESTDIR=%s" % install_dir])
+        api.step(
+            "install",
+            ["make", "install"] + [] if upstream else ["DESTDIR=%s" % install_dir],
+        )
 
     qemu_version = api.file.read_text(
         "version", src_dir.join("VERSION"), test_data="2.10.1"
@@ -694,26 +725,32 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             install_dir,
             search_tag={"git_revision": revision},
             repository=repository,
+            refs=("experimental",) if upstream else ("latest",),
         )
 
 
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
-    for platform in ["linux", "mac"]:
+    # TODO(fxbug.dev/94023): delete outer loop once the minimal supported
+    # version is >= v6.2.
+    for upstream in [True, False]:
+        suffix = "-upstream" if upstream else ""
+        branch = "refs/heads/upstream/master" if upstream else "refs/heads/main"
+        for platform in ["linux", "mac"]:
+            yield (
+                api.status_check.test(platform + suffix)
+                + api.platform.name(platform)
+                + api.git.get_remote_branch_head("git ls-remote", revision)
+                + api.properties(platform=platform + "-amd64", branch=branch)
+                + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
+                + api.post_process(StatusSuccess)
+            )
         yield (
-            api.status_check.test(platform)
-            + api.platform.name(platform)
+            api.status_check.test("linux_arm64" + suffix)
+            + api.platform.name("linux")
             + api.git.get_remote_branch_head("git ls-remote", revision)
-            + api.properties(platform=platform + "-amd64")
+            + api.properties(platform="linux-arm64", branch=branch)
             + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
             + api.post_process(StatusSuccess)
         )
-    yield (
-        api.status_check.test("linux_arm64")
-        + api.platform.name("linux")
-        + api.git.get_remote_branch_head("git ls-remote", revision)
-        + api.properties(platform="linux-arm64")
-        + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
-        + api.post_process(StatusSuccess)
-    )
