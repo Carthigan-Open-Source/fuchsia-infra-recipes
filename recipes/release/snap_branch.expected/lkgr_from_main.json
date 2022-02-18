@@ -789,6 +789,26 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-fetch-optional="
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "snap petals.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
       "-time",
@@ -1215,26 +1235,6 @@
     "infra_step": true,
     "name": "snap petals.git rev-parse",
     "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "init",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-analytics-opt=false",
-      "-rewrite-sso-to-https=true",
-      "-cache",
-      "[CACHE]/git",
-      "-fetch-optional="
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "name": "snap petals.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
