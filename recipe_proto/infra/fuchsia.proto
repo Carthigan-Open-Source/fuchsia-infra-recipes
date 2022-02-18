@@ -45,9 +45,6 @@ message Fuchsia {
   // The GCS bucket to upload build artifacts to.
   string artifact_gcs_bucket = 5;
 
-  // How to test Fuchsia in external infrastructures. See ExternalTests docs.
-  ExternalTests external_tests = 6;
-
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
     // Jiri <package> atttribute values indicating additional packages to fetch
@@ -256,26 +253,5 @@ message Fuchsia {
     // with device_type=GCE will be skipped).
     // TODO(https://fxbug.dev/9127): Remove when it's the default.
     bool test_on_gce = 28;
-  }
-
-  // Describes how to test Fuchsia in external infrastructures.
-  message ExternalTests {
-    // Name of system image under test.
-    string system_image = 1;
-
-    // TAP projects to trigger.
-    repeated string tap_projects = 2;
-
-    // Whether to use staging host for RPCs.
-    bool use_staging_host = 3;
-
-    // How long to wait for external tests to finish.
-    int32 timeout_secs = 4;
-
-    // Guitar projects to trigger.
-    map<string, string> guitar_projects = 5;
-
-    // Config to run guitar tests.
-    google.protobuf.Struct guitar_config = 6;
   }
 }

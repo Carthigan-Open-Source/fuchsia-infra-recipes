@@ -1,0 +1,32 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.fxt;
+
+import "google/protobuf/struct.proto";
+
+message Options {
+  // Name of system image under test. Mutually exclusive with sdk_mode.
+  string image_name = 1;
+
+  // Test SDK instead of images.
+  bool sdk_mode = 2;
+
+  // TAP projects to trigger.
+  repeated string tap_projects = 3;
+
+  // Whether to use staging host for RPCs.
+  bool use_staging_host = 4;
+
+  // How long to wait for external tests to finish.
+  int32 timeout_secs = 5;
+
+  // Config to run guitar tests.
+  google.protobuf.Struct guitar_config = 6;
+
+  // TODO(fxbug.dev/90091): Deprecate guitar_projects for guitar_config.
+  // Guitar projects to trigger.
+  map<string, string> guitar_projects = 7;
+}

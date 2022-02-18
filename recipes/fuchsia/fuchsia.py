@@ -78,9 +78,9 @@ def RunSteps(api, props):
     orchestrator_id = api.buildbucket_util.id
 
     run_fxt_tests = bool(
-        spec.external_tests.tap_projects
-        or spec.external_tests.guitar_projects
-        or spec.external_tests.guitar_config
+        props.fxt_options.tap_projects
+        or props.fxt_options.guitar_projects
+        or props.fxt_options.guitar_config
     )
 
     if not spec.build.run_tests and not run_fxt_tests:
@@ -197,12 +197,7 @@ def RunSteps(api, props):
         api.fxt.orchestrate_fxt_tests(
             bucket=api.artifacts.gcs_bucket,
             namespace=api.artifacts.namespace,
-            image_name=spec.external_tests.system_image,
-            use_staging_host=spec.external_tests.use_staging_host,
-            tap_projects=spec.external_tests.tap_projects,
-            guitar_projects=spec.external_tests.guitar_projects,
-            guitar_config=spec.external_tests.guitar_config,
-            timeout_secs=spec.external_tests.timeout_secs,
+            options=props.fxt_options,
         )
 
 
@@ -470,10 +465,9 @@ def GenTests(api):
                 max_attempts=max_attempts,
                 retry_task_on_test_failure=retry_task_on_test_failure,
             )
-        external_tests_spec = None
         if run_fxt_tests:
-            external_tests_spec = Fuchsia.ExternalTests(
-                system_image="core-x64",
+            kwargs["fxt_options"] = api.fxt.Options(
+                image_name="core-x64",
                 tap_projects=tap_projects,
                 guitar_projects=guitar_projects or {},
                 guitar_config=guitar_config,
@@ -487,7 +481,6 @@ def GenTests(api):
                     upload_results=bool(artifact_gcs_bucket),
                 ),
                 test=test_spec,
-                external_tests=external_tests_spec,
                 artifact_gcs_bucket=artifact_gcs_bucket,
             ),
             **kwargs

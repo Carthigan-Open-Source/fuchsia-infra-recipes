@@ -24,15 +24,19 @@ def RunSteps(api, sdk_mode):
     api.fxt.orchestrate_fxt_tests(
         "foo-bucket",
         "123456",
-        image_name=None if sdk_mode else "test-name",
-        use_staging_host=True,
-        tap_projects=["tap-project1", "tap-project2"],
-        guitar_projects={
-            "guitar-project1": "guitar-cluster1",
-            "guitar-project2": "guitar-cluster2",
-        },
-        guitar_config=json_format.ParseDict({"projectfoo": "bar"}, struct_pb2.Struct()),
-        sdk_mode=sdk_mode,
+        options=api.fxt.Options(
+            image_name=None if sdk_mode else "test-name",
+            use_staging_host=True,
+            tap_projects=["tap-project1", "tap-project2"],
+            guitar_projects={
+                "guitar-project1": "guitar-cluster1",
+                "guitar-project2": "guitar-cluster2",
+            },
+            guitar_config=json_format.ParseDict(
+                {"projectfoo": "bar"}, struct_pb2.Struct()
+            ),
+            sdk_mode=sdk_mode,
+        ),
     )
 
 

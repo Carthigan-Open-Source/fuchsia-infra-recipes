@@ -4,8 +4,12 @@
 
 from recipe_engine import recipe_test_api
 
+from PB.recipe_modules.fuchsia.fxt.options import Options
+
 
 class FxtTestApi(recipe_test_api.RecipeTestApi):
+    Options = Options
+
     def orchestrate_fxt_tests(
         self,
         tap_request_id="tap-id",

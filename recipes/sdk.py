@@ -532,19 +532,14 @@ def RunSteps(api, props):
     # the proto. If we ever have builders which want to run both, we should
     # frontload both triggers ahead of their respective collects.
     if (
-        props.fxt_tests.tap_projects
-        or props.fxt_tests.guitar_projects
-        or props.fxt_tests.guitar_config
+        props.fxt_options.tap_projects
+        or props.fxt_options.guitar_projects
+        or props.fxt_options.guitar_config
     ):
         api.fxt.orchestrate_fxt_tests(
             bucket=props.gcs_bucket,
             namespace=sdk_id,
-            use_staging_host=props.fxt_tests.use_staging_host,
-            tap_projects=props.fxt_tests.tap_projects,
-            guitar_projects=props.fxt_tests.guitar_projects,
-            guitar_config=props.fxt_tests.guitar_config,
-            sdk_mode=True,
-            timeout_secs=props.fxt_tests.timeout_secs,
+            options=props.fxt_options,
         )
 
 
@@ -834,7 +829,8 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("fxt_tests")
         + properties(
-            fxt_tests=InputProperties.FxtTests(
+            fxt_options=api.fxt.Options(
+                sdk_mode=True,
                 tap_projects=["foo"],
                 guitar_projects={"guitar-project-id1": "guitar-cluster-id1"},
                 guitar_config=jsonpb.ParseDict(
