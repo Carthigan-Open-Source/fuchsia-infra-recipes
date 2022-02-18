@@ -54,6 +54,17 @@ def RunSteps(api, props):
             path=checkout_dir,
         )
 
+    # Compute a semantic version that a project can use as a placeholder value
+    # for operations that require a version number, if the project does not have
+    # a formal release process.
+    #
+    # NOTE: This assumes that the repo at the checkout root is the source of
+    # truth for the entire checkout, which may not be the case for some
+    # Jiri-based checkouts where the source of truth is a nested repository.
+    with api.context(cwd=checkout_dir):
+        revision_count = api.git.rev_list_count("HEAD", test_data="1")
+        placeholder_version = "0.0.0.%s" % revision_count
+
     # Any of these variables can be used as a format string in a command's
     # configured arguments and it will be substituted for the actual value. For
     # example, "--build-dir={build_dir}" in a command's args will be
@@ -66,6 +77,7 @@ def RunSteps(api, props):
     variables = {
         "build_dir": api.path.mkdtemp("build"),
         "upload_namespace": api.buildbucket_util.id,
+        "placeholder_version": placeholder_version,
     }
 
     def run_command(step_name, command_pb):
@@ -97,7 +109,12 @@ def GenTests(api):
             "remote": default_remote,
             "build_command": {
                 "path": "scripts/build.sh",
-                "args": ["--build-dir", "{build_dir}"],
+                "args": [
+                    "--build-dir",
+                    "{build_dir}",
+                    "--version",
+                    "{placeholder_version}",
+                ],
             },
             "upload_command": {
                 "path": "scripts/upload.sh",
