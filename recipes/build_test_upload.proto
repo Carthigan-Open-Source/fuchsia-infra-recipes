@@ -1,0 +1,39 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.build_test_upload;
+
+message InputProperties {
+  // Remote URL of repository to checkout.
+  string remote = 1;
+
+  // If set, check out this manifest from the remote using Jiri.
+  string jiri_manifest = 2;
+
+  // The Jiri project name for repo containing the manifest.
+  string jiri_project = 3;
+
+  // Command that downloads any dependencies not included in regular version
+  // control. Optional.
+  Command download_command = 4;
+
+  // Command that builds the code.
+  Command build_command = 5;
+
+  // Command that uploads built artifacts to cloud storage.
+  Command upload_command = 6;
+}
+
+// Represents a command that the recipe should run from the repo under test.
+// Each command can assume that it is run from the root of the checkout.
+message Command {
+  // Relative path to the command's executable within the root of the checkout
+  // directory, using platform-agnostic forward slashes as separators.
+  string path = 1;
+
+  // Additional arguments to pass to the command.
+  repeated string args = 2;
+}
