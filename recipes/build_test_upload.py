@@ -26,6 +26,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/fxt",
     "fuchsia/git",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -65,6 +66,8 @@ def RunSteps(api, props):
         revision_count = api.git.rev_list_count("HEAD", test_data="1")
         placeholder_version = "0.0.0.%s" % revision_count
 
+    upload_namespace = api.buildbucket_util.id
+
     # Any of these variables can be used as a format string in a command's
     # configured arguments and it will be substituted for the actual value. For
     # example, "--build-dir={build_dir}" in a command's args will be
@@ -76,7 +79,7 @@ def RunSteps(api, props):
     # infrastructure.
     variables = {
         "build_dir": api.path.mkdtemp("build"),
-        "upload_namespace": api.buildbucket_util.id,
+        "upload_namespace": upload_namespace,
         "placeholder_version": placeholder_version,
     }
 
@@ -99,6 +102,13 @@ def RunSteps(api, props):
         # TODO(fxbug.dev/92697): Each upload command should emit a manifest of
         # files for the recipe to upload, rather than doing the upload itself.
         run_command("upload", props.upload_command)
+
+    if props.gcs_bucket and props.HasField("fxt_options"):
+        api.fxt.orchestrate_fxt_tests(
+            bucket=props.gcs_bucket,
+            namespace=upload_namespace,
+            options=props.fxt_options,
+        )
 
 
 def GenTests(api):
@@ -124,7 +134,14 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(jsonpb.ParseDict(props, InputProperties()))
 
-    yield api.buildbucket_util.test("basic", git_repo=default_remote) + properties()
+    yield (
+        api.buildbucket_util.test("fxt_tests", git_repo=default_remote)
+        + properties(
+            gcs_bucket="foo-artifacts",
+            fxt_options={"image_name": "image-name"},
+        )
+        + api.fxt.orchestrate_fxt_tests()
+    )
 
     yield (
         api.buildbucket_util.test("jiri", git_repo=default_remote)

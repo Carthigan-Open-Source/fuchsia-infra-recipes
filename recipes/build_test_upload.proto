@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.build_test_upload;
 
+import "recipe_modules/fuchsia/fxt/options.proto";
+
 message InputProperties {
   // Remote URL of repository to checkout.
   string remote = 1;
@@ -24,7 +26,15 @@ message InputProperties {
   Command build_command = 5;
 
   // Command that uploads built artifacts to cloud storage.
+  // TODO(fxbug.dev/92697): The upload command should emit a manifest of files
+  // for the recipe to upload, rather than doing the upload itself.
   Command upload_command = 6;
+
+  // GCS bucket to which artifacts should be uploaded.
+  string gcs_bucket = 7;
+
+  // External testing options.
+  recipe_modules.fuchsia.fxt.Options fxt_options = 8;
 }
 
 // Represents a command that the recipe should run from the repo under test.
