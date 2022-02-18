@@ -256,38 +256,11 @@
   },
   {
     "cmd": [
-      "git",
-      "rev-list",
-      "--count",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "git rev-list --count",
-    "timeout": 60.0
-  },
-  {
-    "cmd": [
       "run-tests2.py",
       "-flag",
       "val",
       "-o",
       "[CLEANUP]/outdir",
-      "-b",
-      "8945511751514863184",
-      "-v",
-      "0.0.0.1",
       "--cipd-yaml-manifest",
       "[CLEANUP]/cipd_manifest_tmp_1"
     ],
