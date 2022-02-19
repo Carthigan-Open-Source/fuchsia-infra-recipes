@@ -203,7 +203,6 @@ def update_channel_branch(
             api.git.fetch("origin", channel_branch)
             api.git.raw_checkout(ref=branch_head)
             api.git.snap_branch(
-                https_remote,
                 revision,
                 channel_branch,
                 "%s Snap to %s" % (api.release._COMMIT_MESSAGE_PREFIX, short_version),
@@ -211,7 +210,6 @@ def update_channel_branch(
                 # Use a unique temporary branch name to avoid collisions between
                 # snaps.
                 tmp_branch=product_channel,
-                checkout=False,
                 push=False,
             )
         # Otherwise, create the channel branch with an empty commit.

@@ -343,6 +343,37 @@
   {
     "cmd": [
       "git",
+      "fetch",
+      "origin",
+      "releases/channels/product-channel"
+    ],
+    "cwd": "[START_DIR]/-",
+    "infra_step": true,
+    "name": "update channel branches.product-channel.snap branch.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "[START_DIR]/-",
+      "checkout",
+      "releases/channels/product-channel"
+    ],
+    "cwd": "[START_DIR]/-",
+    "infra_step": true,
+    "name": "update channel branches.product-channel.snap branch.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "rev-parse",
       "HEAD"
     ],

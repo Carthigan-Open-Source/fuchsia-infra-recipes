@@ -247,7 +247,6 @@ def RunSteps(
     if snap_ref:
         # Snap branch to snap ref.
         api.git.snap_branch(
-            url=URL,
             snap_ref=snap_ref,
             branch=branch,
             message="example snap",

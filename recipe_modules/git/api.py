@@ -1140,37 +1140,30 @@ class GitApi(recipe_api.RecipeApi):
 
     def snap_branch(
         self,
-        url,
         snap_ref,
         branch,
         message,
-        tmp_branch="tmp_branch",
         path=None,
-        checkout=True,
         push=False,
+        tmp_branch="tmp_branch",
         step_name="snap branch",
     ):
         """Snap a target branch to specified ref, i.e. overwrite target branch
         to be equal to specified ref without losing previous history.
 
         Args:
-          url (str): url of remote repo to use as upstream.
           snap_ref (str): commit hash ref to snap to.
           branch (str): target branch to apply snap.
           message (str): snap commit message.
-          tmp_branch (str): temporary branch name.
           path (Path): directory to checkout in.
-          checkout (bool): if False, use the existing checkout at path.
           push (bool): push snap to target branch.
+          tmp_branch (str): temporary branch name.
         """
-        assert not (
-            not checkout and not path
-        ), "Cannot attempt snap with neither a checkout nor a path."
         with self.m.step.nest(step_name):
             path = path or self.m.path.mkdtemp("snap_branch")
             with self.m.context(cwd=path):
-                if checkout:
-                    self.checkout(url=url, ref=branch, path=path)
+                self.fetch(repository="origin", refspec=branch)
+                self.raw_checkout(ref=branch, directory=path)
                 # If branch HEAD is already at snap ref, no further action needed.
                 if self.get_hash() == snap_ref:
                     return

@@ -240,21 +240,12 @@ def RunSteps(api, props):
                 snap_message,
                 str(source_version).replace("releases/", ""),
             )
-        # Checkout branch HEAD to prepare for snap.
-        api.git.checkout(
-            url=https_remote,
-            ref=branch_revision,
-            path=integration_root,
-            cache=False,
-        )
         # Snap to target revision.
         api.git.snap_branch(
-            url=https_remote,
             snap_ref=revision,
             branch=props.target_branch,
             message=snap_message,
             path=integration_root,
-            checkout=False,
             push=False,
         )
 
@@ -358,12 +349,10 @@ def snap_petals(
             # Snap to target petal revision.
             api.git.snap_branch(
                 step_name="snap %s" % petal["name"],
-                url=petal_remote,
                 snap_ref=petal["revision"],
                 branch=target_branch,
                 message=snap_message,
                 path=petal_path,
-                checkout=True,
                 push=False,
             )
 
@@ -374,12 +363,9 @@ def snap_petals(
                 # already consistent with integration.
                 if new_petal_revision == petal["revision"] == petal_branch_revision:
                     continue
-            # For snapped petal, sync its manifest revision in global
-            # integration to the new revision created by the snap.
+            # For snapped petal, sync its manifest revision to the new revision
+            # created by the snap.
             with api.context(cwd=checkout_root):
-                # Create .jiri_root so we can run `jiri` commands in the checkout
-                # root.
-                api.jiri.init()
                 api.jiri.edit_manifest(
                     manifest=petal["manifest"],
                     projects=[(petal["name"], new_petal_revision)],
