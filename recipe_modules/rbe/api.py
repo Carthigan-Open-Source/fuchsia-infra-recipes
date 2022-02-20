@@ -148,6 +148,9 @@ class RbeApi(recipe_api.RecipeApi):
                 # 5. reproxy_outerr.log is merged stderr/stdout of `reproxy`.
                 # 6. rewrapper.<INFO|WARNING|ERROR|FATAL> is standard logging
                 # for `rewrapper`. See notes in #1 for more details.
+                # 7. reproxy-gomaip.<INFO|WARNING|ERROR|FATAL> is logging
+                # for `gomaip` which is the input processor used by `reclient`
+                # for finding dependencies of `clang` compile invocations.
                 #
                 # We extract the WARNING log messages for each portion of the
                 # local rbe client as well as reproxy stdout/stderr and metrics
@@ -159,6 +162,7 @@ class RbeApi(recipe_api.RecipeApi):
                     "bootstrap.WARNING",
                     "rbe_metrics.txt",
                     "reproxy.WARNING",
+                    "reproxy-gomaip.WARNING",
                     "reproxy_outerr.log",
                     "rewrapper.WARNING",
                 ]
