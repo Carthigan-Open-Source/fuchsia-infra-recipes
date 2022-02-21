@@ -597,20 +597,6 @@ def RunSteps(
                 "-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
             ]
         )
-        if do_2stage:
-            options.extend(
-                [
-                    "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-                    "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
-                    "-DZLIB_LIBRARY=%s"
-                    % zlib_install_dir.join(
-                        "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
-                    ),
-                    "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
-                    "-DLibXml2_DIR=%s" % libxml2_cmake_dir,
-                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-                ]
-            )
 
         if api.platform.name == "linux":
             if do_2stage:
