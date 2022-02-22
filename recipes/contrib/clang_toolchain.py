@@ -59,9 +59,8 @@ PROPERTIES = {
     "revision": Property(kind=str, help="Git revision", default="refs/heads/main"),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "do_2stage": Property(kind=bool, help="Do a 2-stage build", default=None),
-    "enable_lto": Property(
-        kind=Enum("full", "thin"), help="Enable link-time optimization", default=None
-    ),
+    "enable_lto": Property(kind=bool, help="Enable LTO", default=None),
+    "lto_mode": Property(kind=Enum("full", "thin"), help="LTO mode", default="full"),
     "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
     "enable_assertions": Property(kind=bool, help="Enable assertions", default=False),
     "enable_backtraces": Property(kind=bool, help="Enable backtraces", default=False),
@@ -275,6 +274,7 @@ def RunSteps(
     platform,
     do_2stage,
     enable_lto,
+    lto_mode,
     enable_lld,
     enable_assertions,
     enable_backtraces,
@@ -685,7 +685,8 @@ def RunSteps(
         )
 
         if enable_lto is not None:
-            options.extend(["-D{STAGE2_}LLVM_ENABLE_LTO=%s" % str(enable_lto).title()])
+            lto_value = lto_mode if enable_lto else str(enable_lto)
+            options.extend(["-D{STAGE2_}LLVM_ENABLE_LTO=%s" % lto_value.title()])
 
         if enable_lld is not None:
             options.extend(["-D{STAGE2_}LLVM_ENABLE_LLD=%s" % str(enable_lld).title()])
@@ -972,7 +973,9 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("win")
-        + api.properties(platform="windows-amd64", builders=builders)
+        + api.properties(
+            platform="windows-amd64", use_inliner_model=True, builders=builders
+        )
     )
 
     yield (
@@ -987,7 +990,7 @@ def GenTests(api):
         + api.platform.arch("arm")
         + api.platform.bits(64)
         + api.properties(
-            platform="linux-arm64", use_inliner_model=True, builders=builders
+            platform="linux-arm64", do_2stage=True, enable_lto=False, builders=builders
         )
     )
 
@@ -1002,11 +1005,17 @@ def GenTests(api):
         + api.platform.name("mac")
         + api.platform.arch("arm")
         + api.platform.bits(64)
-        + api.properties(platform="mac-arm64", upload_package=False, builders=builders)
+        + api.properties(
+            platform="mac-arm64",
+            do_2stage=True,
+            enable_lto=False,
+            upload_package=False,
+            builders=builders,
+        )
     )
 
     yield (
-        api.status_check.test("mac_lld")
+        api.status_check.test("lld")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
@@ -1015,4 +1024,30 @@ def GenTests(api):
         )
         + api.platform.name("mac")
         + api.properties(platform="mac-amd64", enable_lld=True, builders=builders)
+    )
+
+    yield (
+        api.status_check.test("lto")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(platform="linux-amd64", enable_lto=True, builders=builders)
+    )
+
+    yield (
+        api.status_check.test("thinlto")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(
+            platform="linux-amd64", enable_lto=True, lto_mode="thin", builders=builders
+        )
     )
