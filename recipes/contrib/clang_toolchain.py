@@ -635,15 +635,6 @@ def RunSteps(
                     ]
                 )
 
-            if host_triple != target_triple:  # pragma: no cover
-                options.extend(
-                    [
-                        "-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=Linux",
-                        "-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}",
-                        "-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}",
-                        "-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
-                    ]
-                )
         elif api.platform.name == "mac":
             if do_2stage:
                 options.extend(
@@ -670,6 +661,18 @@ def RunSteps(
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                 )
+
+        if host_triple != target_triple:  # pragma: no cover
+            # TODO(phosek): Switch to api.platform_util and avoid string split.
+            system_name = target_platform.split("-")[0].replace("mac", "darwin").title()
+            options.extend(
+                [
+                    "-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=%s" % system_name,
+                    "-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}",
+                    "-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}",
+                    "-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
+                ]
+            )
 
         # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
 
@@ -1003,7 +1006,6 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("mac")
-        + api.platform.arch("arm")
         + api.platform.bits(64)
         + api.properties(
             platform="mac-arm64",
