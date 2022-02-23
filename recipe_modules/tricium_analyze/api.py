@@ -612,19 +612,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         )
                 if capitalized_desc:
                     capitalized_msg = capitalized_msg + " " + capitalized_desc[:-1]
-                self.m.tricium.add_comment(
-                    "Lint/FidlLint",
-                    capitalized_msg,
-                    # All file paths reported to tricium should be relative to the root of the git repo.
-                    # The caller ensures that cwd is the root of the git repo.
-                    self.m.path.relpath(
-                        result["path"], self.m.path.abspath(self.m.context.cwd)
-                    ),
-                    start_line=result["start_line"],
-                    start_char=result["start_char"],
-                    end_line=result["end_line"],
-                    end_char=result["end_char"],
-                )
+                result["message"] = capitalized_msg
+                # fidl-lint's JSON output already conforms to the Tricium
+                # comment schema so there's no need to parse it.
+                self.m.tricium.add_comment(**result)
 
     def _GoVet(self, filename):
         with self.m.step.nest("go vet") as presentation:
