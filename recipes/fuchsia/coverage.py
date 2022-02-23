@@ -423,7 +423,7 @@ def process_coverage(
         split_files = []
         # The chunk size is an empirically chosen value to avoid timing out in
         # the upload step.
-        chunk_size = 10000
+        chunk_size = 8000
         new_data = {k: v for k, v in data.items() if k != "data"}
         for i, d in enumerate(data["data"]):
             files = d["files"]
