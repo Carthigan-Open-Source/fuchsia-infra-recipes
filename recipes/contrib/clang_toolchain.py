@@ -343,10 +343,7 @@ def RunSteps(
                 "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
                 "linux",
             )
-            if use_inliner_model and not target_platform in [
-                "linux-arm64",
-                "mac-arm64",
-            ]:
+            if use_inliner_model and not target_platform in ["mac-arm64"]:
                 pkgs.add_package(
                     "fuchsia/model/inlining/%s" % target_platform, "latest", "model"
                 )
@@ -710,28 +707,11 @@ def RunSteps(
                 ]
             )
 
-        if use_inliner_model and not target_platform in ["linux-arm64", "mac-arm64"]:
-            venv_dir = api.path["start_dir"].join("tensorflow-venv")
-            tensorflow_path = api.step(
-                "get tensorflow",
-                cmd=[
-                    "python",
-                    "-u",
-                    api.resource("get_tensorflow.py"),
-                    "-vpython-root",
-                    venv_dir,
-                ],
-                stdout=api.raw_io.output_text(
-                    name="tensorflow-path", add_output_log=True
-                ),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "%s"
-                    % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
-                ),
-            ).stdout.strip()
+        if use_inliner_model and not target_platform in ["mac-arm64"]:
             options.extend(
                 [
-                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % tensorflow_path,
+                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s"
+                    % cipd_dir.join("model", "tensorflow"),
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
                     % cipd_dir.join("model", "InlinerSizeModel.h"),
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
