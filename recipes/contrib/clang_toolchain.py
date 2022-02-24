@@ -325,9 +325,13 @@ def RunSteps(
             if api.platform.is_win:
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
             elif api.platform.is_mac:
+                # TODO(fxbug.dev/94423) See if mac builders can have their cmake at "integration"
+                rev = "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f"
+                if target_platform == "mac-arm64":
+                    rev = "git_revision:885a17b2db1ce87f8b3d49ec8b6536447b6c18fb"
                 pkgs.add_package(
                     "fuchsia/third_party/cmake/${platform}",
-                    "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
+                    rev,
                 )
             else:
                 pkgs.add_package(
