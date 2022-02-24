@@ -47,7 +47,7 @@ def RunSteps(api, props):
     with api.step.nest("git"), api.context(infra_steps=True):
         ml_compiler_opt_dir, _ = api.git.checkout(
             "https://github.com/google/ml-compiler-opt",
-            ref="e11c886edd7e1e362fae6bbae4f2fca659b22fb3",
+            ref="deac67cc39d806d94ba68b60479d93eebde15ced",
         )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
