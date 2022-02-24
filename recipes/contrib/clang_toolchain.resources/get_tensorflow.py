@@ -59,7 +59,7 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/keras-py3"
-#   version: "version:2.6.0"
+#   version: "version:2.7.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/keras-preprocessing-py2_py3"
