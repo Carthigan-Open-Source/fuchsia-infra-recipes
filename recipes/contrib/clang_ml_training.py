@@ -47,18 +47,7 @@ def RunSteps(api, props):
     with api.step.nest("git"), api.context(infra_steps=True):
         ml_compiler_opt_dir, _ = api.git.checkout(
             "https://github.com/google/ml-compiler-opt",
-            ref="0194fa41381d3898f28bced808d7c25bea642b44",
-        )
-        # TODO(phosek): Remove this once TensorFlow 2.7.0 is
-        # available as a wheel in CIPD.
-        api.file.write_text(
-            "rewrite requirements.txt",
-            dest=ml_compiler_opt_dir.join("requirements.txt"),
-            text_data="""tensorflow==2.6.0
-tf-agents==0.7.1
-gin==0.1.6
-absl-py==0.11.0
-""",
+            ref="e11c886edd7e1e362fae6bbae4f2fca659b22fb3",
         )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 

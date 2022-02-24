@@ -26,12 +26,8 @@
 #   version: "version:2.0.4"
 # >
 # wheel: <
-#   name: "infra/python/wheels/clang-py2_py3"
-#   version: "version:5.0"
-# >
-# wheel: <
-#   name: "infra/python/wheels/flatbuffers-py2_py3"
-#   version: "version:1.12"
+#   name: "infra/python/wheels/flatbuffers-py3"
+#   version: "version:2.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/gast-py3"
@@ -55,7 +51,7 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/h5py/${vpython_platform}"
-#   version: "version:3.1.0"
+#   version: "version:3.6.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/idna-py3"
@@ -63,11 +59,15 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/keras-py3"
-#   version: "version:2.6.0"
+#   version: "version:2.7.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/keras-preprocessing-py2_py3"
 #   version: "version:1.1.2"
+# >
+# wheel: <
+#   name: "infra/python/wheels/libclang/${vpython_platform}"
+#   version: "version:12.0.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/markdown-py3"
@@ -75,7 +75,7 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/numpy/${vpython_platform}"
-#   version: "version:1.19.5"
+#   version: "version:1.22.1"
 # >
 # wheel: <
 #   name: "infra/python/wheels/oauthlib-py2_py3"
@@ -115,7 +115,7 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/six-py2_py3"
-#   version: "version:1.15.0"
+#   version: "version:1.16.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/tensorboard-py3"
@@ -131,7 +131,7 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/tensorflow/${vpython_platform}"
-#   version: "version:2.6.0"
+#   version: "version:2.7.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/tensorflow-estimator-py2_py3"
@@ -143,7 +143,7 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/typing-extensions-py3"
-#   version: "version:3.7.4.3"
+#   version: "version:4.0.1"
 # >
 # wheel: <
 #   name: "infra/python/wheels/urllib3-py2_py3"
@@ -159,7 +159,7 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/wrapt/${vpython_platform}"
-#   version: "version:1.12.1"
+#   version: "version:1.13.3"
 # >
 # [VPYTHON:END]
 
