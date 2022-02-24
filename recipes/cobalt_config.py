@@ -15,11 +15,11 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/goma",
     "fuchsia/jiri",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -139,34 +139,21 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("ci")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/cobalt-registry",
-        )
-        + api.properties(
+    def properties():
+        return api.properties(
             remote="https://fuchsia.googlesource.com/manifest",
             manifest="config.manifest",
             fint_params_path="foo/cobalt_config.textproto",
         )
+
+    yield api.buildbucket_util.test("ci", repo="cobalt-registry") + properties()
+    yield (
+        api.buildbucket_util.test("cq_try", tryjob=True, repo="cobalt-registry")
+        + properties()
     )
     yield (
-        api.status_check.test("cq_try")
-        + api.buildbucket.try_build(
-            git_repo="https://fuchsia.googlesource.com/cobalt-registry",
+        api.buildbucket_util.test(
+            "cq_try_not_cobalt_config", tryjob=True, repo="cobalt"
         )
-        + api.properties(
-            remote="https://fuchsia.googlesource.com/manifest",
-            manifest="config.manifest",
-            fint_params_path="foo/cobalt_config.textproto",
-        )
-    )
-    yield (
-        api.status_check.test("cq_try_not_cobalt_config")
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/cobalt")
-        + api.properties(
-            remote="https://fuchsia.googlesource.com/manifest",
-            manifest="config.manifest",
-            fint_params_path="foo/cobalt_config.textproto",
-        )
+        + properties()
     )

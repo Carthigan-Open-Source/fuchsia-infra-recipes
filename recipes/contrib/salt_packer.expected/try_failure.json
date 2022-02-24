@@ -4,13 +4,6 @@
     "name": "checkout"
   },
   {
-    "cmd": [],
-    "name": "checkout.fetch refs/heads/main",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -25,616 +18,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.git init",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://fuchsia.googlesource.com/infra/salt"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.git remote",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.set fetch.uriprotocols",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.fetch refs/heads/main.cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.ensure git cache dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.write git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-infra-salt"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init",
-      "--bare"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.git init",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "remote.origin.url",
-      "https://fuchsia.googlesource.com/infra/salt"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.remote set-url",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "--replace-all",
-      "remote.origin.fetch",
-      "+refs/heads/*:refs/heads/*",
-      "\\+refs/heads/\\*:.*"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.replace fetch configs",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--prune",
-      "--tags",
-      "origin"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/fuchsia-infra-salt/.git/objects/info"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.makedirs object/info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-infra-salt/objects\n",
-      "[START_DIR]/fuchsia-infra-salt/.git/objects/info/alternates"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.alternates",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-infra-salt/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.cache.remove git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--tags",
-      "origin",
-      "main"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "FETCH_HEAD"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.git checkout",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.git rev-parse",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.git clean",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.fetch refs/heads/main.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.submodule.git submodule sync",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.fetch refs/heads/main.submodule.git submodule update",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/fuchsia-infra-salt"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -652,15 +36,13 @@
   {
     "cmd": [
       "git",
-      "config",
-      "--remove-section",
-      "remote.origin"
+      "init"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -670,7 +52,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.remove section",
+    "name": "checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -688,7 +70,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -715,7 +97,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -745,6 +127,37 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git"
+    ],
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.cache.ensure git cache dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "copy",
       "",
       "[CACHE]/git/.GUARD_FILE"
@@ -753,7 +166,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -784,7 +197,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -809,7 +222,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -836,7 +249,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -863,7 +276,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -892,7 +305,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -920,7 +333,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -952,7 +365,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -982,7 +395,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1013,7 +426,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1033,14 +446,13 @@
       "git",
       "fetch",
       "--tags",
-      "origin",
-      "refs/changes/56/123456/7"
+      "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1061,13 +473,13 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1093,7 +505,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1121,7 +533,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1154,7 +566,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1183,7 +595,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1202,33 +614,6 @@
   {
     "cmd": [
       "git",
-      "rebase",
-      "--rebase-merges",
-      "deadbeef"
-    ],
-    "cwd": "[START_DIR]/fuchsia-infra-salt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "infra/salt:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git rebase",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
       "rev-parse",
       "--short",
       "deadbeef"
@@ -1236,7 +621,7 @@
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1264,7 +649,7 @@
     },
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1295,7 +680,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1350,7 +735,7 @@
     },
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1399,7 +784,7 @@
     },
     "luci_context": {
       "realm": {
-        "name": "infra/salt:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {

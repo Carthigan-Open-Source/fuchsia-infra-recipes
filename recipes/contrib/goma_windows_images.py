@@ -8,10 +8,9 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/docker",
     "fuchsia/gsutil",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/time",
@@ -72,6 +71,4 @@ def generate_time_stamp(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("default") + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    )
+    yield api.buildbucket_util.test("default")

@@ -11,10 +11,10 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/docker",
     "fuchsia/gcloud",
     "fuchsia/gsutil",
-    "fuchsia/status_check",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -381,97 +381,44 @@ def build_and_push_goma_toolchain(
 
 
 def GenTests(api):
-    for toolchain, version in [
-        ("clang", "git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e"),
-        (
-            "gcc",
-            "git_revision:3e7b85061947bdc7c7465743ba90734566860821,b5624945ea67525c0ba4ffec7a9d3f9366bf9071,5",
-        ),
-    ]:
-        default_properties = api.properties(
-            package="fuchsia/third_party/%s" % toolchain,
-            version=version,
-            toolchain=toolchain,
-            domain="gcr.io",
-            project="goma-fuchsia",
-            root="fuchsia_linux",
-        )
+    def properties(**kwargs):
+        props = {
+            "package": "fuchsia/third_party/clang",
+            "version": "git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e",
+            "toolchain": "clang",
+            "domain": "gcr.io",
+            "project": "goma-fuchsia",
+            "root": "fuchsia_linux",
+        }
+        props.update(kwargs)
+        return api.properties(**props)
 
-        properties_missing_platform = api.properties(
-            package="fuchsia/third_party/%s/linux-amd64" % toolchain,
-            version=version,
-            toolchain=toolchain,
-            domain="gcr.io",
-            project="goma-fuchsia",
-            root="fuchsia_linux",
-        )
+    yield api.buildbucket_util.test("default")
 
-        wrong_platform_properties = api.properties(
-            package="fuchsia/third_party/%s" % toolchain,
-            version=version,
-            toolchain=toolchain,
-            platforms=["linux_amd64"],
-            domain="gcr.io",
-            project="goma-fuchsia",
-            root="fuchsia_linux",
-        )
-
-        cross_compile_properties = api.properties(
-            package="fuchsia/third_party/%s" % toolchain,
-            version=version,
-            toolchain=toolchain,
-            platforms=["mac-amd64"],
-            domain="gcr.io",
-            project="goma-fuchsia",
-            root="fuchsia_linux",
-        )
-
-        yield api.status_check.test(
-            "%s_default" % toolchain
-        ) + default_properties + api.buildbucket.try_build(
-            git_repo="https://fuchsia.googlesource.com/integration"
-        )
-
-        yield api.status_check.test(
-            "%s_base_image_missing" % toolchain
-        ) + default_properties + api.buildbucket.try_build(
-            git_repo="https://fuchsia.googlesource.com/integration"
-        ) + api.step_data(
+    yield (
+        api.buildbucket_util.test("base_image_missing")
+        + properties()
+        + api.step_data(
             "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/runtime",
             retcode=1,
-        ) + api.step_data(
+        )
+        + api.step_data(
             "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/base",
             retcode=1,
-        ) + api.step_data(
+        )
+        + api.step_data(
             "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform",
             retcode=1,
         )
+    )
 
-        yield api.status_check.test(
-            "%s_wrong_platform" % toolchain
-        ) + wrong_platform_properties + api.buildbucket.try_build(
-            git_repo="https://fuchsia.googlesource.com/integration"
-        )
+    yield (
+        api.buildbucket_util.test("wrong_platform")
+        + properties(platforms=["linux_amd64"])
+    )
 
-        yield api.status_check.test(
-            "%s_cross_compile" % toolchain
-        ) + cross_compile_properties + api.buildbucket.try_build(
-            git_repo="https://fuchsia.googlesource.com/integration"
-        )
+    yield (
+        api.buildbucket_util.test("cross_compile") + properties(platforms=["mac-amd64"])
+    )
 
-        default_properties_gitiles = api.properties(
-            package="fuchsia/third_party/%s" % toolchain,
-            toolchain=toolchain,
-            domain="gcr.io",
-            project="goma-fuchsia",
-            root="fuchsia_linux",
-        )
-        yield (
-            api.status_check.test("%s_default_with_buildset" % toolchain)
-            + api.buildbucket.ci_build(
-                bucket="ci",
-                git_repo="https://fuchsia.googlesource.com/example",
-                revision="a" * 40,
-            )
-            + default_properties_gitiles
-        )
+    yield api.buildbucket_util.test("with_buildset", revision="a" * 40) + properties()

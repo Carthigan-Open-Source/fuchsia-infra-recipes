@@ -13,10 +13,10 @@ from PB.recipes.fuchsia.roll_comment import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/properties",
@@ -143,9 +143,8 @@ def GenTests(api):
     gerrit_project = "https://foo-review.googlesource.com/c/bar-project"
 
     yield (
-        api.status_check.test("basic")
+        api.buildbucket_util.test("basic")
         + default_props
-        + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -165,9 +164,8 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("no_reviewed_on")
+        api.buildbucket_util.test("no_reviewed_on")
         + default_props
-        + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -181,9 +179,8 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("no_change_ids")
+        api.buildbucket_util.test("no_change_ids")
         + default_props
-        + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -197,9 +194,8 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("different_gerrit_host")
+        api.buildbucket_util.test("different_gerrit_host")
         + default_props
-        + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -221,9 +217,8 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("copybara")
+        api.buildbucket_util.test("copybara")
         + default_props
-        + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -244,18 +239,16 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("no_footers")
+        api.buildbucket_util.test("no_footers")
         + default_props
-        + api.buildbucket.ci_build()
         + api.gitiles.log("get commit message", "A", n=1)
     )
 
     # If we get a Gerrit error commenting on the first CL, we should still try
     # comment on the second one.
     yield (
-        api.status_check.test("failed_comment", status="failure")
+        api.buildbucket_util.test("failed_comment", status="failure")
         + api.properties(max_attempts=1)
-        + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
             "A",

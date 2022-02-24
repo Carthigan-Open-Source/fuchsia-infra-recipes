@@ -19,7 +19,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -50,7 +50,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"cobalt\", \"manifest_remote\": \"https://fuchsia.googlesource.com/manifest\", \"patches\": [{\"base_revision\": \"abc123\", \"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"cobalt\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"cobalt\", \"manifest_remote\": \"https://fuchsia.googlesource.com/manifest\", \"patches\": [{\"base_revision\": \"abc123\", \"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"fuchsia\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
     ]
   },
   {
@@ -68,7 +68,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -105,7 +105,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -148,7 +148,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -180,7 +180,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -213,7 +213,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"cobalt~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
+      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -221,7 +221,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -254,7 +254,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"cobalt~123456\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"fuchsia~123456\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\"@@@",
@@ -262,7 +262,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/cobalt~123456@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/fuchsia~123456@@@"
     ]
   },
   {
@@ -277,7 +277,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -317,7 +317,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -360,7 +360,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -392,7 +392,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -436,7 +436,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -469,7 +469,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -500,7 +500,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -530,7 +530,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -562,7 +562,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -592,7 +592,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -616,13 +616,13 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "cobalt"
+      "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -641,10 +641,10 @@
       "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"cobalt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/cobalt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"cobalt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/cobalt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -661,7 +661,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "cobalt",
+      "fuchsia",
       "-delete=true",
       "-force=true",
       "-rebase=true",
@@ -672,7 +672,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -693,10 +693,10 @@
       "rev-parse",
       "origin/main"
     ],
-    "cwd": "[START_DIR]/fuchsia/cobalt",
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -720,14 +720,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/cobalt/patches.json",
+      "[START_DIR]/fuchsia/fuchsia/patches.json",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -752,10 +752,10 @@
       "-n",
       "10"
     ],
-    "cwd": "[START_DIR]/fuchsia/cobalt",
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -790,7 +790,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -819,7 +819,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -849,7 +849,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -879,7 +879,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -906,7 +906,7 @@
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -929,7 +929,7 @@
     "cwd": "[START_DIR]/fuchsia/cobalt",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -979,7 +979,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1034,7 +1034,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1078,7 +1078,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1127,7 +1127,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1156,7 +1156,7 @@
     },
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1195,7 +1195,7 @@
     },
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1243,7 +1243,7 @@
     },
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1280,7 +1280,7 @@
     },
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1314,7 +1314,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1350,7 +1350,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1400,7 +1400,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1447,7 +1447,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1483,7 +1483,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1523,7 +1523,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1547,7 +1547,7 @@
     "cwd": "[START_DIR]/fuchsia/cobalt",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {
@@ -1567,7 +1567,7 @@
     "cwd": "[START_DIR]/fuchsia/cobalt",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:try"
       },
       "resultdb": {
         "current_invocation": {

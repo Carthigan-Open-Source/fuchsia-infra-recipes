@@ -10,7 +10,7 @@
       "-root",
       "[CLEANUP]/toolchain",
       "-ensure-file",
-      "@Subdir linux_amd64\nfuchsia/third_party/gcc/linux_amd64 git_revision:3e7b85061947bdc7c7465743ba90734566860821,b5624945ea67525c0ba4ffec7a9d3f9366bf9071,5",
+      "@Subdir linux_amd64\nfuchsia/third_party/clang/linux_amd64 git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e",
       "-max-threads",
       "0",
       "-json-output",
@@ -18,7 +18,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -35,8 +35,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"linux_amd64\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:3e7\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/gcc/linux_amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:56e\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/linux_amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -63,7 +63,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -97,14 +97,14 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[fuchsia::contrib/goma_toolchain].resources/preprocess_gcc.py",
+      "RECIPE[fuchsia::contrib/goma_toolchain].resources/preprocess_clang.py",
       "[CLEANUP]/toolchain",
       "[CLEANUP]/toolchain_copy",
       "--platform=linux_amd64"
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -114,7 +114,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "preprocess toolchain.preprocess gcc",
+    "name": "preprocess toolchain.preprocess clang",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -127,7 +127,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -138,7 +138,7 @@
       }
     },
     "name": "preprocess toolchain.pack toolchain package for linux_amd64",
-    "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/linux_amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/gcc-linux_amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/linux_amd64\"}",
+    "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/linux_amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/clang-linux_amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/linux_amd64\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -168,7 +168,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -210,7 +210,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -241,7 +241,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -279,7 +279,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -306,7 +306,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -329,7 +329,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -353,7 +353,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -380,7 +380,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -403,7 +403,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -424,7 +424,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -461,7 +461,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -489,7 +489,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -512,13 +512,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE[fuchsia::contrib/goma_toolchain].resources/setup_fuchsia_gcc_linux_amd64",
+      "RECIPE[fuchsia::contrib/goma_toolchain].resources/setup_fuchsia_clang_linux_amd64",
       "[CLEANUP]/goma/setup"
     ],
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -538,16 +538,16 @@
       "docker",
       "build",
       "--file=Dockerfile_fuchsia_toolchain_linux_amd64",
-      "--tag=gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64",
-      "--tag=gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64:20120514_125321",
+      "--tag=gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64",
+      "--tag=gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:20120514_125321",
       "--build-arg",
-      "TOOLCHAIN=gcc",
+      "TOOLCHAIN=clang",
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -557,7 +557,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.docker build gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.docker build gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -566,12 +566,12 @@
     "cmd": [
       "docker",
       "push",
-      "gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64"
+      "gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64"
     ],
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -590,12 +590,12 @@
     "cmd": [
       "docker",
       "push",
-      "gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64:20120514_125321"
+      "gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:20120514_125321"
     ],
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -631,7 +631,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -660,7 +660,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -679,12 +679,12 @@
     "cmd": [
       "docker",
       "pull",
-      "gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64:latest"
+      "gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:latest"
     ],
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -694,7 +694,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.pull docker image gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64:latest",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.pull docker image gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:latest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -703,12 +703,12 @@
     "cmd": [
       "docker",
       "create",
-      "gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64:latest"
+      "gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:latest"
     ],
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -740,7 +740,7 @@
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -765,7 +765,7 @@
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -790,7 +790,7 @@
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -820,7 +820,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -849,7 +849,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -879,7 +879,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -899,14 +899,14 @@
       "docker",
       "build",
       "--file=[CLEANUP]/goma/Dockerfile_fuchsia_toolchain_push_test",
-      "--tag=gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64_test",
-      "--tag=fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64_test",
+      "--tag=gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64_test",
+      "--tag=fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64_test",
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -916,7 +916,31 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.docker build gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64_test",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.docker build gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64_test",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64_test"
+    ],
+    "cwd": "[CLEANUP]/goma",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.docker run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -943,7 +967,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -986,7 +1010,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1018,7 +1042,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1065,7 +1089,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1096,13 +1120,13 @@
       "cp",
       "-r",
       "[CLEANUP]/goma/descriptors",
-      "gs://goma-fuchsia-toolchain-config/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64/"
+      "gs://goma-fuchsia-toolchain-config/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64/"
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1115,7 +1139,7 @@
     "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.gsutil cp (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/goma-fuchsia-toolchain-config/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-linux_amd64/@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/goma-fuchsia-toolchain-config/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64/@@@"
     ]
   },
   {
@@ -1132,7 +1156,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1162,7 +1186,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1199,7 +1223,7 @@
     "infra_step": true,
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
@@ -1224,7 +1248,7 @@
     ],
     "luci_context": {
       "realm": {
-        "name": "project:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {

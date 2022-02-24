@@ -8,12 +8,11 @@ from PB.recipes.fuchsia.tools import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/go",
-    "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -40,7 +39,15 @@ def list_main_packages(api, path):
     # the output format is not parsable by python's json.loads()
     list_entry_template = "{{ .ImportPath  }},{{ .Name }}"
     list_entries = api.go(
-        "list", "-f", list_entry_template, path, stdout=api.raw_io.output_text()
+        "list",
+        "-f",
+        list_entry_template,
+        path,
+        stdout=api.raw_io.output_text(),
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+            "go.fuchsia.dev/tools/cmd/gndoc,main\n"
+            + "go.fuchsia.dev/tools/symbolizer/cmd,main\n"
+        ),
     ).stdout.splitlines()
     main_packages = []
     for entry in list_entries:
@@ -136,57 +143,24 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    packages = [
-        "go.fuchsia.dev/tools/cmd/gndoc",
-        "go.fuchsia.dev/tools/symbolizer/cmd",
-    ]
-    output_name_map = {"gndoc": "renamed_gndoc"}
-    extra_arch_map = {"gndoc": [["windows", "amd64"]]}
-    list_entries = ["%s,main" % pkg for pkg in packages]
-    list_step_data = api.step_data(
-        "go list", stdout=api.raw_io.output_text("\n".join(list_entries))
-    )
+    def properties(**kwargs):
+        props = {
+            "project": "tools",
+            "manifest": "tools",
+            "remote": "https://fuchsia.googlesource.com/tools",
+            "output_name_map": {"gndoc": "renamed_gndoc"},
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    yield api.buildbucket_util.test("default") + properties()
+
+    yield api.buildbucket_util.test("try", tryjob=True) + properties()
 
     yield (
-        api.status_check.test("publish")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/tools",
-            revision=api.jiri.example_revision,
-        )
-        + api.properties(
-            project="tools",
-            manifest="tools",
-            remote="https://fuchsia.googlesource.com/tools",
-            output_name_map=output_name_map,
-            extra_arch_map=extra_arch_map,
+        api.buildbucket_util.test("publish")
+        + properties(
+            extra_arch_map={"gndoc": [["windows", "amd64"]]},
             publish=True,
         )
-        + list_step_data
-    )
-
-    yield (
-        api.status_check.test("ci")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/tools",
-            revision=api.jiri.example_revision,
-        )
-        + api.properties(
-            project="tools",
-            manifest="tools",
-            remote="https://fuchsia.googlesource.com/tools",
-            output_name_map=output_name_map,
-        )
-        + list_step_data
-    )
-
-    yield (
-        api.status_check.test("cq_try")
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/tools")
-        + api.properties(
-            project="tools",
-            manifest="tools",
-            remote="https://fuchsia.googlesource.com/tools",
-            output_name_map=output_name_map,
-        )
-        + list_step_data
     )

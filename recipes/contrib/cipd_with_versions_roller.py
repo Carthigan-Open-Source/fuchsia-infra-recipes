@@ -47,7 +47,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/python3",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -528,7 +527,7 @@ def GenTests(api):
     # Version of the cipd orchestrator package is the same as the one
     # in the tree.
     yield (
-        api.status_check.test("nothing_to_roll")
+        api.buildbucket_util.test("nothing_to_roll")
         + properties()
         + package_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
@@ -560,7 +559,7 @@ def GenTests(api):
         },
     ]
     yield (
-        api.status_check.test("orchestrator_dep_version_same_as_tree")
+        api.buildbucket_util.test("orchestrator_dep_version_same_as_tree")
         + properties()
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(
@@ -583,8 +582,10 @@ def GenTests(api):
         },
     ]
     yield (
-        api.status_check.test(
-            "orchestrator_dep_version_different_from_tree_dry_run", status="failure"
+        api.buildbucket_util.test(
+            "orchestrator_dep_version_different_from_tree_dry_run",
+            status="failure",
+            builder="flutter-dependents-roller",
         )
         + properties()
         + package_match_test_data
@@ -596,9 +597,6 @@ def GenTests(api):
             "jiri package (2)",
             api.jiri.package(jiri_flutter_package_test_data_no_match),
         )
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
-        )
         + api.auto_roller.dry_run_success(
             name="third-party dart packages.check for completion.check if done ({})"
         )
@@ -606,7 +604,10 @@ def GenTests(api):
 
     # Validate the build and upload debug symbols path.
     yield (
-        api.status_check.test("orchestrator_dep_version_different_from_tree")
+        api.buildbucket_util.test(
+            "orchestrator_dep_version_different_from_tree",
+            builder="flutter-dependents-roller",
+        )
         + properties(dry_run=False)
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
@@ -618,9 +619,6 @@ def GenTests(api):
             api.jiri.package(jiri_flutter_package_test_data_no_match),
         )
         + api.auto_roller.success()
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
-        )
         + api.auto_roller.success(
             name="third-party dart packages.check for completion.check if done (0)"
         )
@@ -629,7 +627,10 @@ def GenTests(api):
     # Validate the dart-sdk plugins steps is not executed when dart-sdk is not
     # being rolled.
     yield (
-        api.status_check.test("do_not_roll_plugins_if_dart_not_rolled")
+        api.buildbucket_util.test(
+            "do_not_roll_plugins_if_dart_not_rolled",
+            builder="flutter-dependents-roller",
+        )
         + properties(
             dry_run=False,
             rolling_packages_projects=[
@@ -663,16 +664,14 @@ def GenTests(api):
             api.jiri.package(jiri_flutter_package_test_data_no_match),
         )
         + api.auto_roller.success()
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
-        )
     )
 
     # Validate that uploading debug symbols is skipped when the flutter/fuchsia
     # package is not rolled.
     yield (
-        api.status_check.test(
-            "do_not_upload_debug_symbols_if_flutter_fuchsia_is_not_rolled"
+        api.buildbucket_util.test(
+            "do_not_upload_debug_symbols_if_flutter_fuchsia_is_not_rolled",
+            builder="flutter-dependents-roller",
         )
         + properties(
             dry_run=False,
@@ -701,14 +700,14 @@ def GenTests(api):
             api.jiri.package(jiri_flutter_package_test_data_no_match),
         )
         + api.auto_roller.success()
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
-        )
     )
 
     # Validate that rolling_packages can use the orchestrator version_tag.
     yield (
-        api.status_check.test("rolling_packages_can_use_orchestrator_version_tag")
+        api.buildbucket_util.test(
+            "rolling_packages_can_use_orchestrator_version_tag",
+            builder="flutter-dependents-roller",
+        )
         + properties(
             dry_run=False,
             rolling_packages_projects=[
@@ -730,14 +729,13 @@ def GenTests(api):
             api.jiri.package(jiri_flutter_package_test_data_no_match),
         )
         + api.auto_roller.success()
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
-        )
     )
 
     # Validate that test multiplier works.
     yield (
-        api.status_check.test("rolling_packages_multiplied")
+        api.buildbucket_util.test(
+            "rolling_packages_multiplied", builder="flutter-dependents-roller"
+        )
         + properties(
             dry_run=False,
             test_multipliers=[{"name": "test1", "total_runs": 5}],
@@ -760,7 +758,4 @@ def GenTests(api):
             api.jiri.package(jiri_flutter_package_test_data_no_match),
         )
         + api.auto_roller.success()
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
-        )
     )

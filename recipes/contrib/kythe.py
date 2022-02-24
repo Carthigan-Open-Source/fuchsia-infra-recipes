@@ -12,8 +12,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/kythe",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/time",
@@ -85,11 +83,8 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    yield api.status_check.test("basic") + properties() + api.kythe.valid()
+    yield api.buildbucket_util.test("basic") + properties() + api.kythe.valid()
 
     yield (
-        api.status_check.test("try")
-        + properties()
-        + api.buildbucket.try_build()
-        + api.kythe.valid()
+        api.buildbucket_util.test("try", tryjob=True) + properties() + api.kythe.valid()
     )

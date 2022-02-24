@@ -12,9 +12,8 @@ import re
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/git",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/futures",
@@ -173,8 +172,7 @@ def GenTests(api):
 
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
-        api.status_check.test("ci_failure", status="failure")
-        + api.buildbucket.ci_build(git_repo=repo)
+        api.buildbucket_util.test("ci_failure", status="failure", git_repo=repo)
         + api.properties(repo=repo, dry_run=False)
         + api.step_data(
             "load packer template",
@@ -191,8 +189,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("ci_success")
-        + api.buildbucket.ci_build(git_repo=repo)
+        api.buildbucket_util.test("ci_success", git_repo=repo)
         + api.properties(repo=repo, dry_run=False)
         + api.step_data(
             "load packer template",
@@ -202,8 +199,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("try_failure", status="failure")
-        + api.buildbucket.try_build(project="infra/salt", git_repo=repo)
+        api.buildbucket_util.test("try_failure", status="failure", git_repo=repo)
         + api.properties(repo=repo, dry_run=True)
         + api.step_data(
             "load packer template",
@@ -220,8 +216,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("try_success")
-        + api.buildbucket.try_build(project="infra/salt", git_repo=repo)
+        api.buildbucket_util.test("try_success", tryjob=True, git_repo=repo)
         + api.properties(repo=repo, dry_run=True)
         + api.step_data(
             "load packer template",

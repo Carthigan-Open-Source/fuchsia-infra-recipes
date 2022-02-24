@@ -9,10 +9,10 @@ from collections import namedtuple
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/macos_sdk",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -255,11 +255,5 @@ def build(
 
 
 def GenTests(api):
-    yield api.status_check.test("ci") + api.buildbucket.ci_build(
-        project="fuchsia",
-        bucket="ci",
-    ) + api.platform.name("linux")
-    yield api.status_check.test("prod") + api.buildbucket.ci_build(
-        project="fuchsia",
-        bucket="prod",
-    ) + api.platform.name("mac")
+    yield api.buildbucket_util.test("ci")
+    yield api.buildbucket_util.test("prod", bucket="prod") + api.platform.name("mac")

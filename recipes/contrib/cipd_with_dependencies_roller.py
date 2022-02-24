@@ -22,7 +22,6 @@ DEPS = [
     "fuchsia/cipd_dependencies",
     "fuchsia/gerrit",
     "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -251,14 +250,14 @@ def GenTests(api):
     ]
 
     yield (
-        api.status_check.test("nothing_to_roll")
+        api.buildbucket_util.test("nothing_to_roll")
         + properties()
         + flutter_dependent_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )
 
     yield (
-        api.status_check.test("nothing_to_roll_dryrun")
+        api.buildbucket_util.test("nothing_to_roll_dryrun")
         + properties(dry_run=True)
         + flutter_dependent_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -284,7 +283,7 @@ def GenTests(api):
         },
     ]
     yield (
-        api.status_check.test("package_dependencies_not_satisfied")
+        api.buildbucket_util.test("package_dependencies_not_satisfied")
         + properties()
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -298,7 +297,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("package_dependencies_not_satisfied_dryrun")
+        api.buildbucket_util.test("package_dependencies_not_satisfied_dryrun")
         + properties(dry_run=True)
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -333,7 +332,10 @@ def GenTests(api):
         ),
     )
     yield (
-        api.status_check.test("dependencies_satisfied_package_with_platform")
+        api.buildbucket_util.test(
+            "dependencies_satisfied_package_with_platform",
+            builder="flutter-dependent-roller",
+        )
         + properties(package="flutter/dependent")
         + flutter_dependent_match_test_data_no_platform
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -348,13 +350,12 @@ def GenTests(api):
             "read versions", api.file.read_json(json_content=deps_satisfied)
         )
         + api.auto_roller.success()
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependent-roller")
-        )
     )
 
     yield (
-        api.status_check.test("dependencies_satisfied")
+        api.buildbucket_util.test(
+            "dependencies_satisfied", builder="flutter-dependent-roller"
+        )
         + properties(dry_run=True)
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -370,13 +371,12 @@ def GenTests(api):
             "read versions", api.file.read_json(json_content=deps_satisfied)
         )
         + api.auto_roller.dry_run_success()
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependent-roller")
-        )
     )
 
     yield (
-        api.status_check.test("dependencies_satisfied_dryrun")
+        api.buildbucket_util.test(
+            "dependencies_satisfied_dryrun", builder="flutter-dependent-roller"
+        )
         + properties(dry_run=True)
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -392,9 +392,6 @@ def GenTests(api):
             "read versions", api.file.read_json(json_content=deps_satisfied)
         )
         + api.auto_roller.dry_run_success()
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependent-roller")
-        )
     )
 
     project_test_data_not_satisfied = [
@@ -406,7 +403,7 @@ def GenTests(api):
         }
     ]
     yield (
-        api.status_check.test("project_dependencies_not_satisfied")
+        api.buildbucket_util.test("project_dependencies_not_satisfied")
         + properties()
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -422,7 +419,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("project_dependencies_not_satisfied_dryrun")
+        api.buildbucket_util.test("project_dependencies_not_satisfied_dryrun")
         + properties(dry_run=True)
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))

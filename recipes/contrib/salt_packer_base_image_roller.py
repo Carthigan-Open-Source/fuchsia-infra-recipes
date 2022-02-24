@@ -11,11 +11,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/buildbucket_util",
     "fuchsia/gcloud",
     "fuchsia/gerrit",
     "fuchsia/git",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -116,14 +115,10 @@ def RunSteps(api, repo, dry_run):
 
 
 def GenTests(api):
+    repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
-        api.status_check.test("update")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/infra/salt"
-        )
-        + api.properties(
-            repo="https://fuchsia.googlesource.com/infra/salt", dry_run=False
-        )
+        api.buildbucket_util.test("update", git_repo=repo)
+        + api.properties(repo=repo, dry_run=False)
         + api.step_data(
             "load packer template",
             api.file.read_json(
@@ -148,13 +143,8 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("get_latest_failure", status="failure")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/infra/salt"
-        )
-        + api.properties(
-            repo="https://fuchsia.googlesource.com/infra/salt", dry_run=False
-        )
+        api.buildbucket_util.test("get_latest_failure", status="failure", git_repo=repo)
+        + api.properties(repo=repo, dry_run=False)
         + api.step_data(
             "load packer template",
             api.file.read_json(

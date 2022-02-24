@@ -8,11 +8,11 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/python3",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -209,19 +209,8 @@ def patch_scripts(api, goma_src_path, py_script):
 
 
 def GenTests(api):
-    yield api.status_check.test("default") + api.buildbucket.ci_build(
-        git_repo="https://chromium.googlesource.com/infra/goma/client"
+    yield api.buildbucket_util.test(
+        "default", git_repo="https://chromium.googlesource.com/infra/goma/client"
     )
-    yield api.status_check.test("dry_run") + api.properties(
-        dry_run=True
-    ) + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    )
-    yield (
-        api.status_check.test("default_with_buildset")
-        + api.buildbucket.ci_build(
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/example",
-            revision="a" * 40,
-        )
-    )
+    yield api.buildbucket_util.test("dry_run") + api.properties(dry_run=True)
+    yield api.buildbucket_util.test("with_buildset", repo="example", revision="a" * 40)

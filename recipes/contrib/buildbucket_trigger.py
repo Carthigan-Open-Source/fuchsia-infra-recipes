@@ -8,7 +8,7 @@ from PB.recipes.fuchsia.contrib.buildbucket_trigger import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/status_check",
+    "fuchsia/buildbucket_util",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/swarming",
@@ -31,12 +31,4 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("default")
-        + api.buildbucket.ci_build(
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/example",
-            revision="a" * 40,
-        )
-        + api.properties(builders=["builder"])
-    )
+    yield api.buildbucket_util.test("default") + api.properties(builders=["builder"])

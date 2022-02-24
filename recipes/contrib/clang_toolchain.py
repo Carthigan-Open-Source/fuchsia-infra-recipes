@@ -989,9 +989,7 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
             revision="a" * 40,
         )
-        + api.platform.name("linux")
-        + api.platform.arch("arm")
-        + api.platform.bits(64)
+        + api.platform("linux", arch="arm", bits=64)
         + api.properties(
             platform="linux-arm64", do_2stage=True, enable_lto=False, builders=builders
         )

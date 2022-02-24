@@ -8,11 +8,11 @@ from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
-    "fuchsia/status_check",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -299,12 +299,8 @@ target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
 def GenTests(api):
     for platform in ("linux", "mac", "win"):
         yield (
-            api.status_check.test(platform)
-            + api.platform.name(platform)
-            + api.buildbucket.ci_build(
-                project="fuchsia",
-                bucket="prod",
-                git_repo=GIT_URL,
-                revision="a" * 40,
+            api.buildbucket_util.test(
+                platform, bucket="prod", git_repo=GIT_URL, revision="a" * 40
             )
+            + api.platform.name(platform)
         )

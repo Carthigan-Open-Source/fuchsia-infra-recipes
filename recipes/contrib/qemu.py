@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building QEMU."""
 
-from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -744,7 +743,6 @@ def GenTests(api):
                 + api.git.get_remote_branch_head("git ls-remote", revision)
                 + api.properties(platform=platform + "-amd64", branch=branch)
                 + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
-                + api.post_process(StatusSuccess)
             )
         yield (
             api.status_check.test("linux_arm64" + suffix)
@@ -752,5 +750,4 @@ def GenTests(api):
             + api.git.get_remote_branch_head("git ls-remote", revision)
             + api.properties(platform="linux-arm64", branch=branch)
             + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
-            + api.post_process(StatusSuccess)
         )

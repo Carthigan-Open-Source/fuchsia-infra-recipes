@@ -259,15 +259,12 @@ def GenTests(api):
             )
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
         )
-    for host_os, host_cpu, cipd_host_cpu in [("linux", "arm64", "arm64")]:
-        cipd_platform = host_os + "-" + cipd_host_cpu
-        yield (
-            api.status_check.test(host_os + "_cross")
-            + api.platform.name(host_os)
-            + api.properties(host_cpu=host_cpu, host_os=host_os)
-            + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
-            + api.step_data(
-                "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
-            )
-            + api.step_data("gclient sync", api.json.output({"solutions": {}}))
+    yield (
+        api.status_check.test("cross_compile")
+        + api.properties(host_cpu="arm64", host_os="linux")
+        + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
+        + api.step_data(
+            "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
         )
+        + api.step_data("gclient sync", api.json.output({"solutions": {}}))
+    )

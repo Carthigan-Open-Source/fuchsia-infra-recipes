@@ -8,11 +8,10 @@ from PB.recipes.fuchsia.lockfile import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -54,18 +53,12 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("diff", status="failure")
-        + api.buildbucket.try_build(
-            git_repo="https://fuchsia.googlesource.com/integration"
-        )
+        api.buildbucket_util.test("diff", status="failure", tryjob=True)
         + default_properties
     )
 
     yield (
-        api.status_check.test("no_diff")
-        + api.buildbucket.try_build(
-            git_repo="https://fuchsia.googlesource.com/integration"
-        )
+        api.buildbucket_util.test("no_diff", tryjob=True)
         + default_properties
         + api.step_data(
             "git diff",

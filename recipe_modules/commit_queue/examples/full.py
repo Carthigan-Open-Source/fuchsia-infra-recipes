@@ -2,15 +2,13 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/commit_queue",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/properties",
 ]
 
@@ -34,30 +32,22 @@ def RunSteps(api, include_unrestricted, include_restricted):
 def GenTests(api):
     project = "project"
     yield (
-        api.status_check.test("basic")
-        + api.buildbucket.try_build(project=project)
+        api.buildbucket_util.test("basic", tryjob=True, project=project)
         + api.commit_queue.test_data(project)
-        + api.post_process(StatusSuccess)
     )
 
     yield (
-        api.status_check.test("restricted")
-        + api.buildbucket.try_build(project=project)
+        api.buildbucket_util.test("restricted", tryjob=True, project=project)
         + api.properties(include_unrestricted=False, include_restricted=True)
         + api.commit_queue.test_data(project)
-        + api.post_process(StatusSuccess)
     )
 
     yield (
-        api.status_check.test("includable_only")
-        + api.buildbucket.try_build(project=project)
+        api.buildbucket_util.test("includable_only", tryjob=True, project=project)
         + api.commit_queue.test_data(project, "includable_only")
-        + api.post_process(StatusSuccess)
     )
 
     yield (
-        api.status_check.test("mode_allowlist")
-        + api.buildbucket.try_build(project=project)
+        api.buildbucket_util.test("mode_allowlist", tryjob=True, project=project)
         + api.commit_queue.test_data(project, "mode_allowlist")
-        + api.post_process(StatusSuccess)
     )

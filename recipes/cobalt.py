@@ -3,16 +3,14 @@
 # found in the LICENSE file.
 """Recipe for building and testing Cobalt."""
 
-from recipe_engine.post_process import StatusSuccess
 from PB.recipes.fuchsia.cobalt import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/goma",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -40,20 +38,11 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("ci")
-        + api.properties(
+    def properties():
+        return api.properties(
             manifest="cobalt", remote="https://fuchsia.googlesource.com/manifest"
         )
-        + api.post_process(StatusSuccess)
-    )
 
-    yield (
-        api.status_check.test("cq_try")
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/cobalt")
-        + api.properties(
-            manifest="cobalt",
-            remote="https://fuchsia.googlesource.com/manifest",
-        )
-        + api.post_process(StatusSuccess)
-    )
+    yield api.buildbucket_util.test("ci") + properties()
+
+    yield api.buildbucket_util.test("cq_try", tryjob=True) + properties()

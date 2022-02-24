@@ -49,7 +49,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/python3",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -509,7 +508,7 @@ def GenTests(api):
     jiri_no_changes_output = api.json.output(api.jiri.example_edit([], [], []))
 
     yield (
-        api.status_check.test("nothing_to_roll")
+        api.buildbucket_util.test("nothing_to_roll")
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", engine_revision)
@@ -523,14 +522,13 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("everything_to_roll")
+        api.buildbucket_util.test(
+            "everything_to_roll", builder="flutter-dependents-roller"
+        )
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", engine_revision)
         + api.url.text("Get engine dep revisions", engine_depfile_content)
-        + api.buildbucket.build(
-            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
-        )
         + api.auto_roller.success()
         + api.auto_roller.success(
             name="third-party dart packages.check for completion.check if done (0)"
@@ -538,7 +536,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("roll_neither_flutter_nor_dart")
+        api.buildbucket_util.test("roll_neither_flutter_nor_dart")
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", engine_revision)
@@ -553,7 +551,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("roll_flutter_package_alone")
+        api.buildbucket_util.test("roll_flutter_package_alone")
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", engine_revision)
@@ -568,7 +566,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("roll_dart_sdk_package_alone")
+        api.buildbucket_util.test("roll_dart_sdk_package_alone")
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", engine_revision)
@@ -584,7 +582,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("dry_run")
+        api.buildbucket_util.test("dry_run")
         + properties(dry_run=True)
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", engine_revision)
@@ -596,7 +594,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("invalid_engine_revision", status="infra_failure")
+        api.buildbucket_util.test("invalid_engine_revision", status="infra_failure")
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", base64.b64encode(b"2962099\n"))
@@ -609,7 +607,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("no_dart_skia_revision", status="infra_failure")
+        api.buildbucket_util.test("no_dart_skia_revision", status="infra_failure")
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", engine_revision)

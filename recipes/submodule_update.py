@@ -6,7 +6,6 @@
 from recipe_engine import post_process
 
 from PB.recipes.fuchsia.submodule_update import InputProperties
-from PB.recipe_engine import result
 from PB.go.chromium.org.luci.buildbucket.proto import common
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -100,12 +99,8 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("basic", repo="fuchsia")
         + api.properties(**properties)
-        + api.post_check(lambda check, steps: check("print commit id" in steps))
+        + api.post_process(post_process.MustRun, "print commit id")
         + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
     )
 
-    yield (
-        api.buildbucket_util.test("push_change")
-        + api.properties(**properties)
-        + api.post_check(post_process.StatusSuccess)
-    )
+    yield api.buildbucket_util.test("push_change") + api.properties(**properties)

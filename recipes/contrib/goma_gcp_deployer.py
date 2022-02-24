@@ -9,14 +9,13 @@ from string import Template
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/docker",
     "fuchsia/gcloud",
     "fuchsia/git",
     "fuchsia/jsonutil",
     "fuchsia/kubectl",
-    "fuchsia/status_check",
     "fuchsia/yaml",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -325,15 +324,9 @@ def GenTests(api):
         deploy_endpoint=True,
     )
 
-    yield api.status_check.test(
-        "default"
-    ) + default_properties + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    )
-    yield api.status_check.test(
-        "deploy_ssl"
-    ) + default_properties + api.override_step_data(
-        "kubectl get ngnix secret", retcode=1
-    ) + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
+    yield api.buildbucket_util.test("default") + default_properties
+    yield (
+        api.buildbucket_util.test("deploy_ssl")
+        + default_properties
+        + api.override_step_data("kubectl get ngnix secret", retcode=1)
     )

@@ -9,17 +9,15 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
-    "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -107,15 +105,9 @@ def RunSteps(api, repository, platform, clang_toolchain):
 
 
 def GenTests(api):
+    repo = "third_party/llvm-test-suite"
     yield (
-        api.status_check.test("cipd")
-        + api.buildbucket.ci_build(
-            project="fuchsia",
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/third_party/llvm-test-suite",
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
+        api.buildbucket_util.test("cipd", repo=repo)
         + api.properties(
             clang_toolchain={
                 "type": "cipd",
@@ -124,13 +116,11 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("isolate")
-        + api.buildbucket.ci_build(
-            project="fuchsia",
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/third_party/llvm-test-suite",
-            revision="a" * 40,
+        api.buildbucket_util.test("isolate", repo=repo)
+        + api.properties(
+            clang_toolchain={
+                "type": "isolated",
+                "instance": "abc123",
+            },
         )
-        + api.platform.name("linux")
-        + api.properties(clang_toolchain={"type": "isolated", "instance": "abc123"})
     )
