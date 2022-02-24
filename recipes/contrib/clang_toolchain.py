@@ -773,15 +773,16 @@ def RunSteps(
                 and not do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            with resultdb_context(api, build_dir):
-                api.step(
-                    "test",
-                    [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs, "-k0"]
-                    + [
-                        ("{stage2_}check-" + project).format(**arguments)
-                        for project in projects
-                    ],
-                )
+            if host_platform == target_platform:
+                with resultdb_context(api, build_dir):
+                    api.step(
+                        "test",
+                        [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs, "-k0"]
+                        + [
+                            ("{stage2_}check-" + project).format(**arguments)
+                            for project in projects
+                        ],
+                    )
             with api.context(env={"DESTDIR": pkg_dir}):
                 api.step(
                     "install",
