@@ -749,32 +749,6 @@
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-digest",
-      "7b70a6e898241978e837c4bfbf1a514ca0be80c5842dbe341ea4cfe80420ed2c/3712",
-      "-dir",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/vocab"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "download fuchsia vocab"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
-      "download",
-      "-cas-instance",
-      "projects/example-cas-server/instances/default_instance",
-      "-digest",
       "e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
       "-dir",
       "[START_DIR]/clang"
@@ -819,6 +793,32 @@
       }
     },
     "name": "download corpus"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "download",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-digest",
+      "e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+      "-dir",
+      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/vocab"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "download vocab"
   },
   {
     "cmd": [

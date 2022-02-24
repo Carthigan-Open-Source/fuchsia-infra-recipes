@@ -749,32 +749,6 @@
       "-cas-instance",
       "projects/example-cas-server/instances/default_instance",
       "-digest",
-      "7b70a6e898241978e837c4bfbf1a514ca0be80c5842dbe341ea4cfe80420ed2c/3712",
-      "-dir",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/vocab"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "download fuchsia vocab"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
-      "download",
-      "-cas-instance",
-      "projects/example-cas-server/instances/default_instance",
-      "-digest",
       "e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
       "-dir",
       "[START_DIR]/clang"
@@ -819,6 +793,32 @@
       }
     },
     "name": "download corpus"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "download",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-digest",
+      "e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+      "-dir",
+      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/vocab"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "download vocab"
   },
   {
     "cmd": [
@@ -980,7 +980,7 @@
       }
     },
     "name": "train.luci-scheduler.EmitTriggers",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"prod-clang-ml-training\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"clang_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\", \"corpus_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\", \"fint_params_paths\": {\"arm64\": \"fint_params/clang-ml-training-arm64.textproto\", \"x64\": \"fint_params/clang-ml-training-x64.textproto\"}, \"fuchsia_git_revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"iterations\": 300, \"manifest\": \"fuchsia\", \"model_cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", \"step_iterations\": 100, \"total_iterations\": 300, \"warmstart_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\"}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/fuchsia/+/2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000001500000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"prod-clang-ml-training\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"clang_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\", \"corpus_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\", \"fint_params_paths\": {\"arm64\": \"fint_params/clang-ml-training-arm64.textproto\", \"x64\": \"fint_params/clang-ml-training-x64.textproto\"}, \"fuchsia_git_revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"iterations\": 300, \"manifest\": \"fuchsia\", \"model_cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", \"step_iterations\": 100, \"total_iterations\": 300, \"vocab_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\", \"warmstart_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\"}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/fuchsia/+/2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000001500000}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@input@{@@@",
@@ -1008,6 +1008,7 @@
       "@@@STEP_LOG_LINE@input@                        \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@input@                        \"step_iterations\": 100, @@@",
       "@@@STEP_LOG_LINE@input@                        \"total_iterations\": 300, @@@",
+      "@@@STEP_LOG_LINE@input@                        \"vocab_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\", @@@",
       "@@@STEP_LOG_LINE@input@                        \"warmstart_cas_digest\": \"e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750\"@@@",
       "@@@STEP_LOG_LINE@input@                    }, @@@",
       "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",

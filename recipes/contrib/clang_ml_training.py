@@ -51,26 +51,20 @@ def RunSteps(api, props):
         )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
-    # TODO(phosek): We would ideally generate the vocab from the corpus but the
-    # support for doing so isn't yet available in ml-compiler-opt so we use one
-    # generated manually.
     vocab_dir = compiler_opt_dir.join("rl", "inlining", "vocab")
     api.file.rmcontents("remove default vocab", vocab_dir)
-    api.cas.download(
-        "download fuchsia vocab",
-        "7b70a6e898241978e837c4bfbf1a514ca0be80c5842dbe341ea4cfe80420ed2c/3712",
-        vocab_dir,
-    )
 
     if (
         props.clang_cas_digest
         and props.corpus_cas_digest
+        and props.vocab_cas_digest
         and props.warmstart_cas_digest
     ):
         clang_dir = api.path["start_dir"].join("clang")
         api.cas.download("download clang", props.clang_cas_digest, clang_dir)
         corpus_dir = api.path["start_dir"].join("corpus")
         api.cas.download("download corpus", props.corpus_cas_digest, corpus_dir)
+        api.cas.download("download vocab", props.vocab_cas_digest, vocab_dir)
         warmstart_dir = api.path["start_dir"].join("warmstart")
         api.cas.download(
             "download warmstart", props.warmstart_cas_digest, warmstart_dir
@@ -332,6 +326,21 @@ def RunSteps(api, props):
                 "archive default trace", default_trace_dir
             )
 
+            api.step(
+                "generate default vocab",
+                cmd=[
+                    "vpython3",
+                    "-vpython-spec",
+                    api.resource("tensorflow.vpython"),
+                    "-u",
+                    compiler_opt_dir.join("tools", "sparse_bucket_generator.py"),
+                    "--input=%s" % default_trace_dir,
+                    "--output_dir=%s" % vocab_dir,
+                ],
+            )
+
+            props.vocab_cas_digest = api.cas.archive("archive default vocab", vocab_dir)
+
             warmstart_dir = api.path["start_dir"].join("warmstart")
 
             # Train a behavioral cloning model based on the above trace, that mimics
@@ -526,6 +535,7 @@ def GenTests(api):
             fuchsia_git_revision="a" * 40,
             clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            vocab_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             step_iterations=100,
             total_iterations=300,
@@ -544,6 +554,7 @@ def GenTests(api):
             fuchsia_git_revision="a" * 40,
             clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            vocab_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             model_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             iterations=200,
@@ -564,6 +575,7 @@ def GenTests(api):
             fuchsia_git_revision="a" * 40,
             clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            vocab_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             model_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
             iterations=300,

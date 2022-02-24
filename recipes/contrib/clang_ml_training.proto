@@ -26,19 +26,22 @@ message InputProperties {
 
   // The Fuchsia corpus CAS digest.
   string corpus_cas_digest = 6;
+  
+  // The vocab CAS digest.
+  string vocab_cas_digest = 7;
 
   // The warmstart model CAS digest.
-  string warmstart_cas_digest = 7;
+  string warmstart_cas_digest = 8;
 
   // The optimized model CAS digest.
-  string model_cas_digest = 8;
+  string model_cas_digest = 9;
 
   // Number of iterations.
-  int32 iterations = 9;
+  int32 iterations = 10;
 
   // Number of iterations per step.
-  int32 step_iterations = 10;
+  int32 step_iterations = 11;
 
   // Total number of iterations.
-  int32 total_iterations = 11;
+  int32 total_iterations = 12;
 }
