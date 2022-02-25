@@ -42,7 +42,7 @@ PLATFORM_TO_TARGET = {
 
 def RunSteps(api, props):
     props.step_iterations = props.step_iterations or 1000
-    props.total_iterations = props.total_iterations or 3000
+    props.total_iterations = props.total_iterations or 4000
 
     with api.step.nest("git"), api.context(infra_steps=True):
         ml_compiler_opt_dir, _ = api.git.checkout(
