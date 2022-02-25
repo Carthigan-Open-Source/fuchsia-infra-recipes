@@ -119,7 +119,7 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/tensorboard-py3"
-#   version: "version:2.6.0"
+#   version: "version:2.7.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/tensorboard-data-server-py3"
@@ -134,8 +134,12 @@
 #   version: "version:2.7.0"
 # >
 # wheel: <
-#   name: "infra/python/wheels/tensorflow-estimator-py2_py3"
-#   version: "version:2.6.0"
+#   name: "infra/python/wheels/tensorflow-estimator-py3"
+#   version: "version:2.7.0"
+# >
+# wheel: <
+#   name: "infra/python/wheels/tensorflow-io-gcs-filesystem/${vpython_platform}"
+#   version: "version:0.23.1"
 # >
 # wheel: <
 #   name: "infra/python/wheels/termcolor-py2_py3"
