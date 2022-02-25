@@ -894,6 +894,9 @@
       "--gin_bindings=train_eval.use_random_network_distillation=False"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
+    "env": {
+      "TF_CPP_MIN_LOG_LEVEL": "2"
+    },
     "env_prefixes": {
       "PYTHONPATH": [
         "[START_DIR]/github-google-ml-compiler-opt"
@@ -928,6 +931,9 @@
       "[START_DIR]/model:."
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
+    "env": {
+      "TF_CPP_MIN_LOG_LEVEL": "2"
+    },
     "env_prefixes": {
       "PYTHONPATH": [
         "[START_DIR]/github-google-ml-compiler-opt"
@@ -961,6 +967,9 @@
       "scheduler.Scheduler.EmitTriggers"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
+    "env": {
+      "TF_CPP_MIN_LOG_LEVEL": "2"
+    },
     "env_prefixes": {
       "PYTHONPATH": [
         "[START_DIR]/github-google-ml-compiler-opt"

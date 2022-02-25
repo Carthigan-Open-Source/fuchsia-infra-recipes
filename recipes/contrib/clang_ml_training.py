@@ -392,7 +392,9 @@ def RunSteps(api, props):
 
     if props.iterations < props.total_iterations:
         with api.step.nest("train"), api.context(
-            cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
+            cwd=ml_compiler_opt_dir,
+            env={"TF_CPP_MIN_LOG_LEVEL": 2},
+            env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]},
         ):
             props.iterations += props.step_iterations
 
