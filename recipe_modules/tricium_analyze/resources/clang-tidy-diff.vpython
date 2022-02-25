@@ -26,5 +26,5 @@ python_version: "3.8"
 
 wheel <
   name: "infra/python/wheels/pyyaml/${platform}_${py_python}_${py_abi}"
-  version: "version:3.12"
+  version: "version:5.4.1.chromium.1"
 >
