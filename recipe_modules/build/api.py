@@ -911,7 +911,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         presentation,
         allow_dirty=False,
         gcs_bucket=None,
-        stats_gcs_bucket=None,
+        artifact_gcs_bucket=None,
         upload_namespace=None,
         timeout_secs=90 * 60,
     ):
@@ -927,8 +927,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 logs to.
             allow_dirty (bool): Skip the ninja no op check.
             gcs_bucket (str or None): A GCS bucket to upload crash reports
+                to. TODO(fxbug.dev/65086): Deprecate gcs_bucket in favor of
+                artifact_gcs_bucket.
+            artifact_gcs_bucket (str): GCS bucket name to upload build artifacts
                 to.
-            stats_gcs_bucket (str): GCS bucket name to upload build stats to.
             timeout_secs (str): The timeout for running `fint build`.
             upload_namespace (str): The namespace within the build stats GCS
                 bucket to upload to.
@@ -1011,10 +1013,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
             self._emitted_output_properties = True
 
-        if stats_gcs_bucket and upload_namespace:
+        if artifact_gcs_bucket and upload_namespace:
             try:
                 self._upload_buildstats_output(
-                    gn_results, stats_gcs_bucket, upload_namespace, fint_build_artifacts
+                    gn_results,
+                    artifact_gcs_bucket,
+                    upload_namespace,
+                    fint_build_artifacts,
                 )
             except Exception as e:
                 self.m.step.empty("upload buildstats failure").presentation.logs[

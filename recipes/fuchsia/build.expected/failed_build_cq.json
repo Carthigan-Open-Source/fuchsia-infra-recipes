@@ -22,7 +22,6 @@
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"fint_params/core.textproto\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"upload_results\": true, @@@",
-      "@@@STEP_LOG_LINE@properties@      \"stats_gcs_bucket\": \"fuchsia-infra\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"assembly_artifacts_cipd_package\": \"fuchsia/assembly-inputs/core.x64\"@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"gcs_bucket\": \"fuchsia-infra\", @@@",
@@ -2938,7 +2937,7 @@
       "cp",
       "-n",
       "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json",
-      "gs://fuchsia-infra/builds/8945511751514863184/fuchsia-buildstats.json"
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia-buildstats.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2953,10 +2952,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.upload fuchsia-buildstats.json to fuchsia-infra",
+    "name": "build.upload fuchsia-buildstats.json to fuchsia-infra-artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/fuchsia-buildstats.json@@@"
+      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia-buildstats.json@@@"
     ]
   },
   {

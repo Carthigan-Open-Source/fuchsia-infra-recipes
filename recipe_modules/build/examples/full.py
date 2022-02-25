@@ -92,7 +92,7 @@ def RunSteps(
         gcs_bucket=gcs_bucket,
         incremental=incremental,
         sdk_id=sdk_id,
-        stats_gcs_bucket=gcs_bucket,
+        artifact_gcs_bucket=gcs_bucket,
         upload_namespace="namespace",
     )
     if not build_results:

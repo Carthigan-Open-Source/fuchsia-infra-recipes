@@ -181,7 +181,7 @@ def run_build_steps(
         gcs_bucket=spec.gcs_bucket,
         incremental=spec.build.incremental,
         sdk_id=props.sdk_id if spec.build.sdk_subbuild else None,
-        stats_gcs_bucket=spec.build.stats_gcs_bucket,
+        artifact_gcs_bucket=spec.artifact_gcs_bucket,
         timeout_secs=spec.build.timeout_secs or 90 * 60,
         upload_namespace=upload_namespace,
     )
@@ -590,7 +590,6 @@ def GenTests(api):
                     run_tests=run_tests,
                     sdk_subbuild=sdk_subbuild,
                     upload_results=bool(gcs_bucket),
-                    stats_gcs_bucket=gcs_bucket,
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
                     run_codesize=run_codesize,

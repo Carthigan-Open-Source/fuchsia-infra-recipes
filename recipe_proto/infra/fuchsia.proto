@@ -97,36 +97,33 @@ message Fuchsia {
     // Whether to sign the artifacts.
     bool sign_artifacts = 6;
 
-    // The GCS bucket to upload build stats to.
-    string stats_gcs_bucket = 7;
-
     // How long to wait until timing out `fint build`.
-    int32 timeout_secs = 8;
+    int32 timeout_secs = 7;
 
     // Whether to perform an incremental build.
     // TODO(olivernewman): This field no longer affects the behavior of the
     // `build` recipe module, only the `checkout` recipe module. Replace it with
     // an appropriately named `Checkout` field.
-    bool incremental = 9;
+    bool incremental = 8;
 
     // Whether to generate codesize report.
-    bool run_codesize = 10;
+    bool run_codesize = 9;
 
     // CI bucket of the builder to use for size diffing. This field controls
     // whether a size diff will be computed.
-    string size_diff_ci_bucket = 11;
+    string size_diff_ci_bucket = 10;
 
     // CI builder name of the builder to use for size diffing. This can be set
     // to override the default of using the current builder's name.
-    string size_diff_ci_builder = 12;
+    string size_diff_ci_builder = 11;
 
     // The review label to use for size creep exemption. This field controls
     // whether size creep budgets are enforced.
-    string size_creep_label = 13;
+    string size_creep_label = 12;
 
     // The CIPD package to which assembly inputs should be uploaded. No upload
     // will happen if this is empty.
-    string assembly_artifacts_cipd_package = 14;
+    string assembly_artifacts_cipd_package = 13;
   }
 
   // Describes how to test Fuchsia.
