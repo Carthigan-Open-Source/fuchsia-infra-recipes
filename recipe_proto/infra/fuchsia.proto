@@ -5,7 +5,6 @@
 syntax = "proto3";
 
 import "go.chromium.org/luci/common/proto/options.proto";
-import "google/protobuf/struct.proto";
 
 package infra.fuchsia;  // `from PB.infra.fuchsia import Fuchsia`
 
