@@ -725,6 +725,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         collect_coverage=False,
         incremental=False,
         sdk_id=None,
+        clean_check=True,
         **kwargs
     ):
         """Builds Fuchsia from a Jiri checkout.
@@ -791,7 +792,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
             # Verify the checkout is not dirtied by a build.
-            checkout.check_clean()
+            if clean_check:
+                checkout.check_clean()
 
             return build_result
 

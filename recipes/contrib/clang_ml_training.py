@@ -5,6 +5,8 @@
 
 from google.protobuf import json_format as jsonpb
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -21,6 +23,7 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -42,12 +45,12 @@ PLATFORM_TO_TARGET = {
 
 def RunSteps(api, props):
     props.step_iterations = props.step_iterations or 1000
-    props.total_iterations = props.total_iterations or 4000
+    props.total_iterations = props.total_iterations or 5000
 
     with api.step.nest("git"), api.context(infra_steps=True):
         ml_compiler_opt_dir, _ = api.git.checkout(
             "https://github.com/google/ml-compiler-opt",
-            ref="deac67cc39d806d94ba68b60479d93eebde15ced",
+            ref="0d8aee2f84166fc1e84474bcda89cb65b6e9c8a8",
         )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
@@ -70,11 +73,20 @@ def RunSteps(api, props):
             "download warmstart", props.warmstart_cas_digest, warmstart_dir
         )
     else:
+        props.revision = props.revision or api.git.get_remote_branch_head(
+            props.remote,
+            "refs/heads/releases/canary",
+        )
         checkout = api.checkout.fuchsia_with_options(
+            build_input=build_pb2.Build.Input(
+                gitiles_commit=common_pb2.GitilesCommit(
+                    id=props.revision,
+                    project=props.project,
+                ),
+            ),
+            project=props.project,
             manifest=props.manifest,
             remote=props.remote,
-            # TODO(phosek): We should be able to do the following.
-            # snapshot=snapshot_file,
         )
 
         with api.context(cwd=checkout.root_dir):
@@ -257,12 +269,49 @@ def RunSteps(api, props):
 
             for target_arch, fint_params_path in props.fint_params_paths.items():
                 with api.step.nest(target_arch):
+                    fint_params = api.file.read_text(
+                        "read fint params",
+                        checkout.root_dir.join(fint_params_path),
+                        test_data='field: "value"',
+                    )
+                    fint_params += 'gn_args: "clang_embed_bitcode = true"\n'
+                    fint_params += 'gn_args: "clang_ml_inliner = false"\n'
+                    api.file.write_text(
+                        "write fint params",
+                        checkout.root_dir.join(fint_params_path),
+                        fint_params,
+                    )
+
                     # Build Fuchsia for each target architecture...
                     build_result = api.build.with_options(
                         checkout=checkout,
                         fint_params_path=fint_params_path,
                         build_dir=checkout.root_dir.join("out", target_arch),
+                        clean_check=False,
                     )
+
+                    with api.step.nest("check binary sizes") as presentation:
+                        check_sizes_result = api.step(
+                            "size_checker",
+                            [
+                                build_result.tool("size_checker"),
+                                "--build-dir",
+                                build_result.build_dir,
+                                "--sizes-json-out",
+                                api.json.output(),
+                            ],
+                            step_test_data=lambda: api.json.test_api.output(
+                                {"component": 1}
+                            ),
+                            ok_ret="any",
+                            stderr=api.raw_io.output_text(),
+                        )
+                        presentation.logs[
+                            "size_checker logs"
+                        ] = check_sizes_result.stderr
+                        presentation.logs["size_checker JSON output"] = api.json.dumps(
+                            check_sizes_result.json.output, indent=2
+                        )
 
                     # ...and extract IR from the generated object files.
                     api.step(
@@ -472,44 +521,244 @@ def RunSteps(api, props):
     # for platform in package_data[0]["platforms"]:
     #     if not platform in PLATFORM_TO_TARGET:
     #         continue
-    for platform in sorted(PLATFORM_TO_TARGET.keys()):
-        with api.step.nest("generate for %s" % platform):
-            inliner_model_dir = api.path["start_dir"].join("inliner_model", platform)
+    with api.step.nest("generate"):
+        for platform in sorted(PLATFORM_TO_TARGET.keys()):
+            with api.step.nest(platform):
+                inliner_model_dir = api.path["start_dir"].join(
+                    "inliner_model", platform
+                )
+                api.step(
+                    "aot compile model",
+                    [
+                        tensorflow_aot_compiler,
+                        "aot_compile_cpu",
+                        "--multithreading=false",
+                        "--dir=%s" % model_dir.join("saved_policy"),
+                        "--tag_set=serve",
+                        "--signature_def_key=action",
+                        "--output_prefix=%s"
+                        % inliner_model_dir.join("InlinerSizeModel"),
+                        "--cpp_class=llvm::InlinerSizeModel",
+                        "--target_triple=%s" % PLATFORM_TO_TARGET[platform],
+                    ],
+                )
+
+                tensorflow_aot_dir = api.path.abs_to_path(tensorflow_aot_path)
+                api.file.copytree(
+                    "copy tensorflow headers",
+                    tensorflow_aot_dir.join("include"),
+                    inliner_model_dir.join("tensorflow", "include"),
+                )
+                api.file.copytree(
+                    "copy xla_aot_runtime_src",
+                    tensorflow_aot_dir.join("xla_aot_runtime_src"),
+                    inliner_model_dir.join("tensorflow", "xla_aot_runtime_src"),
+                )
+
+                api.cas.archive("archive aot model", inliner_model_dir)
+
+                if api.buildbucket.builder_id.bucket == "prod":
+                    api.cipd_util.upload_package(
+                        "fuchsia/model/inlining/%s" % platform,
+                        inliner_model_dir,
+                        search_tag={"git_revision": props.fuchsia_git_revision},
+                    )
+
+    with api.step.nest("check"):
+        # TODO(phosek): This logic is largely the same as the one during the corpus
+        # extraction, we should deduplicate it by extracting the code into a subroutine.
+        checkout = api.checkout.fuchsia_with_options(
+            build_input=build_pb2.Build.Input(
+                gitiles_commit=common_pb2.GitilesCommit(
+                    id=props.revision,
+                    project=props.project,
+                ),
+            ),
+            project=props.project,
+            manifest=props.manifest,
+            remote=props.remote,
+        )
+
+        with api.context(cwd=checkout.root_dir):
+            project_data = api.jiri.project(["fuchsia"]).json.output
+            assert len(project_data) == 1
+            props.fuchsia_git_revision = project_data[0]["revision"]
+
+            package_data = api.jiri.package(
+                ["fuchsia/third_party/clang/${platform}"],
+                test_data=[
+                    {
+                        "name": "fuchsia/third_party/clang/${platform}",
+                        "manifest": str(
+                            checkout.root_dir.join("integration", "prebuilts")
+                        ),
+                        "path": str(
+                            checkout.root_dir.join(
+                                "prebuilt", "third_party", "clang", "linux-x64"
+                            )
+                        ),
+                        "platforms": [
+                            "linux-amd64",
+                            "linux-arm64",
+                            "mac-amd64",
+                            "windows-amd64",
+                        ],
+                        "version": "git_revision:f52666985d7011b539f26f54e09a5c89b62dad56",
+                    }
+                ],
+            ).json.output
+            assert len(package_data) == 1
+            clang_version = package_data[0]["version"].split(":", 1)[1]
+
+        with api.step.nest("llvm"):
+            with api.step.nest("git"), api.context(infra_steps=True):
+                llvm_project_dir, _ = api.git.checkout(
+                    "https://llvm.googlesource.com/llvm-project", ref=clang_version
+                )
+
+            cipd_dir = api.path["start_dir"].join("cipd")
+            pkgs = api.cipd.EnsureFile()
+            pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
+            pkgs.add_package(
+                "fuchsia/third_party/sysroot/linux",
+                "cRfnTYaepVtGDfQL7T9Y-ma4NvFkOY_8Sxs16dzh4_UC",
+                "linux",
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/cmake/${platform}",
+                "integration",
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/ninja/${platform}",
+                "integration",
+            )
+            api.cipd.ensure(cipd_dir, pkgs)
+            sdk_dir = cipd_dir.join("sdk")
+            sysroot_dir = cipd_dir.join("linux")
+
+            inliner_model_dir = api.path["start_dir"].join(
+                "inliner_model", "linux-amd64"
+            )
+
+            # Run CMake to configure Clang build.
+            build_dir = api.path["start_dir"].join("llvm_build")
             api.step(
-                "aot_compile for %s" % platform,
+                "configure",
                 [
-                    tensorflow_aot_compiler,
-                    "aot_compile_cpu",
-                    "--multithreading=false",
-                    "--dir=%s" % model_dir.join("saved_policy"),
-                    "--tag_set=serve",
-                    "--signature_def_key=action",
-                    "--output_prefix=%s" % inliner_model_dir.join("InlinerSizeModel"),
-                    "--cpp_class=llvm::InlinerSizeModel",
-                    "--target_triple=%s" % PLATFORM_TO_TARGET[platform],
+                    cipd_dir.join("bin", "cmake"),
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_INSTALL_PREFIX=",
+                    "-DLLVM_ENABLE_LTO=OFF",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
+                    "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
+                    "-DFUCHSIA_SDK=%s" % cipd_dir.join("sdk"),
+                    "-DTENSORFLOW_AOT_PATH=%s" % inliner_model_dir.join("tensorflow"),
+                    "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
+                    % inliner_model_dir.join("InlinerSizeModel.h"),
+                    "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
+                    % inliner_model_dir.join("InlinerSizeModel.o"),
+                    "-DLLVM_RAEVICT_MODEL_PATH=none",
+                    "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
+                    "-DCMAKE_SYSROOT=%s" % sysroot_dir,
+                    "-C",
+                    llvm_project_dir.join(
+                        "clang",
+                        "cmake",
+                        "caches",
+                        "Fuchsia-stage2.cmake",
+                    ),
+                    "-S",
+                    llvm_project_dir.join("llvm"),
+                    "-B",
+                    build_dir,
                 ],
             )
 
-            tensorflow_aot_dir = api.path.abs_to_path(tensorflow_aot_path)
-            api.file.copytree(
-                "copy tensorflow headers",
-                tensorflow_aot_dir.join("include"),
-                inliner_model_dir.join("tensorflow", "include"),
-            )
-            api.file.copytree(
-                "copy xla_aot_runtime_src",
-                tensorflow_aot_dir.join("xla_aot_runtime_src"),
-                inliner_model_dir.join("tensorflow", "xla_aot_runtime_src"),
+            # Build the Clang distribution.
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    build_dir,
+                    "distribution",
+                ],
             )
 
-            api.cas.archive("archive %s" % platform, inliner_model_dir)
-
-            if api.buildbucket.builder_id.bucket == "prod":
-                api.cipd_util.upload_package(
-                    "fuchsia/model/inlining/%s" % platform,
-                    inliner_model_dir,
-                    search_tag={"git_revision": props.fuchsia_git_revision},
+            # Create the Clang toolchain.
+            clang_dir = api.path["start_dir"].join("clang")
+            with api.context(env={"DESTDIR": clang_dir}):
+                api.step(
+                    "install",
+                    [
+                        cipd_dir.join("ninja"),
+                        "-C",
+                        build_dir,
+                        "install-distribution",
+                    ],
                 )
+            api.step(
+                "generate runtimes.json",
+                cmd=[
+                    "vpython3",
+                    "-vpython-spec",
+                    api.resource("tensorflow.vpython"),
+                    "-u",
+                    checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
+                    "--clang-prefix=%s" % clang_dir,
+                    "--sdk-dir=%s" % sdk_dir,
+                    "--build-id-dir=%s" % clang_dir.join("lib", ".build-id"),
+                ],
+                stdout=api.raw_io.output_text(
+                    leak_to=clang_dir.join("lib", "runtime.json"), add_output_log=True
+                ),
+            )
+
+            # Use the just built Clang toolchain to build Fuchsia.
+            api.build.clang_toolchain_dir = clang_dir
+
+            # Upload the Clang binaries to CAS.
+            api.cas.archive("archive clang", clang_dir)
+
+        with api.step.nest("fuchsia"):
+            corpus_dir = api.path["start_dir"].join("corpus")
+
+            for target_arch, fint_params_path in props.fint_params_paths.items():
+                with api.step.nest(target_arch):
+                    # Build Fuchsia for each target architecture...
+                    build_result = api.build.with_options(
+                        checkout=checkout,
+                        fint_params_path=fint_params_path,
+                        build_dir=checkout.root_dir.join("out", target_arch),
+                        clean_check=False,
+                    )
+
+                    with api.step.nest("check binary sizes") as presentation:
+                        check_sizes_result = api.step(
+                            "size_checker",
+                            [
+                                build_result.tool("size_checker"),
+                                "--build-dir",
+                                build_result.build_dir,
+                                "--sizes-json-out",
+                                api.json.output(),
+                            ],
+                            step_test_data=lambda: api.json.test_api.output(
+                                {"component": 1}
+                            ),
+                            ok_ret="any",
+                            stderr=api.raw_io.output_text(),
+                        )
+                        presentation.logs[
+                            "size_checker logs"
+                        ] = check_sizes_result.stderr
+                        presentation.logs["size_checker JSON output"] = api.json.dumps(
+                            check_sizes_result.json.output, indent=2
+                        )
 
 
 def GenTests(api):
