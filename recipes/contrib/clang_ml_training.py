@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/sso",
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/cipd",
@@ -74,7 +75,7 @@ def RunSteps(api, props):
         )
     else:
         props.revision = props.revision or api.git.get_remote_branch_head(
-            props.remote,
+            api.sso.sso_to_https(props.remote),
             "refs/heads/releases/canary",
         )
         checkout = api.checkout.fuchsia_with_options(
