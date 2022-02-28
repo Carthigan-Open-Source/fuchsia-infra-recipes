@@ -77,10 +77,8 @@ def RunSteps(api, props):
 
 
 def process_script(api, script_config, props, checkout_dir):
-    script_args = [
-        arg.format(outdir=str(api.path["cleanup"].join("outdir")))
-        for arg in script_config.script_args
-    ]
+    cmd = [script_config.script]
+    cmd.extend(script_config.script_args)
 
     if script_config.upload_to_cipd:
         # Script must emit a newline-separated txt file of CIPD yaml paths,
@@ -90,9 +88,9 @@ def process_script(api, script_config, props, checkout_dir):
             api.buildbucket.build.input.gitiles_commit.project
         ), "we should only be uploading in CI"
         cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
-        script_args += ["--cipd-yaml-manifest", cipd_yaml_manifest]
+        cmd += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
-    api.step("run %s" % script_config.script, [script_config.script] + script_args)
+    api.step("run %s" % script_config.script, cmd)
 
     if script_config.upload_to_cipd:
         upload_to_cipd(
@@ -235,12 +233,7 @@ def GenTests(api):
                 },
                 {
                     "script": "run-tests2.py",
-                    "script_args": [
-                        "-flag",
-                        "val",
-                        "-o",
-                        "{outdir}",
-                    ],
+                    "script_args": ["-flag", "val"],
                     "upload_to_cipd": True,
                 },
             ],
