@@ -3009,7 +3009,8 @@
     "cmd": [],
     "name": "check if build skipped",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@"
+      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@",
+      "@@@SET_BUILD_PROPERTY@target_arch@\"x64\"@@@"
     ]
   },
   {
@@ -5531,7 +5532,8 @@
     "name": "build without CL.check if build skipped",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@"
+      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@",
+      "@@@SET_BUILD_PROPERTY@target_arch@\"x64\"@@@"
     ]
   },
   {

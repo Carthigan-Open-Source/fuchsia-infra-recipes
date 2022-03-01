@@ -2573,7 +2573,8 @@
     "cmd": [],
     "name": "check if build skipped",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@"
+      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@",
+      "@@@SET_BUILD_PROPERTY@target_arch@\"x64\"@@@"
     ]
   },
   {

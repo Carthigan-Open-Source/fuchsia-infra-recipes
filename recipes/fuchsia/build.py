@@ -221,6 +221,8 @@ def postprocess_build(
         presentation.properties["skipped_because_unaffected"] = not build_results
         if not build_results:
             return
+        # Used by ManagedOS.
+        presentation.properties["target_arch"] = build_results.set_metadata.target_arch
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests
     # is False; initialize them here so we can do that.

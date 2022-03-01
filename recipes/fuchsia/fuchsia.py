@@ -230,6 +230,8 @@ def run_build_steps(
     # tools don't need to look up the child build in order to get these values.
     output_props = json_format.MessageToDict(output_build.output.properties)
     for prop in (
+        # Emitted by fuchsia/build.py, and used by ManagedOS.
+        "target_arch",
         api.build.FINT_PARAMS_PATH_PROPERTY,
         api.checkout.CHECKOUT_INFO_PROPERTY,
         api.checkout.GOT_REVISION_PROPERTY,
