@@ -45,11 +45,11 @@ class GSUtilApi(recipe_api.RecipeApi):
             unauthenticated_url (bool): Whether to present a URL that requires
                 no authentication in the GCP web UI.
         """
+        kwargs.setdefault("link_name", subpath)
         return self.upload(
             bucket=bucket,
             src=source,
             dst=self._namespaced_gcs_path(namespace, subpath),
-            link_name=subpath,
             metadata=metadata,
             no_clobber=no_clobber,
             unauthenticated_url=unauthenticated_url,
@@ -75,6 +75,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             rsync (bool): Whether to use rsync, which is idempotent but
                 sometimes less reliable.
         """
+        kwargs.setdefault("link_name", subpath)
         func = self.upload
         if rsync:
             func = self.rsync
@@ -82,7 +83,6 @@ class GSUtilApi(recipe_api.RecipeApi):
             bucket=bucket,
             src=source,
             dst=self._namespaced_gcs_path(namespace, subpath),
-            link_name=subpath,
             recursive=True,
             multithreaded=True,
             no_clobber=True,

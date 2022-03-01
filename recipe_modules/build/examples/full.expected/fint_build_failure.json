@@ -8,6 +8,7 @@
       "@@@STEP_LOG_LINE@failure summary@build failed@@@",
       "@@@STEP_LOG_END@failure summary@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
+      "@@@STEP_LINK@build debug logs@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/namespace/build-debug@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"infra/specs/fint-params.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_action_metrics@{}@@@",
@@ -1715,7 +1716,7 @@
     "name": "build.upload build debug files.upload build-debug to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@build-debug@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/namespace/build-debug@@@"
+      "@@@STEP_LINK@build debug logs@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/namespace/build-debug@@@"
     ]
   },
   {

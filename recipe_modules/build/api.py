@@ -1031,14 +1031,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         linkname=tree.root.join(*df.upload_dest.split("/")),
                     )
                 tree.create_links("create symlinks")
-                self.m.gsutil.upload_namespaced_directory(
+                upload_step = self.m.gsutil.upload_namespaced_directory(
                     tree.root,
                     bucket=artifact_gcs_bucket,
                     # Upload build debug files to a dedicated subdirectory to
                     # avoid colliding with other files in this bucket.
                     subpath="build-debug",
                     namespace=upload_namespace,
+                    link_name="build debug logs",
                 )
+                # Copy through the GCS link to the top-level build step.
+                presentation.links.update(upload_step.presentation.links)
 
         if artifact_gcs_bucket and upload_namespace:
             try:
