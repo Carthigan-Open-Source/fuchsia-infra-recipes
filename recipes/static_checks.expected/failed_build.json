@@ -2506,13 +2506,6 @@
   },
   {
     "cmd": [],
-    "name": "build.clang-crashreports",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "check for correlated failures",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@0@@@"

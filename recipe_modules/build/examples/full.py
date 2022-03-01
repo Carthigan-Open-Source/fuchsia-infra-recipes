@@ -54,9 +54,6 @@ PROPERTIES = {
     "incremental": Property(
         kind=bool, help="Whether to build incrementally", default=False
     ),
-    "use_old_symbolizer": Property(
-        kind=bool, help="Whether to use the old symbolizer", default=False
-    ),
     "size_diff_ci_bucket": Property(
         kind=str,
         help="CI bucket to use for size diff.",
@@ -74,7 +71,6 @@ def RunSteps(
     extract_artifacts,
     sdk_id,
     incremental,
-    use_old_symbolizer,
     size_diff_ci_bucket,
 ):
     checkout_root = api.path["start_dir"]
@@ -89,7 +85,6 @@ def RunSteps(
     build_results = api.build.with_options(
         checkout,
         fint_params_path="infra/specs/fint-params.textproto",
-        gcs_bucket=gcs_bucket,
         incremental=incremental,
         sdk_id=sdk_id,
         artifact_gcs_bucket=gcs_bucket,
@@ -333,7 +328,15 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("fint_build_failure", status="failure")
         + api.step_data("build.ninja", retcode=1)
-        + api.build.fint_build_artifacts(failure_summary="build failed")
+        + api.build.fint_build_artifacts(
+            failure_summary="build failed",
+            debug_files=[
+                {
+                    "path": "[START_DIR]/foo.txt",
+                    "upload_dest": "foo.txt",
+                }
+            ],
+        )
     )
 
     yield (
@@ -423,22 +426,6 @@ def GenTests(api):
         )
         + api.build.fint_set_artifacts(use_goma=False)
         + api.build.create_shards()
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "clang_crash_in_fuchsia_and_buildstats_failure", status="failure"
-        )
-        + api.step_data("build.ninja", retcode=1)
-        + api.step_data(
-            "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
-        )
-        + api.step_data(
-            "build.upload fuchsia-buildstats.json to ###fuchsia-build### (2)", retcode=1
-        )
-        + api.step_data(
-            "build.upload fuchsia-buildstats.json to ###fuchsia-build### (3)", retcode=1
-        )
     )
 
     yield (

@@ -56,9 +56,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             "log_files": {"some_cmd_stdout": "/tmp/stdout.txt"},
         }
         final_kwargs.update(kwargs)
-        proto = fint_build_artifacts_pb2.BuildArtifacts()
-        jsonpb.ParseDict(final_kwargs, proto)
-        return proto
+        return jsonpb.ParseDict(final_kwargs, fint_build_artifacts_pb2.BuildArtifacts())
 
     def fint_build_artifacts(self, **kwargs):
         proto = self.fint_build_artifacts_proto(**kwargs)

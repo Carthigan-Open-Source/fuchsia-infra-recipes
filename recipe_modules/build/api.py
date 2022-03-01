@@ -912,7 +912,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gn_results,
         presentation,
         allow_dirty=False,
-        gcs_bucket=None,
         artifact_gcs_bucket=None,
         upload_namespace=None,
         timeout_secs=90 * 60,
@@ -928,9 +927,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             presentation (StepPresentation): Presentation to attach important
                 logs to.
             allow_dirty (bool): Skip the ninja no op check.
-            gcs_bucket (str or None): A GCS bucket to upload crash reports
-                to. TODO(fxbug.dev/65086): Deprecate gcs_bucket in favor of
-                artifact_gcs_bucket.
             artifact_gcs_bucket (str): GCS bucket name to upload build artifacts
                 to.
             timeout_secs (str): The timeout for running `fint build`.
@@ -1015,6 +1011,28 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
             self._emitted_output_properties = True
 
+        if (
+            artifact_gcs_bucket
+            and upload_namespace
+            and fint_build_artifacts.debug_files
+        ):
+            with self.m.step.nest("upload build debug files"):
+                tree = self.m.file.symlink_tree(self.m.path.mkdtemp("build-debug"))
+                for df in fint_build_artifacts.debug_files:
+                    tree.register_link(
+                        self.m.path.abs_to_path(df.path),
+                        linkname=tree.root.join(*df.upload_dest.split("/")),
+                    )
+                tree.create_links("create symlinks")
+                self.m.gsutil.upload_namespaced_directory(
+                    tree.root,
+                    bucket=artifact_gcs_bucket,
+                    # Upload build debug files to a dedicated subdirectory to
+                    # avoid colliding with other files in this bucket.
+                    subpath="build-debug",
+                    namespace=upload_namespace,
+                )
+
         if artifact_gcs_bucket and upload_namespace:
             try:
                 self._upload_buildstats_output(
@@ -1037,16 +1055,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
             else:
                 msg = "Unrecognized fint build failure, see stdout for details"
-
-            with self.m.step.nest("clang-crashreports"), self.m.context(
-                infra_steps=True
-            ):
-                self._upload_crash_report(
-                    gn_results.build_dir, gcs_bucket, self.m.buildbucket.build.id
-                )
-
             raise self.m.step.StepFailure(msg)
-        elif fint_build_artifacts.failure_summary:
+
+        if fint_build_artifacts.failure_summary:
             raise self.m.step.StepFailure(
                 "`fint build` emitted a failure summary but had a retcode of zero"
             )
@@ -1177,42 +1188,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "`%s` timed out after %s." % (step_name, timeout_string)
             )
         return step
-
-    def _upload_crash_report(self, build_dir, gcs_bucket, build_id):
-        crashreports_dir = build_dir.join("clang-crashreports")
-        self.m.path.mock_add_paths(crashreports_dir)
-        if not gcs_bucket or not self.m.path.exists(crashreports_dir):
-            return  # pragma: no cover
-        temp = self.m.path.mkdtemp("reproducers")
-        reproducers = self.m.file.glob_paths(
-            "find reproducers",
-            crashreports_dir,
-            "*.sh",
-            test_data=[crashreports_dir.join("foo.sh")],
-        )
-        for reproducer in reproducers:
-            base = self.m.path.splitext(self.m.path.basename(reproducer))[0]
-            files = self.m.file.glob_paths(
-                "find %s files" % base,
-                crashreports_dir,
-                base + ".*",
-                test_data=[
-                    crashreports_dir.join("foo.sh"),
-                    crashreports_dir.join("foo.cpp"),
-                ],
-            )
-            tgz_basename = "%s.tar.gz" % base
-            tgz_path = temp.join(tgz_basename)
-            archive = self.m.tar.create(tgz_path, compression="gzip")
-            for f in files:
-                archive.add(f, crashreports_dir)
-            archive.tar("create %s" % tgz_basename)
-            self.m.gsutil.upload_namespaced_file(
-                source=tgz_path,
-                bucket=gcs_bucket,
-                subpath=tgz_basename,
-                namespace=build_id,
-            )
 
     def _upload_buildstats_output(
         self, gn_results, gcs_bucket, build_id, fint_build_artifacts

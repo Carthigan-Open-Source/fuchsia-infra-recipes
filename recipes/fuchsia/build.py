@@ -178,7 +178,6 @@ def run_build_steps(
         spec.build.fint_params_path,
         allow_dirty=without_cl,
         collect_coverage=props.collect_coverage,
-        gcs_bucket=spec.gcs_bucket,
         incremental=spec.build.incremental,
         sdk_id=props.sdk_id if spec.build.sdk_subbuild else None,
         artifact_gcs_bucket=spec.artifact_gcs_bucket,
