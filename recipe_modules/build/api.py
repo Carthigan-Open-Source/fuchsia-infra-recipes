@@ -667,6 +667,11 @@ class _GNResults(object):
 class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
+    # Name of the top-level nest step created by `with_options()` that contains
+    # all of the other build steps. Can be used by orchestrator recipes to
+    # retrieve logs attached to this step in subbuilds.
+    BUILD_STEP_NAME = "build"
+
     FINT_PARAMS_PROPERTY = "fint_params"
     FINT_PARAMS_PATH_PROPERTY = "fint_params_path"
     NoSuchTool = NoSuchTool
@@ -752,7 +757,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             cache_ctx = contextlib.nullcontext()
 
-        with self.m.step.nest("build") as presentation, self.m.macos_sdk(), cache_ctx:
+        with self.m.step.nest(
+            self.BUILD_STEP_NAME
+        ) as presentation, self.m.macos_sdk(), cache_ctx:
             fint_params = self.m.file.read_text(
                 "read fint params",
                 checkout.root_dir.join(fint_params_path),

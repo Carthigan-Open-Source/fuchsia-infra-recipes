@@ -29,6 +29,7 @@ from google.protobuf import json_format
 from google.protobuf import struct_pb2
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import step as step_pb2
 from PB.infra.fuchsia import Fuchsia
 from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
@@ -206,10 +207,21 @@ def run_build_steps(
     child_input_properties,
 ):
     builder_name = "{}-subbuild".format(api.buildbucket.build.builder.builder)
+    extra_fields = {
+        # We only care about these fields for the subbuild's top-level
+        # "build" step, but unfortunately there's no way to create a
+        # field mask that selects only steps with a certain name.
+        "steps.*.name",
+        "steps.*.summary_markdown",
+        "steps.*.logs.*.name",
+        "steps.*.logs.*.view_url",
+    }
     if child_build_id:
         # Text is meant to avoid confusion.
         presentation.step_text = "Reusing child build instead of triggering"
-        output_build = api.buildbucket.get(child_build_id)
+        output_build = api.buildbucket.get(
+            child_build_id, fields=api.buildbucket.DEFAULT_FIELDS.union(extra_fields)
+        )
         build_url = "https://ci.chromium.org/b/%d" % child_build_id
         presentation.links[builder_name] = build_url
     else:
@@ -223,7 +235,7 @@ def run_build_steps(
             # properties doesn't work because all numbers get cast to floats,
             # which is lossy, so we convert to str.
             presentation.properties["child_build_id"] = str(build_id)
-        builds = api.subbuild.collect([build_id])
+        builds = api.subbuild.collect([build_id], extra_fields=extra_fields)
         output_build = builds[build_id].build_proto
 
     # Copy various output properties from the child build to the parent so that
@@ -244,6 +256,17 @@ def run_build_steps(
     # Expose fint parameters for easy viewing.
     if api.build.FINT_PARAMS_PROPERTY in output_props:
         presentation.logs["fint_params"] = output_props[api.build.FINT_PARAMS_PROPERTY]
+
+    # The subbuild attaches many useful logs to its top-level build step. Copy
+    # them through so they're accessible from the parent build without needing
+    # to click through to the subbuild.
+    for step in output_build.steps:
+        if step.name == api.build.BUILD_STEP_NAME:
+            presentation.links.update({log.name: log.view_url for log in step.logs})
+            # Step links are not part of the build protocol and are instead
+            # included in the step summary_markdown, so we must copy that over
+            # to get the links.
+            presentation.step_summary_text = step.summary_markdown
 
     if output_build.status != common_pb2.SUCCESS:
         presentation.properties["failed_to_build"] = True
@@ -496,6 +519,20 @@ def GenTests(api):
         },
         status="SUCCESS",
     )
+    child_build.steps.add().MergeFrom(
+        json_format.ParseDict(
+            {
+                "name": "build",
+                "logs": [
+                    {"name": "foo.txt", "view_url": "https://logs.example.com/foo.txt"},
+                    {"name": "bar.txt", "view_url": "https://logs.example.com/bar.txt"},
+                ],
+                "summary_markdown": "a summary",
+            },
+            step_pb2.Step(),
+        )
+    )
+
     failed_child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
         output_props={

@@ -202,7 +202,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             )
         return builds
 
-    def collect(self, build_ids, launched_by_led=None):
+    def collect(self, build_ids, launched_by_led=None, extra_fields=frozenset()):
         """Collects builds with the provided build_ids.
 
         Args:
@@ -211,6 +211,8 @@ class SubbuildApi(recipe_api.RecipeApi):
           launched_by_led (bool|None): Whether the builds to collect were
               launched by led. If None, then this value will be determined by
               whether the current task was launched by led.
+          extra_fields (set): Extra fields to include in the buildbucket
+            response.
 
         Returns:
           A map from build IDs to the corresponding SubbuildResult.
@@ -220,7 +222,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         if launched_by_led:
             builds = self._collect_from_led(build_ids)
         else:
-            builds = self._collect_from_buildbucket(build_ids)
+            builds = self._collect_from_buildbucket(build_ids, extra_fields)
         return collections.OrderedDict(
             sorted(builds.items(), key=lambda item: (item[1].builder, item[0]))
         )
@@ -257,10 +259,10 @@ class SubbuildApi(recipe_api.RecipeApi):
             )
         return builds
 
-    def _collect_from_buildbucket(self, build_ids):
+    def _collect_from_buildbucket(self, build_ids, extra_fields):
         bb_fields = self.m.buildbucket.DEFAULT_FIELDS.union(
             {"infra.swarming.task_id", "summary_markdown"}
-        )
+        ).union(extra_fields)
 
         def collect():
             return self.m.buildbucket.collect_builds(
