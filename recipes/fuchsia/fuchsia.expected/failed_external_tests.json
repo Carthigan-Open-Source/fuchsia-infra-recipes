@@ -311,7 +311,6 @@
     "cmd": [],
     "name": "run external tests",
     "~followup_annotations": [
-      "@@@STEP_LINK@changelist@http://cl/12345@@@",
       "@@@STEP_LINK@tap_tests@http://test/tap-id@@@",
       "@@@STEP_LINK@guitar_tests_0@http://fusion2/guitar-project-id1@@@",
       "@@@STEP_LINK@guitar_tests_1@http://fusion2/guitar-project-id2@@@",
@@ -479,7 +478,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@changelist@http://cl/12345@@@"
     ]
   },
   {

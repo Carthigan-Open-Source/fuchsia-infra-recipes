@@ -680,10 +680,7 @@
   },
   {
     "cmd": [],
-    "name": "run external tests",
-    "~followup_annotations": [
-      "@@@STEP_LINK@changelist@http://cl/12345@@@"
-    ]
+    "name": "run external tests"
   },
   {
     "cmd": [],
@@ -842,7 +839,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"tap_request_id\": \"tap-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@changelist@http://cl/12345@@@"
     ]
   },
   {
