@@ -962,7 +962,6 @@
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"fint_params/core.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_action_metrics@{}@@@",
       "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"

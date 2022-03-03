@@ -9,7 +9,6 @@
       "@@@STEP_LOG_END@failure summary@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@STEP_LINK@build debug logs@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/namespace/build-debug@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"infra/specs/fint-params.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_action_metrics@{}@@@",
       "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@",

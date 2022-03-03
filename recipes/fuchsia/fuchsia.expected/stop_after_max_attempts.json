@@ -65,8 +65,6 @@
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_SUMMARY_TEXT@a summary@@@",
-      "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
-      "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@",
       "@@@STEP_LINK@foo.txt@https://logs.example.com/foo.txt@@@",
       "@@@STEP_LINK@bar.txt@https://logs.example.com/bar.txt@@@",
@@ -266,7 +264,6 @@
       "@@@STEP_LOG_LINE@json.output@            \"checkout_info\": {@@@",
       "@@@STEP_LOG_LINE@json.output@              \"manifest\": \"foo\"@@@",
       "@@@STEP_LOG_LINE@json.output@            }, @@@",
-      "@@@STEP_LOG_LINE@json.output@            \"fint_params\": \"field: \\\"value\\\"\", @@@",
       "@@@STEP_LOG_LINE@json.output@            \"got_revision\": \"abcdef\", @@@",
       "@@@STEP_LOG_LINE@json.output@            \"integration-revision-count\": 1, @@@",
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",

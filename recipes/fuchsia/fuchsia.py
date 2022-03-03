@@ -253,10 +253,6 @@ def run_build_steps(
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]
 
-    # Expose fint parameters for easy viewing.
-    if api.build.FINT_PARAMS_PROPERTY in output_props:
-        presentation.logs["fint_params"] = output_props[api.build.FINT_PARAMS_PROPERTY]
-
     # The subbuild attaches many useful logs to its top-level build step. Copy
     # them through so they're accessible from the parent build without needing
     # to click through to the subbuild.
@@ -513,7 +509,6 @@ def GenTests(api):
         output_props={
             "integration-revision-count": 1,
             "test_orchestration_inputs_digest": "abc",
-            "fint_params": 'field: "value"',
             "got_revision": "abcdef",
             "checkout_info": {"manifest": "foo"},
         },

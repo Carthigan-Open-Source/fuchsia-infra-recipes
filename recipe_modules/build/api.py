@@ -672,7 +672,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     # retrieve logs attached to this step in subbuilds.
     BUILD_STEP_NAME = "build"
 
-    FINT_PARAMS_PROPERTY = "fint_params"
     FINT_PARAMS_PATH_PROPERTY = "fint_params_path"
     NoSuchTool = NoSuchTool
 
@@ -766,10 +765,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 test_data='field: "value"',
             )
             presentation.logs["fint_params"] = fint_params
-            # Write the fint params file to output properties so it can be
-            # logged by the orchestrator build if we're running in subbuild
-            # mode.
-            presentation.properties[self.FINT_PARAMS_PROPERTY] = fint_params
             # Write the fint params path to output properties so `fx repro`
             # knows which file to use.
             presentation.properties[self.FINT_PARAMS_PATH_PROPERTY] = fint_params_path

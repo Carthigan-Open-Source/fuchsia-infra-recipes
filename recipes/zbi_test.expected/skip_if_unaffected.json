@@ -894,7 +894,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"fint_params/zbi_test-arm64.textproto\"@@@"
     ]
   },
