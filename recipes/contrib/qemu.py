@@ -604,6 +604,8 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
     if upstream:
         if platform != host:
             extra_options.append("--cross-prefix=")
+        if platform.startswith("mac"):
+            extra_options.append("--objcc=%s" % cipd_dir.join("bin", "clang"))
         extra_options.extend(
             [
                 "--disable-vhost-user",
@@ -630,6 +632,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
     # NOTE: We don't want to pass --static to configure since we still link libc
     # as a shared library, but we want everything else to use static linking.
     variables = {"QEMU_PKG_CONFIG_FLAGS": "--static"}
+
     if platform.startswith("linux"):
         variables.update(
             {
@@ -640,6 +643,13 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
                 "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
             }
         )
+
+    # TODO(joshuaseaton): Pass via --extra-objcflags once
+    # https://patchwork.kernel.org/project/qemu-devel/patch/20220215080307.69550-3-f4bug@amsat.org/
+    # is mainlined. "OBJCFLAGS" is something known by meson itself, but not the
+    # QEMU project.
+    if upstream and platform.startswith("mac"):
+        variables.update({"OBJCFLAGS": " ".join(sysroot)})
 
     with api.context(cwd=build_dir, env=variables):
         api.step(

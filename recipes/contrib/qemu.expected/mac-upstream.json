@@ -2659,6 +2659,7 @@
       "--extra-cflags=--sysroot=/some/xcode/path",
       "--extra-cxxflags=--sysroot=/some/xcode/path",
       "--extra-ldflags=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "--objcc=[START_DIR]/cipd/bin/clang",
       "--disable-vhost-user",
       "--enable-fdt=git",
       "--meson=git",
@@ -2667,6 +2668,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
@@ -2690,6 +2692,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
@@ -2713,6 +2716,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
