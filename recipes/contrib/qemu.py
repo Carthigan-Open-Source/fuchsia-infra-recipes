@@ -715,7 +715,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
         api.step("build", ["make", "-j%d" % api.platform.cpu_count])
         api.step(
             "install",
-            ["make", "install"] + [] if upstream else ["DESTDIR=%s" % install_dir],
+            ["make", "install"] + ([] if upstream else ["DESTDIR=%s" % install_dir]),
         )
 
     qemu_version = api.file.read_text(

@@ -2369,6 +2369,8 @@
   },
   {
     "cmd": [
+      "make",
+      "install",
       "DESTDIR=[START_DIR]/qemu/install"
     ],
     "cwd": "[START_DIR]/qemu/build",
