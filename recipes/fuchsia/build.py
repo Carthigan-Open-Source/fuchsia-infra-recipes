@@ -439,11 +439,7 @@ def postprocess_build(
             upload_host_tests=spec.build.run_tests,
             sign_artifacts=spec.build.sign_artifacts,
         )
-        if (
-            spec.test.test_on_gce
-            and spec.build.run_tests
-            and build_results.set_metadata.target_arch == "x64"
-        ):
+        if spec.test.test_on_gce and spec.build.run_tests:
             api.gce.create_image(
                 spec.test.gce_mediator.endpoint,
                 spec.test.gce_mediator.cloud_project,
