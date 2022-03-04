@@ -569,7 +569,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
     extra_options = {
         "linux": [
             "--cc=%s" % cipd_dir.join("bin", "clang"),
-            "--cxx=%s" % cipd_dir.join("bin", "clang++"),
             "--build=%s" % PLATFORM_TO_TRIPLE[host],
             "--host=%s" % target,
             "--extra-cflags=%s" % " ".join(sysroot + opt + target),
@@ -587,7 +586,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
         ],
         "mac": [
             "--cc=%s" % cipd_dir.join("bin", "clang"),
-            "--cxx=%s" % cipd_dir.join("bin", "clang++"),
             "--enable-cocoa",
             "--extra-cflags=%s" % " ".join(sysroot + target),
             "--extra-cxxflags=%s" % " ".join(sysroot + target),
@@ -608,6 +606,8 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
             extra_options.append("--objcc=%s" % cipd_dir.join("bin", "clang"))
         extra_options.extend(
             [
+                # See function docstring for justification and associated bug.
+                "--cxx=%s" % wrap_clang(api, cipd_dir.join("bin", "clang++")),
                 "--disable-vhost-user",
                 "--enable-fdt=git",  # Build libfdt from scratch.
                 "--meson=git",  # Build meson from scratch.
@@ -621,6 +621,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
             extra_options.append("--disable-x11")
         extra_options.extend(
             [
+                "--cxx=%s" % cipd_dir.join("bin", "clang++"),
                 "--disable-libxml2",  # Later removed, with this as the default behaviour.
                 "--disable-sheepdog",  # Sheepdog was removed in 6.0.
                 "--disable-tasn1",  # Later removed, with this as the default behaviour.
@@ -752,6 +753,28 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
             repository=repository,
             refs=("experimental",) if upstream else ("latest",),
         )
+
+
+# TODO(https://github.com/mesonbuild/meson/issues/8592): Meson links against
+# libstdc++ by default when using clang. We use libc++ and so need to filter
+# that out.
+def wrap_clang(api, clang):
+    contents = (
+        """#!/bin/sh
+args=("$@")
+args=("${args[@]/-lstdc++}")
+exec %s "${args[@]}"
+"""
+        % clang
+    )
+
+    wrapper = api.path["tmp_base"].join("clang-wrapper.sh")
+    api.file.write_text("write %s" % api.path.basename(wrapper), wrapper, contents)
+    api.step(
+        "make %s executable" % api.path.basename(wrapper),
+        ["chmod", "+x", wrapper],
+    )
+    return wrapper
 
 
 def GenTests(api):

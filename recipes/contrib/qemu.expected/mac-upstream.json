@@ -2599,6 +2599,61 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nargs=(\"$@\")\nargs=(\"${args[@]/-lstdc++}\")\nexec [START_DIR]/cipd/bin/clang++ \"${args[@]}\"\n",
+      "[TMP_BASE]/clang-wrapper.sh"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "qemu.write clang-wrapper.sh",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@clang-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@clang-wrapper.sh@args=(\"$@\")@@@",
+      "@@@STEP_LOG_LINE@clang-wrapper.sh@args=(\"${args[@]/-lstdc++}\")@@@",
+      "@@@STEP_LOG_LINE@clang-wrapper.sh@exec [START_DIR]/cipd/bin/clang++ \"${args[@]}\"@@@",
+      "@@@STEP_LOG_END@clang-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[TMP_BASE]/clang-wrapper.sh"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "qemu.make clang-wrapper.sh executable",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia-third_party-qemu/configure",
       "--disable-attr",
       "--disable-auth-pam",
@@ -2654,12 +2709,12 @@
       "--enable-slirp=git",
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--cc=[START_DIR]/cipd/bin/clang",
-      "--cxx=[START_DIR]/cipd/bin/clang++",
       "--enable-cocoa",
       "--extra-cflags=--sysroot=/some/xcode/path",
       "--extra-cxxflags=--sysroot=/some/xcode/path",
       "--extra-ldflags=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "--objcc=[START_DIR]/cipd/bin/clang",
+      "--cxx=[TMP_BASE]/clang-wrapper.sh",
       "--disable-vhost-user",
       "--enable-fdt=git",
       "--meson=git",
