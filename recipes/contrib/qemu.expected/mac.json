@@ -1866,8 +1866,8 @@
       "--with-pic",
       "--with-pcre=internal",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include",
+      "CFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS=--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib"

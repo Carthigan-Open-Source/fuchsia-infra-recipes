@@ -544,7 +544,14 @@ glib_cv_uscore=no
                 "--with-pcre=internal",
             ]
             + extra_args,
-            cflags=["-I%s" % pkg_dir.join("include")],
+            cflags=[
+                "-I%s" % pkg_dir.join("include"),
+                # TODO(fxbug.dev/95000): glib's build sets
+                # `-Werror=declaration-after-statement` by default; however,
+                # Clang has altered the behaviour of this check in a way that
+                # now results in build failures. Disable it for now.
+                "-Wno-declaration-after-statement",
+            ],
             cxxflags=["-I%s" % pkg_dir.join("include")],
             ldflags=["-L%s" % pkg_dir.join("lib")],
         )
