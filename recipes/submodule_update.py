@@ -86,7 +86,7 @@ def RunSteps(api, props):
     )
 
     with api.context(cwd=superproject_path):
-        api.git.push("HEAD:refs/heads/main")
+        api.git.push("HEAD:refs/heads/main", dryrun=props.dry_run)
 
 
 def GenTests(api):
