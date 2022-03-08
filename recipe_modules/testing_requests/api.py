@@ -301,15 +301,20 @@ class TaskRequester(object):
             shard_timeout_secs = self._timeout_secs
 
         if shard.targets_fuchsia:
-            # EMU and non-EMU tasks all use the same serial log name so add it
-            # to the expected outputs for all tasks that target Fuchsia.
+            # EMU and non-EMU tasks all use the same serial log name and directory
+            # so add it to the expected outputs for all tasks that target Fuchsia.
             outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
-            # We expect the serial log to be in the swarming task root
-            # directory, but the botanist command is run within relative_cwd, so
-            # the path provided to botanist should be relative to the
-            # relative_cwd.
+            outputs.append(self._api.testing_requests.SERIAL_LOG_DIR)
+            # We expect the serial log and directory to be in the swarming task
+            # root directory, but the botanist command is run within
+            # relative_cwd, so the path provided to botanist should be relative
+            # to the relative_cwd.
             serial_log_path = self._api.path.relpath(
                 self._api.testing_requests.SERIAL_LOG_NAME, relative_cwd
+            )
+            serial_log_dir = self._api.path.relpath(
+                self._api.testing_requests.SERIAL_LOG_DIR,
+                relative_cwd,
             )
 
             if "bringup" not in build_results.set_metadata.product and is_emu_type:
@@ -356,10 +361,12 @@ class TaskRequester(object):
 
             # In the emulator case, serial is redirected to stdio.
             if not is_emu_type:
-                cmd.extend(["-serial-log", serial_log_path])
+                cmd.extend(
+                    ["-serial-log", serial_log_path, "-serial-log-dir", serial_log_dir]
+                )
 
             if self._pave:
-                # We expect the syslog to be in the swarming task root
+                # We expect the syslogs to be in the swarming task root
                 # directory, but the path provided to botanist should be
                 # relative to the relative_cwd.
                 cmd.extend(
@@ -367,6 +374,10 @@ class TaskRequester(object):
                         "-syslog",
                         self._api.path.relpath(
                             self._api.testing_requests.SYSLOG_NAME, relative_cwd
+                        ),
+                        "-syslog-dir",
+                        self._api.path.relpath(
+                            self._api.testing_requests.SYSLOG_DIR, relative_cwd
                         ),
                     ]
                 )
@@ -381,6 +392,7 @@ class TaskRequester(object):
                         ]
                     )
                 outputs.append(self._api.testing_requests.SYSLOG_NAME)
+                outputs.append(self._api.testing_requests.SYSLOG_DIR)
 
                 if is_emu_type:
                     cmd.extend(["-ssh", _PRIVATE_KEY_PATH])
@@ -511,7 +523,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     """APIs for constructing Swarming task requests to test Fuchsia."""
 
     SNAPSHOT_NAME = "snapshot.zip"
+    SERIAL_LOG_DIR = "serial_logs"
     SERIAL_LOG_NAME = "serial_log.txt"
+    SYSLOG_DIR = "syslogs"
     SYSLOG_NAME = "syslog.txt"
     # What to name the file that contains the swarming task output. Not used
     # directly by this recipe module, but it is used by most clients of this
