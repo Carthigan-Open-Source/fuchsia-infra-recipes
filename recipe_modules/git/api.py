@@ -317,12 +317,7 @@ class GitApi(recipe_api.RecipeApi):
             else:
                 self.init(**kwargs)
             self.remote_add(remote or "origin", url)
-            self.config(
-                "fetch.uriprotocols",
-                "https",
-                step_name="set fetch.uriprotocols",
-                **kwargs
-            )
+            self._enable_packfiles(**kwargs)
             if cache:
                 with self.m.step.nest("cache"), self.m.cache.guard("git"):
                     o = urlparse(url)
@@ -337,18 +332,18 @@ class GitApi(recipe_api.RecipeApi):
                             self.config_remove_section("remote.%s" % remote, **kwargs)
                         else:
                             self.init(bare=True, **kwargs)
+                        # Configure the remote from which refs and objects will
+                        # be downloaded. If the cache is warm the remote may
+                        # already exist so we can't use `git remote add`.
                         self.config(
                             "remote.%s.url" % remote or "origin",
                             url,
                             step_name="remote set-url",
                             **kwargs
                         )
-                        self.config(
-                            "fetch.uriprotocols",
-                            "https",
-                            step_name="set fetch.uriprotocols",
-                            **kwargs
-                        )
+                        self._enable_packfiles(**kwargs)
+                        # Make sure to fetch all refs into the cache, not just
+                        # the current HEAD.
                         self.config_replace_all(
                             "remote.origin.fetch",
                             "+refs/heads/*:refs/heads/*",
@@ -356,6 +351,7 @@ class GitApi(recipe_api.RecipeApi):
                             step_name="replace fetch configs",
                             **kwargs
                         )
+                        # Download objects and refs to the cache.
                         self.fetch(
                             repository=remote or "origin",
                             prune=True,
@@ -364,6 +360,11 @@ class GitApi(recipe_api.RecipeApi):
                             **kwargs
                         )
 
+                    # Configure the cache directory as an alternative objects
+                    # directory for the checkout. Objects will be fetched from
+                    # the local cache when possible, and added to the cache when
+                    # fetched from the remote. See
+                    # https://docs.gitlab.com/ee/development/git_object_deduplication.html#understanding-git-alternates
                     info = path.join(".git", "objects", "info")
                     self.m.file.ensure_directory("makedirs object/info", info)
                     self.m.file.write_text(
@@ -382,6 +383,8 @@ class GitApi(recipe_api.RecipeApi):
             else:
                 fetch_ref = ref
                 checkout_ref = "FETCH_HEAD"
+            # Download objects and refs to the checkout, implicitly using the
+            # cache directory if enabled.
             self.fetch(
                 repository=remote or "origin",
                 refspec=fetch_ref,
@@ -409,6 +412,16 @@ class GitApi(recipe_api.RecipeApi):
                         **kwargs
                     )
             return path, sha
+
+    def _enable_packfiles(self, **kwargs):
+        """Enable downloading precomputed packfiles from a CDN.
+
+        This is more efficient than the default, which is for Git server to
+        serve packfiles directly.
+        """
+        self.config(
+            "fetch.uriprotocols", "https", step_name="set fetch.uriprotocols", **kwargs
+        )
 
     def clean(
         self,
