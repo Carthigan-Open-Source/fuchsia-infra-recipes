@@ -742,6 +742,9 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
             ["make", "install"] + ([] if upstream else ["DESTDIR=%s" % install_dir]),
         )
 
+        if platform == host and upstream:
+            api.step("run unit tests", ["make", "check"])
+
     qemu_version = api.file.read_text(
         "version", src_dir.join("VERSION"), test_data="2.10.1"
     )
