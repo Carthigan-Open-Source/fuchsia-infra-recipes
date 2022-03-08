@@ -89,6 +89,7 @@ def RunSteps(
     checkout.integration_revision  # pylint: disable=pointless-statement
     checkout.release_branch  # pylint: disable=pointless-statement
     checkout.release_version  # pylint: disable=pointless-statement
+    checkout.list_files()
     checkout.changed_files()
     checkout.upload_results("artifact_gcs_bucket")
     checkout.check_clean()

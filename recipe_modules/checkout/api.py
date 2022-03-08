@@ -132,6 +132,33 @@ class _CheckoutResults(object):
             if not self._api.platform.is_mac:
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
 
+    def list_files(self, **kwargs):
+        """Returns a list of paths across the checkout.
+
+        Args:
+            **kwargs (dict): Passed through to `api.git.ls_files()`.
+
+        Returns:
+            List of Paths.
+        """
+        all_paths = []
+        with self._api.step.nest("list files"):
+            projects = self._api.jiri.project(
+                test_data=[
+                    {
+                        "name": "project",
+                        "path": self._api.path.abspath(self._root_dir),
+                    }
+                ],
+            ).json.output
+            for project in projects:
+                project_path = self._api.path.abs_to_path(project["path"])
+                with self._api.context(cwd=project_path):
+                    result = self._api.git.ls_files(step_name=project["name"], **kwargs)
+                    files = result.stdout.strip("\n").split("\n")
+                    all_paths += [project_path.join(f) for f in files]
+        return all_paths
+
     def changed_files(self, test_data=("foo.cc", "bar.cc"), **kwargs):
         """Returns a list of absolute paths that were changed.
 

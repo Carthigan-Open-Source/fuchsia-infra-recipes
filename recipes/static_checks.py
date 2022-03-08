@@ -15,7 +15,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/git",
     "fuchsia/utils",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -92,12 +91,11 @@ def check_gn_formatting(api, checkout, gn_tool):
                 deleted=False,
             )
         else:
-            step_result = api.git.ls_files(
-                step_name="get gn files",
+            files = checkout.list_files(
                 file="*.gn*",
-                test_data="bar/BUILD.gn\nfoo.cc\nthird_party/foo/BUILD.gn",
+                test_data="bar/BUILD.gn\nthird_party/foo/BUILD.gn",
             )
-            files = step_result.stdout.strip("\n").split("\n")
+            files = [str(api.path.relpath(f, checkout.root_dir)) for f in files]
         files = [
             f for f in files if f.endswith((".gn", ".gni")) and "third_party" not in f
         ]
