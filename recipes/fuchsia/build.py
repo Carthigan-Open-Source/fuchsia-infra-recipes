@@ -768,7 +768,7 @@ def GenTests(api):
         + api.build.fint_build_artifacts()
     )
 
-    cq_perfcompare_test = (
+    yield (
         test(
             "cq_perfcompare",
             tryjob=True,
@@ -781,11 +781,8 @@ def GenTests(api):
             perfcompare=True,
         )
         + api.build.create_shards()
+        + api.build.create_shards(nesting="build without CL")
     )
-    cq_perfcompare_test.step_data[
-        "build without CL.create test shards"
-    ] = cq_perfcompare_test.step_data["create test shards"]
-    yield cq_perfcompare_test
 
     yield (
         test("test_on_gce", tryjob=False)

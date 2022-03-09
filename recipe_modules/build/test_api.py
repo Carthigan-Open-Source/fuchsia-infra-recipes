@@ -16,13 +16,15 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]
 
-    def create_shards(self, with_multipliers=False):
+    def create_shards(self, with_multipliers=False, nesting=None):
         """Returns mock step data for test shards.
 
         This should be used by any test which expects to shard tests.
 
         Args:
             with_multipliers (bool): Whether to create multiplier shards.
+            nesting (str or None): Top-level step name under which the sharding
+                step is nested.
         """
         shards = [
             self.m.testsharder.shard(
@@ -39,7 +41,10 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                     dimensions=dict(device_type="Khadas Vim2 Max"),
                 ),
             )
-        return self.m.testsharder.execute(step_name="create test shards", shards=shards)
+        step_name = "create test shards"
+        if nesting:  # pragma: no cover
+            step_name = "%s.%s" % (nesting, step_name)
+        return self.m.testsharder.execute(step_name=step_name, shards=shards)
 
     def fint_build_artifacts_proto(self, **kwargs):
         final_kwargs = {
