@@ -123,6 +123,9 @@ message Fuchsia {
     // The CIPD package to which assembly inputs should be uploaded. No upload
     // will happen if this is empty.
     string assembly_artifacts_cipd_package = 13;
+
+    // Whether to send binary size report to Gerrit and BigQuery.
+    bool report_binary_sizes = 14;
   }
 
   // Describes how to test Fuchsia.
