@@ -29,7 +29,7 @@ PROPERTIES = {
         kind=bool, help="Exit early instead of creating a disk image.", default=True
     ),
 }
-TEMPLATE_SUFFIX = ".packer.json"
+TEMPLATE_SUFFIX = ".packer.generated.json"
 
 
 def RunSteps(api, repo, dry_run):
@@ -175,8 +175,8 @@ def GenTests(api):
             "find packer templates",
             api.file.glob_paths(
                 [
-                    "pass.packer.json",
-                    "fail.packer.json",
+                    "pass.packer.generated.json",
+                    "fail.packer.generated.json",
                 ]
             ),
         )
@@ -195,7 +195,7 @@ def GenTests(api):
             "find packer templates",
             api.file.glob_paths(
                 [
-                    "pass.packer.json",
+                    "pass.packer.generated.json",
                 ]
             ),
         )
@@ -209,8 +209,8 @@ def GenTests(api):
             "find packer templates",
             api.file.glob_paths(
                 [
-                    "pass.packer.json",
-                    "fail.packer.json",
+                    "pass.packer.generated.json",
+                    "fail.packer.generated.json",
                 ]
             ),
         )
@@ -229,7 +229,7 @@ def GenTests(api):
             "find packer templates",
             api.file.glob_paths(
                 [
-                    "pass.packer.json",
+                    "pass.packer.generated.json",
                 ]
             ),
         )

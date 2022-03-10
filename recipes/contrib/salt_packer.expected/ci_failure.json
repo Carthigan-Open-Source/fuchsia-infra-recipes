@@ -643,7 +643,7 @@
       "/path/to/tmp/json",
       "glob",
       "[START_DIR]/fuchsia-infra-salt/packer",
-      "*.packer.json"
+      "*.packer.generated.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -660,8 +660,8 @@
     },
     "name": "find packer templates",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-salt/packer/fail.packer.json@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-salt/packer/pass.packer.json@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-salt/packer/fail.packer.generated.json@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-salt/packer/pass.packer.generated.json@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -671,7 +671,7 @@
       "validate",
       "-var",
       "revision=",
-      "[START_DIR]/fuchsia-infra-salt/packer/fail.packer.json"
+      "[START_DIR]/fuchsia-infra-salt/packer/fail.packer.generated.json"
     ],
     "env": {
       "CHECKPOINT_DISABLE": "1",
@@ -698,7 +698,7 @@
       "validate",
       "-var",
       "revision=",
-      "[START_DIR]/fuchsia-infra-salt/packer/pass.packer.json"
+      "[START_DIR]/fuchsia-infra-salt/packer/pass.packer.generated.json"
     ],
     "env": {
       "CHECKPOINT_DISABLE": "1",
@@ -737,7 +737,7 @@
       "-var",
       "use_internal_ip=true",
       "-only=fail",
-      "[START_DIR]/fuchsia-infra-salt/packer/fail.packer.json"
+      "[START_DIR]/fuchsia-infra-salt/packer/fail.packer.generated.json"
     ],
     "cost": {
       "cpu": 0,
@@ -831,7 +831,7 @@
       "-var",
       "use_internal_ip=true",
       "-only=pass",
-      "[START_DIR]/fuchsia-infra-salt/packer/pass.packer.json"
+      "[START_DIR]/fuchsia-infra-salt/packer/pass.packer.generated.json"
     ],
     "cost": {
       "cpu": 0,
