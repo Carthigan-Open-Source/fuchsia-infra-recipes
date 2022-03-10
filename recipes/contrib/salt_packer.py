@@ -17,6 +17,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/futures",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -28,6 +29,7 @@ PROPERTIES = {
         kind=bool, help="Exit early instead of creating a disk image.", default=True
     ),
 }
+TEMPLATE_SUFFIX = ".packer.json"
 
 
 def RunSteps(api, repo, dry_run):
@@ -43,7 +45,10 @@ def RunSteps(api, repo, dry_run):
             stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
 
-    template_path = salt_path.join("packer", "template.json")
+    packer_dir = salt_path.join("packer")
+    template_paths = api.file.glob_paths(
+        "find packer templates", packer_dir, "*" + TEMPLATE_SUFFIX
+    )
 
     env = {
         # Disable update checks.
@@ -55,42 +60,34 @@ def RunSteps(api, repo, dry_run):
     }
 
     with api.context(env=env):
-        api.step(
-            "packer validate",
-            [
-                "packer",
-                "validate",
-                "-var",
-                "revision={}".format(revision),
-                template_path,
-            ],
-        )
-
-        template = api.file.read_json(
-            name="load packer template",
-            source=template_path,
-        )
-
         builds = []
-        for build in template["builders"]:
+        for template_path in template_paths:
+            api.step(
+                "packer validate",
+                [
+                    "packer",
+                    "validate",
+                    "-var",
+                    "revision={}".format(revision),
+                    template_path,
+                ],
+            )
             builds.append(
                 api.futures.spawn(
                     _do_packer_builder,
                     api,
-                    build["name"],
                     revision,
                     dry_run,
                     template_path,
                 )
             )
-
         api.futures.wait(builds)
-
         if any(not build.result() for build in builds):
             raise api.step.StepFailure("BUILDS FAILED")
 
 
-def _do_packer_builder(api, build, revision, dry_run, template_path):
+def _do_packer_builder(api, revision, dry_run, template_path):
+    build = api.path.basename(template_path).replace(TEMPLATE_SUFFIX, "")
     with api.step.nest(build):
         result = api.step(
             "packer build",
@@ -175,9 +172,12 @@ def GenTests(api):
         api.buildbucket_util.test("ci_failure", status="failure", git_repo=repo)
         + api.properties(repo=repo, dry_run=False)
         + api.step_data(
-            "load packer template",
-            api.file.read_json(
-                json_content={"builders": [{"name": "pass"}, {"name": "fail"}]}
+            "find packer templates",
+            api.file.glob_paths(
+                [
+                    "pass.packer.json",
+                    "fail.packer.json",
+                ]
             ),
         )
         + api.step_data("pass.packer build", retcode=0)
@@ -192,8 +192,12 @@ def GenTests(api):
         api.buildbucket_util.test("ci_success", git_repo=repo)
         + api.properties(repo=repo, dry_run=False)
         + api.step_data(
-            "load packer template",
-            api.file.read_json(json_content={"builders": [{"name": "pass"}]}),
+            "find packer templates",
+            api.file.glob_paths(
+                [
+                    "pass.packer.json",
+                ]
+            ),
         )
         + api.step_data("pass.packer build", retcode=0)
     )
@@ -202,9 +206,12 @@ def GenTests(api):
         api.buildbucket_util.test("try_failure", status="failure", git_repo=repo)
         + api.properties(repo=repo, dry_run=True)
         + api.step_data(
-            "load packer template",
-            api.file.read_json(
-                json_content={"builders": [{"name": "pass"}, {"name": "fail"}]}
+            "find packer templates",
+            api.file.glob_paths(
+                [
+                    "pass.packer.json",
+                    "fail.packer.json",
+                ]
             ),
         )
         + api.step_data("pass.packer build", retcode=0)
@@ -219,8 +226,12 @@ def GenTests(api):
         api.buildbucket_util.test("try_success", tryjob=True, git_repo=repo)
         + api.properties(repo=repo, dry_run=True)
         + api.step_data(
-            "load packer template",
-            api.file.read_json(json_content={"builders": [{"name": "pass"}]}),
+            "find packer templates",
+            api.file.glob_paths(
+                [
+                    "pass.packer.json",
+                ]
+            ),
         )
         + api.step_data(
             "pass.packer build",

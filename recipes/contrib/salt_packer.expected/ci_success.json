@@ -636,11 +636,41 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/fuchsia-infra-salt/packer",
+      "*.packer.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "find packer templates",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-salt/packer/pass.packer.json@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
       "packer",
       "validate",
       "-var",
       "revision=",
-      "[START_DIR]/fuchsia-infra-salt/packer/template.json"
+      "[START_DIR]/fuchsia-infra-salt/packer/pass.packer.json"
     ],
     "env": {
       "CHECKPOINT_DISABLE": "1",
@@ -662,47 +692,6 @@
     "name": "packer validate"
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia-infra-salt/packer/template.json",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "CHECKPOINT_DISABLE": "1",
-      "PACKER_LOG": "1",
-      "PACKER_NO_COLOR": "1"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "load packer template",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@template.json@{@@@",
-      "@@@STEP_LOG_LINE@template.json@  \"builders\": [@@@",
-      "@@@STEP_LOG_LINE@template.json@    {@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"name\": \"pass\"@@@",
-      "@@@STEP_LOG_LINE@template.json@    }@@@",
-      "@@@STEP_LOG_LINE@template.json@  ]@@@",
-      "@@@STEP_LOG_LINE@template.json@}@@@",
-      "@@@STEP_LOG_END@template.json@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "pass"
   },
@@ -717,7 +706,7 @@
       "-var",
       "use_internal_ip=true",
       "-only=pass",
-      "[START_DIR]/fuchsia-infra-salt/packer/template.json"
+      "[START_DIR]/fuchsia-infra-salt/packer/pass.packer.json"
     ],
     "cost": {
       "cpu": 0,
