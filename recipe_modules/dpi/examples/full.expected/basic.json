@@ -1,5 +1,17 @@
 [
   {
+    "cmd": [
+      "luci-auth",
+      "token",
+      "-scopes",
+      "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/userinfo.email",
+      "-lifetime",
+      "3m"
+    ],
+    "infra_step": true,
+    "name": "get access token for default account"
+  },
+  {
     "cmd": [],
     "name": "ensure dpi"
   },
@@ -84,8 +96,8 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/dpi/version%3Apinned-version/dpi",
       "upload",
-      "[START_DIR]/build/manifest.json",
-      "[START_DIR]/build/access_token",
+      "[START_DIR]/build/path/to/manifest",
+      "extra.secret.token.should.not.be.logged",
       "--build-dir",
       "[START_DIR]/build",
       "--repo-hostname",

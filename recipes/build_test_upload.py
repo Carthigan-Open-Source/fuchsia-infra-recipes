@@ -26,6 +26,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/dpi",
     "fuchsia/fxt",
     "fuchsia/git",
     "recipe_engine/context",
@@ -77,8 +78,9 @@ def RunSteps(api, props):
     # support specific flags as it lets each project's commands be fairly
     # infrastructure-agnostic and reduces coupling between the project and the
     # infrastructure.
+    build_dir = api.path.mkdtemp("build")
     variables = {
-        "build_dir": api.path.mkdtemp("build"),
+        "build_dir": build_dir,
         "upload_namespace": upload_namespace,
         "placeholder_version": placeholder_version,
     }
@@ -102,6 +104,13 @@ def RunSteps(api, props):
         # TODO(fxbug.dev/92697): Each upload command should emit a manifest of
         # files for the recipe to upload, rather than doing the upload itself.
         run_command("upload", props.upload_command)
+
+    if props.mos_upload_options.repo_hostname:
+        api.dpi.upload(
+            "upload to MOS-TUF repos",
+            build_dir=build_dir,
+            options=props.mos_upload_options,
+        )
 
     if props.gcs_bucket and props.HasField("fxt_options"):
         api.fxt.orchestrate_fxt_tests(
@@ -144,9 +153,14 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("jiri", git_repo=default_remote)
+        api.buildbucket_util.test("jiri_with_mos_upload", git_repo=default_remote)
         + properties(
             jiri_manifest="path/to/manifest",
             download_command={"path": "scripts/download_deps.sh"},
+            mos_upload_options={
+                "repo_hostname": "test.fuchsia-update.googleusercontent.com",
+                "gcs_bucket": "discover-cloud.appspot.com",
+                "manifest_path": "path/to/mos/manifest",
+            },
         )
     )

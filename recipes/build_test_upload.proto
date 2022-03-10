@@ -8,6 +8,8 @@ package recipes.fuchsia.build_test_upload;
 
 import "recipe_modules/fuchsia/fxt/options.proto";
 
+import "recipe_modules/fuchsia/dpi/options.proto";
+
 message InputProperties {
   // Remote URL of repository to checkout.
   string remote = 1;
@@ -35,6 +37,9 @@ message InputProperties {
 
   // External testing options.
   recipe_modules.fuchsia.fxt.Options fxt_options = 8;
+
+  // The Options for MOS-TUF upload.
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 9;
 }
 
 // Represents a command that the recipe should run from the repo under test.

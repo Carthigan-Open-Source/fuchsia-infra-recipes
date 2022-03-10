@@ -14,11 +14,12 @@ DEPS = [
 def RunSteps(api):
     api.dpi.upload(
         "upload",
-        "test.fuchsia-update.googleusercontent.com",
-        "discover-cloud.appspot.com",
         api.path["start_dir"].join("build"),
-        api.path["start_dir"].join("build").join("manifest.json"),
-        api.path["start_dir"].join("build").join("access_token"),
+        api.dpi.Options(
+            repo_hostname="test.fuchsia-update.googleusercontent.com",
+            gcs_bucket="discover-cloud.appspot.com",
+            manifest_path="path/to/manifest",
+        ),
     )
 
 

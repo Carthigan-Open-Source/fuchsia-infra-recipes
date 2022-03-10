@@ -6,45 +6,47 @@ from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import cached_property
 
+from PB.recipe_modules.fuchsia.dpi.options import DPIUploadOptions
+
+SCOPES = [
+    "https://www.googleapis.com/auth/cloud-platform",
+    "https://www.googleapis.com/auth/userinfo.email",
+]
+
 
 class DpiAPI(recipe_api.RecipeApi):
-    """APIs for running DPI operations."""
+    """APIs for running Decentralized Product Integration operations."""
+
+    Options = DPIUploadOptions
 
     def upload(
         self,
         step_name,
-        repo_hostname,
-        gcs_bucket,
         build_dir,
-        manifest_path,
-        access_token_path,
+        options,
     ):
         """Uploads artifacts through DPI.
 
         Args:
-            repo_hostname (str): The TUF repository used by this build.
-            gcs_bucket (str): The staging area used by MOS.
             build_dir (Path): The build directory containing all the built
              artifacts. All the paths in manifest file are relative to this
              directory.
-            manifest_path (Path): The manifest file. The example manifest file
-             is shown in the next section.
-            access_token_path (Path): The file containing the token used to upload
-             to MOS. The subject of this credential also needs to have writer
-             access to the GCS bucket provided.
-
+            options (DPIUploadOptions): The upload options.
         """
+        token = self.m.service_account.default().get_access_token(scopes=SCOPES)
+        access_token_path = self.m.raw_io.input_text(token)
+
         args = [
             self._dpi_tool,
             "upload",
-            manifest_path,
+            build_dir.join(options.manifest_path),
             access_token_path,
             "--build-dir",
             build_dir,
             "--repo-hostname",
-            repo_hostname,
+            options.repo_hostname,
             "--gcs-bucket",
-            gcs_bucket,
+            options.gcs_bucket,
         ]
         return self._run(step_name, args)
 
