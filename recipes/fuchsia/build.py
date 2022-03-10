@@ -287,6 +287,7 @@ def postprocess_build(
             gcs_bucket=spec.gcs_bucket,
             is_release_version=spec.checkout.is_release_version,
             namespace=upload_namespace,
+            report_binary_sizes=spec.build.report_binary_sizes,
         )
 
     if spec.build.assembly_artifacts_cipd_package:
@@ -308,7 +309,8 @@ def postprocess_build(
             else:
                 api.cas_util.upload(tree.root)
 
-    binary_sizes = build_results.check_binary_sizes()
+    if spec.build.report_binary_sizes:
+        build_results.report_binary_sizes()
     if spec.build.run_codesize:
         build_results.generate_codesize_report()
 
@@ -449,14 +451,13 @@ def postprocess_build(
                 upload_namespace,
             )
 
-    if spec.build.size_diff_ci_bucket and binary_sizes:
+    if spec.build.report_binary_sizes and spec.build.size_diff_ci_bucket:
         # Run this check as late as possible to increase the odds that a
         # baseline CI build is found.
         build_results.check_size_creep(
             api.sso.sso_to_https(spec.checkout.remote),
             checkout.integration_revision,
             spec.build.size_diff_ci_bucket,
-            binary_sizes,
             ci_builder=spec.build.size_diff_ci_builder,
             gerrit_changes=bb_input.gerrit_changes,
             size_creep_label=spec.build.size_creep_label,
@@ -589,6 +590,7 @@ def GenTests(api):
                     upload_results=bool(gcs_bucket),
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
+                    report_binary_sizes=True,
                     run_codesize=run_codesize,
                     size_diff_ci_bucket=size_diff_ci_bucket,
                     size_creep_label=size_creep_label,

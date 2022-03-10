@@ -37,6 +37,7 @@ FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 # Manifests produced by the build.
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
 CTS_ARTIFACTS_JSON = "cts_artifacts.json"
+GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
@@ -129,29 +130,25 @@ class _FuchsiaBuildResults(object):
 
     @cached_property
     def _binary_sizes(self):
-        """The binary sizes data produced by the build.
+        """The binary size report produced by the build.
 
         Returns:
-            Tuple of (sizes dict, stdout str).
+            dict: Binary size report.
         """
-        cmd = [
-            self.tool("size_checker"),
-            "--build-dir",
-            self.build_dir,
-            "--sizes-json-out",
-            self._api.json.output(),
-        ]
-        check_sizes_result = self._api.step(
-            "size_checker",
-            cmd,
-            step_test_data=lambda: self._api.json.test_api.output({"component": 1}),
-            ok_ret="any",
-            stderr=self._api.raw_io.output_text(),
+        size_report_paths = self._api.file.read_json(
+            "read %s" % GERRIT_SIZE_REPORT_JSON,
+            self.build_dir.join(GERRIT_SIZE_REPORT_JSON),
+            test_data=["size_report.json"],
         )
-        self._size_check_failed = bool(check_sizes_result.exc_result.retcode)
-        if self._size_check_failed:
-            check_sizes_result.presentation.status = self._api.step.FAILURE
-        return check_sizes_result.json.output, check_sizes_result.stderr
+        if len(size_report_paths) != 1:  # pragma: no cover
+            raise self._api.step.StepFailure(
+                "expected exactly 1 size report, got %d" % len(size_report_paths)
+            )
+        return self._api.file.read_json(
+            "read %s" % size_report_paths[0],
+            self.build_dir.join(size_report_paths[0]),
+            test_data={"component": 1},
+        )
 
     @cached_property
     def _codesize_report(self):
@@ -286,35 +283,16 @@ class _FuchsiaBuildResults(object):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
 
-    def check_binary_sizes(self):
-        """Checks that binary sizes are less than the maximum allowed.
-
-        Raises:
-          StepFailure if the size exceeds the maximum.
-        """
-        with self._api.step.nest("check binary sizes") as presentation:
-            sizes_json, size_checker_logs = self._binary_sizes
-            presentation.logs["size_checker logs"] = size_checker_logs
-            if sizes_json:
-                # This property is read by the binary-size Gerrit plugin.
-                presentation.properties["binary_sizes"] = sizes_json
-            if self._size_check_failed:
-                presentation.logs["size_checker JSON output"] = self._api.json.dumps(
-                    sizes_json, indent=2
-                )
-                raise self._api.step.StepFailure(
-                    "Binary size checks failed. Contact "
-                    "http://go/fuchsia-size-rotation if help is needed to "
-                    "adjust to size budgets."
-                )
-            return sizes_json
+    def report_binary_sizes(self):
+        """Reports binary sizes as output property for consumption by Gerrit."""
+        with self._api.step.nest("report binary sizes") as presentation:
+            presentation.properties["binary_sizes"] = self._binary_sizes
 
     def check_size_creep(
         self,
         gitiles_remote,
         base_commit,
         ci_bucket,
-        binary_sizes,
         ci_builder=None,
         gerrit_changes=None,
         size_creep_label=None,
@@ -326,7 +304,6 @@ class _FuchsiaBuildResults(object):
             gitiles_remote (str): Gitiles remote for base commit.
             base_commit (str): Base commit as sha1.
             ci_bucket (str): Bucket name of the CI builder to inspect.
-            binary_sizes (dict): Input binary sizes object.
             ci_builder (str): Builder name of the CI builder to inspect.
               Defaults to the current builder's name.
             gerrit_changes (seq<GerritChange>): Current Gerrit change(s). If
@@ -348,7 +325,7 @@ class _FuchsiaBuildResults(object):
                     bucket=ci_bucket,
                     builder=ci_builder or self._api.buildbucket.build.builder.builder,
                 ),
-                self._api.json.input(binary_sizes),
+                self._api.json.input(self._binary_sizes),
             )
             if (
                 diff
@@ -388,7 +365,13 @@ class _FuchsiaBuildResults(object):
             # output once we confirm that codesize is working properly.
             presentation.properties["codesize report"] = codesize_report
 
-    def upload(self, gcs_bucket, is_release_version=False, namespace=None):
+    def upload(
+        self,
+        gcs_bucket,
+        is_release_version=False,
+        namespace=None,
+        report_binary_sizes=False,
+    ):
         """Uploads artifacts from the build to Google Cloud Storage.
 
         Args:
@@ -396,11 +379,13 @@ class _FuchsiaBuildResults(object):
             is_release_version (bool): True if checkout is a release version.
             namespace (str|None): A unique namespace for the GCS upload
                 location; if None, the current build's ID is used.
+            report_binary_sizes (bool): Whether to report binary sizes to
+                BigQuery.
         """
         assert gcs_bucket
         with self._api.step.nest("upload build results"):
             self._api.build._upload_build_results(
-                self, gcs_bucket, is_release_version, namespace
+                self, gcs_bucket, is_release_version, namespace, report_binary_sizes
             )
         self._api.build._upload_package_snapshot(self, gcs_bucket, namespace)
 
@@ -1265,7 +1250,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             return root_dir
 
     def _upload_build_results(
-        self, build_results, gcs_bucket, is_release_version, namespace
+        self,
+        build_results,
+        gcs_bucket,
+        is_release_version,
+        namespace,
+        report_binary_sizes,
     ):
         assert gcs_bucket
         # Upload archives.
@@ -1303,8 +1293,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 namespace=namespace,
                 metadata=metadata,
             )
-
-        self._upload_binary_sizes(build_results)
+        if report_binary_sizes:
+            self._upload_binary_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, namespace)
 
     def _try_sign_archive(self, archive_path):
@@ -1378,8 +1368,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         The upload also includes metadata about this build so that the
         data can be used to create a self-contained BigQuery table.
         """
-        if not build_results._binary_sizes[0]:  # pragma: no cover
-            return
         metadata = {
             "builder_name": self.m.buildbucket.builder_name,
             # This field is set to a string in the BQ table schema because it's just
@@ -1392,7 +1380,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "gitiles_commit_project": self.m.buildbucket.gitiles_commit.project,
         }
         rows = []
-        for component, item in build_results._binary_sizes[0].items():
+        for component, item in build_results._binary_sizes.items():
             # The size_checker output includes additional meta-data for
             # binary sizes beyond just the size/budget values themselves. Some
             # of this (e.g component owner URL) is encoded as strings, which

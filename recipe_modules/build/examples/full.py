@@ -24,7 +24,6 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
-    "recipe_engine/step",
     "recipe_engine/swarming",
 ]
 
@@ -116,17 +115,12 @@ def RunSteps(
         pass
     # pylint: enable=pointless-statement
 
-    try:
-        binary_sizes = build_results.check_binary_sizes()
-    except api.step.StepFailure:
-        pass
-
+    build_results.report_binary_sizes()
     if size_diff_ci_bucket:
         build_results.check_size_creep(
             "https://fuchsia.googlesource.com/integration",
             "basecommit",
             size_diff_ci_bucket,
-            binary_sizes,
             gerrit_changes=api.buildbucket.build.input.gerrit_changes,
             size_creep_label="Size-Review",
         )
@@ -140,6 +134,7 @@ def RunSteps(
     build_results.upload(
         gcs_bucket=gcs_bucket,
         is_release_version=bool(release_version),
+        report_binary_sizes=True,
     )
 
     # Run the testsharder to collect test specifications and shard them.
@@ -376,7 +371,6 @@ def GenTests(api):
         + api.path.exists(
             api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
         )
-        + api.step_data("check binary sizes.size_checker", retcode=1)
         + api.build.create_shards()
     )
 
