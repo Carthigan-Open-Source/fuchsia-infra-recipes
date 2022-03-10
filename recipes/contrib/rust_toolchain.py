@@ -48,13 +48,28 @@ PROPERTIES = {
     "builders": Property(
         kind=dict, help="Mapping from platform name to list of builders to trigger"
     ),
+    "full_test_suite": Property(
+        kind=bool,
+        help="Whether to run the Rust test suite on a Fuchsia emulator instance",
+        default=False,
+    ),
+    "local": Property(
+        kind=bool,
+        help="Whether the recipe is running in a local context",
+        default=False,
+    ),
 }
 
 
-def RunSteps(api, repository, branch, revision, package, builders):
+def RunSteps(
+    api, repository, branch, revision, package, builders, full_test_suite, local
+):
     use_goma = (
-        not api.platform.arch == "arm" and api.platform.bits == 64
-    ) and not api.platform.is_win
+        not api.platform.arch == "arm"
+        and api.platform.bits == 64
+        and not api.platform.is_win
+        and not local
+    )
     if use_goma:
         api.goma.ensure()
         goma_context = api.goma.build_with_goma()
@@ -184,7 +199,9 @@ def RunSteps(api, repository, branch, revision, package, builders):
                 )
             ),
         )
-        env = {}
+        env = {
+            "TEST_TOOLCHAIN_TMP_DIR": api.path.mkdtemp(),
+        }
         for line in env_data.stdout.splitlines():
             key, value = line.split("=", 1)
             env[key] = value
@@ -202,39 +219,15 @@ def RunSteps(api, repository, branch, revision, package, builders):
             )
 
             if package == "rust":
-                # Run tests. For now we only run compile-only "ui" tests on
-                # fuchsia targets.
-                for target in ["aarch64-fuchsia", "x86_64-fuchsia"]:
-                    target_env = "CARGO_TARGET_{}_RUSTFLAGS".format(
-                        target.upper().replace("-", "_")
-                    )
-                    target_flags = env[target_env].split(" ")
-                    target_flags.append("-Zpanic-abort-tests")
-                    test_args = [
-                        arg
-                        for flag in target_flags
-                        for arg in ["--target-rustcflags", flag]
-                    ]
-                    test_args.append("--target-panic=abort")
-                    try:
-                        api.python3(
-                            "rust test {}".format(target),
-                            [
-                                rust_dir.join("x.py"),
-                                "test",
-                                "src/test/ui",
-                                "--config",
-                                config_file,
-                                "--stage=2",
-                                "--target={}".format(target),
-                                "--run=never",
-                                "--test-args",
-                                " ".join(test_args),
-                            ],
-                        )
-                    except api.step.StepFailure:
-                        # Don't fail the entire build if tests fail, for now.
-                        pass
+                run_tests(
+                    api,
+                    env,
+                    rust_dir,
+                    pkg_dir,
+                    sdk_dir,
+                    config_file,
+                    full_test_suite,
+                )
 
     runtime_result = api.step(
         "generate runtime spec",
@@ -264,7 +257,8 @@ def RunSteps(api, repository, branch, revision, package, builders):
         dest=pkg_dir.join("bin"),
     )
 
-    digest = api.cas_util.upload(pkg_dir, output_property="isolated")
+    if not local:
+        digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
     # package rust
     step_result = api.step(
@@ -279,7 +273,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
     assert m, "Cannot determine Rust version"
     version = m.group(1)
 
-    if not api.buildbucket_util.is_tryjob:
+    if not api.buildbucket_util.is_tryjob and not local:
         api.cipd_util.upload_package(
             "fuchsia/third_party/%s/${platform}" % package,
             pkg_dir,
@@ -300,12 +294,117 @@ def RunSteps(api, repository, branch, revision, package, builders):
             )
 
 
+def run_tests(api, env, rust_dir, pkg_dir, sdk_dir, config_file, full_test_suite):
+    # Run host tests. These are just the compile-only "ui" tests for
+    # fuchsia targets.
+
+    test_toolchain = api.resource("test_toolchain.py")
+
+    for target, target_arch in [
+        ("aarch64-fuchsia", "arm64"),
+        ("x86_64-fuchsia", "x64"),
+    ]:
+        # TODO(dkoloski): ungate target arch
+        if full_test_suite and target_arch == "x64":
+            # Start test environment
+            api.python3(
+                "start test environment",
+                [
+                    test_toolchain,
+                    "start",
+                    "--rust",
+                    pkg_dir,
+                    "--sdk",
+                    sdk_dir,
+                    "--target-arch",
+                    target_arch,
+                    "--verbose",
+                ],
+            )
+
+        target_env = "CARGO_TARGET_{}_RUSTFLAGS".format(
+            target.upper().replace("-", "_")
+        )
+        target_flags = env[target_env].split(" ")
+        target_flags.append("-Zpanic-abort-tests")
+        test_args = [
+            arg for flag in target_flags for arg in ["--target-rustcflags", flag]
+        ]
+        test_args.append("--target-panic=abort")
+
+        cmd = [
+            rust_dir.join("x.py"),
+            "test",
+            "--config",
+            config_file,
+            "--stage=2",
+            "--target={}".format(target),
+        ]
+
+        # TODO(dkoloski): ungate target arch
+        if full_test_suite and target_arch == "x64":
+            ARCH_TO_SDK_ARCH = {
+                "intel": "x64",
+                "arm": "arm64",
+            }
+            sdk_arch = ARCH_TO_SDK_ARCH[api.platform.arch]
+            sdk_arch_path = sdk_dir.join("arch", sdk_arch)
+            sysroot_lib_path = sdk_arch_path.join("sysroot", "lib")
+            sdk_lib_path = sdk_arch_path.join("lib")
+
+            cmd += [
+                # TODO(dkoloski): run more of the rust test suite
+                "src/test/ui/abi/abi-sysv64-arg-passing.rs",
+                "--run=always",
+                "--jobs=1",
+                "--rustc-args",
+                "-C panic=abort -Zpanic_abort_tests -L {} -L {}".format(
+                    sysroot_lib_path, sdk_lib_path
+                ),
+            ]
+
+            test_args += [
+                "--remote-test-client",
+                str(api.resource("test_toolchain.py")),
+            ]
+        else:
+            cmd += [
+                "src/test/ui",
+                "--run=never",
+            ]
+
+        cmd += [
+            "--test-args",
+            " ".join(test_args),
+        ]
+
+        try:
+            api.python3(
+                "rust test {}".format(target),
+                cmd,
+            )
+        except api.step.StepFailure:
+            # Don't fail the entire build if tests fail, for now.
+            pass
+        finally:
+            # TODO(dkoloski): ungate target arch
+            if full_test_suite and target_arch == "x64":
+                api.python3(
+                    "stop test environment",
+                    [
+                        test_toolchain,
+                        "stop",
+                    ],
+                )
+
+
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     builders = {
         "linux-amd64": ["linux-x64-builder"],
         "mac-amd64": ["mac-x64-builder"],
     }
+
     for platform in ("linux", "mac"):
         for package in ("rust",):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
@@ -313,10 +412,25 @@ def GenTests(api):
                     api.status_check.test("%s_%s_%s" % (package, arch, platform))
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
-                    + api.properties(package=package, builders=builders)
+                    + api.properties(
+                        package=package,
+                        builders=builders,
+                    )
                     + api.git.get_remote_branch_head("git ls-remote", revision)
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
                 )
+    yield (
+        api.status_check.test("rust_intel_linux_full")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.properties(
+            package="rust",
+            builders=builders,
+            full_test_suite=True,
+        )
+        + api.git.get_remote_branch_head("git ls-remote", revision)
+        + api.step_data("generate runtime spec", stdout=api.json.output([]))
+    )
     yield (
         api.status_check.test("failing_tests")
         + api.platform.name("linux")

@@ -796,7 +796,8 @@
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {
       "PATH": [
@@ -812,11 +813,11 @@
       "-u",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
-      "src/test/ui",
       "--config",
       "config.toml",
       "--stage=2",
       "--target=aarch64-fuchsia",
+      "src/test/ui",
       "--run=never",
       "--test-args",
       "--target-rustcflags -Lnative=sdk/arch/arm64/sysroot/lib --target-rustcflags -C --target-rustcflags panic=abort --target-rustcflags -Zpanic-abort-tests --target-panic=abort"
@@ -826,7 +827,8 @@
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {
       "PATH": [
@@ -842,11 +844,11 @@
       "-u",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
-      "src/test/ui",
       "--config",
       "config.toml",
       "--stage=2",
       "--target=x86_64-fuchsia",
+      "src/test/ui",
       "--run=never",
       "--test-args",
       "--target-rustcflags -Lnative=sdk/arch/x64/sysroot/lib --target-rustcflags -C --target-rustcflags panic=abort --target-rustcflags -Zpanic-abort-tests --target-panic=abort"
@@ -856,7 +858,8 @@
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {
       "PATH": [
