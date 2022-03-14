@@ -211,7 +211,7 @@ exec %s "$@"
                 % cipd_dir.join(
                     "usr",
                     "bin",
-                    "%s-linux-gnu-python3-config"
+                    "%s-linux-gnu-python3.8-config"
                     % {"arm": "aarch64", "intel": "x86_64"}[api.platform.arch],
                 ),
             )
