@@ -22,6 +22,12 @@ def RunSteps(api):
         ),
     )
 
+    api.dpi.fetch(
+        "fetch",
+        api.path["start_dir"].join("artifact_lock.json"),
+        api.path["start_dir"].join("output"),
+    )
+
 
 def GenTests(api):
     yield api.status_check.test("basic")

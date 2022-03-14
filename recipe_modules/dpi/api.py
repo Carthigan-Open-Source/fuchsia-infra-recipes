@@ -19,6 +19,27 @@ class DpiAPI(recipe_api.RecipeApi):
 
     Options = DPIUploadOptions
 
+    def fetch(
+        self,
+        step_name,
+        artifact_lock,
+        out_dir,
+    ):
+        """Fetches artifacts through DPI.
+
+        Args:
+            artifact_lock (Path): The artifact_lock.json path.
+            out_dir (Path): The directory for output.
+        """
+
+        args = [
+            self._dpi_tool,
+            "fetch",
+            artifact_lock,
+            out_dir,
+        ]
+        return self._run(step_name, args)
+
     def upload(
         self,
         step_name,

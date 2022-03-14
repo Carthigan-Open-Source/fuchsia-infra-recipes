@@ -108,6 +108,15 @@
     "name": "upload"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/dpi/version%3Apinned-version/dpi",
+      "fetch",
+      "[START_DIR]/artifact_lock.json",
+      "[START_DIR]/output"
+    ],
+    "name": "fetch"
+  },
+  {
     "name": "$result"
   }
 ]
