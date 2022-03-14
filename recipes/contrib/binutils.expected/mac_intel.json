@@ -1690,7 +1690,7 @@
       "--with-expat",
       "--with-libexpat-prefix=[START_DIR]/libs",
       "--with-libexpat-type=static",
-      "--with-python=yes",
+      "--with-python=/usr/bin/python3",
       "--with-libbabeltrace-prefix=[START_DIR]/libs",
       "--with-libbabeltrace-type=static",
       "--enable-deterministic-archives",

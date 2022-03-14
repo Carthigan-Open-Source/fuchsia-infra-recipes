@@ -220,7 +220,9 @@ exec %s "$@"
                 ["chmod", "+x", python_wrapper_path],
             )
             with_python = python_wrapper_path
-        else:
+        elif api.platform.name == "mac":
+            with_python = "/usr/bin/python3"
+        else:  # pragma: no cover
             with_python = "yes"
 
         if api.platform.name != "mac":
