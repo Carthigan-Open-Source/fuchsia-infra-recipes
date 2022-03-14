@@ -37,6 +37,9 @@ def RunSteps(api, props):
         modules_dir,
         "*/resources/**/tool_manifest.json",
     )
+
+    updated_tools = []
+
     # Ensure all tool manifests match the target ref.
     for tool_manifest_path in tool_manifest_paths:
         # Get relpath with a stripped extension for a unique and valid step
@@ -74,6 +77,13 @@ def RunSteps(api, props):
                 oldest_tag.tag,
                 do_not_autoroll=tool_metadata.do_not_autoroll,
             )
+            updated_tools.append(tool_metadata.path)
+
+    # TODO(fxbug.dev/84472): Construct a meaningful commit message on a per-tool
+    # basis once this is parallelized.
+    commit_message = "[roll] Update tools to %s" % target_ref
+    if updated_tools:
+        commit_message += "\n\n" + "\n".join("- %s" % t for t in updated_tools) + "\n"
 
     # TODO(fxbug.dev/84472): Parallelize roll attempts per tool manifest. The
     # current behavior combines all tool manifest changes into one CL.
@@ -81,9 +91,7 @@ def RunSteps(api, props):
         api.gerrit.host_from_remote_url(props.remote),
         gerrit_project=api.gerrit.project_from_remote_url(props.remote),
         repo_dir=checkout_root,
-        # TODO(fxbug.dev/84472): Construct a meaningful commit message on a
-        # per-tool basis once this is parallelized.
-        commit_message="[roll] Update tools to %s" % target_ref,
+        commit_message=commit_message,
         dry_run=props.dry_run,
     )
     return api.auto_roller.raw_result(change)
