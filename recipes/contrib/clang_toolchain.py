@@ -324,15 +324,6 @@ def RunSteps(
             # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
             if api.platform.is_win:
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
-            elif api.platform.is_mac:
-                # TODO(fxbug.dev/94423) See if mac builders can have their cmake at "integration"
-                rev = "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f"
-                if target_platform == "mac-arm64":
-                    rev = "git_revision:885a17b2db1ce87f8b3d49ec8b6536447b6c18fb"
-                pkgs.add_package(
-                    "fuchsia/third_party/cmake/${platform}",
-                    rev,
-                )
             else:
                 pkgs.add_package(
                     "fuchsia/third_party/cmake/${platform}",
@@ -486,7 +477,10 @@ def RunSteps(
                     "-DCMAKE_READELF={readelf}",
                     "-DCMAKE_STRIP={strip}",
                 ],
-                "mac": ["-DCMAKE_LIPO={lipo}"],
+                "mac": [
+                    "-DCMAKE_LIBTOOL={libtool}",
+                    "-DCMAKE_LIPO={lipo}",
+                ],
                 "win": [
                     "-DCMAKE_AR={ar}",
                     "-DCMAKE_LINKER={ld}",
@@ -502,6 +496,9 @@ def RunSteps(
                 ],
             }[api.platform.name]
         )
+
+        if api.platform.is_mac and not enable_lld:
+            options.extend(["-DCMAKE_LINKER={ld}"])
 
         options.extend(["-DCMAKE_SYSROOT={target_sysroot}"])
 
@@ -655,6 +652,9 @@ def RunSteps(
                         % (mode, cipd_dir.join("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
+                    + ["-D{STAGE2_}CMAKE_LINKER={ld}"]
+                    if not enable_lld
+                    else []
                 )
             else:
                 options.extend(
