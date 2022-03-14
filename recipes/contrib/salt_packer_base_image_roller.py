@@ -25,13 +25,14 @@ DEPS = [
 
 PROPERTIES = {
     "repo": Property(kind=str, help="Salt repository to checkout."),
+    "project": Property(kind=str, help="Google cloud project to use."),
     "dry_run": Property(
         kind=bool, help="Exit early instead of committing a change.", default=True
     ),
 }
 
 
-def RunSteps(api, repo, dry_run):
+def RunSteps(api, repo, project, dry_run):
     salt_path, revision = api.git.checkout_from_build_input(repo)
 
     # Get a short revision, image names must be < 64 characters
@@ -44,44 +45,37 @@ def RunSteps(api, repo, dry_run):
             stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
 
-    template_path = salt_path.join("packer", "template.json")
+    json_path = salt_path.join("starlark", "packer-source-image.json")
 
-    template = api.file.read_json(name="load packer template", source=template_path)
+    source_image = api.file.read_json(
+        name="load packer source image json", source=json_path
+    )
 
-    images = {}
     commit_message = "Rolling Salt Packer Base Images:\n\n"
-    for build in template["builders"]:
-        k = "{}/{}".format(
-            build["source_image_project_id"], build["source_image_family"]
+    for family, old_image in source_image.items():
+        result = api.gcloud(
+            "compute",
+            "images",
+            "describe-from-family",
+            "{}".format(family),
+            "--project={}".format(project),
+            "--format=json",
+            ok_ret="any",
+            stdout=api.json.output(),
+            step_name="get latest image for {}/{}".format(project, family),
         )
-        image = images.get(k, "")
-        if not image:
-            result = api.gcloud(
-                "compute",
-                "images",
-                "describe-from-family",
-                "{}".format(build["source_image_family"]),
-                "--project={}".format(build["source_image_project_id"]),
-                "--format=json",
-                ok_ret="any",
-                stdout=api.json.output(),
-                step_name="get latest image for {}".format(k),
-            )
-            if result.retcode != 0 or "name" not in result.stdout:
-                raise api.step.StepFailure("Unable to find image for {}".format(k))
-            images[k] = result.stdout["name"]
-            image = images[k]
-        if build["source_image"] != image:
-            commit_message += "{build}: {old} -> {new}\n".format(
-                build=build["name"], old=build["source_image"], new=image
-            )
-            build["source_image"] = image
+        if result.retcode != 0 or "name" not in result.stdout:
+            raise api.step.StepFailure("Unable to find image for {}".format(family))
+        new_image = result.stdout["name"]
+        if old_image != new_image:
+            commit_message += "{}: {} -> {}\n".format(family, old_image, new_image)
+            source_image[family] = new_image
 
     api.file.write_json(
-        name="update packer template",
-        dest=template_path,
-        data=template,
-        indent=2,
+        name="update packer source image template",
+        dest=json_path,
+        data=source_image,
+        indent=4,
     )
 
     env = {
@@ -92,18 +86,6 @@ def RunSteps(api, repo, dry_run):
         # Disable color in logging.
         "PACKER_NO_COLOR": "1",
     }
-
-    with api.context(env=env):
-        api.step(
-            "packer validate",
-            [
-                "packer",
-                "validate",
-                "-var",
-                "revision={}".format(revision),
-                template_path,
-            ],
-        )
 
     api.auto_roller.attempt_roll(
         gerrit_host=api.gerrit.host_from_remote_url(repo),
@@ -118,21 +100,10 @@ def GenTests(api):
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.buildbucket_util.test("update", git_repo=repo)
-        + api.properties(repo=repo, dry_run=False)
+        + api.properties(repo=repo, project="foo", dry_run=False)
         + api.step_data(
-            "load packer template",
-            api.file.read_json(
-                json_content={
-                    "builders": [
-                        {
-                            "name": "needs_update",
-                            "source_image_family": "bar",
-                            "source_image_project_id": "foo",
-                            "source_image": "old",
-                        }
-                    ]
-                }
-            ),
+            "load packer source image json",
+            api.file.read_json(json_content={"bar": "old"}),
         )
         + api.step_data(
             "get latest image for foo/bar",
@@ -144,21 +115,10 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("get_latest_failure", status="failure", git_repo=repo)
-        + api.properties(repo=repo, dry_run=False)
+        + api.properties(repo=repo, project="foo", dry_run=False)
         + api.step_data(
-            "load packer template",
-            api.file.read_json(
-                json_content={
-                    "builders": [
-                        {
-                            "name": "needs_update",
-                            "source_image_family": "bar",
-                            "source_image_project_id": "foo",
-                            "source_image": "old",
-                        }
-                    ]
-                }
-            ),
+            "load packer source image json",
+            api.file.read_json(json_content={"bar": "old"}),
         )
         + api.step_data(
             "get latest image for foo/bar", stdout=api.json.output({}), retcode=1

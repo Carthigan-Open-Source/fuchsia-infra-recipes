@@ -642,7 +642,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia-infra-salt/packer/template.json",
+      "[START_DIR]/fuchsia-infra-salt/starlark/packer-source-image.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -658,19 +658,12 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "load packer template",
+    "name": "load packer source image json",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@template.json@{@@@",
-      "@@@STEP_LOG_LINE@template.json@  \"builders\": [@@@",
-      "@@@STEP_LOG_LINE@template.json@    {@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"name\": \"needs_update\",@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image\": \"old\",@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image_family\": \"bar\",@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image_project_id\": \"foo\"@@@",
-      "@@@STEP_LOG_LINE@template.json@    }@@@",
-      "@@@STEP_LOG_LINE@template.json@  ]@@@",
-      "@@@STEP_LOG_LINE@template.json@}@@@",
-      "@@@STEP_LOG_END@template.json@@@"
+      "@@@STEP_LOG_LINE@packer-source-image.json@{@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@  \"bar\": \"old\"@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@}@@@",
+      "@@@STEP_LOG_END@packer-source-image.json@@@"
     ]
   },
   {
@@ -830,8 +823,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"builders\": [\n    {\n      \"name\": \"needs_update\", \n      \"source_image\": \"new\", \n      \"source_image_family\": \"bar\", \n      \"source_image_project_id\": \"foo\"\n    }\n  ]\n}",
-      "[START_DIR]/fuchsia-infra-salt/packer/template.json"
+      "{\n    \"bar\": \"new\"\n}",
+      "[START_DIR]/fuchsia-infra-salt/starlark/packer-source-image.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -846,47 +839,13 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "update packer template",
+    "name": "update packer source image template",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@template.json@{@@@",
-      "@@@STEP_LOG_LINE@template.json@  \"builders\": [@@@",
-      "@@@STEP_LOG_LINE@template.json@    {@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"name\": \"needs_update\", @@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image\": \"new\", @@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image_family\": \"bar\", @@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image_project_id\": \"foo\"@@@",
-      "@@@STEP_LOG_LINE@template.json@    }@@@",
-      "@@@STEP_LOG_LINE@template.json@  ]@@@",
-      "@@@STEP_LOG_LINE@template.json@}@@@",
-      "@@@STEP_LOG_END@template.json@@@"
+      "@@@STEP_LOG_LINE@packer-source-image.json@{@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@    \"bar\": \"new\"@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@}@@@",
+      "@@@STEP_LOG_END@packer-source-image.json@@@"
     ]
-  },
-  {
-    "cmd": [
-      "packer",
-      "validate",
-      "-var",
-      "revision=",
-      "[START_DIR]/fuchsia-infra-salt/packer/template.json"
-    ],
-    "env": {
-      "CHECKPOINT_DISABLE": "1",
-      "PACKER_LOG": "1",
-      "PACKER_NO_COLOR": "1"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "packer validate"
   },
   {
     "cmd": [
@@ -1204,7 +1163,7 @@
       "git",
       "commit",
       "-m",
-      "Rolling Salt Packer Base Images:\n\nneeds_update: old -> new\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "Rolling Salt Packer Base Images:\n\nbar: old -> new\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",

@@ -642,7 +642,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia-infra-salt/packer/template.json",
+      "[START_DIR]/fuchsia-infra-salt/starlark/packer-source-image.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -658,19 +658,12 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "load packer template",
+    "name": "load packer source image json",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@template.json@{@@@",
-      "@@@STEP_LOG_LINE@template.json@  \"builders\": [@@@",
-      "@@@STEP_LOG_LINE@template.json@    {@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"name\": \"needs_update\",@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image\": \"old\",@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image_family\": \"bar\",@@@",
-      "@@@STEP_LOG_LINE@template.json@      \"source_image_project_id\": \"foo\"@@@",
-      "@@@STEP_LOG_LINE@template.json@    }@@@",
-      "@@@STEP_LOG_LINE@template.json@  ]@@@",
-      "@@@STEP_LOG_LINE@template.json@}@@@",
-      "@@@STEP_LOG_END@template.json@@@"
+      "@@@STEP_LOG_LINE@packer-source-image.json@{@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@  \"bar\": \"old\"@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@}@@@",
+      "@@@STEP_LOG_END@packer-source-image.json@@@"
     ]
   },
   {
@@ -823,7 +816,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Unable to find image for foo/bar"
+      "humanReason": "Unable to find image for bar"
     },
     "name": "$result"
   }
