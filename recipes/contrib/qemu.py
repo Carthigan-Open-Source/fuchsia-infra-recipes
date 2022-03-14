@@ -38,21 +38,34 @@ PROPERTIES = {
         default="https://fuchsia.googlesource.com/third_party/qemu",
     ),
     "branch": Property(kind=str, help="Git branch", default="refs/heads/main"),
+    # TODO(joshuaseaton): default to "refs/heads/main" after the
+    # soft-transition from `branch` to `ref` is complete.
+    "ref": Property(kind=str, help="Git ref", default=None),
     "revision": Property(kind=str, help="Revision", default=None),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "prod": Property(kind=bool, help="Whether to do production build", default=True),
 }
 
 
-def RunSteps(api, repository, branch, revision, platform, prod):
+def RunSteps(api, repository, branch, ref, revision, platform, prod):
+    # TODO(joshuaseaton): Transition builders over from using `branch` to `ref`.
+    ref = ref or branch
+
     # TODO(fxbug.dev/94023): temporary means to switch on whether we are
     # attempting to build v6.2.
-    upstream = branch == "refs/heads/upstream/master" and not revision
+    upstream = (ref != "refs/heads/main") and not revision
 
     api.goma.ensure()
 
     if not revision:
-        revision = api.git.get_remote_branch_head(repository, branch)
+        if ref.startswith("refs/tags/"):
+            revision = api.git.get_remote_tag(
+                repository, ref, step_name="git ls-remote"
+            )
+        else:
+            revision = api.git.get_remote_branch_head(
+                repository, ref, step_name="git ls-remote"
+            )
 
     host_platform = api.cipd_util.platform_name
     target_platform = platform or host_platform
@@ -794,19 +807,19 @@ def GenTests(api):
     # version is >= v6.2.
     for upstream in [True, False]:
         suffix = "-upstream" if upstream else ""
-        branch = "refs/heads/upstream/master" if upstream else "refs/heads/main"
+        ref = "refs/tags/6.2" if upstream else "refs/heads/main"
         for platform in ["linux", "mac"]:
             yield (
                 api.status_check.test(platform + suffix)
                 + api.platform.name(platform)
                 + api.git.get_remote_branch_head("git ls-remote", revision)
-                + api.properties(platform=platform + "-amd64", branch=branch)
+                + api.properties(platform=platform + "-amd64", ref=ref)
                 + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
             )
         yield (
             api.status_check.test("linux_arm64" + suffix)
             + api.platform.name("linux")
             + api.git.get_remote_branch_head("git ls-remote", revision)
-            + api.properties(platform="linux-arm64", branch=branch)
+            + api.properties(platform="linux-arm64", ref=ref)
             + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
         )
