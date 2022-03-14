@@ -21,6 +21,7 @@ def RunSteps(api):
     api.submodule_update.integration_update(
         "integration update",
         api.path["start_dir"].join("integration_inputs.json"),
+        no_commit=True,
     )
 
 

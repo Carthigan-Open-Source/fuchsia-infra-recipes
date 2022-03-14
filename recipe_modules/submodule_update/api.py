@@ -12,7 +12,7 @@ class SubmoduleUpdateApi(recipe_api.RecipeApi):
 
     # Tool location: google3/turquoise/infra/foundation/go/submodule_update/
 
-    def integration_update(self, step_name, json_input):
+    def integration_update(self, step_name, json_input, no_commit=False):
         """Find submodules that need updating.
 
         Args:
@@ -32,6 +32,8 @@ class SubmoduleUpdateApi(recipe_api.RecipeApi):
             "-json-output",
             self.m.json.output(),
         ]
+        if no_commit:
+            args.append("-no-commit")
         return self._run(step_name, args).json.output
 
     def submodule_update(self, step_name, json_input):

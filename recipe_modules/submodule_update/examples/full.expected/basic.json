@@ -102,7 +102,8 @@
       "-json-input",
       "[START_DIR]/integration_inputs.json",
       "-json-output",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "-no-commit"
     ],
     "name": "integration update",
     "~followup_annotations": [
