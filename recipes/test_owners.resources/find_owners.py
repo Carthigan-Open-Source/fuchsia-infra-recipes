@@ -63,6 +63,7 @@ def find_owners(test_manifest_path):
                 "test_name": test_name,
                 "owners": owners,
                 "bug_components": bug_components,
+                "gn_label": gn_label,
             }
         )
 
