@@ -661,7 +661,7 @@
     "name": "load packer source image json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@packer-source-image.json@{@@@",
-      "@@@STEP_LOG_LINE@packer-source-image.json@  \"debian-9\": \"old\"@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@  \"bar\": \"old\"@@@",
       "@@@STEP_LOG_LINE@packer-source-image.json@}@@@",
       "@@@STEP_LOG_END@packer-source-image.json@@@"
     ]
@@ -791,8 +791,8 @@
       "compute",
       "images",
       "describe-from-family",
-      "debian-9",
-      "--project=debian-cloud",
+      "bar",
+      "--project=foo",
       "--format=json"
     ],
     "luci_context": {
@@ -807,7 +807,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get latest image for debian-cloud/debian-9",
+    "name": "get latest image for foo/bar",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -816,7 +816,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Unable to find image for debian-9"
+      "humanReason": "Unable to find image for bar"
     },
     "name": "$result"
   }

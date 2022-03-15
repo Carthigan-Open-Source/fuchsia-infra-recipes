@@ -31,14 +31,8 @@ PROPERTIES = {
     ),
 }
 
-FAMILY_TO_PROJECT = {
-    "debian-9": "debian-cloud",
-    "debian-11": "debian-cloud",
-    "windows-2019-for-containers": "windows-cloud",
-}
 
-
-def RunSteps(api, repo, dry_run):
+def RunSteps(api, repo, project, dry_run):
     salt_path, revision = api.git.checkout_from_build_input(repo)
 
     # Get a short revision, image names must be < 64 characters
@@ -59,7 +53,6 @@ def RunSteps(api, repo, dry_run):
 
     commit_message = "Rolling Salt Packer Base Images:\n\n"
     for family, old_image in source_image.items():
-        project = FAMILY_TO_PROJECT[family]
         result = api.gcloud(
             "compute",
             "images",
@@ -107,13 +100,13 @@ def GenTests(api):
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.buildbucket_util.test("update", git_repo=repo)
-        + api.properties(repo=repo, dry_run=False)
+        + api.properties(repo=repo, project="foo", dry_run=False)
         + api.step_data(
             "load packer source image json",
-            api.file.read_json(json_content={"debian-9": "old"}),
+            api.file.read_json(json_content={"bar": "old"}),
         )
         + api.step_data(
-            "get latest image for debian-cloud/debian-9",
+            "get latest image for foo/bar",
             stdout=api.json.output({"name": "new"}),
             retcode=0,
         )
@@ -122,14 +115,12 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("get_latest_failure", status="failure", git_repo=repo)
-        + api.properties(repo=repo, dry_run=False)
+        + api.properties(repo=repo, project="foo", dry_run=False)
         + api.step_data(
             "load packer source image json",
-            api.file.read_json(json_content={"debian-9": "old"}),
+            api.file.read_json(json_content={"bar": "old"}),
         )
         + api.step_data(
-            "get latest image for debian-cloud/debian-9",
-            stdout=api.json.output({}),
-            retcode=1,
+            "get latest image for foo/bar", stdout=api.json.output({}), retcode=1
         )
     )
