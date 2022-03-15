@@ -37,20 +37,15 @@ PROPERTIES = {
         help="Git repository URL",
         default="https://fuchsia.googlesource.com/third_party/qemu",
     ),
-    "branch": Property(kind=str, help="Git branch", default="refs/heads/main"),
-    # TODO(joshuaseaton): default to "refs/heads/main" after the
-    # soft-transition from `branch` to `ref` is complete.
-    "ref": Property(kind=str, help="Git ref", default=None),
+    # TODO(fxbug.dev/94023): Default to "refs/tags/v6.2".
+    "ref": Property(kind=str, help="Git ref", default="refs/heads/main"),
     "revision": Property(kind=str, help="Revision", default=None),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "prod": Property(kind=bool, help="Whether to do production build", default=True),
 }
 
 
-def RunSteps(api, repository, branch, ref, revision, platform, prod):
-    # TODO(joshuaseaton): Transition builders over from using `branch` to `ref`.
-    ref = ref or branch
-
+def RunSteps(api, repository, ref, revision, platform, prod):
     # TODO(fxbug.dev/94023): temporary means to switch on whether we are
     # attempting to build v6.2.
     upstream = (ref != "refs/heads/main") and not revision
