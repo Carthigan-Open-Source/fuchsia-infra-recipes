@@ -661,7 +661,7 @@
     "name": "load packer source image json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@packer-source-image.json@{@@@",
-      "@@@STEP_LOG_LINE@packer-source-image.json@  \"bar\": \"old\"@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@  \"debian-9\": \"old\"@@@",
       "@@@STEP_LOG_LINE@packer-source-image.json@}@@@",
       "@@@STEP_LOG_END@packer-source-image.json@@@"
     ]
@@ -791,8 +791,8 @@
       "compute",
       "images",
       "describe-from-family",
-      "bar",
-      "--project=foo",
+      "debian-9",
+      "--project=debian-cloud",
       "--format=json"
     ],
     "luci_context": {
@@ -807,7 +807,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get latest image for foo/bar",
+    "name": "get latest image for debian-cloud/debian-9",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"name\": \"new\"@@@",
@@ -823,7 +823,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n    \"bar\": \"new\"\n}",
+      "{\n    \"debian-9\": \"new\"\n}",
       "[START_DIR]/fuchsia-infra-salt/starlark/packer-source-image.json"
     ],
     "infra_step": true,
@@ -842,7 +842,7 @@
     "name": "update packer source image template",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@packer-source-image.json@{@@@",
-      "@@@STEP_LOG_LINE@packer-source-image.json@    \"bar\": \"new\"@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@    \"debian-9\": \"new\"@@@",
       "@@@STEP_LOG_LINE@packer-source-image.json@}@@@",
       "@@@STEP_LOG_END@packer-source-image.json@@@"
     ]
@@ -1163,7 +1163,7 @@
       "git",
       "commit",
       "-m",
-      "Rolling Salt Packer Base Images:\n\nbar: old -> new\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "Rolling Salt Packer Base Images:\n\ndebian-9: old -> new\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
