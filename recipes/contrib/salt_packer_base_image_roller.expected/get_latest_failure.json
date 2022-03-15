@@ -661,7 +661,10 @@
     "name": "load packer source image json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@packer-source-image.json@{@@@",
-      "@@@STEP_LOG_LINE@packer-source-image.json@  \"bar\": \"old\"@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@  \"bar\": {@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@    \"image\": \"old\",@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@    \"project\": \"foo\"@@@",
+      "@@@STEP_LOG_LINE@packer-source-image.json@  }@@@",
       "@@@STEP_LOG_LINE@packer-source-image.json@}@@@",
       "@@@STEP_LOG_END@packer-source-image.json@@@"
     ]
