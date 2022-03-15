@@ -643,7 +643,7 @@
       "/path/to/tmp/json",
       "glob",
       "[START_DIR]/fuchsia-infra-salt",
-      "*_test.star"
+      "**/*_test.star"
     ],
     "infra_step": true,
     "luci_context": {

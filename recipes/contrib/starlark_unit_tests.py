@@ -41,7 +41,7 @@ def RunSteps(api, repo):
         ).stdout.rstrip()
 
     test_paths = api.file.glob_paths(
-        "find starlark unit tests", git_path, "*" + TEST_SUFFIX
+        "find starlark unit tests", git_path, "**/*" + TEST_SUFFIX
     )
     for test_path in test_paths:
         test_name = api.path.basename(test_path)
