@@ -875,7 +875,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nshift\nexec [START_DIR]/cipd/usr/bin/aarch64-linux-gnu-python3.8-config \"$@\"\n",
+      "#!/bin/sh\nshift\nexec [START_DIR]/cipd/usr/bin/aarch64-linux-gnu-python3.8-config --embed \"$@\"\n",
       "[START_DIR]/cipd/bin/python-config-wrapper"
     ],
     "infra_step": true,
@@ -895,7 +895,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@python-config-wrapper@#!/bin/sh@@@",
       "@@@STEP_LOG_LINE@python-config-wrapper@shift@@@",
-      "@@@STEP_LOG_LINE@python-config-wrapper@exec [START_DIR]/cipd/usr/bin/aarch64-linux-gnu-python3.8-config \"$@\"@@@",
+      "@@@STEP_LOG_LINE@python-config-wrapper@exec [START_DIR]/cipd/usr/bin/aarch64-linux-gnu-python3.8-config --embed \"$@\"@@@",
       "@@@STEP_LOG_END@python-config-wrapper@@@"
     ]
   },

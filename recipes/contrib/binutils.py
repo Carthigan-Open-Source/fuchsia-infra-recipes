@@ -206,7 +206,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
                 python_wrapper_path,
                 """#!/bin/sh
 shift
-exec %s "$@"
+exec %s --embed "$@"
 """
                 % cipd_dir.join(
                     "usr",
