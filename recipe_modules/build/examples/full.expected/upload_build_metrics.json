@@ -2550,27 +2550,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
-      "fuchsia-infra.artifacts.builds_beta",
-      "{\"arch\": \"x64\", \"board\": \"boards/x64.gni\", \"bucket\": \"luci.fuchsia.ci\", \"build_id\": 8945511751514863184, \"builder\": \"builder\", \"channel\": [\"\"], \"datetime\": \"2018-05-25 23:50:17\", \"gitiles_commit\": [\"2d72510e447ab60a9728aeea2362d8be2cbd7789\"], \"product\": \"products/core.gni\", \"repo\": \"fuchsia\", \"start_time\": \"1970-01-01 00:00:00\"}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "add table row: fuchsia-infra/artifacts/builds_beta"
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/not-default/linux_x64/testsharder",
       "-build-dir",
       "[START_DIR]/out/not-default",

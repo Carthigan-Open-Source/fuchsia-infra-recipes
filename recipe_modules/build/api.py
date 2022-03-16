@@ -1337,31 +1337,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             namespace=build_id,
         )
 
-        # Upload a new table row describing this particular build. Other tables' rows
-        # are linked into this table using the build id as a foreign key.
-        builds_entry = {
-            "bucket": self.m.buildbucket.bucket_v1,
-            "builder": self.m.buildbucket.builder_name,
-            "build_id": self.m.buildbucket.build.id,
-            "gitiles_commit": [self.m.buildbucket.gitiles_commit.id],
-            "datetime": str(self.m.buildbucket.build.create_time.ToDatetime()),
-            "start_time": str(self.m.buildbucket.build.start_time.ToDatetime()),
-            "repo": self.m.buildbucket.build_input.gitiles_commit.project,
-            "arch": build_results.set_metadata.target_arch,
-            "product": build_results.set_metadata.product,
-            "board": build_results.set_metadata.board,
-            "channel": [""],
-        }
-
-        self.m.bqupload.insert(
-            step_name="add table row: %s/%s/builds_beta"
-            % (BIGQUERY_PROJECT, BIGQUERY_ARTIFACTS_DATASET),
-            project=BIGQUERY_PROJECT,
-            dataset=BIGQUERY_ARTIFACTS_DATASET,
-            table="builds_beta",
-            rows=[builds_entry],
-        )
-
     def _upload_binary_sizes(self, build_results):
         """Uploads size checks to BigQuery.
 
