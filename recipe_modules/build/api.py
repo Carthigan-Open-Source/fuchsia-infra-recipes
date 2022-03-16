@@ -1402,6 +1402,25 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             rows=rows,
         )
 
+        # TODO(fxbug.dev/95609): Consider only uploading to ResultDB, stop
+        # uploading to BigQuery.
+        try:
+            self.m.resultdb.upload_invocation_artifacts(
+                {
+                    "binary_sizes.json": {
+                        "content_type": "application/json",
+                        # We need to encode() because the resultdb module requires
+                        # bytes, not str.
+                        "contents": self.m.json.dumps(
+                            build_results._binary_sizes
+                        ).encode(),
+                    },
+                },
+                step_name="upload binary sizes to resultdb",
+            )
+        except Exception:  # pragma: no cover
+            pass  # TODO(fxbug.dev/95609): Make failures blocking.
+
     def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):
         """Runs the blobstats command and uploads the output files to GCS."""
         dir_name = "blobstats"
