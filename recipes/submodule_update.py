@@ -11,8 +11,10 @@ from PB.go.chromium.org.luci.buildbucket.proto import common
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/submodule_update",
@@ -21,6 +23,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -54,7 +57,9 @@ def RunSteps(api, props):
         with api.context(checkout.root_dir.join("integration")):
             author_name = api.git.get_author_name(commit=revision)
             author_email = api.git.get_author_email(commit=revision)
-            message = api.git.get_commit_message(commit=revision)
+            message = api.git.get_commit_message(
+                commit=revision, step_name="get commit message"
+            )
 
     with api.step.nest("checkout super project"):
         superproject_path, _ = api.git.checkout(
@@ -82,25 +87,67 @@ def RunSteps(api, props):
     # Calls the submodule_update tool integration update.
     # TODO(yupingz): returns a json file with submodules needed for updates.
     api.submodule_update.integration_update(
-        "integration update", api.json.input(inputs)
+        "integration update", api.json.input(inputs), no_commit=True
     )
 
+    # Differentiate integration roll from superproject roll.
+    superproject_message = message
+    if message.startswith("[roll]"):
+        superproject_message.replace("[roll]", "[superproject]", 1)
+
     with api.context(cwd=superproject_path):
-        api.git.push("HEAD:refs/heads/main", dryrun=props.dry_run)
+        change = api.auto_roller.attempt_roll(
+            api.gerrit.host_from_remote_url(props.remote),
+            gerrit_project=props.project,
+            repo_dir=superproject_path,
+            commit_message=superproject_message,
+            # TODO(yupingz): Add force submit option.
+            # TODO(yupingz): for single commit, override author with original
+            # change's author.
+            author_override=None,
+            dry_run=props.dry_run,
+            raise_on_failure=False,
+            # TODO(yupingz): Add roller owners.
+            roller_owners=None,
+            # TODO(yupingz): Add upstream_ref to support other branches.
+            # Default: MAIN
+        )
+        return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):
-    properties = {
-        "manifest": "flower",
-        "remote": "https://fuchsia.googlesource.com/integration",
-        "superproject": "https://fuchsia.googlesource.com/superproject",
-    }
+    def properties(**kwargs):
+        props = {
+            "manifest": "flower",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "superproject": "https://fuchsia.googlesource.com/superproject",
+            "dry_run": False,
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    message_data = api.step_data(
+        "get commit message", api.raw_io.stream_output_text("[roll] roll change")
+    )
 
     yield (
         api.buildbucket_util.test("basic", repo="fuchsia")
-        + api.properties(**properties)
+        + properties()
         + api.post_process(post_process.MustRun, "print commit id")
         + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
+        + message_data
+        + api.auto_roller.success()
     )
 
-    yield api.buildbucket_util.test("push_change") + api.properties(**properties)
+    yield (
+        api.buildbucket_util.test("dry_run_success")
+        + properties(dry_run=True)
+        + api.step_data(
+            "git push",
+            stdout=api.raw_io.output_text(
+                "remote: Update redirected to refs/for/refs/heads/new-main"
+                "%l=Bot-Commit+1,l=Commit-Queue+2."
+            ),
+        )
+        + api.auto_roller.dry_run_success()
+    )
