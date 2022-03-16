@@ -855,6 +855,24 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia-infra-salt/gen.sh"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "regen starlark"
+  },
+  {
+    "cmd": [
       "git",
       "ls-files",
       "--modified",

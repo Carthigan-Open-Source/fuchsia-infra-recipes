@@ -78,6 +78,7 @@ def RunSteps(api, repo, dry_run):
         data=source_image,
         indent=4,
     )
+    api.step("regen starlark", [salt_path.join("gen.sh")])
 
     env = {
         # Disable update checks.
