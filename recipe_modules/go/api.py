@@ -7,7 +7,7 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.utils import cached_property
 
 GO_CIPD_PACKAGE = "infra/3pp/tools/go/${platform}"
-GO_CIPD_VERSION = "version:2@1.17.3"
+GO_CIPD_VERSION = "version:2@1.18"
 
 
 class GoApi(recipe_api.RecipeApi):
