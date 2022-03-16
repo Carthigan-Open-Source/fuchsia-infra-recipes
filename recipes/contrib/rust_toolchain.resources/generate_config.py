@@ -40,6 +40,9 @@ cflags = "{cflags}"
 cxxflags = "{cxxflags}"
 ldflags = "{ldflags}"
 use-libcxx = true
+# TODO(https://github.com/rust-lang/rust/issues/94983)
+# We shouldn't have to set this to false to enable statically linking libc++
+static-libstdcpp = false
 
 [build]
 target = [{target}]
@@ -91,7 +94,7 @@ def generate_config_toml(args):
         else "false",
         thinlto=str(args.thinlto).lower(),
         cflags="--sysroot=%s" % args.host_sysroot,
-        cxxflags="--sysroot=%s" % args.host_sysroot,
+        cxxflags="--sysroot=%s -stdlib=libc++" % args.host_sysroot,
         ldflags="--sysroot=%s" % args.host_sysroot
         + (
             " -L%s" % path.join(args.clang_prefix, "lib")
