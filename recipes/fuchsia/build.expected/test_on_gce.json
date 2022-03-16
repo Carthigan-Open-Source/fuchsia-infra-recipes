@@ -2518,7 +2518,7 @@
       }
     },
     "name": "upload build results.upload binary sizes to resultdb",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"binary_sizes.json\", \"contentType\": \"application/json\", \"contents\": \"eyJjb21wb25lbnQiOiAxfQ==\"}}]}",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"binary_sizes.json\", \"contentType\": \"text/plain\", \"contents\": \"eyJjb21wb25lbnQiOiAxfQ==\"}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -2528,7 +2528,7 @@
       "@@@STEP_LOG_LINE@json.input@    {@@@",
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
       "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"binary_sizes.json\", @@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"application/json\", @@@",
+      "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"text/plain\", @@@",
       "@@@STEP_LOG_LINE@json.input@        \"contents\": \"eyJjb21wb25lbnQiOiAxfQ==\"@@@",
       "@@@STEP_LOG_LINE@json.input@      }@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",

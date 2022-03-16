@@ -1408,7 +1408,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             self.m.resultdb.upload_invocation_artifacts(
                 {
                     "binary_sizes.json": {
-                        "content_type": "application/json",
+                        # TODO(olivernewman): We should ideally use
+                        # "application/json" here but ResultDB doesn't export
+                        # artifacts to BigQuery with that content type.
+                        "content_type": "text/plain",
                         # We need to encode() because the resultdb module requires
                         # bytes, not str.
                         "contents": self.m.json.dumps(
