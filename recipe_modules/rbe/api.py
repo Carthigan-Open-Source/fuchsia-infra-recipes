@@ -8,6 +8,74 @@ from recipe_engine import recipe_api
 from google.protobuf import json_format
 from PB.recipe_modules.fuchsia.rbe import rbe_metrics
 from PB.go.fuchsia.dev.foundry_x.re_client.api.stats import stats as stats_pb2
+from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
+
+RECLIENT_PKG = "infra/rbe/client/linux-amd64"
+RECLIENT_VERSION = "re_client_version:0.57.0.4865132-gomaip"
+LOGDUMP_BIN_NAME = "logdump"
+
+# Empirically chosen to avoid "request too large" errors.
+BQ_ROWS_BATCH_SIZE = 1000
+
+
+# Helper function to serialize protos to dictionary expected by BQ.
+#
+# json_format.MessageToDict converts proto maps to dicts, which are
+# incompatible with the corresponding BQ schema, so they are manually
+# converted to lists.
+def record_to_bq_dict(record):
+    def map_to_list(m):
+        return [{"key": k, "value": v} for k, v in sorted(m.items())]
+
+    def map_to_list_proto_val(m):
+        return [
+            {"key": k, "value": json_format.MessageToDict(v)}
+            for k, v in sorted(m.items())
+        ]
+
+    def rerun_metadata_map_to_list(dct, metadata):
+        for elm, data in zip(dct, metadata):
+            elm["output_file_digests"] = map_to_list(data.output_file_digests)
+            elm["output_directory_digests"] = map_to_list(data.output_directory_digests)
+            elm["event_times"] = map_to_list(data.event_times)
+
+    record_dict = json_format.MessageToDict(record, preserving_proto_field_name=True)
+
+    record_dict["command"]["platform"] = map_to_list(record.command.platform)
+    if "input" in record_dict["command"]:
+        record_dict["command"]["input"]["environment_variables"] = map_to_list(
+            record.command.input.environment_variables
+        )
+
+    record_dict["remote_metadata"]["event_times"] = map_to_list_proto_val(
+        record.remote_metadata.event_times
+    )
+    record_dict["remote_metadata"]["output_file_digests"] = map_to_list(
+        record.remote_metadata.output_file_digests
+    )
+    record_dict["remote_metadata"]["output_directory_digests"] = map_to_list(
+        record.remote_metadata.output_directory_digests
+    )
+    if "rerun_metadata" in record_dict["remote_metadata"]:
+        rerun_metadata_map_to_list(
+            record_dict["remote_metadata"]["rerun_metadata"],
+            record.remote_metadata.rerun_metadata,
+        )
+
+    record_dict["local_metadata"]["event_times"] = map_to_list_proto_val(
+        record.local_metadata.event_times
+    )
+    record_dict["local_metadata"]["environment"] = map_to_list(
+        record.local_metadata.environment
+    )
+    record_dict["local_metadata"]["labels"] = map_to_list(record.local_metadata.labels)
+    if "rerun_metadata" in record_dict["local_metadata"]:
+        rerun_metadata_map_to_list(
+            record_dict["local_metadata"]["rerun_metadata"],
+            record.local_metadata.rerun_metadata,
+        )
+
+    return record_dict
 
 
 class RbeApi(recipe_api.RecipeApi):
@@ -205,6 +273,13 @@ class RbeApi(recipe_api.RecipeApi):
                         )
 
                 self._upload_metrics(working_dir=working_dir)
+                try:
+                    self._upload_logs(working_dir=working_dir)
+                except Exception:
+                    lines = self.m.utils.traceback_format_exc().splitlines()
+                    self.m.step.empty("rbe log upload failure").presentation.logs[
+                        "exception"
+                    ] = lines
 
     def _upload_metrics(self, working_dir):
         if not (self.m.buildbucket.builder_name and self.m.buildbucket.build.id):
@@ -260,3 +335,52 @@ class RbeApi(recipe_api.RecipeApi):
         step_result.presentation.logs["json.output"] = self.m.json.dumps(
             bq_json_dict["stats"], indent=4
         ).splitlines()
+
+    def _upload_logs(self, working_dir):
+        if not (self.m.buildbucket.builder_name and self.m.buildbucket.build.id):
+            # Skip the upload if it does not have build input information.
+            return
+
+        logdump_path = self.m.cipd.ensure_tool(
+            RECLIENT_PKG,
+            RECLIENT_VERSION,
+            LOGDUMP_BIN_NAME,
+        )
+        cmd = [
+            logdump_path,
+            "--proxy_log_dir",
+            working_dir,
+            "--output_dir",
+            working_dir,
+        ]
+        self.m.step("convert reproxy command log to binary proto", cmd)
+
+        logs_bin_proto = self.m.path.join(working_dir, "reproxy_log.pb")
+        log_dump = self.m.file.read_proto(
+            "read {}".format(self.m.path.basename(logs_bin_proto).replace(".", "_")),
+            logs_bin_proto,
+            log_pb2.LogDump,
+            codec="BINARY",
+            include_log=False,
+            test_proto=log_pb2.LogDump(),
+        )
+
+        rows = [
+            {
+                "build_id": self.m.buildbucket.build.id,
+                "log": record_to_bq_dict(record),
+            }
+            for record in log_dump.records
+        ]
+        batches = (
+            rows[i : i + BQ_ROWS_BATCH_SIZE]
+            for i in range(0, len(rows), BQ_ROWS_BATCH_SIZE)
+        )
+        for i, batch in enumerate(batches):
+            self.m.bqupload.insert(
+                step_name="upload logs batch {} ({} rows)".format(i, len(batch)),
+                project="fuchsia-engprod-metrics-prod",
+                dataset="metrics",
+                table="rbe_client_command_logs",
+                rows=batch,
+            )

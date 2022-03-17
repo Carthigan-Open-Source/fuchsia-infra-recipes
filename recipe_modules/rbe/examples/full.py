@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 
 from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
+from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
+from PB.go.api.command import command as command_pb2
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -10,6 +12,7 @@ DEPS = [
     "fuchsia/rbe",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -36,7 +39,72 @@ def GenTests(api):
         ) + api.buildbucket.try_build(project="test", builder="test")
         return props
 
-    yield (api.status_check.test("basic") + rbe_properties())
+    yield (
+        api.status_check.test("basic")
+        + api.step_data(
+            "teardown remote execution.read reproxy_log_pb",
+            api.file.read_proto(
+                log_pb2.LogDump(
+                    records=[
+                        log_pb2.LogRecord(
+                            command=command_pb2.Command(
+                                exec_root="/path/to/root",
+                                platform={"a": "b", "c": "d"},
+                                input=command_pb2.InputSpec(
+                                    environment_variables={
+                                        "var1": "val1",
+                                        "var2": "val2",
+                                    },
+                                ),
+                            ),
+                            local_metadata=log_pb2.LocalMetadata(
+                                executed_locally=False,
+                                environment={"e": "f", "g": "h"},
+                                labels={"i": "j"},
+                                rerun_metadata=[
+                                    log_pb2.RerunMetadata(
+                                        output_file_digests={
+                                            "file1": "digest1",
+                                            "file2": "digest2",
+                                        },
+                                        output_directory_digests={
+                                            "dir1": "digest1",
+                                            "dir2": "digest2",
+                                        },
+                                    )
+                                ],
+                            ),
+                            remote_metadata=log_pb2.RemoteMetadata(
+                                cache_hit=True,
+                                num_input_files=42,
+                                output_file_digests={
+                                    "file1": "digest1",
+                                    "file2": "digest2",
+                                },
+                                output_directory_digests={
+                                    "dir1": "digest1",
+                                    "dir2": "digest2",
+                                },
+                                rerun_metadata=[
+                                    log_pb2.RerunMetadata(
+                                        output_file_digests={
+                                            "file1": "digest1",
+                                            "file2": "digest2",
+                                        },
+                                        output_directory_digests={
+                                            "dir1": "digest1",
+                                            "dir2": "digest2",
+                                        },
+                                    )
+                                ],
+                            ),
+                        ),
+                    ],
+                ),
+            ),
+        )
+        + rbe_properties()
+    )
 
     yield (
         api.status_check.test("start_rbe_failed", status="infra_failure")
@@ -46,4 +114,10 @@ def GenTests(api):
     yield (
         api.status_check.test("stop_rbe_failed", status="infra_failure")
         + api.step_data("teardown remote execution.stop reproxy", retcode=1)
+    )
+
+    yield (
+        api.status_check.test("read_log_proto_failure_does_not_block")
+        + api.step_data("teardown remote execution.read reproxy_log_pb", retcode=1)
+        + rbe_properties()
     )
