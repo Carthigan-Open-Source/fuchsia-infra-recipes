@@ -387,7 +387,6 @@ class _FuchsiaBuildResults(object):
             self._api.build._upload_build_results(
                 self, gcs_bucket, is_release_version, namespace, report_binary_sizes
             )
-        self._api.build._upload_package_snapshot(self, gcs_bucket, namespace)
 
     def upload_tracing_data(self, gcs_bucket, namespace):
         """Uploads GN and ninja tracing results for this build to GCS.
@@ -1314,28 +1313,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             + args,
             stdout=self.m.raw_io.output_text(),
         ).stdout
-
-    def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
-        assert gcs_bucket
-        snapshot_path = build_results.build_dir.join(
-            "obj", "build", "images", "system.snapshot"
-        )
-        if not self.m.path.exists(snapshot_path):
-            return
-
-        # Upload a system snapshot data to GCS.
-        snapshot = self.m.file.read_text("read package snapshot file", snapshot_path)
-        self.m.gsutil.upload_namespaced_file(
-            source=self.m.json.input(
-                {
-                    "build_id": self.m.buildbucket.build.id,
-                    "snapshot": snapshot,
-                }
-            ),
-            bucket=gcs_bucket,
-            subpath="system.snapshot.json",
-            namespace=build_id,
-        )
 
     def _upload_binary_sizes(self, build_results):
         """Uploads size checks to BigQuery.

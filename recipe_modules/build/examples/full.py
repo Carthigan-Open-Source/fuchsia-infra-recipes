@@ -374,17 +374,6 @@ def GenTests(api):
         + api.build.create_shards()
     )
 
-    # Test case for generating build traces and bloaty analysis
-    yield (
-        api.buildbucket_util.test("upload_build_metrics")
-        + api.path.exists(
-            api.path["start_dir"].join(
-                "out", "not-default", "obj", "build", "images", "system.snapshot"
-            )
-        )
-        + api.build.create_shards()
-    )
-
     # Test case for skipping blobstats uploading if the blobstats script fails.
     yield (
         api.buildbucket_util.test("blobstats_fails")
