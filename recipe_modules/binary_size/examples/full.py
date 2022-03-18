@@ -11,10 +11,16 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/json",
     "recipe_engine/path",
+    "recipe_engine/raw_io",
 ]
 
 
 def RunSteps(api):
+    binary_sizes_json_input = api.path["start_dir"].join("binary_sizes.json")
+    api.binary_size.check_budgets(
+        "check budgets",
+        binary_sizes_json_input,
+    )
     api.binary_size.diff_ci(
         "size diff against ci",
         "https://fuchsia.googlesource.com/project",
@@ -24,7 +30,7 @@ def RunSteps(api):
             bucket="ci",
             builder="size-builder",
         ),
-        api.path["start_dir"].join("binary_sizes.json"),
+        binary_sizes_json_input,
     )
 
 
@@ -51,6 +57,15 @@ def GenTests(api):
                     "baseline_build_id": 123456,
                 }
             ),
+        )
+    )
+
+    yield (
+        api.status_check.test("budget_checks_failed", status="failure")
+        + api.step_data(
+            "check budgets",
+            stderr=api.raw_io.output_text("componentA size exceeds budget by 8 bytes"),
+            retcode=1,
         )
     )
 

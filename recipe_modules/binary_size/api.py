@@ -16,6 +16,30 @@ class BinarySizeApi(recipe_api.RecipeApi):
     # https://fuchsia.googlesource.com/infra/infra/+/main/cmd/size_diff/ci.go.
     CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE = 2
 
+    def check_budgets(self, step_name, binary_sizes_json_input):
+        """Check if the input binary sizes object exceeds one or more budgets.
+
+        Args:
+            step_name (str): Name of the step.
+            binary_sizes_json_input (Path): Path for input binary sizes object
+              as JSON.
+
+        Raises:
+            StepFailure: one or more budgets were exceeded.
+        """
+        args = [
+            "budgets",
+            "-binary-sizes-json-input",
+            binary_sizes_json_input,
+        ]
+        step = self._run_size_check(
+            step_name, args, stderr=self.m.raw_io.output_text(), ok_ret="any"
+        )
+        if step.retcode:
+            step.presentation.status = self.m.step.FAILURE
+            step.presentation.logs["stderr"] = step.stderr
+            raise self.m.step.StepFailure("binary size checks failed: %s" % step.stderr)
+
     def diff_ci(
         self,
         step_name,
@@ -73,7 +97,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
         # best-effort as of now.
         step.presentation.properties["size_ci_build_not_successful"] = step.retcode == 2
         if step.retcode:
-            return
+            return None
         diff = step.json.output
         step.presentation.properties["size_creep_budget_exceeded"] = diff[
             "creep_budget_exceeded"
@@ -82,6 +106,15 @@ class BinarySizeApi(recipe_api.RecipeApi):
             build_id=diff["baseline_build_id"]
         )
         return diff
+
+    @cached_property
+    def _size_check_tool(self):
+        return self.m.ensure_tool(
+            "size_check", self.resource("size_check/tool_manifest.json")
+        )
+
+    def _run_size_check(self, step_name, args, **kwargs):
+        return self.m.step(step_name, [self._size_check_tool] + args, **kwargs)
 
     @cached_property
     def _size_diff_tool(self):
