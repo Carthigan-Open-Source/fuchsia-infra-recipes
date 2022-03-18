@@ -1,0 +1,195 @@
+[
+  {
+    "cmd": [],
+    "name": "build",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
+      "@@@STEP_LOG_END@fint_params@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params_path@\"infra/specs/fint-params.textproto\"@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/infra/specs/fint-params.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read fint params",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@fint-params.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@fint-params.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_1/fint"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/fint_tmp_1/fint",
+      "set",
+      "-static",
+      "[START_DIR]/infra/specs/fint-params.textproto",
+      "-context",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.gn gen",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@run by `fint set`@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read fint set artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"board\": \"boards/x64.gni\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"optimize\": \"debug\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"product\": \"products/core.gni\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"target_arch\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"variants\": [@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@      \"asan\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    ]@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  },@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"use_goma\": true@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
+      "@@@STEP_LOG_END@set_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/tool_paths.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read tool_paths manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  },@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/other_foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "tool_paths.json contains multiple ('foo', 'x64', 'linux') entries, paths are 'linux_x64/foo' and 'linux_x64/other_foo'"
+    },
+    "name": "$result"
+  }
+]

@@ -486,7 +486,7 @@ class _GNResults(object):
         """
         os = os or self._api.platform.name
         try:
-            tool = self._tools[name, cpu, os]
+            tool_relpath = self._tools[name, cpu, os]
         except KeyError:
             # If we're in recipe unit testing mode, just return some mock info
             # for the tool if it's not in tool_paths.json. Requiring that every
@@ -495,18 +495,17 @@ class _GNResults(object):
             # requires modifying the mock tool_paths.json. It would also
             # create much more noise in expectation files.
             if self._api.build._test_data.enabled and mock_for_tests:
-                tool = {"path": "%s_%s/%s" % (os, cpu, name)}
+                tool_relpath = "%s_%s/%s" % (os, cpu, name)
             else:
                 raise NoSuchTool(name, cpu, os)
 
-        relpath = tool["path"]
         try:
             return self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir.join(relpath))
+                self._api.path.realpath(self.build_dir.join(tool_relpath))
             )
         except ValueError:  # pragma: no cover
             raise self._api.step.StepFailure(
-                "Invalid path in tool_paths.json: %s" % relpath
+                "Invalid path in tool_paths.json: %s" % tool_relpath
             )
 
     @cached_property
@@ -521,10 +520,12 @@ class _GNResults(object):
         )
         for tool in tool_paths_manifest:
             key = (tool["name"], tool["cpu"], tool["os"])
-            assert key not in tools, (
-                "only one tool with (name, cpu, os) == (%s, %s, %s) is allowed" % key
-            )
-            tools[key] = tool
+            if key in tools:
+                raise self._api.step.StepFailure(
+                    "%s contains multiple %s entries, paths are %r and %r"
+                    % (TOOL_PATHS_JSON, key, tools[key], tool["path"])
+                )
+            tools[key] = tool["path"]
         return tools
 
     @cached_property

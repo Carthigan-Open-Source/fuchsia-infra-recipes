@@ -431,3 +431,26 @@ def GenTests(api):
         # The incremental cache should be cleared if the build fails.
         + api.step_data("build.ninja", retcode=1)
     )
+
+    yield (
+        api.buildbucket_util.test("duplicate_tool", status="failure")
+        + api.step_data(
+            "build.read tool_paths manifest",
+            api.file.read_json(
+                [
+                    {
+                        "name": "foo",
+                        "cpu": "x64",
+                        "os": "linux",
+                        "path": "linux_x64/foo",
+                    },
+                    {
+                        "name": "foo",
+                        "cpu": "x64",
+                        "os": "linux",
+                        "path": "linux_x64/other_foo",
+                    },
+                ]
+            ),
+        )
+    )
