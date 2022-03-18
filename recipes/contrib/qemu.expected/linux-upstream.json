@@ -39,7 +39,7 @@
       "ls-remote",
       "--tags",
       "https://fuchsia.googlesource.com/third_party/qemu",
-      "refs/tags/6.2"
+      "refs/tags/v6.2.0"
     ],
     "name": "git ls-remote",
     "timeout": 600.0
@@ -2250,11 +2250,18 @@
       "#!/bin/sh\nargs=(\"$@\")\nargs=(\"${args[@]/-lstdc++}\")\nexec [START_DIR]/cipd/bin/clang++ \"${args[@]}\"\n",
       "[TMP_BASE]/clang-wrapper.sh"
     ],
+    "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2278,11 +2285,18 @@
       "+x",
       "[TMP_BASE]/clang-wrapper.sh"
     ],
+    "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2297,6 +2311,8 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia-third_party-qemu/configure",
+      "--cc=[START_DIR]/cipd/bin/clang",
+      "--cxx=[TMP_BASE]/clang-wrapper.sh",
       "--disable-attr",
       "--disable-auth-pam",
       "--disable-bochs",
@@ -2339,6 +2355,7 @@
       "--disable-usb-redir",
       "--disable-vdi",
       "--disable-vhost-scsi",
+      "--disable-vhost-user",
       "--disable-vhost-vsock",
       "--disable-virtfs",
       "--disable-vnc-jpeg",
@@ -2348,9 +2365,12 @@
       "--disable-vvfat",
       "--disable-werror",
       "--disable-xen",
+      "--enable-fdt=git",
       "--enable-slirp=git",
+      "--meson=git",
+      "--ninja=[START_DIR]/cipd/ninja",
+      "--prefix=[START_DIR]/qemu/install",
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
-      "--cc=[START_DIR]/cipd/bin/clang",
       "--build=x86_64-linux-gnu",
       "--host=[]",
       "--extra-cflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
@@ -2358,13 +2378,7 @@
       "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -static-libstdc++ -Qunused-arguments",
       "--disable-gtk",
       "--enable-sdl",
-      "--enable-kvm",
-      "--cxx=[TMP_BASE]/clang-wrapper.sh",
-      "--disable-vhost-user",
-      "--enable-fdt=git",
-      "--meson=git",
-      "--ninja=[START_DIR]/cipd/ninja",
-      "--prefix=[START_DIR]/qemu/install"
+      "--enable-kvm"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
@@ -2385,34 +2399,6 @@
       ]
     },
     "name": "qemu.configure qemu",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "-j8"
-    ],
-    "cwd": "[START_DIR]/qemu/build",
-    "env": {
-      "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "NM": "[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static",
-      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
-      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "qemu.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2454,6 +2440,34 @@
       "@@@STEP_LOG_LINE@config-host.h@#define CONFIG_FOO@@@",
       "@@@STEP_LOG_LINE@config-host.h@#undef CONFIG_BAR@@@",
       "@@@STEP_LOG_END@config-host.h@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/qemu/build",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "qemu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2735,7 +2749,7 @@
       "-hash-algo",
       "sha256",
       "-ref",
-      "experimental",
+      "latest",
       "-tag",
       "git_revision:deadbeef",
       "-metadata",

@@ -37,8 +37,7 @@ PROPERTIES = {
         help="Git repository URL",
         default="https://fuchsia.googlesource.com/third_party/qemu",
     ),
-    # TODO(fxbug.dev/94023): Default to "refs/tags/v6.2".
-    "ref": Property(kind=str, help="Git ref", default="refs/heads/main"),
+    "ref": Property(kind=str, help="Git ref", default="refs/tags/v6.2.0"),
     "revision": Property(kind=str, help="Revision", default=None),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "prod": Property(kind=bool, help="Whether to do production build", default=True),
@@ -46,10 +45,6 @@ PROPERTIES = {
 
 
 def RunSteps(api, repository, ref, revision, platform, prod):
-    # TODO(fxbug.dev/94023): temporary means to switch on whether we are
-    # attempting to build v6.2.
-    upstream = (ref != "refs/heads/main") and not revision
-
     api.goma.ensure()
 
     if not revision:
@@ -57,7 +52,8 @@ def RunSteps(api, repository, ref, revision, platform, prod):
             revision = api.git.get_remote_tag(
                 repository, ref, step_name="git ls-remote"
             )
-        else:
+        else:  # pragma: no cover
+            # TODO(fxbug.dev/94023): remove pragma.
             revision = api.git.get_remote_branch_head(
                 repository, ref, step_name="git ls-remote"
             )
@@ -191,9 +187,7 @@ def RunSteps(api, repository, ref, revision, platform, prod):
             build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
         with api.step.nest("qemu"):
-            build_qemu(
-                api, cipd_dir, target_platform, host_platform, revision, prod, upstream
-            )
+            build_qemu(api, cipd_dir, target_platform, host_platform, revision, prod)
 
 
 def platform_sysroot(api, cipd_dir, platform):
@@ -567,7 +561,7 @@ glib_cv_uscore=no
         api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
 
 
-def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
+def build_qemu(api, cipd_dir, platform, host, revision, prod):
     repository = "https://fuchsia.googlesource.com/third_party/qemu"
     src_dir, revision = api.git.checkout(repository, ref=revision, submodules=True)
     build_dir = api.path["start_dir"].join("qemu", "build")
@@ -583,7 +577,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
 
     extra_options = {
         "linux": [
-            "--cc=%s" % cipd_dir.join("bin", "clang"),
             "--build=%s" % PLATFORM_TO_TRIPLE[host],
             "--host=%s" % target,
             "--extra-cflags=%s" % " ".join(sysroot + opt + target),
@@ -600,7 +593,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
             "--enable-kvm",
         ],
         "mac": [
-            "--cc=%s" % cipd_dir.join("bin", "clang"),
+            "--objcc=%s" % cipd_dir.join("bin", "clang"),
             "--enable-cocoa",
             "--extra-cflags=%s" % " ".join(sysroot + target),
             "--extra-cxxflags=%s" % " ".join(sysroot + target),
@@ -611,39 +604,8 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
         ],
     }[platform.split("-")[0]]
 
-    # TODO(fxbug.dev/94023): Once we bump the minimum supported version past
-    # 6.2, inline the first branch's options into the configure step's
-    # arguments and delete the second branch.
-    if upstream:
-        if platform != host:
-            extra_options.append("--cross-prefix=")
-        if platform.startswith("mac"):
-            extra_options.append("--objcc=%s" % cipd_dir.join("bin", "clang"))
-        extra_options.extend(
-            [
-                # See function docstring for justification and associated bug.
-                "--cxx=%s" % wrap_clang(api, cipd_dir.join("bin", "clang++")),
-                "--disable-vhost-user",
-                "--enable-fdt=git",  # Build libfdt from scratch.
-                "--meson=git",  # Build meson from scratch.
-                "--ninja=%s" % cipd_dir.join("ninja"),
-                "--prefix=%s" % install_dir,
-            ]
-        )
-    else:
-        if platform.startswith("linux"):
-            # Later removed, with this as the default behaviour.
-            extra_options.append("--disable-x11")
-        extra_options.extend(
-            [
-                "--cxx=%s" % cipd_dir.join("bin", "clang++"),
-                "--disable-libxml2",  # Later removed, with this as the default behaviour.
-                "--disable-sheepdog",  # Sheepdog was removed in 6.0.
-                "--disable-tasn1",  # Later removed, with this as the default behaviour.
-                "--disable-tcmalloc",  # Later removed, with this as the default behaviour.
-                "--without-system-fdt",  # Replaced with --enable-fdt=git.
-            ]
-        )
+    if platform != host:
+        extra_options.append("--cross-prefix=")
 
     # NOTE: We don't want to pass --static to configure since we still link libc
     # as a shared library, but we want everything else to use static linking.
@@ -664,7 +626,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
     # https://patchwork.kernel.org/project/qemu-devel/patch/20220215080307.69550-3-f4bug@amsat.org/
     # is mainlined. "OBJCFLAGS" is something known by meson itself, but not the
     # QEMU project.
-    if upstream and platform.startswith("mac"):
+    if platform.startswith("mac"):
         variables.update({"OBJCFLAGS": " ".join(sysroot)})
 
     with api.context(cwd=build_dir, env=variables):
@@ -672,6 +634,9 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
             "configure qemu",
             [
                 src_dir.join("configure"),
+                "--cc=%s" % cipd_dir.join("bin", "clang"),
+                # See function docstring for justification and associated bug.
+                "--cxx=%s" % wrap_clang(api, cipd_dir.join("bin", "clang++")),
                 "--disable-attr",
                 "--disable-auth-pam",
                 "--disable-bochs",
@@ -714,6 +679,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
                 "--disable-usb-redir",
                 "--disable-vdi",
                 "--disable-vhost-scsi",
+                "--disable-vhost-user",
                 "--disable-vhost-vsock",
                 "--disable-virtfs",
                 "--disable-vnc-jpeg",
@@ -723,34 +689,29 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
                 "--disable-vvfat",
                 "--disable-werror",
                 "--disable-xen",
+                "--enable-fdt=git",  # Build libfdt from scratch.
                 "--enable-slirp=git",  # Use slirp built from source, not system one
+                "--meson=git",  # Build meson from scratch.
+                "--ninja=%s" % cipd_dir.join("ninja"),
+                "--prefix=%s" % install_dir,
                 "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
             ]
             + extra_options,
         )
 
-        api.step("build", ["make", "-j%d" % api.platform.cpu_count])
-
         # config-host.h is a generated header consisting of #-defines detailing
         # configuration settings, including whether certain features are
         # enabled. It serves as an important diagnostic.
-        #
-        # TODO(fxbug.dev/94023): Once the minimal supported version is bumped
-        # move this step immediately after the" configure" step; in the Make
-        # build this file is generated by `make`, while in the Meson build it
-        # is generated by `configure`.
         api.file.read_text(
             "config-host.h",
             build_dir.join("config-host.h"),
             test_data="#pragma once\n#define CONFIG_FOO\n#undef CONFIG_BAR",
         )
 
-        api.step(
-            "install",
-            ["make", "install"] + ([] if upstream else ["DESTDIR=%s" % install_dir]),
-        )
+        api.step("build", ["make", "-j%d" % api.platform.cpu_count])
+        api.step("install", ["make", "install"])
 
-        if platform == host and upstream:
+        if platform == host:
             api.step("run unit tests", ["make", "check"])
 
     qemu_version = api.file.read_text(
@@ -769,7 +730,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod, upstream):
             install_dir,
             search_tag={"git_revision": revision},
             repository=repository,
-            refs=("experimental",) if upstream else ("latest",),
+            refs=("latest",),
         )
 
 
@@ -798,23 +759,21 @@ exec %s "${args[@]}"
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
-    # TODO(fxbug.dev/94023): delete outer loop once the minimal supported
-    # version is >= v6.2.
-    for upstream in [True, False]:
-        suffix = "-upstream" if upstream else ""
-        ref = "refs/tags/6.2" if upstream else "refs/heads/main"
-        for platform in ["linux", "mac"]:
-            yield (
-                api.status_check.test(platform + suffix)
-                + api.platform.name(platform)
-                + api.git.get_remote_branch_head("git ls-remote", revision)
-                + api.properties(platform=platform + "-amd64", ref=ref)
-                + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
-            )
+    # TODO(fxbug.dev/94023): Loop over refs = ["refs/tags/6.2.0", "refs/heads/main"]
+    # and drop the "-upstream" suffix below.
+    ref = "refs/tags/v6.2.0"
+    for platform in ["linux", "mac"]:
         yield (
-            api.status_check.test("linux_arm64" + suffix)
-            + api.platform.name("linux")
+            api.status_check.test(platform + "-upstream")
+            + api.platform.name(platform)
             + api.git.get_remote_branch_head("git ls-remote", revision)
-            + api.properties(platform="linux-arm64", ref=ref)
+            + api.properties(platform=platform + "-amd64", ref=ref)
             + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
         )
+    yield (
+        api.status_check.test("linux_arm64-upstream")
+        + api.platform.name("linux")
+        + api.git.get_remote_branch_head("git ls-remote", revision)
+        + api.properties(platform="linux-arm64", ref=ref)
+        + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
+    )
