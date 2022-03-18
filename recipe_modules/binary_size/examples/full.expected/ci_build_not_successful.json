@@ -11,7 +11,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::size_diff]/resources/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::binary_size]/resources/size_diff/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -97,26 +97,10 @@
     ],
     "name": "size diff against ci",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"baseline_build_id\": 123456, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"component_diffs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"baseline_size\": 16, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"budget\": 48, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"budget_exceeded\": false, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"creep_budget\": 8, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"creep_budget_exceeded\": true, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"componentA\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"size\": 32, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"size_diff\": 16@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"creep_budget_exceeded\": true@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@ci_build@https://cr-buildbucket.appspot.com/build/123456@@@",
-      "@@@SET_BUILD_PROPERTY@size_ci_build_not_successful@false@@@",
-      "@@@SET_BUILD_PROPERTY@size_creep_budget_exceeded@true@@@"
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@SET_BUILD_PROPERTY@size_ci_build_not_successful@true@@@"
     ]
   },
   {

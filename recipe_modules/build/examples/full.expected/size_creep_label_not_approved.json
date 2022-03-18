@@ -2473,7 +2473,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::size_diff]/resources/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::binary_size]/resources/size_diff/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,

@@ -7,6 +7,7 @@ from PB.recipe_modules.fuchsia.build.properties import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/binary_size",
     "fuchsia/bqupload",
     "fuchsia/buildbucket_util",
     "fuchsia/cache",
@@ -17,7 +18,6 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/rbe",
     "fuchsia/recipe_testing",
-    "fuchsia/size_diff",
     "fuchsia/testsharder",
     "fuchsia/utils",
     "recipe_engine/buildbucket",

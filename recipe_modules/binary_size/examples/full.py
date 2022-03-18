@@ -7,7 +7,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 
 DEPS = [
-    "fuchsia/size_diff",
+    "fuchsia/binary_size",
     "fuchsia/status_check",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -15,7 +15,7 @@ DEPS = [
 
 
 def RunSteps(api):
-    api.size_diff.ci(
+    api.binary_size.diff_ci(
         "size diff against ci",
         "https://fuchsia.googlesource.com/project",
         "basecommit",

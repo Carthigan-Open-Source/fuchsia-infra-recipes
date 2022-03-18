@@ -316,7 +316,7 @@ class _FuchsiaBuildResults(object):
             StepFailure: One or more size creep budgets were exceeded.
         """
         with self._api.step.nest("check size creep") as presentation:
-            diff = self._api.size_diff.ci(
+            diff = self._api.binary_size.diff_ci(
                 "diff ci",
                 gitiles_remote,
                 base_commit,

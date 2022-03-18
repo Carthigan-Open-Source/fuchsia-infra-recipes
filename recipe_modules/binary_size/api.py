@@ -7,8 +7,8 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
-class SizeDiffApi(recipe_api.RecipeApi):
-    """APIs for computing binary size diffs."""
+class BinarySizeApi(recipe_api.RecipeApi):
+    """APIs for checking and diffing binary sizes."""
 
     # This exit code indicates that the CI build was not successful and thus the
     # the size diff could not be computed.
@@ -16,7 +16,7 @@ class SizeDiffApi(recipe_api.RecipeApi):
     # https://fuchsia.googlesource.com/infra/infra/+/main/cmd/size_diff/ci.go.
     CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE = 2
 
-    def ci(
+    def diff_ci(
         self,
         step_name,
         gitiles_remote,
@@ -65,7 +65,7 @@ class SizeDiffApi(recipe_api.RecipeApi):
             "-json-output",
             self.m.json.output(),
         ]
-        step = self._run(
+        step = self._run_size_diff(
             step_name, args, ok_ret=(0, self.CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE)
         )
         # If the size diff could not be computed, keep track of this as a
@@ -85,7 +85,9 @@ class SizeDiffApi(recipe_api.RecipeApi):
 
     @cached_property
     def _size_diff_tool(self):
-        return self.m.ensure_tool("size_diff", self.resource("tool_manifest.json"))
+        return self.m.ensure_tool(
+            "size_diff", self.resource("size_diff/tool_manifest.json")
+        )
 
-    def _run(self, step_name, args, **kwargs):
+    def _run_size_diff(self, step_name, args, **kwargs):
         return self.m.step(step_name, [self._size_diff_tool] + args, **kwargs)
