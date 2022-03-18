@@ -310,7 +310,7 @@ def postprocess_build(
                 api.cas_util.upload(tree.root)
 
     if spec.build.report_binary_sizes:
-        build_results.report_binary_sizes()
+        build_results.check_size_budgets()
     if spec.build.run_codesize:
         build_results.generate_codesize_report()
 

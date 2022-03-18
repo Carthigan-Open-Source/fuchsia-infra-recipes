@@ -283,10 +283,18 @@ class _FuchsiaBuildResults(object):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
 
-    def report_binary_sizes(self):
-        """Reports binary sizes as output property for consumption by Gerrit."""
-        with self._api.step.nest("report binary sizes") as presentation:
+    def check_size_budgets(self):
+        """Checks binary size budgets.
+
+        This will always set the binary_sizes output property for consumption by
+        Gerrit regardless of whether one or more budgets were exceeded.
+        """
+        with self._api.step.nest("check size budgets") as presentation:
             presentation.properties["binary_sizes"] = self._binary_sizes
+            self._api.binary_size.check_budgets(
+                "check",
+                self._api.json.input(self._binary_sizes),
+            )
 
     def check_size_creep(
         self,
