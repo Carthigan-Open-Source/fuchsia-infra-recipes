@@ -652,9 +652,7 @@ def RunSteps(
                         % (mode, cipd_dir.join("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
-                    + ["-D{STAGE2_}CMAKE_LINKER={ld}"]
-                    if not enable_lld
-                    else []
+                    + (["-D{STAGE2_}CMAKE_LINKER={ld}"] if not enable_lld else [])
                 )
             else:
                 options.extend(
