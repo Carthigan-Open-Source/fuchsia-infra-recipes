@@ -52,8 +52,7 @@ def RunSteps(api, repository, ref, revision, platform, prod):
             revision = api.git.get_remote_tag(
                 repository, ref, step_name="git ls-remote"
             )
-        else:  # pragma: no cover
-            # TODO(fxbug.dev/94023): remove pragma.
+        else:
             revision = api.git.get_remote_branch_head(
                 repository, ref, step_name="git ls-remote"
             )
@@ -759,21 +758,20 @@ exec %s "${args[@]}"
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
-    # TODO(fxbug.dev/94023): Loop over refs = ["refs/tags/6.2.0", "refs/heads/main"]
-    # and drop the "-upstream" suffix below.
-    ref = "refs/tags/v6.2.0"
-    for platform in ["linux", "mac"]:
+    for name, ref in {"tag": "refs/tags/v6.2.0", "branch": "refs/heads/main"}.items():
+        suffix = "-off-%s" % name
+        for platform in ["linux", "mac"]:
+            yield (
+                api.status_check.test(platform + "-amd64" + suffix)
+                + api.platform.name(platform)
+                + api.git.get_remote_branch_head("git ls-remote", revision)
+                + api.properties(platform=platform + "-amd64", ref=ref)
+                + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
+            )
         yield (
-            api.status_check.test(platform + "-upstream")
-            + api.platform.name(platform)
+            api.status_check.test("linux-arm64" + suffix)
+            + api.platform.name("linux")
             + api.git.get_remote_branch_head("git ls-remote", revision)
-            + api.properties(platform=platform + "-amd64", ref=ref)
+            + api.properties(platform="linux-arm64", ref=ref)
             + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
         )
-    yield (
-        api.status_check.test("linux_arm64-upstream")
-        + api.platform.name("linux")
-        + api.git.get_remote_branch_head("git ls-remote", revision)
-        + api.properties(platform="linux-arm64", ref=ref)
-        + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
-    )
