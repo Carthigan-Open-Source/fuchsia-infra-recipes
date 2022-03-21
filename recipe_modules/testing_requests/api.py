@@ -28,6 +28,10 @@ CATALYST_CIPD_REVISION = "git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293"
 GCSPROXY_CIPD_REVISION = "git_revision:9f8534bc114000de0b4e3a85738bcb0e7af06109"
 NSJAIL_CIPD_REVISION = "build_id:8840659429159557552"
 
+# The ffx-experiment-level that will enable all ffx features in botanist and
+# testrunner.
+FFX_MAX_EXPERIMENT_LEVEL = 2
+
 
 @attr.s
 class TaskRequester(object):
@@ -348,7 +352,9 @@ class TaskRequester(object):
                 ]
             )
 
-            if self._use_ffx or self._ffx_experiment_level > 0:
+            if (
+                is_emu_type and (self._use_ffx or self._ffx_experiment_level > 0)
+            ) or self._ffx_experiment_level == FFX_MAX_EXPERIMENT_LEVEL:
                 cmd.extend(["-ffx", "./ffx"])
                 if self._ffx_experiment_level > 0:
                     cmd.extend(

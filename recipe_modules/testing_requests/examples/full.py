@@ -63,6 +63,9 @@ PROPERTIES = {
         kind=list, help="kernel command-line arguments", default=[]
     ),
     "use_ffx": Property(kind=bool, help="Whether to enable using ffx", default=False),
+    "use_ffx_max": Property(
+        kind=bool, help="Whether to use the max ffx experiment level", default=False
+    ),
     "use_cas": Property(
         kind=bool,
         help="Whether to enable using CAS delivery of images and blobs",
@@ -84,6 +87,7 @@ def RunSteps(
     pool,
     product,
     use_ffx,
+    use_ffx_max,
     use_cas,
 ):
     unit_tests(api)
@@ -128,6 +132,11 @@ def RunSteps(
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
     api.artifacts.namespace = api.buildbucket_util.id
 
+    ffx_experiment_level = 0
+    if use_ffx:
+        ffx_experiment_level = 1
+    if use_ffx_max:
+        ffx_experiment_level = 2
     test_spec = Fuchsia.Test(
         pave=pave,
         pool=pool,
@@ -142,7 +151,7 @@ def RunSteps(
             machine_shape="n2-standard-4",
         ),
         use_ffx=use_ffx,
-        ffx_experiment_level=2 if use_ffx else 0,
+        ffx_experiment_level=ffx_experiment_level,
         use_cas=use_cas,
     )
 
@@ -309,7 +318,13 @@ def GenTests(api):
         variants=["host-asan", "asan"],
     )
 
-    yield test("aemu") + api.properties(**{"device_type": "AEMU", "use_ffx": True})
+    yield test("aemu_ffx") + api.properties(**{"device_type": "AEMU", "use_ffx": True})
+    yield test("device_ffx") + api.properties(
+        **{"device_type": "DEVICE TYPE", "use_ffx": True}
+    )
+    yield test("device_ffx_max_level") + api.properties(
+        **{"device_type": "DEVICE TYPE", "use_ffx_max": True}
+    )
 
     yield test("gce_not_enabled") + api.properties(
         **{"device_type": "GCE", "pool": "fuchsia.dev.tests"}
