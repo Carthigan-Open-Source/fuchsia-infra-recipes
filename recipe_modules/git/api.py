@@ -802,7 +802,15 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs
         )
 
-    def log(self, step_name="git log", directory=None, depth=10):
+    def log(
+        self,
+        step_name="git log",
+        directory=None,
+        depth=10,
+        fmt=None,
+        test_data="aabbccdd",
+        **kwargs
+    ):
         """Get git log.
 
         Args:
@@ -810,14 +818,24 @@ class GitApi(recipe_api.RecipeApi):
           directory (Path or None): Directory to run git log in. Defaults to
             cwd. TODO(atyfto): Move this to __call__.
           depth (int): Commit depth of log.
+          fmt (string): Format string to pass to '--pretty'.
         """
         args = []
         if directory:
             args += ["-C", directory]
         args += ["log", "-n", depth]
+        if fmt:
+            args += ["--pretty=%s" % fmt]
         # Raise the timeout if it takes more time, very long log requests could
         # take a while.
-        return self(step_name, *args, timeout=self.LOCAL_OPERATION_TIMEOUT)
+        return self(
+            step_name,
+            *args,
+            timeout=self.LOCAL_OPERATION_TIMEOUT,
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
+            **kwargs
+        )
 
     def push(
         self,

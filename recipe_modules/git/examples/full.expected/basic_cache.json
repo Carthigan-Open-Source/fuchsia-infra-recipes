@@ -1234,7 +1234,8 @@
       "foo/bar",
       "log",
       "-n",
-      "10"
+      "10",
+      "--pretty=%H"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git log",

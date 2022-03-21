@@ -215,7 +215,7 @@ def RunSteps(
         api.git.hash_object("foo")
 
         # Get log.
-        api.git.log(directory="foo/bar")
+        api.git.log(directory="foo/bar", fmt="%H")
 
         # Apply a patch.
         api.git.apply(patch=patch_file)
