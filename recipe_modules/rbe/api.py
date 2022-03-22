@@ -367,7 +367,8 @@ class RbeApi(recipe_api.RecipeApi):
 
         rows = [
             {
-                "build_id": self.m.buildbucket.build.id,
+                # Convert to str to avoid precision loss.
+                "build_id": str(self.m.buildbucket.build.id),
                 "log": record_to_bq_dict(record),
             }
             for record in log_dump.records
