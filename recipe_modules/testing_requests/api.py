@@ -610,14 +610,17 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             self.m.emu.is_emulator_type(shard.device_type) for shard in shards
         )
         if pave and has_emu_shard:
-            self.m.zbi.zbi_path = build_results.tool("zbi")
             zbi_path = build_results.build_dir.join(self._zbi_path(build_results))
-
-            self.m.zbi.copy_and_extend(
-                step_name="embed authorized key",
-                input_image=zbi_path,
-                output_image=zbi_path,
-                manifest={AUTHORIZED_KEY_PATH: build_results.authorized_key},
+            self.m.step(
+                "embed authorized key",
+                [
+                    build_results.tool("zbi"),
+                    "--output",
+                    self.m.raw_io.output_text(leak_to=zbi_path),
+                    zbi_path,
+                    "--entry",
+                    "%s=%s" % (AUTHORIZED_KEY_PATH, build_results.authorized_key),
+                ],
             )
 
         task_requester = self.get_task_requester(
