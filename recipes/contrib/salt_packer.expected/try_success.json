@@ -1287,6 +1287,7 @@
       "revision=",
       "[START_DIR]/fuchsia-infra-salt/packer/pass.packer.generated.json"
     ],
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "env": {
       "CHECKPOINT_DISABLE": "1",
       "PACKER_LOG": "1",
@@ -1329,6 +1330,7 @@
       "memory": 0,
       "net": 0
     },
+    "cwd": "[START_DIR]/fuchsia-infra-salt",
     "env": {
       "CHECKPOINT_DISABLE": "1",
       "PACKER_LOG": "1",

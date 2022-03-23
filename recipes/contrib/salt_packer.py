@@ -59,7 +59,7 @@ def RunSteps(api, repo, dry_run):
         "PACKER_NO_COLOR": "1",
     }
 
-    with api.context(env=env):
+    with api.context(env=env, cwd=salt_path):
         builds = []
         for template_path in template_paths:
             api.step(
