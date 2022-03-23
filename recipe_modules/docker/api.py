@@ -11,7 +11,7 @@ class DockerApi(recipe_api.RecipeApi):
     """Provides steps to connect and run Docker images."""
 
     def __init__(self, luci_context, *args, **kwargs):
-        super(DockerApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._luci_context = luci_context
 
     def __call__(self, *args, **kwargs):

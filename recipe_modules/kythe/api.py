@@ -9,7 +9,7 @@ class KytheApi(recipe_api.RecipeApi):
     """KytheApi provides support for extracting and uploading KZIPs using Kythe tools."""
 
     def __init__(self, *args, **kwargs):
-        super(KytheApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.kythe_dir = None
         self.kythe_libs_dir = None
 

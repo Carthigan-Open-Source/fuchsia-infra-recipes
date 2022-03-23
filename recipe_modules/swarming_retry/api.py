@@ -372,7 +372,7 @@ class Task(object):
 
 class TriggeredTask(Task):
     def __init__(self, request, api, **kwargs):
-        super(TriggeredTask, self).__init__(api, request.name, **kwargs)
+        super().__init__(api, request.name, **kwargs)
         self._request = request
 
     def launch(self, priority_boost_amount):
@@ -402,7 +402,7 @@ class TriggeredTask(Task):
 
 class LedTask(Task):
     def __init__(self, led_data, *args, **kwargs):
-        super(LedTask, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._led_data = led_data
 
         build = led_data.result.buildbucket.bbagent_args.build
@@ -450,7 +450,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     DEFAULT_MAX_ATTEMPTS = DEFAULT_MAX_ATTEMPTS
 
     def __init__(self, module_props, *args, **kwargs):
-        super(RetrySwarmingApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._task_ids_seen = set()
         self._aggressive_gc = module_props.get("aggressive_gc", False)
 

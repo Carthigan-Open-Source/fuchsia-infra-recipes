@@ -16,7 +16,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
     """API for using Windows SDK distributed via CIPD."""
 
     def __init__(self, sdk_dir, cipd_package, cipd_version, *args, **kwargs):
-        super(WindowsSDKApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._sdk_dir = sdk_dir
         self._cipd_package = cipd_package

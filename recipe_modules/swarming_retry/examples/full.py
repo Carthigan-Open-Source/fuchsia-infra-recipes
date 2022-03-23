@@ -75,7 +75,7 @@ class Task(swarming_retry_api.Task):
         """
 
         abort_early = kwargs.pop("abort_early", False)
-        super(Task, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._next_task_id = int(initial_task_id)
         self.abort_early_if_failed = abort_early
 
@@ -118,10 +118,10 @@ class LedTask(swarming_retry_api.LedTask):
         ir = api.led("get-builder", "project/bucket:builder")
         build_proto = ir.result.buildbucket.bbagent_args.build
         build_proto.infra.swarming.task_id = str(initial_task_id)
-        super(LedTask, self).__init__(ir, api=api, **kwargs)
+        super().__init__(ir, api=api, **kwargs)
 
     def launch(self, priority_boost_amount):
-        ret = super(LedTask, self).launch(priority_boost_amount)
+        ret = super().launch(priority_boost_amount)
 
         build_proto = self._led_data.result.buildbucket.bbagent_args.build
         cur_id = int(build_proto.infra.swarming.task_id)
@@ -142,7 +142,7 @@ class TriggeredTask(swarming_retry_api.TriggeredTask):
         request = api.swarming.task_request().with_name(name)
         request = request.with_slice(0, request[0].with_dimensions(**dimensions))
 
-        super(TriggeredTask, self).__init__(request, api, **kwargs)
+        super().__init__(request, api, **kwargs)
 
 
 # pylint: disable=invalid-name

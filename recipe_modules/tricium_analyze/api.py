@@ -141,7 +141,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     )
 
     def __init__(self, *args, **kwargs):
-        super(TriciumAnalyzeApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._ext_to_analyzers = {
             ".c": [self._ClangFormat, self._ClangTidy],

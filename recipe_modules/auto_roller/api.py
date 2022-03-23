@@ -183,7 +183,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def __init__(self, poll_interval_secs, poll_timeout_secs, *args, **kwargs):
         # poll_interval_secs and poll_timeout_secs are input properties which come
         # from __init__.PROPERTIES in this directory.
-        super(AutoRollerApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._poll_interval_secs = poll_interval_secs
         self._poll_timeout_secs = poll_timeout_secs
 

@@ -83,7 +83,7 @@ class RbeApi(recipe_api.RecipeApi):
     services via re-client/re-proxy."""
 
     def __init__(self, props, *args, **kwargs):
-        super(RbeApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._rbe_path = None
         self._config_path = None

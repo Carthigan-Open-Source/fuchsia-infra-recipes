@@ -17,7 +17,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
     """API for interacting with build and test artifacts."""
 
     def __init__(self, *args, **kwargs):
-        super(ArtifactsApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         # A GCS bucket (str) to which a package repository may be uploaded.
         self.gcs_bucket = None
         # A unique identifier (str) giving a namespace in the GCS bucket under

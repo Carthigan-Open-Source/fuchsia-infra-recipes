@@ -19,7 +19,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
     """APIs for running presubmit tests in external projects."""
 
     def __init__(self, *args, **kwargs):
-        super(PresubmitUtilApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.gerrit_host = None
         self.gerrit_project = None
 

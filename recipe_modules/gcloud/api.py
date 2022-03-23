@@ -11,7 +11,7 @@ class GCloudApi(recipe_api.RecipeApi):
     """GCloudApi provides support for common gcloud operations."""
 
     def __init__(self, *args, **kwargs):
-        super(GCloudApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.gcloud_patched = False
 
     @cached_property

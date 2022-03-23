@@ -11,7 +11,7 @@ class BigQueryApi(recipe_api.RecipeApi):
     """APIs for BigQuery."""
 
     def __init__(self, *args, **kwargs):
-        super(BigQueryApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.project = None
 
     def query(self, step_name, sql, json_output):

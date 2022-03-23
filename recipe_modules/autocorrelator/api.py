@@ -19,7 +19,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
     """APIs for finding correlations between failures in Fuchsia CI/CQ."""
 
     def __init__(self, props, *args, **kwargs):
-        super(AutocorrelatorApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.ci_bucket = props.ci_bucket
         self.ci_builder = props.ci_builder
         self.findings = []

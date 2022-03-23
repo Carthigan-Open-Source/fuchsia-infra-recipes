@@ -72,7 +72,7 @@ BUILD_FAILED_PROPERTY = "build_failed"
 
 class NoSuchTool(Exception):
     def __init__(self, name, cpu, os):
-        super(NoSuchTool, self).__init__(
+        super().__init__(
             "no such tool in %s: (name=%r, cpu=%r, os=%r)"
             % (TOOL_PATHS_JSON, name, cpu, os)
         )
@@ -669,7 +669,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     NoSuchTool = NoSuchTool
 
     def __init__(self, props, *args, **kwargs):
-        super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._clang_toolchain = props.clang_toolchain
         self._clang_toolchain_dir = ""
         self._gcc_toolchain = props.gcc_toolchain

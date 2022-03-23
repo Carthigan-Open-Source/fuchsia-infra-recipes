@@ -13,7 +13,7 @@ class SSOApi(recipe_api.RecipeApi):
     """API for SSO utility functions."""
 
     def __init__(self, props, *args, **kwargs):
-        super(SSOApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._hosts_to_configure_insteadof = props.hosts_to_configure_insteadof
         self._initialized = False
         self._configured = set()

@@ -267,7 +267,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         pass
 
     def __init__(self, props, *args, **kwargs):
-        super(CheckoutApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._presentation = None
         self._gitiles_commit = None
 

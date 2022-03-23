@@ -50,7 +50,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     """API for running tests and processing test results."""
 
     def __init__(self, props, *args, **kwargs):
-        super(RecipeTestingApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._recipe_depth = props.recipe_depth
         self.enabled = props.enabled
         self.max_build_age_seconds = int(datetime.timedelta(days=28).total_seconds())

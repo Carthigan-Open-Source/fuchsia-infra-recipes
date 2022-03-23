@@ -22,7 +22,7 @@ CQ_MESSAGE_TAGS = (
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def __init__(self, props, *args, **kwargs):
-        super(GerritAutoSubmitApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._gerrit_host = props.gerrit_host or "fuchsia-review.googlesource.com"
         self._auto_submit_label = props.auto_submit_label or "Fuchsia-Auto-Submit"
         self._tree_status_host = props.tree_status_host

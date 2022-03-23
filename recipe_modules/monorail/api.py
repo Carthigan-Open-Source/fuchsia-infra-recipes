@@ -10,9 +10,6 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 class MonorailApi(recipe_api.RecipeApi):
     """APIs for Monorail."""
 
-    def __init__(self, *args, **kwargs):
-        super(MonorailApi, self).__init__(*args, **kwargs)
-
     def file_bug(self, step_name, summary, description, components=(), labels=()):
         """File a new bug.
 

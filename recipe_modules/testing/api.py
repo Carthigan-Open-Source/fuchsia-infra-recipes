@@ -358,7 +358,7 @@ class Task(swarming_retry_api.TriggeredTask):
         retry_task_on_test_failure=False,
         **kwargs
     ):
-        super(Task, self).__init__(request, api, **kwargs)
+        super().__init__(request, api, **kwargs)
         self._orchestration_inputs = orchestration_inputs
         self._debug_symbol_url = debug_symbol_url
         self._retry_task_on_test_failure = retry_task_on_test_failure
@@ -385,7 +385,7 @@ class Task(swarming_retry_api.TriggeredTask):
         swarming_retry.Attempt to None so that the field will be set even if
         the attempt is not completed or the result processing fails.
         """
-        attempt = super(Task, self).launch(priority_boost_amount)
+        attempt = super().launch(priority_boost_amount)
         attempt.test_results = None
         return attempt
 

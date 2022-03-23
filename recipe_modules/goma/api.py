@@ -11,7 +11,7 @@ class GomaApi(recipe_api.RecipeApi):
     """GomaApi contains helper functions for using goma."""
 
     def __init__(self, props, *args, **kwargs):
-        super(GomaApi, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._is_local = bool(props.goma_dir)
         self._enable_arbitrary_toolchains = props.enable_arbitrary_toolchains

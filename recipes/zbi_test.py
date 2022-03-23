@@ -129,7 +129,7 @@ class Task(swarming_retry_api.TriggeredTask):
         **kwargs
     ):
         self._request = api.swarming.task_request().with_name(name)
-        super(Task, self).__init__(self._request, api, **kwargs)
+        super().__init__(self._request, api, **kwargs)
         self._checkout = build_results.checkout
         self._gn_results = build_results.gn_results
 

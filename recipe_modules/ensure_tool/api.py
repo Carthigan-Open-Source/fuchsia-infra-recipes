@@ -10,9 +10,6 @@ from PB.infra.tool_metadata import ToolMetadata
 class EnsureToolApi(recipe_api.RecipeApi):
     """APIs for ensuring prebuilt tools are fetched."""
 
-    def __init__(self, *args, **kwargs):
-        super(EnsureToolApi, self).__init__(*args, **kwargs)
-
     def get_tool_metadata(self, tool_name, manifest_path):
         """
         Read a tool manifest and return its path and version.
