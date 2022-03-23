@@ -129,7 +129,7 @@ class _FuchsiaBuildResults(object):
         return self.checkout.root_dir.join(CHECKOUT_PRIVATE_KEY)
 
     @cached_property
-    def _binary_sizes(self):
+    def binary_sizes(self):
         """The binary size report produced by the build.
 
         Returns:
@@ -290,10 +290,10 @@ class _FuchsiaBuildResults(object):
         Gerrit regardless of whether one or more budgets were exceeded.
         """
         with self._api.step.nest("check size budgets") as presentation:
-            presentation.properties["binary_sizes"] = self._binary_sizes
+            presentation.properties["binary_sizes"] = self.binary_sizes
             self._api.binary_size.check_budgets(
                 "check",
-                self._api.json.input(self._binary_sizes),
+                self._api.json.input(self.binary_sizes),
             )
 
     def check_size_creep(
@@ -333,7 +333,7 @@ class _FuchsiaBuildResults(object):
                     bucket=ci_bucket,
                     builder=ci_builder or self._api.buildbucket.build.builder.builder,
                 ),
-                self._api.json.input(self._binary_sizes),
+                self._api.json.input(self.binary_sizes),
             )
             if (
                 diff
@@ -1341,7 +1341,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "gitiles_commit_project": self.m.buildbucket.gitiles_commit.project,
         }
         rows = []
-        for component, item in build_results._binary_sizes.items():
+        for component, item in build_results.binary_sizes.items():
             # The size_checker output includes additional meta-data for
             # binary sizes beyond just the size/budget values themselves. Some
             # of this (e.g component owner URL) is encoded as strings, which
@@ -1376,7 +1376,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         # We need to encode() because the resultdb module requires
                         # bytes, not str.
                         "contents": self.m.json.dumps(
-                            build_results._binary_sizes
+                            build_results.binary_sizes
                         ).encode(),
                     },
                 },

@@ -292,26 +292,8 @@ def RunSteps(api, props):
                     )
 
                     with api.step.nest("check binary sizes") as presentation:
-                        check_sizes_result = api.step(
-                            "size_checker",
-                            [
-                                build_result.tool("size_checker"),
-                                "--build-dir",
-                                build_result.build_dir,
-                                "--sizes-json-out",
-                                api.json.output(),
-                            ],
-                            step_test_data=lambda: api.json.test_api.output(
-                                {"component": 1}
-                            ),
-                            ok_ret="any",
-                            stderr=api.raw_io.output_text(),
-                        )
-                        presentation.logs[
-                            "size_checker logs"
-                        ] = check_sizes_result.stderr
-                        presentation.logs["size_checker JSON output"] = api.json.dumps(
-                            check_sizes_result.json.output, indent=2
+                        presentation.logs["binary sizes JSON output"] = api.json.dumps(
+                            build_result.binary_sizes, indent=2
                         )
 
                     # ...and extract IR from the generated object files.
@@ -739,26 +721,8 @@ def RunSteps(api, props):
                     )
 
                     with api.step.nest("check binary sizes") as presentation:
-                        check_sizes_result = api.step(
-                            "size_checker",
-                            [
-                                build_result.tool("size_checker"),
-                                "--build-dir",
-                                build_result.build_dir,
-                                "--sizes-json-out",
-                                api.json.output(),
-                            ],
-                            step_test_data=lambda: api.json.test_api.output(
-                                {"component": 1}
-                            ),
-                            ok_ret="any",
-                            stderr=api.raw_io.output_text(),
-                        )
-                        presentation.logs[
-                            "size_checker logs"
-                        ] = check_sizes_result.stderr
-                        presentation.logs["size_checker JSON output"] = api.json.dumps(
-                            check_sizes_result.json.output, indent=2
+                        presentation.logs["binary sizes JSON output"] = api.json.dumps(
+                            build_result.binary_sizes, indent=2
                         )
 
 

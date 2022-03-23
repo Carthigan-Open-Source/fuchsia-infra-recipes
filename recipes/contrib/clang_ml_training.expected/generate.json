@@ -5339,22 +5339,24 @@
     "name": "check.fuchsia.arm64.check binary sizes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@size_checker logs@@@@",
-      "@@@STEP_LOG_END@size_checker logs@@@",
-      "@@@STEP_LOG_LINE@size_checker JSON output@{@@@",
-      "@@@STEP_LOG_LINE@size_checker JSON output@  \"component\": 1@@@",
-      "@@@STEP_LOG_LINE@size_checker JSON output@}@@@",
-      "@@@STEP_LOG_END@size_checker JSON output@@@"
+      "@@@STEP_LOG_LINE@binary sizes JSON output@{@@@",
+      "@@@STEP_LOG_LINE@binary sizes JSON output@  \"component\": 1@@@",
+      "@@@STEP_LOG_LINE@binary sizes JSON output@}@@@",
+      "@@@STEP_LOG_END@binary sizes JSON output@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/arm64/linux_x64/size_checker",
-      "--build-dir",
-      "[START_DIR]/fuchsia/out/arm64",
-      "--sizes-json-out",
-      "/path/to/tmp/json"
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/arm64/gerrit_size_report.json",
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -5367,13 +5369,46 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check.fuchsia.arm64.check binary sizes.size_checker",
+    "name": "check.fuchsia.arm64.check binary sizes.read gerrit_size_report.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"component\": 1@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@gerrit_size_report.json@[@@@",
+      "@@@STEP_LOG_LINE@gerrit_size_report.json@  \"size_report.json\"@@@",
+      "@@@STEP_LOG_LINE@gerrit_size_report.json@]@@@",
+      "@@@STEP_LOG_END@gerrit_size_report.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/arm64/size_report.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check.fuchsia.arm64.check binary sizes.read size_report.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@size_report.json@{@@@",
+      "@@@STEP_LOG_LINE@size_report.json@  \"component\": 1@@@",
+      "@@@STEP_LOG_LINE@size_report.json@}@@@",
+      "@@@STEP_LOG_END@size_report.json@@@"
     ]
   },
   {
@@ -6649,22 +6684,24 @@
     "name": "check.fuchsia.x64.check binary sizes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@size_checker logs@@@@",
-      "@@@STEP_LOG_END@size_checker logs@@@",
-      "@@@STEP_LOG_LINE@size_checker JSON output@{@@@",
-      "@@@STEP_LOG_LINE@size_checker JSON output@  \"component\": 1@@@",
-      "@@@STEP_LOG_LINE@size_checker JSON output@}@@@",
-      "@@@STEP_LOG_END@size_checker JSON output@@@"
+      "@@@STEP_LOG_LINE@binary sizes JSON output@{@@@",
+      "@@@STEP_LOG_LINE@binary sizes JSON output@  \"component\": 1@@@",
+      "@@@STEP_LOG_LINE@binary sizes JSON output@}@@@",
+      "@@@STEP_LOG_END@binary sizes JSON output@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/x64/linux_x64/size_checker",
-      "--build-dir",
-      "[START_DIR]/fuchsia/out/x64",
-      "--sizes-json-out",
-      "/path/to/tmp/json"
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/x64/gerrit_size_report.json",
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -6677,13 +6714,46 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check.fuchsia.x64.check binary sizes.size_checker",
+    "name": "check.fuchsia.x64.check binary sizes.read gerrit_size_report.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"component\": 1@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@gerrit_size_report.json@[@@@",
+      "@@@STEP_LOG_LINE@gerrit_size_report.json@  \"size_report.json\"@@@",
+      "@@@STEP_LOG_LINE@gerrit_size_report.json@]@@@",
+      "@@@STEP_LOG_END@gerrit_size_report.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/x64/size_report.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check.fuchsia.x64.check binary sizes.read size_report.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@size_report.json@{@@@",
+      "@@@STEP_LOG_LINE@size_report.json@  \"component\": 1@@@",
+      "@@@STEP_LOG_LINE@size_report.json@}@@@",
+      "@@@STEP_LOG_END@size_report.json@@@"
     ]
   },
   {
