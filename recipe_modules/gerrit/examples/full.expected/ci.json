@@ -282,7 +282,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"input\": {\"labels\": {\"Code-Review\": -1}, \"message\": \"set review\", \"notify\": \"ALL\", \"reviewers\": [{\"reviewer\": \"test@example.com\"}, {\"reviewer\": \"test2@example.com\", \"state\": \"CC\"}]}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"some id\", \"input\": {\"labels\": {\"Code-Review\": -1}, \"message\": \"set review\", \"notify\": \"ALL\", \"reviewers\": [{\"reviewer\": \"test@example.com\"}, {\"reviewer\": \"test2@example.com\", \"state\": \"CC\"}], \"tag\": \"testing\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -320,7 +320,8 @@
       "@@@STEP_LOG_LINE@json.input@        \"reviewer\": \"test2@example.com\", @@@",
       "@@@STEP_LOG_LINE@json.input@        \"state\": \"CC\"@@@",
       "@@@STEP_LOG_LINE@json.input@      }@@@",
-      "@@@STEP_LOG_LINE@json.input@    ]@@@",
+      "@@@STEP_LOG_LINE@json.input@    ], @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"tag\": \"testing\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }, @@@",
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",

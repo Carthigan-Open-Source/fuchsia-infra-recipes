@@ -110,10 +110,11 @@ class GerritApi(recipe_api.RecipeApi):
         ccs=None,
         revision="current",
         notify=None,
+        tag=None,
         **kwargs
     ):
         """Sets a change at a revision for review. Can optionally set labels, reviewers,
-        and CCs.
+        CCs, and tag.
 
         Returns updated labels, reviewers, and whether the change is ready for
         review as a JSON dict.
@@ -133,6 +134,7 @@ class GerritApi(recipe_api.RecipeApi):
             change (default is 'current').
           notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
             specifying whom to send notifications to.
+          tag (str): A tag to attach to the message, votes and comments.
           **kwargs: Passed through to __call__().
         """
         input_json = {
@@ -155,6 +157,8 @@ class GerritApi(recipe_api.RecipeApi):
         if notify:
             assert notify in ("NONE", "OWNER", "OWNER_REVIEWERS", "ALL")
             input_json["input"]["notify"] = notify
+        if tag:
+            input_json["input"]["tag"] = tag
         return self._run(
             name=name, subcmd="set-review", input_json=input_json, **kwargs
         )

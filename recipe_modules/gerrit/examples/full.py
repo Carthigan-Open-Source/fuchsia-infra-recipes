@@ -51,6 +51,7 @@ def RunSteps(api):
         reviewers=["test@example.com"],
         ccs=["test2@example.com"],
         notify="ALL",
+        tag="testing",
     )
 
     api.gerrit.submit(
