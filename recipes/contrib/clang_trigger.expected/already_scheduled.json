@@ -1,0 +1,369 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure gitiles"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gitiles]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure gitiles.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gitiles\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure gitiles.install path/to/gitiles",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure gitiles.install path/to/gitiles.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/gitiles version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure gitiles.install path/to/gitiles.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/gitiles\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version/gitiles",
+      "log",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-limit",
+      "256",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "refs/heads/main"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read commit history",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"6666666666666666666666666666666666666666\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"5555555555555555555555555555555555555555\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"4444444444444444444444444444444444444444\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"3333333333333333333333333333333333333333\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"2222222222222222222222222222222222222222\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"1111111111111111111111111111111111111111\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "commit history of https://fuchsia.googlesource.com/fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@6666666666666666666666666666666666666666@@@",
+      "@@@STEP_LOG_LINE@stdout@5555555555555555555555555555555555555555@@@",
+      "@@@STEP_LOG_LINE@stdout@4444444444444444444444444444444444444444@@@",
+      "@@@STEP_LOG_LINE@stdout@3333333333333333333333333333333333333333@@@",
+      "@@@STEP_LOG_LINE@stdout@2222222222222222222222222222222222222222@@@",
+      "@@@STEP_LOG_LINE@stdout@1111111111111111111111111111111111111111@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history"
+  },
+  {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1000",
+      "-fields",
+      "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-arm64\", \"project\": \"fuchsia\"}, \"createTime\": {\"endTime\": \"2012-05-14T12:53:21Z\", \"startTime\": \"2012-05-13T12:53:21Z\"}, \"includeExperimental\": true}",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"endTime\": \"2012-05-14T12:53:21Z\", \"startTime\": \"2012-05-13T12:53:21Z\"}, \"includeExperimental\": true}",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-mac-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"endTime\": \"2012-05-14T12:53:21Z\", \"startTime\": \"2012-05-13T12:53:21Z\"}, \"includeExperimental\": true}",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-windows-x64\", \"project\": \"fuchsia\"}, \"createTime\": {\"endTime\": \"2012-05-14T12:53:21Z\", \"startTime\": \"2012-05-13T12:53:21Z\"}, \"includeExperimental\": true}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "lookup build history.lookup existing builds",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863184\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"1111111111111111111111111111111111111111\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-mac-x64\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863185\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863185\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"2222222222222222222222222222222222222222\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"FAILURE\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-windows-x64\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863186\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863186\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"4444444444444444444444444444444444444444\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-arm64\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863187\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863187\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"5555555555555555555555555555555555555555\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863188\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863188\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"3333333333333333333333333333333333333333\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-mac-x64\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863189\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863189\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"4444444444444444444444444444444444444444\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"toolchain.ci\", \"builder\": \"clang-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863190\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863190\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"5555555555555555555555555555555555555555\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@",
+      "@@@STEP_LINK@8945511751514863185@https://cr-buildbucket.appspot.com/build/8945511751514863185@@@",
+      "@@@STEP_LINK@8945511751514863186@https://cr-buildbucket.appspot.com/build/8945511751514863186@@@",
+      "@@@STEP_LINK@8945511751514863187@https://cr-buildbucket.appspot.com/build/8945511751514863187@@@",
+      "@@@STEP_LINK@8945511751514863188@https://cr-buildbucket.appspot.com/build/8945511751514863188@@@",
+      "@@@STEP_LINK@8945511751514863189@https://cr-buildbucket.appspot.com/build/8945511751514863189@@@",
+      "@@@STEP_LINK@8945511751514863190@https://cr-buildbucket.appspot.com/build/8945511751514863190@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history.commits from clang-linux-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@1111111111111111111111111111111111111111@@@",
+      "@@@STEP_LOG_LINE@stdout@3333333333333333333333333333333333333333@@@",
+      "@@@STEP_LOG_LINE@stdout@5555555555555555555555555555555555555555@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history.commits from clang-mac-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@2222222222222222222222222222222222222222@@@",
+      "@@@STEP_LOG_LINE@stdout@4444444444444444444444444444444444444444@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history.commits from clang-windows-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@4444444444444444444444444444444444444444@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history.commits from clang-linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@5555555555555555555555555555555555555555@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history.green commits from clang-linux-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@5555555555555555555555555555555555555555@@@",
+      "@@@STEP_LOG_LINE@stdout@4444444444444444444444444444444444444444@@@",
+      "@@@STEP_LOG_LINE@stdout@3333333333333333333333333333333333333333@@@",
+      "@@@STEP_LOG_LINE@stdout@2222222222222222222222222222222222222222@@@",
+      "@@@STEP_LOG_LINE@stdout@1111111111111111111111111111111111111111@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history.green commits from clang-mac-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@4444444444444444444444444444444444444444@@@",
+      "@@@STEP_LOG_LINE@stdout@3333333333333333333333333333333333333333@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history.green commits from clang-windows-x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@4444444444444444444444444444444444444444@@@",
+      "@@@STEP_LOG_LINE@stdout@3333333333333333333333333333333333333333@@@",
+      "@@@STEP_LOG_LINE@stdout@2222222222222222222222222222222222222222@@@",
+      "@@@STEP_LOG_LINE@stdout@1111111111111111111111111111111111111111@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup build history.green commits from clang-linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@5555555555555555555555555555555555555555@@@",
+      "@@@STEP_LOG_LINE@stdout@4444444444444444444444444444444444444444@@@",
+      "@@@STEP_LOG_LINE@stdout@3333333333333333333333333333333333333333@@@",
+      "@@@STEP_LOG_LINE@stdout@2222222222222222222222222222222222222222@@@",
+      "@@@STEP_LOG_LINE@stdout@1111111111111111111111111111111111111111@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1000",
+      "-fields",
+      "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"prod\", \"builder\": \"clang-prod-trigger\", \"project\": \"fuchsia\"}, \"createTime\": {\"endTime\": \"2012-05-14T12:53:21Z\", \"startTime\": \"2012-05-13T12:53:21Z\"}, \"includeExperimental\": true}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check scheduled tasks",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"prod\", \"builder\": \"clang-linux-x64\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863191\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863191\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"4444444444444444444444444444444444444444\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/main\"}}, \"status\": \"SUCCESS\"}@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@STEP_LINK@8945511751514863191@https://cr-buildbucket.appspot.com/build/8945511751514863191@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "candidate commit 4444444444444444444444444444444444444444 was already scheduled"
+  },
+  {
+    "name": "$result"
+  }
+]
