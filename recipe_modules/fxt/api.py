@@ -89,7 +89,11 @@ class FxtApi(recipe_api.RecipeApi):
         # The changelist gets deleted after the tests complete, so we should
         # only attach it to the launch step since it will be useless when
         # attached to the top-level presentation.
-        step.presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]
+        #
+        # Not all types of external tests require creating a CL, so `change_num`
+        # may be zero or unset.
+        if resp.get("change_num"):
+            step.presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]
 
         if options.tap_projects:
             presentation.links["tap_tests"] = "http://test/%s" % resp["tap_request_id"]
@@ -129,13 +133,9 @@ class FxtApi(recipe_api.RecipeApi):
         except self.m.step.StepFailure:
             error_msg = "external tests failed"
             if tap_request_id:
-                error_msg += (
-                    "\nsee Tap test [tests UI](http://test/%s)" % tap_request_id
-                )
+                error_msg += "\n\nsee [Tap tests UI](http://test/%s)" % tap_request_id
             for request_id in guitar_project_request_ids:
-                error_msg += (
-                    "\nsee Guitar test [tests UI](http://fusion2/%s)" % request_id
-                )
+                error_msg += "\n\nsee [Guitar tests UI](http://fusion2/%s)" % request_id
             raise self.m.step.StepFailure(error_msg)
 
     def _cleanup(self, step_name, workspace, options):

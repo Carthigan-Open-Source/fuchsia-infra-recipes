@@ -538,7 +538,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "external tests failed\nsee Tap test [tests UI](http://test/tap-id)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id1)\nsee Guitar test [tests UI](http://fusion2/guitar-project-id2)"
+      "humanReason": "external tests failed\n\nsee [Tap tests UI](http://test/tap-id)\n\nsee [Guitar tests UI](http://fusion2/guitar-project-id1)\n\nsee [Guitar tests UI](http://fusion2/guitar-project-id2)"
     },
     "name": "$result"
   }
