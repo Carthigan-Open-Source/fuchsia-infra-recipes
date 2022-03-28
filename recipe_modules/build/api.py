@@ -42,10 +42,6 @@ RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 
-# Name of BigQuery project and table for uploading artifacts.
-BIGQUERY_PROJECT = "fuchsia-infra"
-BIGQUERY_ARTIFACTS_DATASET = "artifacts"
-
 # The private and authorized SSH keys pulled down in the checkout, relative to
 # the fuchsia root.
 CHECKOUT_AUTHORIZED_KEY = ".ssh/authorized_keys"
@@ -373,13 +369,7 @@ class _FuchsiaBuildResults(object):
             # output once we confirm that codesize is working properly.
             presentation.properties["codesize report"] = codesize_report
 
-    def upload(
-        self,
-        gcs_bucket,
-        is_release_version=False,
-        namespace=None,
-        report_binary_sizes=False,
-    ):
+    def upload(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.
 
         Args:
@@ -387,13 +377,11 @@ class _FuchsiaBuildResults(object):
             is_release_version (bool): True if checkout is a release version.
             namespace (str|None): A unique namespace for the GCS upload
                 location; if None, the current build's ID is used.
-            report_binary_sizes (bool): Whether to report binary sizes to
-                BigQuery.
         """
         assert gcs_bucket
         with self._api.step.nest("upload build results"):
             self._api.build._upload_build_results(
-                self, gcs_bucket, is_release_version, namespace, report_binary_sizes
+                self, gcs_bucket, is_release_version, namespace
             )
 
     def upload_tracing_data(self, gcs_bucket, namespace):
@@ -1263,7 +1251,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gcs_bucket,
         is_release_version,
         namespace,
-        report_binary_sizes,
     ):
         assert gcs_bucket
         # Upload archives.
@@ -1301,8 +1288,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 namespace=namespace,
                 metadata=metadata,
             )
-        if report_binary_sizes:
-            self._upload_binary_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, namespace)
 
     def _try_sign_archive(self, archive_path):
@@ -1322,68 +1307,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             + args,
             stdout=self.m.raw_io.output_text(),
         ).stdout
-
-    def _upload_binary_sizes(self, build_results):
-        """Uploads size checks to BigQuery.
-
-        The upload also includes metadata about this build so that the
-        data can be used to create a self-contained BigQuery table.
-        """
-        metadata = {
-            "builder_name": self.m.buildbucket.builder_name,
-            # This field is set to a string in the BQ table schema because it's just
-            # an opaque ID. The conversion from int to string that happens on the
-            # BigQuery side is not what we want, so convert here.
-            "build_id": str(self.m.buildbucket.build.id),
-            "build_create_time_seconds": self.m.buildbucket.build.create_time.seconds,
-            "gitiles_commit_host": self.m.buildbucket.gitiles_commit.host,
-            "gitiles_commit_id": self.m.buildbucket.gitiles_commit.id,
-            "gitiles_commit_project": self.m.buildbucket.gitiles_commit.project,
-        }
-        rows = []
-        for component, item in build_results.binary_sizes.items():
-            # The size_checker output includes additional meta-data for
-            # binary sizes beyond just the size/budget values themselves. Some
-            # of this (e.g component owner URL) is encoded as strings, which
-            # do not fit with the BQ table schema for binary_sizes (and which
-            # we don't really want to persist anyway). Given that we are bound
-            # to the existing JSON structure (for compatibility with
-            # binary-sizes gerrit plugin) filter the non-conforming items out.
-            if isinstance(item, (int, float)):
-                row = metadata.copy()
-                row["component"] = component
-                row["size"] = item
-                rows.append(row)
-
-        self.m.bqupload.insert(
-            step_name="upload size_checker output",
-            project=BIGQUERY_PROJECT,
-            dataset=BIGQUERY_ARTIFACTS_DATASET,
-            table="binary_sizes",
-            rows=rows,
-        )
-
-        # TODO(fxbug.dev/95609): Consider only uploading to ResultDB, stop
-        # uploading to BigQuery.
-        try:
-            self.m.resultdb.upload_invocation_artifacts(
-                {
-                    "binary_sizes.json": {
-                        # TODO(olivernewman): We should ideally use
-                        # "application/json" here but ResultDB doesn't export
-                        # artifacts to BigQuery with that content type.
-                        "content_type": "text/plain",
-                        # We need to encode() because the resultdb module requires
-                        # bytes, not str.
-                        "contents": self.m.json.dumps(
-                            build_results.binary_sizes
-                        ).encode(),
-                    },
-                },
-                step_name="upload binary sizes to resultdb",
-            )
-        except Exception:  # pragma: no cover
-            pass  # TODO(fxbug.dev/95609): Make failures blocking.
 
     def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):
         """Runs the blobstats command and uploads the output files to GCS."""

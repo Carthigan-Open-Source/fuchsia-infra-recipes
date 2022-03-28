@@ -134,7 +134,6 @@ def RunSteps(
     build_results.upload(
         gcs_bucket=gcs_bucket,
         is_release_version=bool(release_version),
-        report_binary_sizes=True,
     )
 
     # Run the testsharder to collect test specifications and shard them.

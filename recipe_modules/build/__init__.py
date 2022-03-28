@@ -8,7 +8,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/binary_size",
-    "fuchsia/bqupload",
     "fuchsia/buildbucket_util",
     "fuchsia/cache",
     "fuchsia/cas_util",
@@ -29,7 +28,6 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/proto",
     "recipe_engine/raw_io",
-    "recipe_engine/resultdb",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]

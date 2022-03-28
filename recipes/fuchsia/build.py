@@ -287,7 +287,6 @@ def postprocess_build(
             gcs_bucket=spec.gcs_bucket,
             is_release_version=spec.checkout.is_release_version,
             namespace=upload_namespace,
-            report_binary_sizes=spec.build.report_binary_sizes,
         )
 
     if spec.build.assembly_artifacts_cipd_package:
