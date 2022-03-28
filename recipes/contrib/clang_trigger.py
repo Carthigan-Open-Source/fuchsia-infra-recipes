@@ -132,6 +132,14 @@ def RunSteps(api, props):
                 bucket=props.bucket,
                 gitiles_commit=gitiles_commit,
                 swarming_parent_run_id=api.swarming.task_id,
+                inherit_buildsets=False,
+                tags=[
+                    common_pb2.StringPair(
+                        key="buildset",
+                        value="commit/gitiles/%s/%s/+/%s"
+                        % (git_host, git_project, candidate_commit),
+                    ),
+                ],
             )
             for builder in props.triggers
         ],
