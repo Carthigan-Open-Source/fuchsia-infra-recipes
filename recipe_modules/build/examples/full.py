@@ -361,14 +361,6 @@ def GenTests(api):
         + api.build.create_shards()
     )
 
-    yield (
-        api.buildbucket_util.test("storage_sparse_too_large")
-        + api.path.exists(
-            api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
-        )
-        + api.build.create_shards()
-    )
-
     # Test case for skipping blobstats uploading if the blobstats script fails.
     yield (
         api.buildbucket_util.test("blobstats_fails")
