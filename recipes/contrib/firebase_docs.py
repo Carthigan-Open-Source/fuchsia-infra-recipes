@@ -18,6 +18,7 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -76,7 +77,6 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
         checkout=checkout, fint_params_path=fint_params_path
     )
 
-    out_dir = checkout.root_dir.join("docs_out")
     docs_dir = checkout.root_dir.join("firebase")
 
     api.file.rmtree("remove old docs", docs_dir)
@@ -84,7 +84,7 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
 
     if "clangdoc" in generators:
         with api.step.nest("clangdoc"):
-            gen_clang_doc(api, docs_dir, checkout.root_dir, build_results)
+            gen_clang_doc(api, docs_dir, build_results)
     if "rustdoc" in generators:
         with api.step.nest("rustdoc"):
             gen_rustdoc(api, checkout.root_dir, docs_dir, build_results.build_dir)
@@ -176,7 +176,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     step_result.presentation.logs["skipped"] = skipped
 
 
-def gen_clang_doc(api, docs_dir, build_dir, build_results):
+def gen_clang_doc(api, docs_dir, build_results):
     """Generate clang-doc output.
 
     clang-doc runs on the translation units specified in the compilation database
@@ -186,13 +186,62 @@ def gen_clang_doc(api, docs_dir, build_dir, build_results):
 
     Args:
         docs_dir (Path): The output directory for documentation.
-        build_dir (Path): The build directory.
         build_results (FuchsiaBuildResults): Result of a fuchsia build.
     """
-    with api.step.nest("filter compile commands"):
-        compile_commands = build_results.filtered_compdb(filters=["third_party"])
 
-    with api.context(cwd=build_dir):
+    # Assumes that the current builder is configured to generate compdbs.
+    compdb = api.file.read_json(
+        "read compdb",
+        build_results.compdb_path,
+        test_data=[
+            {
+                "directory": "[START_DIR]/out/not-default",
+                "file": "../../foo.cpp",
+                "command": "clang++ foo.cpp",
+            },
+            {
+                "directory": "[START_DIR]/out/not-default",
+                "file": "../../third_party/foo.cpp",
+                "command": "clang++ third_party/foo.cpp",
+            },
+            {
+                "directory": "[START_DIR]/out/not-default",
+                "file": "../../out/not-default/foo.cpp",
+                "command": "clang++ foo.cpp",
+            },
+            {
+                "directory": "[START_DIR]/out/not-default",
+                "file": "/bin/ln",
+                "command": "/bin/ln -s foo bar",
+            },
+        ],
+        include_log=False,
+    )
+
+    def keep_in_compdb(entry):
+        # Filenames are relative to the build directory, and the build
+        # directory is absolute.
+        build_dir = api.path.abs_to_path(entry["directory"])
+        abspath = api.path.realpath(api.path.join(build_dir, entry["file"]))
+        try:
+            path = api.path.abs_to_path(abspath)
+        except ValueError:
+            # This happens if `abspath` is not rooted in one of the path
+            # module's known paths, which is the case for paths in `/bin`,
+            # for example. That also implies that the path isn't in the
+            # build directory, so skip it.
+            return False
+
+        if build_dir.is_parent_of(path):
+            return False
+
+        if "third_party" in entry["file"].split(api.path.sep):
+            return False
+        return True
+
+    compdb_filtered = [entry for entry in compdb if keep_in_compdb(entry)]
+
+    with api.context(cwd=build_results.checkout.root_dir):
         api.step(
             "run clang-doc",
             [
@@ -201,7 +250,7 @@ def gen_clang_doc(api, docs_dir, build_dir, build_results):
                 docs_dir.join("public", "cpp"),
                 "--public",
                 "--format=html",
-                compile_commands,
+                api.json.input(compdb_filtered),
             ],
         )
 

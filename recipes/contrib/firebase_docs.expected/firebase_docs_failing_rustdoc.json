@@ -3001,13 +3001,6 @@
     "name": "clangdoc"
   },
   {
-    "cmd": [],
-    "name": "clangdoc.filter compile commands",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -3031,38 +3024,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clangdoc.filter compile commands.read compdb",
+    "name": "clangdoc.read compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[{\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]",
-      "[CLEANUP]/compile_commands.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "clangdoc.filter compile commands.write filtered compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -3072,7 +3036,7 @@
       "[START_DIR]/fuchsia/firebase/public/cpp",
       "--public",
       "--format=html",
-      "[CLEANUP]/compile_commands.json"
+      "[{\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {

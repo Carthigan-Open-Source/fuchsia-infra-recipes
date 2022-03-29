@@ -42,7 +42,6 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
         fint_params_path=fint_params_path,
         build_dir=checkout.root_dir.join("out", "default"),
     )
-    compdb_path = build_results.filtered_compdb()
 
     with api.context(cwd=checkout.root_dir):
         revision = checkout.project("fuchsia")["revision"]
@@ -64,7 +63,7 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
     api.kythe.extract_and_upload(
         checkout_dir=checkout.root_dir,
         build_dir=build_results.build_dir,
-        compdb_path=compdb_path,
+        compdb_path=build_results.compdb_path,
         corpus=KYTHE_CORPUS,
         gcs_bucket=gcs_bucket,
         gcs_filename=final_path,

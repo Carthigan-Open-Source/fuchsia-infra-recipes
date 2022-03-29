@@ -93,10 +93,6 @@ def RunSteps(
         assert not api.recipe_testing.enabled
         return
 
-    build_results.filtered_compdb(["third_party"])
-    # Second run should reuse file created by the first run.
-    build_results.filtered_compdb(["third_party"])
-
     # These statements are just for test coverage, so don't lint them.
     # pylint: disable=pointless-statement
     build_results.compdb_path

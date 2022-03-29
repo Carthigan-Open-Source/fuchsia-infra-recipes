@@ -272,9 +272,6 @@ class _FuchsiaBuildResults(object):
     def compdb_path(self):
         return self.gn_results.compdb_path
 
-    def filtered_compdb(self, *args, **kwargs):
-        return self.gn_results.filtered_compdb(*args, **kwargs)
-
     def tool(self, name, cpu="x64", os=None, **kwargs):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
@@ -413,7 +410,6 @@ class _GNResults(object):
         # Proto objects are not hashable.
         hash=False,
     )
-    _compdb_cache = attr.ib(factory=dict, init=False)
     # The following attributes are private because they are only intended to be
     # used from within this recipe module, not by any recipes that use this
     # recipe module.
@@ -558,82 +554,6 @@ class _GNResults(object):
     @property
     def compdb_path(self):
         return self.build_dir.join(GN_COMPDB_FILENAME)
-
-    def filtered_compdb(self, filters=()):
-        """The path to a merged compilation database, filtered via the passed
-        filters."""
-        filters = tuple(filters)  # Ensure hashability.
-        if filters not in self._compdb_cache:
-            self._compdb_cache[filters] = self._filtered_compdb(filters)
-        return self._compdb_cache[filters]
-
-    def _filtered_compdb(self, filters):
-        def keep_in_compdb(entry):
-            # Filenames are relative to the build directory, and the build
-            # directory is absolute.
-            build_dir = self._api.path.abs_to_path(entry["directory"])
-            abspath = self._api.path.realpath(
-                self._api.path.join(build_dir, entry["file"])
-            )
-            try:
-                path = self._api.path.abs_to_path(abspath)
-            except ValueError:
-                # This happens if `abspath` is not rooted in one of the path
-                # module's known paths, which is the case for paths in `/bin`,
-                # for example. That also implies that the path isn't in the
-                # build directory, so skip it.
-                return False
-
-            if build_dir.is_parent_of(path):
-                return False
-
-            segments = entry["file"].split(self._api.path.sep)
-            if any(bad_segments in segments for bad_segments in filters):
-                return False
-            return True
-
-        compdb_filtered = [entry for entry in self._compdb if keep_in_compdb(entry)]
-        compdb_path = self._api.path["cleanup"].join(GN_COMPDB_FILENAME)
-        self._api.file.write_json(
-            "write filtered compdb",
-            compdb_path,
-            compdb_filtered,
-            # This file is generally massive, so we don't want to upload it to
-            # Logdog because that would take ages.
-            include_log=False,
-        )
-        return compdb_path
-
-    @cached_property
-    def _compdb(self):
-        # Assumes that the current builder is configured to generate compdbs.
-        return self._api.file.read_json(
-            "read compdb",
-            self.compdb_path,
-            test_data=[
-                {
-                    "directory": "[START_DIR]/out/not-default",
-                    "file": "../../foo.cpp",
-                    "command": "clang++ foo.cpp",
-                },
-                {
-                    "directory": "[START_DIR]/out/not-default",
-                    "file": "../../third_party/foo.cpp",
-                    "command": "clang++ third_party/foo.cpp",
-                },
-                {
-                    "directory": "[START_DIR]/out/not-default",
-                    "file": "../../out/not-default/foo.cpp",
-                    "command": "clang++ foo.cpp",
-                },
-                {
-                    "directory": "[START_DIR]/out/not-default",
-                    "file": "/bin/ln",
-                    "command": "/bin/ln -s foo bar",
-                },
-            ],
-            include_log=False,
-        )
 
     @cached_property
     def zbi_tests(self):
