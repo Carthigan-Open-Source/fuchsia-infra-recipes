@@ -692,6 +692,16 @@ class GitApi(recipe_api.RecipeApi):
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
         return self(step_name, *args, **kwargs)
 
+    def status(self, step_name="git status", **kwargs):
+        """
+        Displays the state of the working directory and staging area.
+
+        Args:
+          step_name (str): Name of the step.
+        """
+        args = ["status"]
+        return self(step_name, *args, **kwargs)
+
     def ls_files(
         self,
         step_name="git ls-files",

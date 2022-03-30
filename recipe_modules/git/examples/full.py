@@ -214,6 +214,9 @@ def RunSteps(
         # Compute object ID.
         api.git.hash_object("foo")
 
+        # Get status of the working directory and the staging area.
+        api.git.status()
+
         # Get log.
         api.git.log(directory="foo/bar", fmt="%H")
 

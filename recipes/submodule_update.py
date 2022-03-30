@@ -96,6 +96,7 @@ def RunSteps(api, props):
         superproject_message.replace("[roll]", "[superproject]", 1)
 
     with api.context(cwd=superproject_path):
+        api.git.status()
         change = api.auto_roller.attempt_roll(
             api.gerrit.host_from_remote_url(props.remote),
             gerrit_project=props.project,

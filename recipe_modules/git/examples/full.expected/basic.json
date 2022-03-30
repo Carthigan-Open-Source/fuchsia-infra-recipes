@@ -862,6 +862,15 @@
   {
     "cmd": [
       "git",
+      "status"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git status (2)",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
       "-C",
       "foo/bar",
       "log",
