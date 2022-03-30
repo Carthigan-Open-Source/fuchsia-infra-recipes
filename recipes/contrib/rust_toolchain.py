@@ -48,9 +48,14 @@ PROPERTIES = {
     "builders": Property(
         kind=dict, help="Mapping from platform name to list of builders to trigger"
     ),
-    "full_test_suite": Property(
+    "test_suites": Property(
+        kind=list,
+        help="The Rust test suites to run",
+        default=["src/test/ui"],
+    ),
+    "run_on_target": Property(
         kind=bool,
-        help="Whether to run the Rust test suite on a Fuchsia emulator instance",
+        help="Whether to run tests on an emulated Fuchsia instance",
         default=False,
     ),
     "local": Property(
@@ -62,7 +67,15 @@ PROPERTIES = {
 
 
 def RunSteps(
-    api, repository, branch, revision, package, builders, full_test_suite, local
+    api,
+    repository,
+    branch,
+    revision,
+    package,
+    builders,
+    test_suites,
+    run_on_target,
+    local,
 ):
     use_goma = (
         not api.platform.arch == "arm"
@@ -226,7 +239,8 @@ def RunSteps(
                     pkg_dir,
                     sdk_dir,
                     config_file,
-                    full_test_suite,
+                    test_suites,
+                    run_on_target,
                 )
 
     runtime_result = api.step(
@@ -294,18 +308,23 @@ def RunSteps(
             )
 
 
-def run_tests(api, env, rust_dir, pkg_dir, sdk_dir, config_file, full_test_suite):
+def run_tests(
+    api, env, rust_dir, pkg_dir, sdk_dir, config_file, test_suites, run_on_target
+):
     # Run host tests. These are just the compile-only "ui" tests for
     # fuchsia targets.
 
     test_toolchain = api.resource("test_toolchain.py")
 
-    for target, target_arch in [
-        ("aarch64-fuchsia", "arm64"),
-        ("x86_64-fuchsia", "x64"),
+    for target, target_arch, host_arch in [
+        ("aarch64-fuchsia", "arm64", "arm"),
+        ("x86_64-fuchsia", "x64", "intel"),
     ]:
-        # TODO(dkoloski): ungate target arch
-        if full_test_suite and target_arch == "x64":
+        # Running the full test suite requires an emulator, which runs too slowly unless hardware
+        # acceleration is available. This requires the target arch and host arch to match.
+        run_target_test_suite = run_on_target and api.platform.arch == host_arch
+
+        if run_target_test_suite:
             # Start test environment
             api.python3(
                 "start test environment",
@@ -341,8 +360,7 @@ def run_tests(api, env, rust_dir, pkg_dir, sdk_dir, config_file, full_test_suite
             "--target={}".format(target),
         ]
 
-        # TODO(dkoloski): ungate target arch
-        if full_test_suite and target_arch == "x64":
+        if run_target_test_suite:
             ARCH_TO_SDK_ARCH = {
                 "intel": "x64",
                 "arm": "arm64",
@@ -352,9 +370,8 @@ def run_tests(api, env, rust_dir, pkg_dir, sdk_dir, config_file, full_test_suite
             sysroot_lib_path = sdk_arch_path.join("sysroot", "lib")
             sdk_lib_path = sdk_arch_path.join("lib")
 
+            cmd += test_suites
             cmd += [
-                # TODO(dkoloski): run more of the rust test suite
-                "src/test/ui/abi/abi-sysv64-arg-passing.rs",
                 "--run=always",
                 "--jobs=1",
                 "--rustc-args",
@@ -368,10 +385,8 @@ def run_tests(api, env, rust_dir, pkg_dir, sdk_dir, config_file, full_test_suite
                 str(api.resource("test_toolchain.py")),
             ]
         else:
-            cmd += [
-                "src/test/ui",
-                "--run=never",
-            ]
+            cmd += test_suites
+            cmd += ["--run=never"]
 
         cmd += [
             "--test-args",
@@ -387,8 +402,7 @@ def run_tests(api, env, rust_dir, pkg_dir, sdk_dir, config_file, full_test_suite
             # Don't fail the entire build if tests fail, for now.
             pass
         finally:
-            # TODO(dkoloski): ungate target arch
-            if full_test_suite and target_arch == "x64":
+            if run_target_test_suite:
                 api.python3(
                     "stop test environment",
                     [
@@ -426,7 +440,8 @@ def GenTests(api):
         + api.properties(
             package="rust",
             builders=builders,
-            full_test_suite=True,
+            test_suites=["src/test/ui"],
+            run_on_target=True,
         )
         + api.git.get_remote_branch_head("git ls-remote", revision)
         + api.step_data("generate runtime spec", stdout=api.json.output([]))

@@ -776,7 +776,7 @@
       "config.toml",
       "--stage=2",
       "--target=x86_64-fuchsia",
-      "src/test/ui/abi/abi-sysv64-arg-passing.rs",
+      "src/test/ui",
       "--run=always",
       "--jobs=1",
       "--rustc-args",

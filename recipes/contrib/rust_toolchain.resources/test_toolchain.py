@@ -15,16 +15,16 @@ How to run tests:
    $ ./scripts/rust/test_toolchain.py start
        --rust <rust_install_dir>
        --sdk <sdk_dir>
-       --target-arch <x64/arm64>
+       --target-arch {x64,arm64}
 4. Run Rust test suite
    The test suite cannot be run in parallel at the moment, so `x.py` must be run
    with `--jobs 1` to ensure only one test runs at a time.
    $ (source fuchsia-env.sh && ./x.py --config fuchsia-config.toml --stage=2
-        test <test_path> --target x86_64-fuchsia --run=always --jobs 1
+        test <test_path> --target {x86_64,aarch64}-fuchsia --run=always --jobs 1
         --test-args '--target-panic=abort --remote-test-client
         <infra_path>/fuchsia/recipes/recipes/contrib/rust_toolchain.resources/test_toolchain.py'
         --rustc-args '-C panic=abort -Zpanic_abort_tests
-        -L <sdk_path>/arch/x64/sysroot/lib -L <sdk_path>/arch/x64/lib')
+        -L <sdk_path>/arch/{x64,arm64}/sysroot/lib -L <sdk_path>/arch/{x64,arm64}/lib')
 5. Stop test environment
    $ ./scripts/rust/test_toolchain.py stop
 """
@@ -130,12 +130,19 @@ class TestEnvironment:
     def repo_dir(self):
         return os.path.join(self.tmp_dir(), self.TEST_REPO_NAME)
 
+    def rustlib_dir(self):
+        if self.target_arch == "x64":
+            return "x86_64-fuchsia"
+        if self.target_arch == "arm64":
+            return "aarch64-fuchsia"
+        raise Exception(f"Unrecognized target architecture {self.target_arch}")
+
     def libs_dir(self):
         return os.path.join(
             self.rust_dir,
             "lib",
             "rustlib",
-            "x86_64-fuchsia",
+            self.rustlib_dir(),
             "lib",
         )
 
@@ -503,8 +510,8 @@ class TestEnvironment:
     meta/package={package_dir}/meta/package
     meta/{package_name}.cm={package_dir}/meta/{package_name}.cm
     bin/{exe_name}={bin_path}
-    lib/{libstd_name}={rust_dir}/lib/rustlib/x86_64-fuchsia/lib/{libstd_name}
-    lib/{libtest_name}={rust_dir}/lib/rustlib/x86_64-fuchsia/lib/{libtest_name}
+    lib/{libstd_name}={rust_dir}/lib/rustlib/{rustlib_dir}/lib/{libstd_name}
+    lib/{libtest_name}={rust_dir}/lib/rustlib/{rustlib_dir}/lib/{libtest_name}
     lib/ld.so.1={sdk_dir}/arch/{target_arch}/sysroot/lib/libc.so
     lib/libzircon.so={sdk_dir}/arch/{target_arch}/sysroot/lib/libzircon.so
     lib/libfdio.so={sdk_dir}/arch/{target_arch}/lib/libfdio.so
@@ -631,6 +638,7 @@ class TestEnvironment:
                         package_dir=package_dir,
                         package_name=package_name,
                         rust_dir=self.rust_dir,
+                        rustlib_dir=self.rustlib_dir(),
                         sdk_dir=self.sdk_dir,
                         libstd_name=self.libstd_name,
                         libtest_name=self.libtest_name,
