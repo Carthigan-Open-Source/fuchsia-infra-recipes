@@ -141,6 +141,11 @@ class TestEnvironment:
         return os.path.join(
             self.rust_dir,
             "lib",
+        )
+
+    def rustlibs_dir(self):
+        return os.path.join(
+            self.libs_dir(),
             "rustlib",
             self.rustlib_dir(),
             "lib",
@@ -157,10 +162,21 @@ class TestEnvironment:
     def tool_path(self, tool):
         return os.path.join(self.sdk_dir, "tools", self.sdk_arch(), tool)
 
-    def info(self, msg):
+    def host_arch_triple(self):
+        machine = platform.machine()
+        if machine == "x86_64":
+            return "x86_64-unknown-linux-gnu"
+        if machine == "arm":
+            return "aarch64-unknown-linux-gnu"
+        raise Exception(f"Unrecognized host architecture {machine}")
+
+    def zxdb_script_path(self):
+        return os.path.join(self.tmp_dir(), "zxdb_script")
+
+    def log_info(self, msg):
         print(msg)
 
-    def debug(self, msg):
+    def log_debug(self, msg):
         if self.verbose:
             print(msg)
 
@@ -328,20 +344,20 @@ class TestEnvironment:
         os.mkdir(self.output_dir())
 
         # Find libstd and libtest
-        libstd_paths = glob.glob(os.path.join(self.libs_dir(), "libstd-*.so"))
-        libtest_paths = glob.glob(os.path.join(self.libs_dir(), "libtest-*.so"))
+        libstd_paths = glob.glob(os.path.join(self.rustlibs_dir(), "libstd-*.so"))
+        libtest_paths = glob.glob(os.path.join(self.rustlibs_dir(), "libtest-*.so"))
 
         if not libstd_paths:
-            raise Exception(f"Failed to locate libstd (in {self.libs_dir()})")
+            raise Exception(f"Failed to locate libstd (in {self.rustlibs_dir()})")
 
         if not libtest_paths:
-            raise Exception(f"Failed to locate libtest (in {self.libs_dir()})")
+            raise Exception(f"Failed to locate libtest (in {self.rustlibs_dir()})")
 
         self.libstd_name = os.path.basename(libstd_paths[0])
         self.libtest_name = os.path.basename(libtest_paths[0])
 
         # Generate SSH keys for the emulator to use
-        self.info("Generating SSH keys...")
+        self.log_info("Generating SSH keys...")
         subprocess.check_call(
             [
                 "ssh-keygen",
@@ -370,11 +386,11 @@ class TestEnvironment:
             authfile.write(authfile_contents)
 
         # Start ffx isolation
-        self.info("Starting ffx isolation...")
+        self.log_info("Starting ffx isolation...")
         self.start_ffx_isolation()
 
         # Start emulator (this will generate the vdl output)
-        self.info("Starting emulator...")
+        self.log_info("Starting emulator...")
         subprocess.check_call(
             [
                 self.tool_path("fvdl"),
@@ -406,7 +422,7 @@ class TestEnvironment:
             self.emu_addr = matches.group(1)
 
         # Create new package repo
-        self.info("Creating package repo...")
+        self.log_info("Creating package repo...")
         subprocess.check_call(
             [
                 self.tool_path("pm"),
@@ -419,7 +435,7 @@ class TestEnvironment:
         )
 
         # Start package server
-        self.info("Starting package server...")
+        self.log_info("Starting package server...")
         with open(
             self.package_server_log_path(), "w", encoding="utf-8"
         ) as package_server_log:
@@ -440,7 +456,7 @@ class TestEnvironment:
             ).pid
 
         # Register package server with emulator
-        self.info("Registering package server...")
+        self.log_info("Registering package server...")
         ssh_client = subprocess.check_output(
             [
                 "ssh",
@@ -474,7 +490,7 @@ class TestEnvironment:
         # Write to file
         self.write_to_file()
 
-        self.info("Success! Your environment is ready to run tests.")
+        self.log_info("Success! Your environment is ready to run tests.")
 
     # TODO(dkoloski): shardify this
     CML_TEMPLATE: ClassVar[
@@ -777,48 +793,48 @@ class TestEnvironment:
         Passing --delete-tmp will force the process to delete the files anyway.
         """
 
-        self.debug("Reporting logs...")
+        self.log_debug("Reporting logs...")
 
         # Print test log files
         for test_dir in os.listdir(self.output_dir()):
             log_path = os.path.join(self.output_dir(), test_dir, "log")
-            self.debug(f"\n---- Logs for test '{test_dir}' ----\n")
+            self.log_debug(f"\n---- Logs for test '{test_dir}' ----\n")
             if os.path.exists(log_path):
                 with open(log_path, encoding="utf-8") as log:
-                    self.debug(log.read())
+                    self.log_debug(log.read())
             else:
-                self.debug("No logs found")
+                self.log_debug("No logs found")
 
         # Print the emulator log
-        self.debug("\n---- Emulator logs ----\n")
+        self.log_debug("\n---- Emulator logs ----\n")
         if os.path.exists(self.emulator_log_path()):
             with open(self.emulator_log_path(), encoding="utf-8") as log:
-                self.debug(log.read())
+                self.log_debug(log.read())
         else:
-            self.debug("No emulator logs found")
+            self.log_debug("No emulator logs found")
 
         # Print the package server log
-        self.debug("\n---- Package server log ----\n")
+        self.log_debug("\n---- Package server log ----\n")
         if os.path.exists(self.package_server_log_path()):
             with open(self.package_server_log_path(), encoding="utf-8") as log:
-                self.debug(log.read())
+                self.log_debug(log.read())
         else:
-            self.debug("No package server log found")
+            self.log_debug("No package server log found")
 
         # Print the ffx daemon log
-        self.debug("\n---- ffx daemon log ----\n")
+        self.log_debug("\n---- ffx daemon log ----\n")
         if os.path.exists(self.ffx_daemon_log_path()):
             with open(self.ffx_daemon_log_path(), encoding="utf-8") as log:
-                self.debug(log.read())
+                self.log_debug(log.read())
         else:
-            self.debug("No ffx daemon log found")
+            self.log_debug("No ffx daemon log found")
 
         # Stop package server
-        self.info("Stopping package server...")
+        self.log_info("Stopping package server...")
         os.kill(self.package_server_pid, signal.SIGTERM)
 
         # Shut down the emulator
-        self.info("Stopping emulator...")
+        self.log_info("Stopping emulator...")
         subprocess.check_call(
             [
                 self.tool_path("fvdl"),
@@ -832,13 +848,79 @@ class TestEnvironment:
         )
 
         # Stop ffx isolation
-        self.info("Stopping ffx isolation...")
+        self.log_info("Stopping ffx isolation...")
         self.stop_ffx_isolation()
 
     def delete_tmp(self):
         # Remove temporary files
-        self.info("Deleting temporary files...")
+        self.log_info("Deleting temporary files...")
         shutil.rmtree(self.tmp_dir(), ignore_errors=True)
+
+    def debug(self, args):
+        command = [
+            self.tool_path("ffx"),
+            "--config",
+            self.ffx_user_config_path(),
+            "debug",
+            "connect",
+            "--",
+            "--build-id-dir",
+            os.path.join(self.sdk_dir, ".build-id"),
+            "--build-id-dir",
+            os.path.join(self.libs_dir(), ".build-id"),
+        ]
+
+        # Add rust source if it's available
+        if args.rust_src is not None:
+            command += [
+                "--build-dir",
+                os.path.join(args.rust_src),
+            ]
+
+        # Add fuchsia source if it's available
+        if args.fuchsia_src is not None:
+            command += [
+                "--build-dir",
+                os.path.join(args.fuchsia_src, "out", "default"),
+            ]
+
+        # Load debug symbols for the test binary and automatically attach
+        if args.test is not None:
+            if args.rust_src is None:
+                raise Exception(
+                    "A Rust source path is required with the `test` argument"
+                )
+
+            test_name = os.path.splitext(os.path.basename(args.test))[0]
+
+            build_dir = os.path.join(
+                args.rust_src,
+                "fuchsia-build",
+                self.host_arch_triple(),
+            )
+            test_dir = os.path.join(
+                build_dir,
+                "test",
+                os.path.dirname(args.test),
+                test_name,
+            )
+
+            with open(self.zxdb_script_path(), mode="w", encoding="utf-8") as f:
+                print(f"attach {test_name[:31]}", file=f)
+
+            command += [
+                "--symbol-path",
+                test_dir,
+                "-S",
+                self.zxdb_script_path(),
+            ]
+
+        # Add any other zxdb arguments the user passed
+        if args.zxdb_args is not None:
+            command += args.zxdb_args
+
+        # Connect to the running emulator with zxdb
+        subprocess.run(command, env=self.ffx_cmd_env(), check=False)
 
 
 def start(args):
@@ -864,6 +946,12 @@ def delete_tmp(args):
     del args
     test_env = TestEnvironment.read_from_file()
     test_env.delete_tmp()
+    return 0
+
+
+def debug(args):
+    test_env = TestEnvironment.read_from_file()
+    test_env.debug(args)
     return 0
 
 
@@ -934,6 +1022,33 @@ def main():
         help="deletes temporary files after the testing environment has been manually cleaned up",
     )
     delete_parser.set_defaults(func=delete_tmp)
+
+    debug_parser = subparsers.add_parser(
+        "debug",
+        help="connect to the active testing environment with zxdb",
+    )
+    debug_parser.add_argument(
+        "--rust-src",
+        default=None,
+        help="the path to the Rust source being tested",
+    )
+    debug_parser.add_argument(
+        "--fuchsia-src",
+        default=None,
+        help="the path to the Fuchsia source",
+    )
+    debug_parser.add_argument(
+        "--test",
+        default=None,
+        help="the path to the test to debug (e.g. ui/box/new.rs)",
+    )
+    debug_parser.add_argument(
+        "zxdb_args",
+        default=None,
+        nargs=argparse.REMAINDER,
+        help="any additional arguments to pass to zxdb",
+    )
+    debug_parser.set_defaults(func=debug)
 
     args = parser.parse_args()
     return args.func(args)
