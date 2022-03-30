@@ -97,11 +97,17 @@ class FxtApi(recipe_api.RecipeApi):
 
         if options.tap_projects:
             presentation.links["tap_tests"] = "http://test/%s" % resp["tap_request_id"]
+            step.presentation.links["tap_tests"] = (
+                "http://test/%s" % resp["tap_request_id"]
+            )
         if options.guitar_config:
             for i, request_id in enumerate(resp["guitar_project_request_ids"]):
                 presentation.links["guitar_tests_%s" % (i)] = "http://fusion2/%s" % (
                     request_id
                 )
+                step.presentation.links[
+                    "guitar_tests_%s" % (i)
+                ] = "http://fusion2/%s" % (request_id)
         return resp
 
     def _monitor(
