@@ -507,7 +507,15 @@ def RunSteps(
         if api.platform.is_mac:
             platform_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
         if api.platform.is_win:
-            platform_options.extend(["-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"])
+            platform_options.extend(
+                [
+                    "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+                    # The above flag was added in CMake 3.15, but some
+                    # dependencies have earlier minimum versions. This policy
+                    # switch applies the above flag to these as well.
+                    "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
+                ]
+            )
 
         with api.step.nest("zlib"):
             zlib_install_dir = staging_dir.join("zlib_install")
