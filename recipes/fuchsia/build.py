@@ -384,6 +384,7 @@ def postprocess_build(
             affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
             affected_only=affected_tests_only and affected_tests,
+            image_deps=spec.test.use_cas_for_images,
             hermetic_deps=spec.test.use_cas,
             pave=spec.test.pave,
             disabled_device_types=spec.test.disabled_device_types,
@@ -416,7 +417,7 @@ def postprocess_build(
             gcem_machine_shape=spec.test.gce_mediator.machine_shape,
             use_ffx=spec.test.use_ffx,
             ffx_experiment_level=spec.test.ffx_experiment_level,
-            use_cas=spec.test.use_cas,
+            use_cas=spec.test.use_cas or spec.test.use_cas_for_images,
         )
 
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(

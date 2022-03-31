@@ -147,6 +147,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         affected_tests_multiply_threshold=0,
         affected_tests_max_attempts=0,
         affected_only=False,
+        image_deps=False,
         hermetic_deps=False,
         pave=False,
         disabled_device_types=(),
@@ -185,6 +186,7 @@ class TestsharderApi(recipe_api.RecipeApi):
           affected_tests_max_attempts (int): max attempts for affected tests which are
             not multiplied.
           affected_only (bool): whether to only create shards for affected tests.
+          image_deps (bool): whether to include image deps in the shard deps.
           hermetic_deps (bool): whether to include all deps in the shard deps.
           pave (bool): whether the shards should pave or netboot fuchsia.
           disabled_device_types (list(str)): the device types to not return shards for.
@@ -236,6 +238,8 @@ class TestsharderApi(recipe_api.RecipeApi):
         if affected_only:
             cmd.append("-affected-only")
 
+        if image_deps:
+            cmd.append("-image-deps")
         if hermetic_deps:
             cmd.append("-hermetic-deps")
 

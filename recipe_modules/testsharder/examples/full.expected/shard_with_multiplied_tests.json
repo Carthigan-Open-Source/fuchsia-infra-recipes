@@ -33,6 +33,7 @@
       "-affected-tests-multiply-threshold",
       "1",
       "-affected-only",
+      "-image-deps",
       "-hermetic-deps",
       "-pave"
     ],

@@ -175,25 +175,22 @@ message Fuchsia {
     // If true, gcs_bucket must be set.
     bool upload_results = 11;
 
-    // Whether or not to pave using images from GCS.
-    bool pave_from_gcs = 12;
-
     // Whether the test task needs to require a device with serial, QEMU
     // conventionally always having 'serial' enabled.
-    bool targets_serial = 13;
+    bool targets_serial = 12;
 
     // If >0, will keep launching tasks until this many seconds have
     // elapsed. max_attempts should be set to 1 if this is >0.
-    uint32 rerun_budget_secs = 14;
+    uint32 rerun_budget_secs = 13;
 
     // If >0, will distribute tests into shards that are each expected to take
     // approximately this duration.
-    uint32 target_shard_duration_secs = 15;
+    uint32 target_shard_duration_secs = 14;
 
     // Maximum number of shards allowed per test environment. If 0, will not
     // pass a max to testsharder (so testsharder will use the hardcoded default
     // max). If <0, testsharder will not set a max at all.
-    int32 max_shards_per_env = 16;
+    int32 max_shards_per_env = 15;
 
     // These two fields specify the names the builder should use when
     // uploading performance test results to the Catapult performance
@@ -203,25 +200,25 @@ message Fuchsia {
     // These correspond to the "masters" and "bots" fields described here:
     // https://fuchsia.googlesource.com/fuchsia/+/main/garnet/bin/catapult_converter/README.md
     // https://chromium.googlesource.com/catapult/+/main/docs/how-to-write-metrics.md
-    string catapult_dashboard_master = 17;
-    string catapult_dashboard_bot = 18;
+    string catapult_dashboard_master = 16;
+    string catapult_dashboard_bot = 17;
 
     // Kernel command-line arguments to pass on boot.
-    repeated string zircon_args = 19;
+    repeated string zircon_args = 18;
 
     // Maximum number of attempts for running each individual test within a
     // Swarming task (shard). A value of 0 is treated as 1.
     //
     // Setting this to 0 or 1 disables retries within tasks, but retries of
     // whole tasks may still be enabled via retry_task_on_test_failure.
-    int32 max_attempts_per_test = 20;
+    int32 max_attempts_per_test = 19;
 
     // Whether to enable task-level retries for test failures.
-    bool retry_task_on_test_failure = 21;
+    bool retry_task_on_test_failure = 20;
 
     // If >0, and the number of affected tests is <= this threshold, then
     // the recipe will tell testsharder to multiply the affected tests.
-    uint32 affected_tests_multiply_threshold = 22;
+    uint32 affected_tests_multiply_threshold = 21;
 
     // Describes how to interact with the GCE Mediator to test Fuchsia on GCE.
     message GCEMediator {
@@ -232,16 +229,19 @@ message Fuchsia {
       // TODO(https://fxbug.dev/82640): Move this to test specs.
       string machine_shape = 3;
     }
-    GCEMediator gce_mediator = 23;
+    GCEMediator gce_mediator = 22;
 
     // Whether to enable using ffx in infra.
-    bool use_ffx = 24;
+    bool use_ffx = 23;
 
     // The level of experimental ffx features to enable in infra.
-    int32 ffx_experiment_level = 25;
+    int32 ffx_experiment_level = 24;
 
     // Whether to use CAS to transfer test artifacts.
-    bool use_cas = 26;
+    bool use_cas = 25;
+
+    // Whether to use CAS to transfer images.
+    bool use_cas_for_images = 26;
 
     // A list of device types to NOT run tests on.
     // This should only be used to avoid running on physical devices where
