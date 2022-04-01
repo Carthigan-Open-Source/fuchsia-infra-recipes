@@ -30,6 +30,16 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+def write_commit_message(message):
+    # Drop Change-Id from original commit message.
+    commit_message = message.split("\nChange-Id:")[0]
+
+    # Differentiate integration roll from superproject roll.
+    if message.startswith("[roll]"):
+        commit_message.replace("[roll]", "[superproject]", 1)
+    return commit_message
+
+
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         project=props.project,
@@ -90,10 +100,7 @@ def RunSteps(api, props):
         "integration update", api.json.input(inputs), no_commit=True
     )
 
-    # Differentiate integration roll from superproject roll.
-    superproject_message = message
-    if message.startswith("[roll]"):
-        superproject_message.replace("[roll]", "[superproject]", 1)
+    commit_message = write_commit_message(message)
 
     with api.context(cwd=superproject_path):
         api.git.status()
@@ -101,7 +108,7 @@ def RunSteps(api, props):
             api.gerrit.host_from_remote_url(props.remote),
             gerrit_project=props.project,
             repo_dir=superproject_path,
-            commit_message=superproject_message,
+            commit_message=commit_message,
             # TODO(yupingz): Add force submit option.
             # TODO(yupingz): for single commit, override author with original
             # change's author.
