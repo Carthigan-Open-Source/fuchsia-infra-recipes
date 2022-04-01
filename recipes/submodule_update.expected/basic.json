@@ -1771,7 +1771,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/main%l=Commit-Queue+2"
+      "HEAD:refs/for/main"
     ],
     "cwd": "[START_DIR]/fuchsia-superproject",
     "infra_step": true,

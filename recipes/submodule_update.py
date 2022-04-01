@@ -108,6 +108,8 @@ def RunSteps(api, props):
             author_override=None,
             dry_run=props.dry_run,
             raise_on_failure=False,
+            # TODO(yupingz) Sandbox does not have CQ+2 as label, removing it for now.
+            labels_to_set=({"Commit-Queue": 0}),
             # TODO(yupingz): Add roller owners.
             roller_owners=None,
             # TODO(yupingz): Add upstream_ref to support other branches.
