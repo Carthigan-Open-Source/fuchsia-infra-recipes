@@ -258,6 +258,8 @@
       "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/0/images/images.json\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-timeout\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"50s\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-image-overrides\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"{\\\"qemu_kernel\\\": \\\"qemu-kernel\\\", \\\"vbmeta_image\\\": \\\"vbmeta-image\\\", \\\"zbi_image\\\": \\\"zbi-image\\\"}\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-local-repo\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"path/to/pkg/repo\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-serial-log\", @@@",

@@ -172,6 +172,11 @@ def RunSteps(
             service_account="foo@bar.com",
             timeout_secs=1800,
             pkg_repo="path/to/pkg/repo",
+            image_overrides={
+                "zbi_image": "zbi-image",
+                "vbmeta_image": "vbmeta-image",
+                "qemu_kernel": "qemu-kernel",
+            },
         ),
     )
     task_requests = api.testing_requests.task_requests(

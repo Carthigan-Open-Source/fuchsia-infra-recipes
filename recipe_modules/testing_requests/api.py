@@ -352,6 +352,11 @@ class TaskRequester(object):
                 ]
             )
 
+            if shard.image_overrides:
+                cmd.extend(
+                    ["-image-overrides", self._api.json.dumps(shard.image_overrides)]
+                )
+
             if (
                 is_emu_type and (self._use_ffx or self._ffx_experiment_level > 0)
             ) or self._ffx_experiment_level == FFX_MAX_EXPERIMENT_LEVEL:
