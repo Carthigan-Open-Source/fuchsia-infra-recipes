@@ -106,7 +106,7 @@ def RunSteps(api, props):
         api.git.status()
         change = api.auto_roller.attempt_roll(
             api.gerrit.host_from_remote_url(props.remote),
-            gerrit_project=props.project,
+            gerrit_project=props.superproject,
             repo_dir=superproject_path,
             commit_message=commit_message,
             # TODO(yupingz): Add force submit option.
