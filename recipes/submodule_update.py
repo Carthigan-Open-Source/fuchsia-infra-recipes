@@ -35,8 +35,8 @@ def write_commit_message(message):
     commit_message = message.split("\nChange-Id:")[0]
 
     # Differentiate integration roll from superproject roll.
-    if message.startswith("[roll]"):
-        commit_message.replace("[roll]", "[superproject]", 1)
+    if commit_message.startswith("[roll]"):
+        commit_message = commit_message.replace("[roll]", "[superproject]", 1)
     return commit_message
 
 
