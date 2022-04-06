@@ -36,12 +36,13 @@ CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 RPMALLOC_GIT_URL = (
     "https://fuchsia.googlesource.com/third_party/github.com/mjansson/rpmalloc"
 )
-RPMALLOC_REVISION = "f4b7c52c858675f732a76bd1c73447e0fcf84b1e"
+RPMALLOC_REVISION = "b097fd0916500439721a114bb9cd8d14bd998683"
 
 # Used to convert os and arch strings to rpmalloc format
 RPMALLOC_MAP = {
     "intel": "x86-64",
     "amd64": "x86-64",
+    "arm": "arm64",
     "mac": "macos",
 }
 

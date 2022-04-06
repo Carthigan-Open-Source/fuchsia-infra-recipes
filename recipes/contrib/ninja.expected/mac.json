@@ -1190,7 +1190,7 @@
       "git",
       "checkout",
       "-f",
-      "f4b7c52c858675f732a76bd1c73447e0fcf84b1e"
+      "b097fd0916500439721a114bb9cd8d14bd998683"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
     "luci_context": {
