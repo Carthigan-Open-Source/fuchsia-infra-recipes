@@ -2799,7 +2799,7 @@
       "-DBOOTSTRAP_ZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
       "-DBOOTSTRAP_ZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
       "-DBOOTSTRAP_LLVM_ENABLE_LIBXML2=FORCE_ON",
-      "-DBOOTSTRAP_LibXml2_DIR=[START_DIR]/staging/libxml2_install/lib/cmake/libxml2-2.9.10",
+      "-DBOOTSTRAP_LibXml2_ROOT=[START_DIR]/staging/libxml2_install/lib/cmake/libxml2-2.9.10",
       "-DBOOTSTRAP_CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
       "-DBOOTSTRAP_CMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-DBOOTSTRAP_CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",

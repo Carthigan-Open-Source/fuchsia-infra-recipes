@@ -602,7 +602,7 @@ def RunSteps(
                 "-D{BOOTSTRAP_}LLVM_ENABLE_LIBXML2=FORCE_ON",
                 # Note that the LibXml2 spelling has to match the spelling used in
                 # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
-                "-D{BOOTSTRAP_}LibXml2_DIR=%s" % libxml2_cmake_dir,
+                "-D{BOOTSTRAP_}LibXml2_ROOT=%s" % libxml2_cmake_dir,
                 "-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
             ]
         )
