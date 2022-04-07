@@ -12,7 +12,6 @@ from recipe_engine.recipe_api import Property
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
-    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
@@ -63,6 +62,11 @@ PROPERTIES = {
         help="Whether the recipe is running in a local context",
         default=False,
     ),
+    "upload_to_cipd": Property(
+        kind=bool,
+        help="Whether to upload the build results to CIPD",
+        default=True,
+    ),
 }
 
 
@@ -76,6 +80,7 @@ def RunSteps(
     test_suites,
     run_on_target,
     local,
+    upload_to_cipd,
 ):
     use_goma = (
         not api.platform.arch == "arm"
@@ -287,7 +292,7 @@ def RunSteps(
     assert m, "Cannot determine Rust version"
     version = m.group(1)
 
-    if not api.buildbucket_util.is_tryjob and not local:
+    if not local and upload_to_cipd:
         api.cipd_util.upload_package(
             "fuchsia/third_party/%s/${platform}" % package,
             pkg_dir,
