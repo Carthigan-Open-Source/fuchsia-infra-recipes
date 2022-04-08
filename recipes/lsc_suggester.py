@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/json",
     "recipe_engine/properties",
+    "recipe_engine/url",
 ]
 
 PROPERTIES = InputProperties
@@ -41,18 +42,12 @@ def RunSteps(api, props):
         if not has_fx_lsc_tag:
             step = api.gerrit.set_review(
                 "add fx lsc message to %d" % change["_number"],
-                change,
+                api.url.unquote(change["id"]),
                 message=FX_LSC_MESSAGE,
                 tag=FX_LSC_TAG,
                 notify="OWNER",
                 host=props.gerrit_host,
             )
-            step.presentation.links["gerrit link"] = "https://%s/c/%s/+/%s" % (
-                props.gerrit_host,
-                change["project"],
-                change["_number"],
-            )
-
 
 def get_eligible_changes_with_messages(api, gerrit_host):
     """Finds changes to suggest running fx lsc.
