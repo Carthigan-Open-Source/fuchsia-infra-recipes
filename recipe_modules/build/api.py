@@ -85,8 +85,6 @@ class _FuchsiaBuildResults(object):
     images = attr.ib(factory=list)
     archives = attr.ib(factory=list)
     _size_check_failed = attr.ib(init=False, default=False)
-    zedboot_images = attr.ib(factory=list)
-    zbi_test_qemu_kernel_images = attr.ib(factory=dict)
     fint_build_artifacts = attr.ib(
         type=fint_build_artifacts_pb2.BuildArtifacts, default=None
     )
@@ -555,15 +553,6 @@ class _GNResults(object):
     def compdb_path(self):
         return self.build_dir.join(GN_COMPDB_FILENAME)
 
-    @cached_property
-    def zbi_tests(self):
-        """Returns the ZBI tests from the Fuchsia build directory."""
-        return self._api.file.read_json(
-            "read zbi test manifest",
-            self.build_dir.join("zbi_tests.json"),
-            test_data=[],
-        )
-
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
@@ -983,8 +972,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gn_results=gn_results,
             images=artifacts_dict["built_images"],
             archives=artifacts_dict["built_archives"],
-            zedboot_images=artifacts_dict["built_zedboot_images"],
-            zbi_test_qemu_kernel_images=artifacts_dict["zbi_test_qemu_kernel_images"],
             fint_build_artifacts=fint_build_artifacts,
         )
 
