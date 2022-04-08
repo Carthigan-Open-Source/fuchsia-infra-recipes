@@ -27,8 +27,14 @@ message InputProperties {
   // CIPD package root to upload the SDK to.
   string cipd_root = 5;
 
+  // Whether to skip running SDK tests.
+  bool skip_sdk_tests = 6;
+
+  // Whether to skip creating the GN SDK.
+  bool skip_gn_sdk = 7;
+
   // Images to accompany the SDK.
-  repeated CompanionImage companion_images = 6;
+  repeated CompanionImage companion_images = 8;
 
   message CompanionImage {
     // Name of the image when referred to in the SDK.
@@ -39,10 +45,10 @@ message InputProperties {
   }
 
   // If true, overwrite the SDK version to match the input release version.
-  bool is_release_version = 7;
+  bool is_release_version = 9;
 
   // Branch and ref settings for the SDK.
-  repeated RefSetting ref_settings = 8;
+  repeated RefSetting ref_settings = 10;
 
   message RefSetting {
     // Update refs and stamps if input release version is reachable on this
@@ -54,10 +60,10 @@ message InputProperties {
   }
 
   // Timeout for collecting subbuilds.
-  int32 subbuild_collect_timeout_secs = 9;
+  int32 subbuild_collect_timeout_secs = 11;
 
   // How to test the SDK in external infrastructures. See ExternalTesting message.
-  ExternalTesting external_testing = 10;
+  ExternalTesting external_testing = 12;
 
   message ExternalTesting {
     // Gerrit hostname to test the SDK against.
@@ -108,8 +114,8 @@ message InputProperties {
 
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
-  string fint_params_path = 11;
+  string fint_params_path = 13;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 12;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 14;
 }

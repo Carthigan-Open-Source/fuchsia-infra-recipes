@@ -339,71 +339,76 @@ def RunSteps(api, props):
             api, checkout.root_dir, sdk_builds, run_python
         )
 
-    # Generate a Bazel workspace along with its tests.
-    # These tests are being run for every SDK flavor.
-    generate_bazel_path = checkout.root_dir.join(
-        "scripts", "sdk", "bazel", "generate.py"
-    )
-    sdk_dir = api.path["cleanup"].join("sdk-bazel")
-    test_workspace_dir = api.path["cleanup"].join("tests")
-
-    run_python(
-        "create bazel sdk",
-        [
-            generate_bazel_path,
-            "--archive",
-            full_archive_path,
-            "--output",
-            sdk_dir,
-            "--tests",
-            test_workspace_dir,
-        ],
-    )
-
-    with api.step.nest("test sdk") as presentation:
-        bazel_path = gn_results.tool("bazel")
-        bazel_user_root_path = api.path["cleanup"].join("bazel")
-
-        with api.macos_sdk():
-            run_python(
-                "run bazel tests",
-                [
-                    test_workspace_dir.join("run.py"),
-                    "--output_user_root",
-                    bazel_user_root_path,
-                    "--bazel",
-                    bazel_path,
-                ],
-                timeout=datetime.timedelta(hours=1),
-            )
-    with api.step.nest("generate gn sdk"):
-        # Generate a GN workspace along with its tests.
+    if not props.skip_sdk_tests:
+        # Generate a Bazel workspace along with its tests.
         # These tests are being run for every SDK flavor.
-        generate_gn_path = checkout.root_dir.join("scripts", "sdk", "gn", "generate.py")
-        gn_sdk_dir = api.path["cleanup"].join("sdk-gn")
-        gn_sdk_archive = api.path["cleanup"].join("gn.tar.gz")
+        generate_bazel_path = checkout.root_dir.join(
+            "scripts", "sdk", "bazel", "generate.py"
+        )
+        sdk_dir = api.path["cleanup"].join("sdk-bazel")
         test_workspace_dir = api.path["cleanup"].join("tests")
 
         run_python(
-            "create gn sdk",
+            "create bazel sdk",
             [
-                generate_gn_path,
+                generate_bazel_path,
                 "--archive",
                 full_archive_path,
                 "--output",
-                gn_sdk_dir,
-                "--output-archive",
-                gn_sdk_archive,
+                sdk_dir,
                 "--tests",
                 test_workspace_dir,
             ],
         )
-    with api.step.nest("test gn sdk"):
-        run_python(
-            "run gn tests",
-            [test_workspace_dir.join("run.py")],
-            timeout=datetime.timedelta(hours=1),
-        )
+
+        with api.step.nest("test sdk") as presentation:
+            bazel_path = gn_results.tool("bazel")
+            bazel_user_root_path = api.path["cleanup"].join("bazel")
+
+            with api.macos_sdk():
+                run_python(
+                    "run bazel tests",
+                    [
+                        test_workspace_dir.join("run.py"),
+                        "--output_user_root",
+                        bazel_user_root_path,
+                        "--bazel",
+                        bazel_path,
+                    ],
+                    timeout=datetime.timedelta(hours=1),
+                )
+
+    if not props.skip_gn_sdk:
+        with api.step.nest("generate gn sdk"):
+            # Generate a GN workspace along with its tests.
+            # These tests are being run for every SDK flavor.
+            generate_gn_path = checkout.root_dir.join(
+                "scripts", "sdk", "gn", "generate.py"
+            )
+            gn_sdk_dir = api.path["cleanup"].join("sdk-gn")
+            gn_sdk_archive = api.path["cleanup"].join("gn.tar.gz")
+            test_workspace_dir = api.path["cleanup"].join("tests")
+
+            run_python(
+                "create gn sdk",
+                [
+                    generate_gn_path,
+                    "--archive",
+                    full_archive_path,
+                    "--output",
+                    gn_sdk_dir,
+                    "--output-archive",
+                    gn_sdk_archive,
+                    "--tests",
+                    test_workspace_dir,
+                ],
+            )
+        with api.step.nest("test gn sdk"):
+            run_python(
+                "run gn tests",
+                [test_workspace_dir.join("run.py")],
+                timeout=datetime.timedelta(hours=1),
+            )
 
     if image_builds:
         with api.step.nest("collect image subbuilds"):
@@ -493,28 +498,32 @@ def RunSteps(api, props):
     )
 
     # Publish GN SDK.
-    with api.step.nest("publish gn sdk"):
-        # Upload SDK dir to CIPD and tarball to GCS.
-        gcs_path = "development/%s/sdk/%s-amd64/gn.tar.gz" % (sdk_id, api.platform.name)
-        api.gsutil.upload(
-            bucket=props.gcs_bucket,
-            src=gn_sdk_archive,
-            dst=gcs_path,
-            name="upload gn fuchsia-sdk %s" % sdk_id,
-            # Publicly available.
-            unauthenticated_url=True,
-        )
-
-        # Upload GN SDK CIPD.
-        if props.is_release_version:
-            api.cipd_util.upload_package(
-                "%s/sdk/gn/${platform}" % props.cipd_root,
-                gn_sdk_dir,
-                search_tag={"git_revision": revision},
-                repository=None,
-                refs=update_refs,
-                metadata=cipd_metadata,
+    if not props.skip_gn_sdk:
+        with api.step.nest("publish gn sdk"):
+            # Upload SDK dir to CIPD and tarball to GCS.
+            gcs_path = "development/%s/sdk/%s-amd64/gn.tar.gz" % (
+                sdk_id,
+                api.platform.name,
             )
+            api.gsutil.upload(
+                bucket=props.gcs_bucket,
+                src=gn_sdk_archive,
+                dst=gcs_path,
+                name="upload gn fuchsia-sdk %s" % sdk_id,
+                # Publicly available.
+                unauthenticated_url=True,
+            )
+
+            # Upload GN SDK CIPD.
+            if props.is_release_version:
+                api.cipd_util.upload_package(
+                    "%s/sdk/gn/${platform}" % props.cipd_root,
+                    gn_sdk_dir,
+                    search_tag={"git_revision": revision},
+                    repository=None,
+                    refs=update_refs,
+                    metadata=cipd_metadata,
+                )
 
     if props.external_testing.gerrit_host or props.external_testing.skip_cl:
         with api.step.nest("run external tests") as presentation:
@@ -866,6 +875,14 @@ def GenTests(api):
         + api.presubmit_util.collect_tryjobs(
             "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
         )
+    )
+    yield (
+        api.buildbucket_util.test("skip_testing_and_gn_sdk")
+        + properties(
+            skip_sdk_tests=True,
+            skip_gn_sdk=True,
+        )
+        + ci_subbuilds
     )
     tryjob_msgs = [
         api.buildbucket.try_build_message(
