@@ -105,6 +105,7 @@ def RunSteps(api, props):
                         binary_path = staging_dir.join(binary_name)
                         args = [
                             "build",
+                            "-buildvcs=false",
                             "-trimpath",
                             "-o",
                             binary_path,

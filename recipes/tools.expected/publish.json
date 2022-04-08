@@ -623,6 +623,7 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-buildvcs=false",
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
@@ -759,6 +760,7 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-buildvcs=false",
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
@@ -895,6 +897,7 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-buildvcs=false",
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc",
@@ -1031,6 +1034,7 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-buildvcs=false",
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/renamed_gndoc.exe",
@@ -1171,6 +1175,7 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-buildvcs=false",
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
@@ -1307,6 +1312,7 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-buildvcs=false",
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
@@ -1443,6 +1449,7 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
+      "-buildvcs=false",
       "-trimpath",
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
