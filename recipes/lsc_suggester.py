@@ -49,6 +49,7 @@ def RunSteps(api, props):
                 host=props.gerrit_host,
             )
 
+
 def get_eligible_changes_with_messages(api, gerrit_host):
     """Finds changes to suggest running fx lsc.
 

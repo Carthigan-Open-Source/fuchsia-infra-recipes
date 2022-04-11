@@ -109,14 +109,13 @@ def RunSteps(api, props):
             gerrit_project=api.gerrit.project_from_remote_url(props.superproject),
             repo_dir=superproject_path,
             commit_message=commit_message,
-            # TODO(yupingz): Add force submit option.
             # TODO(yupingz): for single commit, override author with original
             # change's author.
             author_override=None,
             dry_run=props.dry_run,
+            # Rolling a manifest change that is already tested, no need to CQ.
+            force_submit=True,
             raise_on_failure=False,
-            # TODO(yupingz) Sandbox does not have CQ+2 as label, removing it for now.
-            labels_to_set=({"Commit-Queue": 0}),
             # TODO(yupingz): Add roller owners.
             roller_owners=None,
             # TODO(yupingz): Add upstream_ref to support other branches.
@@ -146,18 +145,6 @@ def GenTests(api):
         + api.post_process(post_process.MustRun, "print commit id")
         + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
         + message_data
-        + api.auto_roller.success()
     )
 
-    yield (
-        api.buildbucket_util.test("dry_run_success")
-        + properties(dry_run=True)
-        + api.step_data(
-            "git push",
-            stdout=api.raw_io.output_text(
-                "remote: Update redirected to refs/for/refs/heads/new-main"
-                "%l=Bot-Commit+1,l=Commit-Queue+2."
-            ),
-        )
-        + api.auto_roller.dry_run_success()
-    )
+    yield (api.buildbucket_util.test("dry_run") + properties(dry_run=True))
