@@ -14,12 +14,13 @@ import re
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/goma",
+    "fuchsia/gsutil",
     "fuchsia/macos_sdk",
-    "fuchsia/python3",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
@@ -50,6 +51,8 @@ CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 # path length issue is properly fixed.
 RESULTDB_JSON = "r.j"
 
+NINJA_LOG = ".ninja_log"
+
 PROPERTIES = {
     "repository": Property(
         kind=str,
@@ -66,6 +69,11 @@ PROPERTIES = {
     "enable_backtraces": Property(kind=bool, help="Enable backtraces", default=False),
     "use_inliner_model": Property(kind=bool, help="Use inliner model", default=True),
     "upload_package": Property(kind=bool, help="Upload package to CIPD", default=None),
+    "artifact_gcs_bucket": Property(
+        kind=str,
+        help="GCS Bucket for uploading build log and traces",
+        default="fuchsia-artifacts",
+    ),
     "builders": Property(
         kind=dict,
         help="Mapping from platform name to list of builders to trigger",
@@ -117,24 +125,16 @@ def resultdb_context(api, build_dir):
 def upload_to_resultdb(api, build_dir):
     if not api.resultdb.enabled:
         return  # pragma: no cover
-    test_data = "%s\n%s\n" % (
-        build_dir.join(RESULTDB_JSON),
-        build_dir.join("test", RESULTDB_JSON),
-    )
 
-    results = api.python3(
+    results_paths = api.file.glob_paths(
         "collect results.json",
-        [
-            api.resource("find_resultdb.py"),
-            "--dir",
-            build_dir,
-            "--pattern",
-            "**/%s" % RESULTDB_JSON,
+        build_dir,
+        "**/%s" % RESULTDB_JSON,
+        test_data=[
+            build_dir.join(RESULTDB_JSON),
+            build_dir.join("test", RESULTDB_JSON),
         ],
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
-        stdout=api.raw_io.output_text(add_output_log=True),
     )
-    results_paths = results.stdout.splitlines()
     if not results_paths:
         return  # pragma: no cover
     resultdb_base_variant = {
@@ -267,6 +267,86 @@ def make_runtimes_spec(clang_version):
     return runtimes
 
 
+def extract_trace_filename(api, build_dir, trace):
+    if str(build_dir) not in trace:
+        # trace file should be always in build_dir.
+        # But if it happens, just upload it anyway
+        # instead of throw an exception.
+        return api.path.basename(trace)  # pragma: no cover
+    relative_path = str(api.path.relpath(trace, build_dir))
+    relative_path = relative_path.replace(api.path.sep, "_")
+    return relative_path
+
+
+def upload_build_traces(
+    api, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
+):
+    with api.step.nest("ninja log and traces"):
+        log_paths = api.file.glob_paths(
+            "collect ninja log",
+            build_dir,
+            "**/%s" % NINJA_LOG,
+            test_data=[
+                build_dir.join(NINJA_LOG),
+                build_dir.join("test", NINJA_LOG),
+            ],
+        )
+        if not ninjatrace_available:
+            # ninjatrace is not yet available on Linux-arm64 and Windows
+            # platforms. Upload logs for offline analysis.
+            with api.step.nest("upload ninja log"):
+                for log_file in log_paths:
+                    filename = extract_trace_filename(api, build_dir, str(log_file))
+                    api.gsutil.upload_namespaced_file(
+                        source=log_file,
+                        bucket=artifact_gcs_bucket,
+                        subpath=filename,
+                        namespace=build_id,
+                    )
+                return
+        trace_paths = []
+        with api.step.nest("generate ninja traces"):
+            for log_file in log_paths:
+                trace = str(log_file) + ".json"
+                try:
+                    api.step(
+                        "ninjatrace",
+                        [
+                            cipd_dir.join("ninjatrace", "ninjatrace"),
+                            "-ninjalog",
+                            log_file,
+                            # TODO(haowei): add compdb
+                            "-trace-json",
+                            trace,
+                        ],
+                    )
+                    trace_paths.append(trace)
+                except api.step.StepFailure:  # pragma: no cover
+                    pass
+        with api.step.nest("upload traces"):
+            for trace in trace_paths:
+                filename = extract_trace_filename(api, build_dir, trace)
+                # Upload may fail if service account don't have access to bucket.
+                # Ignore the error for now since upload failures do not impact the
+                # toolchain build process.
+                try:
+                    step = api.gsutil.upload_namespaced_file(
+                        source=trace,
+                        bucket=artifact_gcs_bucket,
+                        subpath=filename,
+                        namespace=build_id,
+                    )
+                    step.presentation.links[
+                        "perfetto_ui"
+                    ] = "https://ui.perfetto.dev/#!?url=%s" % (
+                        api.gsutil.unauthenticated_url(
+                            step.presentation.links[filename]
+                        )
+                    )
+                except api.step.StepFailure:  # pragma: no cover
+                    pass
+
+
 def RunSteps(
     api,
     repository,
@@ -280,6 +360,7 @@ def RunSteps(
     enable_backtraces,
     use_inliner_model,
     upload_package,
+    artifact_gcs_bucket,
     builders,
 ):
     use_goma = (
@@ -308,6 +389,7 @@ def RunSteps(
     use_breakpad = host_platform == "linux-amd64"
 
     manifest = Manifest()
+    use_ninjatrace = False
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
@@ -349,6 +431,12 @@ def RunSteps(
                 pkgs.add_package(
                     "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
                 )
+            if api.platform.arch != "arm" and not api.platform.is_win:
+                use_ninjatrace = True
+                pkgs.add_package(
+                    "fuchsia/tools/ninjatrace/${platform}", "latest", "ninjatrace"
+                )
+
             ensured = api.cipd.ensure(cipd_dir, pkgs)
             for subdir, pins in ensured.items():
                 directory = manifest.directories[str(cipd_dir.join(subdir))]
@@ -791,6 +879,17 @@ def RunSteps(
                     "{stage2_}distribution".format(**arguments),
                 ],
             )
+
+            # Extract build traces.
+            upload_build_traces(
+                api,
+                use_ninjatrace,
+                cipd_dir,
+                build_dir,
+                artifact_gcs_bucket,
+                api.buildbucket_util.id,
+            )
+
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
             # TODO(leonardchan): run host runtime tests for mac.
