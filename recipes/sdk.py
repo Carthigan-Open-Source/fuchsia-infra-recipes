@@ -254,6 +254,7 @@ def RunSteps(api, props):
     update_refs = []
     if props.is_release_version:
         release_version = api.release.get_current_release_version(integration_repo)
+        assert release_version, "failed to resolve release version"
         # Override SDK ID with release version.
         sdk_id = str(release_version).replace("releases/", "")
         update_ref = resolve_ref_to_update(
