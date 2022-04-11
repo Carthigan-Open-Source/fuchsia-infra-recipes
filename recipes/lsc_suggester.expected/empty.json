@@ -87,7 +87,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"MESSAGES\"], \"q\": \"is:open -is:wip (label:Api-Review=need OR label:Api-Review+1) -age:1h directory:sdk author:jessicacgu@google.com\"}}",
+      "{\"params\": {\"o\": [\"MESSAGES\"], \"q\": \"is:open -is:wip (label:Api-Review=need OR label:Api-Review+1) -age:1h directory:sdk\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -101,7 +101,7 @@
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip (label:Api-Review=need OR label:Api-Review+1) -age:1h directory:sdk author:jessicacgu@google.com\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:open -is:wip (label:Api-Review=need OR label:Api-Review+1) -age:1h directory:sdk\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"

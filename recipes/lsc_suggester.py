@@ -74,8 +74,6 @@ def get_eligible_changes_with_messages(api, gerrit_host):
     # ~52KB -> 100KB.  We expect a max of O(10) eligible changes, where result
     # size will be 1MB.
     raw_query = "is:open -is:wip (label:Api-Review=need OR label:Api-Review+1) -age:1h directory:sdk"
-    # TODO(b/223432502): Remove author once testing is done.
-    raw_query += " author:jessicacgu@google.com"
     # Query for unsubmitted changes that are api+1. Get the messages so that we
     # can determine if the change has been fx lsc commented before. The query
     # will get all the messages from all patchsets from a change.
