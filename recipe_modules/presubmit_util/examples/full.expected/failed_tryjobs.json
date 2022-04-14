@@ -172,8 +172,8 @@
     "name": "collect tryjobs.search",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.x64-debug\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"project:fuchsia\", \"id\": \"1234567890\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:1234567890\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}]}, \"status\": \"FAILURE\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}]}@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.arm64-debug\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"project:fuchsia\", \"id\": \"2469135780\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:2469135780\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}]}, \"status\": \"FAILURE\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}]}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.x64-debug\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"project:fuchsia\", \"id\": \"1234567890\", \"infra\": {\"buildbucket\": {}, \"resultdb\": {\"invocation\": \"invocations/build:1234567890\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}]}, \"status\": \"FAILURE\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}]}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"foo.arm64-debug\", \"project\": \"fuchsia\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"project:fuchsia\", \"id\": \"2469135780\", \"infra\": {\"buildbucket\": {}, \"resultdb\": {\"invocation\": \"invocations/build:2469135780\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}]}, \"status\": \"FAILURE\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}]}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@",
       "@@@STEP_LINK@2469135780@https://cr-buildbucket.appspot.com/build/2469135780@@@"
@@ -229,6 +229,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"createdBy\": \"project:fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"id\": \"1234567890\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"infra\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"buildbucket\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@          \"resultdb\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"invocation\": \"invocations/build:1234567890\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }, @@@",
@@ -266,6 +267,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"createdBy\": \"project:fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"id\": \"2469135780\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"infra\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"buildbucket\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@          \"resultdb\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"invocation\": \"invocations/build:2469135780\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }, @@@",

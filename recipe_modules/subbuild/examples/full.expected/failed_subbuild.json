@@ -231,6 +231,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"createdBy\": \"project:fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"id\": \"8945511751514863187\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"infra\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"buildbucket\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@          \"resultdb\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"invocation\": \"invocations/build:8945511751514863187\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }, @@@",
