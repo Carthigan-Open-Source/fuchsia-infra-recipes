@@ -62,7 +62,6 @@
       "@@@STEP_LOG_LINE@properties@        ]@@@",
       "@@@STEP_LOG_LINE@properties@      }, @@@",
       "@@@STEP_LOG_LINE@properties@      \"infra\": {@@@",
-      "@@@STEP_LOG_LINE@properties@        \"buildbucket\": {}, @@@",
       "@@@STEP_LOG_LINE@properties@        \"swarming\": {@@@",
       "@@@STEP_LOG_LINE@properties@          \"priority\": 30@@@",
       "@@@STEP_LOG_LINE@properties@        }, @@@",

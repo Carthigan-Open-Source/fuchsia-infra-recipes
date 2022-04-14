@@ -2270,7 +2270,7 @@
     "name": "run external tests.collect tryjobs.search",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia_x64\", \"project\": \"chromium\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"project:chromium\", \"id\": \"1234567890\", \"infra\": {\"buildbucket\": {}, \"resultdb\": {\"invocation\": \"invocations/build:1234567890\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"chromium\"}]}, \"status\": \"SUCCESS\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}]}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia_x64\", \"project\": \"chromium\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"project:chromium\", \"id\": \"1234567890\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:1234567890\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"chromium\"}]}, \"status\": \"SUCCESS\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}]}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@"
     ]
@@ -2348,7 +2348,6 @@
       "@@@STEP_LOG_LINE@json.output@        \"createdBy\": \"project:chromium\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"id\": \"1234567890\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"infra\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"buildbucket\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@          \"resultdb\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"invocation\": \"invocations/build:1234567890\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }, @@@",
