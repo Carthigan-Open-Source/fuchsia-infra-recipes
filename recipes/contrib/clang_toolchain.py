@@ -21,6 +21,7 @@ DEPS = [
     "fuchsia/goma",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
+    "fuchsia/python3",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
@@ -125,16 +126,26 @@ def resultdb_context(api, build_dir):
 def upload_to_resultdb(api, build_dir):
     if not api.resultdb.enabled:
         return  # pragma: no cover
-
-    results_paths = api.file.glob_paths(
-        "collect results.json",
-        build_dir,
-        "**/%s" % RESULTDB_JSON,
-        test_data=[
-            build_dir.join(RESULTDB_JSON),
-            build_dir.join("test", RESULTDB_JSON),
-        ],
+    test_data = "%s\n%s\n" % (
+        build_dir.join(RESULTDB_JSON),
+        build_dir.join("test", RESULTDB_JSON),
     )
+    # api.path.glob does not handle long path on
+    # windows, use a python3 script to mitigate
+    # this issue. fxbug.dev/98099
+    results = api.python3(
+        "collect results.json",
+        [
+            api.resource("find_files.py"),
+            "--dir",
+            build_dir,
+            "--pattern",
+            "**/%s" % RESULTDB_JSON,
+        ],
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
+        stdout=api.raw_io.output_text(add_output_log=True),
+    )
+    results_paths = results.stdout.splitlines()
     if not results_paths:
         return  # pragma: no cover
     resultdb_base_variant = {
@@ -282,21 +293,32 @@ def upload_build_traces(
     api, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
 ):
     with api.step.nest("ninja log and traces"):
-        log_paths = api.file.glob_paths(
-            "collect ninja log",
-            build_dir,
-            "**/%s" % NINJA_LOG,
-            test_data=[
-                build_dir.join(NINJA_LOG),
-                build_dir.join("test", NINJA_LOG),
-            ],
+        test_data = "%s\n%s\n" % (
+            build_dir.join(NINJA_LOG),
+            build_dir.join("test", NINJA_LOG),
         )
+        # api.path.glob does not handle long path on
+        # windows, use a python3 script to mitigate
+        # this issue. fxbug.dev/98099
+        logs = api.python3(
+            "collect .ninja.log",
+            [
+                api.resource("find_files.py"),
+                "--dir",
+                build_dir,
+                "--pattern",
+                "**/%s" % NINJA_LOG,
+            ],
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
+            stdout=api.raw_io.output_text(add_output_log=True),
+        )
+        log_paths = logs.stdout.splitlines()
         if not ninjatrace_available:
             # ninjatrace is not yet available on Linux-arm64 and Windows
             # platforms. Upload logs for offline analysis.
             with api.step.nest("upload ninja log"):
                 for log_file in log_paths:
-                    filename = extract_trace_filename(api, build_dir, str(log_file))
+                    filename = extract_trace_filename(api, build_dir, log_file)
                     api.gsutil.upload_namespaced_file(
                         source=log_file,
                         bucket=artifact_gcs_bucket,
@@ -307,7 +329,7 @@ def upload_build_traces(
         trace_paths = []
         with api.step.nest("generate ninja traces"):
             for log_file in log_paths:
-                trace = str(log_file) + ".json"
+                trace = log_file + ".json"
                 try:
                     api.step(
                         "ninjatrace",

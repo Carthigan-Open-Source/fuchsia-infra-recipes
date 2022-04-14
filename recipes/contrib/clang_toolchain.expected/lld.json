@@ -3079,13 +3079,12 @@
   },
   {
     "cmd": [
-      "vpython",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
+      "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
+      "--dir",
       "[START_DIR]/staging/llvm_build",
+      "--pattern",
       "**/.ninja_log"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
@@ -3098,7 +3097,6 @@
         "[START_DIR]/cipd/bin"
       ]
     },
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -3111,12 +3109,12 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.ninja log and traces.collect ninja log",
+    "name": "clang.ninja log and traces.collect .ninja.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/.ninja_log@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/.ninja_log@@@",
-      "@@@STEP_LOG_END@glob@@@"
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/.ninja_log@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/test/.ninja_log@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
@@ -3130,9 +3128,9 @@
     "cmd": [
       "[START_DIR]/cipd/ninjatrace/ninjatrace",
       "-ninjalog",
-      "[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/.ninja_log",
+      "[START_DIR]/staging/llvm_build/.ninja_log",
       "-trace-json",
-      "[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/.ninja_log.json"
+      "[START_DIR]/staging/llvm_build/.ninja_log.json"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
@@ -3165,9 +3163,9 @@
     "cmd": [
       "[START_DIR]/cipd/ninjatrace/ninjatrace",
       "-ninjalog",
-      "[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/.ninja_log",
+      "[START_DIR]/staging/llvm_build/test/.ninja_log",
       "-trace-json",
-      "[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/.ninja_log.json"
+      "[START_DIR]/staging/llvm_build/test/.ninja_log.json"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
@@ -3366,8 +3364,8 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/.ninja_log.json",
-      "gs://fuchsia-artifacts/builds/8945511751514863184/[START_DIR]_staging_llvm_build_.ninja_log.json"
+      "[START_DIR]/staging/llvm_build/.ninja_log.json",
+      "gs://fuchsia-artifacts/builds/8945511751514863184/.ninja_log.json"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
@@ -3392,11 +3390,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.ninja log and traces.upload traces.upload [START_DIR]_staging_llvm_build_.ninja_log.json to fuchsia-artifacts",
+    "name": "clang.ninja log and traces.upload traces.upload .ninja_log.json to fuchsia-artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@[START_DIR]_staging_llvm_build_.ninja_log.json@https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/%5BSTART_DIR%5D_staging_llvm_build_.ninja_log.json@@@",
-      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-artifacts/builds/8945511751514863184/%5BSTART_DIR%5D_staging_llvm_build_.ninja_log.json@@@"
+      "@@@STEP_LINK@.ninja_log.json@https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/.ninja_log.json@@@",
+      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-artifacts/builds/8945511751514863184/.ninja_log.json@@@"
     ]
   },
   {
@@ -3412,8 +3410,8 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/.ninja_log.json",
-      "gs://fuchsia-artifacts/builds/8945511751514863184/[START_DIR]_staging_llvm_build_test_.ninja_log.json"
+      "[START_DIR]/staging/llvm_build/test/.ninja_log.json",
+      "gs://fuchsia-artifacts/builds/8945511751514863184/test_.ninja_log.json"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
@@ -3438,11 +3436,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.ninja log and traces.upload traces.upload [START_DIR]_staging_llvm_build_test_.ninja_log.json to fuchsia-artifacts",
+    "name": "clang.ninja log and traces.upload traces.upload test_.ninja_log.json to fuchsia-artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@[START_DIR]_staging_llvm_build_test_.ninja_log.json@https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/%5BSTART_DIR%5D_staging_llvm_build_test_.ninja_log.json@@@",
-      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-artifacts/builds/8945511751514863184/%5BSTART_DIR%5D_staging_llvm_build_test_.ninja_log.json@@@"
+      "@@@STEP_LINK@test_.ninja_log.json@https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/test_.ninja_log.json@@@",
+      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-artifacts/builds/8945511751514863184/test_.ninja_log.json@@@"
     ]
   },
   {
@@ -3484,13 +3482,12 @@
   },
   {
     "cmd": [
-      "vpython",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
+      "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
+      "--dir",
       "[START_DIR]/staging/llvm_build",
+      "--pattern",
       "**/r.j"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
@@ -3503,7 +3500,6 @@
         "[START_DIR]/cipd/bin"
       ]
     },
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -3519,9 +3515,9 @@
     "name": "clang.collect results.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/r.j@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/r.j@@@",
-      "@@@STEP_LOG_END@glob@@@"
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/r.j@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/test/r.j@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
@@ -3539,8 +3535,8 @@
       "--",
       "vpython",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/resultdb.py",
-      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/r.j",
-      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/r.j"
+      "--json=[START_DIR]/staging/llvm_build/r.j",
+      "--json=[START_DIR]/staging/llvm_build/test/r.j"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
