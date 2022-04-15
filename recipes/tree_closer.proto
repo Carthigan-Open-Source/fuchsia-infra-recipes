@@ -30,10 +30,7 @@ message InputProperties {
   repeated string bug_components = 6;
 
   // Conditions under which to close the tree during working hours.
-  repeated Rule working_hour_rules = 7;
-
-  // Conditions under which to close the tree during off-hours.
-  repeated Rule off_hour_rules = 8;
+  repeated Rule rules = 7;
 
   message Rule {
     // Only count builds that have a failed step whose name matches this regex.
@@ -53,13 +50,13 @@ message InputProperties {
 
   // If the build summary matches one of these regexps, then skip it when
   // checking tree closure rules.
-  repeated string summary_regexp_ignore = 9;
+  repeated string summary_regexp_ignore = 8;
 
   // Labels to set for the monorail tree closure bug.
-  repeated string bug_labels = 10;
+  repeated string bug_labels = 9;
 
   // Dates on which the tree closer should not run, used to disable the tree
   // closer on holidays. Each date should be of the form "YYYY-MM-DD".
   // TODO(fxbug.dev/89629): Automatically skip closing the tree on holidays.
-  repeated string disable_on_dates = 11;
+  repeated string disable_on_dates = 10;
 }
