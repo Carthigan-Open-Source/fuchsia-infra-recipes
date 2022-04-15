@@ -147,8 +147,8 @@ def GenTests(api):
 
     # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
     test_task_outputs = [
-        api.testing_requests.SYSLOG_NAME,
-        api.testing_requests.SERIAL_LOG_NAME,
+        api.testing_requests.SYSLOG_DIR + "/syslog.txt",
+        api.testing_requests.SERIAL_LOG_DIR + "/serial_log.txt",
         # We need something under TEST_RESULTS_DIR_NAME so that the code under
         # test finds summary.json. Because of how we've mocked this,
         # the file doesn't actually need to be named summary.json.
@@ -350,8 +350,7 @@ def GenTests(api):
             iteration=0,
         )
         + api.step_data(
-            "launch/collect.0.process results.fuchsia-0000.symbolize %s"
-            % api.testing_requests.SYSLOG_NAME,
+            "launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt",
             retcode=1,
         )
     )

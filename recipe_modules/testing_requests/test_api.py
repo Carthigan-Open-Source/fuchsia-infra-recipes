@@ -7,8 +7,8 @@ from RECIPE_MODULES.fuchsia.testing_requests import api
 
 
 class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
-    SERIAL_LOG_NAME = api.TestingRequestsApi.SERIAL_LOG_NAME
-    SYSLOG_NAME = api.TestingRequestsApi.SYSLOG_NAME
+    SERIAL_LOG_DIR = api.TestingRequestsApi.SERIAL_LOG_DIR
+    SYSLOG_DIR = api.TestingRequestsApi.SYSLOG_DIR
     TEST_RESULTS_DIR_NAME = api.TestingRequestsApi.TEST_RESULTS_DIR_NAME
 
     def task_requests_step_data(self, task_requests, step_name):

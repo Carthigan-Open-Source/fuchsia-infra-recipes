@@ -48,6 +48,9 @@ class FuchsiaTestResults(object):
     _api = attr.ib(type=recipe_api.RecipeApi)
     _summary_bytes = attr.ib(type=bytes)
     _is_multiplied = attr.ib(type=bool)
+    # A list of files to upload to resultdb as invocation-level artifacts.
+    # These should be relative paths to the results_dir.
+    _resultdb_artifacts = attr.ib(type=list)
 
     # A mapping of relative paths to files in the results_dir containing
     # stdout+stderr data to strings containing those contents.
@@ -291,6 +294,8 @@ class FuchsiaTestResults(object):
         cmd.append("--summary=%s" % summary_path)
         for tag in tags:
             cmd.append("--tag=%s" % tag)
+        for artifact in self._resultdb_artifacts:
+            cmd.append("--invocation-artifact=%s" % artifact)
         try:
             self._api.step(
                 "resultdb",
@@ -329,6 +334,8 @@ class FuchsiaTestResults(object):
                 + ["--config=%s" % f for f in triage_sources]
                 + ["--data", snapshot_dir]
             )
+            output_file = "triage_output"
+            self._resultdb_artifacts.append(output_file)
             return self._api.step(
                 "triage",
                 cmd,
@@ -338,7 +345,7 @@ class FuchsiaTestResults(object):
                 ok_ret="any",
                 stdout=self._api.raw_io.output_text(
                     # Write to the results_dir so it gets uploaded to ResultDB.
-                    leak_to=self.results_dir.join("triage_output")
+                    leak_to=self.results_dir.join(output_file)
                 ),
                 step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
                     "triage info"
@@ -427,35 +434,37 @@ class Task(swarming_retry_api.TriggeredTask):
                 data=result.output,
             )
         ]
-        for log_name in (
-            self._api.testing_requests.SYSLOG_NAME,
-            self._api.testing_requests.SERIAL_LOG_NAME,
+
+        # Flag names from
+        # https://fuchsia.googlesource.com/fuchsia/+/main/tools/testing/tefmocheck/cmd/main.go
+        logs_to_tefmo_flags = {
+            self._api.testing_requests.TEST_TASK_OUTPUT_FILE: "-swarming-output",
+        }
+
+        for log_dir, flag_name in (
+            (self._api.testing_requests.SYSLOG_DIR, "-syslog"),
+            (self._api.testing_requests.SERIAL_LOG_DIR, "-serial-log"),
         ):
-            if log_name in result.outputs:
-                log_path = result.outputs[log_name]
-                # TODO(crbug.com/1222835): Remove this check when bug is fixed.
+            for log_name, log_path in result.outputs.items():
+                if not log_name.startswith(log_dir):
+                    continue
                 self._api.path.mock_add_paths(log_path)
-                if self._api.path.isfile(log_path):
-                    to_process.append(
-                        _LogToProcess(
-                            name=log_name,
-                            path=log_path,
-                            data=self._api.file.read_text(
-                                "read %s" % log_name,
-                                log_path,
-                                test_data="extra log contents",
-                            ),
-                        )
+                log_basename = self._api.path.basename(log_path)
+                logs_to_tefmo_flags[log_basename] = flag_name
+                to_process.append(
+                    _LogToProcess(
+                        name=log_basename,
+                        path=log_path,
+                        data=self._api.file.read_text(
+                            "read %s" % log_basename,
+                            log_path,
+                            test_data="extra log contents",
+                        ),
                     )
+                )
 
         for log in to_process:
-            # Flag names from
-            # https://fuchsia.googlesource.com/fuchsia/+/main/tools/testing/tefmocheck/cmd/main.go
-            tefmocheck_flag_name = {
-                self._api.testing_requests.TEST_TASK_OUTPUT_FILE: "-swarming-output",
-                self._api.testing_requests.SERIAL_LOG_NAME: "-serial-log",
-                self._api.testing_requests.SYSLOG_NAME: "-syslog",
-            }.get(log.name)
+            tefmocheck_flag_name = logs_to_tefmo_flags.get(log.name)
             if tefmocheck_flag_name:
                 tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
             # Symbolize and overwrite so that tefmocheck and logdog see the
@@ -483,26 +492,12 @@ class Task(swarming_retry_api.TriggeredTask):
             step_name="extract results", task_result=result
         )
 
-        # Copy syslog.txt, serial.test and infra_and_test_std_and_klog.txt to test_results_dir.
+        # Copy syslogs, serial logs and infra_and_test_std_and_klog.txt to test_results_dir.
         # We look for artifacts from test_results_dir to upload to ResultDB.
-        self._api.file.copy(
-            "copy %s" % self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
-            result.output_dir.join(self._api.testing_requests.TEST_TASK_OUTPUT_FILE),
-            test_results_dir.join(self._api.testing_requests.TEST_TASK_OUTPUT_FILE),
-        )
-        for log_name in (
-            self._api.testing_requests.SYSLOG_NAME,
-            self._api.testing_requests.SERIAL_LOG_NAME,
-        ):
-            # TODO(crbug.com/1222835): Remove the isfile check when bug is fixed.
-            if log_name in result.outputs and self._api.path.isfile(
-                result.outputs[log_name]
-            ):
-                self._api.file.copy(
-                    "copy %s" % log_name,
-                    result.outputs[log_name],
-                    test_results_dir.join(log_name),
-                )
+        for log in to_process:
+            self._api.file.copy(
+                "copy %s" % log.name, log.path, test_results_dir.join(log.name)
+            )
 
         tefmocheck_cmd.extend(("-outputs-dir", test_results_dir))
         summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)
@@ -532,6 +527,7 @@ class Task(swarming_retry_api.TriggeredTask):
             task_output_dir=result.output_dir,
             summary_bytes=summary_bytes,
             is_multiplied=self._is_multiplied,
+            resultdb_artifacts=[log.name for log in to_process],
         )
         attempt.test_results = test_results
         flaked_tests = test_results.flaked_tests

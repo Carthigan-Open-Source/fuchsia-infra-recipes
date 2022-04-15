@@ -307,14 +307,14 @@ class TaskRequester(object):
         if shard.targets_fuchsia:
             # EMU and non-EMU tasks all use the same serial log name and directory
             # so add it to the expected outputs for all tasks that target Fuchsia.
-            outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
             outputs.append(self._api.testing_requests.SERIAL_LOG_DIR)
             # We expect the serial log and directory to be in the swarming task
             # root directory, but the botanist command is run within
             # relative_cwd, so the path provided to botanist should be relative
             # to the relative_cwd.
             serial_log_path = self._api.path.relpath(
-                self._api.testing_requests.SERIAL_LOG_NAME, relative_cwd
+                self._api.testing_requests.SERIAL_LOG_DIR + "/serial_log.txt",
+                relative_cwd,
             )
             serial_log_dir = self._api.path.relpath(
                 self._api.testing_requests.SERIAL_LOG_DIR,
@@ -372,9 +372,7 @@ class TaskRequester(object):
 
             # In the emulator case, serial is redirected to stdio.
             if not is_emu_type:
-                cmd.extend(
-                    ["-serial-log", serial_log_path, "-serial-log-dir", serial_log_dir]
-                )
+                cmd.extend(["-serial-log-dir", serial_log_dir])
 
             if self._pave:
                 # We expect the syslogs to be in the swarming task root
@@ -382,10 +380,6 @@ class TaskRequester(object):
                 # relative to the relative_cwd.
                 cmd.extend(
                     [
-                        "-syslog",
-                        self._api.path.relpath(
-                            self._api.testing_requests.SYSLOG_NAME, relative_cwd
-                        ),
                         "-syslog-dir",
                         self._api.path.relpath(
                             self._api.testing_requests.SYSLOG_DIR, relative_cwd
@@ -402,7 +396,6 @@ class TaskRequester(object):
                             self._api.artifacts.package_blob_url(host=gcsproxy_host),
                         ]
                     )
-                outputs.append(self._api.testing_requests.SYSLOG_NAME)
                 outputs.append(self._api.testing_requests.SYSLOG_DIR)
 
                 if is_emu_type:
@@ -535,9 +528,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
     SNAPSHOT_NAME = "snapshot.zip"
     SERIAL_LOG_DIR = "serial_logs"
-    SERIAL_LOG_NAME = "serial_log.txt"
     SYSLOG_DIR = "syslogs"
-    SYSLOG_NAME = "syslog.txt"
     # What to name the file that contains the swarming task output. Not used
     # directly by this recipe module, but it is used by most clients of this
     # recipe module so it makes sense to define it here.
