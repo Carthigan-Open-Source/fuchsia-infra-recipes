@@ -13,7 +13,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
     def cq_success(self):
         return self.step_data("cq.3965", self.m.json.output({}), retcode=0)
 
-    def changes_query_test_data(self, unresolved_comment_count=0):
+    def changes_query_test_data(self):
         return self.step_data(
             "get eligible.get changes for fuchsia-review.googlesource.com",
             self.m.json.output(
@@ -29,7 +29,6 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                         "updated": "2013-02-21 11:16:36.775000000",
                         "_number": 3965,
                         "owner": {"name": "John Doe"},
-                        "unresolved_comment_count": unresolved_comment_count,
                         "current_revision": "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
                     }
                 ]

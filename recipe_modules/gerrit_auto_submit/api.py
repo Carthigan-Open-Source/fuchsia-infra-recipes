@@ -48,15 +48,22 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             return "auto-submit" in email
 
     def get_eligible_changes(self):
-        raw_query = (
-            "is:submittable is:open -is:wip "
-            "-(label:Commit-Queue+1 OR label:Commit-Queue+2) "
-            "label:{}+1 "
-            # Ignore changes that haven't been updated in a while to keep
-            # response sizes small. We look back at least a few days to ensure
-            # that we can recover missed CLs in case the auto-submit builder
-            # breaks for a while.
-            "-age:10d"
+        raw_query = " ".join(
+            [
+                "is:submittable",
+                "is:open",
+                "-is:wip",
+                "-(label:Commit-Queue+1 OR label:Commit-Queue+2)",
+                "label:{}+1",
+                # Ignore changes that haven't been updated in a while to keep
+                # response sizes small. We look back at least a few days to ensure
+                # that we can recover missed CLs in case the auto-submit builder
+                # breaks for a while.
+                "-age:10d",
+                # Ignore changes with unresolved comments so that changes don't
+                # get submitted until all reviewer feedback has been addressed.
+                "-has:unresolved",
+            ]
         ).format(self._auto_submit_label)
         changes = self.m.gerrit.change_query(
             name="get changes for %s" % self._gerrit_host,
@@ -73,8 +80,6 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         eligible_changes = []
         for change in changes:
-            if change["unresolved_comment_count"]:
-                continue
             change_id = self.m.url.unquote(change["id"])
 
             with self.m.step.nest(

@@ -120,8 +120,3 @@ def GenTests(api):
         + api.gerrit_auto_submit.mergeable_test_data()
         + api.properties(dry_run=True, **properties)
     )
-
-    yield (
-        api.status_check.test("unresolved_comments")
-        + api.gerrit_auto_submit.changes_query_test_data(unresolved_comment_count=1)
-    )
