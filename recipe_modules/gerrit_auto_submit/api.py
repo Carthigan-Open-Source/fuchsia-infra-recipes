@@ -51,7 +51,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         raw_query = (
             "is:submittable is:open -is:wip "
             "-(label:Commit-Queue+1 OR label:Commit-Queue+2) "
-            "label:{}+1"
+            "label:{}+1 "
+            # Ignore changes that haven't been updated in a while to keep
+            # response sizes small. We look back at least a few days to ensure
+            # that we can recover missed CLs in case the auto-submit builder
+            # breaks for a while.
+            "-age:10d"
         ).format(self._auto_submit_label)
         changes = self.m.gerrit.change_query(
             name="get changes for %s" % self._gerrit_host,
