@@ -26,10 +26,10 @@ from PB.recipes.fuchsia.tree_closer import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/gitiles",
     "fuchsia/luci_config",
     "fuchsia/monorail",
-    "fuchsia/status_check",
     "fuchsia/tree_status",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -475,22 +475,22 @@ def GenTests(api):
         project = "fuchsia"
         bucket = "global.ci"
         console_name = "global_ci"
+        builder_name = "auto-closer"
 
-        res = (
-            api.status_check.test(
-                name, status="failure" if should_close_tree else "success"
-            )
-            + api.buildbucket.try_build(project=project)
-            + api.properties(
-                console_name=console_name,
-                rules=rules,
-                summary_regexp_ignore=list(summary_regexp_ignore),
-                tree_status_host="example.com",
-                tree_status_password="pa$$word",
-                bug_components=["tree-closure"],
-                bug_labels=["tree-closure"],
-                disable_on_dates=list(disable_on_dates),
-            )
+        res = api.buildbucket_util.test(
+            name,
+            status="failure" if should_close_tree else "success",
+            project=project,
+            builder=builder_name,
+        ) + api.properties(
+            console_name=console_name,
+            rules=rules,
+            summary_regexp_ignore=list(summary_regexp_ignore),
+            tree_status_host="example.com",
+            tree_status_password="pa$$word",
+            bug_components=["tree-closure"],
+            bug_labels=["tree-closure"],
+            disable_on_dates=list(disable_on_dates),
         )
 
         if not should_check_tree:

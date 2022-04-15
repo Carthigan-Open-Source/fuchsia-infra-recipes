@@ -9,7 +9,7 @@
     },
     "luci_context": {
       "realm": {
-        "name": "fuchsia:try"
+        "name": "fuchsia:ci"
       },
       "resultdb": {
         "current_invocation": {
