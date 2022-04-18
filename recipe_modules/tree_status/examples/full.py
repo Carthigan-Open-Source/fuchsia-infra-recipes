@@ -15,7 +15,7 @@ HOSTNAME = "fuchsia-stem-status.appspot.com"
 def RunSteps(api):
     status = api.tree_status.get(hostname=HOSTNAME)
     status.open  # pylint: disable=pointless-statement
-    api.tree_status.close_tree(
+    api.tree_status.update(
         hostname=HOSTNAME, password="pa$$word", message="Tree is closed."
     )
 

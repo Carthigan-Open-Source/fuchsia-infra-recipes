@@ -54,6 +54,10 @@ IGNORE_BUILDER_PROPERTY = "_tree_closer_ignore"
 
 
 def RunSteps(api, props):
+    # TODO(fxbug.dev/97321): The tree-closer should operate (but never close the
+    # tree) even outside working hours and on days where it's disabled. It
+    # should file non-blocking bugs if the console becomes unhealthy rather than
+    # closing the tree.
     now = los_angeles_now(api)
     for date in props.disable_on_dates:
         if now.date() == datetime.date.fromisoformat(date):
@@ -71,15 +75,28 @@ def RunSteps(api, props):
         datetime.timedelta(seconds=props.grace_period_seconds) or DEFAULT_GRACE_PERIOD
     )
 
+    auto_closer_username = api.buildbucket.build.builder.builder
+
     with api.context(infra_steps=True):
-        if not can_close_tree(api, props.tree_status_host, grace_period):
-            # The tree is already closed or the status has been changed recently,
-            # so its status shouldn't be set to closed again. So no need to even
-            # check the builders; we'll just exit early.
-            return RawResult(
-                summary_markdown="tree is already closed or recently opened",
-                status=common_pb2.SUCCESS,
-            )
+        status = api.tree_status.get(props.tree_status_host)
+        # Under some conditions the auto-closer is guaranteed not to modify the
+        # tree status regardless of the console health, in which case we can
+        # exit early.
+        if status.username != auto_closer_username:
+            # If the tree is already closed by a human we shouldn't auto-reopen.
+            if not status.open:
+                return RawResult(
+                    summary_markdown="tree is already manually closed",
+                    status=common_pb2.SUCCESS,
+                )
+            open_duration = api.time.utcnow() - status.date
+            # If the tree was manually reopened recently it shouldn't be closed
+            # again, to avoid stepping on build gardeners' toes.
+            if open_duration < grace_period:
+                return RawResult(
+                    summary_markdown="tree is recently opened",
+                    status=common_pb2.SUCCESS,
+                )
 
         console = api.luci_config.get_milo_console(
             props.console_name, project=props.project
@@ -93,6 +110,17 @@ def RunSteps(api, props):
             )
 
         if not closure_reason:
+            if not status.open:
+                api.tree_status.update(
+                    message="Tree is open",
+                    hostname=props.tree_status_host,
+                    password=props.tree_status_password,
+                    username=auto_closer_username,
+                    step_name="open tree",
+                )
+                # TODO(fxbug.dev/97321): Also close the tree closure bug when
+                # reopening the tree.
+
             # Builders are green enough, so no need to close the tree.
             return RawResult(
                 summary_markdown="console is healthy", status=common_pb2.SUCCESS
@@ -109,10 +137,12 @@ def RunSteps(api, props):
         )
 
         message = "Tree is closed: %s" % bug_link
-        api.tree_status.close_tree(
+        api.tree_status.update(
             message=message,
             hostname=props.tree_status_host,
             password=props.tree_status_password,
+            username=auto_closer_username,
+            step_name="close tree",
         )
 
         return RawResult(
@@ -378,15 +408,6 @@ def file_bug(api, console, closure_reason, bug_components, bug_labels):
     )
 
 
-def can_close_tree(api, tree_hostname, grace_period):
-    status = api.tree_status.get(tree_hostname)
-    # No need to close the tree if it's already closed.
-    if not status.open:
-        return False
-    open_duration = api.time.utcnow() - status.date
-    return open_duration > grace_period
-
-
 def los_angeles_now(api):
     # The `time` recipe module and Python's stdlib don't have good timezone
     # support, so shell out to unix `date` to get the timezone-aware time.
@@ -431,15 +452,19 @@ def GenTests(api):
     def pseudo_random_build_id(builder_string):
         return int(int(hashlib.sha256(builder_string.encode()).hexdigest(), 16) % 1e8)
 
+    builder_name = "auto-closer"
+
     def test(
         name,
         builder_history=None,
         should_check_tree=True,
         should_check_console=True,
         should_close_tree=False,
+        should_open_tree=False,
         rules=None,
         summary_regexp_ignore=(),
         tree_status="open",
+        tree_status_user="human@example.com",
         tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
         disable_on_dates=(),
     ):
@@ -457,9 +482,13 @@ def GenTests(api):
                 query luci-config and Buildbucket for builders and build results.
             should_close_tree (bool): Whether the recipe is expected to close
                 the tree. Ignored if should_check_console is False.
+            should_open_tree (bool): Whether the recipe is expected to open
+                the tree. Ignored if should_check_console is False.
             rules (seq of Rule): Passed as a recipe property.
             summary_regexp_ignore (seq of str): Passed as a recipe property.
             tree_status (str): Mock current status for the tree.
+            tree_status_user (str): Username associated with the last tree
+                status.
             tree_status_age (str): Mocked duration since the last tree status
                 update.
             disable_on_dates (seq of str): Passed as a recipe property.
@@ -505,21 +534,27 @@ def GenTests(api):
             stdout=api.json.output(
                 {
                     "general_state": tree_status,
+                    "username": tree_status_user,
                     "key": 12345,
                     "date": status_date.strftime(TREE_STATUS_DATE_FORMAT),
                 }
             ),
         )
 
-        checker = post_process.MustRun if should_close_tree else post_process.DoesNotRun
-        res += api.post_process(checker, "create monorail bug")
-        res += api.post_process(checker, "close tree")
-
         if should_check_console:
             res += api.post_process(post_process.MustRun, "check console health")
         else:
             res += api.post_process(post_process.DoesNotRun, "check console health")
             return res
+
+        checker = post_process.MustRun if should_close_tree else post_process.DoesNotRun
+        res += api.post_process(checker, "create monorail bug")
+        res += api.post_process(checker, "close tree")
+
+        res += api.post_process(
+            post_process.MustRun if should_open_tree else post_process.DoesNotRun,
+            "open tree",
+        )
 
         console_builders = []
         for builder in builder_history:
@@ -715,6 +750,19 @@ def GenTests(api):
     # The build should exit early if the tree is already closed.
     yield test(
         name="tree_already_closed", tree_status="closed", should_check_console=False
+    )
+
+    # The tree should be reopened if it is currently auto-closed and the console
+    # is healthy.
+    yield test(
+        name="reopen",
+        tree_status="closed",
+        tree_status_user=builder_name,
+        builder_history={
+            "bringup.arm64-asan": [success()],
+            "core.arm64-asan": [success()],
+        },
+        should_open_tree=True,
     )
 
     # Builders with no builds shouldn't affect the tree status.

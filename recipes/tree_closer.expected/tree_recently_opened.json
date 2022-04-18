@@ -50,7 +50,8 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-06-20 10:01:00.000000\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"open\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"username\": \"human@example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@example.com@https://example.com@@@"

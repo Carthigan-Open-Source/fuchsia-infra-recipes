@@ -24,13 +24,15 @@ class State(enum.Enum):
 class TreeStatus(object):
     state = attr.ib(type=str)
     date = attr.ib(type=datetime.datetime)
+    username = attr.ib(type=str)
 
     @classmethod
-    def from_dict(cls, general_state, date, **_):
+    def from_dict(cls, general_state, date, username, **_):
         """Create a TreeStatus from a dict, ignoring any unneeded values."""
         return cls(
             state=State(general_state),
             date=datetime.datetime.strptime(date, TREE_STATUS_DATE_FORMAT),
+            username=username,
         )
 
     @property
@@ -56,33 +58,35 @@ class TreeStatusApi(recipe_api.RecipeApi):
             "get current tree status",
             [self._tree_status_script, hostname, "get"],
             stdout=self.m.json.output(),
-            step_test_data=lambda: self.m.json.test_api.output_stream(
-                {"general_state": State.OPEN.value, "date": "2020-12-01 23:07:06.234"}
-            ),
+            step_test_data=self.test_api.status_step_data,
         )
         status = TreeStatus.from_dict(**step.stdout)
         step.presentation.step_text = status.state.value
         step.presentation.links[hostname] = "https://%s" % hostname
         return status
 
-    def close_tree(self, hostname, password, message):
-        """Close the tree.
+    def update(
+        self, hostname, password, message, username=None, step_name="update tree status"
+    ):
+        """Change the tree status text.
 
         Args:
             hostname (str): Hostname of the tree status page.
             password (str): Password for the service account to access the
                 tree status page.
             message (str): Message to set as the tree status.
+            username (str): Name or email to use as the author of the tree
+                status.
         """
         return self.m.step(
-            "close tree",
+            step_name,
             [
                 self._tree_status_script,
                 hostname,
                 "set",
                 message,
                 "--username",
-                self.m.buildbucket.builder_name,
+                username or self.m.buildbucket.builder_name,
                 "--password",
                 password,
             ],
