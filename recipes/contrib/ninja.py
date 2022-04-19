@@ -163,6 +163,27 @@ def RunSteps(api):
                 RPMALLOC_GIT_URL, ref=RPMALLOC_REVISION
             )
 
+            # Patch configure.py to add -Wno-ignored-optimization-flag since
+            # Clang will complain when `-funit-at-a-time`is being used because
+            # it is now obsolete for this compiler.
+            build_ninja_clang_path = api.path.join(
+                rpmalloc_src_dir, "build/ninja/clang.py"
+            )
+            build_ninja_clang_py = api.file.read_text(
+                "read %s" % build_ninja_clang_path,
+                build_ninja_clang_path,
+                "CXXFLAGS = ['-Wno-disabled-macro-expansion']",
+            )
+            build_ninja_clang_py = build_ninja_clang_py.replace(
+                "'-Wno-disabled-macro-expansion'",
+                "'-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument'",
+            )
+            api.file.write_text(
+                "write %s" % build_ninja_clang_path,
+                build_ninja_clang_path,
+                build_ninja_clang_py,
+            )
+
             with api.macos_sdk(), api.windows_sdk():
                 rpmalloc_os, rpmalloc_arch = api.platform.name, api.platform.arch
                 rpmalloc_os = RPMALLOC_MAP.get(rpmalloc_os, rpmalloc_os)
@@ -190,13 +211,23 @@ def RunSteps(api):
                     )
 
                     # NOTE: Only build the static library.
-                    rpmalloc_static_lib = api.path.join(
-                        "lib",
-                        rpmalloc_os,
-                        "release",
-                        rpmalloc_arch,
-                        "librpmallocwrap.a",
-                    )
+                    if rpmalloc_os == "macos":
+                        # For MacOS, the library path does not include the architecture,
+                        # Probably because it can contain multi-arch binaries.
+                        rpmalloc_static_lib = api.path.join(
+                            "lib",
+                            rpmalloc_os,
+                            "release",
+                            "librpmallocwrap.a",
+                        )
+                    else:
+                        rpmalloc_static_lib = api.path.join(
+                            "lib",
+                            rpmalloc_os,
+                            "release",
+                            rpmalloc_arch,
+                            "librpmallocwrap.a",
+                        )
                     api.step("ninja", [cipd_dir.join("ninja"), rpmalloc_static_lib])
 
     staging_dir = api.path.mkdtemp("ninja")

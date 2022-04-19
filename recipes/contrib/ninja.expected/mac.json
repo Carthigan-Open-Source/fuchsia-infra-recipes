@@ -1324,6 +1324,68 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/build/ninja/clang.py",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rpmalloc.read [START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/build/ninja/clang.py",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@clang.py@CXXFLAGS = ['-Wno-disabled-macro-expansion']@@@",
+      "@@@STEP_LOG_END@clang.py@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "CXXFLAGS = ['-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument']",
+      "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/build/ninja/clang.py"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rpmalloc.write [START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/build/ninja/clang.py",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@clang.py@CXXFLAGS = ['-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument']@@@",
+      "@@@STEP_LOG_END@clang.py@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "rpmalloc.ensure XCode 12b5025f",
     "~followup_annotations": [
@@ -1535,7 +1597,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "lib/macos/release/x86-64/librpmallocwrap.a"
+      "lib/macos/release/librpmallocwrap.a"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
     "env": {
@@ -1675,7 +1737,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "cmake_minimum_required(VERSION 3.15)\nproject(ninja-rpmalloc)\ninclude(CTest)\nadd_subdirectory(\"../../../[START_DIR]/fuchsia-third_party-github.com-ninja-build-ninja\" ninja)\ntarget_link_libraries(ninja PRIVATE \"[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/lib/macos/release/x86-64/librpmallocwrap.a\" -lpthread -ldl)\n",
+      "cmake_minimum_required(VERSION 3.15)\nproject(ninja-rpmalloc)\ninclude(CTest)\nadd_subdirectory(\"../../../[START_DIR]/fuchsia-third_party-github.com-ninja-build-ninja\" ninja)\ntarget_link_libraries(ninja PRIVATE \"[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/lib/macos/release/librpmallocwrap.a\" -lpthread -ldl)\n",
       "[CLEANUP]/ninja_tmp_1/rpmalloc_link_src_dir/CMakeLists.txt"
     ],
     "infra_step": true,
@@ -1697,7 +1759,7 @@
       "@@@STEP_LOG_LINE@CMakeLists.txt@project(ninja-rpmalloc)@@@",
       "@@@STEP_LOG_LINE@CMakeLists.txt@include(CTest)@@@",
       "@@@STEP_LOG_LINE@CMakeLists.txt@add_subdirectory(\"../../../[START_DIR]/fuchsia-third_party-github.com-ninja-build-ninja\" ninja)@@@",
-      "@@@STEP_LOG_LINE@CMakeLists.txt@target_link_libraries(ninja PRIVATE \"[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/lib/macos/release/x86-64/librpmallocwrap.a\" -lpthread -ldl)@@@",
+      "@@@STEP_LOG_LINE@CMakeLists.txt@target_link_libraries(ninja PRIVATE \"[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/lib/macos/release/librpmallocwrap.a\" -lpthread -ldl)@@@",
       "@@@STEP_LOG_END@CMakeLists.txt@@@"
     ]
   },
