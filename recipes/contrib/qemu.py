@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building QEMU."""
 
-from recipe_engine.recipe_api import Property
+from recipe_engine.recipe_api import Property, StepFailure
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -629,74 +629,84 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
         variables.update({"OBJCFLAGS": " ".join(sysroot)})
 
     with api.context(cwd=build_dir, env=variables):
-        api.step(
-            "configure qemu",
-            [
-                src_dir.join("configure"),
-                "--cc=%s" % cipd_dir.join("bin", "clang"),
-                # See function docstring for justification and associated bug.
-                "--cxx=%s" % wrap_clang(api, cipd_dir.join("bin", "clang++")),
-                "--disable-attr",
-                "--disable-auth-pam",
-                "--disable-bochs",
-                "--disable-brlapi",
-                "--disable-bzip2",
-                "--disable-cap-ng",
-                "--disable-cloop",
-                "--disable-curl",
-                "--disable-debug-info",
-                "--disable-debug-tcg",
-                "--disable-dmg",
-                "--disable-docs",
-                "--disable-gcrypt",
-                "--disable-glusterfs",
-                "--disable-gnutls",
-                "--disable-guest-agent",
-                "--disable-iconv",
-                "--disable-libiscsi",
-                "--disable-libnfs",
-                "--disable-libpmem",
-                "--disable-libusb",
-                "--disable-linux-aio",
-                "--disable-lzo",
-                "--disable-nettle",
-                "--disable-opengl",
-                "--disable-parallels",
-                "--disable-plugins",
-                "--disable-qcow1",
-                "--disable-qed",
-                "--disable-qom-cast-debug",
-                "--disable-rbd",
-                "--disable-rdma",
-                "--disable-sdl-image",
-                "--disable-seccomp",
-                "--disable-smartcard",
-                "--disable-snappy",
-                "--disable-spice",
-                "--disable-tcg-interpreter",
-                "--disable-tpm",
-                "--disable-usb-redir",
-                "--disable-vdi",
-                "--disable-vhost-scsi",
-                "--disable-vhost-user",
-                "--disable-vhost-vsock",
-                "--disable-virtfs",
-                "--disable-vnc-jpeg",
-                "--disable-vnc-png",
-                "--disable-vnc-sasl",
-                "--disable-vte",
-                "--disable-vvfat",
-                "--disable-werror",
-                "--disable-xen",
-                "--enable-fdt=git",  # Build libfdt from scratch.
-                "--enable-slirp=git",  # Use slirp built from source, not system one
-                "--meson=git",  # Build meson from scratch.
-                "--ninja=%s" % cipd_dir.join("ninja"),
-                "--prefix=%s" % install_dir,
-                "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
-            ]
-            + extra_options,
-        )
+        try:
+            api.step(
+                "configure qemu",
+                [
+                    src_dir.join("configure"),
+                    "--cc=%s" % cipd_dir.join("bin", "clang"),
+                    # See function docstring for justification and associated bug.
+                    "--cxx=%s"
+                    % wrap_clang(api, cipd_dir.join("bin", "clang++")),
+                    "--disable-attr",
+                    "--disable-auth-pam",
+                    "--disable-bochs",
+                    "--disable-brlapi",
+                    "--disable-bzip2",
+                    "--disable-cap-ng",
+                    "--disable-cloop",
+                    "--disable-curl",
+                    "--disable-debug-info",
+                    "--disable-debug-tcg",
+                    "--disable-dmg",
+                    "--disable-docs",
+                    "--disable-gcrypt",
+                    "--disable-glusterfs",
+                    "--disable-gnutls",
+                    "--disable-guest-agent",
+                    "--disable-iconv",
+                    "--disable-libiscsi",
+                    "--disable-libnfs",
+                    "--disable-libpmem",
+                    "--disable-libusb",
+                    "--disable-linux-aio",
+                    "--disable-lzo",
+                    "--disable-nettle",
+                    "--disable-opengl",
+                    "--disable-parallels",
+                    "--disable-plugins",
+                    "--disable-qcow1",
+                    "--disable-qed",
+                    "--disable-qom-cast-debug",
+                    "--disable-rbd",
+                    "--disable-rdma",
+                    "--disable-sdl-image",
+                    "--disable-seccomp",
+                    "--disable-smartcard",
+                    "--disable-snappy",
+                    "--disable-spice",
+                    "--disable-tcg-interpreter",
+                    "--disable-tpm",
+                    "--disable-usb-redir",
+                    "--disable-vdi",
+                    "--disable-vhost-scsi",
+                    "--disable-vhost-user",
+                    "--disable-vhost-vsock",
+                    "--disable-virtfs",
+                    "--disable-vnc-jpeg",
+                    "--disable-vnc-png",
+                    "--disable-vnc-sasl",
+                    "--disable-vte",
+                    "--disable-vvfat",
+                    "--disable-werror",
+                    "--disable-xen",
+                    "--enable-fdt=git",  # Build libfdt from scratch.
+                    "--enable-slirp=git",  # Use slirp built from source, not system one
+                    "--meson=git",  # Build meson from scratch.
+                    "--ninja=%s" % cipd_dir.join("ninja"),
+                    "--prefix=%s" % install_dir,
+                    "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
+                ]
+                + extra_options,
+            )
+        except StepFailure:  # pragma: no cover
+            raise
+        finally:
+            api.file.read_text(
+                "meson-log.txt",
+                build_dir.join("meson-logs", "meson-log.txt"),
+                test_data="The Meson build system\nVersion: 1.0.0",
+            )
 
         # config-host.h is a generated header consisting of #-defines detailing
         # configuration settings, including whether certain features are

@@ -2750,6 +2750,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/qemu/build/meson-logs/meson-log.txt",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/qemu/build",
+    "env": {
+      "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
+      "QEMU_PKG_CONFIG_FLAGS": "--static"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "qemu.meson-log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@meson-log.txt@The Meson build system@@@",
+      "@@@STEP_LOG_LINE@meson-log.txt@Version: 1.0.0@@@",
+      "@@@STEP_LOG_END@meson-log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/qemu/build/config-host.h",
       "/path/to/tmp/"
     ],
