@@ -297,7 +297,8 @@
       "ls-files",
       "--modified",
       "--deleted",
-      "--exclude-standard"
+      "--exclude-standard",
+      "--others"
     ],
     "cwd": "[START_DIR]/integration",
     "name": "check for no-op commit",
@@ -311,7 +312,7 @@
     "cmd": [
       "git",
       "add",
-      "--update"
+      "--all"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

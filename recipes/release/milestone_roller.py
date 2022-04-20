@@ -90,6 +90,8 @@ def RunSteps(api, props):
         commit_message=COMMIT_MESSAGE.format(
             current=current_milestone, target=target_milestone
         ),
+        # Untracked config files may be generated.
+        commit_untracked=True,
         cl_notify_option=props.cl_notify_option,
         create_unique_id=props.create_unique_change_id,
         dry_run=props.dry_run,
