@@ -2712,11 +2712,11 @@
       "--disable-vnc-png",
       "--disable-vnc-sasl",
       "--disable-vte",
-      "--disable-vvfat",
       "--disable-werror",
       "--disable-xen",
       "--enable-fdt=git",
       "--enable-slirp=git",
+      "--enable-vvfat",
       "--meson=git",
       "--ninja=[START_DIR]/cipd/ninja",
       "--prefix=[START_DIR]/qemu/install",
@@ -2725,7 +2725,8 @@
       "--enable-cocoa",
       "--extra-cflags=--sysroot=/some/xcode/path",
       "--extra-cxxflags=--sysroot=/some/xcode/path",
-      "--extra-ldflags=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
+      "--extra-ldflags=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "--enable-hvf"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {

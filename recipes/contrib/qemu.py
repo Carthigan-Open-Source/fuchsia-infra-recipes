@@ -600,6 +600,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             % " ".join(
                 sysroot + target + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
             ),
+            "--enable-hvf",
         ],
     }[platform.split("-")[0]]
 
@@ -687,11 +688,11 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                     "--disable-vnc-png",
                     "--disable-vnc-sasl",
                     "--disable-vte",
-                    "--disable-vvfat",
                     "--disable-werror",
                     "--disable-xen",
                     "--enable-fdt=git",  # Build libfdt from scratch.
                     "--enable-slirp=git",  # Use slirp built from source, not system one
+                    "--enable-vvfat",  # For EFI support.
                     "--meson=git",  # Build meson from scratch.
                     "--ninja=%s" % cipd_dir.join("ninja"),
                     "--prefix=%s" % install_dir,
