@@ -13,12 +13,20 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
     def hash(self, *bases):
         return hashlib.sha1(":".join(bases).encode()).hexdigest()
 
-    def log(self, step_name, s, n=3, add_change_id=False, extra_footers=None):
+    def log(
+        self,
+        step_name,
+        s,
+        n=3,
+        add_change_id=False,
+        extra_footers=None,
+        committer_email=None,
+    ):
         commits = []
         for i in range(n):
             commit = "fake %s hash %d" % (s, i)
             name = "Fake %s" % (s)
-            email = "fake_%s@fake_%i.email.com" % (s, i)
+            email = committer_email or "fake_%s@fake_%i.email.com" % (s, i)
 
             message_lines = ["fake %s msg %d" % (s, i)]
 

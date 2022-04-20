@@ -279,8 +279,18 @@ def RunSteps(api, props):
         author_override = None
         if len(log) == 1:
             author_override = log[0]["author"]
-            username, domain = author_override["email"].split("@")
-            author_override["email"] = "%s@fuchsia.infra.roller.%s" % (username, domain)
+            try:
+                username, domain = author_override["email"].split("@")
+            except ValueError:
+                # Don't override the author if the committer email is invalid.
+                # The commit email is user-configured and not guaranteed to be
+                # well-formed.
+                author_override = None
+            else:
+                author_override["email"] = "%s@fuchsia.infra.roller.%s" % (
+                    username,
+                    domain,
+                )
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(
@@ -416,6 +426,28 @@ def GenTests(api):
                 # original commit message for a (double) revert/reland.
                 "> > Fixed": "456",
             },
+        )
+        + api.auto_roller.success()
+    )
+
+    # The roller should not break if the committer email is invalid.
+    yield (
+        test("single_commit_invalid_email")
+        + properties(commit_divider="BEGIN_FOOTER")
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "gerrithost": "https://origin-host-review.googlesource.com",
+                "revision": "123abc",
+            }
+        )
+        + api.gitiles.log(
+            "edit manifest.log",
+            "A",
+            n=1,
+            # Email is invalid - contains multiple @ signs.
+            committer_email="invalid@invalid@invalid.com",
+            add_change_id=True,
         )
         + api.auto_roller.success()
     )
