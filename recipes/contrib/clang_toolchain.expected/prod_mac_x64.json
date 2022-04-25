@@ -3450,6 +3450,526 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "clang.runtimes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bin/cmake",
+      "-B",
+      "[START_DIR]/staging/runtimes_build",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/runtimes",
+      "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/staging/llvm_install/bin/clang",
+      "-DCMAKE_ASM_COMPILER_TARGET=arm64-apple-darwin",
+      "-DCMAKE_C_COMPILER=[START_DIR]/staging/llvm_install/bin/clang",
+      "-DCMAKE_C_COMPILER_TARGET=arm64-apple-darwin",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/staging/llvm_install/bin/clang++",
+      "-DCMAKE_CXX_COMPILER_TARGET=arm64-apple-darwin",
+      "-DCMAKE_APPLE_SILICON_PROCESSOR=arm64",
+      "-DCMAKE_SYSROOT=/some/xcode/path",
+      "-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx",
+      "-DLIBUNWIND_ENABLE_SHARED=OFF",
+      "-DLIBUNWIND_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_ENABLE_SHARED=OFF",
+      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+      "-DLIBCXXABI_ENABLE_STATIC_UNWINDER=ON",
+      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+      "-DLIBCXX_ENABLE_SHARED=OFF",
+      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+      "-DLIBCXX_ABI_VERSION=2"
+    ],
+    "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.runtimes.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/ninja",
+      "-C",
+      "[START_DIR]/staging/runtimes_build"
+    ],
+    "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.runtimes.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/llvm_install/bin/llvm-lipo",
+      "-create",
+      "[START_DIR]/staging/llvm_install/lib/libc++.a",
+      "[START_DIR]/staging/runtimes_build/lib/libc++.a",
+      "-output",
+      "[START_DIR]/staging/llvm_install/lib/libc++.a"
+    ],
+    "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.runtimes.lipo libc++.a",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/llvm_install/bin/llvm-lipo",
+      "-create",
+      "[START_DIR]/staging/llvm_install/lib/libc++experimental.a",
+      "[START_DIR]/staging/runtimes_build/lib/libc++experimental.a",
+      "-output",
+      "[START_DIR]/staging/llvm_install/lib/libc++experimental.a"
+    ],
+    "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.runtimes.lipo libc++experimental.a",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/ninja",
+      "stage2-install-distribution"
+    ],
+    "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "DESTDIR": "[START_DIR]/staging/llvm_install",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/llvm_build/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.Version.inc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_STRING \"8.0.0\"@@@",
+      "@@@STEP_LOG_END@Version.inc@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
+      "--dir",
+      "[START_DIR]/staging/llvm_install/lib",
+      "--build-id-repo",
+      "debug/.build-id",
+      "--readelf",
+      "[START_DIR]/cipd/bin/llvm-readelf",
+      "--objcopy",
+      "[START_DIR]/cipd/bin/llvm-objcopy"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.generate runtime.json",
+    "stdin": "[{\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"x86_64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"aarch64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.hwasan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.hwasan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}]",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [START_DIR]/staging/llvm_install/lib/runtime.json@@@",
+      "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE[fuchsia::contrib/clang_toolchain].resources/generate_license.py",
+      "--include",
+      "[START_DIR]/llvm-llvm-project/clang/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/clang-tools-extra/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/lld/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/llvm/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/polly/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/compiler-rt/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/libcxx/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/libcxxabi/LICENSE.TXT",
+      "[START_DIR]/llvm-llvm-project/libunwind/LICENSE.TXT",
+      "--extract",
+      "[START_DIR]/llvm-llvm-project/polly/lib/External/isl/LICENSE",
+      "-",
+      "--extract",
+      "[START_DIR]/libxml2/src/Copyright",
+      "-",
+      "--extract",
+      "[START_DIR]/zlib/src/zlib.h",
+      "4-22"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.generate license",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "clang.cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.cas.read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "clang.cas.install infra/tools/luci/cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.cas.install infra/tools/luci/cas.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "-ensure-file",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.cas.install infra/tools/luci/cas.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths",
+      "[START_DIR]/staging/llvm_install:."
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clang.cas.archive",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "-j80",
@@ -3567,180 +4087,6 @@
       }
     },
     "name": "clang.resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/ninja",
-      "stage2-install-distribution"
-    ],
-    "cwd": "[START_DIR]/staging/llvm_build",
-    "env": {
-      "DESTDIR": "[START_DIR]/staging/llvm_install",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "clang.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "runtimes"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/bin/cmake",
-      "-B",
-      "[START_DIR]/staging/runtimes_build",
-      "-S",
-      "[START_DIR]/llvm-llvm-project/runtimes",
-      "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
-      "-DCMAKE_INSTALL_PREFIX=",
-      "-DCMAKE_ASM_COMPILER=[START_DIR]/staging/llvm_install/bin/clang",
-      "-DCMAKE_ASM_COMPILER_TARGET=arm64-apple-darwin",
-      "-DCMAKE_C_COMPILER=[START_DIR]/staging/llvm_install/bin/clang",
-      "-DCMAKE_C_COMPILER_TARGET=arm64-apple-darwin",
-      "-DCMAKE_CXX_COMPILER=[START_DIR]/staging/llvm_install/bin/clang++",
-      "-DCMAKE_CXX_COMPILER_TARGET=arm64-apple-darwin",
-      "-DCMAKE_APPLE_SILICON_PROCESSOR=arm64",
-      "-DCMAKE_SYSROOT=/some/xcode/path",
-      "-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx",
-      "-DLIBUNWIND_ENABLE_SHARED=OFF",
-      "-DLIBUNWIND_INSTALL_LIBRARY=OFF",
-      "-DLIBCXXABI_ENABLE_SHARED=OFF",
-      "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
-      "-DLIBCXXABI_ENABLE_STATIC_UNWINDER=ON",
-      "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
-      "-DLIBCXX_ENABLE_SHARED=OFF",
-      "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
-      "-DLIBCXX_ABI_VERSION=2"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "runtimes.configure",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/ninja",
-      "-C",
-      "[START_DIR]/staging/runtimes_build"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "runtimes.build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/staging/llvm_install/bin/llvm-lipo",
-      "-create",
-      "[START_DIR]/staging/llvm_install/lib/libc++.a",
-      "[START_DIR]/staging/runtimes_build/lib/libc++.a",
-      "-output",
-      "[START_DIR]/staging/llvm_install/lib/libc++.a"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "runtimes.lipo libc++.a",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/staging/llvm_install/bin/llvm-lipo",
-      "-create",
-      "[START_DIR]/staging/llvm_install/lib/libc++experimental.a",
-      "[START_DIR]/staging/runtimes_build/lib/libc++experimental.a",
-      "-output",
-      "[START_DIR]/staging/llvm_install/lib/libc++experimental.a"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "runtimes.lipo libc++experimental.a",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4126,256 +4472,6 @@
       }
     },
     "name": "reset XCode"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/staging/llvm_build/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "Version.inc",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_STRING \"8.0.0\"@@@",
-      "@@@STEP_LOG_END@Version.inc@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
-      "--dir",
-      "[START_DIR]/staging/llvm_install/lib",
-      "--build-id-repo",
-      "debug/.build-id",
-      "--readelf",
-      "[START_DIR]/cipd/bin/llvm-readelf",
-      "--objcopy",
-      "[START_DIR]/cipd/bin/llvm-objcopy"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate runtime.json",
-    "stdin": "[{\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"x86_64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"aarch64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.hwasan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.hwasan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}]",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [START_DIR]/staging/llvm_install/lib/runtime.json@@@",
-      "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE[fuchsia::contrib/clang_toolchain].resources/generate_license.py",
-      "--include",
-      "[START_DIR]/llvm-llvm-project/clang/LICENSE.TXT",
-      "[START_DIR]/llvm-llvm-project/clang-tools-extra/LICENSE.TXT",
-      "[START_DIR]/llvm-llvm-project/lld/LICENSE.TXT",
-      "[START_DIR]/llvm-llvm-project/llvm/LICENSE.TXT",
-      "[START_DIR]/llvm-llvm-project/polly/LICENSE.TXT",
-      "[START_DIR]/llvm-llvm-project/compiler-rt/LICENSE.TXT",
-      "[START_DIR]/llvm-llvm-project/libcxx/LICENSE.TXT",
-      "[START_DIR]/llvm-llvm-project/libcxxabi/LICENSE.TXT",
-      "[START_DIR]/llvm-llvm-project/libunwind/LICENSE.TXT",
-      "--extract",
-      "[START_DIR]/llvm-llvm-project/polly/lib/External/isl/LICENSE",
-      "-",
-      "--extract",
-      "[START_DIR]/libxml2/src/Copyright",
-      "-",
-      "--extract",
-      "[START_DIR]/zlib/src/zlib.h",
-      "4-22"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate license"
-  },
-  {
-    "cmd": [],
-    "name": "cas",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cas.read infra revision",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
-      "@@@STEP_LOG_END@infra.sha1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "cas.install infra/tools/luci/cas",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cas.install infra/tools/luci/cas.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
-      "-ensure-file",
-      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cas.install infra/tools/luci/cas.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
-      "archive",
-      "-cas-instance",
-      "projects/example-cas-server/instances/default_instance",
-      "-dump-digest",
-      "/path/to/tmp/",
-      "-paths",
-      "[START_DIR]/staging/llvm_install:."
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cas.archive",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
-    ]
   },
   {
     "cmd": [],

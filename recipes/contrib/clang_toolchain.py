@@ -369,6 +369,67 @@ def upload_build_traces(
                     pass
 
 
+def read_clang_version_from_build(api, build_dir, do_2stage):
+    step_result = api.file.read_text(
+        "Version.inc",
+        build_dir.join(
+            *(
+                (["tools", "clang", "stage2-bins"] if do_2stage else [])
+                + ["tools", "clang", "include", "clang", "Basic", "Version.inc"]
+            )
+        ),
+        test_data='#define CLANG_VERSION_STRING "8.0.0"',
+    )
+    m = re.search(r'CLANG_VERSION_STRING "([a-zA-Z0-9.-]+)"', step_result)
+    assert m, "Cannot determine Clang version"
+    return m.group(1)
+
+
+def generate_clang_runtime_json(
+    api,
+    pkg_dir,
+    cipd_dir,
+    use_breakpad,
+    clang_version,
+):
+    api.toolchain.strip_runtimes(
+        "generate runtime.json",
+        spec=make_runtimes_spec(clang_version),
+        path=pkg_dir.join("lib"),
+        build_id_subpath="debug/.build-id",
+        readelf=cipd_dir.join("bin", "llvm-readelf"),
+        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
+        dump_syms=(
+            cipd_dir.join("breakpad", "dump_syms", "dump_syms")
+            if use_breakpad
+            else None
+        ),
+    )
+
+
+def generate_clang_license(api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes):
+    api.step(
+        "generate license",
+        cmd=["python", "-u", api.resource("generate_license.py"), "--include"]
+        + [
+            llvm_dir.join(project, "LICENSE.TXT")
+            for project in llvm_projects + llvm_runtimes
+        ]
+        + [
+            "--extract",
+            llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
+            "-",
+            "--extract",
+            api.path["start_dir"].join("libxml2", "src", "Copyright"),
+            "-",
+            "--extract",
+            api.path["start_dir"].join("zlib", "src", "zlib.h"),
+            "4-22",
+        ],
+        stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
+    )
+
+
 def RunSteps(
     api,
     repository,
@@ -479,6 +540,8 @@ def RunSteps(
 
     target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+    cas_digest = ""
+    clang_version = ""
 
     with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context:
         if api.platform.name == "linux":
@@ -912,6 +975,78 @@ def RunSteps(
                 api.buildbucket_util.id,
             )
 
+            if api.platform.is_mac:
+                # build libunwind, libcxxabi and libcxx for Apple Silicon
+                runtimes_build_dir = staging_dir.join("runtimes_build")
+                with api.step.nest("runtimes"):
+                    runtimes_options = [
+                        "-GNinja",
+                        "-DCMAKE_MAKE_PROGRAM={ninja}",
+                        "-DCMAKE_INSTALL_PREFIX=",
+                        "-DCMAKE_ASM_COMPILER=%s" % pkg_dir.join("bin", "clang"),
+                        "-DCMAKE_ASM_COMPILER_TARGET=arm64-apple-darwin",
+                        "-DCMAKE_C_COMPILER=%s" % pkg_dir.join("bin", "clang"),
+                        "-DCMAKE_C_COMPILER_TARGET=arm64-apple-darwin",
+                        "-DCMAKE_CXX_COMPILER=%s" % pkg_dir.join("bin", "clang++"),
+                        "-DCMAKE_CXX_COMPILER_TARGET=arm64-apple-darwin",
+                        "-DCMAKE_APPLE_SILICON_PROCESSOR=arm64",
+                        "-DCMAKE_SYSROOT={target_sysroot}",
+                        "-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx",
+                        "-DLIBUNWIND_ENABLE_SHARED=OFF",
+                        "-DLIBUNWIND_INSTALL_LIBRARY=OFF",
+                        "-DLIBCXXABI_ENABLE_SHARED=OFF",
+                        "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
+                        "-DLIBCXXABI_ENABLE_STATIC_UNWINDER=ON",
+                        "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
+                        "-DLIBCXX_ENABLE_SHARED=OFF",
+                        "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
+                        "-DLIBCXX_ABI_VERSION=2",
+                    ]
+                    api.step(
+                        "configure",
+                        [cipd_dir.join("bin", "cmake")]
+                        + ["-B", runtimes_build_dir, "-S", llvm_dir.join("runtimes")]
+                        + [option.format(**arguments) for option in runtimes_options],
+                    )
+                    api.step(
+                        "build",
+                        [cipd_dir.join("ninja"), "-C", runtimes_build_dir],
+                    )
+                    for lib in ["libc++.a", "libc++experimental.a"]:
+                        api.step(
+                            "lipo %s" % lib,
+                            [
+                                pkg_dir.join("bin", "llvm-lipo"),
+                                "-create",
+                                pkg_dir.join("lib", lib),
+                                runtimes_build_dir.join("lib", lib),
+                                "-output",
+                                pkg_dir.join("lib", lib),
+                            ],
+                        )
+            with api.context(env={"DESTDIR": pkg_dir}):
+                api.step(
+                    "install",
+                    [
+                        cipd_dir.join("ninja"),
+                        "{stage2_}install-distribution".format(**arguments),
+                    ],
+                )
+            # Upload toolchain to CAS before running clang tests.
+            with api.context(cwd=api.path["start_dir"]):
+                clang_version = read_clang_version_from_build(api, build_dir, do_2stage)
+                generate_clang_runtime_json(
+                    api,
+                    pkg_dir,
+                    cipd_dir,
+                    use_breakpad,
+                    clang_version,
+                )
+                generate_clang_license(
+                    api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes
+                )
+                cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
+
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
             # TODO(leonardchan): run host runtime tests for mac.
@@ -930,117 +1065,8 @@ def RunSteps(
                             for project in projects
                         ],
                     )
-            with api.context(env={"DESTDIR": pkg_dir}):
-                api.step(
-                    "install",
-                    [
-                        cipd_dir.join("ninja"),
-                        "{stage2_}install-distribution".format(**arguments),
-                    ],
-                )
 
-        if api.platform.is_mac:
-            # build libunwind, libcxxabi and libcxx for Apple Silicon
-            runtimes_build_dir = staging_dir.join("runtimes_build")
-            with api.step.nest("runtimes"):
-                runtimes_options = [
-                    "-GNinja",
-                    "-DCMAKE_MAKE_PROGRAM={ninja}",
-                    "-DCMAKE_INSTALL_PREFIX=",
-                    "-DCMAKE_ASM_COMPILER=%s" % pkg_dir.join("bin", "clang"),
-                    "-DCMAKE_ASM_COMPILER_TARGET=arm64-apple-darwin",
-                    "-DCMAKE_C_COMPILER=%s" % pkg_dir.join("bin", "clang"),
-                    "-DCMAKE_C_COMPILER_TARGET=arm64-apple-darwin",
-                    "-DCMAKE_CXX_COMPILER=%s" % pkg_dir.join("bin", "clang++"),
-                    "-DCMAKE_CXX_COMPILER_TARGET=arm64-apple-darwin",
-                    "-DCMAKE_APPLE_SILICON_PROCESSOR=arm64",
-                    "-DCMAKE_SYSROOT={target_sysroot}",
-                    "-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx",
-                    "-DLIBUNWIND_ENABLE_SHARED=OFF",
-                    "-DLIBUNWIND_INSTALL_LIBRARY=OFF",
-                    "-DLIBCXXABI_ENABLE_SHARED=OFF",
-                    "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
-                    "-DLIBCXXABI_ENABLE_STATIC_UNWINDER=ON",
-                    "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
-                    "-DLIBCXX_ENABLE_SHARED=OFF",
-                    "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
-                    "-DLIBCXX_ABI_VERSION=2",
-                ]
-                api.step(
-                    "configure",
-                    [cipd_dir.join("bin", "cmake")]
-                    + ["-B", runtimes_build_dir, "-S", llvm_dir.join("runtimes")]
-                    + [option.format(**arguments) for option in runtimes_options],
-                )
-                api.step(
-                    "build",
-                    [cipd_dir.join("ninja"), "-C", runtimes_build_dir],
-                )
-                for lib in ["libc++.a", "libc++experimental.a"]:
-                    api.step(
-                        "lipo %s" % lib,
-                        [
-                            pkg_dir.join("bin", "llvm-lipo"),
-                            "-create",
-                            pkg_dir.join("lib", lib),
-                            runtimes_build_dir.join("lib", lib),
-                            "-output",
-                            pkg_dir.join("lib", lib),
-                        ],
-                    )
-
-    step_result = api.file.read_text(
-        "Version.inc",
-        build_dir.join(
-            *(
-                (["tools", "clang", "stage2-bins"] if do_2stage else [])
-                + ["tools", "clang", "include", "clang", "Basic", "Version.inc"]
-            )
-        ),
-        test_data='#define CLANG_VERSION_STRING "8.0.0"',
-    )
-    m = re.search(r'CLANG_VERSION_STRING "([a-zA-Z0-9.-]+)"', step_result)
-    assert m, "Cannot determine Clang version"
-    clang_version = m.group(1)
-
-    api.toolchain.strip_runtimes(
-        "generate runtime.json",
-        spec=make_runtimes_spec(clang_version),
-        path=pkg_dir.join("lib"),
-        build_id_subpath="debug/.build-id",
-        readelf=cipd_dir.join("bin", "llvm-readelf"),
-        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
-        dump_syms=(
-            cipd_dir.join("breakpad", "dump_syms", "dump_syms")
-            if use_breakpad
-            else None
-        ),
-    )
-
-    api.step(
-        "generate license",
-        cmd=["python", "-u", api.resource("generate_license.py"), "--include"]
-        + [
-            llvm_dir.join(project, "LICENSE.TXT")
-            for project in llvm_projects + llvm_runtimes
-        ]
-        + [
-            "--extract",
-            llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
-            "-",
-            "--extract",
-            api.path["start_dir"].join("libxml2", "src", "Copyright"),
-            "-",
-            "--extract",
-            api.path["start_dir"].join("zlib", "src", "zlib.h"),
-            "4-22",
-        ],
-        stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
-    )
-
-    digest = api.cas_util.upload(pkg_dir, output_property="isolated")
-
-    if upload_package:
+    if upload_package and clang_version:
         # The published package has the same name for every platform.
         api.cipd_util.upload_package(
             "fuchsia/third_party/clang/%s" % target_platform,
@@ -1051,14 +1077,18 @@ def RunSteps(
         )
 
     # TODO(phosek): move this logic to clang_trigger.py recipe.
-    if not target_platform in ["linux-arm64", "mac-arm64", "windows-amd64"]:
+    if cas_digest and not target_platform in [
+        "linux-arm64",
+        "mac-arm64",
+        "windows-amd64",
+    ]:
         # Do a full integration build. This will use the just-built toolchain
         # to build all of Fuchsia to check whether there are any regressions.
         api.toolchain.trigger_build(
             "clang_toolchain",
             repository,
             revision,
-            digest,
+            cas_digest,
             builders=builders[target_platform],
         )
 
