@@ -2599,17 +2599,70 @@
   },
   {
     "cmd": [
+      "xcrun",
+      "-f",
+      "ld"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "qemu.find ld",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[ld path]@/some/xcode/path/usr/bin/ld@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[ld path]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "xcrun",
+      "-f",
+      "ld"
+    ],
+    "cwd": "[START_DIR]/qemu/build",
+    "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
+      "QEMU_PKG_CONFIG_FLAGS": "--static"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "qemu.find ld (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[ld path]@/some/xcode/path/usr/bin/ld@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[ld path]@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nargs=(\"$@\")\nargs=(\"${args[@]/-lstdc++}\")\nexec [START_DIR]/cipd/bin/clang++ \"${args[@]}\"\n",
+      "#!/bin/sh\nargs=(\"$@\")\nargs=(\"${args[@]/-lstdc++}\")\nexec --ld-path=/some/xcode/path/usr/bin/ld [START_DIR]/cipd/bin/clang++ \"${args[@]}\"\n",
       "[TMP_BASE]/clang-wrapper.sh"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2629,7 +2682,7 @@
       "@@@STEP_LOG_LINE@clang-wrapper.sh@#!/bin/sh@@@",
       "@@@STEP_LOG_LINE@clang-wrapper.sh@args=(\"$@\")@@@",
       "@@@STEP_LOG_LINE@clang-wrapper.sh@args=(\"${args[@]/-lstdc++}\")@@@",
-      "@@@STEP_LOG_LINE@clang-wrapper.sh@exec [START_DIR]/cipd/bin/clang++ \"${args[@]}\"@@@",
+      "@@@STEP_LOG_LINE@clang-wrapper.sh@exec --ld-path=/some/xcode/path/usr/bin/ld [START_DIR]/cipd/bin/clang++ \"${args[@]}\"@@@",
       "@@@STEP_LOG_END@clang-wrapper.sh@@@"
     ]
   },
@@ -2641,6 +2694,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2730,6 +2784,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2760,6 +2815,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2794,6 +2850,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2823,6 +2880,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2847,6 +2905,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -2871,6 +2930,7 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "CC_LD": "/some/xcode/path/usr/bin/ld",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",

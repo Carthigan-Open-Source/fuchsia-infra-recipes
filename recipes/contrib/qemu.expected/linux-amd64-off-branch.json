@@ -2251,7 +2251,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nargs=(\"$@\")\nargs=(\"${args[@]/-lstdc++}\")\nexec [START_DIR]/cipd/bin/clang++ \"${args[@]}\"\n",
+      "#!/bin/sh\nargs=(\"$@\")\nargs=(\"${args[@]/-lstdc++}\")\nexec  [START_DIR]/cipd/bin/clang++ \"${args[@]}\"\n",
       "[TMP_BASE]/clang-wrapper.sh"
     ],
     "cwd": "[START_DIR]/qemu/build",
@@ -2279,7 +2279,7 @@
       "@@@STEP_LOG_LINE@clang-wrapper.sh@#!/bin/sh@@@",
       "@@@STEP_LOG_LINE@clang-wrapper.sh@args=(\"$@\")@@@",
       "@@@STEP_LOG_LINE@clang-wrapper.sh@args=(\"${args[@]/-lstdc++}\")@@@",
-      "@@@STEP_LOG_LINE@clang-wrapper.sh@exec [START_DIR]/cipd/bin/clang++ \"${args[@]}\"@@@",
+      "@@@STEP_LOG_LINE@clang-wrapper.sh@exec  [START_DIR]/cipd/bin/clang++ \"${args[@]}\"@@@",
       "@@@STEP_LOG_END@clang-wrapper.sh@@@"
     ]
   },

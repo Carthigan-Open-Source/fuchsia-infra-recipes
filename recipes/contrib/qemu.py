@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building QEMU."""
 
+import shlex
+
 from recipe_engine.recipe_api import Property, StepFailure
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -622,12 +624,19 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             }
         )
 
-    # TODO(joshuaseaton): Pass via --extra-objcflags once
-    # https://patchwork.kernel.org/project/qemu-devel/patch/20220215080307.69550-3-f4bug@amsat.org/
-    # is mainlined. "OBJCFLAGS" is something known by meson itself, but not the
-    # QEMU project.
     if platform.startswith("mac"):
-        variables.update({"OBJCFLAGS": " ".join(sysroot)})
+        variables.update(
+            {
+                # A bug in Meson treats the default linker of ld64.lld as a GNU-style linker;
+                # explicitly override it to use ld from the xcode installation.
+                "CC_LD": ld_path(api),
+                # TODO(joshuaseaton): Pass via --extra-objcflags once
+                # https://patchwork.kernel.org/project/qemu-devel/patch/20220215080307.69550-3-f4bug@amsat.org/
+                # is mainlined. "OBJCFLAGS" is something known by meson itself, but not the
+                # QEMU project.
+                "OBJCFLAGS": " ".join(sysroot),
+            }
+        )
 
     with api.context(cwd=build_dir, env=variables):
         try:
@@ -638,7 +647,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                     "--cc=%s" % cipd_dir.join("bin", "clang"),
                     # See function docstring for justification and associated bug.
                     "--cxx=%s"
-                    % wrap_clang(api, cipd_dir.join("bin", "clang++")),
+                    % wrap_clang(api, platform, cipd_dir.join("bin", "clang++")),
                     "--disable-attr",
                     "--disable-auth-pam",
                     "--disable-bochs",
@@ -744,17 +753,38 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
         )
 
 
+def ld_path(api):
+    return api.step(
+        "find ld",
+        ["xcrun", "-f", "ld"],
+        stdout=api.raw_io.output_text(name="ld path", add_output_log=True),
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+            "/some/xcode/path/usr/bin/ld"
+        ),
+    ).stdout.strip()
+
+
 # TODO(https://github.com/mesonbuild/meson/issues/8592): Meson links against
 # libstdc++ by default when using clang. We use libc++ and so need to filter
 # that out.
-def wrap_clang(api, clang):
-    contents = (
-        """#!/bin/sh
+#
+# TODO(https://github.com/mesonbuild/meson/issues/6377): Meson doesn't fully
+# respect the linker override above (`CC_LD`). On top of that, specifying
+# of that, specifying ld through `--extra-ldflags` alone appears to be
+# insufficient to specify the linker everywhere. As a result, we're forced to
+# bake in the specification into a wrapper.
+def wrap_clang(api, platform, clang):
+    default_args = []
+    if platform.startswith("mac"):
+        default_args.append("--ld-path=%s" % ld_path(api))
+
+    contents = """#!/bin/sh
 args=("$@")
 args=("${args[@]/-lstdc++}")
-exec %s "${args[@]}"
-"""
-        % clang
+exec %s %s "${args[@]}"
+""" % (
+        shlex.join(default_args),
+        clang,
     )
 
     wrapper = api.path["tmp_base"].join("clang-wrapper.sh")

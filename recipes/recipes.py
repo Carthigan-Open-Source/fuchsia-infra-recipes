@@ -57,7 +57,7 @@ def RunSteps(api, props):
     with api.step.defer_results():
         # TODO(olivernewman): Stop allowlisting pipes after it's no longer used by
         # gcc_toolchain.
-        api.recipe_testing.run_lint(recipes_path, allowlist=r"^pipes$")
+        api.recipe_testing.run_lint(recipes_path, allowlist=r"^(pipes|shlex)$")
         api.recipe_testing.run_unit_tests(recipes_path)
 
     if not props.unittest_only:
