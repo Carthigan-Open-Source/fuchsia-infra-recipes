@@ -132,6 +132,15 @@ def RunSteps(api, props):
             closure_reason.bug_title(), status=api.step.FAILURE, raise_on_failure=False
         )
 
+        # The console is unhealthy but the tree is already closed, so no action
+        # is necessary.
+        if not status.open:
+            return RawResult(
+                summary_markdown="%s (tree is already closed)"
+                % closure_reason.bug_title(),
+                status=common_pb2.SUCCESS,
+            )
+
         bug_link = file_bug(
             api, console, closure_reason, props.bug_components, props.bug_labels
         )
@@ -747,9 +756,25 @@ def GenTests(api):
         should_check_console=False,
     )
 
-    # The build should exit early if the tree is already closed.
+    # The build should exit early if the tree is already closed by a human.
     yield test(
-        name="tree_already_closed", tree_status="closed", should_check_console=False
+        name="tree_closed_by_human", tree_status="closed", should_check_console=False
+    )
+
+    # We should not take any action if the tree is already auto-closed and the
+    # console remains unhealthy.
+    yield test(
+        name="tree_already_closed",
+        tree_status="closed",
+        builder_history={
+            "core.x64-asan": [
+                failure(steps={"foo": "FAILURE"}),
+                failure(steps={"bar": "FAILURE"}),
+            ]
+        },
+        rules=[dict(consecutive_failures=2)],
+        tree_status_user=builder_name,
+        should_close_tree=False,
     )
 
     # The tree should be reopened if it is currently auto-closed and the console

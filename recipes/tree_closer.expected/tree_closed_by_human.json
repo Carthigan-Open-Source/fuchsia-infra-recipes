@@ -1,0 +1,63 @@
+[
+  {
+    "cmd": [
+      "date",
+      "--iso-8601=minutes"
+    ],
+    "env": {
+      "TZ": "America/Los_Angeles"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get current time",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@2021-12-01T09:53@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
+      "example.com",
+      "get"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get current tree status",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@closed@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-06-20 09:59:00.000000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"closed\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"username\": \"human@example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@example.com@https://example.com@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
