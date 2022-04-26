@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/cipd-resolver/${platform}",
-  "version": "git_revision:d045140b56e13f8f8dbce55dc731f92986cad42d"
+  "version": "git_revision:6520c40281eee548abd40e6d72e585ed31241562"
 }
