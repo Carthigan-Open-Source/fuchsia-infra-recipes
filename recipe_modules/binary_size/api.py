@@ -38,7 +38,11 @@ class BinarySizeApi(recipe_api.RecipeApi):
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
             step.presentation.logs["stderr"] = step.stderr
-            raise self.m.step.StepFailure("binary size checks failed: %s" % step.stderr)
+            raise self.m.step.StepFailure(
+                "Binary size checks failed: %s\n\nContact "
+                "http://go/fuchsia-size-rotation if help is needed to adjust "
+                "the size budgets." % step.stderr,
+            )
 
     def diff_ci(
         self,
