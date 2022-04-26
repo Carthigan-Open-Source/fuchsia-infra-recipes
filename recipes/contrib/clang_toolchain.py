@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
+    "fuchsia/go",
     "fuchsia/goma",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
@@ -45,6 +46,9 @@ TARGETS = TARGET_TO_ARCH.keys()
 
 LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
 ZLIB_GIT = "https://fuchsia.googlesource.com/third_party/zlib"
+BORINGSSL_GIT = "https://boringssl.googlesource.com/boringssl"
+CURL_GIT = "https://fuchsia.googlesource.com/third_party/curl"
+YASM_GIT = "https://fuchsia.googlesource.com/third_party/yasm"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
@@ -87,13 +91,17 @@ def slashes(api, path):
     return path.replace("\\", "/") if api.platform.is_win else path
 
 
+def checkout_source(api, git, ref, src_dir, manifest):
+    _, revision = api.git.checkout(git, path=src_dir, ref=ref)
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = git
+    git_checkout.revision = revision
+
+
 def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
     zlib_dir = api.path["start_dir"].join("zlib")
     src_dir = zlib_dir.join("src")
-    _, revision = api.git.checkout(ZLIB_GIT, src_dir, ref="refs/tags/v1.2.11")
-    git_checkout = manifest.directories[str(src_dir)].git_checkout
-    git_checkout.repo_url = ZLIB_GIT
-    git_checkout.revision = revision
+    checkout_source(api, ZLIB_GIT, "refs/tags/v1.2.11", src_dir, manifest)
     build_dir = zlib_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
     with api.context(cwd=build_dir):
@@ -171,10 +179,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
 
     libxml2_dir = api.path["start_dir"].join("libxml2")
     src_dir = libxml2_dir.join("src")
-    _, revision = api.git.checkout(LIBXML2_GIT, path=src_dir, ref="refs/tags/v2.9.12")
-    git_checkout = manifest.directories[str(src_dir)].git_checkout
-    git_checkout.repo_url = LIBXML2_GIT
-    git_checkout.revision = revision
+    checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
     build_dir = libxml2_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
     with api.context(cwd=build_dir):
@@ -207,6 +212,96 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
         )
 
     return destdir.join("lib", "cmake", "libxml2-2.9.10")
+
+
+def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    base_dir = api.path["start_dir"].join("boringssl")
+    src_dir = base_dir.join("src")
+    checkout_source(
+        api,
+        BORINGSSL_GIT,
+        "48f794765b0df3310649e6a6c6f71c5cd845f445",
+        src_dir,
+        manifest,
+    )
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    with api.context(cwd=build_dir):
+        api.step(
+            "configure",
+            [cipd_dir.join("bin", "cmake")]
+            + ["-DCMAKE_BUILD_TYPE=Release"]
+            + [slashes(api, option.format(**arguments)) for option in options]
+            + [src_dir],
+        )
+        api.step(
+            "build",
+            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+        )
+        with api.context(env={"DESTDIR": destdir}):
+            api.step(
+                "install",
+                [cipd_dir.join("ninja"), "install"],
+            )
+        return destdir.join("lib", "cmake", "OpenSSL")
+
+
+def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    base_dir = api.path["start_dir"].join("curl")
+    src_dir = base_dir.join("src")
+    checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    with api.context(cwd=build_dir):
+        api.step(
+            "configure",
+            [cipd_dir.join("bin", "cmake")]
+            + ["-DCMAKE_BUILD_TYPE=Release"]
+            + [slashes(api, option.format(**arguments)) for option in options]
+            + [
+                "-DBUILD_SHARED_LIBS=OFF",
+                "-DCURL_USE_OPENSSL=ON",
+            ]
+            + [src_dir],
+        )
+        api.step(
+            "build",
+            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+        )
+        with api.context(env={"DESTDIR": destdir}):
+            api.step(
+                "install",
+                [cipd_dir.join("ninja"), "install"],
+            )
+    return destdir.join("lib", "cmake", "CURL")
+
+
+def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    base_dir = api.path["start_dir"].join("yasm")
+    src_dir = base_dir.join("src")
+    checkout_source(api, YASM_GIT, "refs/tags/v1.3.0", src_dir, manifest)
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    with api.context(cwd=build_dir):
+        api.step(
+            "configure",
+            [cipd_dir.join("bin", "cmake")]
+            + ["-DCMAKE_BUILD_TYPE=Release"]
+            + [slashes(api, option.format(**arguments)) for option in options]
+            + [src_dir],
+        )
+        api.step(
+            "build",
+            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+        )
+        with api.context(env={"DESTDIR": destdir}):
+            api.step(
+                "install",
+                [cipd_dir.join("ninja"), "install"],
+            )
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
@@ -679,6 +774,13 @@ def RunSteps(
         platform_options = []
         if api.platform.is_mac:
             platform_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
+            platform_options.extend(
+                [
+                    "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
+                    % (mode, cipd_dir.join("lib", "libc++.a"))
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
         if api.platform.is_win:
             platform_options.extend(
                 [
@@ -713,6 +815,14 @@ def RunSteps(
                 cipd_dir,
                 manifest,
             )
+            use_zlib_options = [
+                "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
+                "-DZLIB_LIBRARY=%s"
+                % zlib_install_dir.join(
+                    "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
+                ),
+            ]
+
         with api.step.nest("libxml2"):
             libxml2_install_dir = staging_dir.join("libxml2_install")
             api.file.ensure_directory("create libxml2_install_dir", libxml2_install_dir)
@@ -726,17 +836,89 @@ def RunSteps(
                     "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
                     for lang in ["C", "CXX"]
                 ]
+                + use_zlib_options
                 + [
-                    "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
-                    "-DZLIB_LIBRARY=%s"
-                    % zlib_install_dir.join(
-                        "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
-                    ),
                     # TODO: once we no longer build libLTO, we can drop this
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                 ],
                 arguments,
                 libxml2_install_dir,
+                ninja_jobs,
+                cipd_dir,
+                manifest,
+            )
+
+        if api.platform.is_win:
+            with api.step.nest("yasm"):
+                yasm_install_dir = staging_dir.join("yasm_install")
+                api.file.ensure_directory("create yasm install dir", yasm_install_dir)
+                build_yasm(
+                    api,
+                    options
+                    + platform_options
+                    + [
+                        # TODO: once we upgrade to CMake 3.20, we can use
+                        # CMAKE_{C,CXX}_COMPILER_TARGET
+                        "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                        for lang in ["C", "CXX"]
+                    ],
+                    arguments,
+                    yasm_install_dir,
+                    ninja_jobs,
+                    cipd_dir,
+                    manifest,
+                )
+
+        with api.step.nest("boringssl"):
+            boringssl_install_dir = staging_dir.join("boringssl_install")
+            api.file.ensure_directory(
+                "create boringssl_install_dir", boringssl_install_dir
+            )
+            nasm_option = []
+            if api.platform.is_win:
+                nasm_option = [
+                    "-DCMAKE_ASM_NASM_COMPILER=%s"
+                    % yasm_install_dir.join("bin", "yasm.exe")
+                ]
+            boringssl_cmake_dir = build_boringssl(
+                api,
+                options
+                + platform_options
+                + [
+                    # TODO: once we upgrade to CMake 3.20, we can use
+                    # CMAKE_{C,CXX}_COMPILER_TARGET
+                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    for lang in ["C", "CXX"]
+                ]
+                + ["-DGO_EXECUTABLE=%s" % api.go.go_root.join("bin", "go")]
+                + nasm_option,
+                arguments,
+                boringssl_install_dir,
+                ninja_jobs,
+                cipd_dir,
+                manifest,
+            )
+
+        with api.step.nest("curl"):
+            curl_install_dir = staging_dir.join("curl_install")
+            api.file.ensure_directory("create curl install dir", curl_install_dir)
+            curl_cmake_dir = build_curl(
+                api,
+                options
+                + platform_options
+                + [
+                    # TODO: once we upgrade to CMake 3.20, we can use
+                    # CMAKE_{C,CXX}_COMPILER_TARGET
+                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    for lang in ["C", "CXX"]
+                ]
+                + [
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+                    "-DOpenSSL_ROOT=%s" % boringssl_cmake_dir,
+                ]
+                + use_zlib_options,
+                arguments,
+                curl_install_dir,
                 ninja_jobs,
                 cipd_dir,
                 manifest,
@@ -776,6 +958,9 @@ def RunSteps(
                 # Note that the LibXml2 spelling has to match the spelling used in
                 # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
                 "-D{BOOTSTRAP_}LibXml2_ROOT=%s" % libxml2_cmake_dir,
+                "-D{BOOTSTRAP_}LLVM_ENABLE_CURL=FORCE_ON",
+                "-D{BOOTSTRAP_}CURL_ROOT=%s" % curl_cmake_dir,
+                "-D{BOOTSTRAP_}OpenSSL_ROOT=%s" % boringssl_cmake_dir,
                 "-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
             ]
         )
