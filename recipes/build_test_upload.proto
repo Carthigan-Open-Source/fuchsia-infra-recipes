@@ -27,19 +27,36 @@ message InputProperties {
   // Command that builds the code.
   Command build_command = 5;
 
+  message CIPDManifestCommand {
+    // Command that emits JSON stdout corresponding to the `CIPDUploadManifest`
+    // proto message.
+    Command command = 1;
+
+    // Name of the CIPD package ot upload.
+    //
+    // CIPD packages are configured by input properties, rather than specified
+    // by the repository itself, to make it possible to statically analyze
+    // dependency chains of CIPD packages between repos.
+    string package = 2;
+  }
+
+  // List of commands that declare CIPD packages to upload.
+  repeated CIPDManifestCommand cipd_manifest_commands = 6;
+
   // Command that uploads built artifacts to cloud storage.
-  // TODO(fxbug.dev/92697): The upload command should emit a manifest of files
-  // for the recipe to upload, rather than doing the upload itself.
-  Command upload_command = 6;
+  // TODO(fxbug.dev/92697): Use the upload_manifest_command to specify all files
+  // that the recipe should upload, rather than having the repo do the upload
+  // itself.
+  Command upload_command = 7;
 
   // GCS bucket to which artifacts should be uploaded.
-  string gcs_bucket = 7;
+  string gcs_bucket = 8;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 8;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 9;
 
   // The Options for MOS-TUF upload.
-  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 9;
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 10;
 }
 
 // Represents a command that the recipe should run from the repo under test.

@@ -20,18 +20,22 @@ This recipe supports projects that need the following steps in their CI jobs:
 from google.protobuf import json_format as jsonpb
 
 from PB.recipes.fuchsia.build_test_upload import InputProperties
+from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_util",
     "fuchsia/dpi",
     "fuchsia/fxt",
     "fuchsia/git",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/step",
 ]
 
@@ -50,8 +54,10 @@ def RunSteps(api, props):
             remote=props.remote,
             project=props.jiri_project,
         )
+        with api.context(cwd=checkout_dir):
+            git_revision = api.git.rev_parse("HEAD")
     else:
-        api.git.checkout_from_build_input(
+        _, git_revision = api.git.checkout_from_build_input(
             repo=props.remote,
             path=checkout_dir,
         )
@@ -85,7 +91,7 @@ def RunSteps(api, props):
         "placeholder_version": placeholder_version,
     }
 
-    def run_command(step_name, command_pb):
+    def run_command(step_name, command_pb, **kwargs):
         # Not all projects need all possible commands, so skip any un-configured
         # commands.
         if not command_pb.path:
@@ -94,7 +100,7 @@ def RunSteps(api, props):
         for arg in command_pb.args:
             # Perform variable substitutions.
             cmd.append(arg.format(**variables))
-        return api.step(step_name, cmd)
+        return api.step(step_name, cmd, **kwargs)
 
     with api.context(cwd=checkout_dir):
         run_command("download extra dependencies", props.download_command)
@@ -104,6 +110,22 @@ def RunSteps(api, props):
         # TODO(fxbug.dev/92697): Each upload command should emit a manifest of
         # files for the recipe to upload, rather than doing the upload itself.
         run_command("upload", props.upload_command)
+
+        for cipd_cmd in props.cipd_manifest_commands:
+            with api.step.nest("cipd upload %s" % cipd_cmd.package):
+                cipd_manifest = run_command(
+                    "generate cipd manifest",
+                    cipd_cmd.command,
+                    stdout=api.proto.output(CIPDUploadManifest, codec="JSONPB"),
+                ).stdout
+                cipd_upload_from_manifest(
+                    api,
+                    cipd_cmd.package,
+                    cipd_manifest,
+                    build_dir=build_dir,
+                    repository=props.remote,
+                    git_revision=git_revision,
+                )
 
     if props.mos_upload_options.repo_hostname:
         api.dpi.upload(
@@ -118,6 +140,35 @@ def RunSteps(api, props):
             namespace=upload_namespace,
             options=props.fxt_options,
         )
+
+
+def cipd_upload_from_manifest(
+    api, cipd_package, cipd_manifest, build_dir, repository, git_revision
+):
+    tree = api.file.symlink_tree(api.path.mkdtemp(cipd_package))
+    for f in cipd_manifest.files:
+        # We should generally not be uploading artifacts from outside the build
+        # directory, in order to ensure everything flows through the
+        # checkout->build->upload pipeline. So disallow uploading files from
+        # outside the build directory.
+        #
+        # Symlinks to files outside the build directory are still allowed.
+        if ".." in f.source.split("/"):
+            raise api.step.StepFailure(
+                "CIPD upload file source must within the build directory: %s" % f.source
+            )
+        abs_source = build_dir.join(*f.source.split("/"))
+        abs_dest = tree.root.join(*f.dest.split("/"))
+        tree.register_link(abs_source, linkname=abs_dest)
+
+    tree.create_links("create symlinks")
+
+    api.cipd_util.upload_package(
+        cipd_package,
+        tree.root,
+        search_tag={"git_revision": git_revision},
+        repository=repository,
+    )
 
 
 def GenTests(api):
@@ -153,7 +204,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("jiri_with_mos_upload", git_repo=default_remote)
+        api.buildbucket_util.test("jiri__mos__cipd", git_repo=default_remote)
         + properties(
             jiri_manifest="path/to/manifest",
             download_command={"path": "scripts/download_deps.sh"},
@@ -162,5 +213,51 @@ def GenTests(api):
                 "gcs_bucket": "discover-cloud.appspot.com",
                 "manifest_path": "path/to/mos/manifest",
             },
+            cipd_manifest_commands=[
+                {
+                    "command": {"path": "scripts/emit_foo_cipd_manifest.sh"},
+                    "package": "fuchsia/tools/foo",
+                }
+            ],
+        )
+        + api.step_data(
+            "cipd upload fuchsia/tools/foo.generate cipd manifest",
+            stdout=api.proto.output(
+                CIPDUploadManifest(
+                    files=[
+                        CIPDUploadManifest.FileToUpload(
+                            source="foo/bar", dest="package_path/foo/bar"
+                        )
+                    ]
+                )
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "invalid_cipd_upload", git_repo=default_remote, status="failure"
+        )
+        + properties(
+            cipd_manifest_commands=[
+                {
+                    "command": {"path": "scripts/emit_cipd_manifest.sh"},
+                    "package": "fuchsia/tools/foo",
+                }
+            ],
+        )
+        + api.step_data(
+            "cipd upload fuchsia/tools/foo.generate cipd manifest",
+            stdout=api.proto.output(
+                CIPDUploadManifest(
+                    files=[
+                        CIPDUploadManifest.FileToUpload(
+                            # Paths outside the build directory are disallowed.
+                            source="foo/../../checkout-path",
+                            dest="package_path/foo/bar",
+                        )
+                    ]
+                )
+            ),
         )
     )

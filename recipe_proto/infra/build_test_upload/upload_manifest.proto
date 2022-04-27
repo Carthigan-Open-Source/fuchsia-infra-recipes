@@ -1,0 +1,26 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+// `from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest`
+package infra.build_test_upload.upload_manifest;
+
+import "go.chromium.org/luci/common/proto/options.proto";
+
+option go_package = "recipes";
+
+// CIPDUploadManifest is the format that repos using the `build_test_upload.py`
+// recipe can emit to declare CIPD packages that should be uploaded.
+message CIPDUploadManifest {
+  message FileToUpload {
+    // Path to the file, relative to the build directory.
+    string source = 1;
+
+    // Path within the CIPD package where the file should be located.
+    string dest = 2;
+  }
+
+  repeated FileToUpload files = 1;
+}
