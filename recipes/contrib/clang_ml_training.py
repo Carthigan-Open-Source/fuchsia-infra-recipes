@@ -51,7 +51,7 @@ def RunSteps(api, props):
     with api.step.nest("git"), api.context(infra_steps=True):
         ml_compiler_opt_dir, _ = api.git.checkout(
             "https://github.com/google/ml-compiler-opt",
-            ref="0d8aee2f84166fc1e84474bcda89cb65b6e9c8a8",
+            ref="0799049772f4eaec2850ebf341ff85a845c38b98",
         )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
@@ -547,7 +547,36 @@ def RunSteps(api, props):
                         search_tag={"git_revision": props.fuchsia_git_revision},
                     )
 
-    with api.step.nest("check"):
+    with api.step.nest("evaluate"):
+        # Evaluate trained policy on a corpus.
+        with api.context(
+            cwd=ml_compiler_opt_dir,
+            env={"TF_CPP_MIN_LOG_LEVEL": 2},
+            env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]},
+        ):
+            output_dir = api.path["start_dir"].join("performance")
+            report_path = output_dir.join("performance_report")
+            api.step(
+                "evaluate trained policy",
+                cmd=[
+                    "vpython3",
+                    "-vpython-spec",
+                    api.resource("tensorflow.vpython"),
+                    "-u",
+                    compiler_opt_dir.join("tools", "generate_default_trace.py"),
+                    "--data_path=%s" % corpus_dir,
+                    "--policy_path=%s" % model_dir.join("saved_policy"),
+                    "--output_performance_path=%s" % report_path,
+                    "--compile_task=inlining",
+                    "--clang_path=%s" % clang_dir.join("bin", "clang"),
+                    "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
+                    "--sampling_rate=0.2",
+                ],
+            )
+            api.cas.archive("archive performance report", output_dir)
+
+        # Evaluate trained policy on Fuchsia.
+
         # TODO(phosek): This logic is largely the same as the one during the corpus
         # extraction, we should deduplicate it by extracting the code into a subroutine.
         checkout = api.checkout.fuchsia_with_options(
