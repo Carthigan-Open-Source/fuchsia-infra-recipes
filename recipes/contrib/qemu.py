@@ -49,11 +49,13 @@ PROPERTIES = {
 def RunSteps(api, repository, ref, revision, platform, prod):
     api.goma.ensure()
 
+    version = None
     if not revision:
         if ref.startswith("refs/tags/"):
             revision = api.git.get_remote_tag(
                 repository, ref, step_name="git ls-remote"
             )
+            version = ref[len("refs/tags/") :]
         else:
             revision = api.git.get_remote_branch_head(
                 repository, ref, step_name="git ls-remote"
@@ -188,7 +190,9 @@ def RunSteps(api, repository, ref, revision, platform, prod):
             build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
         with api.step.nest("qemu"):
-            build_qemu(api, cipd_dir, target_platform, host_platform, revision, prod)
+            build_qemu(
+                api, cipd_dir, target_platform, host_platform, revision, version, prod
+            )
 
 
 def platform_sysroot(api, cipd_dir, platform):
@@ -562,7 +566,7 @@ glib_cv_uscore=no
         api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
 
 
-def build_qemu(api, cipd_dir, platform, host, revision, prod):
+def build_qemu(api, cipd_dir, platform, host, revision, version, prod):
     repository = "https://fuchsia.googlesource.com/third_party/qemu"
     src_dir, revision = api.git.checkout(repository, ref=revision, submodules=True)
     build_dir = api.path["start_dir"].join("qemu", "build")
@@ -743,11 +747,15 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
     api.step.active_result.presentation.step_text = digest
 
     if prod:
+        if version:
+            search_tag = {"version": version}
+        else:
+            search_tag = {"git_revision": revision}
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
             "fuchsia/third_party/qemu/" + platform,
             install_dir,
-            search_tag={"git_revision": revision},
+            search_tag=search_tag,
             repository=repository,
             refs=("latest",),
         )
