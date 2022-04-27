@@ -26,7 +26,8 @@ class GCloudApi(recipe_api.RecipeApi):
     def __call__(self, *args, **kwargs):
         """Executes specified gcloud command."""
         step_name = kwargs.pop("step_name", "gcloud %s" % args[0])
-        return self.m.python(step_name, self._gcloud_executable, args, **kwargs)
+        cmd = ["python", "-u", self._gcloud_executable] + list(args)
+        return self.m.step(step_name, cmd, **kwargs)
 
     def container_image_exists(self, image):
         step_result = self(

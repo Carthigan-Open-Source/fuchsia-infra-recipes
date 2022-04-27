@@ -269,7 +269,13 @@ class GSUtilApi(recipe_api.RecipeApi):
         assert self._gsutil_tool
         name = kwargs.pop("name", "gsutil " + args[0])
         infra_step = kwargs.pop("infra_step", True)
-        cmd_prefix = []
+        cmd_prefix = [
+            "vpython",
+            "-vpython-spec",
+            self.resource("gsutil.vpython"),
+            "-u",
+            self._gsutil_tool,
+        ]
         # Note that metadata arguments have to be passed before the command.
         metadata = kwargs.pop("metadata", [])
         if metadata:
@@ -284,11 +290,6 @@ class GSUtilApi(recipe_api.RecipeApi):
                 cmd_prefix.extend(["-o", "GSUtil:%s=%s" % (k, v)])
         if kwargs.pop("multithreaded", False):
             cmd_prefix.extend(["-m"])
-        return self.m.python(
-            name,
-            self._gsutil_tool,
-            cmd_prefix + list(args),
-            venv=self.resource("gsutil.vpython"),
-            infra_step=infra_step,
-            **kwargs
+        return self.m.step(
+            name, cmd_prefix + list(args), infra_step=infra_step, **kwargs
         )

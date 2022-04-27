@@ -20,7 +20,6 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -204,10 +203,18 @@ def RunSteps(api):
                 with api.step.nest("build rpmalloc-" + api.platform.name), api.context(
                     env=env, cwd=rpmalloc_src_dir
                 ):
-                    api.python(
+                    api.step(
                         "configure",
-                        rpmalloc_src_dir.join("configure.py"),
-                        args=["-c", "release", "-a", rpmalloc_arch, "--lto"],
+                        [
+                            "python",
+                            "-u",
+                            rpmalloc_src_dir.join("configure.py"),
+                            "-c",
+                            "release",
+                            "-a",
+                            rpmalloc_arch,
+                            "--lto",
+                        ],
                     )
 
                     # NOTE: Only build the static library.

@@ -58,7 +58,6 @@ DEPS = [
     "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
@@ -415,14 +414,18 @@ def display_performance_results(
         # stored on.
         presentation.properties["cas_instance"] = api.cas.instance
 
-    api.python(
+    api.step(
         display_step_name,
-        perfcompare_tool_dir.join("perfcompare.py"),
-        ["compare_perf"] + dirs_to_display,
-        # Set venv=True to specify using vpython for running
-        # perfcompare.py, so that perfcompare's .vpython file gets
-        # used for specifying Python and library versions.
-        venv=True,
+        [
+            # Use vpython for running perfcompare.py, so that perfcompare's
+            # .vpython file gets used for specifying Python and library
+            # versions.
+            "vpython",
+            "-u",
+            perfcompare_tool_dir.join("perfcompare.py"),
+            "compare_perf",
+        ]
+        + dirs_to_display,
     )
 
 
