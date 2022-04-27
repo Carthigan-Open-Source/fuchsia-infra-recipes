@@ -96,6 +96,14 @@ def RunSteps(
     # Do some changes to the repo.
     # ...
 
+    # Generate a commit message (for CIPD package rolls only).
+    api.auto_roller.generate_package_roll_message(
+        ["foo", "bar"],
+        "version:1",
+        "version:2",
+        dry_run=dry_run,
+    )
+
     # Land the changes.
     change = api.auto_roller.attempt_roll(
         gerrit_host,

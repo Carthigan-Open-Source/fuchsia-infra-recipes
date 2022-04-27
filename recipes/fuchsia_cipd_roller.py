@@ -20,7 +20,6 @@ DEPS = [
     "fuchsia/debug_symbols",
     "fuchsia/gerrit",
     "fuchsia/jiri",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -31,24 +30,6 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
-
-COMMIT_MESSAGE_TITLE = (
-    """{prepend}[{type}] {type_descr} {roller} packages to {version}"""
-)
-
-COMMIT_MESSAGE_DO_NOT_SUBMIT = "DO NOT SUBMIT "
-
-COMMIT_MESSAGE = """
-
-{packages}
-
-From: {old_version}
-To: {version}
-{multiply}
-{divider}
-"""
-
-CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 
 # The CIPD CLI will substitute this string in a package name for the name of
 # the platform that the CLI is running on. Some Jiri manifests use this feature
@@ -143,56 +124,6 @@ def get_platform_specific_packages(api, manifest, package):
     return [
         package.replace(CIPD_PLATFORM_MAGIC_STRING, platform) for platform in platforms
     ]
-
-
-def append_urls(packages, old_version, new_version):
-    package_line = "{package} old:{old} new:{new}"
-    packages_with_urls = []
-    for package in packages:
-        packages_with_urls.append(
-            package_line.format(
-                old=CIPD_URL.format(package=package, version=old_version),
-                new=CIPD_URL.format(package=package, version=new_version),
-                package=package,
-            )
-        )
-    return packages_with_urls
-
-
-def generate_message(
-    builder_name, packages, old_version, version, build_id, multiply, divider, dry_run
-):
-    roller_string = builder_name.replace("-roller", "").replace("-dryrun", "")
-
-    if dry_run:
-        message_title = COMMIT_MESSAGE_TITLE.format(
-            prepend=COMMIT_MESSAGE_DO_NOT_SUBMIT,
-            type="dryrun",
-            type_descr="Dry run",
-            roller=roller_string,
-            version=version,
-        )
-    else:
-        message_title = COMMIT_MESSAGE_TITLE.format(
-            prepend="",
-            type="roll",
-            type_descr="Roll",
-            roller=roller_string,
-            version=version,
-        )
-
-    message_body = COMMIT_MESSAGE.format(
-        roller=roller_string,
-        packages=packages,
-        old_version=old_version,
-        version=version,
-        builder=builder_name,
-        build_id=build_id,
-        multiply=multiply,
-        divider=divider,
-    )
-
-    return "".join([message_title, message_body])
 
 
 def RunSteps(api, props):
@@ -296,8 +227,6 @@ def RunSteps(api, props):
                 manifests=[manifest],
             )
 
-    packages_with_urls = append_urls(sorted(all_packages), old_version, version)
-
     multiply = ""
     if props.test_multipliers:
         multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(
@@ -308,12 +237,10 @@ def RunSteps(api, props):
             indent=2,
         )
 
-    message = generate_message(
-        builder_name=api.buildbucket.builder_name,
-        packages="\n".join(packages_with_urls),
+    message = api.auto_roller.generate_package_roll_message(
+        packages=all_packages,
         old_version=old_version,
         version=version,
-        build_id=api.buildbucket_util.id,
         multiply=multiply,
         divider=props.commit_divider,
         dry_run=props.dry_run,
