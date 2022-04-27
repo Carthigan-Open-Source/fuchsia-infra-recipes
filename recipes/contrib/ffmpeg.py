@@ -88,7 +88,6 @@ def RunSteps(api, props):
         "copy files",
         cmd=[
             "python",
-            "-u",
             api.resource("copy_files.py"),
             ffmpeg_dir,
             pkg_dir.join("pkg", "ffmpeg", "include"),

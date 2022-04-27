@@ -421,7 +421,6 @@ def display_performance_results(
             # .vpython file gets used for specifying Python and library
             # versions.
             "vpython",
-            "-u",
             perfcompare_tool_dir.join("perfcompare.py"),
             "compare_perf",
         ]

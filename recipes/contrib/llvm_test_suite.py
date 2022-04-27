@@ -93,7 +93,6 @@ def RunSteps(api, repository, platform, clang_toolchain):
             "test",
             cmd=[
                 "python",
-                "-u",
                 api.resource("llvm-lit.py"),
                 "-o",
                 api.json.output(leak_to=build_dir.join("results.json")),

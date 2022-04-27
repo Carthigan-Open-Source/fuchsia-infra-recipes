@@ -1208,7 +1208,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "vpython",
                 "-vpython-spec",
                 self.resource("sign.py.vpython"),
-                "-u",
                 self.resource("sign.py"),
             ]
             + args,

@@ -1702,7 +1702,6 @@
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:24.500000Z",
@@ -1878,7 +1877,6 @@
   {
     "cmd": [
       "vpython",
-      "-u",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/perfcompare/perfcompare.py",
       "compare_perf",
       "[CLEANUP]/perf_dataset/with_cl"

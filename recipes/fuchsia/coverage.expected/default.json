@@ -1213,7 +1213,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
       "--source_dir",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources",
@@ -1356,7 +1355,6 @@
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
@@ -1415,7 +1413,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
       "--source_dir",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources",
@@ -1441,7 +1438,6 @@
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
@@ -2076,7 +2072,6 @@
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:21.500000Z",
@@ -2308,7 +2303,6 @@
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",

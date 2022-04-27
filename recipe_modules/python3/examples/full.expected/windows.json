@@ -83,7 +83,6 @@
   {
     "cmd": [
       "[START_DIR]\\cipd_tool\\path\\to\\cpython3\\version%3Apinned-version\\bin\\python3.exe",
-      "-u",
       "[START_DIR]\\script.py"
     ],
     "name": "run script.py"

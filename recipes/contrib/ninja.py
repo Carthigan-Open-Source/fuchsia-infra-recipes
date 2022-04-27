@@ -207,7 +207,6 @@ def RunSteps(api):
                         "configure",
                         [
                             "python",
-                            "-u",
                             rpmalloc_src_dir.join("configure.py"),
                             "-c",
                             "release",

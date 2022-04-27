@@ -1409,7 +1409,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/configure.py",
       "-c",
       "release",

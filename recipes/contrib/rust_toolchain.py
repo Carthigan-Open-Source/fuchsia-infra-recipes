@@ -165,7 +165,6 @@ def RunSteps(
             "generate config.toml",
             cmd=[
                 "python",
-                "-u",
                 api.resource("generate_config.py"),
                 "config_toml",
                 "--targets",
@@ -187,7 +186,6 @@ def RunSteps(
             "generate environment",
             cmd=[
                 "python",
-                "-u",
                 api.resource("generate_config.py"),
                 "environment",
                 "--targets",
@@ -250,7 +248,7 @@ def RunSteps(
 
     runtime_result = api.step(
         "generate runtime spec",
-        cmd=["python", "-u", api.resource("generate_config.py"), "runtime"],
+        cmd=["python", api.resource("generate_config.py"), "runtime"],
         stdout=api.json.output(),
     )
     api.toolchain.strip_runtimes(

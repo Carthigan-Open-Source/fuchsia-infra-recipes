@@ -1475,7 +1475,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -2458,7 +2457,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/jsonstatus"
@@ -2506,7 +2504,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -2542,7 +2539,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],

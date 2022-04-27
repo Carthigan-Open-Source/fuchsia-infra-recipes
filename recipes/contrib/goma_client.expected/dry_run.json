@@ -970,7 +970,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/goma_client].resources/patch_script.py",
       "--file",
       "[START_DIR]/goma/client/client/goma_ctl.py",
@@ -1001,7 +1000,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/goma_client].resources/patch_script.py",
       "--file",
       "[START_DIR]/goma/client/client/goma_auth.py",
@@ -1199,7 +1197,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/goma/client/build/run_unittest.py",
       "--build-dir",
       "[START_DIR]/goma/client/out",
@@ -1224,7 +1221,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/goma/client/build/archive.py",
       "--platform",
       "linux",

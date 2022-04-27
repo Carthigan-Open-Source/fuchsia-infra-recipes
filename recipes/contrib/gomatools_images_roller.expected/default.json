@@ -119,7 +119,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "config",
       "set",

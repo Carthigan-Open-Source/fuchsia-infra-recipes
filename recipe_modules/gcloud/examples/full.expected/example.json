@@ -83,7 +83,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "alpha",
       "remote-build-execution",
@@ -97,7 +96,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "help"
     ],
@@ -106,7 +104,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",

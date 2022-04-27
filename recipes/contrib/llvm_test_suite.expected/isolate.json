@@ -903,7 +903,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/llvm_test_suite].resources/llvm-lit.py",
       "-o",
       "[START_DIR]/test-suite-build/results.json",

@@ -957,7 +957,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/get_tensorflow.py",
       "-vpython-root",
       "[START_DIR]/tensorflow-venv"
@@ -3640,7 +3639,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/fuchsia/scripts/clang/generate_runtimes.py",
       "--clang-prefix=[START_DIR]/clang",
       "--sdk-dir=[START_DIR]/cipd/sdk",
@@ -4125,7 +4123,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -5103,7 +5100,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/jsonstatus"
@@ -5151,7 +5147,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -5187,7 +5182,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "stop"
     ],
@@ -5734,7 +5728,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -6448,7 +6441,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/x64/linux_x64/jsonstatus"
@@ -6496,7 +6488,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -6532,7 +6523,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "stop"
     ],

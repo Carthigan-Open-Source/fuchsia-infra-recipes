@@ -698,7 +698,6 @@ def RunSteps(
                 "copy generated sources to checkout",
                 cmd=[
                     "python",
-                    "-u",
                     api.resource("copy_sources.py"),
                     "--source_dir",
                     orchestration_inputs.generated_sources_root,

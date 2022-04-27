@@ -439,7 +439,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "config_toml",
       "--targets",
@@ -456,7 +455,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "environment",
       "--targets",
@@ -601,7 +599,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "install",
       "--config",
@@ -624,7 +621,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
       "--config",
@@ -653,7 +649,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
       "--config",
@@ -682,7 +677,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "runtime"
     ],
@@ -695,7 +689,6 @@
   {
     "cmd": [
       "vpython",
-      "-u",
       "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
       "--dir",
       "[START_DIR]/staging/rust/lib",

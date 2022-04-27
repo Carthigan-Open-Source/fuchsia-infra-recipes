@@ -980,7 +980,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -1957,7 +1956,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/jsonstatus"
@@ -2005,7 +2003,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -2041,7 +2038,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
@@ -2776,7 +2772,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -3489,7 +3484,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/jsonstatus"
@@ -3537,7 +3531,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -3573,7 +3566,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
@@ -4072,7 +4064,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/ffmpeg].resources/copy_files.py",
       "[START_DIR]/fuchsia/third_party/ffmpeg",
       "[CLEANUP]/ffmpeg_tmp_1/root/pkg/ffmpeg/include",

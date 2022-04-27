@@ -273,7 +273,6 @@ class GSUtilApi(recipe_api.RecipeApi):
             "vpython",
             "-vpython-spec",
             self.resource("gsutil.vpython"),
-            "-u",
             self._gsutil_tool,
         ]
         # Note that metadata arguments have to be passed before the command.

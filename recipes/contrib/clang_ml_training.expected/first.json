@@ -855,7 +855,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/train_locally.py",
       "--root_dir=[START_DIR]/model",
       "--data_path=[START_DIR]/corpus",

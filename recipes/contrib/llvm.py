@@ -282,7 +282,6 @@ def RunSteps(api, repository, revision, platform, version, components):
                 "merge headers",
                 cmd=[
                     "python",
-                    "-u",
                     api.resource("merge_headers.py"),
                     "--out",
                     pkg_dir.join("pkg", "llvm", "include"),

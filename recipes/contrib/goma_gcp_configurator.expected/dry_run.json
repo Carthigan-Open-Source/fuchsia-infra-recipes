@@ -354,7 +354,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
@@ -619,7 +618,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
@@ -884,7 +882,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "images",
@@ -1263,7 +1260,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "redis",
       "instances",
@@ -1284,7 +1280,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "redis",
       "instances",

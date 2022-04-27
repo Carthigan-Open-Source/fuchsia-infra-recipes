@@ -751,7 +751,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         "vpython3",
                         "-vpython-spec",
                         self.resource("clang-tidy-diff.vpython"),
-                        "-u",
                         clang_tidy_diff,
                     ]
                     + clang_tidy_args,

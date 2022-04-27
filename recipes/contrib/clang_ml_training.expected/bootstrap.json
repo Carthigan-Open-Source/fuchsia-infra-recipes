@@ -1868,7 +1868,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/get_tensorflow.py",
       "-vpython-root",
       "[START_DIR]/tensorflow-venv"
@@ -1995,7 +1994,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/fuchsia/scripts/clang/generate_runtimes.py",
       "--clang-prefix=[START_DIR]/clang",
       "--sdk-dir=[START_DIR]/cipd/sdk",
@@ -2709,7 +2707,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -3687,7 +3684,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/jsonstatus"
@@ -3735,7 +3731,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -3771,7 +3766,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/arm64/linux_x64/goma_ctl.py",
       "stop"
     ],
@@ -4080,7 +4074,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/extract_ir.py",
       "--cmd_filter=^-O2|-Os|-Oz$",
       "--input=[START_DIR]/fuchsia/out/arm64/compile_commands.json",
@@ -4411,7 +4404,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "restart"
     ],
@@ -5125,7 +5117,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "jsonstatus",
       "[START_DIR]/fuchsia/out/x64/linux_x64/jsonstatus"
@@ -5173,7 +5164,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "stat"
     ],
@@ -5209,7 +5199,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[START_DIR]/fuchsia/out/x64/linux_x64/goma_ctl.py",
       "stop"
     ],
@@ -5518,7 +5507,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/extract_ir.py",
       "--cmd_filter=^-O2|-Os|-Oz$",
       "--input=[START_DIR]/fuchsia/out/x64/compile_commands.json",
@@ -5548,7 +5536,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/combine_training_corpus.py",
       "--root_dir=[START_DIR]/corpus"
     ],
@@ -5608,7 +5595,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
       "--data_path=[START_DIR]/corpus",
       "--output_path=[START_DIR]/default_trace",
@@ -5681,7 +5667,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/sparse_bucket_generator.py",
       "--input=[START_DIR]/default_trace",
       "--output_dir=[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/vocab"
@@ -5750,7 +5735,6 @@
       "vpython3",
       "-vpython-spec",
       "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "-u",
       "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/train_bc.py",
       "--root_dir=[START_DIR]/warmstart",
       "--data_path=[START_DIR]/default_trace",

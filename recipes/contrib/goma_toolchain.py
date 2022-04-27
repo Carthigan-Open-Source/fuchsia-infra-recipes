@@ -111,7 +111,6 @@ def RunSteps(
                 "preprocess %s" % toolchain,
                 cmd=[
                     "python",
-                    "-u",
                     api.resource("preprocess_%s.py" % toolchain),
                     toolchain_dir,
                     dest_dir,

@@ -932,7 +932,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
@@ -4466,7 +4465,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/get_tensorflow.py",
       "-vpython-root",
       "[START_DIR]/tensorflow-venv"
@@ -4658,7 +4656,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
       "--dir",
       "[START_DIR]/staging/llvm_build",
@@ -4934,7 +4931,6 @@
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:21.500000Z",
@@ -4980,7 +4976,6 @@
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
@@ -5097,7 +5092,6 @@
   {
     "cmd": [
       "vpython",
-      "-u",
       "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
       "--dir",
       "[START_DIR]/staging/llvm_install/lib",
@@ -5143,7 +5137,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/generate_license.py",
       "--include",
       "[START_DIR]/llvm-llvm-project/clang/LICENSE.TXT",
@@ -5415,7 +5408,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
       "--dir",
       "[START_DIR]/staging/llvm_build",
@@ -5504,7 +5496,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "jsonstatus",
       "[CACHE]/goma/client/jsonstatus"
@@ -5552,7 +5543,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "stat"
     ],
@@ -5588,7 +5578,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "stop"
     ],

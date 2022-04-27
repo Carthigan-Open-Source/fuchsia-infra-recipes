@@ -119,7 +119,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "config",
       "set",
@@ -331,7 +330,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "deployment-manager",
       "deployments",
@@ -357,7 +355,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "deployment-manager",
       "deployments",
@@ -383,7 +380,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "deployment-manager",
       "deployments",
@@ -409,7 +405,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "compute",
       "addresses",
@@ -612,7 +607,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "endpoints",
       "services",
@@ -662,7 +656,6 @@
   {
     "cmd": [
       "python",
-      "-u",
       "[START_DIR]/cipd_tool/path/to/gcloud/version%3Apinned-version/lib/gcloud.py",
       "container",
       "clusters",

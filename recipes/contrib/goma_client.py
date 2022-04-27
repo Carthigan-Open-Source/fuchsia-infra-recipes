@@ -194,7 +194,6 @@ def patch_scripts(api, goma_src_path, py_script):
         name="rewrite %s " % py_script,
         cmd=[
             "python",
-            "-u",
             api.resource("patch_script.py"),
             "--file",
             input_py,

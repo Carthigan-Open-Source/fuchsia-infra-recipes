@@ -505,7 +505,7 @@ def generate_clang_runtime_json(
 def generate_clang_license(api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes):
     api.step(
         "generate license",
-        cmd=["python", "-u", api.resource("generate_license.py"), "--include"]
+        cmd=["python", api.resource("generate_license.py"), "--include"]
         + [
             llvm_dir.join(project, "LICENSE.TXT")
             for project in llvm_projects + llvm_runtimes
@@ -1084,7 +1084,6 @@ def RunSteps(
                 "get tensorflow",
                 cmd=[
                     "python",
-                    "-u",
                     api.resource("get_tensorflow.py"),
                     "-vpython-root",
                     venv_dir,
