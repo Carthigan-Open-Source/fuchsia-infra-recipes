@@ -252,5 +252,8 @@ message Fuchsia {
     // with device_type=GCE will be skipped).
     // TODO(https://fxbug.dev/9127): Remove when it's the default.
     bool test_on_gce = 28;
+
+    // Whether to skip running unaffected tests.
+    bool skip_unaffected_tests = 29;
   }
 }
