@@ -99,8 +99,8 @@ def RunSteps(
     # Generate a commit message (for CIPD package rolls only).
     api.auto_roller.generate_package_roll_message(
         ["foo", "bar"],
-        "version:1",
         "version:2",
+        old_version="version:1",
         dry_run=dry_run,
     )
 

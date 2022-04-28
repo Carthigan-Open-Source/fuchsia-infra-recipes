@@ -10,10 +10,10 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/buildbucket_util",
     "fuchsia/cipd_resolver",
     "fuchsia/gerrit",
     "fuchsia/git",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -53,12 +53,17 @@ def RunSteps(api, props):
             ensure_file.add_package(package.name, version, subdir=package.subdir)
         api.cipd.ensure(checkout_dir, ensure_file)
 
+    commit_message = api.auto_roller.generate_package_roll_message(
+        [package.name for package in props.packages],
+        version,
+        dry_run=props.dry_run,
+    )
+
     change = api.auto_roller.attempt_roll(
         api.gerrit.host_from_remote_url(props.remote),
         gerrit_project=gerrit_project,
         repo_dir=checkout_dir,
-        # TODO(atyfto): Include CIPD package references in commit message.
-        commit_message="[roll] Roll CIPD packages to %s" % props.ref,
+        commit_message=commit_message,
         commit_untracked=True,
         cl_notify_option=props.cl_notify_option,
         create_unique_id=props.create_unique_change_id,
@@ -88,10 +93,10 @@ def GenTests(api):
         remote="https://fuchsia.googlesource.com/prebuilts",
     )
 
-    yield api.status_check.test(
-        "tag_resolution_failed", status="failure"
+    yield api.buildbucket_util.test(
+        "tag_resolution_failed", builder="prebuilts-roller", status="failure"
     ) + default_props + resolved_tags([])
 
-    yield api.status_check.test(
-        "roll"
+    yield api.buildbucket_util.test(
+        "roll", builder="prebuilts-roller"
     ) + api.auto_roller.success() + default_props + resolved_tags(["version:1"])

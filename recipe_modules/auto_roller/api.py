@@ -485,8 +485,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def generate_package_roll_message(
         self,
         packages,
-        old_version,
         version,
+        old_version=None,
         multiply="",
         divider="",
         dry_run=False,
@@ -496,16 +496,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
             "-dryrun", ""
         )
 
-        package_line = "{package} old:{old} new:{new}"
+        package_line = " ".join(
+            ["{package}", "old:{old}" if old_version else "", "new:{new}"]
+        )
         packages_with_urls = []
         for package in sorted(packages):
-            packages_with_urls.append(
-                package_line.format(
-                    old=CIPD_URL.format(package=package, version=old_version),
-                    new=CIPD_URL.format(package=package, version=version),
-                    package=package,
+            format_kwargs = {
+                "new": CIPD_URL.format(package=package, version=version),
+                "package": package,
+            }
+            if old_version:
+                format_kwargs["old"] = CIPD_URL.format(
+                    package=package, version=old_version
                 )
-            )
+            packages_with_urls.append(package_line.format(**format_kwargs))
 
         if dry_run:
             message_title = COMMIT_MESSAGE_TITLE.format(

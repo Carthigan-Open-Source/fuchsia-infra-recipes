@@ -239,8 +239,8 @@ def RunSteps(api, props):
 
     message = api.auto_roller.generate_package_roll_message(
         packages=all_packages,
-        old_version=old_version,
         version=version,
+        old_version=old_version,
         multiply=multiply,
         divider=props.commit_divider,
         dry_run=props.dry_run,
