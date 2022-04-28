@@ -15,6 +15,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -27,7 +31,10 @@
       "[START_DIR]/chromium-chromium-tools-depot_tools"
     ],
     "infra_step": true,
-    "name": "makedirs"
+    "name": "checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -36,8 +43,11 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "git init",
-    "timeout": 60.0
+    "name": "checkout.git init",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -49,8 +59,11 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "git remote",
-    "timeout": 600.0
+    "name": "checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -61,12 +74,18 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "set fetch.uriprotocols",
-    "timeout": 60.0
+    "name": "checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache"
+    "name": "checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -82,9 +101,9 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "cache.ensure git cache dir",
+    "name": "checkout.cache.ensure git cache dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -100,9 +119,9 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "cache.write git cache guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -119,9 +138,9 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -132,10 +151,10 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
     "infra_step": true,
-    "name": "cache.git init",
+    "name": "checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -147,10 +166,10 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
     "infra_step": true,
-    "name": "cache.remote set-url",
+    "name": "checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -162,10 +181,10 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
     "infra_step": true,
-    "name": "cache.set fetch.uriprotocols",
+    "name": "checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -179,10 +198,10 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
     "infra_step": true,
-    "name": "cache.replace fetch configs",
+    "name": "checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -195,10 +214,10 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
     "infra_step": true,
-    "name": "cache.git fetch",
+    "name": "checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -215,9 +234,9 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "cache.makedirs object/info",
+    "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -233,9 +252,9 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "cache.alternates",
+    "name": "checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -252,9 +271,9 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "cache.remove git cache guard file",
+    "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -267,8 +286,11 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "git fetch",
-    "timeout": 1200.0
+    "name": "checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -279,8 +301,11 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "git checkout",
-    "timeout": 600.0
+    "name": "checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -290,8 +315,11 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "git rev-parse",
-    "timeout": 60.0
+    "name": "checkout.git rev-parse",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -303,12 +331,18 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "git clean",
-    "timeout": 600.0
+    "name": "checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule"
+    "name": "checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -318,10 +352,10 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "submodule.git submodule sync",
+    "name": "checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -335,10 +369,10 @@
     ],
     "cwd": "[START_DIR]/chromium-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "submodule.git submodule update",
+    "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

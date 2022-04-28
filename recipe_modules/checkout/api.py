@@ -748,7 +748,9 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         if self._cherry_pick_patches:
             with self.m.context(cwd=project_dir):
-                self.m.git.cherry_pick_cl(gerrit_change)
+                url, ref = self.m.gerrit.resolve_change(gerrit_change)
+                self.m.git.fetch(url, ref)
+                self.m.git.cherry_pick("FETCH_HEAD")
         else:
             self.m.jiri.patch(
                 patch_ref,

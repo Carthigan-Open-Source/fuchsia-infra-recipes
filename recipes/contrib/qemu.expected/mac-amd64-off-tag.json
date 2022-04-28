@@ -1938,6 +1938,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "qemu.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -1961,9 +1968,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.makedirs",
+    "name": "qemu.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1983,10 +1990,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.git init",
+    "infra_step": true,
+    "name": "qemu.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2009,10 +2017,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.git remote",
+    "infra_step": true,
+    "name": "qemu.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2034,17 +2043,18 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.set fetch.uriprotocols",
+    "infra_step": true,
+    "name": "qemu.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "qemu.cache",
+    "name": "qemu.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2072,9 +2082,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.ensure git cache dir",
+    "name": "qemu.checkout.cache.ensure git cache dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2101,9 +2111,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.write git cache guard file",
+    "name": "qemu.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2131,9 +2141,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.makedirs",
+    "name": "qemu.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2154,10 +2164,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cache.git init",
+    "infra_step": true,
+    "name": "qemu.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2179,10 +2190,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cache.remote set-url",
+    "infra_step": true,
+    "name": "qemu.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2204,10 +2216,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cache.set fetch.uriprotocols",
+    "infra_step": true,
+    "name": "qemu.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2231,10 +2244,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cache.replace fetch configs",
+    "infra_step": true,
+    "name": "qemu.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2257,10 +2271,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cache.git fetch",
+    "infra_step": true,
+    "name": "qemu.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2288,9 +2303,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.makedirs object/info",
+    "name": "qemu.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2317,9 +2332,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.alternates",
+    "name": "qemu.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-qemu/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -2347,9 +2362,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.remove git cache guard file",
+    "name": "qemu.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2371,10 +2386,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.git fetch",
+    "infra_step": true,
+    "name": "qemu.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2396,10 +2412,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.git checkout",
+    "infra_step": true,
+    "name": "qemu.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2420,10 +2437,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.git rev-parse",
+    "infra_step": true,
+    "name": "qemu.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2446,17 +2464,18 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.git clean",
+    "infra_step": true,
+    "name": "qemu.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "qemu.submodule",
+    "name": "qemu.checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2477,10 +2496,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.submodule.git submodule sync",
+    "infra_step": true,
+    "name": "qemu.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2504,10 +2524,11 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.submodule.git submodule update",
+    "infra_step": true,
+    "name": "qemu.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

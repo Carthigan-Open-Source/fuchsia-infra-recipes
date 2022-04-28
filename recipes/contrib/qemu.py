@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -564,7 +565,7 @@ glib_cv_uscore=no
 
 def build_qemu(api, cipd_dir, platform, host, revision, prod):
     repository = "https://fuchsia.googlesource.com/third_party/qemu"
-    src_dir, revision = api.git.checkout(repository, ref=revision, submodules=True)
+    src_dir, revision = api.git_checkout(repository, revision=revision, submodules=True)
     build_dir = api.path["start_dir"].join("qemu", "build")
     api.file.ensure_directory("qemu/build", build_dir)
     install_dir = api.path["start_dir"].join("qemu", "install")

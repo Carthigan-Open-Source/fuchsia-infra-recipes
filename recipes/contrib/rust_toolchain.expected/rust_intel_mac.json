@@ -34,21 +34,6 @@
     ]
   },
   {
-    "cmd": [
-      "git",
-      "ls-remote",
-      "--heads",
-      "https://fuchsia.googlesource.com/third_party/rust",
-      "refs/heads/main"
-    ],
-    "name": "git ls-remote",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@75b05681239cb309a23fcb4f8864f177e5aa62da\tarbitrary@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "ensure_packages"
   },
@@ -113,6 +98,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -125,7 +114,10 @@
       "[START_DIR]/fuchsia-third_party-rust"
     ],
     "infra_step": true,
-    "name": "makedirs"
+    "name": "checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -134,8 +126,11 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git init",
-    "timeout": 60.0
+    "name": "checkout.git init",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -147,8 +142,11 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git remote",
-    "timeout": 600.0
+    "name": "checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -159,12 +157,18 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "set fetch.uriprotocols",
-    "timeout": 60.0
+    "name": "checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache"
+    "name": "checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -180,9 +184,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "cache.ensure git cache dir",
+    "name": "checkout.cache.ensure git cache dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -198,9 +202,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "cache.write git cache guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -217,9 +221,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -230,10 +234,10 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
-    "name": "cache.git init",
+    "name": "checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -245,10 +249,10 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
-    "name": "cache.remote set-url",
+    "name": "checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -260,10 +264,10 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
-    "name": "cache.set fetch.uriprotocols",
+    "name": "checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -277,10 +281,10 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
-    "name": "cache.replace fetch configs",
+    "name": "checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -293,10 +297,10 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
-    "name": "cache.git fetch",
+    "name": "checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -313,9 +317,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "cache.makedirs object/info",
+    "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -331,9 +335,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "cache.alternates",
+    "name": "checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-rust/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -350,9 +354,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "cache.remove git cache guard file",
+    "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -361,24 +365,31 @@
       "fetch",
       "--tags",
       "origin",
+      "main",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git fetch",
-    "timeout": 1200.0
+    "name": "checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "git",
       "checkout",
       "-f",
-      "75b05681239cb309a23fcb4f8864f177e5aa62da"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git checkout",
-    "timeout": 600.0
+    "name": "checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -388,8 +399,11 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git rev-parse",
-    "timeout": 60.0
+    "name": "checkout.git rev-parse",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -401,12 +415,18 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "git clean",
-    "timeout": 600.0
+    "name": "checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule"
+    "name": "checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -416,10 +436,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "submodule.git submodule sync",
+    "name": "checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -434,10 +454,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "infra_step": true,
-    "name": "submodule.git submodule update",
+    "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -760,7 +780,7 @@
       "--sdk-dir",
       "[START_DIR]/cipd/sdk",
       "--revision",
-      "75b05681239cb309a23fcb4f8864f177e5aa62da",
+      "deadbeef",
       "--linux-amd64-sysroot",
       "[START_DIR]/cipd/linux-amd64",
       "--linux-arm64-sysroot",
@@ -1158,7 +1178,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"75b05681239cb309a23fcb4f8864f177e5aa62da\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/resolved-platform\"@@@"
     ]
@@ -1169,11 +1189,11 @@
       "search",
       "fuchsia/third_party/rust/${platform}",
       "-tag",
-      "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/rust/${platform} git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
+    "name": "cipd.cipd search fuchsia/third_party/rust/${platform} git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1193,7 +1213,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
+      "git_revision:deadbeef",
       "-tag",
       "version:1.19.0-nightly",
       "-metadata",
@@ -1226,7 +1246,7 @@
       "https://fuchsia.googlesource.com/integration",
       "refs/heads/releases/canary"
     ],
-    "name": "git ls-remote (2)",
+    "name": "git ls-remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
@@ -1243,7 +1263,7 @@
     ],
     "infra_step": true,
     "name": "luci-scheduler.EmitTriggers",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"mac-x64-builder\", \"project\": \"\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/build\": {\"rust_toolchain\": {\"source\": \"isolated\", \"version\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}}, \"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"rust_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", \"git_revision\": \"75b05681239cb309a23fcb4f8864f177e5aa62da\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/75b05681239cb309a23fcb4f8864f177e5aa62da\", \"gitiles_ref:refs/heads/main\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"/0\"}}], \"timestamp\": 1337000001500000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"mac-x64-builder\", \"project\": \"\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/build\": {\"rust_toolchain\": {\"source\": \"isolated\", \"version\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}}, \"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"rust_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", \"git_revision\": \"deadbeef\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/deadbeef\", \"gitiles_ref:refs/heads/main\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"/0\"}}], \"timestamp\": 1337000001500000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -1272,11 +1292,11 @@
       "@@@STEP_LOG_LINE@input@                        }, @@@",
       "@@@STEP_LOG_LINE@input@                        \"rust_toolchain\": {@@@",
       "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", @@@",
-      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"75b05681239cb309a23fcb4f8864f177e5aa62da\"@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@input@                        }@@@",
       "@@@STEP_LOG_LINE@input@                    }, @@@",
       "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/75b05681239cb309a23fcb4f8864f177e5aa62da\", @@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/deadbeef\", @@@",
       "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/main\", @@@",
       "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",
       "@@@STEP_LOG_LINE@input@                    ]@@@",

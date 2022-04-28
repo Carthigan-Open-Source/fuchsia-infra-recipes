@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "recipe_engine/buildbucket",
@@ -53,7 +54,7 @@ def RunSteps(api):
 
     prod = api.buildbucket.builder_id.bucket == "prod"
 
-    binutils_dir, binutils_revision = api.git.checkout_from_build_input(
+    binutils_dir, binutils_revision = api.git_checkout(
         BINUTILS_GIT, fallback_ref=BINUTILS_REF
     )
     with api.context(cwd=binutils_dir, infra_steps=True):

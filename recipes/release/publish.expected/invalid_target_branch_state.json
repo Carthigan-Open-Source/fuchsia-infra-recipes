@@ -35,6 +35,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -50,6 +51,7 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -64,6 +66,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -79,6 +82,7 @@
       "releases/branch"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
@@ -93,6 +97,7 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -106,6 +111,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -121,6 +127,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -141,6 +148,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -157,6 +165,7 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [

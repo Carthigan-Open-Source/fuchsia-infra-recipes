@@ -12,7 +12,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -65,7 +65,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
         else:  # pragma: no cover
             assert False, "unsupported clang_toolchain package type"
 
-    test_suite_dir, _ = api.git.checkout_from_build_input(repository)
+    test_suite_dir, _ = api.git_checkout(repository)
 
     build_dir = api.path["start_dir"].join("test-suite-build")
     api.file.ensure_directory("create test-suite-build dir", build_dir)

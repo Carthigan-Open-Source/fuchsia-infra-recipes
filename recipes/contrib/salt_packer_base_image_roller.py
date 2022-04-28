@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/gcloud",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -32,7 +33,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, repo, dry_run):
-    salt_path, revision = api.git.checkout_from_build_input(repo)
+    salt_path, revision = api.git_checkout(repo)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):

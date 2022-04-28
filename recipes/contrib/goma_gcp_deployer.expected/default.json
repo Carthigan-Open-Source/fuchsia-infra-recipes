@@ -140,6 +140,10 @@
     "name": "set gcloud project"
   },
   {
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -164,7 +168,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "makedirs"
+    "name": "checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -172,6 +179,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -184,8 +192,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git init",
-    "timeout": 60.0
+    "name": "checkout.git init",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -196,6 +207,7 @@
       "https://fuchsia.googlesource.com/infra/config"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -208,8 +220,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git remote",
-    "timeout": 600.0
+    "name": "checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -219,6 +234,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -231,8 +247,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "set fetch.uriprotocols",
-    "timeout": 60.0
+    "name": "checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -243,6 +262,7 @@
       "main"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -255,8 +275,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git fetch",
-    "timeout": 1200.0
+    "name": "checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -266,6 +289,7 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -278,8 +302,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git checkout",
-    "timeout": 600.0
+    "name": "checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -288,6 +315,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -300,8 +328,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-parse",
-    "timeout": 60.0
+    "name": "checkout.git rev-parse",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -312,6 +343,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -324,8 +356,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git clean",
-    "timeout": 600.0
+    "name": "checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

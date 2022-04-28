@@ -10,7 +10,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -59,9 +59,8 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     api.goma.ensure()
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+    if gitiles_commit.host and gitiles_commit.project:
         repository = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
-        revision = gitiles_commit.id
 
     if not host_cpu:
         # TODO(mcgrathr): Native bots are all x64 and api.platform.arch is useless.
@@ -81,18 +80,17 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
 
     ninja = [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs]
 
-    with api.context(infra_steps=True):
-        with api.step.nest("depot_tools"):
-            # TODO(phosek): Move this to a named cache so it's shared across builds.
-            depot_tools_dir, _ = api.git.checkout(DEPOT_TOOLS_GIT, submodules=False)
+    # TODO(phosek): Move this to a named cache so it's shared across builds.
+    depot_tools_dir, _ = api.git_checkout(
+        DEPOT_TOOLS_GIT, submodules=False, step_name="depot_tools"
+    )
 
-        dart_dir = api.path["start_dir"].join("dart")
-        sdk_dir = dart_dir.join("sdk")
+    dart_dir = api.path["start_dir"].join("dart")
+    sdk_dir = dart_dir.join("sdk")
 
-        with api.step.nest("dart-sdk"):
-            _, revision = api.git.checkout(
-                repository, path=sdk_dir, ref=revision, submodules=False
-            )
+    _, revision = api.git_checkout(
+        repository, path=sdk_dir, submodules=False, step_name="dart-sdk"
+    )
 
     # Use gclient to fetch the DEPS, but don't let it change dart/sdk itself.
     with api.context(

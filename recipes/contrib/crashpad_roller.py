@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/status_check",
@@ -161,7 +162,7 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
     if updated_deps:
         # Checkout the Crashpad revision that we are rolling to in order to view
         # its sub-dependencies which are defined in the Crashpad repo's DEPS file
-        crashpad_dir, _ = api.git.checkout(CRASHPAD_REMOTE, ref=crashpad_revision)
+        crashpad_dir, _ = api.git_checkout(CRASHPAD_REMOTE, revision=crashpad_revision)
         crashpad_deps_path = crashpad_dir.join("DEPS")
         mini_chromium_revision = extract_revision_from_deps(
             api, crashpad_deps_path, "mini_chromium"

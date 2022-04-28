@@ -4,6 +4,13 @@
     "name": "fetch gclient"
   },
   {
+    "cmd": [],
+    "name": "fetch gclient.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -28,9 +35,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.makedirs",
+    "name": "fetch gclient.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -52,10 +59,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.git init",
+    "name": "fetch gclient.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -80,10 +87,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.git remote",
+    "name": "fetch gclient.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -107,17 +114,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.set fetch.uriprotocols",
+    "name": "fetch gclient.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fetch gclient.cache",
+    "name": "fetch gclient.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -146,9 +153,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.ensure git cache dir",
+    "name": "fetch gclient.checkout.cache.ensure git cache dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -176,9 +183,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.write git cache guard file",
+    "name": "fetch gclient.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -207,9 +214,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.makedirs",
+    "name": "fetch gclient.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -232,10 +239,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.git init",
+    "name": "fetch gclient.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -259,10 +266,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.remote set-url",
+    "name": "fetch gclient.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -286,10 +293,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.set fetch.uriprotocols",
+    "name": "fetch gclient.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -315,10 +322,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.replace fetch configs",
+    "name": "fetch gclient.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -343,10 +350,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.git fetch",
+    "name": "fetch gclient.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -375,9 +382,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.makedirs object/info",
+    "name": "fetch gclient.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -405,9 +412,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.alternates",
+    "name": "fetch gclient.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -436,9 +443,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.cache.remove git cache guard file",
+    "name": "fetch gclient.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -463,10 +470,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.git fetch",
+    "name": "fetch gclient.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -490,10 +497,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.git checkout",
+    "name": "fetch gclient.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -516,10 +523,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.git rev-parse",
+    "name": "fetch gclient.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -544,17 +551,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.git clean",
+    "name": "fetch gclient.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fetch gclient.submodule",
+    "name": "fetch gclient.checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -577,10 +584,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.submodule.git submodule sync",
+    "name": "fetch gclient.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -606,10 +613,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch gclient.submodule.git submodule update",
+    "name": "fetch gclient.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

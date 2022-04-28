@@ -17,6 +17,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/lkg",
     "fuchsia/publish",
     "fuchsia/release",
@@ -73,10 +74,9 @@ def RunSteps(api, props):
 
     https_remote = api.sso.sso_to_https(props.remote)
 
-    with api.step.nest("checkout"):
-        checkout_dir, revision = api.git.checkout(
-            https_remote, ref=checkout_ref, cache=False
-        )
+    checkout_dir, revision = api.git_checkout(
+        https_remote, revision=checkout_ref, cache=False
+    )
 
     with api.step.nest("resolve release version"), api.context(cwd=checkout_dir):
         # If we're computing a revision from LKG builders, compute a synthetic

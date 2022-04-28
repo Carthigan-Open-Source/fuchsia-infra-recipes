@@ -12,6 +12,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -28,7 +29,7 @@ TEST_SUFFIX = "_test.star"
 
 
 def RunSteps(api, repo):
-    git_path, revision = api.git.checkout_from_build_input(repo)
+    git_path, revision = api.git_checkout(repo)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=git_path):

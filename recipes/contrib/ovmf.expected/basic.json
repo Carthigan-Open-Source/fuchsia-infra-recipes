@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "checkout edk2"
+    "name": "checkout"
   },
   {
     "cmd": [
@@ -16,7 +16,7 @@
       "[START_DIR]/fuchsia-third_party-edk2"
     ],
     "infra_step": true,
-    "name": "checkout edk2.makedirs",
+    "name": "checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -27,7 +27,8 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.git init",
+    "infra_step": true,
+    "name": "checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -42,7 +43,8 @@
       "https://fuchsia.googlesource.com/third_party/edk2"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.git remote",
+    "infra_step": true,
+    "name": "checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -56,7 +58,8 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.set fetch.uriprotocols",
+    "infra_step": true,
+    "name": "checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -64,7 +67,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout edk2.cache",
+    "name": "checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -83,7 +86,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
-    "name": "checkout edk2.cache.ensure git cache dir",
+    "name": "checkout.cache.ensure git cache dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -101,7 +104,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
-    "name": "checkout edk2.cache.write git cache guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -120,7 +123,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
-    "name": "checkout edk2.cache.makedirs",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -132,7 +135,8 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "checkout edk2.cache.git init",
+    "infra_step": true,
+    "name": "checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -146,7 +150,8 @@
       "https://fuchsia.googlesource.com/third_party/edk2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "checkout edk2.cache.remote set-url",
+    "infra_step": true,
+    "name": "checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -160,7 +165,8 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "checkout edk2.cache.set fetch.uriprotocols",
+    "infra_step": true,
+    "name": "checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -176,7 +182,8 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "checkout edk2.cache.replace fetch configs",
+    "infra_step": true,
+    "name": "checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -191,7 +198,8 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "checkout edk2.cache.git fetch",
+    "infra_step": true,
+    "name": "checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -211,7 +219,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
-    "name": "checkout edk2.cache.makedirs object/info",
+    "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -229,7 +237,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
-    "name": "checkout edk2.cache.alternates",
+    "name": "checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-edk2/objects@@@",
@@ -248,7 +256,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
     "infra_step": true,
-    "name": "checkout edk2.cache.remove git cache guard file",
+    "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -262,7 +270,8 @@
       "main"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.git fetch",
+    "infra_step": true,
+    "name": "checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -276,7 +285,8 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.git checkout",
+    "infra_step": true,
+    "name": "checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -289,7 +299,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.git rev-parse",
+    "infra_step": true,
+    "name": "checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -304,7 +315,8 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.git clean",
+    "infra_step": true,
+    "name": "checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -312,7 +324,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout edk2.submodule",
+    "name": "checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -324,7 +336,8 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.submodule.git submodule sync",
+    "infra_step": true,
+    "name": "checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -340,7 +353,8 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
-    "name": "checkout edk2.submodule.git submodule update",
+    "infra_step": true,
+    "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

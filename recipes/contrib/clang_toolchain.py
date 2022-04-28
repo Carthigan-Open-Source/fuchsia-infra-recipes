@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/goma",
     "fuchsia/gsutil",
@@ -92,7 +93,7 @@ def slashes(api, path):
 
 
 def checkout_source(api, git, ref, src_dir, manifest):
-    _, revision = api.git.checkout(git, path=src_dir, ref=ref)
+    _, revision = api.git_checkout(git, path=src_dir, revision=ref)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = git
     git_checkout.revision = revision
@@ -626,9 +627,7 @@ def RunSteps(
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
-    llvm_dir, revision = api.git.checkout_from_build_input(
-        repository, fallback_ref=revision
-    )
+    llvm_dir, revision = api.git_checkout(repository, fallback_ref=revision)
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
     git_checkout.repo_url = repository
     git_checkout.revision = revision

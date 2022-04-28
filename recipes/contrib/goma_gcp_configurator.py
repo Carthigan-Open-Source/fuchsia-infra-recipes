@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/gcloud",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/jsonutil",
     "fuchsia/kubectl",
     "fuchsia/status_check",
@@ -125,7 +126,7 @@ def RunSteps(
 ):
     timestamp = generate_time_stamp(api)
     # checkout
-    infra_config_dir, _ = api.git.checkout(repository, submodules=False, cache=False)
+    infra_config_dir, _ = api.git_checkout(repository, submodules=False, cache=False)
     goma_config_dir = infra_config_dir.join(config_root)
     # for recipe tests, add mock files.
     api.path.mock_add_paths(goma_config_dir.join("gke", "rbe-dev", "cluster.yaml"))

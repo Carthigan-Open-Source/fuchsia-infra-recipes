@@ -31,6 +31,7 @@ DEPS = [
     "fuchsia/dpi",
     "fuchsia/fxt",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -57,10 +58,7 @@ def RunSteps(api, props):
         with api.context(cwd=checkout_dir):
             git_revision = api.git.rev_parse("HEAD")
     else:
-        _, git_revision = api.git.checkout_from_build_input(
-            repo=props.remote,
-            path=checkout_dir,
-        )
+        _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
 
     # Compute a semantic version that a project can use as a placeholder value
     # for operations that require a version number, if the project does not have

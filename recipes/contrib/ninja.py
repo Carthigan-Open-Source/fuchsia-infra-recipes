@@ -11,7 +11,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
@@ -109,11 +109,9 @@ def RunSteps(api):
     manifest = Manifest()
 
     if not GIT_REVISION:
-        src_dir, revision = api.git.checkout_from_build_input(GIT_URL)
-    else:
-        src_dir, revision = api.git.checkout(
-            GIT_URL, ref=GIT_REVISION
-        )  # pragma: nocover
+        src_dir, revision = api.git_checkout(GIT_URL)
+    else:  # pragma: nocover
+        src_dir, revision = api.git_checkout(GIT_URL, revision=GIT_REVISION)
 
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
@@ -158,8 +156,8 @@ def RunSteps(api):
     use_rpmalloc = api.platform.is_linux or api.platform.is_mac
     if use_rpmalloc:
         with api.step.nest("rpmalloc"):
-            rpmalloc_src_dir, _ = api.git.checkout(
-                RPMALLOC_GIT_URL, ref=RPMALLOC_REVISION
+            rpmalloc_src_dir, _ = api.git_checkout(
+                RPMALLOC_GIT_URL, fallback_ref=RPMALLOC_REVISION
             )
 
             # Patch configure.py to add -Wno-ignored-optimization-flag since

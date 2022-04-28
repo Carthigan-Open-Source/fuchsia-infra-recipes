@@ -14,6 +14,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/futures",
@@ -33,7 +34,7 @@ TEMPLATE_SUFFIX = ".packer.generated.json"
 
 
 def RunSteps(api, repo, dry_run):
-    salt_path, revision = api.git.checkout_from_build_input(repo, rebase_merges=True)
+    salt_path, revision = api.git_checkout(repo, rebase_merges=True)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):

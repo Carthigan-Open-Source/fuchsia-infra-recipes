@@ -30,7 +30,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/go",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -44,7 +44,7 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    checkout_dir, _ = api.git.checkout_from_build_input(props.repo)
+    checkout_dir, _ = api.git_checkout(props.repo)
 
     recipe_bootstrap = api.path.mkdtemp("build").join("recipe_bootstrap")
     with api.context(cwd=checkout_dir):

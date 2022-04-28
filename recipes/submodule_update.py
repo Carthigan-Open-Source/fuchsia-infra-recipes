@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/jiri",
     "fuchsia/submodule_update",
     "recipe_engine/buildbucket",
@@ -72,8 +73,10 @@ def RunSteps(api, props):
             )
 
     with api.step.nest("checkout super project"):
-        superproject_path, _ = api.git.checkout(
-            props.superproject, submodules=False, ref=branch
+        superproject_path, _ = api.git_checkout(
+            props.superproject,
+            submodules=False,
+            revision=branch,
         )
 
     # Print JSON inputs as a temporary debugging helper

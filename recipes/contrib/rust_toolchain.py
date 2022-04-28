@@ -14,7 +14,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/python3",
@@ -94,9 +94,6 @@ def RunSteps(
     else:
         goma_context = contextlib.nullcontext()
 
-    if not revision:
-        revision = api.git.get_remote_branch_head(repository, branch)
-
     host_platform = api.cipd_util.platform_name
 
     use_breakpad = host_platform == "linux-amd64"
@@ -125,8 +122,9 @@ def RunSteps(
             api.cipd.ensure(cipd_dir, pkgs)
             sdk_dir = cipd_dir.join("sdk")
 
-    with api.context(infra_steps=True):
-        rust_dir, _ = api.git.checkout(repository, ref=revision, recursive=True)
+    rust_dir, revision = api.git_checkout(
+        repository, fallback_ref=revision or branch, recursive=True
+    )
 
     # build rust
     staging_dir = api.path["start_dir"].join("staging")
@@ -416,7 +414,6 @@ def run_tests(
 
 
 def GenTests(api):
-    revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     builders = {
         "linux-amd64": ["linux-x64-builder"],
         "mac-amd64": ["mac-x64-builder"],
@@ -433,7 +430,6 @@ def GenTests(api):
                         package=package,
                         builders=builders,
                     )
-                    + api.git.get_remote_branch_head("git ls-remote", revision)
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
                 )
     yield (
@@ -446,7 +442,6 @@ def GenTests(api):
             test_suites=["src/test/ui"],
             run_on_target=True,
         )
-        + api.git.get_remote_branch_head("git ls-remote", revision)
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
     yield (
@@ -454,7 +449,6 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.properties(package="rust", builders=builders)
-        + api.git.get_remote_branch_head("git ls-remote", revision)
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("rust test x86_64-fuchsia", retcode=1)

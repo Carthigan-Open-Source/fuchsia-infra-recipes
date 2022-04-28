@@ -20,7 +20,7 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -88,8 +88,7 @@ def RunSteps(
     bot_commit,
     include_tryjobs,
 ):
-    # Check out the repo.
-    api.git.checkout(remote)
+    api.git_checkout(remote)
 
     gerrit_host = api.gerrit.host_from_remote_url(remote)
 

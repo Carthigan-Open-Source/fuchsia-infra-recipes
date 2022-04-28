@@ -761,6 +761,13 @@
     "name": "rpmalloc"
   },
   {
+    "cmd": [],
+    "name": "rpmalloc.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -785,9 +792,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.makedirs",
+    "name": "rpmalloc.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -796,6 +803,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -808,10 +816,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.git init",
+    "name": "rpmalloc.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -823,6 +831,7 @@
       "https://fuchsia.googlesource.com/third_party/github.com/mjansson/rpmalloc"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -835,10 +844,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.git remote",
+    "name": "rpmalloc.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -849,6 +858,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -861,17 +871,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.set fetch.uriprotocols",
+    "name": "rpmalloc.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "rpmalloc.cache",
+    "name": "rpmalloc.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -899,9 +909,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.write git cache guard file",
+    "name": "rpmalloc.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -930,9 +940,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.makedirs",
+    "name": "rpmalloc.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -942,6 +952,7 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -954,10 +965,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.git init",
+    "name": "rpmalloc.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -968,6 +979,7 @@
       "https://fuchsia.googlesource.com/third_party/github.com/mjansson/rpmalloc"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -980,10 +992,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.remote set-url",
+    "name": "rpmalloc.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -994,6 +1006,7 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1006,10 +1019,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.set fetch.uriprotocols",
+    "name": "rpmalloc.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1022,6 +1035,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1034,10 +1048,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.replace fetch configs",
+    "name": "rpmalloc.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1049,6 +1063,7 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1061,10 +1076,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.git fetch",
+    "name": "rpmalloc.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1093,9 +1108,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.makedirs object/info",
+    "name": "rpmalloc.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1123,9 +1138,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.alternates",
+    "name": "rpmalloc.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-mjansson-rpmalloc/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -1154,9 +1169,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.cache.remove git cache guard file",
+    "name": "rpmalloc.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1167,6 +1182,7 @@
       "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1179,10 +1195,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.git fetch",
+    "name": "rpmalloc.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1193,6 +1209,7 @@
       "b097fd0916500439721a114bb9cd8d14bd998683"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1205,10 +1222,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.git checkout",
+    "name": "rpmalloc.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1218,6 +1235,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1230,10 +1248,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.git rev-parse",
+    "name": "rpmalloc.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1245,6 +1263,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1257,17 +1276,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.git clean",
+    "name": "rpmalloc.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "rpmalloc.submodule",
+    "name": "rpmalloc.checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1277,6 +1296,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1289,10 +1309,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.submodule.git submodule sync",
+    "name": "rpmalloc.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1305,6 +1325,7 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1317,10 +1338,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rpmalloc.submodule.git submodule update",
+    "name": "rpmalloc.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

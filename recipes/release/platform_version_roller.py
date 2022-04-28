@@ -22,6 +22,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/gitiles",
     "fuchsia/release",
     "fuchsia/sso",
@@ -39,7 +40,7 @@ def RunSteps(api, props):
     # This should be a minimal checkout only so that we can read the state of
     # the integration repository's branches.
     with api.step.nest("checkout integration"):
-        integration_dir, _ = api.git.checkout(api.sso.sso_to_https(props.remote))
+        integration_dir, _ = api.git_checkout(api.sso.sso_to_https(props.remote))
 
     with api.step.nest("resolve target platform version"), api.context(
         cwd=integration_dir

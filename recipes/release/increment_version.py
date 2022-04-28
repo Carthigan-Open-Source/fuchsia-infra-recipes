@@ -20,6 +20,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/status_check",
@@ -67,8 +68,12 @@ def RunSteps(api, props):
                 status=api.step.FAILURE,
             )
 
-    with api.step.nest("checkout base revision"), api.context(infra_steps=True):
-        checkout_root, _ = api.git.checkout(https_remote, ref=revision, cache=False)
+    checkout_root, _ = api.git_checkout(
+        https_remote,
+        revision=revision,
+        cache=False,
+        step_name="checkout base revision",
+    )
 
     with api.step.nest("resolve release version"):
         release_version = api.release.get_next_candidate_version(

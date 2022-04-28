@@ -14,7 +14,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -28,8 +28,7 @@ PROPERTIES = {}
 
 def RunSteps(api):
     edk2_repo = "https://fuchsia.googlesource.com/third_party/edk2"
-    with api.step.nest("checkout edk2"):
-        checkout_dir, revision = api.git.checkout(edk2_repo)
+    checkout_dir, revision = api.git_checkout(edk2_repo)
     with api.context(cwd=checkout_dir):
         # BaseTools binary is needed to build OVMF
         api.step("build BaseTools", ["make", "-C", "BaseTools"])

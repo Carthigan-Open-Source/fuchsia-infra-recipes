@@ -356,6 +356,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout super manifest project.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -368,9 +375,9 @@
       "[START_DIR]/fuchsia/super"
     ],
     "infra_step": true,
-    "name": "checkout super manifest project.makedirs",
+    "name": "checkout super manifest project.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -379,10 +386,11 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
-    "name": "checkout super manifest project.git init",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -394,10 +402,11 @@
       "https://fuchsia.googlesource.com/super"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
-    "name": "checkout super manifest project.git remote",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -408,17 +417,18 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
-    "name": "checkout super manifest project.set fetch.uriprotocols",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout super manifest project.cache",
+    "name": "checkout super manifest project.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -434,9 +444,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
-    "name": "checkout super manifest project.cache.write git cache guard file",
+    "name": "checkout super manifest project.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -453,9 +463,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
-    "name": "checkout super manifest project.cache.makedirs",
+    "name": "checkout super manifest project.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -465,10 +475,11 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
-    "name": "checkout super manifest project.cache.git init",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -479,10 +490,11 @@
       "https://fuchsia.googlesource.com/super"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
-    "name": "checkout super manifest project.cache.remote set-url",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -493,10 +505,11 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
-    "name": "checkout super manifest project.cache.set fetch.uriprotocols",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -509,10 +522,11 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
-    "name": "checkout super manifest project.cache.replace fetch configs",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -524,10 +538,11 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
-    "name": "checkout super manifest project.cache.git fetch",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -544,9 +559,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
-    "name": "checkout super manifest project.cache.makedirs object/info",
+    "name": "checkout super manifest project.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -562,9 +577,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
-    "name": "checkout super manifest project.cache.alternates",
+    "name": "checkout super manifest project.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-super/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -581,9 +596,9 @@
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
-    "name": "checkout super manifest project.cache.remove git cache guard file",
+    "name": "checkout super manifest project.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -595,10 +610,11 @@
       "main"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
-    "name": "checkout super manifest project.git fetch",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -609,10 +625,11 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
-    "name": "checkout super manifest project.git checkout",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -622,10 +639,11 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
-    "name": "checkout super manifest project.git rev-parse",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -637,10 +655,11 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
-    "name": "checkout super manifest project.git clean",
+    "infra_step": true,
+    "name": "checkout super manifest project.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

@@ -1,5 +1,9 @@
 [
   {
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -12,7 +16,10 @@
       "[START_DIR]/fuchsia-infra-config"
     ],
     "infra_step": true,
-    "name": "makedirs"
+    "name": "checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -20,8 +27,12 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git init",
-    "timeout": 60.0
+    "infra_step": true,
+    "name": "checkout.git init",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -32,8 +43,12 @@
       "https://fuchsia.googlesource.com/infra/config"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git remote",
-    "timeout": 600.0
+    "infra_step": true,
+    "name": "checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -43,8 +58,12 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "set fetch.uriprotocols",
-    "timeout": 60.0
+    "infra_step": true,
+    "name": "checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -55,8 +74,12 @@
       "main"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git fetch",
-    "timeout": 1200.0
+    "infra_step": true,
+    "name": "checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -66,8 +89,12 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git checkout",
-    "timeout": 600.0
+    "infra_step": true,
+    "name": "checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -76,8 +103,12 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git rev-parse",
-    "timeout": 60.0
+    "infra_step": true,
+    "name": "checkout.git rev-parse",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -88,8 +119,12 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
-    "name": "git clean",
-    "timeout": 600.0
+    "infra_step": true,
+    "name": "checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],

@@ -13,7 +13,7 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/gerrit",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/repo",
     "fuchsia/sso",
     "fuchsia/status_check",
@@ -49,7 +49,7 @@ def RunSteps(api, props):
             project=props.jiri_project,
         )
     else:
-        api.git.checkout_from_build_input(
+        api.git_checkout(
             repo=props.remote,
             path=checkout_dir,
             fallback_ref=props.fallback_ref,

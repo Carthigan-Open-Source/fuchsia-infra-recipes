@@ -14,7 +14,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -69,7 +69,7 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
         api.cipd.ensure(node_modules_dir, pkgs)
 
     with api.step.nest("checkout api docs"):
-        resources_dir, _ = api.git.checkout(API_DOCS_RESOURCES_REPOSITORY)
+        resources_dir, _ = api.git_checkout(API_DOCS_RESOURCES_REPOSITORY)
 
     checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
 

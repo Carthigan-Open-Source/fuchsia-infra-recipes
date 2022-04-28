@@ -10,6 +10,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -31,7 +32,7 @@ def RunSteps(api, props):
     revision = api.git.get_remote_branch_head(url, ref)
 
     with api.context(infra_steps=True):
-        depot_tools_path, _ = api.git.checkout(DEPOT_TOOLS_GIT)
+        depot_tools_path, _ = api.git_checkout(DEPOT_TOOLS_GIT)
 
     # Use gclient to fetch the DEPS.
     tree_root_dir = api.path["start_dir"].join("breakpad")

@@ -12,7 +12,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
     "fuchsia/windows_sdk",
@@ -47,7 +47,7 @@ def read_revision(api, source):
 def RunSteps(api):
     manifest = Manifest()
 
-    src_dir, revision = api.git.checkout_from_build_input(GIT_URL)
+    src_dir, revision = api.git_checkout(GIT_URL)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
     git_checkout.revision = revision

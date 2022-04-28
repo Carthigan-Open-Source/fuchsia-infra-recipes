@@ -26,6 +26,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/jiri",
     "fuchsia/lkg",
     "fuchsia/release",
@@ -206,14 +207,11 @@ def RunSteps(api, props):
                 status=common_pb2.FAILURE,
             )
         if props.must_match_milestone:
-            head_checkout = api.path.mkdtemp()
-            with api.step.nest("checkout HEAD"), api.context(infra_steps=True):
-                api.git.checkout(
-                    ref=revision,
-                    url=https_remote,
-                    path=head_checkout,
-                    cache=False,
-                )
+            head_checkout, _ = api.git_checkout(
+                https_remote,
+                revision=revision,
+                cache=False,
+            )
             # If the resolved release version's milestone number is not equal
             # to the milestone number at HEAD, do nothing.
             with api.step.nest("check milestone match"):

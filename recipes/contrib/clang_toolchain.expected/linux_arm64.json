@@ -740,6 +740,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "zlib.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -764,9 +771,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.makedirs",
+    "name": "zlib.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -775,6 +782,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -787,10 +795,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.git init",
+    "name": "zlib.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -802,6 +810,7 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -814,10 +823,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.git remote",
+    "name": "zlib.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -828,6 +837,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -840,17 +850,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.set fetch.uriprotocols",
+    "name": "zlib.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zlib.cache",
+    "name": "zlib.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -878,9 +888,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.write git cache guard file",
+    "name": "zlib.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -909,9 +919,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.makedirs",
+    "name": "zlib.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -921,6 +931,7 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -933,10 +944,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.git init",
+    "name": "zlib.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -947,6 +958,7 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -959,10 +971,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.remote set-url",
+    "name": "zlib.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -973,6 +985,7 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -985,10 +998,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.set fetch.uriprotocols",
+    "name": "zlib.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1001,6 +1014,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1013,10 +1027,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.replace fetch configs",
+    "name": "zlib.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1028,6 +1042,7 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1040,10 +1055,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.git fetch",
+    "name": "zlib.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1072,9 +1087,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.makedirs object/info",
+    "name": "zlib.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1102,9 +1117,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.alternates",
+    "name": "zlib.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zlib/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -1133,9 +1148,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.cache.remove git cache guard file",
+    "name": "zlib.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1147,6 +1162,7 @@
       "refs/tags/v1.2.11"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1159,10 +1175,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.git fetch",
+    "name": "zlib.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1173,6 +1189,7 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1185,10 +1202,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.git checkout",
+    "name": "zlib.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1198,6 +1215,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1210,10 +1228,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.git rev-parse",
+    "name": "zlib.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1225,6 +1243,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1237,17 +1256,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.git clean",
+    "name": "zlib.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zlib.submodule",
+    "name": "zlib.checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1257,6 +1276,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1269,10 +1289,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.submodule.git submodule sync",
+    "name": "zlib.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1285,6 +1305,7 @@
       "4"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1297,10 +1318,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.submodule.git submodule update",
+    "name": "zlib.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1459,6 +1480,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "libxml2.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -1483,9 +1511,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.makedirs",
+    "name": "libxml2.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1494,6 +1522,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1506,10 +1535,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.git init",
+    "name": "libxml2.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1521,6 +1550,7 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1533,10 +1563,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.git remote",
+    "name": "libxml2.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1547,6 +1577,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1559,17 +1590,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.set fetch.uriprotocols",
+    "name": "libxml2.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "libxml2.cache",
+    "name": "libxml2.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1597,9 +1628,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.write git cache guard file",
+    "name": "libxml2.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1628,9 +1659,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.makedirs",
+    "name": "libxml2.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1640,6 +1671,7 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1652,10 +1684,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.git init",
+    "name": "libxml2.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1666,6 +1698,7 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1678,10 +1711,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.remote set-url",
+    "name": "libxml2.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1692,6 +1725,7 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1704,10 +1738,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.set fetch.uriprotocols",
+    "name": "libxml2.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1720,6 +1754,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1732,10 +1767,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.replace fetch configs",
+    "name": "libxml2.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1747,6 +1782,7 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1759,10 +1795,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.git fetch",
+    "name": "libxml2.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1791,9 +1827,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.makedirs object/info",
+    "name": "libxml2.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1821,9 +1857,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.alternates",
+    "name": "libxml2.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -1852,9 +1888,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.cache.remove git cache guard file",
+    "name": "libxml2.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1866,6 +1902,7 @@
       "refs/tags/v2.9.12"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1878,10 +1915,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.git fetch",
+    "name": "libxml2.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1892,6 +1929,7 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1904,10 +1942,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.git checkout",
+    "name": "libxml2.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1917,6 +1955,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1929,10 +1968,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.git rev-parse",
+    "name": "libxml2.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1944,6 +1983,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1956,17 +1996,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.git clean",
+    "name": "libxml2.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "libxml2.submodule",
+    "name": "libxml2.checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1976,6 +2016,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1988,10 +2029,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.submodule.git submodule sync",
+    "name": "libxml2.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2004,6 +2045,7 @@
       "4"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2016,10 +2058,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "libxml2.submodule.git submodule update",
+    "name": "libxml2.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2233,6 +2275,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "boringssl.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -2257,9 +2306,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.makedirs",
+    "name": "boringssl.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2268,6 +2317,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2280,10 +2330,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.git init",
+    "name": "boringssl.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2295,6 +2345,7 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2307,10 +2358,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.git remote",
+    "name": "boringssl.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2321,6 +2372,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2333,17 +2385,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.set fetch.uriprotocols",
+    "name": "boringssl.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "boringssl.cache",
+    "name": "boringssl.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2371,9 +2423,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.write git cache guard file",
+    "name": "boringssl.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2402,9 +2454,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.makedirs",
+    "name": "boringssl.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2414,6 +2466,7 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2426,10 +2479,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.git init",
+    "name": "boringssl.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2440,6 +2493,7 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2452,10 +2506,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.remote set-url",
+    "name": "boringssl.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2466,6 +2520,7 @@
       "https"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2478,10 +2533,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.set fetch.uriprotocols",
+    "name": "boringssl.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2494,6 +2549,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2506,10 +2562,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.replace fetch configs",
+    "name": "boringssl.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2521,6 +2577,7 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2533,10 +2590,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.git fetch",
+    "name": "boringssl.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2565,9 +2622,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.makedirs object/info",
+    "name": "boringssl.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2595,9 +2652,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.alternates",
+    "name": "boringssl.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/boringssl.googlesource.com-boringssl/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -2626,9 +2683,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cache.remove git cache guard file",
+    "name": "boringssl.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2639,6 +2696,7 @@
       "origin"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2651,10 +2709,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.git fetch",
+    "name": "boringssl.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2665,6 +2723,7 @@
       "48f794765b0df3310649e6a6c6f71c5cd845f445"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2677,10 +2736,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.git checkout",
+    "name": "boringssl.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2690,6 +2749,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2702,10 +2762,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.git rev-parse",
+    "name": "boringssl.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2717,6 +2777,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2729,17 +2790,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.git clean",
+    "name": "boringssl.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "boringssl.submodule",
+    "name": "boringssl.checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2749,6 +2810,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2761,10 +2823,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.submodule.git submodule sync",
+    "name": "boringssl.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2777,6 +2839,7 @@
       "4"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2789,10 +2852,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.submodule.git submodule update",
+    "name": "boringssl.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2951,6 +3014,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "curl.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -2975,9 +3045,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.makedirs",
+    "name": "curl.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2986,6 +3056,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2998,10 +3069,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.git init",
+    "name": "curl.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3013,6 +3084,7 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3025,10 +3097,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.git remote",
+    "name": "curl.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3039,6 +3111,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3051,17 +3124,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.set fetch.uriprotocols",
+    "name": "curl.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "curl.cache",
+    "name": "curl.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3089,9 +3162,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.write git cache guard file",
+    "name": "curl.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3120,9 +3193,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.makedirs",
+    "name": "curl.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3132,6 +3205,7 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3144,10 +3218,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.git init",
+    "name": "curl.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3158,6 +3232,7 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3170,10 +3245,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.remote set-url",
+    "name": "curl.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3184,6 +3259,7 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3196,10 +3272,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.set fetch.uriprotocols",
+    "name": "curl.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3212,6 +3288,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3224,10 +3301,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.replace fetch configs",
+    "name": "curl.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3239,6 +3316,7 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3251,10 +3329,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.git fetch",
+    "name": "curl.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3283,9 +3361,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.makedirs object/info",
+    "name": "curl.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3313,9 +3391,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.alternates",
+    "name": "curl.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-curl/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -3344,9 +3422,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.cache.remove git cache guard file",
+    "name": "curl.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3358,6 +3436,7 @@
       "refs/tags/curl-7_82_0"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3370,10 +3449,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.git fetch",
+    "name": "curl.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3384,6 +3463,7 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3396,10 +3476,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.git checkout",
+    "name": "curl.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3409,6 +3489,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3421,10 +3502,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.git rev-parse",
+    "name": "curl.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3436,6 +3517,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3448,17 +3530,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.git clean",
+    "name": "curl.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "curl.submodule",
+    "name": "curl.checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3468,6 +3550,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3480,10 +3563,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.submodule.git submodule sync",
+    "name": "curl.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3496,6 +3579,7 @@
       "4"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3508,10 +3592,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "curl.submodule.git submodule update",
+    "name": "curl.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

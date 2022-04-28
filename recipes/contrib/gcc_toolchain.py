@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/toolchain",
@@ -74,16 +75,15 @@ def RunSteps(api, props):
             gitiles_commit.id,
         )
 
-    with api.context(infra_steps=True):
-        with api.step.nest("binutils-gdb"):
-            _, binutils_revision = api.git.checkout(*projects["binutils-gdb"])
-            binutils_pkgversion = "%s %s" % (
-                projects["binutils-gdb"][0],
-                binutils_revision,
-            )
-        with api.step.nest("gcc"):
-            _, gcc_revision = api.git.checkout(*projects["gcc"])
-            gcc_pkgversion = "%s %s" % (projects["gcc"][0], gcc_revision)
+    _, binutils_revision = api.git_checkout(
+        *projects["binutils-gdb"], step_name="binutils-gdb"
+    )
+    binutils_pkgversion = "%s %s" % (
+        projects["binutils-gdb"][0],
+        binutils_revision,
+    )
+    _, gcc_revision = api.git_checkout(*projects["gcc"], step_name="gcc")
+    gcc_pkgversion = "%s %s" % (projects["gcc"][0], gcc_revision)
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):

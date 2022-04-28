@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/jiri",
     "fuchsia/sso",
     "recipe_engine/buildbucket",
@@ -48,11 +49,11 @@ def RunSteps(api, props):
     props.step_iterations = props.step_iterations or 1000
     props.total_iterations = props.total_iterations or 5000
 
-    with api.step.nest("git"), api.context(infra_steps=True):
-        ml_compiler_opt_dir, _ = api.git.checkout(
-            "https://github.com/google/ml-compiler-opt",
-            ref="0799049772f4eaec2850ebf341ff85a845c38b98",
-        )
+    ml_compiler_opt_dir, _ = api.git_checkout(
+        "https://github.com/google/ml-compiler-opt",
+        fallback_ref="0799049772f4eaec2850ebf341ff85a845c38b98",
+        ignore_build_input=True,
+    )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
     vocab_dir = compiler_opt_dir.join("rl", "inlining", "vocab")
@@ -122,10 +123,11 @@ def RunSteps(api, props):
             clang_version = package_data[0]["version"].split(":", 1)[1]
 
         with api.step.nest("llvm"):
-            with api.step.nest("git"), api.context(infra_steps=True):
-                llvm_project_dir, _ = api.git.checkout(
-                    "https://llvm.googlesource.com/llvm-project", ref=clang_version
-                )
+            llvm_project_dir, _ = api.git_checkout(
+                "https://llvm.googlesource.com/llvm-project",
+                fallback_ref=clang_version,
+                ignore_build_input=True,
+            )
 
             cipd_dir = api.path["start_dir"].join("cipd")
             pkgs = api.cipd.EnsureFile()
@@ -614,10 +616,11 @@ def RunSteps(api, props):
             clang_version = package_data[0]["version"].split(":", 1)[1]
 
         with api.step.nest("llvm"):
-            with api.step.nest("git"), api.context(infra_steps=True):
-                llvm_project_dir, _ = api.git.checkout(
-                    "https://llvm.googlesource.com/llvm-project", ref=clang_version
-                )
+            llvm_project_dir, _ = api.git_checkout(
+                "https://llvm.googlesource.com/llvm-project",
+                fallback_ref=clang_version,
+                ignore_build_input=True,
+            )
 
             cipd_dir = api.path["start_dir"].join("cipd")
             pkgs = api.cipd.EnsureFile()

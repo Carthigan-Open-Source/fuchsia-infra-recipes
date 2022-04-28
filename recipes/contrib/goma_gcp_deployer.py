@@ -12,7 +12,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/docker",
     "fuchsia/gcloud",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/jsonutil",
     "fuchsia/kubectl",
     "fuchsia/yaml",
@@ -186,7 +186,7 @@ def RunSteps(
 ):
     api.gcloud("config", "set", "project", project, step_name="set gcloud project")
     # checkout
-    infra_config_dir, _ = api.git.checkout(repository, submodules=False, cache=False)
+    infra_config_dir, _ = api.git_checkout(repository, submodules=False, cache=False)
     goma_config_dir = infra_config_dir.join(config_root)
 
     # for recipe tests, add mock files.

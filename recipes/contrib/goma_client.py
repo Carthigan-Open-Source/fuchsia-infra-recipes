@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
     "fuchsia/python3",
     "recipe_engine/buildbucket",
@@ -71,7 +72,7 @@ def RunSteps(api, repository, revision, dry_run):
 
     # Fetch gclient.
     with api.step.nest("fetch gclient"), api.context(infra_steps=True):
-        depot_tools_path, _ = api.git.checkout(DEPOT_TOOLS_GIT)
+        depot_tools_path, _ = api.git_checkout(DEPOT_TOOLS_GIT)
     # Fetch goma-client
     with api.step.nest("fetch goma-client"):
         goma_client_path = api.path["start_dir"].join("goma")

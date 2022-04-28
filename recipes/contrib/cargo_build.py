@@ -11,7 +11,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
     "recipe_engine/cipd",
@@ -39,7 +39,7 @@ def RunSteps(api, props):
             pkgs.add_package(*pkg)
         api.cipd.ensure(cipd_dir, pkgs)
 
-    src_dir, revision = api.git.checkout_from_build_input(props.remote)
+    src_dir, revision = api.git_checkout(props.remote)
 
     install_dir = api.path["start_dir"].join("install")
     with api.step.nest("build"), api.macos_sdk(), api.context(

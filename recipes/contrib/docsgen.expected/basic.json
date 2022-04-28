@@ -2290,6 +2290,13 @@
     "name": "checkout reference-docs"
   },
   {
+    "cmd": [],
+    "name": "checkout reference-docs.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -2314,9 +2321,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.makedirs",
+    "name": "checkout reference-docs.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2325,6 +2332,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2337,10 +2345,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.git init",
+    "name": "checkout reference-docs.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2352,6 +2360,7 @@
       "https://fuchsia.googlesource.com/reference-docs"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2364,10 +2373,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.git remote",
+    "name": "checkout reference-docs.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2378,6 +2387,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2390,17 +2400,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.set fetch.uriprotocols",
+    "name": "checkout reference-docs.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout reference-docs.cache",
+    "name": "checkout reference-docs.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2428,9 +2438,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.write git cache guard file",
+    "name": "checkout reference-docs.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2459,9 +2469,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.makedirs",
+    "name": "checkout reference-docs.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2471,6 +2481,7 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2483,10 +2494,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.git init",
+    "name": "checkout reference-docs.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2497,6 +2508,7 @@
       "https://fuchsia.googlesource.com/reference-docs"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2509,10 +2521,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.remote set-url",
+    "name": "checkout reference-docs.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2523,6 +2535,7 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2535,10 +2548,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.set fetch.uriprotocols",
+    "name": "checkout reference-docs.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2551,6 +2564,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2563,10 +2577,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.replace fetch configs",
+    "name": "checkout reference-docs.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2578,6 +2592,7 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2590,10 +2605,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.git fetch",
+    "name": "checkout reference-docs.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2622,9 +2637,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.makedirs object/info",
+    "name": "checkout reference-docs.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2652,9 +2667,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.alternates",
+    "name": "checkout reference-docs.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-reference--docs/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -2683,9 +2698,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.cache.remove git cache guard file",
+    "name": "checkout reference-docs.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2697,6 +2712,7 @@
       "main"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2709,10 +2725,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.git fetch",
+    "name": "checkout reference-docs.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2723,6 +2739,7 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2735,10 +2752,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.git checkout",
+    "name": "checkout reference-docs.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2748,6 +2765,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2760,10 +2778,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.git rev-parse",
+    "name": "checkout reference-docs.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2775,6 +2793,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2787,17 +2806,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.git clean",
+    "name": "checkout reference-docs.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout reference-docs.submodule",
+    "name": "checkout reference-docs.checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2807,6 +2826,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2819,10 +2839,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.submodule.git submodule sync",
+    "name": "checkout reference-docs.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2835,6 +2855,7 @@
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -2847,10 +2868,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout reference-docs.submodule.git submodule update",
+    "name": "checkout reference-docs.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

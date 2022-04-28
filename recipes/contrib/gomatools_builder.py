@@ -11,7 +11,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/docker",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/go",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -67,7 +67,9 @@ def RunSteps(
     # Checkout Goma source
     go_path_dir = api.path["start_dir"].join("go")
     goma_server_dir = go_path_dir.join("src").join(*(source_root.split("/")))
-    _, git_revision = api.git.checkout(repository, path=goma_server_dir, ref=revision)
+    _, git_revision = api.git_checkout(
+        repository, path=goma_server_dir, fallback_ref=revision
+    )
     # Build goma server
     # TODO: Abstract building go tool logic into a fuchsia recipe module.
     with api.step.nest("build gomatools"):

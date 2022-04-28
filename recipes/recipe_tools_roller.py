@@ -14,7 +14,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/ensure_tool",
     "fuchsia/gerrit",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -28,7 +28,7 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     target_ref = props.ref or "latest"
 
-    checkout_root, _ = api.git.checkout_from_build_input(repo=props.remote)
+    checkout_root, _ = api.git_checkout(repo=props.remote)
 
     # Find all tool manifests.
     modules_dir = checkout_root.join("recipe_modules")

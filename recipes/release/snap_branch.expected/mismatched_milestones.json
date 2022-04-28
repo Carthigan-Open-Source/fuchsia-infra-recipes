@@ -533,7 +533,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve release version.checkout HEAD",
+    "name": "resolve release version.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -548,10 +548,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/tmp_tmp_1"
+      "[START_DIR]/fuchsia-integration"
     ],
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.makedirs",
+    "name": "resolve release version.checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -561,9 +561,9 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.git init",
+    "name": "resolve release version.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -577,9 +577,9 @@
       "origin",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.git remote",
+    "name": "resolve release version.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -592,9 +592,9 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.set fetch.uriprotocols",
+    "name": "resolve release version.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -608,9 +608,9 @@
       "origin",
       "lkgrevision"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.git fetch",
+    "name": "resolve release version.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -623,9 +623,9 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.git checkout",
+    "name": "resolve release version.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -637,9 +637,9 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.git rev-parse",
+    "name": "resolve release version.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -653,9 +653,9 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.git clean",
+    "name": "resolve release version.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -663,7 +663,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve release version.checkout HEAD.submodule",
+    "name": "resolve release version.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -674,9 +674,9 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.submodule.git submodule sync",
+    "name": "resolve release version.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -691,9 +691,9 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
-    "name": "resolve release version.checkout HEAD.submodule.git submodule update",
+    "name": "resolve release version.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -714,7 +714,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_1/MILESTONE",
+      "[START_DIR]/fuchsia-integration/MILESTONE",
       "/path/to/tmp/"
     ],
     "infra_step": true,

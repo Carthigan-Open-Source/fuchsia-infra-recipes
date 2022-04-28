@@ -40,6 +40,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -64,7 +68,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "makedirs"
+    "name": "checkout.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -72,6 +79,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -84,8 +92,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git init",
-    "timeout": 60.0
+    "name": "checkout.git init",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -96,6 +107,7 @@
       "https://chromium.googlesource.com/infra/goma/server"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -108,8 +120,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git remote",
-    "timeout": 600.0
+    "name": "checkout.git remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -119,6 +134,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -131,12 +147,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "set fetch.uriprotocols",
-    "timeout": 60.0
+    "name": "checkout.set fetch.uriprotocols",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache"
+    "name": "checkout.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -164,9 +186,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.ensure git cache dir",
+    "name": "checkout.cache.ensure git cache dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -194,9 +216,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.write git cache guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -225,9 +247,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.makedirs",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -237,6 +259,7 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -249,10 +272,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.git init",
+    "name": "checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -263,6 +286,7 @@
       "https://chromium.googlesource.com/infra/goma/server"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -275,10 +299,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.remote set-url",
+    "name": "checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -289,6 +313,7 @@
       "https"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -301,10 +326,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.set fetch.uriprotocols",
+    "name": "checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -317,6 +342,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -329,10 +355,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.replace fetch configs",
+    "name": "checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -344,6 +370,7 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -356,10 +383,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.git fetch",
+    "name": "checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -388,9 +415,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.makedirs object/info",
+    "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -418,9 +445,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.alternates",
+    "name": "checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/chromium.googlesource.com-infra-goma-server/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -449,9 +476,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cache.remove git cache guard file",
+    "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -463,6 +490,7 @@
       "main"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -475,8 +503,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git fetch",
-    "timeout": 1200.0
+    "name": "checkout.git fetch",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -486,6 +517,7 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -498,8 +530,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git checkout",
-    "timeout": 600.0
+    "name": "checkout.git checkout",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -508,6 +543,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -520,8 +556,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-parse",
-    "timeout": 60.0
+    "name": "checkout.git rev-parse",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -532,6 +571,7 @@
       "-x"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -544,12 +584,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git clean",
-    "timeout": 600.0
+    "name": "checkout.git clean",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule"
+    "name": "checkout.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -558,6 +604,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -570,10 +617,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "submodule.git submodule sync",
+    "name": "checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -586,6 +633,7 @@
       "4"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -598,10 +646,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "submodule.git submodule update",
+    "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

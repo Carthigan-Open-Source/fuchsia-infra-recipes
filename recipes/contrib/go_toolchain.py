@@ -10,7 +10,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/macos_sdk",
     "recipe_engine/context",
@@ -54,7 +54,7 @@ def RunSteps(api, platform):
     host_platform = api.cipd_util.platform_name
     target_platform = platform or host_platform
 
-    go_dir, revision = api.git.checkout_from_build_input(
+    go_dir, revision = api.git_checkout(
         repo=FUCHSIA_THIRD_PARTY_GO_REPO, rebase_merges=True
     )
 

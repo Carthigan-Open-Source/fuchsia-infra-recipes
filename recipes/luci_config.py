@@ -16,7 +16,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/luci_config",
     "fuchsia/sso",
     "recipe_engine/cipd",
@@ -51,9 +51,7 @@ LUCICFG_CIPD_PACKAGE = "infra/tools/luci/lucicfg/${platform}"
 def RunSteps(api, props):
     assert props.starlark_paths, "starlark_paths must not be empty"
 
-    checkout_root, _ = api.git.checkout_from_build_input(
-        api.sso.sso_to_https(props.remote)
-    )
+    checkout_root, _ = api.git_checkout(api.sso.sso_to_https(props.remote))
 
     if props.lucicfg_ensure_file:
         # TODO(olivernewman): The cleanup directory is supposed to already

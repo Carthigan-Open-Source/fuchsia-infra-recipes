@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/archive",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -34,7 +35,7 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("checkout reference-docs"):
-        reference_docs_dir, _ = api.git.checkout(REFERENCE_DOCS_REPOSITORY)
+        reference_docs_dir, _ = api.git_checkout(REFERENCE_DOCS_REPOSITORY)
 
     gen_docs_dict = api.file.read_json(
         "read generated_docs.json", build_results.build_dir.join("generated_docs.json")

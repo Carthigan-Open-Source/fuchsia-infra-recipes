@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "git"
+    "name": "checkout"
   },
   {
     "cmd": [
@@ -28,7 +28,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.makedirs",
+    "name": "checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -52,7 +52,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git init",
+    "name": "checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -80,7 +80,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git remote",
+    "name": "checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -107,7 +107,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.set fetch.uriprotocols",
+    "name": "checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -115,7 +115,7 @@
   },
   {
     "cmd": [],
-    "name": "git.cache",
+    "name": "checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -146,7 +146,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.ensure git cache dir",
+    "name": "checkout.cache.ensure git cache dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -176,7 +176,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.write git cache guard file",
+    "name": "checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -207,7 +207,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.makedirs",
+    "name": "checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -232,7 +232,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.git init",
+    "name": "checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -259,7 +259,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.remote set-url",
+    "name": "checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -286,7 +286,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.set fetch.uriprotocols",
+    "name": "checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -315,7 +315,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.replace fetch configs",
+    "name": "checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -343,7 +343,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.git fetch",
+    "name": "checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -375,7 +375,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.makedirs object/info",
+    "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -405,7 +405,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.alternates",
+    "name": "checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/github.com-google-ml--compiler--opt/objects@@@",
@@ -436,7 +436,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.cache.remove git cache guard file",
+    "name": "checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -446,7 +446,8 @@
       "git",
       "fetch",
       "--tags",
-      "origin"
+      "origin",
+      "main"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
     "infra_step": true,
@@ -462,7 +463,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git fetch",
+    "name": "checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -473,7 +474,7 @@
       "git",
       "checkout",
       "-f",
-      "0799049772f4eaec2850ebf341ff85a845c38b98"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
     "infra_step": true,
@@ -489,7 +490,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git checkout",
+    "name": "checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -515,7 +516,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git rev-parse",
+    "name": "checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -543,7 +544,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.git clean",
+    "name": "checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -551,7 +552,7 @@
   },
   {
     "cmd": [],
-    "name": "git.submodule",
+    "name": "checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -576,7 +577,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.submodule.git submodule sync",
+    "name": "checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -605,7 +606,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git.submodule.git submodule update",
+    "name": "checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2902,7 +2903,7 @@
   },
   {
     "cmd": [],
-    "name": "evaluate.llvm.git",
+    "name": "evaluate.llvm.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2932,7 +2933,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.makedirs",
+    "name": "evaluate.llvm.checkout.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2956,7 +2957,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.git init",
+    "name": "evaluate.llvm.checkout.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2984,7 +2985,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.git remote",
+    "name": "evaluate.llvm.checkout.git remote",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3011,7 +3012,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.set fetch.uriprotocols",
+    "name": "evaluate.llvm.checkout.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3019,7 +3020,7 @@
   },
   {
     "cmd": [],
-    "name": "evaluate.llvm.git.cache",
+    "name": "evaluate.llvm.checkout.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3049,7 +3050,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.write git cache guard file",
+    "name": "evaluate.llvm.checkout.cache.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3080,7 +3081,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.makedirs",
+    "name": "evaluate.llvm.checkout.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3105,7 +3106,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.git init",
+    "name": "evaluate.llvm.checkout.cache.git init",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3132,7 +3133,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.remote set-url",
+    "name": "evaluate.llvm.checkout.cache.remote set-url",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3159,7 +3160,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.set fetch.uriprotocols",
+    "name": "evaluate.llvm.checkout.cache.set fetch.uriprotocols",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3188,7 +3189,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.replace fetch configs",
+    "name": "evaluate.llvm.checkout.cache.replace fetch configs",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3216,7 +3217,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.git fetch",
+    "name": "evaluate.llvm.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3248,7 +3249,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.makedirs object/info",
+    "name": "evaluate.llvm.checkout.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3278,7 +3279,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.alternates",
+    "name": "evaluate.llvm.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/llvm.googlesource.com-llvm--project/objects@@@",
@@ -3309,7 +3310,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.cache.remove git cache guard file",
+    "name": "evaluate.llvm.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3319,7 +3320,8 @@
       "git",
       "fetch",
       "--tags",
-      "origin"
+      "origin",
+      "main"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
@@ -3335,7 +3337,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.git fetch",
+    "name": "evaluate.llvm.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3346,7 +3348,7 @@
       "git",
       "checkout",
       "-f",
-      "f52666985d7011b539f26f54e09a5c89b62dad56"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
@@ -3362,7 +3364,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.git checkout",
+    "name": "evaluate.llvm.checkout.git checkout",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3388,7 +3390,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.git rev-parse",
+    "name": "evaluate.llvm.checkout.git rev-parse",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3416,7 +3418,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.git clean",
+    "name": "evaluate.llvm.checkout.git clean",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3424,7 +3426,7 @@
   },
   {
     "cmd": [],
-    "name": "evaluate.llvm.git.submodule",
+    "name": "evaluate.llvm.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3449,7 +3451,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.submodule.git submodule sync",
+    "name": "evaluate.llvm.checkout.submodule.git submodule sync",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3478,7 +3480,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "evaluate.llvm.git.submodule.git submodule update",
+    "name": "evaluate.llvm.checkout.submodule.git submodule update",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"

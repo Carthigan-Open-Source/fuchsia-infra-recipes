@@ -13,7 +13,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_resolver",
     "fuchsia/gerrit",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -31,10 +31,7 @@ def RunSteps(api, props):
     # Note that we only support Git checkouts. Jiri checkouts are not expected
     # for binary Git repositories.
     checkout_dir = api.path.mkdtemp("checkout")
-    api.git.checkout_from_build_input(
-        repo=props.remote,
-        path=checkout_dir,
-    )
+    api.git_checkout(props.remote, path=checkout_dir)
     gerrit_project = api.gerrit.project_from_remote_url(props.remote)
 
     with api.step.nest("fetch packages"):

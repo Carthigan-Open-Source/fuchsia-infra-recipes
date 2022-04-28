@@ -10,6 +10,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/jiri",
     "fuchsia/status_check",
     "recipe_engine/context",
@@ -41,10 +42,11 @@ def RunSteps(api, props):
         super_manifest_project_path = checkout.root_dir.join("super")
         api.file.ensure_directory("make dirs", super_manifest_project_path)
 
-        _, base_revision = api.git.checkout(
-            url=props.super_manifest_project,
+        _, base_revision = api.git_checkout(
+            props.super_manifest_project,
             path=super_manifest_project_path,
             submodules=False,
+            ignore_build_input=True,
         )
 
     with api.context(cwd=super_manifest_project_path):

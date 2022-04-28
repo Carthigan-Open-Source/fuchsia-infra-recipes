@@ -13,7 +13,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
+    "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -105,11 +105,6 @@ def RunSteps(api, repository, revision, platform, version, components):
         ninja_jobs = api.platform.cpu_count
         goma_context = contextlib.nullcontext()
 
-    gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
-        repository = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
-        revision = gitiles_commit.id
-
     host_platform = api.cipd_util.platform_name
     platform = platform or host_platform
 
@@ -135,8 +130,7 @@ def RunSteps(api, repository, revision, platform, version, components):
     pkg_dir = staging_dir.join("root")
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 
-    with api.context(infra_steps=True):
-        llvm_dir, revision = api.git.checkout(repository, ref=revision)
+    llvm_dir, revision = api.git_checkout(repository)
 
     # build llvm
     with api.macos_sdk(), goma_context:
@@ -327,7 +321,9 @@ def GenTests(api):
             api.status_check.test(platform.replace("-", "_"))
             + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
             + api.properties(platform=platform)
-            + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
+            + api.step_data(
+                "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
+            )
         )
     yield (
         api.status_check.test("linux_arm64_host")
@@ -336,5 +332,7 @@ def GenTests(api):
         + api.platform.arch("arm")
         + api.platform.bits(64)
         + api.properties(platform="linux-arm64")
-        + api.step_data("git rev-parse", api.raw_io.stream_output_text(revision))
+        + api.step_data(
+            "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
+        )
     )
