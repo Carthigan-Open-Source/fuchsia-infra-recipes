@@ -118,7 +118,7 @@ def RunSteps(api):
                     target,
                     test_data=[
                         "sdk-repo-linux-emulator-1234567.zip",
-                        "sdk-repo-linux-emulator-full-debug-1234567.zip",
+                        "sdk-repo-linux-debug-emulator-1234567.zip",
                     ],
                 ):
                     artifact_filename = api.path.basename(artifact)
@@ -140,7 +140,7 @@ def RunSteps(api):
                     emulator_dir = extract_output_root.join("emulator")
                     api.path.mock_add_directory(emulator_dir)
                     assert api.path.isdir(emulator_dir)
-                    if "full-debug" in artifact_filename:
+                    if "-debug-" in artifact_filename:
                         pkg_subdir = "full-debug"
                     else:
                         pkg_subdir = "release"
