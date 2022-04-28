@@ -273,156 +273,6 @@ class GitApi(recipe_api.RecipeApi):
         host = url.netloc.split(".")[0]
         return host + "-" + path.replace("/", "-")
 
-    def checkout(
-        self,
-        url,
-        path=None,
-        ref=None,
-        recursive=False,
-        submodules=True,
-        submodule_force=False,
-        submodule_paths=None,
-        remote="origin",
-        checkout_file=None,
-        cache=True,
-        depth=None,
-        **kwargs
-    ):
-        """Checkout a repo and return the checked out directory and revision.
-
-        Args:
-          url (str): URL of remote repo to use as upstream.
-          path (Path): Directory to clone into.
-          ref (str): Ref to fetch and checkout.
-          recursive (bool): Whether to recursively fetch submodules.
-          submodules (bool): Whether to sync and update submodules.
-          submodule_force (bool): Whether to update submodules with --force.
-          submodule_paths (list): List of path(s) to submodule(s).
-          remote (str): Name of the remote to use.
-          checkout_file (str): Optional path to a single file to checkout.
-          cache (bool): Whether to use the reference cache.
-          depth (int or None): Depth in history of checkout. If None, do a full
-            checkout.
-        """
-        if path is None:
-            path = self.m.path["start_dir"].join(self.remote_alias(url))
-        elif path == self.m.path["start_dir"]:
-            raise ValueError("checkout must not be rooted at start_dir")
-
-        self.m.file.ensure_directory("makedirs", path)
-
-        with self.m.context(cwd=path):
-            if self.m.path.exists(path.join(".git")):  # pragma: no cover
-                self.config_remove_section("remote.%s" % remote, **kwargs)
-            else:
-                self.init(**kwargs)
-            self.remote_add(remote or "origin", url)
-            self._enable_packfiles(**kwargs)
-            if cache:
-                with self.m.step.nest("cache"), self.m.cache.guard("git"):
-                    o = urlparse(url)
-                    dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
-                    cache_path = self.m.path["cache"].join("git", dirname)
-
-                    self.m.file.ensure_directory("makedirs", cache_path)
-
-                    with self.m.context(cwd=cache_path):
-                        objects_path = cache_path.join("objects")
-                        if self.m.path.exists(objects_path):  # pragma: no cover
-                            self.config_remove_section("remote.%s" % remote, **kwargs)
-                        else:
-                            self.init(bare=True, **kwargs)
-                        # Configure the remote from which refs and objects will
-                        # be downloaded. If the cache is warm the remote may
-                        # already exist so we can't use `git remote add`.
-                        self.config(
-                            "remote.%s.url" % remote or "origin",
-                            url,
-                            step_name="remote set-url",
-                            **kwargs
-                        )
-                        self._enable_packfiles(**kwargs)
-                        # Make sure to fetch all refs into the cache, not just
-                        # the current HEAD.
-                        self.config_replace_all(
-                            "remote.origin.fetch",
-                            "+refs/heads/*:refs/heads/*",
-                            value_regex=r"\+refs/heads/\*:.*",
-                            step_name="replace fetch configs",
-                            **kwargs
-                        )
-                        # Download objects and refs to the cache.
-                        self.fetch(
-                            repository=remote or "origin",
-                            prune=True,
-                            tags=True,
-                            depth=depth,
-                            **kwargs
-                        )
-
-                    # Configure the cache directory as an alternative objects
-                    # directory for the checkout. Objects will be fetched from
-                    # the local cache when possible, and added to the cache when
-                    # fetched from the remote. See
-                    # https://docs.gitlab.com/ee/development/git_object_deduplication.html#understanding-git-alternates
-                    info = path.join(".git", "objects", "info")
-                    self.m.file.ensure_directory("makedirs object/info", info)
-                    self.m.file.write_text(
-                        "alternates", info.join("alternates"), "%s\n" % objects_path
-                    )
-
-            if not ref:
-                fetch_ref = "main"
-                checkout_ref = "FETCH_HEAD"
-            elif self._GIT_HASH_RE.match(ref):
-                fetch_ref = ""
-                checkout_ref = ref
-            elif ref.startswith("refs/heads/"):
-                fetch_ref = ref[len("refs/heads/") :]
-                checkout_ref = "FETCH_HEAD"
-            else:
-                fetch_ref = ref
-                checkout_ref = "FETCH_HEAD"
-            # Download objects and refs to the checkout, implicitly using the
-            # cache directory if enabled.
-            self.fetch(
-                repository=remote or "origin",
-                refspec=fetch_ref,
-                tags=True,
-                recurse_submodules=recursive or None,
-                depth=depth,
-                **kwargs
-            )
-            self.raw_checkout(
-                ref=checkout_ref, force=True, checkout_file=checkout_file, **kwargs
-            )
-            step_test_data = kwargs.pop(
-                "step_test_data",
-                lambda: self.m.raw_io.test_api.stream_output_text("deadbeef"),
-            )
-            sha = self.rev_parse("HEAD", step_test_data=step_test_data)
-            self.clean(force=True, recursive=True, ignore_rules=True, **kwargs)
-            if submodules:
-                with self.m.step.nest("submodule"):
-                    self.sync_submodule(**kwargs)
-                    self.update_submodule(
-                        recursive=recursive,
-                        force=submodule_force,
-                        paths=submodule_paths,
-                        **kwargs
-                    )
-            return path, sha
-
-    def _enable_packfiles(self, **kwargs):
-        """Enable downloading precomputed packfiles from a CDN.
-
-        This is more efficient than the default, which is for Git server to
-        serve packfiles directly.
-        """
-        self.config(
-            "fetch.uriprotocols", "https", step_name="set fetch.uriprotocols", **kwargs
-        )
-
     def clean(
         self,
         step_name="git clean",
@@ -451,7 +301,6 @@ class GitApi(recipe_api.RecipeApi):
         self,
         step_name="git checkout",
         ref=None,
-        checkout_file=None,
         force=False,
         branch=None,
         directory=None,
@@ -462,8 +311,6 @@ class GitApi(recipe_api.RecipeApi):
         Args:
           step_name (str): Name of the step.
           ref (str or None): Ref to checkout.
-          checkout_file (str or None): Optional path to a single file to
-            checkout.
           force (bool): Checkout with force.
           branch (str): Checkout new branch with this name.
           directory (Path): Checkout in this directory. TODO(atyfto): Move
@@ -479,8 +326,6 @@ class GitApi(recipe_api.RecipeApi):
             args += ["-b", branch]
         if ref:
             args.append(ref)
-        if checkout_file:
-            args += ["--", checkout_file]
         return self(step_name, *args, **kwargs)
 
     def sync_submodule(self, step_name="git submodule sync", **kwargs):
@@ -520,76 +365,6 @@ class GitApi(recipe_api.RecipeApi):
         if paths:
             args.extend(paths)
         return self(step_name, *args, **kwargs)
-
-    def checkout_commit(self, commit, path, **kwargs):
-        """Checkout a gitiles commit.
-
-        Args:
-          (see `checkout()` for others)
-          commit (common_pb2.GitilesCommit): The commit to check out.
-        """
-        url = "https://%s/%s" % (commit.host, commit.project)
-        return self.checkout(url, path=path, ref=commit.id, **kwargs)
-
-    def checkout_cl(
-        self, cl, path, rebase_merges=False, onto="refs/heads/main", **kwargs
-    ):
-        """Checkout a CL and rebase it onto ref.
-
-        Args:
-          (see `checkout()` for others)
-          cl (common_pb2.GerritChange): The CL to check out.
-          onto (str): The ref to rebase the CL onto.
-        """
-        url, ref = self._resolve_cl(cl)
-        with self.m.step.nest("fetch %s" % onto):
-            path, onto = self.checkout(url, path=path, ref=onto, **kwargs)
-        checkout_result = self.checkout(url, path=path, ref=ref, **kwargs)
-        with self.m.context(cwd=path):
-            self.rebase(onto, rebase_merges=rebase_merges)
-        return checkout_result
-
-    def cherry_pick_cl(self, cl, **kwargs):
-        """Cherry-pick a CL.
-
-        Args:
-          cl (common_pb2.GerritChange): The CL to cherry-pick.
-        """
-        url, ref = self._resolve_cl(cl)
-        self.fetch(url, ref, **kwargs)
-        self.cherry_pick("FETCH_HEAD")
-
-    def checkout_from_build_input(
-        self, repo, path=None, rebase_merges=False, fallback_ref=None, **kwargs
-    ):
-        """Use the Buildbucket input to checkout the triggering revision.
-
-        Checkout the triggering CL in CQ, or the triggering commit in CI.
-        If repo does not match the build input, fallback to checkout the repo
-        at HEAD, or the fallback ref if specified.
-        """
-        with self.m.step.nest("checkout"), self.m.context(infra_steps=True):
-            build_input = self.m.buildbucket.build.input
-            if build_input.gerrit_changes:
-                change = build_input.gerrit_changes[0]
-                if (
-                    "https://%s/%s"
-                    % (change.host.replace("-review", ""), change.project)
-                    == repo
-                ):
-                    return self.checkout_cl(
-                        change, path=path, rebase_merges=rebase_merges, **kwargs
-                    )
-            elif build_input.gitiles_commit.project:
-                gitiles_commit = build_input.gitiles_commit
-                if (
-                    "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
-                    == repo
-                ):
-                    return self.checkout_commit(
-                        build_input.gitiles_commit, path=path, **kwargs
-                    )
-            return self.checkout(repo, path=path, ref=fallback_ref, **kwargs)
 
     def commit(
         self,
@@ -1441,9 +1216,3 @@ class GitApi(recipe_api.RecipeApi):
             match = re.search(r"^remote.([^.]*).url\s+(.+)\s*$", line)
             if match:
                 yield Remote(name=match.group(1), url=match.group(2))
-
-    def _resolve_cl(self, cl):
-        """Resolve a CL to a URL and ref."""
-        url = "https://%s/%s" % (cl.host.replace("-review", ""), cl.project)
-        ref = "refs/changes/%02d/%d/%d" % (cl.change % 100, cl.change, cl.patchset)
-        return url, ref

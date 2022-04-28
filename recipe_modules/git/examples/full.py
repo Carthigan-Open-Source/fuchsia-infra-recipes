@@ -9,7 +9,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/git",
     "fuchsia/status_check",
-    "recipe_engine/assertions",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -25,20 +24,12 @@ PROPERTIES = {
     ),
     "branch": Property(kind=str, help="Git branch", default=None),
     "revision": Property(kind=str, help="Revision", default=None),
-    "remote": Property(kind=str, help="Remote manifest repository", default=None),
-    "checkout_file": Property(
-        kind=str, help="Optional single file to checkout", default=None
-    ),
-    "cache": Property(
-        kind=bool, help="Whether to use the reference cache", default=None
-    ),
     "snap_ref": Property(kind=str, help="Commit hash ref to snap to", default=None),
     "snap_path": Property(
         kind=str,
         help="Directory to checkout snap in, relative to start_dir",
         default=None,
     ),
-    "depth": Property(kind=int, help="Depth of checkout", default=None),
 }
 
 URL = "https://fuchsia.googlesource.com/fuchsia"
@@ -49,37 +40,28 @@ def RunSteps(
     path,
     branch,
     revision,
-    remote,
-    checkout_file,
-    cache,
     snap_ref,
     snap_path,
-    depth,
 ):
     absolute_path = api.path["start_dir"].join(path) if path else None
 
-    checkout_kwargs = dict(
-        path=absolute_path,
-        recursive=True,
-        submodules=True,
-        submodule_force=True,
-        remote=remote,
-        checkout_file=checkout_file,
-        cache=cache,
-        depth=depth,
-    )
-    api.git.checkout_from_build_input(URL, rebase_merges=True, **checkout_kwargs)
-    api.git.checkout(URL + ".git", ref=revision, **checkout_kwargs)
-    # Checkouts should not be allowed to be rooted in start_dir.
-    with api.assertions.assertRaises(ValueError):
-        api.git.checkout(URL, path=api.path["start_dir"])
-    api.git.fetch(URL + ".git", refspec=revision, recurse_submodules=False)
-    api.git.fetch(all_remotes=True)
-
     root_dir = absolute_path or api.path["start_dir"].join("fuchsia")
 
+    api.git.remote_alias(URL + ".git")
+
     with api.context(cwd=root_dir):
+        api.git.init(bare=True)
+        api.git.fetch(
+            URL,
+            refspec=revision,
+            recurse_submodules=True,
+            prune=True,
+            tags=True,
+            depth=5,
+        )
+        api.git.fetch(all_remotes=True, recurse_submodules=False)
         api.git.get_hash()
+        api.git.remote_add("origin", URL)
         api.git.get_remote_url("origin")
         api.git.get_timestamp()
         api.git.get_commit_message()
@@ -87,6 +69,9 @@ def RunSteps(
         api.git.get_changed_files(
             test_data=["foo.bar", "bar.foo"], deleted=False, ignore_submodules=True
         )
+        api.git.config_replace_all("foo", "bar", r".*")
+        api.git.clean(force=True, recursive=True, ignore_rules=True)
+        api.git.sync_submodule()
 
         # You can invoke arbitrary command on api.git.
         api.git("git status", "status", config={"foo": "bar"})
@@ -96,7 +81,7 @@ def RunSteps(
         api.git.branch(step_name="git branch remotes", contains="foo", remotes=True)
 
         # You can use api.git.rebase to rebase the current branch onto another one
-        api.git.rebase("origin/main")
+        api.git.rebase("origin/main", rebase_merges=True)
 
         # You can use api.git.describe to describe a commit by its tag(s).
         api.git.describe(commit="foo", tags=True, contains=True)
@@ -142,7 +127,7 @@ def RunSteps(
         api.git.update_submodule(paths=["a", "b", "c"], recursive=False)
 
         # Update all submodules recursively.
-        api.git.update_submodule(recursive=True)
+        api.git.update_submodule(recursive=True, force=True)
 
         # Commit the change
         api.git.commit("example change 1")
@@ -187,10 +172,6 @@ def RunSteps(
         # Cherry-pick a commit.
         api.git.cherry_pick("abcdef", strategy_option="theirs")
 
-        # Cherry-pick the input Gerrit change.
-        if api.buildbucket.build.input.gerrit_changes:
-            api.git.cherry_pick_cl(api.buildbucket.build.input.gerrit_changes[0])
-
         # Revert the commit.
         api.git.revert("abcdef", strategy_option="ours")
 
@@ -209,7 +190,7 @@ def RunSteps(
         )
 
         # Do a raw checkout.
-        api.git.raw_checkout(ref="HEAD", directory=root_dir)
+        api.git.raw_checkout(ref="HEAD", directory=root_dir, force=True)
 
         # Compute object ID.
         api.git.hash_object("foo")
@@ -283,27 +264,6 @@ def GenTests(api):
     )
     yield api.status_check.test("basic_hash") + api.properties(
         revision="abcdef0123456789abcdef0123456789abcdef01"
-    )
-    yield api.status_check.test("basic_file") + api.properties(
-        checkout_file="README.md"
-    )
-    yield api.status_check.test("basic_cache") + api.properties(cache=True)
-    yield api.status_check.test("basic_ref_cache") + api.properties(
-        revision="refs/foo/bar", cache=True
-    )
-    yield api.status_check.test("basic_branch_cache") + api.properties(
-        revision="refs/heads/testing", cache=True
-    )
-    yield api.status_check.test("basic_hash_cache") + api.properties(
-        revision="abcdef0123456789abcdef0123456789abcdef01", cache=True
-    )
-    yield api.status_check.test("basic_depth_cache") + api.properties(
-        depth=10, cache=True
-    )
-    yield (
-        api.status_check.test("cache_failure", status="infra_failure")
-        + api.properties(cache=True)
-        + api.step_data("checkout.cache.git fetch", retcode=1)
     )
     yield api.status_check.test("snap") + api.properties(
         snap_ref="5n4p",
