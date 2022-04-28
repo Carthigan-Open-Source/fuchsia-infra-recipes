@@ -111,8 +111,11 @@ def RunSteps(
         default_service_account=test_spec.default_service_account,
     )
 
+    skipped_shard_summaries = [s.summary for s in shards if s.should_skip]
     orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
-        build_results, task_requests
+        build_results,
+        task_requests,
+        skipped_shard_summaries,
     )
     testing_tasks = api.testing.run_test_tasks(
         debug_symbol_url=api.artifacts.debug_symbol_url(),

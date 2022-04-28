@@ -462,6 +462,37 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/skipped_shard_summaries.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.download test orchestration inputs.load skipped shard summaries",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@skipped_shard_summaries.json@\"\"@@@",
+      "@@@STEP_LOG_END@skipped_shard_summaries.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/task_requests.json",
       "/path/to/tmp/"
     ],

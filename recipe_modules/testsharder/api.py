@@ -52,6 +52,10 @@ class Shard(object):
     # A dictionary containing the images to override in this shard.
     image_overrides = attr.ib(factory=dict)
 
+    # A summary containing the test results of this shard. This is only
+    # populated if all the contained tests were skipped.
+    summary = attr.ib(factory=dict)
+
     @classmethod
     def from_jsonish(cls, jsond):
         """Creates a new Shard from a JSON-compatible Python dict."""
@@ -65,6 +69,7 @@ class Shard(object):
             timeout_secs=jsond.get("timeout_secs", 0),
             pkg_repo=jsond.get("pkg_repo", ""),
             image_overrides=jsond["environment"].get("image_overrides", {}),
+            summary=jsond.get("summary", {}),
         )
 
     @property
@@ -86,6 +91,13 @@ class Shard(object):
     def targets_fuchsia(self):
         """Returns whether the shard of tests is meant to run on or against fuchsia."""
         return self.os not in ["Linux", "Mac"]
+
+    @property
+    def should_skip(self):
+        """Returns true if this shard contains a summary and should be skipped."""
+        if not self.summary.get("tests"):
+            return False
+        return True
 
 
 @attr.s(frozen=True)

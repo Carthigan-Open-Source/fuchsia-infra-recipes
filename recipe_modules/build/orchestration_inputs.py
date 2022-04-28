@@ -14,6 +14,8 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 GENERATED_SOURCES_DIR = "generated_sources"
 # The path to the serialized task requests a CAS archive.
 TASK_REQUESTS_JSON = "task_requests.json"
+# The path to skipped test shard summaries withing a CAS archive.
+SKIPPED_SHARD_SUMMARIES_JSON = "skipped_shard_summaries.json"
 
 FINT_SET_METADATA_JSON = "fint_set_metadata.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
@@ -54,6 +56,8 @@ class _TestOrchestrationInputs(object):
     generated_sources_root = attr.ib(type=Path)
     triage_sources = attr.ib(type=list)
     triage_sources_root = attr.ib(type=Path)
+    # A list of test summaries from skipped test shards.
+    skipped_shard_summaries = attr.ib(type=list)
 
     # Tools that will be copied to the orchestrator via CAS.
     # These should really all be linux_x64=True, but on Mac builders we don't have
@@ -80,7 +84,12 @@ class _TestOrchestrationInputs(object):
 
     @classmethod
     def from_build_results(
-        cls, api, build_results, task_requests, include_generated_sources=False
+        cls,
+        api,
+        build_results,
+        task_requests,
+        skipped_shard_summaries,
+        include_generated_sources=False,
     ):
         kwargs = dict(
             api=api,
@@ -88,6 +97,7 @@ class _TestOrchestrationInputs(object):
                 build_results.generated_sources if include_generated_sources else []
             ),
             task_requests=task_requests,
+            skipped_shard_summaries=skipped_shard_summaries,
             fint_set_metadata=build_results.set_metadata,
             generated_sources_root=build_results.checkout.root_dir,
             triage_sources=build_results.triage_sources,
@@ -119,6 +129,14 @@ class _TestOrchestrationInputs(object):
                 step_name="download test orchestration inputs",
                 digest=digest,
                 output_dir=download_dir,
+            )
+
+            kwargs["skipped_shard_summaries"] = (
+                api.file.read_json(
+                    "load skipped shard summaries",
+                    download_dir.join(SKIPPED_SHARD_SUMMARIES_JSON),
+                )
+                or []
             )
 
             task_requests_json = (
@@ -217,6 +235,13 @@ class _TestOrchestrationInputs(object):
                 linkname=root.join(path),
                 target=self.triage_sources_root.join(path),
             )
+
+        self._api.file.write_json(
+            "write %s" % SKIPPED_SHARD_SUMMARIES_JSON,
+            data=self.skipped_shard_summaries,
+            dest=root.join(SKIPPED_SHARD_SUMMARIES_JSON),
+            indent=2,
+        )
 
         self._api.file.write_json(
             "write %s" % TASK_REQUESTS_JSON,

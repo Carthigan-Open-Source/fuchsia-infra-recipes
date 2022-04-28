@@ -154,9 +154,13 @@ def RunSteps(
             True,
             timeout_secs=0,
         )
+        skipped_shard_summaries = [s.summary for s in shards if s.should_skip]
         test_orchestration_inputs = (
             api.build.test_orchestration_inputs_from_build_results(
-                build_results, task_requests, include_generated_sources=True
+                build_results,
+                task_requests,
+                skipped_shard_summaries,
+                include_generated_sources=True,
             )
         )
         test_orchestration_inputs.upload()

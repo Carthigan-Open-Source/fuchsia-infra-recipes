@@ -5,7 +5,7 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
-from RECIPE_MODULES.fuchsia.testsharder.api import TestModifier
+from RECIPE_MODULES.fuchsia.testsharder.api import Shard, TestModifier
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -28,6 +28,7 @@ PROPERTIES = {
 
 def RunSteps(api, multiplied_tests, disabled_device_types):
     multiplier_unittests(api)
+    should_skip_unittests()
 
     modifiers = [TestModifier(name=t) for t in multiplied_tests]
     modifiers.extend(api.testsharder.affected_test_modifiers(multiplied_tests, 2))
@@ -70,6 +71,27 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
                 shard.device_type not in disabled_device_types
             ), "shard has OS: %s and device_type: %s" % (shard.os, shard.device_type)
     # pylint: enable=pointless-statement
+
+
+def should_skip_unittests():
+    shard1 = Shard(
+        name="should not skip",
+        tests=["test1"],
+        dimensions={"os": "fuchsia"},
+    )
+    assert not shard1.should_skip
+
+    shard2 = Shard(
+        name="should skip",
+        tests=["test1"],
+        dimensions={"os": "fuchsia"},
+        summary={
+            "tests": {
+                "test1": "PASSED",
+            }
+        },
+    )
+    assert shard2.should_skip
 
 
 def multiplier_unittests(api):
