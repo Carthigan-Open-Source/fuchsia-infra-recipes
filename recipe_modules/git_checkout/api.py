@@ -4,6 +4,7 @@
 
 from future.moves.urllib.parse import urlparse
 
+import contextlib
 import re
 
 from recipe_engine import recipe_api
@@ -41,14 +42,17 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 input.
             ignore_build_input (bool): Always checkout the repository at the
                 "main" branch. This is equivalent to setting revision="main".
-            step_name (str): Name of the top-level checkout step.
+            step_name (str or None): Name of the top-level checkout step. If
+                None or empty, no step nesting will be used.
         """
         if ignore_build_input:
             assert (
                 not revision
             ), "it's redundant to set both ignore_build_input and revision"
             revision = "main"
-        with self.m.step.nest(step_name), self.m.context(infra_steps=True):
+
+        nest = self.m.step.nest(step_name) if step_name else contextlib.nullcontext()
+        with nest, self.m.context(infra_steps=True):
             if revision:
                 return self._checkout(repo, path=path, ref=revision, **kwargs)
 
