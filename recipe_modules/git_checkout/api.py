@@ -87,8 +87,13 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         self, gerrit_change, path, rebase_merges=False, **kwargs
     ):
         """Checkout a CL specified by a GerritChange and rebase it onto ref."""
-        # TODO(olivernewman): Fetch the target branch from the Gerrit API.
-        base_ref = "refs/heads/main"
+        change_details = self.m.gerrit.change_details(
+            name="get change details",
+            change_id="%s~%s" % (gerrit_change.project, gerrit_change.change),
+            host=gerrit_change.host,
+            test_data=self.m.json.test_api.output({"branch": "main"}),
+        ).json.output
+        base_ref = "refs/heads/%s" % change_details["branch"]
         remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
         with self.m.step.nest("fetch %s" % base_ref):
             path, base_revision = self._checkout(
