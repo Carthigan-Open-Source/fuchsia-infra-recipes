@@ -13,6 +13,10 @@ DEPS = [
 
 
 def RunSteps(api):
+    gerrit_changes = api.buildbucket.build.input.gerrit_changes
+    if gerrit_changes:
+        api.gerrit.resolve_change(gerrit_changes[0])
+
     remote = "sso://fuchsia/fuchsia/config"
 
     change = api.gerrit.create_change(

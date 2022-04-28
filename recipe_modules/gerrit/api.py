@@ -36,6 +36,16 @@ class GerritApi(recipe_api.RecipeApi):
         parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
         return parsed_remote.path.strip("/")
 
+    def resolve_change(self, change):
+        """Resolve a GerritChange to a URL and ref."""
+        url = "https://%s/%s" % (change.host.replace("-review", ""), change.project)
+        ref = "refs/changes/%02d/%d/%d" % (
+            change.change % 100,
+            change.change,
+            change.patchset,
+        )
+        return url, ref
+
     @cached_property
     def _gerrit_path(self):
         return self.m.ensure_tool("gerrit", self.resource("tool_manifest.json"))
