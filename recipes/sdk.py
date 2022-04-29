@@ -229,15 +229,10 @@ def run_external_tests(
             ),
         ]
     api.presubmit_util.orchestrate(
+        options=external_testing,
         cl_subject="[test] Dryrun SDK version %s" % sdk_id,
         file_edits=file_edits,
         gclient_variables=gclient_variables,
-        ref=external_testing.ref,
-        timeout_secs=external_testing.timeout_secs,
-        tryjobs=external_testing.tryjobs,
-        tryjobs_gerrit_host=external_testing.tryjobs_gerrit_host,
-        trigger_tryjobs=external_testing.trigger_tryjobs,
-        tryjobs_wait_secs=external_testing.tryjobs_wait_secs,
     )
 
 

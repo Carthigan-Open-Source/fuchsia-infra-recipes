@@ -14,9 +14,13 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
 
+from PB.recipe_modules.fuchsia.presubmit_util.options import Options
+
 
 class PresubmitUtilApi(recipe_api.RecipeApi):
     """APIs for running presubmit tests in external projects."""
+
+    Options = Options
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -25,15 +29,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     def orchestrate(
         self,
+        options,
         cl_subject=None,
         file_edits=None,
         gclient_variables=None,
-        ref=None,
-        timeout_secs=None,
-        tryjobs=None,
-        tryjobs_gerrit_host=None,
-        trigger_tryjobs=False,
-        tryjobs_wait_secs=None,
     ):
         """Orchestrate a presubmit run in an external project.
 
@@ -42,18 +41,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
           2. Overrides via gclient properties.
 
         Args:
+          options (presubmit_util.Options): Presubmit options.
           cl_subject (str): Subject of the CL for informational purposes.
+          file_edits (list): List of (file, file_contents) pairs to edit.
           gclient_variables (dict): Variables to pass to gclient.
-          ref (str): Test against this ref.
-          timeout_secs (int): Timeout for external tests completion.
-          tryjobs (list(str)): Builder names of tryjobs to orchestrate.
-          tryjobs_gerrit_host (str): Alternate Gerrit hostname for searching
-            tryjobs, as they may be registered under a different host than
-            self.gerrit_host.
-          trigger_tryjobs (bool): Whether to explicitly trigger tryjobs instead
-            of applying CQ label.
-          tryjobs_wait_secs (int): Time to wait for tryjobs to initialize after
-            applying CQ label.
         """
         change_num = None
         patchset_num = None
@@ -63,7 +54,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 "create CL",
                 subject=cl_subject,
                 file_edits=file_edits,
-                ref=ref,
+                ref=options.ref,
             )
             change_num = change_info["number"]
             patchset_num = change_info["revisions"][change_info["current_revision"]][
@@ -74,7 +65,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             # during collection.
             build_ids = None
             # If we are, build IDs are provided by the trigger output.
-            if trigger_tryjobs:
+            if options.trigger_tryjobs:
                 properties = None
                 if gclient_variables:
                     properties = {
@@ -86,8 +77,8 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                         "trigger tryjobs",
                         change_num=change_num,
                         patchset_num=patchset_num,
-                        builders=tryjobs,
-                        gerrit_host=tryjobs_gerrit_host,
+                        builders=options.tryjobs,
+                        gerrit_host=options.tryjobs_gerrit_host,
                         properties=properties,
                     )
                 ]
@@ -96,15 +87,15 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     "trigger CQ+1",
                     change_num=change_num,
                     # If we're collecting tryjobs, don't wait on CQ to complete.
-                    wait=not bool(tryjobs),
-                    timeout_secs=timeout_secs,
+                    wait=not bool(options.tryjobs),
+                    timeout_secs=options.timeout_secs,
                 )
-            if tryjobs:
+            if options.tryjobs:
                 # Give tryjobs time to start after applying CQ label.
                 # This is only required in the case that we used CQ to trigger
                 # tryjobs, not when we have triggered the tryjobs explicitly.
-                if not trigger_tryjobs:
-                    self.m.time.sleep(tryjobs_wait_secs)
+                if not options.trigger_tryjobs:
+                    self.m.time.sleep(options.tryjobs_wait_secs)
                 self._collect_tryjobs(
                     "collect tryjobs",
                     change_num=change_num,
@@ -112,10 +103,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     # If build ids are not known, then we implicitly created
                     # tryjobs by applying the CQ label, and must specify the
                     # builders to search for.
-                    builders=tryjobs if not build_ids else None,
+                    builders=options.tryjobs if not build_ids else None,
                     build_ids=build_ids,
-                    gerrit_host=tryjobs_gerrit_host,
-                    timeout_secs=timeout_secs,
+                    gerrit_host=options.tryjobs_gerrit_host,
+                    timeout_secs=options.timeout_secs,
                 )
         finally:
             if change_num:

@@ -42,16 +42,19 @@ def RunSteps(api, trigger_tryjobs, tryjobs, use_gclient_override):
         packages_by_manifest={"manifest": ["package"]},
         cas_digest_by_package={"package": "abcdef"},
     )
-    api.presubmit_util.orchestrate(
-        cl_subject="[infra] Very good code",
-        file_edits=[("path/to/a.txt", "foo"), ("path/to/b.txt", "bar")],
-        gclient_variables={"override": "foobar"} if use_gclient_override else None,
+    options = api.presubmit_util.Options(
         ref="refs/heads/main",
         timeout_secs=1800,
         tryjobs=tryjobs,
         tryjobs_gerrit_host="alternate-review.googlesource.com",
         trigger_tryjobs=trigger_tryjobs,
         tryjobs_wait_secs=60,
+    )
+    api.presubmit_util.orchestrate(
+        options=options,
+        cl_subject="[infra] Very good code",
+        file_edits=[("path/to/a.txt", "foo"), ("path/to/b.txt", "bar")],
+        gclient_variables={"override": "foobar"} if use_gclient_override else None,
     )
 
 
