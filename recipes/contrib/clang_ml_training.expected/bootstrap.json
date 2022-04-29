@@ -5601,8 +5601,8 @@
       "--data_path=[START_DIR]/corpus",
       "--output_path=[START_DIR]/default_trace",
       "--compile_task=inlining",
-      "--clang_path=[START_DIR]/clang/bin/clang",
-      "--llvm_size_path=[START_DIR]/clang/bin/llvm-size",
+      "--gin_bindings=clang_path='[START_DIR]/clang/bin/clang'",
+      "--gin_bindings=llvm_size_path='[START_DIR]/clang/bin/llvm-size'",
       "--sampling_rate=0.2"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",

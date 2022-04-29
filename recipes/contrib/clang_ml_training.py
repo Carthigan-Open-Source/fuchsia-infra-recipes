@@ -51,7 +51,7 @@ def RunSteps(api, props):
 
     ml_compiler_opt_dir, _ = api.git_checkout(
         "https://github.com/google/ml-compiler-opt",
-        fallback_ref="0799049772f4eaec2850ebf341ff85a845c38b98",
+        fallback_ref="2ba448732b5c9aa9ed221ac70a0009293651701e",
         ignore_build_input=True,
     )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
@@ -345,8 +345,9 @@ def RunSteps(api, props):
                     "--data_path=%s" % corpus_dir,
                     "--output_path=%s" % default_trace_dir,
                     "--compile_task=inlining",
-                    "--clang_path=%s" % clang_dir.join("bin", "clang"),
-                    "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
+                    "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
+                    "--gin_bindings=llvm_size_path='%s'"
+                    % clang_dir.join("bin", "llvm-size"),
                     "--sampling_rate=0.2",
                 ],
             )
@@ -435,14 +436,15 @@ def RunSteps(api, props):
                     compiler_opt_dir.join("rl", "train_locally.py"),
                     "--root_dir=%s" % model_dir,
                     "--data_path=%s" % corpus_dir,
-                    "--clang_path=%s" % clang_dir.join("bin", "clang"),
-                    "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
+                    "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
+                    "--gin_bindings=llvm_size_path='%s'"
+                    % clang_dir.join("bin", "llvm-size"),
                     "--num_modules=100",
                     "--gin_files=%s"
                     % compiler_opt_dir.join(
                         "rl", "inlining", "gin_configs", "ppo_nn_agent.gin"
                     ),
-                    '--gin_bindings=train_eval.warmstart_policy_dir="%s"'
+                    "--gin_bindings=train_eval.warmstart_policy_dir='%s'"
                     % warmstart_dir.join("saved_policy"),
                     "--gin_bindings=train_eval.num_policy_iterations=%d"
                     % props.iterations,
@@ -561,8 +563,9 @@ def RunSteps(api, props):
                     "--policy_path=%s" % model_dir.join("saved_policy"),
                     "--output_performance_path=%s" % report_path,
                     "--compile_task=inlining",
-                    "--clang_path=%s" % clang_dir.join("bin", "clang"),
-                    "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
+                    "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
+                    "--gin_bindings=llvm_size_path='%s'"
+                    % clang_dir.join("bin", "llvm-size"),
                     "--sampling_rate=0.2",
                 ],
             )
