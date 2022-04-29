@@ -69,6 +69,33 @@ class FuchsiaTestResults(object):
     _TEST_RESULT_TIMEOUT = "ABORT"
     _TEST_RESULT_SKIP = "SKIP"
 
+    @classmethod
+    def from_skipped_shard(cls, api, shard):
+        """Generate a FuchsiaTestResults from a skipped test shard.
+
+        Args:
+            api (RecipeApi): The api to use for accessing recipe modules from this
+                object.
+            shard (orchestration_inputs.SkippedShard): The test shard to generate results for.
+
+        Returns:
+            A FuchsiaTestResults object containing the results of the shard if
+            the shard contains a summary, None if it does not.
+        """
+        return cls(
+            from_fuchsia=shard.from_fuchsia,
+            results_dir="",
+            task_output_dir="",
+            swarming_bot_id="",
+            swarming_task_id="",
+            env_name=shard.env_name,
+            shard_name=shard.name,
+            api=api,
+            summary_bytes=api.json.dumps(shard.summary),
+            is_multiplied=False,  # A skipped shard is never multiplied.
+            resultdb_artifacts=[],
+        )
+
     @cached_property
     def summary(self):
         """The parsed summary file as a Dict or {} if missing."""
@@ -232,10 +259,13 @@ class FuchsiaTestResults(object):
         with self._api.context(infra_steps=True), self._api.step.nest(
             "upload %s test results" % self._shard_name
         ):
+            upload_dir = self.task_output_dir or self._api.path.mkdtemp(
+                self._shard_name
+            )
             if self.summary:
                 # Save the summary JSON to the test shard output dir so it gets
                 # uploaded to GCS for easy access by e.g. Dachsiaboard.
-                summary_path = self.task_output_dir.join(TEST_SUMMARY_JSON)
+                summary_path = upload_dir.join(TEST_SUMMARY_JSON)
                 assert not self._api.path.exists(summary_path), (
                     "test output files should not be named %s" % TEST_SUMMARY_JSON
                 )
@@ -257,14 +287,14 @@ class FuchsiaTestResults(object):
                 self._api.file.move(
                     "move snapshot to output dir",
                     snapshot_zip,
-                    self.task_output_dir.join(self._api.testing_requests.SNAPSHOT_NAME),
+                    upload_dir.join(self._api.testing_requests.SNAPSHOT_NAME),
                 )
 
             # If an output was important enough to present (meaning it's in _outputs),
             # we should upload it so it can be shown in Sponge, etc.
             with self._api.step.nest("move test outputs"):
                 for output in sorted(self._outputs):
-                    dest = self.task_output_dir.join(output)
+                    dest = upload_dir.join(output)
                     self._api.file.ensure_directory(
                         "mkdir", self._api.path.dirname(dest)
                     )
@@ -273,8 +303,7 @@ class FuchsiaTestResults(object):
                         self.results_dir.join(output),
                         dest,
                     )
-            if self.task_output_dir:
-                self._upload_outputs(gcs_bucket)
+            self._upload_outputs(gcs_bucket, upload_dir)
 
             if upload_to_catapult and self.results_dir:
                 self._api.catapult.upload_test_outputs(self.results_dir)
@@ -308,9 +337,9 @@ class FuchsiaTestResults(object):
             # infra failure but the build is not affected:
             raise
 
-    def _upload_outputs(self, gcs_bucket):
+    def _upload_outputs(self, gcs_bucket, upload_dir):
         self._api.gsutil.upload_namespaced_directory(
-            source=self.task_output_dir,
+            source=upload_dir,
             bucket=gcs_bucket,
             # Namespace to avoid collision across shards and attempts.
             subpath="%s/%s" % (self._shard_name, self.swarming_task_id),
@@ -857,3 +886,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             error_lines.append("- (%d more)" % hidden_tests)
 
         raise self.m.step.StepFailure("\n".join(error_lines))
+
+    def test_results_from_skipped_shards(self, shards):
+        """Converts the given set of skipped shards to a set of test results.
+
+        Args:
+            shards (list(orchestration_inputs.SkippedShard)): The list of skipped shards.
+
+        Returns:
+            A list of FuchsiaTestResults.
+        """
+        return [
+            FuchsiaTestResults.from_skipped_shard(self.m, shard)
+            for shard in shards
+        ]

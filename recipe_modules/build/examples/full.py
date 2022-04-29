@@ -154,12 +154,11 @@ def RunSteps(
             True,
             timeout_secs=0,
         )
-        skipped_shard_summaries = [s.summary for s in shards if s.should_skip]
         test_orchestration_inputs = (
             api.build.test_orchestration_inputs_from_build_results(
                 build_results,
                 task_requests,
-                skipped_shard_summaries,
+                shards,
                 include_generated_sources=True,
             )
         )
@@ -274,6 +273,13 @@ def GenTests(api):
             "subbuild", repo="fuchsia", builder="builder-subbuild"
         )
         + api.build.create_shards()
+    )
+
+    yield (
+        api.buildbucket_util.test("generate_skipped_shards")
+        + api.properties(extract_artifacts=True)
+        + api.build.create_shards(with_skipped=True)
+        + api.build.load_skipped_shards()
     )
 
     yield (

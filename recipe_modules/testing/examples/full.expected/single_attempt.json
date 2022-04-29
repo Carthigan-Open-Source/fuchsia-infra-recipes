@@ -67,6 +67,7 @@
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"multiplied:fuchsia-0000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"summary\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"test0\"@@@",

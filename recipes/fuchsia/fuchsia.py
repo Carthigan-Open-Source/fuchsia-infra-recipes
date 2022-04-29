@@ -304,8 +304,11 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
         # We didn't run any tasks, so no need to do any processing/uploading.
         return []
 
-    all_results = []
-    successful_results = []
+    all_results = [
+        api.testing.FuchsiaTestResults.from_skipped_shard(s)
+        for s in orchestration_inputs.skipped_shards
+    ]
+    successful_results = all_results[:]
     for task in testing_tasks:
         for attempt in task.get_all_attempts():
             if attempt.test_results:
@@ -333,10 +336,15 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
             for test_results in all_results:
                 final_resultdb_base_variant = resultdb_base_variant.copy()
                 final_resultdb_base_variant["test_environment"] = test_results.env_name
-                tags = [
-                    "%s:%s" % ("swarming_task_id", test_results.swarming_task_id),
-                    "%s:%s" % ("swarming_bot_id", test_results.swarming_bot_id),
-                ]
+                tags = []
+                if test_results.swarming_task_id:
+                    tags.append(
+                        "%s:%s" % ("swarming_task_id", test_results.swarming_task_id)
+                    )
+                if test_results.swarming_bot_id:
+                    tags.append(
+                        "%s:%s" % ("swarming_bot_id", test_results.swarming_bot_id)
+                    )
                 test_results.upload_results(
                     gcs_bucket=spec.artifact_gcs_bucket,
                     upload_to_catapult=(

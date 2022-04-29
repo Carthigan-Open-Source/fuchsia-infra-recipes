@@ -430,11 +430,10 @@ def postprocess_build(
             use_cas=spec.test.use_cas or spec.test.use_cas_for_images,
         )
 
-        skipped_shard_summaries = [s.summary for s in shards if s.should_skip]
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
             build_results,
             task_requests,
-            skipped_shard_summaries,
+            shards,
             include_generated_sources=any(
                 v in build_results.set_metadata.variants
                 for v in ["coverage", "coverage-rust", "coverage-cts", "profile"]

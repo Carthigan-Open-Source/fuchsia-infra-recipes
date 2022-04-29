@@ -3953,6 +3953,7 @@
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"Vim2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"summary\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"test\"@@@",
@@ -4163,7 +4164,7 @@
       "/path/to/tmp/json",
       "copy",
       "[]",
-      "[CLEANUP]/test_orchestration_inputs_tmp_1/skipped_shard_summaries.json"
+      "[CLEANUP]/test_orchestration_inputs_tmp_1/skipped_shards.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4178,11 +4179,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate test orchestration inputs.write skipped_shard_summaries.json",
+    "name": "isolate test orchestration inputs.write skipped_shards.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@skipped_shard_summaries.json@[]@@@",
-      "@@@STEP_LOG_END@skipped_shard_summaries.json@@@"
+      "@@@STEP_LOG_LINE@skipped_shards.json@[]@@@",
+      "@@@STEP_LOG_END@skipped_shards.json@@@"
     ]
   },
   {
@@ -6510,6 +6511,7 @@
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"Vim2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"summary\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"test\"@@@",
@@ -6727,7 +6729,7 @@
       "/path/to/tmp/json",
       "copy",
       "[]",
-      "[CLEANUP]/test_orchestration_inputs_tmp_2/skipped_shard_summaries.json"
+      "[CLEANUP]/test_orchestration_inputs_tmp_2/skipped_shards.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6742,11 +6744,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build without CL.isolate test orchestration inputs.write skipped_shard_summaries.json",
+    "name": "build without CL.isolate test orchestration inputs.write skipped_shards.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@skipped_shard_summaries.json@[]@@@",
-      "@@@STEP_LOG_END@skipped_shard_summaries.json@@@"
+      "@@@STEP_LOG_LINE@skipped_shards.json@[]@@@",
+      "@@@STEP_LOG_END@skipped_shards.json@@@"
     ]
   },
   {

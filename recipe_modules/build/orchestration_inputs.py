@@ -14,8 +14,8 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 GENERATED_SOURCES_DIR = "generated_sources"
 # The path to the serialized task requests a CAS archive.
 TASK_REQUESTS_JSON = "task_requests.json"
-# The path to skipped test shard summaries withing a CAS archive.
-SKIPPED_SHARD_SUMMARIES_JSON = "skipped_shard_summaries.json"
+# The path to skipped test shards withing a CAS archive.
+SKIPPED_SHARDS_JSON = "skipped_shards.json"
 
 FINT_SET_METADATA_JSON = "fint_set_metadata.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
@@ -42,6 +42,37 @@ def tool_attrib(tool, linux_x64=False, **kwargs):
 
 
 @attr.s
+class SkippedShard(object):
+    """Represents a skipped Fuchsia test shard.
+
+    Attributes:
+        name (str): The name of the shard.
+        env_name (str): The test environment the shard would have run on.
+        from_fuchsia (bool): Whether the shard would have run on Fuchsia.
+        summary (dict): A test summary containin the results of the shard.
+    """
+
+    name = attr.ib(type=str)
+    env_name = attr.ib(type=str)
+    from_fuchsia = attr.ib(type=bool)
+    summary = attr.ib(type=dict)
+
+    @classmethod
+    def from_jsonish(cls, jsond):
+        """Creates a SkippedShard from a JSON-compatible dictionary."""
+        return cls(
+            name=jsond["name"],
+            env_name=jsond["env_name"],
+            from_fuchsia=jsond["from_fuchsia"],
+            summary=jsond["summary"],
+        )
+
+    def to_jsonish(self):
+        """Generates a JSON-compatible dictionary from this SkippedShard."""
+        return attr.asdict(self)
+
+
+@attr.s
 class _TestOrchestrationInputs(object):
     """Data used to orchestrate testing."""
 
@@ -56,8 +87,8 @@ class _TestOrchestrationInputs(object):
     generated_sources_root = attr.ib(type=Path)
     triage_sources = attr.ib(type=list)
     triage_sources_root = attr.ib(type=Path)
-    # A list of test summaries from skipped test shards.
-    skipped_shard_summaries = attr.ib(type=list)
+    # A list of SkippedShards.
+    skipped_shards = attr.ib(type=list)
 
     # Tools that will be copied to the orchestrator via CAS.
     # These should really all be linux_x64=True, but on Mac builders we don't have
@@ -88,16 +119,30 @@ class _TestOrchestrationInputs(object):
         api,
         build_results,
         task_requests,
-        skipped_shard_summaries,
+        shards,
         include_generated_sources=False,
     ):
+        skipped_shards = [
+            SkippedShard(
+                name=shard.name,
+                env_name="%s-%s"
+                % (
+                    shard.device_type or shard.os,
+                    build_results.set_metadata.target_arch,
+                ),
+                from_fuchsia=shard.targets_fuchsia,
+                summary=shard.summary,
+            )
+            for shard in shards
+            if shard.should_skip
+        ]
         kwargs = dict(
             api=api,
             generated_sources=(
                 build_results.generated_sources if include_generated_sources else []
             ),
             task_requests=task_requests,
-            skipped_shard_summaries=skipped_shard_summaries,
+            skipped_shards=skipped_shards,
             fint_set_metadata=build_results.set_metadata,
             generated_sources_root=build_results.checkout.root_dir,
             triage_sources=build_results.triage_sources,
@@ -131,13 +176,16 @@ class _TestOrchestrationInputs(object):
                 output_dir=download_dir,
             )
 
-            kwargs["skipped_shard_summaries"] = (
+            skipped_shards_json = (
                 api.file.read_json(
-                    "load skipped shard summaries",
-                    download_dir.join(SKIPPED_SHARD_SUMMARIES_JSON),
+                    "load skipped shards",
+                    download_dir.join(SKIPPED_SHARDS_JSON),
                 )
                 or []
             )
+            kwargs["skipped_shards"] = [
+                SkippedShard.from_jsonish(s) for s in skipped_shards_json
+            ]
 
             task_requests_json = (
                 api.file.read_json(
@@ -237,9 +285,9 @@ class _TestOrchestrationInputs(object):
             )
 
         self._api.file.write_json(
-            "write %s" % SKIPPED_SHARD_SUMMARIES_JSON,
-            data=self.skipped_shard_summaries,
-            dest=root.join(SKIPPED_SHARD_SUMMARIES_JSON),
+            "write %s" % SKIPPED_SHARDS_JSON,
+            data=[s.to_jsonish() for s in self.skipped_shards],
+            dest=root.join(SKIPPED_SHARDS_JSON),
             indent=2,
         )
 

@@ -16,7 +16,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]
 
-    def create_shards(self, with_multipliers=False, nesting=None):
+    def create_shards(self, with_multipliers=False, nesting=None, with_skipped=False):
         """Returns mock step data for test shards.
 
         This should be used by any test which expects to shard tests.
@@ -25,6 +25,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             with_multipliers (bool): Whether to create multiplier shards.
             nesting (str or None): Top-level step name under which the sharding
                 step is nested.
+            with_skipped (bool): Whether to create skipped shards.
         """
         shards = [
             self.m.testsharder.shard(
@@ -40,6 +41,20 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                     tests=["test"] * 2,
                     dimensions=dict(device_type="Khadas Vim2 Max"),
                 ),
+            )
+        if with_skipped:
+            shards.append(
+                self.m.testsharder.shard(
+                    name="unaffected:NUC",
+                    tests=["test1", "test2"],
+                    dimensions=dict(device_type="NUC"),
+                    summary={
+                        "tests": {
+                            "test1": "PASSED",
+                            "test2": "PASSED",
+                        }
+                    },
+                )
             )
         step_name = "create test shards"
         if nesting:  # pragma: no cover
@@ -74,4 +89,24 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(
             "build.read fint set artifacts",
             self.m.file.read_proto(fint_set_artifacts_pb2.SetArtifacts(**kwargs)),
+        )
+
+    def load_skipped_shards(self):
+        return self.step_data(
+            "download test orchestration inputs.load skipped shards",
+            self.m.file.read_json(
+                [
+                    {
+                        "name": "unaffected:NUC",
+                        "env_name": "NUC-x64",
+                        "from_fuchsia": True,
+                        "summary": {
+                            "tests": {
+                                "test1": "PASSED",
+                                "test2": "PASSED",
+                            },
+                        },
+                    }
+                ]
+            ),
         )

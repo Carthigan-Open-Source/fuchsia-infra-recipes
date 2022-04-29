@@ -99,11 +99,12 @@ def RunSteps(
     spec = Fuchsia(test=test_spec)
 
     shards = api.testsharder.execute("load test shards", "testsharder", build_dir)
+    shards_to_run = [s for s in shards if not s.should_skip]
     task_requests = api.testing_requests.task_requests(
         build_results,
         api.buildbucket.build,
         spec.test.pool,
-        shards,
+        shards_to_run,
         spec.test.swarming_expiration_timeout_secs,
         spec.test.swarming_io_timeout_secs,
         spec.test.use_runtests,
@@ -111,11 +112,10 @@ def RunSteps(
         default_service_account=test_spec.default_service_account,
     )
 
-    skipped_shard_summaries = [s.summary for s in shards if s.should_skip]
     orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
         build_results,
         task_requests,
-        skipped_shard_summaries,
+        shards,
     )
     testing_tasks = api.testing.run_test_tasks(
         debug_symbol_url=api.artifacts.debug_symbol_url(),
@@ -127,11 +127,15 @@ def RunSteps(
 
     # Upload test results
     if upload_results:
+        skipped_shard_results = api.testing.test_results_from_skipped_shards(
+            orchestration_inputs.skipped_shards
+        )
+
         final_results = [
             task.get_all_attempts()[-1].test_results
             for task in testing_tasks
             if task.get_all_attempts()[-1].test_results
-        ]
+        ] + skipped_shard_results
         for test_results in final_results:
             test_results.upload_results(
                 gcs_bucket=gcs_bucket,
@@ -177,6 +181,53 @@ def GenTests(api):
 
     yield api.buildbucket_util.test("test_with_no_shards") + api.testsharder.execute(
         "load test shards", shards=[]
+    )
+
+    yield (
+        api.buildbucket_util.test("test_with_skipped_shards")
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000", dimensions=dict(device_type="QEMU")
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001", dimensions=dict(device_type="NUC")
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-skipped-0001",
+                    dimensions=dict(device_type="QEMU"),
+                    summary={"tests": {"test1": "PASSED"}},
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-skipped-0002",
+                    dimensions=dict(device_type="NUC"),
+                    summary={"tests": {"test2": "PASSED"}},
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="710",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+            ]
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            iteration=0,
+        )
     )
 
     # fuchsia-0000 passes the first time.

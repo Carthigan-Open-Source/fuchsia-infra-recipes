@@ -47,4 +47,5 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             "environment": env,
             "deps": shard.deps,
             "timeout_secs": shard.timeout_secs,
+            "summary": shard.summary,
         }

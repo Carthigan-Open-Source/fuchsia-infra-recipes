@@ -1826,7 +1826,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/skipped_shard_summaries.json",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/skipped_shards.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1842,11 +1842,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download test orchestration inputs.load skipped shard summaries",
+    "name": "download test orchestration inputs.load skipped shards",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@skipped_shard_summaries.json@\"\"@@@",
-      "@@@STEP_LOG_END@skipped_shard_summaries.json@@@"
+      "@@@STEP_LOG_LINE@skipped_shards.json@\"\"@@@",
+      "@@@STEP_LOG_END@skipped_shards.json@@@"
     ]
   },
   {
