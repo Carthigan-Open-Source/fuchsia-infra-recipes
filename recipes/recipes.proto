@@ -29,15 +29,21 @@ message RecipeTestingOptions {
 }
 
 message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
   // Remote manifest repository.
-  string remote = 1;
+  string remote = 3;
 
   // Finish after unit tests.
-  bool unittest_only = 2;
+  bool unittest_only = 4;
 
   // Recipe testing parameters.
-  RecipeTestingOptions recipe_testing_options = 3;
+  RecipeTestingOptions recipe_testing_options = 5;
 
   // Whether to check for out-of-order and unused recipe deps.
-  bool check_deps = 4;
+  bool check_deps = 9;
 }

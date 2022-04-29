@@ -8,8 +8,8 @@ from PB.recipes.fuchsia.recipes import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/checkout",
     "fuchsia/commit_queue",
-    "fuchsia/git_checkout",
     "fuchsia/recipe_testing",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -40,7 +40,15 @@ SELFTEST_BUILDER = "fuchsia/try/bringup.x64-debug-no_opt-build_only"
 
 def RunSteps(api, props):
     """Run tests for recipes."""
-    recipes_path, _ = api.git_checkout(props.remote)
+    checkout_dir = api.checkout.with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+        # Override defaults. We should always attempt to patch.
+        skip_patch_projects=(),
+    )
+
+    recipes_path = checkout_dir.join("infra", "recipes")
 
     if props.check_deps:
         with api.context(cwd=recipes_path):
