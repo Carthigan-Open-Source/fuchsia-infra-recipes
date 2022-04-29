@@ -17,6 +17,8 @@ message InputProperties {
     string name = 1;
 
     // Subdirectory for package relative to the checkout root.
+    // TODO(atyfto): Enforce that subdirectories cannot be shared between
+    // packages.
     string subdir = 2;
   }
 
