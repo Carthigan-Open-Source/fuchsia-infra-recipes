@@ -1,0 +1,55 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.presubmit_util;
+
+import "google/protobuf/struct.proto";
+
+message Options {
+  // Gerrit hostname to test against.
+  string gerrit_host = 1;
+
+  // Gerrit project to test against.
+  string gerrit_project = 2;
+
+  // Filepath to override bucket.
+  string bucket_filepath = 3;
+
+  // Filepath to override version.
+  string version_filepath = 4;
+
+  // Filepath to override version list.
+  string version_list_filepath = 5;
+
+  // Contents of version list.
+  string version_list_contents = 6;
+
+  // Timeout for external tests completion.
+  int32 timeout_secs = 7;
+
+  // Builder names of tryjobs to orchestrate.
+  repeated string tryjobs = 8;
+
+  // Alternate Gerrit hostname for searching tryjobs, as they may be
+  // registered under a different host.
+  string tryjobs_gerrit_host = 9;
+
+  // Time to wait for tryjobs to initialize after applying CQ label.
+  int32 tryjobs_wait_secs = 10;
+
+  // Whether to explicitly trigger tryjobs instead of applying CQ label.
+  bool trigger_tryjobs = 11;
+
+  // Whether to skip creating a CL and instead trigger tryjobs directly
+  // through the Buildbucket API.
+  bool skip_cl = 12;
+
+  // Test against this ref.
+  string ref = 13;
+
+  // Mapping from manifest path relative to the external repo root to list of
+  // packages that are pinned in that manifest and should be overridden.
+  map<string, google.protobuf.ListValue> packages_by_manifest = 14;
+}

@@ -8,8 +8,12 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
 
+from PB.recipe_modules.fuchsia.presubmit_util.options import Options
+
 
 class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
+    Options = Options
+
     def create_cl(self, step_name, test_data):
         return self.step_data(step_name, self.m.json.output(test_data))
 

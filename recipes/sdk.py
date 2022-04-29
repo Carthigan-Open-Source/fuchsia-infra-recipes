@@ -852,7 +852,7 @@ def GenTests(api):
         api.buildbucket_util.test("external_testing")
         + properties(
             ref_settings=ref_settings,
-            external_testing=InputProperties.ExternalTesting(
+            external_testing=api.presubmit_util.Options(
                 gerrit_host="chromium-review.googlesource.com",
                 gerrit_project="chromium/src",
                 bucket_filepath="build/fuchsia/sdk-bucket.txt",
@@ -896,7 +896,7 @@ def GenTests(api):
         api.buildbucket_util.test("explicit_tryjobs")
         + properties(
             ref_settings=ref_settings,
-            external_testing=InputProperties.ExternalTesting(
+            external_testing=api.presubmit_util.Options(
                 gerrit_host="chromium-review.googlesource.com",
                 gerrit_project="chromium/src",
                 bucket_filepath="build/fuchsia/sdk-bucket.txt",
@@ -929,7 +929,7 @@ def GenTests(api):
         api.buildbucket_util.test("explicit_tryjobs_without_cl")
         + properties(
             ref_settings=ref_settings,
-            external_testing=InputProperties.ExternalTesting(
+            external_testing=api.presubmit_util.Options(
                 timeout_secs=7200,
                 tryjobs=["chromium/try/fuchsia_x64"],
                 trigger_tryjobs=True,
@@ -948,7 +948,7 @@ def GenTests(api):
         api.buildbucket_util.test("package_overrides")
         + properties(
             ref_settings=ref_settings,
-            external_testing=InputProperties.ExternalTesting(
+            external_testing=api.presubmit_util.Options(
                 gerrit_host="chromium-review.googlesource.com",
                 gerrit_project="chromium/src",
                 tryjobs=["chromium/try/fuchsia_x64"],
