@@ -1,5 +1,6 @@
-<!-- Exists so we can check this out with jiri in CQ.
-     See //infra/recipes/recipes/recipes.py -->
+<!-- Exists so we can check this out with jiri on Tricium.
+     See recipes/tricium/tricium.py.
+     TODO(olivernewman): Update Tricium to support pure Git checkouts. -->
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
   <projects>
