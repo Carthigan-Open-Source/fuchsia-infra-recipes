@@ -3402,7 +3402,10 @@
   },
   {
     "cmd": [],
-    "name": "publish assembly artifacts"
+    "name": "publish assembly artifacts",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/assembly-inputs/core.x64\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
+    ]
   },
   {
     "cmd": [
@@ -6184,7 +6187,8 @@
     "cmd": [],
     "name": "build without CL.publish assembly artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/assembly-inputs/core.x64\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
     ]
   },
   {

@@ -290,7 +290,7 @@ def postprocess_build(
         )
 
     if spec.build.assembly_artifacts_cipd_package:
-        with api.step.nest("publish assembly artifacts"):
+        with api.step.nest("publish assembly artifacts") as presentation:
             # TODO(fxbug.dev/87010): Use a generic hardlinking solution
             # instead of relying on a CAS utility for CIPD-related logic.
             tree = api.cas_util.hardlink_tree(api.path.mkdtemp("assembly-artifacts"))
@@ -306,7 +306,15 @@ def postprocess_build(
                     search_tag={"git_revision": checkout.integration_revision},
                 )
             else:
-                api.cas_util.upload(tree.root)
+                cas_digest = api.cas_util.upload(tree.root)
+                # This is named generically since we may upload more artifacts
+                # to CAS in the future.
+                # TODO(atyfto): Currently this property is only realistically
+                # set once, but theoretically it can be overwritten. Find a more
+                # robust way to handle this.
+                presentation.properties["cas_digests"] = {
+                    spec.build.assembly_artifacts_cipd_package: cas_digest,
+                }
 
     if spec.build.report_binary_sizes:
         build_results.check_size_budgets()
