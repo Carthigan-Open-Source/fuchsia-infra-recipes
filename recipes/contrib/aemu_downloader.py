@@ -43,26 +43,14 @@ def RunSteps(api):
     sdk_tools_linux/sdk-repo-linux-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-amd64
 
-    sdk_tools_linux/sdk-repo-linux-emulator-full-debug<bid>.zip
-      -> /fuchsia/third_party/android/aemu/full-debug/linux-amd64
-
     sdk_tools_mac/sdk-repo-darwin-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-amd64
-
-    sdk_tools_mac/sdk-repo-darwin-emulator-full-debug-<bid>.zip
-      -> /fuchsia/third_party/android/aemu/full-debug/mac-amd64
 
     aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-arm64
 
-    aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-full-debug-<bid>.zip
-      -> /fuchsia/third_party/android/aemu/full-debug/linux-arm64
-
     aarch64_sdk_tools_mac/sdk-repo-darwin_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-arm64
-
-    aarch64_sdk_tools_mac/sdk-repo-darwin_aarch64-emulator-full-debug-<bid>.zip
-      -> /fuchsia/third_party/android/aemu/full-debug/mac-arm64
     """
     with api.step.nest("check latest versions"):
         step = api.aemu_downloader.get_latest_build_id(
@@ -118,7 +106,6 @@ def RunSteps(api):
                     target,
                     test_data=[
                         "sdk-repo-linux-emulator-1234567.zip",
-                        "sdk-repo-linux-debug-emulator-1234567.zip",
                     ],
                 ):
                     artifact_filename = api.path.basename(artifact)
@@ -140,10 +127,7 @@ def RunSteps(api):
                     emulator_dir = extract_output_root.join("emulator")
                     api.path.mock_add_directory(emulator_dir)
                     assert api.path.isdir(emulator_dir)
-                    if "-debug-" in artifact_filename:
-                        pkg_subdir = "full-debug"
-                    else:
-                        pkg_subdir = "release"
+                    pkg_subdir = "release"
                     cipd_pkg_dest = "%s/%s/%s" % (
                         CIPD_PKG_ROOT,
                         pkg_subdir,
