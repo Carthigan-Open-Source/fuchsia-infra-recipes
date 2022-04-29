@@ -1911,6 +1911,7 @@
       "-DCMAKE_FIND_ROOT_PATH=[START_DIR]/cipd/libtensorflow",
       "-DLLVM_STATIC_LINK_CXX_STDLIB=OFF",
       "-DLLVM_ENABLE_LIBCXX=OFF",
+      "-DLLVM_TEMPORARILY_ALLOW_OLD_TOOLCHAIN=ON",
       "-DCMAKE_CXX_FLAGS=-stdlib=libstdc++",
       "-DCMAKE_SHARED_LINKER_FLAGS=-stdlib=libstdc++",
       "-DCMAKE_MODULE_LINKER_FLAGS=-stdlib=libstdc++",

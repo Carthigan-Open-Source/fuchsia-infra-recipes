@@ -195,6 +195,8 @@ def RunSteps(api, props):
                     "-DCMAKE_FIND_ROOT_PATH=%s" % cipd_dir.join("libtensorflow"),
                     "-DLLVM_STATIC_LINK_CXX_STDLIB=OFF",
                     "-DLLVM_ENABLE_LIBCXX=OFF",
+                    # TODO: Remove this once we switch to TFLite.
+                    "-DLLVM_TEMPORARILY_ALLOW_OLD_TOOLCHAIN=ON",
                     "-DCMAKE_CXX_FLAGS=-stdlib=libstdc++",
                     "-DCMAKE_SHARED_LINKER_FLAGS=-stdlib=libstdc++",
                     "-DCMAKE_MODULE_LINKER_FLAGS=-stdlib=libstdc++",
