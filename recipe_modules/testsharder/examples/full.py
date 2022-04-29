@@ -58,6 +58,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         hermetic_deps=True,
         pave=True,
         disabled_device_types=disabled_device_types,
+        skip_unaffected_tests=True,
     )
 
     # pylint: disable=pointless-statement
