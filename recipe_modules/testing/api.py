@@ -897,6 +897,5 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             A list of FuchsiaTestResults.
         """
         return [
-            FuchsiaTestResults.from_skipped_shard(self.m, shard)
-            for shard in shards
+            FuchsiaTestResults.from_skipped_shard(self.m, shard) for shard in shards
         ]

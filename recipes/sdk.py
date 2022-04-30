@@ -192,38 +192,47 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
 
 
 def run_external_tests(
-    api, sdk_id, bucket, gcs_archive_path, cipd_pkg_name, cas_digest, external_testing
+    api,
+    sdk_id,
+    bucket,
+    gcs_archive_path,
+    cipd_pkg_name,
+    cas_digest,
+    sdk_override_configs,
+    external_testing,
 ):
     """Dry-run SDK in an external Buildbucket-based presubmit."""
     file_edits = None
     gclient_variables = None
-    # If we're skipping the CL, the SDK override must instead be set through
-    # input properties. For now, we only support a specific override schema for
-    # gclient-based checkouts. We may generalize this if/when we need to support
-    # other types of non-CL-based presubmits.
-    if external_testing.skip_cl:
+    if sdk_override_configs.use_gclient_variables:
         gclient_variables = {
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": gcs_archive_path,
         }
+    # TODO(atyfto): Handle this internally in presubmit_util. This recipe should
+    # not access the external_testing proto.
     elif external_testing.packages_by_manifest:
         file_edits = [
             (
                 "package_overrides.json",
+                # TODO(atyfto): This function should be made internal to
+                # presubmit_util.
                 api.presubmit_util.package_overrides(
                     "format package overrides",
                     external_testing.packages_by_manifest,
+                    # TODO(atyfto): This should be passed to
+                    # presubmit_util.orchestrate() instead.
                     {cipd_pkg_name: cas_digest},
                 ),
             ),
         ]
     else:
         file_edits = [
-            (external_testing.bucket_filepath, bucket),
-            (external_testing.version_filepath, sdk_id),
+            (sdk_override_configs.bucket_filepath, bucket),
+            (sdk_override_configs.version_filepath, sdk_id),
             (
-                external_testing.version_list_filepath,
-                external_testing.version_list_contents,
+                sdk_override_configs.version_list_filepath,
+                sdk_override_configs.version_list_contents,
             ),
         ]
     api.presubmit_util.orchestrate(
@@ -519,7 +528,10 @@ def RunSteps(api, props):
                     metadata=cipd_metadata,
                 )
 
-    if props.external_testing.gerrit_host or props.external_testing.skip_cl:
+    if (
+        props.external_testing.gerrit_host
+        or props.sdk_override_configs.use_gclient_variables
+    ):
         with api.step.nest("run external tests") as presentation:
             run_external_tests(
                 api,
@@ -528,6 +540,7 @@ def RunSteps(api, props):
                 gcs_archive_path=gcs_archive_path,
                 cipd_pkg_name=cipd_pkg_name,
                 cas_digest=cas_digest,
+                sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
             )
     # TODO(atyfto): Currently we trigger and collect Gerrit-based external tests
@@ -845,13 +858,15 @@ def GenTests(api):
         api.buildbucket_util.test("external_testing")
         + properties(
             ref_settings=ref_settings,
-            external_testing=api.presubmit_util.Options(
-                gerrit_host="chromium-review.googlesource.com",
-                gerrit_project="chromium/src",
+            sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 bucket_filepath="build/fuchsia/sdk-bucket.txt",
                 version_filepath="build/fuchsia/sdk.version",
                 version_list_filepath="build/fuchsia/sdk.list",
                 version_list_contents="sdk.version",
+            ),
+            external_testing=api.presubmit_util.Options(
+                gerrit_host="chromium-review.googlesource.com",
+                gerrit_project="chromium/src",
                 timeout_secs=7200,
                 tryjobs=["chromium/try/fuchsia_x64"],
                 tryjobs_wait_secs=180,
@@ -889,13 +904,15 @@ def GenTests(api):
         api.buildbucket_util.test("explicit_tryjobs")
         + properties(
             ref_settings=ref_settings,
-            external_testing=api.presubmit_util.Options(
-                gerrit_host="chromium-review.googlesource.com",
-                gerrit_project="chromium/src",
+            sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 bucket_filepath="build/fuchsia/sdk-bucket.txt",
                 version_filepath="build/fuchsia/sdk.version",
                 version_list_filepath="build/fuchsia/sdk.list",
                 version_list_contents="sdk.version",
+            ),
+            external_testing=api.presubmit_util.Options(
+                gerrit_host="chromium-review.googlesource.com",
+                gerrit_project="chromium/src",
                 timeout_secs=7200,
                 tryjobs=["chromium/try/fuchsia_x64"],
                 trigger_tryjobs=True,
@@ -922,11 +939,13 @@ def GenTests(api):
         api.buildbucket_util.test("explicit_tryjobs_without_cl")
         + properties(
             ref_settings=ref_settings,
+            sdk_override_configs=InputProperties.SDKOverrideConfigs(
+                use_gclient_variables=True,
+            ),
             external_testing=api.presubmit_util.Options(
                 timeout_secs=7200,
                 tryjobs=["chromium/try/fuchsia_x64"],
                 trigger_tryjobs=True,
-                skip_cl=True,
             ),
         )
         + ci_subbuilds

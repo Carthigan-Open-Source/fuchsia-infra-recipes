@@ -63,13 +63,33 @@ message InputProperties {
   // Timeout for collecting subbuilds.
   int32 subbuild_collect_timeout_secs = 11;
 
-  // How to test the SDK in external infrastructures.
+  // Presubmit options for testing in external infrastructures.
   recipe_modules.fuchsia.presubmit_util.Options external_testing = 12;
+
+  message SDKOverrideConfigs {
+    // Whether to use gclient variables to override the SDK.
+    bool use_gclient_variables = 1;
+
+    // Filepath to override the SDK bucket.
+    string bucket_filepath = 2;
+
+    // Filepath to override the SDK version.
+    string version_filepath = 3;
+
+    // Filepath to override the SDK version list.
+    string version_list_filepath = 4;
+
+    // Contents of the SDK version list.
+    string version_list_contents = 5;
+  }
+
+  // Configurations for overriding the SDK in external infrastructures.
+  SDKOverrideConfigs sdk_override_configs = 13;
 
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
-  string fint_params_path = 13;
+  string fint_params_path = 14;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 14;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 15;
 }
