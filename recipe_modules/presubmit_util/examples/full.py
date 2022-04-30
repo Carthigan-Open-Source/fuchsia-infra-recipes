@@ -35,14 +35,14 @@ PROPERTIES = {
 
 
 def RunSteps(api, trigger_tryjobs, tryjobs, use_gclient_override):
-    api.presubmit_util.gerrit_host = "fuchsia-review.googlesource.com"
-    api.presubmit_util.gerrit_project = "infra/test"
     api.presubmit_util.package_overrides(
         "format package overrides",
         packages_by_manifest={"manifest": ["package"]},
         cas_digest_by_package={"package": "abcdef"},
     )
     options = api.presubmit_util.Options(
+        gerrit_host="fuchsia-review.googlesource.com",
+        gerrit_project="infra/test",
         ref="refs/heads/main",
         timeout_secs=1800,
         tryjobs=tryjobs,

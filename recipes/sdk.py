@@ -195,8 +195,6 @@ def run_external_tests(
     api, sdk_id, bucket, gcs_archive_path, cipd_pkg_name, cas_digest, external_testing
 ):
     """Dry-run SDK in an external Buildbucket-based presubmit."""
-    api.presubmit_util.gerrit_host = external_testing.gerrit_host
-    api.presubmit_util.gerrit_project = external_testing.gerrit_project
     file_edits = None
     gclient_variables = None
     # If we're skipping the CL, the SDK override must instead be set through
