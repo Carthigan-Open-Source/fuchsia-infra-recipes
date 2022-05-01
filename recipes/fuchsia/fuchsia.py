@@ -304,10 +304,9 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
         # We didn't run any tasks, so no need to do any processing/uploading.
         return []
 
-    all_results = [
-        api.testing.FuchsiaTestResults.from_skipped_shard(s)
-        for s in orchestration_inputs.skipped_shards
-    ]
+    all_results = api.testing.test_results_from_skipped_shards(
+        orchestration_inputs.skipped_shards
+    )
     successful_results = all_results[:]
     for task in testing_tasks:
         for attempt in task.get_all_attempts():
