@@ -441,11 +441,12 @@ def make_perfcompare_dataset_dir(api, dest_dir, all_results):
     by_boot_dir = dest_dir.join("by_boot")
     api.file.ensure_directory("make results directory", by_boot_dir)
     for boot_idx, test_results in enumerate(all_results):
-        api.file.copytree(
-            "copy perf test results",
-            test_results.results_dir,
-            by_boot_dir.join("boot%06d" % boot_idx),
-        )
+        if not test_results.skipped:
+            api.file.copytree(
+                "copy perf test results",
+                test_results.results_dir,
+                by_boot_dir.join("boot%06d" % boot_idx),
+            )
 
 
 def GenTests(api):

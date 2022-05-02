@@ -56,6 +56,9 @@ class FuchsiaTestResults(object):
     # stdout+stderr data to strings containing those contents.
     _outputs = attr.ib(factory=dict, init=False)
 
+    # True if this set of TestResults corresponds to a skipped test shard.
+    skipped = attr.ib(type=bool, default=False)
+
     # Set lazily by `_separate_tests_by_result()`, not a parameter to __init__.
     _pass_name_to_tests = attr.ib(factory=dict, init=False)
     _fail_name_to_tests = attr.ib(factory=dict, init=False)
@@ -91,6 +94,7 @@ class FuchsiaTestResults(object):
             env_name=shard.env_name,
             shard_name=shard.name,
             api=api,
+            skipped=True,
             summary_bytes=api.json.dumps(shard.summary),
             is_multiplied=False,  # A skipped shard is never multiplied.
             resultdb_artifacts=[],
