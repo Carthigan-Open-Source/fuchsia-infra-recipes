@@ -5,6 +5,9 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+from google.protobuf import json_format as jsonpb
+from google.protobuf import struct_pb2
+
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
@@ -31,15 +34,21 @@ PROPERTIES = {
         default=False,
         help="Whether to use gclient override.",
     ),
+    "use_package_overrides": Property(
+        kind=bool,
+        default=False,
+        help="Whether to use package overrides.",
+    ),
 }
 
 
-def RunSteps(api, trigger_tryjobs, tryjobs, use_gclient_override):
-    api.presubmit_util.package_overrides(
-        "format package overrides",
-        packages_by_manifest={"manifest": ["package"]},
-        cas_digest_by_package={"package": "abcdef"},
-    )
+def RunSteps(
+    api,
+    trigger_tryjobs,
+    tryjobs,
+    use_gclient_override,
+    use_package_overrides,
+):
     options = api.presubmit_util.Options(
         gerrit_host="fuchsia-review.googlesource.com",
         gerrit_project="infra/test",
@@ -49,12 +58,16 @@ def RunSteps(api, trigger_tryjobs, tryjobs, use_gclient_override):
         tryjobs_gerrit_host="alternate-review.googlesource.com",
         trigger_tryjobs=trigger_tryjobs,
         tryjobs_wait_secs=60,
+        packages_by_manifest=jsonpb.ParseDict(
+            {"manifest": ["package"]}, struct_pb2.Struct()
+        ),
     )
     api.presubmit_util.orchestrate(
         options=options,
         cl_subject="[infra] Very good code",
         file_edits=[("path/to/a.txt", "foo"), ("path/to/b.txt", "bar")],
         gclient_variables={"override": "foobar"} if use_gclient_override else None,
+        cas_digest_by_package={"package": "abcdef"} if use_package_overrides else None,
     )
 
 
@@ -88,6 +101,11 @@ def GenTests(api):
             "collect tryjobs",
             tryjob_msgs=tryjob_msgs,
         )
+    )
+    yield (
+        api.status_check.test("package_overrides")
+        + create_cl_test_data
+        + api.properties(use_package_overrides=True)
     )
     yield (
         api.status_check.test("failed_cq", status="failure")

@@ -67,20 +67,23 @@ message InputProperties {
   recipe_modules.fuchsia.presubmit_util.Options external_testing = 12;
 
   message SDKOverrideConfigs {
+    // Whether to use package_overrides.json to override the SDK.
+    bool use_package_overrides = 1;
+
     // Whether to use gclient variables to override the SDK.
-    bool use_gclient_variables = 1;
+    bool use_gclient_variables = 2;
 
     // Filepath to override the SDK bucket.
-    string bucket_filepath = 2;
+    string bucket_filepath = 3;
 
     // Filepath to override the SDK version.
-    string version_filepath = 3;
+    string version_filepath = 4;
 
     // Filepath to override the SDK version list.
-    string version_list_filepath = 4;
+    string version_list_filepath = 5;
 
     // Contents of the SDK version list.
-    string version_list_contents = 5;
+    string version_list_contents = 6;
   }
 
   // Configurations for overriding the SDK in external infrastructures.

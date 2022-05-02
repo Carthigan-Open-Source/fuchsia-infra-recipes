@@ -27,6 +27,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         options,
         cl_subject=None,
         file_edits=None,
+        cas_digest_by_package=None,
         gclient_variables=None,
     ):
         """Orchestrate a presubmit run in an external project.
@@ -39,10 +40,28 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
           options (presubmit_util.Options): Presubmit options.
           cl_subject (str): Subject of the CL for informational purposes.
           file_edits (list): List of (file, file_contents) pairs to edit.
+          cas_digest_by_package (dict(str,str)): Mapping from package to CAS
+            digest to populate package_overrides.json.
           gclient_variables (dict): Variables to pass to gclient.
         """
         change_num = None
         patchset_num = None
+        file_edits = file_edits or []
+
+        if cas_digest_by_package:
+            assert (
+                options.packages_by_manifest
+            ), "cannot set package_overrides.json without options.packages_by_manifest"
+            file_edits += [
+                (
+                    "package_overrides.json",
+                    self._package_overrides(
+                        "format package overrides",
+                        options,
+                        cas_digest_by_package=cas_digest_by_package,
+                    ),
+                ),
+            ]
 
         if not gclient_variables:
             change_info = self._create_cl(
@@ -99,19 +118,17 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             if change_num:
                 self._abandon_cl("abandon CL", options, change_num=change_num)
 
-    def package_overrides(self, step_name, packages_by_manifest, cas_digest_by_package):
+    def _package_overrides(self, step_name, options, cas_digest_by_package):
         """Return JSON which conforms to the package_overrides.json schema.
 
         Args:
           step_name (str): Name of the step.
-          packages_by_manifest (dict(str,list)): Mapping from manifest path
-            to list of packages that are pinned in that manifest and should be
-            overridden.
+          options (presubmit_util.Options): Presubmit options.
           cas_digest_by_package (dict(str,str)): Mapping from package to CAS
             digest.
         """
         package_overrides = {}
-        for manifest, packages in packages_by_manifest.items():
+        for manifest, packages in options.packages_by_manifest.items():
             package_overrides[manifest] = [
                 [package, cas_digest_by_package[package]] for package in packages
             ]

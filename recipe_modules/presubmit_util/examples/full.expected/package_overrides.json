@@ -1,0 +1,169 @@
+[
+  {
+    "cmd": [],
+    "name": "format package overrides",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@package_overrides_json@{@@@",
+      "@@@STEP_LOG_LINE@package_overrides_json@  \"manifest\": [@@@",
+      "@@@STEP_LOG_LINE@package_overrides_json@    [@@@",
+      "@@@STEP_LOG_LINE@package_overrides_json@      \"package\",@@@",
+      "@@@STEP_LOG_LINE@package_overrides_json@      \"abcdef\"@@@",
+      "@@@STEP_LOG_LINE@package_overrides_json@    ]@@@",
+      "@@@STEP_LOG_LINE@package_overrides_json@  ]@@@",
+      "@@@STEP_LOG_LINE@package_overrides_json@}@@@",
+      "@@@STEP_LOG_END@package_overrides_json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure cl-util"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::presubmit_util]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure cl-util.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cl-util\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure cl-util.install path/to/cl-util",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "ensure cl-util.install path/to/cl-util.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/cl-util version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure cl-util.install path/to/cl-util.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/cl-util\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version/cl-util",
+      "create-cl",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-subject",
+      "[infra] Very good code",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-file-edit",
+      "path/to/a.txt:foo",
+      "-file-edit",
+      "path/to/b.txt:bar",
+      "-file-edit",
+      "package_overrides.json:{\n  \"manifest\": [\n    [\n      \"package\",\n      \"abcdef\"\n    ]\n  ]\n}",
+      "-ref",
+      "refs/heads/main"
+    ],
+    "infra_step": true,
+    "name": "create CL",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"number\": 123456, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"foo\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"number\": 1@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@gerrit_link@https://fuchsia-review.googlesource.com/c/infra/test/+/123456@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version/cl-util",
+      "trigger-cq",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-change-num",
+      "123456",
+      "-wait",
+      "-timeout",
+      "1800s",
+      "-dryrun"
+    ],
+    "name": "trigger CQ+1"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version/cl-util",
+      "abandon-cl",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-change-num",
+      "123456"
+    ],
+    "infra_step": true,
+    "name": "abandon CL"
+  },
+  {
+    "name": "$result"
+  }
+]

@@ -203,29 +203,16 @@ def run_external_tests(
 ):
     """Dry-run SDK in an external Buildbucket-based presubmit."""
     file_edits = None
+    cas_digest_by_package = None
     gclient_variables = None
-    if sdk_override_configs.use_gclient_variables:
+
+    if sdk_override_configs.use_package_overrides:
+        cas_digest_by_package = {cipd_pkg_name: cas_digest}
+    elif sdk_override_configs.use_gclient_variables:
         gclient_variables = {
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": gcs_archive_path,
         }
-    # TODO(atyfto): Handle this internally in presubmit_util. This recipe should
-    # not access the external_testing proto.
-    elif external_testing.packages_by_manifest:
-        file_edits = [
-            (
-                "package_overrides.json",
-                # TODO(atyfto): This function should be made internal to
-                # presubmit_util.
-                api.presubmit_util.package_overrides(
-                    "format package overrides",
-                    external_testing.packages_by_manifest,
-                    # TODO(atyfto): This should be passed to
-                    # presubmit_util.orchestrate() instead.
-                    {cipd_pkg_name: cas_digest},
-                ),
-            ),
-        ]
     else:
         file_edits = [
             (sdk_override_configs.bucket_filepath, bucket),
@@ -235,10 +222,12 @@ def run_external_tests(
                 sdk_override_configs.version_list_contents,
             ),
         ]
+
     api.presubmit_util.orchestrate(
         options=external_testing,
         cl_subject="[test] Dryrun SDK version %s" % sdk_id,
         file_edits=file_edits,
+        cas_digest_by_package=cas_digest_by_package,
         gclient_variables=gclient_variables,
     )
 
@@ -960,6 +949,9 @@ def GenTests(api):
         api.buildbucket_util.test("package_overrides")
         + properties(
             ref_settings=ref_settings,
+            sdk_override_configs=InputProperties.SDKOverrideConfigs(
+                use_package_overrides=True,
+            ),
             external_testing=api.presubmit_util.Options(
                 gerrit_host="chromium-review.googlesource.com",
                 gerrit_project="chromium/src",
