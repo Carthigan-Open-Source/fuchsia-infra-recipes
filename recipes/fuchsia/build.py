@@ -300,9 +300,19 @@ def postprocess_build(
             # Upload to CIPD for releases, otherwise upload to CAS such that it
             # may be used by downstream presubmits.
             if spec.checkout.is_release_version:
+                integration_repo = checkout.root_dir.join("integration")
+                assert checkout.release_version, "failed to resolve release version"
+                cipd_ref = resolve_cipd_ref_to_update(
+                    api,
+                    spec.checkout.remote,
+                    integration_repo,
+                    checkout.release_version,
+                )
                 api.cipd_util.upload_package(
                     pkg_name=spec.build.assembly_artifacts_cipd_package,
                     pkg_root=tree.root,
+                    refs=[cipd_ref] if cipd_ref else None,
+                    metadata=[("version", checkout.release_version)],
                     search_tag={"git_revision": checkout.integration_revision},
                 )
             else:
@@ -530,6 +540,20 @@ def set_gerrit_comment(api, step_name, gerrit_change, message):
     except api.step.StepFailure:
         # Comment failures shouldn't fail the build.
         pass
+
+
+def resolve_cipd_ref_to_update(api, remote, integration_repo, release_version):
+    # TODO(fxbug.dev/99452): Configure the branch->ref mapping via properties,
+    # like the sdk recipe does.
+    canary_head = api.git.get_remote_branch_head(
+        api.sso.sso_to_https(remote), "refs/heads/releases/canary"
+    )
+    with api.context(cwd=integration_repo):
+        api.git.fetch("origin", refspec=canary_head)
+    canary_release_versions = api.release.get_release_versions(
+        ref=canary_head, repo_path=integration_repo
+    )
+    return "latest" if release_version in canary_release_versions else None
 
 
 def GenTests(api):
