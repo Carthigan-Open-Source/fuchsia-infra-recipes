@@ -15,49 +15,47 @@ import os
 import sys
 import tempfile
 import unittest
+import re
 
-rust_ext = ".rs"
-disabled_rust = "#[ignore"
+RUST_EXT = ".rs"
+DART_EXT = ".dart"
+BUILD_EXT = ".gn"
+TODO_ENABLE = re.compile(r"^\/\/ TODO.*(enable|disable).*test.*")
+FXB_REGEX = re.compile(r"fxb.*\/(\d+)")
 
 
 def main():
     args = sys.argv[1:]
-    if len(args) != 2:
-        print("Usage: %s <input path> <output path>" % sys.argv[0])
-        sys.exit(1)
-
-    input_path, output_path = args[0], args[1]
-
+    tmp_json = args[0]
+    curpath = os.path.abspath(os.path.curdir)
     disabled_tests = []
-    for file in os.listdir(input_path):
-        filename = os.fsdecode(file)
-        if filename.endswith(rust_ext):
-            find_disabled_tests(
-                file,
-                disabled_tests,
-                rust_ext,
-                disabled_rust,
-            )
 
-    with open(output_path, "w") as f:
+    exclude = set(["third_party"])
+    for dirpath, dirs, files in os.walk(curpath):
+        dirs[:] = [d for d in dirs if d not in exclude]
+        for filename in files:
+            fname = os.path.join(dirpath, filename)
+            if fname.endswith((RUST_EXT, DART_EXT, BUILD_EXT)):
+                find_disabled_tests(fname, disabled_tests, curpath)
+
+    with open(tmp_json, "w") as f:
         json.dump(disabled_tests, f, indent=1, separators=(",", ": "))
 
 
-@functools.lru_cache(maxsize=None)
-def find_disabled_tests(file_path, disabled_tests, file_ext, disabled_flag):
-    line = 1
+def find_disabled_tests(file_path, disabled_tests, curpath):
     with open(file_path) as f:
-        for line in f.readlines():
+        for i, line in enumerate(f.readlines()):
             line = line.strip()
-            if line.startswith(disabled_flag):
+            # Check for TODO, hacky approach to scraping for comments signifying the test was disabled
+            if TODO_ENABLE.match(line):
+                bug = FXB_REGEX.search(line)
                 disabled_tests.append(
                     {
-                        "path": file_path,
-                        "line_number": line,
-                        "file_type": file_ext,
+                        "path": os.path.relpath(file_path, curpath),
+                        "line_number": i + 1,
+                        "bug": bug.group(1) if bug else "",
                     }
                 )
-            line += 1
 
 
 class TestFindDisabledTest(unittest.TestCase):
@@ -71,14 +69,14 @@ class TestFindDisabledTest(unittest.TestCase):
             f.write(
                 "\n".join(
                     [
-                        "#[ignore] // TODO(fxbug.dev/NNNNN) re-enable this test when de-flaked",
+                        "// TODO(fxbug.dev/12345) re-enable this test when de-flaked",
                         "fn flaky_test_we_need_to_fix() { ... }",
                     ]
                 )
             )
-        find_disabled_tests(path, got, rust_ext, disabled_rust)
+        find_disabled_tests(path, got, _)
         want = [
-            {"path": path, "line_number": 1, "file_type": ".rs"},
+            {"path": path, "line_number": 1, "bug": "12345"},
         ]
         self.assertEqual(got, want)
 

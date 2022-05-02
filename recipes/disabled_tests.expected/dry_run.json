@@ -246,7 +246,7 @@
   },
   {
     "cmd": [
-      "RECIPE[fuchsia::disabled_tests].resources/disabled_tests.py",
+      "RECIPE[fuchsia::disabled_tests].resources/find_disabled_tests.py",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
@@ -254,14 +254,9 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"file_type\": \".rs\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bug\": \"12345\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"line_number\": 100, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"src/foo/bar\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"file_type\": \".cc\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"line_number\": 10, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"src/bar/foo\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"

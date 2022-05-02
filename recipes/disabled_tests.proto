@@ -13,7 +13,7 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 2;
 
-  // Don't upload results to GCS.
+  // Don't upload results to BQ.
   bool dry_run = 3;
 
 }

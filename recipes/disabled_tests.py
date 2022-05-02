@@ -18,7 +18,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
-    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -37,23 +36,24 @@ def RunSteps(api, props):
         tests = api.step(
             "find disabled tests",
             [
-                api.resource("disabled_tests.py"),
+                api.resource("find_disabled_tests.py"),
                 api.json.output(),
             ],
             step_test_data=lambda: api.json.test_api.output(
                 [
-                    {"path": "src/foo/bar", "line_number": 100, "file_type": ".rs"},
-                    {"path": "src/bar/foo", "line_number": 10, "file_type": ".cc"},
+                    {
+                        "path": "src/foo/bar",
+                        "line_number": 100,
+                        "bug": "12345",
+                    },
                 ]
             ),
         ).json.output
-    date = str(api.time.utcnow().date())  # E.g. "2021-05-27".
+
     bq_rows = []
 
     for test in tests:
-        row = {"date_created": date}
-        row.update(test)
-        bq_rows.append(row)
+        bq_rows.append(test)
 
     if not props.dry_run:
         api.bqupload.insert(
