@@ -784,6 +784,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             for dep in shard.deps:
                 # Prepare a link of a relative path within the build
                 # directory to the tree.
+                target = build_results.build_dir.join(dep)
+                self.m.path.mock_add_paths(target)
+                if not self.m.path.exists(target):  # pragma: no cover
+                    raise self.m.step.StepFailure(
+                        "Dependency for shard %s was not built: %s" % (shard.name, dep)
+                    )
                 artifact_tree.register_link(
                     target=build_results.build_dir.join(dep),
                     linkname=artifact_tree.root.join(relative_cwd, dep),
