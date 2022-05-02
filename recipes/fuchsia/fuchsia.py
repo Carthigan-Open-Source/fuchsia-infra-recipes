@@ -336,14 +336,15 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
                 final_resultdb_base_variant = resultdb_base_variant.copy()
                 final_resultdb_base_variant["test_environment"] = test_results.env_name
                 tags = []
-                if test_results.swarming_task_id:
+                # Skipped test shards will not have swarming bot ID and task ID set.
+                if not test_results.skipped:
                     tags.append(
                         "%s:%s" % ("swarming_task_id", test_results.swarming_task_id)
                     )
-                if test_results.swarming_bot_id:
                     tags.append(
                         "%s:%s" % ("swarming_bot_id", test_results.swarming_bot_id)
                     )
+                    swarming_task_ids.append(test_results.swarming_task_id)
                 test_results.upload_results(
                     gcs_bucket=spec.artifact_gcs_bucket,
                     upload_to_catapult=(
@@ -355,7 +356,6 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
                     resultdb_base_variant=final_resultdb_base_variant,
                     resultdb_tags=tags,
                 )
-                swarming_task_ids.append(test_results.swarming_task_id)
             # Consumed by the google3 results uploader and the coverage recipe.
             presentation.properties["test-swarming-task-ids"] = swarming_task_ids
 
