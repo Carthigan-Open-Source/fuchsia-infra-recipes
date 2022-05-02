@@ -4,7 +4,7 @@
     "name": "input properties",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
-      "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia:examples/full\", @@@",
+      "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia:tests/full\", @@@",
       "@@@STEP_LOG_LINE@properties@  \"$recipe_engine/buildbucket\": {@@@",
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"id\": \"8945511751514863184\", @@@",
