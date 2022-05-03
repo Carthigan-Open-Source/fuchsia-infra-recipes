@@ -54,9 +54,10 @@ class ReleaseVersion(object):
     release = attr.ib(converter=int, validator=int_match(RELEASE_PATTERN))
     candidate = attr.ib(converter=int, validator=int_match(CANDIDATE_PATTERN))
 
-    _TEMPLATE = "releases/{major}.{date}.{release}.{candidate}"
+    _TEMPLATE = "{major}.{date}.{release}.{candidate}"
 
     def __str__(self):
+        """Returns the release version as a string, e.g. "8.20220503.1.1"."""
         return self._TEMPLATE.format(
             major=self.major,
             date=self.date,
@@ -72,7 +73,7 @@ class ReleaseVersion(object):
         release=RELEASE_PATTERN,
         candidate=CANDIDATE_PATTERN,
     ):
-        """Create a release version regexp.
+        """Create a regexp that matches release version strings.
 
         Default values can be overridden to restrict regexp matching.
         """
@@ -95,10 +96,17 @@ class ReleaseVersion(object):
             candidate=match.group("candidate"),
         )
 
+    @property
+    def tag_name(self):
+        """Returns the git tag for this version, e.g. "releases/8.20220503.1.1"."""
+        return "releases/" + str(self)
+
 
 class ReleaseApi(recipe_api.RecipeApi):
     """The release module provides utilities for release commit and version generation
     on a git repository."""
+
+    ReleaseVersion = ReleaseVersion
 
     _COMMIT_MESSAGE_PREFIX = "[release]"
     _REVISION_LENGTH = 10
@@ -254,7 +262,9 @@ class ReleaseApi(recipe_api.RecipeApi):
                 ref,
                 stdout=self.m.raw_io.output_text(),
             ).stdout
-        matches = re.findall(ReleaseVersion.get_regexp(date=date), tags, re.MULTILINE)
+        matches = re.findall(
+            r"releases/" + ReleaseVersion.get_regexp(date=date), tags, re.MULTILINE
+        )
         return [
             ReleaseVersion(major=major, date=date, release=release, candidate=candidate)
             for major, date, release, candidate in matches
@@ -309,7 +319,7 @@ class ReleaseApi(recipe_api.RecipeApi):
                 return None
             tag = tags[0]
         try:
-            release_version = ReleaseVersion.from_string(tag)
+            release_version = ReleaseVersion.from_string(tag.replace("releases/", ""))
         except AssertionError:
             raise self.m.step.StepFailure("Tag %s is not a release version" % tag)
         return release_version
@@ -374,10 +384,8 @@ class ReleaseApi(recipe_api.RecipeApi):
           release_revision (str): Git revision corresponding to a release version.
           release_version (ReleaseVersion): Release version.
         """
-        presentation.properties["release_version"] = str(release_version)
+        presentation.properties["release_version"] = release_version.tag_name
         presentation.properties["release_revision"] = release_revision
         presentation.links[
             "release_version"
-        ] = "http://go/fuchsia-release-version/%s" % str(release_version).replace(
-            "releases/", ""
-        )
+        ] = "http://go/fuchsia-release-version/%s" % str(release_version)

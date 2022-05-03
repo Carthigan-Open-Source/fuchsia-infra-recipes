@@ -14,7 +14,7 @@ class PublishApi(recipe_api.RecipeApi):
         self,
         step_name,
         product_shortname,
-        short_version,
+        release_version,
         channel,
         publish_host=None,
         rollout_pct=None,
@@ -28,7 +28,7 @@ class PublishApi(recipe_api.RecipeApi):
         Args:
             step_name (str): Name of the step.
             product_shortname (str): String identifier for the product.
-            short_version (str): Short version for the release.
+            release_version (release.ReleaseVersion): Version for the release.
             channel (str): Channel to publish to.
             publish_host (str): API hostname. Default host is used if not
               specified.
@@ -44,7 +44,7 @@ class PublishApi(recipe_api.RecipeApi):
             "-product-shortname",
             product_shortname,
             "-version",
-            short_version,
+            str(release_version),
             "-channel",
             channel,
             "-json-output",

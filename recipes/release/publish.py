@@ -87,21 +87,31 @@ def RunSteps(api, props):
             # TODO(fxbug.dev/89996): The synthetic release version is
             # conventionally computed from rev_list_count. Move this to
             # release/api.py so it can be properly shared with run_script.py.
-            release_version = "0.0.0.{rev_count}".format(
-                rev_count=api.git.rev_list_count("HEAD"),
+            release_version = api.release.ReleaseVersion(
+                major=0,
+                # ReleaseVersion enforces that the `date` passed to the
+                # constructor is 8 digits. As a hack to pass a date of 0, we
+                # pass a "valid" date here and then zero it by overriding the
+                # field afterward.
+                date=11111111,
+                release=0,
+                candidate=api.git.rev_list_count("HEAD"),
             )
+            # TODO: provide a legit mechanism for creating a ReleaseVersion with
+            # a date of zero.
+            release_version.date = 0
         elif props.release_version:
-            release_version = props.release_version
+            release_version = api.release.ReleaseVersion.from_string(
+                props.release_version
+            )
         else:
-            branch_version = api.release.ref_to_release_version(revision, checkout_dir)
-            if not branch_version:
+            release_version = api.release.ref_to_release_version(revision, checkout_dir)
+            if not release_version:
                 api.step.empty(
                     "invalid target branch state",
                     step_text="`target_branch` HEAD is not a release version",
                     status=api.step.FAILURE,
                 )
-            release_version = str(branch_version)
-        short_version = release_version.replace("releases/", "")
 
     successful_channels = []
     unsuccessful_channels = []
@@ -111,13 +121,13 @@ def RunSteps(api, props):
         step_name = "%s for %s %s to %s" % (
             step_msg,
             channel_info.product_shortname,
-            short_version,
+            release_version,
             channel_info.channel,
         )
         step = api.publish.release(
             step_name,
             channel_info.product_shortname,
-            short_version,
+            release_version,
             channel_info.channel,
             publish_host=props.publish_host,
             rollout_pct=props.rollout_pct,
@@ -148,7 +158,7 @@ def RunSteps(api, props):
                 channel_info.product_shortname,
                 channel_info.channel,
                 revision,
-                short_version,
+                release_version,
             )
 
     if unsuccessful_channels:
@@ -176,7 +186,13 @@ def resolve_checkout_ref(api, lkg_builders, target_branch, release_version):
 
 
 def update_channel_branch(
-    api, https_remote, checkout_dir, product_shortname, channel, revision, short_version
+    api,
+    https_remote,
+    checkout_dir,
+    product_shortname,
+    channel,
+    revision,
+    release_version,
 ):
     """Update channel branch under refs/heads/releases/channels/ to the given
     revision. Note this will not create a new version, but merely keep a note of
@@ -187,8 +203,8 @@ def update_channel_branch(
         checkout_dir (Path): Path to checkout.
         product_shortname (str): Product shortname.
         channel (str): Channel name.
-        revision (str): Revision corresponding to `short_version`.
-        short_version (str): Release version without "releases/" prefix.
+        revision (str): Revision corresponding to `release_version`.
+        release_version (release.ReleaseVersion): Release version.
     """
     product_channel = "-".join((product_shortname, channel))
     channel_branch = "releases/channels/%s" % product_channel
@@ -205,7 +221,7 @@ def update_channel_branch(
             api.git.snap_branch(
                 revision,
                 channel_branch,
-                "%s Snap to %s" % (api.release._COMMIT_MESSAGE_PREFIX, short_version),
+                "%s Snap to %s" % (api.release._COMMIT_MESSAGE_PREFIX, release_version),
                 path=checkout_dir,
                 # Use a unique temporary branch name to avoid collisions between
                 # snaps.
@@ -217,7 +233,7 @@ def update_channel_branch(
             api.git.raw_checkout(ref=revision)
             api.git.commit(
                 message="%s Initialize channel branch %s to %s"
-                % (api.release._COMMIT_MESSAGE_PREFIX, channel_branch, short_version),
+                % (api.release._COMMIT_MESSAGE_PREFIX, channel_branch, release_version),
                 allow_empty=True,
             )
         api.git.push("HEAD:refs/heads/%s" % channel_branch)

@@ -587,8 +587,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             enabled.
           release_branches (str or None): The release branch corresponding to
             the checkout. Passed as a task environment variable.
-          release_version (str or None): The release version that we checked out.
-            Passed as a task environment variable.
+          release_version (release.ReleaseVersion or None): The release version
+            that we checked out.  Passed as a task environment variable.
           test_on_gce (bool): Whether to run shards with device_type=GCE.
           zircon_args (list(str)): Kernel command-line arguments to pass on boot.
           gcem_host (str): The endpoint the GCE Mediator can be found at.
@@ -710,7 +710,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             INPUT_COMMIT_HOST=commit_host,
             RELEASE_BRANCH=release_branch,
             # Used by performance tests.
-            RELEASE_VERSION=release_version,
+            RELEASE_VERSION=str(release_version) if release_version else None,
             # Used by the fuchsia-specific Swarming pre-task hook.
             BOOTSERVER_PATH=(
                 "./" + self.m.path.basename(build_results.tool("bootserver_new"))

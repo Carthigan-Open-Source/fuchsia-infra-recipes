@@ -80,13 +80,13 @@ def RunSteps(api, props):
             ref=revision,
             repo_path=checkout_root,
         )
-        if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
+        if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             api.step.empty(
                 "release version conflict",
                 step_text=(
                     "attempting increment would conflict with existing "
                     "version %s, indicating source revision %s has already moved forward"
-                    % (release_version, revision)
+                    % (release_version.tag_name, revision)
                 ),
                 status=api.step.FAILURE,
             )
@@ -96,7 +96,7 @@ def RunSteps(api, props):
     ) as presentation:
         commit_message = COMMIT_MESSAGE.format(
             prefix=api.release._COMMIT_MESSAGE_PREFIX,
-            version=str(release_version).replace("releases/", ""),
+            version=str(release_version),
             bug=props.bug,
         )
         api.git.commit(
@@ -106,13 +106,13 @@ def RunSteps(api, props):
         )
         api.git.tag(
             step_name="tag release",
-            name=str(release_version),
+            name=str(release_version.tag_name),
         )
         api.git.push(
             step_name="push release",
             refs=[
                 "HEAD:refs/heads/%s" % props.target_branch,
-                "refs/tags/%s" % release_version,
+                "refs/tags/%s" % release_version.tag_name,
             ],
             atomic=True,
             dryrun=props.dryrun,

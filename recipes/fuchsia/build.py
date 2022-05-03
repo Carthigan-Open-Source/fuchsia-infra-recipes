@@ -312,7 +312,7 @@ def postprocess_build(
                     pkg_name=spec.build.assembly_artifacts_cipd_package,
                     pkg_root=tree.root,
                     refs=[cipd_ref] if cipd_ref else None,
-                    metadata=[("version", checkout.release_version)],
+                    metadata=[("version", str(checkout.release_version))],
                     search_tag={"git_revision": checkout.integration_revision},
                 )
             else:
@@ -561,12 +561,9 @@ def resolve_cipd_ref_to_update(api, remote, integration_repo, release_version):
     )
     with api.context(cwd=integration_repo):
         api.git.fetch("origin", refspec=canary_head)
-    canary_release_versions = [
-        str(v).replace("releases/", "")
-        for v in api.release.get_release_versions(
-            ref=canary_head, repo_path=integration_repo
-        )
-    ]
+    canary_release_versions = api.release.get_release_versions(
+        ref=canary_head, repo_path=integration_repo
+    )
     return "latest" if release_version in canary_release_versions else None
 
 

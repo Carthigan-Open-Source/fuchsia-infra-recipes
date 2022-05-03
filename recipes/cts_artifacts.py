@@ -34,7 +34,7 @@ def RunSteps(api, props):
     if ref.startswith("refs/heads/releases/"):
         integration_root = checkout.root_dir.join("integration")
         release_version = api.release.get_current_release_version(integration_root)
-        sdk_id = str(release_version).replace("releases/", "")
+        sdk_id = str(release_version)
         cipd_package_ref = ref[len("refs/heads/releases/") :]
 
     # TODO(87346): This allows us to soft-transition the canary CTS roller from

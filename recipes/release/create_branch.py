@@ -111,12 +111,12 @@ def RunSteps(api, props):
             )
 
         # Assert release version does not yet exist remotely.
-        if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
+        if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(
                 summary_markdown="release version conflict: attempting "
                 "creation would conflict with existing version %s, indicating "
                 "source revision %s has already moved forward"
-                % (release_version, revision),
+                % (release_version.tag_name, revision),
                 status=common_pb2.FAILURE,
             )
 
@@ -134,10 +134,7 @@ def RunSteps(api, props):
             ref=revision, repo_path=integration_root
         )
         if source_version:
-            create_message = "%s (equal to %s)" % (
-                create_message,
-                str(source_version).replace("releases/", ""),
-            )
+            create_message = "%s (equal to %s)" % (create_message, source_version)
 
         if props.incremental_settings_path:
             incremental_settings_path = integration_root.join(
@@ -173,13 +170,13 @@ def RunSteps(api, props):
             allow_empty=True,
             all_files=True,
         )
-        api.git.tag(step_name="tag release", name=str(release_version))
+        api.git.tag(step_name="tag release", name=release_version.tag_name)
         release_revision = api.git.get_hash()
         api.git.push(
             step_name="push release",
             refs=[
                 "HEAD:refs/heads/%s" % props.target_branch,
-                "refs/tags/%s" % release_version,
+                "refs/tags/%s" % release_version.tag_name,
             ],
             atomic=True,
             dryrun=props.dryrun,

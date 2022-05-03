@@ -115,12 +115,12 @@ def RunSteps(api, props):
             ref=branch_revision,
             repo_path=integration_root,
         )
-        if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
+        if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(
                 summary_markdown="release version conflict: attempting "
                 "increment would conflict with existing tag %s, indicating "
                 "branch %s has already moved forward"
-                % (release_version, props.target_branch),
+                % (release_version.tag_name, props.target_branch),
                 status=common_pb2.FAILURE,
             )
 
@@ -287,13 +287,13 @@ def RunSteps(api, props):
             )
         with api.context(infra_steps=True):
             release_revision = api.git.get_hash()
-            api.git.tag(str(release_version), step_name="tag release")
+            api.git.tag(release_version.tag_name, step_name="tag release")
             # Push commit and release version.
             api.git.push(
                 step_name="push release",
                 refs=[
                     "HEAD:refs/heads/%s" % props.target_branch,
-                    "refs/tags/%s" % release_version,
+                    "refs/tags/%s" % release_version.tag_name,
                 ],
                 atomic=True,
                 dryrun=props.dryrun,

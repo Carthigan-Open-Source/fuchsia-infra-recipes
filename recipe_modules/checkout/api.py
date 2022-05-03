@@ -67,7 +67,10 @@ class _CheckoutResults(object):
 
     @property
     def release_version(self):
-        """Release version of checkout if applicable, otherwise None."""
+        """Release version of checkout if applicable, otherwise None.
+
+        Returns a release.ReleaseVersion object.
+        """
         return self._release_version
 
     def project(self, project_name, **kwargs):
@@ -887,10 +890,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                 ref="HEAD",
                 repo_path=path.join("integration"),
             )
-            release_version_str = str(release_version).replace("releases/", "")
             # Fuchsia's buildmon service depends on this property being set.
-            presentation.properties["release_version"] = release_version_str
-        return release_version_str
+            presentation.properties["release_version"] = str(release_version)
+        return release_version
 
     def _get_release_branch(self):
         with self.m.step.nest("resolve release branch") as presentation:

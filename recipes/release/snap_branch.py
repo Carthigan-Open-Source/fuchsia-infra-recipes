@@ -170,7 +170,11 @@ def RunSteps(api, props):
                         summary_markdown="cannot rollback to non-previous "
                         "candidate version: rollback version %s is not a "
                         "previous candidate version of %s's HEAD, %s"
-                        % (rollback_version, props.target_branch, branch_version),
+                        % (
+                            rollback_version.tag_name,
+                            props.target_branch,
+                            branch_version.tag_name,
+                        ),
                         status=common_pb2.FAILURE,
                     )
                 # Resolve the new release version, which is the next candidate
@@ -199,11 +203,12 @@ def RunSteps(api, props):
                     date=api.time.utcnow().date().strftime("%Y%m%d"),
                     repo_path=integration_root,
                 )
-        if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
+        if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(
                 summary_markdown="release version conflict: attempting snap "
                 "would conflict with existing tag %s, indicating source "
-                "revision %s has already moved forward" % (release_version, revision),
+                "revision %s has already moved forward"
+                % (release_version.tag_name, revision),
                 status=common_pb2.FAILURE,
             )
         if props.must_match_milestone:
@@ -234,10 +239,7 @@ def RunSteps(api, props):
             repo_path=integration_root,
         )
         if source_version:
-            snap_message = "%s (equal to %s)" % (
-                snap_message,
-                str(source_version).replace("releases/", ""),
-            )
+            snap_message = "%s (equal to %s)" % (snap_message, source_version)
         # Snap to target revision.
         api.git.snap_branch(
             snap_ref=revision,
@@ -272,13 +274,13 @@ def RunSteps(api, props):
             api.git.commit(step_name="squash petal syncs", amend=True, no_edit=True)
         release_revision = api.git.get_hash()
         # Tag the snap commit.
-        api.git.tag(str(release_version), step_name="tag release")
+        api.git.tag(release_version.tag_name, step_name="tag release")
         # Push commit and release version.
         api.git.push(
             step_name="push release",
             refs=[
                 "HEAD:refs/heads/%s" % props.target_branch,
-                "refs/tags/%s" % release_version,
+                "refs/tags/%s" % release_version.tag_name,
             ],
             atomic=True,
             dryrun=props.dryrun,
