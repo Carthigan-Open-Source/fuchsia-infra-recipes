@@ -62,28 +62,20 @@ def RunSteps(api, props):
     binutils_dir = api.path["start_dir"].join("binutils-gdb")
     gcc_dir = api.path["start_dir"].join("gcc")
 
-    projects = {
-        "binutils-gdb": (BINUTILS_GIT, binutils_dir, BINUTILS_REF),
-        "gcc": (GCC_GIT, gcc_dir, GCC_REF),
-    }
-
-    gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
-        projects[gitiles_commit.project] = (
-            "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project),
-            api.path["start_dir"].join(gitiles_commit.project),
-            gitiles_commit.id,
-        )
-
     _, binutils_revision = api.git_checkout(
-        *projects["binutils-gdb"], step_name="binutils-gdb"
+        repo=BINUTILS_GIT,
+        path=binutils_dir,
+        step_name="binutils-gdb",
+        fallback_ref=BINUTILS_REF,
     )
     binutils_pkgversion = "%s %s" % (
-        projects["binutils-gdb"][0],
+        BINUTILS_GIT,
         binutils_revision,
     )
-    _, gcc_revision = api.git_checkout(*projects["gcc"], step_name="gcc")
-    gcc_pkgversion = "%s %s" % (projects["gcc"][0], gcc_revision)
+    _, gcc_revision = api.git_checkout(
+        repo=GCC_GIT, path=gcc_dir, step_name="gcc", fallback_ref=GCC_REF
+    )
+    gcc_pkgversion = "%s %s" % (GCC_GIT, gcc_revision)
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):

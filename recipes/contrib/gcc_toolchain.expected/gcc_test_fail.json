@@ -447,7 +447,7 @@
       "fetch",
       "--tags",
       "origin",
-      "main"
+      "master"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
