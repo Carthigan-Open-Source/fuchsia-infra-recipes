@@ -42,13 +42,15 @@ def RunSteps(api, props):
     for idx, build in enumerate(props.builds):
         api.artifacts.gcs_bucket = props.artifact_gcs_bucket
         with api.step.nest(build.target):
-            build_results = api.build.with_options(
-                checkout=checkout, fint_params_path=build.fint_params_path
-            )
-
             # Create a unique namespace per-build since we may build and upload
             # more than once.
             api.artifacts.namespace = "%s_%d" % (api.buildbucket_util.id, idx)
+            build_results = api.build.with_options(
+                checkout=checkout,
+                fint_params_path=build.fint_params_path,
+                artifact_gcs_bucket=props.artifact_gcs_bucket,
+                upload_namespace=api.artifacts.namespace,
+            )
             if props.artifact_gcs_bucket:
                 api.artifacts.upload(
                     "upload artifacts",
