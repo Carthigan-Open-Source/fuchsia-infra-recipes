@@ -2702,6 +2702,35 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
+      "up",
+      "-bucket",
+      "fuchsia-artifacts",
+      "-namespace",
+      "8945511751514863184_0",
+      "[START_DIR]/fuchsia/out/not-default"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "arm64.upload artifacts",
+    "timeout": 2700,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_0@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4242,6 +4271,35 @@
     "name": "x64.build.jiri check-clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
+      "up",
+      "-bucket",
+      "fuchsia-artifacts",
+      "-namespace",
+      "8945511751514863184_1",
+      "[START_DIR]/fuchsia/out/not-default"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x64.upload artifacts",
+    "timeout": 2700,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_1@@@"
     ]
   },
   {

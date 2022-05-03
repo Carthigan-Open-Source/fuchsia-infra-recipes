@@ -8,6 +8,7 @@ from PB.recipes.fuchsia.contrib.ffmpeg import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
@@ -38,11 +39,22 @@ def RunSteps(api, props):
 
     # Build and archive for all targets before uploading any to avoid an
     # incomplete upload.
-    for build in props.builds:
+    for idx, build in enumerate(props.builds):
+        api.artifacts.gcs_bucket = props.artifact_gcs_bucket
         with api.step.nest(build.target):
             build_results = api.build.with_options(
                 checkout=checkout, fint_params_path=build.fint_params_path
             )
+
+            # Create a unique namespace per-build since we may build and upload
+            # more than once.
+            api.artifacts.namespace = "%s_%d" % (api.buildbucket_util.id, idx)
+            if props.artifact_gcs_bucket:
+                api.artifacts.upload(
+                    "upload artifacts",
+                    build_results,
+                )
+
             with api.context(infra_steps=True):
                 shared_build_dir = build_results.build_dir.join(
                     "%s-novariant-shared" % build.target
@@ -137,6 +149,7 @@ def GenTests(api):
                     "fint_params_path": "fint_params/ffmpeg-x64.textproto",
                 },
             ],
+            artifact_gcs_bucket="fuchsia-artifacts",
         )
 
     yield (

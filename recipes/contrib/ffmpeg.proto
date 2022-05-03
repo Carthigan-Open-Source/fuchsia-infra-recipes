@@ -29,4 +29,7 @@ message InputProperties {
   }
 
   repeated Build builds = 3;
+
+  // The GCS bucket to upload build artifacts to.
+  string artifact_gcs_bucket = 4;
 }
