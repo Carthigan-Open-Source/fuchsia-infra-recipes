@@ -561,9 +561,12 @@ def resolve_cipd_ref_to_update(api, remote, integration_repo, release_version):
     )
     with api.context(cwd=integration_repo):
         api.git.fetch("origin", refspec=canary_head)
-    canary_release_versions = api.release.get_release_versions(
-        ref=canary_head, repo_path=integration_repo
-    )
+    canary_release_versions = [
+        str(v).replace("releases/", "")
+        for v in api.release.get_release_versions(
+            ref=canary_head, repo_path=integration_repo
+        )
+    ]
     return "latest" if release_version in canary_release_versions else None
 
 
@@ -801,6 +804,17 @@ def GenTests(api):
         )
         + api.release.ref_to_release_version(
             "releases/0.20191018.0.1", nesting="checkout.resolve release version"
+        )
+        + api.step_data(
+            "publish assembly artifacts.get release versions on h3ll0",
+            api.raw_io.stream_output_text(
+                "\n".join(
+                    [
+                        "releases/0.20191018.0.1",
+                        "releases/0.20191018.0.2",
+                    ]
+                )
+            ),
         )
         + api.build.fint_build_artifacts()
     )

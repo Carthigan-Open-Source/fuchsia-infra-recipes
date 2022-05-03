@@ -3095,6 +3095,8 @@
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/assembly-inputs.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/assembly-inputs/core.x64\", \"root\": \"[CLEANUP]/assembly-artifacts_tmp_1\"}",
       "-hash-algo",
       "sha256",
+      "-ref",
+      "latest",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
