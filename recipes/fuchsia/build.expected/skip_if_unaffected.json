@@ -981,14 +981,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "test multipliers",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@multipliers@[]@@@",
-      "@@@STEP_LOG_END@multipliers@@@"
-    ]
-  },
-  {
     "cmd": [
       "git",
       "show",
@@ -1009,13 +1001,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test multipliers.get commit msg",
+    "name": "get commit msg",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
       "@@@STEP_LOG_END@commit message@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test multipliers",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@multipliers@[]@@@",
+      "@@@STEP_LOG_END@multipliers@@@"
     ]
   },
   {

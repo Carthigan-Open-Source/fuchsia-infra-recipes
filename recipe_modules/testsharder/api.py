@@ -324,6 +324,21 @@ class TestsharderApi(recipe_api.RecipeApi):
             for test in tests
         ]
 
+    def should_run_all_tests(self, commit_message):
+        """Extracts the value of the "Run-All-Tests" footer.
+
+        Args:
+          commit_message (str): The commit message in which to search for the footer.
+
+        Returns:
+          True if we Run-All-Tests is set, False if not.
+        """
+        run_all_tests_re = r"(?i)run-all-tests: (true|false)"
+        match = re.search(run_all_tests_re, commit_message, re.MULTILINE)
+        if match and match.group(1).lower() == "true":
+            return True
+        return False
+
     def extract_multipliers(self, commit_message):
         """Extracts the value of the "Multiply/MULTIPLY" footer.
 

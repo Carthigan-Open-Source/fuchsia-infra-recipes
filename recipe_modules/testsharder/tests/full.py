@@ -29,6 +29,7 @@ PROPERTIES = {
 def RunSteps(api, multiplied_tests, disabled_device_types):
     multiplier_unittests(api)
     should_skip_unittests()
+    run_all_tests_unittests(api)
 
     modifiers = [TestModifier(name=t) for t in multiplied_tests]
     modifiers.extend(api.testsharder.affected_test_modifiers(multiplied_tests, 2))
@@ -93,6 +94,37 @@ def should_skip_unittests():
         },
     )
     assert shard2.should_skip
+
+
+def run_all_tests_unittests(api):
+    cases = {
+        """
+        [tag] Arbitrary commit message
+
+        This change should not run all tests.
+        """: False,
+        """
+        [tag] Another random commit
+
+        This change also shouldn't run all tests.
+
+        Run-All-Tests: False
+        """: False,
+        """
+        [tag] Test all the things
+
+        This change should run all tests.
+
+        Run-All-Tests: True
+        """: True,
+    }
+    for commit_msg, want in cases.items():
+        got = api.testsharder.should_run_all_tests(commit_msg)
+        assert got == want, "should_run_all_tests(%s) failed, got %s, want %s" % (
+            commit_msg,
+            got,
+            want,
+        )
 
 
 def multiplier_unittests(api):

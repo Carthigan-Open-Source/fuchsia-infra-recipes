@@ -78,15 +78,18 @@ def RunSteps(api, props):
             api.checkout.GOT_REVISION_PROPERTY
         ] = checkout.integration_revision
 
-    # Load test multipliers before building so we can fail fast if the message is
+    # Load test modifiers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
     multipliers = []
     if bb_input.gerrit_changes and not props.collect_coverage:
+        commit_msg = get_commit_msg(api, bb_input, checkout)
         with api.step.nest("test multipliers") as presentation:
-            multipliers = read_multipliers(api, bb_input, checkout)
+            multipliers = api.testsharder.extract_multipliers(commit_msg)
             presentation.logs["multipliers"] = api.json.dumps(
                 [m.render_to_jsonish() for m in multipliers], indent=2
             )
+        if api.testsharder.should_run_all_tests(commit_msg):
+            spec.test.skip_unaffected_tests = False
 
     # Give SDK subbuilds their own namespaces for upload, so they do not clobber
     # in the case of multiple subbuilds.
@@ -494,14 +497,13 @@ def parent_build_url(api, parent_id):
     )
 
 
-def read_multipliers(api, bb_input, checkout):
-    # Get project dir for gerrit change from source info
+def get_commit_msg(api, bb_input, checkout):
+    """Gets the commit message for a gerrit change from source info."""
     gerrit_change = bb_input.gerrit_changes[0]
     change_remote = "https://%s/%s" % (
         gerrit_change.host.replace("-review", ""),
         gerrit_change.project,
     )
-
     project_dir = None
     for repo in checkout.source_info:
         relpath = repo["relativePath"]
@@ -511,13 +513,11 @@ def read_multipliers(api, bb_input, checkout):
             else:
                 project_dir = checkout.root_dir.join(relpath)
             break
-
     if not project_dir:
-        return []
-
+        return ""
     with api.context(cwd=project_dir):
         commit_msg = api.git.get_commit_message(step_name="get commit msg")
-    return api.testsharder.extract_multipliers(commit_msg)
+    return commit_msg
 
 
 def report_multipliers(api, shards, gerrit_change, build_url):
@@ -787,10 +787,28 @@ def GenTests(api):
         + properties(run_tests=True)
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(
-            "test multipliers.get commit msg",
+            "get commit msg",
             api.raw_io.stream_output_text("Foo\n\nMultiply: foo_tests: 123"),
         )
         + api.step_data("report multiplier shards", retcode=1)
+        + api.post_process(post_process.MustRun, "isolate test orchestration inputs")
+    )
+
+    yield (
+        test(
+            "run_all_tests",
+            tryjob=True,
+            # Values chosen to match source_info so that we trigger the
+            # run-all-tests code path.
+            project="integration",
+            git_repo=integration_remote,
+        )
+        + properties(run_tests=True)
+        + api.build.create_shards(with_multipliers=True)
+        + api.step_data(
+            "get commit msg",
+            api.raw_io.stream_output_text("Foo\n\nRun-All-Tests: True"),
+        )
         + api.post_process(post_process.MustRun, "isolate test orchestration inputs")
     )
 
