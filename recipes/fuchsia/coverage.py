@@ -497,7 +497,7 @@ def process_coverage(
         )
     finally:
         coverage_report_step = api.step.empty("coverage report")
-        link = api.gsutil._http_url(
+        link = api.gsutil.http_url(
             gcs_bucket,
             api.gsutil.join(
                 dst, api.path.relpath(llvm_output_dir, output_dir), COVERAGE_REPORT_NAME

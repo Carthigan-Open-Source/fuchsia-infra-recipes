@@ -4877,7 +4877,8 @@
       "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
-      "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@"
+      "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/affected%3Afuchsia-0002/810/snapshot.zip@@@"
     ]
   },
   {
@@ -4916,7 +4917,8 @@
       "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
-      "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@"
+      "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@"
     ]
   },
   {
@@ -4981,6 +4983,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0003/910/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -5051,6 +5054,7 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/affected%3Afuchsia-0000/610/snapshot.zip@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -5115,7 +5119,8 @@
       "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
-      "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@"
+      "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
+      "@@@STEP_LINK@view snapshot in fsv@http://go/fsv?from=https://storage.cloud.google.com/fuchsia-artifacts/builds/8945511751514863184/fuchsia-0001/710/snapshot.zip@@@"
     ]
   },
   {

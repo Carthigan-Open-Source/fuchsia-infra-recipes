@@ -49,7 +49,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         return self.upload(
             bucket=bucket,
             src=source,
-            dst=self._namespaced_gcs_path(namespace, subpath),
+            dst=self.namespaced_gcs_path(subpath, namespace),
             metadata=metadata,
             no_clobber=no_clobber,
             unauthenticated_url=unauthenticated_url,
@@ -82,7 +82,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         return func(
             bucket=bucket,
             src=source,
-            dst=self._namespaced_gcs_path(namespace, subpath),
+            dst=self.namespaced_gcs_path(subpath, namespace),
             recursive=True,
             multithreaded=True,
             no_clobber=True,
@@ -90,11 +90,12 @@ class GSUtilApi(recipe_api.RecipeApi):
             **kwargs
         )
 
-    def _namespaced_gcs_path(self, namespace, relative_path):
-        namespace = namespace or self.m.buildbucket_util.id
+    def namespaced_gcs_path(self, relative_path, namespace=None):
+        if not namespace:
+            namespace = self.m.buildbucket_util.id
         return "builds/%s/%s" % (namespace, relative_path)
 
-    def _http_url(self, bucket, dest, unauthenticated_url=False):
+    def http_url(self, bucket, dest, unauthenticated_url=False):
         if unauthenticated_url:
             base = "https://storage.googleapis.com/%s/%s"
         else:
@@ -111,7 +112,7 @@ class GSUtilApi(recipe_api.RecipeApi):
     def namespaced_directory_url(self, bucket, subpath="", namespace=None):
         return self._directory_listing_url(
             bucket,
-            self._namespaced_gcs_path(namespace, subpath),
+            self.namespaced_gcs_path(subpath, namespace),
         )
 
     @staticmethod
@@ -187,7 +188,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         else:
             step = self._run(*args, **kwargs)
         if link_name:
-            link_url = self._http_url(
+            link_url = self.http_url(
                 bucket, dst, unauthenticated_url=unauthenticated_url
             )
             step.presentation.links[link_name] = link_url
@@ -240,7 +241,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         )
         step = self._run(*args, **kwargs)
         if link_name:
-            step.presentation.links[link_name] = self._http_url(
+            step.presentation.links[link_name] = self.http_url(
                 dst_bucket, dst, unauthenticated_url=unauthenticated_url
             )
         return step

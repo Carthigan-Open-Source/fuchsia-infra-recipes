@@ -143,6 +143,19 @@ class FuchsiaTestResults(object):
                 flaked_tests.extend(tests)
         return flaked_tests
 
+    @property
+    def snapshot_path(self):
+        """Returns the snapshot.zip path."""
+        snapshot_zip = self.results_dir.join(self._api.testing_requests.SNAPSHOT_NAME)
+        if self._api.path.exists(snapshot_zip):
+            return snapshot_zip
+        return None  # pragma: no cover
+
+    @property
+    def gcs_namespace_path(self):
+        """Subpath to which test output files will be uploaded in GCS."""
+        return "%s/%s" % (self._shard_name, self.swarming_task_id)
+
     def _separate_tests_by_result(self):
         """Separates entries in |self._outputs| into maps based on test result.
 
@@ -346,7 +359,7 @@ class FuchsiaTestResults(object):
             source=upload_dir,
             bucket=gcs_bucket,
             # Namespace to avoid collision across shards and attempts.
-            subpath="%s/%s" % (self._shard_name, self.swarming_task_id),
+            subpath=self.gcs_namespace_path,
             # Internal gsutil retries of transient failures can cause rsync to
             # fail when run by a service account that doesn't have permission
             # to delete objects.
@@ -642,13 +655,29 @@ class Task(swarming_retry_api.TriggeredTask):
             if attempt.result and attempt.result.duration_secs:
                 presentation.step_text = nice_duration(attempt.result.duration_secs)
 
-            presentation.presentation.links["swarming task"] = attempt.task_ui_link
+            presentation.links["swarming task"] = attempt.task_ui_link
             if attempt.task_outputs_link:
                 presentation.links["task outputs"] = attempt.task_outputs_link
             if attempt.bot_ui_link:
-                presentation.presentation.links[
-                    "bot %s" % attempt.bot_id
-                ] = attempt.bot_ui_link
+                presentation.links["bot %s" % attempt.bot_id] = attempt.bot_ui_link
+
+            if attempt.test_results and attempt.test_results.snapshot_path:
+                snapshot_gcs_url = self._api.gsutil.http_url(
+                    # TODO(olivernewman): Plumb through `artifact_gcs_bucket`
+                    # instead of assuming the snapshot is uploaded to the same
+                    # bucket as `api.artifacts.gcs_bucket`.
+                    bucket=self._api.artifacts.gcs_bucket,
+                    dest=self._api.gsutil.namespaced_gcs_path(
+                        "%s/%s"
+                        % (
+                            attempt.test_results.gcs_namespace_path,
+                            self._api.testing_requests.SNAPSHOT_NAME,
+                        ),
+                    ),
+                )
+                presentation.links["view snapshot in fsv"] = (
+                    "http://go/fsv?from=%s" % snapshot_gcs_url
+                )
 
             if attempt.failure_reason:
                 presentation.step_summary_text = attempt.failure_reason
