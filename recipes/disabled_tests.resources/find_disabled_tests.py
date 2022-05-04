@@ -20,6 +20,7 @@ import re
 RUST_EXT = ".rs"
 DART_EXT = ".dart"
 BUILD_EXT = ".gn"
+C_EXT = ".cc"
 TODO_ENABLE = re.compile(r"^\/\/ TODO.*(enable|disable).*test.*")
 FXB_REGEX = re.compile(r"fxb.*\/(\d+)")
 
@@ -35,7 +36,7 @@ def main():
         dirs[:] = [d for d in dirs if d not in exclude]
         for filename in files:
             fname = os.path.join(dirpath, filename)
-            if fname.endswith((RUST_EXT, DART_EXT, BUILD_EXT)):
+            if fname.endswith((RUST_EXT, DART_EXT, BUILD_EXT, C_EXT)):
                 find_disabled_tests(fname, disabled_tests, curpath)
 
     with open(tmp_json, "w") as f:
