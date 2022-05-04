@@ -37,7 +37,7 @@ BINUTILS_GIT = "https://gnu.googlesource.com/binutils-gdb"
 BINUTILS_REF = "refs/heads/master"
 
 GCC_GIT = "https://gnu.googlesource.com/gcc"
-GCC_REF = "refs/heads/releases/gcc-11"
+GCC_REF = "refs/heads/releases/gcc-12"
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.

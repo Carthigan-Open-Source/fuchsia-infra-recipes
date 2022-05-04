@@ -1028,7 +1028,7 @@
       "fetch",
       "--tags",
       "origin",
-      "releases/gcc-11"
+      "releases/gcc-12"
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
