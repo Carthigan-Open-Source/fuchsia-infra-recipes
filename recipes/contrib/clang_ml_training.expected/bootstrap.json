@@ -446,8 +446,7 @@
       "git",
       "fetch",
       "--tags",
-      "origin",
-      "main"
+      "origin"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
     "infra_step": true,
@@ -474,7 +473,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "b7c63499e4f845a2f083b0426b2e5ced6ff45341"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
     "infra_step": true,
@@ -2267,7 +2266,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "field: \"value\"gn_args: \"clang_embed_bitcode = true\"\ngn_args: \"clang_ml_inliner = false\"\n",
+      "field: \"value\"include_default_ninja_target: true\ngn_args: \"clang_embed_bitcode = true\"\ngn_args: \"clang_ml_inliner = false\"\n",
       "[START_DIR]/fuchsia/specs/clang-ml-training-arm64.fint.textproto"
     ],
     "infra_step": true,
@@ -2286,7 +2285,8 @@
     "name": "corpus.arm64.write fint params",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@field: \"value\"gn_args: \"clang_embed_bitcode = true\"@@@",
+      "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@field: \"value\"include_default_ninja_target: true@@@",
+      "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@gn_args: \"clang_embed_bitcode = true\"@@@",
       "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@gn_args: \"clang_ml_inliner = false\"@@@",
       "@@@STEP_LOG_END@clang-ml-training-arm64.fint.textproto@@@"
     ]
@@ -4146,7 +4146,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "field: \"value\"gn_args: \"clang_embed_bitcode = true\"\ngn_args: \"clang_ml_inliner = false\"\n",
+      "field: \"value\"include_default_ninja_target: true\ngn_args: \"clang_embed_bitcode = true\"\ngn_args: \"clang_ml_inliner = false\"\n",
       "[START_DIR]/fuchsia/specs/clang-ml-training-x64.fint.textproto"
     ],
     "infra_step": true,
@@ -4165,7 +4165,8 @@
     "name": "corpus.x64.write fint params",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@field: \"value\"gn_args: \"clang_embed_bitcode = true\"@@@",
+      "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@field: \"value\"include_default_ninja_target: true@@@",
+      "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@gn_args: \"clang_embed_bitcode = true\"@@@",
       "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@gn_args: \"clang_ml_inliner = false\"@@@",
       "@@@STEP_LOG_END@clang-ml-training-x64.fint.textproto@@@"
     ]
@@ -5600,7 +5601,7 @@
       "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
       "--data_path=[START_DIR]/corpus",
       "--output_path=[START_DIR]/default_trace",
-      "--compile_task=inlining",
+      "--gin_files=[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
       "--gin_bindings=clang_path='[START_DIR]/clang/bin/clang'",
       "--gin_bindings=llvm_size_path='[START_DIR]/clang/bin/llvm-size'",
       "--sampling_rate=0.2"

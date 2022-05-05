@@ -446,8 +446,7 @@
       "git",
       "fetch",
       "--tags",
-      "origin",
-      "main"
+      "origin"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
     "infra_step": true,
@@ -474,7 +473,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "b7c63499e4f845a2f083b0426b2e5ced6ff45341"
     ],
     "cwd": "[START_DIR]/github-google-ml-compiler-opt",
     "infra_step": true,

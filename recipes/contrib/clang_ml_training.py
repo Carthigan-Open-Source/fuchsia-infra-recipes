@@ -51,8 +51,7 @@ def RunSteps(api, props):
 
     ml_compiler_opt_dir, _ = api.git_checkout(
         "https://github.com/google/ml-compiler-opt",
-        fallback_ref="2ba448732b5c9aa9ed221ac70a0009293651701e",
-        ignore_build_input=True,
+        revision="b7c63499e4f845a2f083b0426b2e5ced6ff45341",
     )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
@@ -276,6 +275,7 @@ def RunSteps(api, props):
                         checkout.root_dir.join(fint_params_path),
                         test_data='field: "value"',
                     )
+                    fint_params += "include_default_ninja_target: true\n"
                     fint_params += 'gn_args: "clang_embed_bitcode = true"\n'
                     fint_params += 'gn_args: "clang_ml_inliner = false"\n'
                     api.file.write_text(
@@ -345,7 +345,13 @@ def RunSteps(api, props):
                     compiler_opt_dir.join("tools", "generate_default_trace.py"),
                     "--data_path=%s" % corpus_dir,
                     "--output_path=%s" % default_trace_dir,
-                    "--compile_task=inlining",
+                    "--gin_files=%s"
+                    % compiler_opt_dir.join(
+                        "rl",
+                        "inlining",
+                        "gin_configs",
+                        "common.gin",
+                    ),
                     "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
                     "--gin_bindings=llvm_size_path='%s'"
                     % clang_dir.join("bin", "llvm-size"),
