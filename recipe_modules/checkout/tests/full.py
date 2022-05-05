@@ -4,6 +4,7 @@
 
 from google.protobuf import json_format as jsonpb
 
+from recipe_engine import post_process
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
@@ -340,6 +341,20 @@ def GenTests(api):
             ]
         )
         + api.step_data("checkout.jiri project foo", api.json.output([]))
+    )
+
+    # We want to be able to run tryjobs on integration CLs to test property
+    # changes, which take effect via recipe_bootstrap even when the integration
+    # repo isn't included in the checkout.
+    yield (
+        api.buildbucket_util.test(
+            "ignore_patch_for_nonexistent_integration_project",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.checkout.source_info(source_info)
+        + api.step_data("checkout.jiri project", api.json.output([]))
+        + api.post_process(post_process.MustRun, "checkout.skipping patch")
     )
 
     yield (

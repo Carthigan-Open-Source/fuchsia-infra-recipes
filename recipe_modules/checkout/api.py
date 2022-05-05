@@ -626,25 +626,44 @@ class CheckoutApi(recipe_api.RecipeApi):
                 gc=True,
             )
 
+        successful_patches = []
         for p in patches:
             is_manifest_patch = project == p["project"]
             # Failures in pulling down patches and rebasing are likely not
             # infra-related. If we got here, we're already able to talk to Gerrit
             # successfully, so any errors are likely merge conflicts.
             with self.m.context(infra_steps=False):
-                patch_base_revision = self._apply_patch(
-                    path,
-                    p["ref"],
-                    p["project"],
-                    gerrit_change,
-                    change_details,
-                    is_manifest_patch,
-                    timeout_secs,
-                )
+                try:
+                    patch_base_revision = self._apply_patch(
+                        path,
+                        p["ref"],
+                        p["project"],
+                        gerrit_change,
+                        change_details,
+                        is_manifest_patch,
+                        timeout_secs,
+                    )
+                except self.m.jiri.NoSuchProjectError as e:
+                    # Hack to support running tryjobs on infra config changes
+                    # even when the tryjob's checkout doesn't include the
+                    # integration repo.
+                    if p["project"] == "integration":
+                        self.m.step.empty("skipping patch", step_text=str(e))
+                        continue
+                    # Aside from the integration repo, there isn't a reason to
+                    # run tryjobs on repos that aren't included in the checkout.
+                    # So we should fail the build to notify the user that the
+                    # tryjob will not actually test their change.
+                    raise
                 # Emit the revision that we rebased the patch change on top of,
                 # which will always be head of the patch's target branch at this
                 # moment in time.
                 p["base_revision"] = patch_base_revision
+                successful_patches.append(p)
+
+        # We should only emit metadata for projects that we successfully
+        # patched.
+        patches = successful_patches
 
         # Run hooks and fetch CIPD packages separately from `jiri update` to get
         # timing information. We want to fetch packages only *after* any gerrit
