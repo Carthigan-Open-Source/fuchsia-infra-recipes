@@ -588,7 +588,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build_tmp_1/foo/bar\": [\"[CLEANUP]/fuchsia/tools/foo_tmp_1/package_path/foo/bar\"]}"
+      "{\"[CLEANUP]/build_tmp_1/foo/bar\": [\"[CLEANUP]/cipd_tmp_1/package_path/foo/bar\"]}"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
@@ -656,7 +656,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/tools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/foo\", \"root\": \"[CLEANUP]/fuchsia/tools/foo_tmp_1\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/tools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/foo\", \"root\": \"[CLEANUP]/cipd_tmp_1\"}",
       "-hash-algo",
       "sha256",
       "-ref",

@@ -143,7 +143,7 @@ def RunSteps(api, props):
 def cipd_upload_from_manifest(
     api, cipd_package, cipd_manifest, build_dir, repository, git_revision
 ):
-    tree = api.file.symlink_tree(api.path.mkdtemp(cipd_package))
+    tree = api.file.symlink_tree(api.path.mkdtemp("cipd"))
     for f in cipd_manifest.files:
         # We should generally not be uploading artifacts from outside the build
         # directory, in order to ensure everything flows through the
