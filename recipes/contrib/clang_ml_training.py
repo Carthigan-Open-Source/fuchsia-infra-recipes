@@ -134,7 +134,7 @@ def RunSteps(api, props):
             pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux",
-                "cRfnTYaepVtGDfQL7T9Y-ma4NvFkOY_8Sxs16dzh4_UC",
+                "vHxe_R1lXUJSZIw_71GEfm0b6DgPj6mr9zhFHucO2o0C",
                 "linux",
             )
             pkgs.add_package(
@@ -196,7 +196,6 @@ def RunSteps(api, props):
                     "-DLLVM_STATIC_LINK_CXX_STDLIB=OFF",
                     "-DLLVM_ENABLE_LIBCXX=OFF",
                     # TODO: Remove this once we switch to TFLite.
-                    "-DLLVM_TEMPORARILY_ALLOW_OLD_TOOLCHAIN=ON",
                     "-DCMAKE_CXX_FLAGS=-stdlib=libstdc++",
                     "-DCMAKE_SHARED_LINKER_FLAGS=-stdlib=libstdc++",
                     "-DCMAKE_MODULE_LINKER_FLAGS=-stdlib=libstdc++",
