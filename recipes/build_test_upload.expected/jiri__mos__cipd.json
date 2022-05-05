@@ -574,8 +574,8 @@
       "@@@STEP_LOG_LINE@proto.output@{@@@",
       "@@@STEP_LOG_LINE@proto.output@  \"files\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@    {@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"dest\": \"package_path/foo/bar\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"source\": \"foo/bar\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@      \"dest\": \"package/foobar\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@      \"source\": \"local/foo/bar\"@@@",
       "@@@STEP_LOG_LINE@proto.output@    }@@@",
       "@@@STEP_LOG_LINE@proto.output@  ]@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
@@ -588,7 +588,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build_tmp_1/foo/bar\": [\"[CLEANUP]/cipd_tmp_1/package_path/foo/bar\"]}"
+      "{\"[CLEANUP]/build_tmp_1/local/foo/bar\": [\"[CLEANUP]/cipd_tmp_1/package/foobar\"]}"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,

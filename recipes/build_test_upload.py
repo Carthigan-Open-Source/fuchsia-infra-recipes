@@ -161,6 +161,13 @@ def cipd_upload_from_manifest(
 
     tree.create_links("create symlinks")
 
+    # Tryjobs should never upload to CIPD. We don't want to completely skip
+    # reading the manifest in case of a tryjob because it's useful to check that
+    # the manifest is valid in CQ.
+    if api.buildbucket_util.is_tryjob:
+        api.step.empty("dry run, skipping upload")
+        return
+
     api.cipd_util.upload_package(
         cipd_package,
         tree.root,
@@ -192,6 +199,18 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(jsonpb.ParseDict(props, InputProperties()))
 
+    def cipd_manifest_data(files=None):
+        if not files:
+            files = {"local/foo/bar": "package/foobar"}
+        return api.proto.output(
+            CIPDUploadManifest(
+                files=[
+                    CIPDUploadManifest.FileToUpload(source=k, dest=v)
+                    for k, v in files.items()
+                ]
+            )
+        )
+
     yield (
         api.buildbucket_util.test("fxt_tests", git_repo=default_remote)
         + properties(
@@ -220,21 +239,17 @@ def GenTests(api):
         )
         + api.step_data(
             "cipd upload fuchsia/tools/foo.generate cipd manifest",
-            stdout=api.proto.output(
-                CIPDUploadManifest(
-                    files=[
-                        CIPDUploadManifest.FileToUpload(
-                            source="foo/bar", dest="package_path/foo/bar"
-                        )
-                    ]
-                )
-            ),
+            stdout=cipd_manifest_data(),
         )
     )
 
     yield (
         api.buildbucket_util.test(
-            "invalid_cipd_upload", git_repo=default_remote, status="failure"
+            "invalid_cipd_upload",
+            git_repo=default_remote,
+            # The manifest should be validated even in presubmit.
+            tryjob=True,
+            status="failure",
         )
         + properties(
             cipd_manifest_commands=[
@@ -246,16 +261,27 @@ def GenTests(api):
         )
         + api.step_data(
             "cipd upload fuchsia/tools/foo.generate cipd manifest",
-            stdout=api.proto.output(
-                CIPDUploadManifest(
-                    files=[
-                        CIPDUploadManifest.FileToUpload(
-                            # Paths outside the build directory are disallowed.
-                            source="foo/../../checkout-path",
-                            dest="package_path/foo/bar",
-                        )
-                    ]
-                )
+            stdout=cipd_manifest_data(
+                # Paths outside the build directory are disallowed.
+                {"foo/../../checkout-path": "package_path/foo/bar"}
             ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cipd_upload_tryjob", git_repo=default_remote, tryjob=True
+        )
+        + properties(
+            cipd_manifest_commands=[
+                {
+                    "command": {"path": "scripts/emit_cipd_manifest.sh"},
+                    "package": "fuchsia/tools/foo",
+                }
+            ],
+        )
+        + api.step_data(
+            "cipd upload fuchsia/tools/foo.generate cipd manifest",
+            stdout=cipd_manifest_data(),
         )
     )
