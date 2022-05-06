@@ -26,6 +26,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/dpi",
@@ -33,7 +34,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/proto",
@@ -143,14 +143,14 @@ def RunSteps(api, props):
 def cipd_upload_from_manifest(
     api, cipd_package, cipd_manifest, build_dir, repository, git_revision
 ):
-    tree = api.file.symlink_tree(api.path.mkdtemp("cipd"))
+    tree = api.cas_util.hardlink_tree(api.path.mkdtemp("cipd"))
     for f in cipd_manifest.files:
         # We should generally not be uploading artifacts from outside the build
         # directory, in order to ensure everything flows through the
         # checkout->build->upload pipeline. So disallow uploading files from
         # outside the build directory.
         #
-        # Symlinks to files outside the build directory are still allowed.
+        # Links to files outside the build directory are still allowed.
         if ".." in f.source.split("/"):
             raise api.step.StepFailure(
                 "CIPD upload file source must within the build directory: %s" % f.source
@@ -159,7 +159,7 @@ def cipd_upload_from_manifest(
         abs_dest = tree.root.join(*f.dest.split("/"))
         tree.register_link(abs_source, linkname=abs_dest)
 
-    tree.create_links("create symlinks")
+    tree.create_links("create hardlinks")
 
     # Tryjobs should never upload to CIPD. We don't want to completely skip
     # reading the manifest in case of a tryjob because it's useful to check that

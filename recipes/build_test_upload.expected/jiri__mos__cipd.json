@@ -586,7 +586,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
       "{\"[CLEANUP]/build_tmp_1/local/foo/bar\": [\"[CLEANUP]/cipd_tmp_1/package/foobar\"]}"
     ],
@@ -604,7 +604,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd upload fuchsia/tools/foo.create symlinks",
+    "name": "cipd upload fuchsia/tools/foo.create hardlinks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
