@@ -7,5 +7,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/file",
+    "recipe_engine/futures",
     "recipe_engine/step",
 ]

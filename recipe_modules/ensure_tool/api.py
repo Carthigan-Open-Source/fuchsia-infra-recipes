@@ -10,6 +10,14 @@ from PB.infra.tool_metadata import ToolMetadata
 class EnsureToolApi(recipe_api.RecipeApi):
     """APIs for ensuring prebuilt tools are fetched."""
 
+    def __init__(self, **kwargs):
+        super(EnsureToolApi, self).__init__(**kwargs)
+        self._installed_tools = {}
+        self._lock = None
+
+    def initialize(self):
+        self._lock = self.m.futures.make_bounded_semaphore()
+
     def get_tool_metadata(self, tool_name, manifest_path):
         """
         Read a tool manifest and return its path and version.
@@ -69,10 +77,17 @@ class EnsureToolApi(recipe_api.RecipeApi):
         Returns:
             Path: Path to tool.
         """
-        with self.m.step.nest("ensure %s" % tool_name):
-            tool_metadata = self.get_tool_metadata(tool_name, manifest_path)
-            return self.m.cipd.ensure_tool(
-                tool_metadata.path,
-                tool_metadata.version,
-                executable_path=executable_path,
-            )
+
+        cache_key = (tool_name, manifest_path)
+
+        with self._lock:
+            if cache_key not in self._installed_tools:
+                with self.m.step.nest("ensure %s" % tool_name):
+                    tool_metadata = self.get_tool_metadata(tool_name, manifest_path)
+                    self._installed_tools[cache_key] = self.m.cipd.ensure_tool(
+                        tool_metadata.path,
+                        tool_metadata.version,
+                        executable_path=executable_path,
+                    )
+
+        return self._installed_tools[cache_key]
