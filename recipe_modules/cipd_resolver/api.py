@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class CipdResolverApi(recipe_api.RecipeApi):
     """API for finding common tags from a list of CIPD packages."""
@@ -36,7 +34,7 @@ class CipdResolverApi(recipe_api.RecipeApi):
         # summary_markdown.
         return self._run(step_name, args, stdout=self.m.json.output()).stdout or []
 
-    @cached_property
+    @property
     def _cipd_resolver_tool(self):
         return self.m.ensure_tool("cipd-resolver", self.resource("tool_manifest.json"))
 

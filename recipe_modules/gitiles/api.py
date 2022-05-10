@@ -7,8 +7,6 @@ import datetime
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
@@ -53,7 +51,7 @@ class GitilesApi(recipe_api.RecipeApi):
         step_result = self.m.url.get_text(url=url, **kwargs)
         return base64.b64decode(step_result.output)
 
-    @cached_property
+    @property
     def _gitiles_path(self):
         return self.m.ensure_tool("gitiles", self.resource("tool_manifest.json"))
 

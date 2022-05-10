@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class DebugSymbolsApi(recipe_api.RecipeApi):
     """APIs for fetching and uploading debug symbols."""
@@ -52,6 +50,6 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
                 args.extend(build_id_dirs)
                 self.m.step(bucket, args)
 
-    @cached_property
+    @property
     def _debugsyms_tool(self):
         return self.m.ensure_tool("debugsyms", self.resource("tool_manifest.json"))

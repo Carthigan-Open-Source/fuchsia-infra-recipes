@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class LKGApi(recipe_api.RecipeApi):
     """APIs for retrieving last-known-good entities."""
@@ -68,6 +66,6 @@ class LKGApi(recipe_api.RecipeApi):
             step_test_data=step_test_data,
         )
 
-    @cached_property
+    @property
     def _lkg_tool(self):
         return self.m.ensure_tool("lkg", self.resource("tool_manifest.json"))

@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class BinarySizeApi(recipe_api.RecipeApi):
     """APIs for checking and diffing binary sizes."""
@@ -111,7 +109,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
         )
         return diff
 
-    @cached_property
+    @property
     def _size_check_tool(self):
         return self.m.ensure_tool(
             "size_check", self.resource("size_check/tool_manifest.json")
@@ -120,7 +118,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
     def _run_size_check(self, step_name, args, **kwargs):
         return self.m.step(step_name, [self._size_check_tool] + args, **kwargs)
 
-    @cached_property
+    @property
     def _size_diff_tool(self):
         return self.m.ensure_tool(
             "size_diff", self.resource("size_diff/tool_manifest.json")

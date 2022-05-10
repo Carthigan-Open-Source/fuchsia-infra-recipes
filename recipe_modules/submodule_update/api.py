@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class SubmoduleUpdateApi(recipe_api.RecipeApi):
     """APIs for updating submodules across projects."""
@@ -57,7 +55,7 @@ class SubmoduleUpdateApi(recipe_api.RecipeApi):
         ]
         return self._run(step_name, args).json.output
 
-    @cached_property
+    @property
     def _submodule_update_tool(self):
         return self.m.ensure_tool(
             "submodule_update", self.resource("tool_manifest.json")

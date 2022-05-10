@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class JiriApi(recipe_api.RecipeApi):
     """JiriApi provides support for Jiri managed checkouts."""
@@ -38,7 +36,7 @@ class JiriApi(recipe_api.RecipeApi):
         # Flags added to all jiri commands.
         return ["-vv", "-time", "-j=%d" % self.m.platform.cpu_count]
 
-    @cached_property
+    @property
     def jiri(self):
         return self.m.ensure_tool("jiri", self.resource("tool_manifest.json"))
 

@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class PublishApi(recipe_api.RecipeApi):
     """APIs for publishing releases."""
@@ -63,7 +61,7 @@ class PublishApi(recipe_api.RecipeApi):
         step = self._run(step_name, args, **kwargs)
         return step
 
-    @cached_property
+    @property
     def _publish_tool(self):
         return self.m.ensure_tool("publish", self.resource("tool_manifest.json"))
 

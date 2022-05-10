@@ -6,7 +6,7 @@ import json
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -375,6 +375,6 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         ] + args
         return self.m.step(step_name, cmd, infra_step=infra_step)
 
-    @cached_property
+    @property
     def _presubmit_util_tool(self):
         return self.m.ensure_tool("cl-util", self.resource("tool_manifest.json"))

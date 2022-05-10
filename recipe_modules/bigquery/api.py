@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class BigQueryApi(recipe_api.RecipeApi):
     """APIs for BigQuery."""
@@ -36,7 +34,7 @@ class BigQueryApi(recipe_api.RecipeApi):
         step.presentation.logs["query"] = sql
         return step
 
-    @cached_property
+    @property
     def _bigquery_tool(self):
         return self.m.ensure_tool("bigquery", self.resource("tool_manifest.json"))
 

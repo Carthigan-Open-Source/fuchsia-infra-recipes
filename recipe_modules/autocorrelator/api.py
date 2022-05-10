@@ -6,7 +6,7 @@ import contextlib
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 
@@ -293,6 +293,6 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             step_name, [self._autocorrelator_tool] + args, infra_step=True
         )
 
-    @cached_property
+    @property
     def _autocorrelator_tool(self):
         return self.m.ensure_tool("autocorrelator", self.resource("tool_manifest.json"))

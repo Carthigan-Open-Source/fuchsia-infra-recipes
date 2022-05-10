@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 from PB.recipe_modules.fuchsia.fxt.options import Options
 
 
@@ -159,6 +157,6 @@ class FxtApi(recipe_api.RecipeApi):
             cmd.append("-use-staging-host")
         return self.m.step(step_name, cmd, **kwargs)
 
-    @cached_property
+    @property
     def _fxt_client(self):
         return self.m.ensure_tool("fxt", self.resource("tool_manifest.json"))

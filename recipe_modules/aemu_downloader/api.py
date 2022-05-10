@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 # Service account used to obtain OAuth for accessing Android build service.
 # We use LUCI Auth Impersonation go/luci-authorization#service-accounts-impersonation
@@ -85,13 +83,13 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
         step = self._run(step_name, args, **kwargs)
         return step
 
-    @cached_property
+    @property
     def _aemu_downloader_tool(self):
         return self.m.ensure_tool(
             "aemu", self.resource("aemu_downloader/tool_manifest.json")
         )
 
-    @cached_property
+    @property
     def _luci_auth(self):
         return self.m.ensure_tool(
             "luci-auth", self.resource("luci_auth/tool_manifest.json")

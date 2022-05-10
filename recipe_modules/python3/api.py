@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class Python3Api(recipe_api.RecipeApi):
     """API for running scripts with python3."""
@@ -27,7 +25,7 @@ class Python3Api(recipe_api.RecipeApi):
         cmd.extend(args)
         return self.m.step(name, cmd, **kwargs)
 
-    @cached_property
+    @property
     def _python3_path(self):
         exe_name = "bin/python3"
         if self.m.platform.is_win:

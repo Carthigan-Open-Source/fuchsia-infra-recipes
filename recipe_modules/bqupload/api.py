@@ -4,13 +4,11 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class BquploadApi(recipe_api.RecipeApi):
     """BquploadApi provides support for BigQuery upload."""
 
-    @cached_property
+    @property
     def _bqupload_tool(self):
         return self.m.ensure_tool("bqupload", self.resource("tool_manifest.json"))
 

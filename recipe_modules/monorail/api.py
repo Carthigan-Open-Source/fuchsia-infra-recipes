@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class MonorailApi(recipe_api.RecipeApi):
     """APIs for Monorail."""
@@ -42,6 +40,6 @@ class MonorailApi(recipe_api.RecipeApi):
         step.presentation.links["monorail link"] = link
         return link
 
-    @cached_property
+    @property
     def _monorail_tool(self):
         return self.m.ensure_tool("monorail", self.resource("tool_manifest.json"))

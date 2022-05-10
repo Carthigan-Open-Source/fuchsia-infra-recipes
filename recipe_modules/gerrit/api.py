@@ -46,7 +46,7 @@ class GerritApi(recipe_api.RecipeApi):
         )
         return url, ref
 
-    @cached_property
+    @property
     def _gerrit_path(self):
         return self.m.ensure_tool("gerrit", self.resource("tool_manifest.json"))
 

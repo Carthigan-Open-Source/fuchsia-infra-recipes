@@ -7,7 +7,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/ensure_tool",
-    "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/raw_io",

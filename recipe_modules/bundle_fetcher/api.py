@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class BundleFetcherApi(recipe_api.RecipeApi):
     """APIs for interacting with the bundle_fetcher tool."""
@@ -16,7 +14,7 @@ class BundleFetcherApi(recipe_api.RecipeApi):
             name, [self._bundle_fetcher_path] + list(args or []), **kwargs
         )
 
-    @cached_property
+    @property
     def _bundle_fetcher_path(self):
         # Built as "tools/bundle_fetcher:host" via the host_prebuilts-x64-foo
         # builders.

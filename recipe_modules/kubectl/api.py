@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class KubectlApi(recipe_api.RecipeApi):
     """Provides steps to connect and run Kubectl images."""
@@ -26,7 +24,7 @@ class KubectlApi(recipe_api.RecipeApi):
         step_name = kwargs.pop("step_name", "kubectl %s" % args[0])
         return self.m.step(step_name, cmd + list(args), **kwargs)
 
-    @cached_property
+    @property
     def _kubectl_executable(self):
         self.m.gcloud.patch_gcloud_invoker()
         return self.m.ensure_tool("kubectl", self.resource("tool_manifest.json"))

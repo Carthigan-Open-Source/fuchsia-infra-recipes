@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 from PB.recipe_modules.fuchsia.dpi.options import DPIUploadOptions
 
 SCOPES = [
@@ -71,7 +69,7 @@ class DpiAPI(recipe_api.RecipeApi):
         ]
         return self._run(step_name, args)
 
-    @cached_property
+    @property
     def _dpi_tool(self):
         return self.m.ensure_tool("dpi", self.resource("tool_manifest.json"))
 

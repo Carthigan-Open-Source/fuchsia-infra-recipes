@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class BuildSetLookupApi(recipe_api.RecipeApi):
     """APIs for retrieving the build ID for a given buildset and builder ID."""
@@ -68,6 +66,6 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                         )
                 return step.stdout
 
-    @cached_property
+    @property
     def _buildsetlookup_client(self):
         return self.m.ensure_tool("buildsetlookup", self.resource("tool_manifest.json"))

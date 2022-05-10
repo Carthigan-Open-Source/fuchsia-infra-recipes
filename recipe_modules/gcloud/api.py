@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class GCloudApi(recipe_api.RecipeApi):
     """GCloudApi provides support for common gcloud operations."""
@@ -14,7 +12,7 @@ class GCloudApi(recipe_api.RecipeApi):
         super().__init__(*args, **kwargs)
         self.gcloud_patched = False
 
-    @cached_property
+    @property
     def _gcloud_executable(self):
         gcloud_path = self.m.ensure_tool(
             "gcloud",

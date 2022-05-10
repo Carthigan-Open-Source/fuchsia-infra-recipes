@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class GSUtilApi(recipe_api.RecipeApi):
     """GSUtilApi provides support for GSUtil."""
@@ -261,7 +259,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         args.extend(["gs://%s/%s" % (src_bucket, src), dest])
         return self._run(*args, **kwargs)
 
-    @cached_property
+    @property
     def _gsutil_tool(self):
         return self.m.ensure_tool("gsutil", self.resource("tool_manifest.json"))
 

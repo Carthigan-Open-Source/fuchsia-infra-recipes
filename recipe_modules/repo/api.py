@@ -6,8 +6,6 @@ import datetime
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 
 class RepoApi(recipe_api.RecipeApi):
     """APIs for invoking the repo tool."""
@@ -84,7 +82,7 @@ class RepoApi(recipe_api.RecipeApi):
                     )
             return snapshot
 
-    @cached_property
+    @property
     def _repo_tool(self):
         return self.m.ensure_tool("repo", self.resource("tool_manifest.json"))
 

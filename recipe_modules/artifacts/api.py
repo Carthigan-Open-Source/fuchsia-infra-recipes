@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
-
 # The path to the private key used to sign release builds. Only set on release
 # builders.
 RELEASE_PKEY_PATH = "/etc/release_keys/release_key.pem"
@@ -207,6 +205,6 @@ class ArtifactsApi(recipe_api.RecipeApi):
             name=step_name,
         )
 
-    @cached_property
+    @property
     def _gcs_util_tool(self):
         return self.m.ensure_tool("gcs-util", self.resource("tool_manifest.json"))
