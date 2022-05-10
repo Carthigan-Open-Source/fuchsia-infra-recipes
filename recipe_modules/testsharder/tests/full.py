@@ -117,6 +117,13 @@ def run_all_tests_unittests(api):
 
         Run-All-Tests: True
         """: True,
+        """
+        [tag] Test all the things (no space)
+
+        This change should run all tests as well.
+
+        Run-All-Tests:True
+        """: True,
     }
     for commit_msg, want in cases.items():
         got = api.testsharder.should_run_all_tests(commit_msg)

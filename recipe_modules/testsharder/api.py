@@ -333,7 +333,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         Returns:
           True if we Run-All-Tests is set, False if not.
         """
-        run_all_tests_re = r"(?i)run-all-tests: (true|false)"
+        run_all_tests_re = r"(?i)run-all-tests:\s*(true|false)"
         match = re.search(run_all_tests_re, commit_message, re.MULTILINE)
         if match and match.group(1).lower() == "true":
             return True
