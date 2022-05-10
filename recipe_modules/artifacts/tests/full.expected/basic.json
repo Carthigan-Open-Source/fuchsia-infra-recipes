@@ -2851,10 +2851,8 @@
       "fuchsia-artifacts",
       "-namespace",
       "8945511751514863184",
-      "-upload-manifest",
+      "-manifest-path",
       "[{\"destination\": \"a.txt\", \"source\": \"a.txt\"}]",
-      "-build-dir",
-      "[START_DIR]/fuchsia/out/not-default",
       "-pkey",
       "/etc/release_keys/release_key.pem"
     ],

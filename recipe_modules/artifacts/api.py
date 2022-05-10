@@ -143,7 +143,6 @@ class ArtifactsApi(recipe_api.RecipeApi):
         self,
         step_name,
         upload_manifest_json_input,
-        build_dir,
         sign_artifacts=False,
         timeout_secs=45 * 60,
     ):
@@ -152,7 +151,6 @@ class ArtifactsApi(recipe_api.RecipeApi):
         Args:
             step_name (str): Name of the step.
             upload_manifest_json_input (Path): Path of upload manifest as JSON.
-            build_dir (Path): Path to build directory.
             sign_artifacts (bool): Whether to sign the artifacts and attach the
               signatures to the uploaded files.
             timeout_secs (int): A timeout for the step in seconds.
@@ -165,10 +163,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
             self.gcs_bucket,
             "-namespace",
             self.namespace,
-            "-upload-manifest",
+            "-manifest-path",
             upload_manifest_json_input,
-            "-build-dir",
-            build_dir,
         ]
         if sign_artifacts:
             cmd.extend(["-pkey", RELEASE_PKEY_PATH])

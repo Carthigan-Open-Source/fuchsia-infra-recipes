@@ -842,10 +842,8 @@
       "foo-artifacts",
       "-namespace",
       "8945511751514863184",
-      "-upload-manifest",
+      "-manifest-path",
       "[{\"destination\": \"foo.txt\", \"source\": \"foo.txt\"}]",
-      "-build-dir",
-      "[CLEANUP]/build_tmp_1",
       "-pkey",
       "/etc/release_keys/release_key.pem"
     ],

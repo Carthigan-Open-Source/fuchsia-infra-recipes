@@ -44,7 +44,6 @@ def RunSteps(api):
     api.artifacts.upload_from_manifest(
         "upload artifacts from manifest",
         api.json.input([{"source": "a.txt", "destination": "a.txt"}]),
-        build_results.build_dir,
         sign_artifacts=True,
         timeout_secs=UPLOAD_TIMEOUT,
     )

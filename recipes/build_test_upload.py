@@ -123,7 +123,6 @@ def RunSteps(api, props):
                 api.artifacts.upload_from_manifest(
                     "upload from manifest",
                     api.json.input(gcs_manifest),
-                    build_dir,
                     sign_artifacts=props.sign_artifacts,
                 )
 
