@@ -845,7 +845,9 @@
       "-upload-manifest",
       "[{\"destination\": \"foo.txt\", \"source\": \"foo.txt\"}]",
       "-build-dir",
-      "[CLEANUP]/build_tmp_1"
+      "[CLEANUP]/build_tmp_1",
+      "-pkey",
+      "/etc/release_keys/release_key.pem"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "luci_context": {

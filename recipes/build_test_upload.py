@@ -124,7 +124,7 @@ def RunSteps(api, props):
                     "upload from manifest",
                     api.json.input(gcs_manifest),
                     build_dir,
-                    # TODO(fxbug.dev/91759): Add property for signing.
+                    sign_artifacts=props.sign_artifacts,
                 )
 
         for cipd_cmd in props.cipd_manifest_commands:
@@ -232,8 +232,9 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("fxt_tests", git_repo=default_remote)
         + properties(
-            gcs_bucket="foo-artifacts",
             gcs_manifest_command={"path": "emit_gcs_manifest.sh"},
+            gcs_bucket="foo-artifacts",
+            sign_artifacts=True,
             fxt_options={"image_name": "image-name"},
         )
         + api.step_data(
