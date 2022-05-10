@@ -1,4 +1,5 @@
 {
   "path": "fuchsia/tools/dpi",
-  "version": "g3-revision:mos_client_20220510_0628_RC00"
+  "version": "g3-revision:mos_client_20220510_0628_RC00",
+  "do_not_autoroll": true
 }
