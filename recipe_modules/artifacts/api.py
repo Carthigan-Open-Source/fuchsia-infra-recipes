@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 # The path to the private key used to sign release builds. Only set on release
 # builders.
 RELEASE_PKEY_PATH = "/etc/release_keys/release_key.pem"
@@ -92,6 +94,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
         This includes package metadata, blobs, keys, and debug binaries.
 
+        TODO(fxbug.dev/92697): Migrate to upload_from_manifest.
+
         Args:
           step_name (str): The name of the step.
           build_results (api.build.FuchsiaBuildResults): The results of a build.
@@ -135,6 +139,60 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
         step.presentation.links["build_artifacts"] = self.cloud_storage_url()
 
+    def upload_from_manifest(
+        self,
+        step_name,
+        upload_manifest_json_input,
+        build_dir,
+        sign_artifacts=False,
+        timeout_secs=45 * 60,
+    ):
+        """Upload build artifacts to GCS per the input upload manifest.
+
+        Args:
+            step_name (str): Name of the step.
+            upload_manifest_json_input (Path): Path of upload manifest as JSON.
+            build_dir (Path): Path to build directory.
+            sign_artifacts (bool): Whether to sign the artifacts and attach the
+              signatures to the uploaded files.
+            timeout_secs (int): A timeout for the step in seconds.
+        """
+        assert self.gcs_bucket and self.namespace
+        cmd = [
+            self._gcs_util_tool,
+            "up",
+            "-bucket",
+            self.gcs_bucket,
+            "-namespace",
+            self.namespace,
+            "-upload-manifest",
+            upload_manifest_json_input,
+            "-build-dir",
+            build_dir,
+        ]
+        if sign_artifacts:
+            cmd.extend(["-pkey", RELEASE_PKEY_PATH])
+
+        try:
+            step = self.m.step(step_name, cmd, timeout=timeout_secs)
+        except self.m.step.StepFailure as e:
+            if e.exc_result.was_cancelled:
+                raise
+            if e.exc_result.had_timeout:
+                self.m.step.active_result.presentation.status = self.m.step.EXCEPTION
+                raise self.m.step.InfraFailure(
+                    "Artifact upload timed out after %d minutes." % (timeout_secs / 60)
+                )
+            if e.exc_result.retcode == TRANSIENT_ERROR_RETCODE:
+                self.m.step.active_result.presentation.status = self.m.step.EXCEPTION
+                raise self.m.step.InfraFailure(
+                    "Transient GCS error during artifact upload. See '%s' stdout for details."
+                    % step_name
+                )
+            raise
+
+        step.presentation.links["build_artifacts"] = self.cloud_storage_url()
+
     def download(self, step_name, src, dest, from_root=False):
         """Downloads the specified artifact.
 
@@ -152,3 +210,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
             dest,
             name=step_name,
         )
+
+    @cached_property
+    def _gcs_util_tool(self):
+        return self.m.ensure_tool("gcs-util", self.resource("tool_manifest.json"))
