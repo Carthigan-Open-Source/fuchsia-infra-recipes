@@ -25,6 +25,7 @@ from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/artifacts",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
@@ -34,6 +35,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "recipe_engine/context",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/proto",
@@ -108,6 +110,22 @@ def RunSteps(api, props):
         # TODO(fxbug.dev/92697): Each upload command should emit a manifest of
         # files for the recipe to upload, rather than doing the upload itself.
         run_command("upload", props.upload_command)
+
+        if props.gcs_manifest_command.path:
+            with api.step.nest("gcs upload"):
+                gcs_manifest = run_command(
+                    "generate gcs manifest",
+                    props.gcs_manifest_command,
+                    stdout=api.json.output(),
+                ).stdout
+                api.artifacts.gcs_bucket = props.gcs_bucket
+                api.artifacts.namespace = upload_namespace
+                api.artifacts.upload_from_manifest(
+                    "upload from manifest",
+                    api.json.input(gcs_manifest),
+                    build_dir,
+                    # TODO(fxbug.dev/91759): Add property for signing.
+                )
 
         for cipd_cmd in props.cipd_manifest_commands:
             with api.step.nest("cipd upload %s" % cipd_cmd.package):
@@ -215,7 +233,12 @@ def GenTests(api):
         api.buildbucket_util.test("fxt_tests", git_repo=default_remote)
         + properties(
             gcs_bucket="foo-artifacts",
+            gcs_manifest_command={"path": "emit_gcs_manifest.sh"},
             fxt_options={"image_name": "image-name"},
+        )
+        + api.step_data(
+            "gcs upload.generate gcs manifest",
+            stdout=api.json.output([{"source": "foo.txt", "destination": "foo.txt"}]),
         )
         + api.fxt.orchestrate_fxt_tests()
     )
