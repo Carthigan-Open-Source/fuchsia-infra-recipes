@@ -13,8 +13,8 @@ This recipe supports projects that need the following steps in their CI jobs:
 3. Build.
 4. Upload build artifacts (images, blobs, drivers, etc.).
 5. TODO(olivernewman): Run tests in parallel shards on separate machines.
-6. TODO(fxbug.dev/93038): Trigger tests in downstream projects, passing through
-   the uploaded build artifacts.
+6. Trigger tests in downstream projects, passing through the uploaded build
+   artifacts.
 """
 
 from google.protobuf import json_format as jsonpb
@@ -58,7 +58,7 @@ def RunSteps(api, props):
             project=props.jiri_project,
         )
         with api.context(cwd=checkout_dir):
-            git_revision = api.git.rev_parse("HEAD")
+            git_revision = api.git.rev_parse("HEAD", step_name="resolve HEAD")
     else:
         _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
 
@@ -70,7 +70,11 @@ def RunSteps(api, props):
     # truth for the entire checkout, which may not be the case for some
     # Jiri-based checkouts where the source of truth is a nested repository.
     with api.context(cwd=checkout_dir):
-        revision_count = api.git.rev_list_count("HEAD", test_data="1")
+        revision_count = api.git.rev_list_count(
+            "HEAD",
+            step_name="resolve placeholder version",
+            test_data="1",
+        )
         placeholder_version = "0.0.0.%s" % revision_count
 
     upload_namespace = api.buildbucket_util.id

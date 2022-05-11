@@ -1404,7 +1404,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-list --count",
+    "name": "resolve placeholder version",
     "timeout": 60.0
   },
   {

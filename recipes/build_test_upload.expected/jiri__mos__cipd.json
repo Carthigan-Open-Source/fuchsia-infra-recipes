@@ -458,7 +458,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-parse",
+    "name": "resolve HEAD",
     "timeout": 60.0
   },
   {
@@ -481,7 +481,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git rev-list --count",
+    "name": "resolve placeholder version",
     "timeout": 60.0
   },
   {
