@@ -111,10 +111,6 @@ def RunSteps(api, props):
 
         run_command("build", props.build_command)
 
-        # TODO(fxbug.dev/92697): Each upload command should emit a manifest of
-        # files for the recipe to upload, rather than doing the upload itself.
-        run_command("upload", props.upload_command)
-
         if props.gcs_manifest_command.path:
             with api.step.nest("gcs upload"):
                 gcs_manifest = run_command(
@@ -211,10 +207,6 @@ def GenTests(api):
                     "--version",
                     "{placeholder_version}",
                 ],
-            },
-            "upload_command": {
-                "path": "scripts/upload.sh",
-                "args": ["--namespace", "{upload_namespace}"],
             },
         }
         props.update(kwargs)

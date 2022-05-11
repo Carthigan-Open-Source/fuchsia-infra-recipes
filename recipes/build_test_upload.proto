@@ -47,26 +47,19 @@ message InputProperties {
   // Command must emit JSON stdout corresponding to the GCS upload manifest
   // format.
   // TODO(fxbug.dev/92697): Make proto message.
-  // TODO(fxbug.dev/92697): Replace `upload_command`.
   Command gcs_manifest_command = 7;
 
-  // Command that uploads built artifacts to cloud storage.
-  // TODO(fxbug.dev/92697): Use the upload_manifest_command to specify all files
-  // that the recipe should upload, rather than having the repo do the upload
-  // itself.
-  Command upload_command = 8;
-
   // GCS bucket to which artifacts should be uploaded.
-  string gcs_bucket = 9;
+  string gcs_bucket = 8;
 
   // Whether to sign artifacts.
-  bool sign_artifacts = 10;
+  bool sign_artifacts = 9;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 11;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 10;
 
   // The Options for MOS-TUF upload.
-  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 12;
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 11;
 }
 
 // Represents a command that the recipe should run from the repo under test.
