@@ -625,6 +625,7 @@
       "c/d",
       "e"
     ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

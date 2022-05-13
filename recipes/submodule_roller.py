@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
 ]
@@ -26,11 +27,12 @@ def RunSteps(api, props):
     # to have submodules.
     checkout_dir = api.path.mkdtemp("checkout")
     api.git_checkout(props.remote, path=checkout_dir)
-    api.git.update_submodule(
-        paths=props.submodule_paths,
-        init=False,
-        remote=True,
-    )
+    with api.context(cwd=checkout_dir):
+        api.git.update_submodule(
+            paths=props.submodule_paths,
+            init=False,
+            remote=True,
+        )
 
     change = api.auto_roller.attempt_roll(
         api.gerrit.host_from_remote_url(props.remote),
