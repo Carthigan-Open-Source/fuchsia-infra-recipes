@@ -121,6 +121,7 @@ class GerritApi(recipe_api.RecipeApi):
         revision="current",
         notify=None,
         tag=None,
+        patchset_level_comment=None,
         **kwargs
     ):
         """Sets a change at a revision for review. Can optionally set labels, reviewers,
@@ -145,6 +146,9 @@ class GerritApi(recipe_api.RecipeApi):
           notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
             specifying whom to send notifications to.
           tag (str): A tag to attach to the message, votes and comments.
+          patchset_level_comment (dict): A dict in this format
+            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-input
+            to add as a comment to the entire patchset.
           **kwargs: Passed through to __call__().
         """
         input_json = {
@@ -154,8 +158,6 @@ class GerritApi(recipe_api.RecipeApi):
         }
         if labels:
             input_json["input"]["labels"] = labels
-        if message:
-            input_json["input"]["message"] = message
         if reviewers or ccs:
             input_json["input"]["reviewers"] = []
         if reviewers:
@@ -169,6 +171,18 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["input"]["notify"] = notify
         if tag:
             input_json["input"]["tag"] = tag
+
+        # TODO(akbiggs): Consider merging the logic that
+        # sets "message" and "comments" into just setting
+        # "comments", since a patchset-level resolved
+        # comment is functionally similar to a message.
+        if message:
+            input_json["input"]["message"] = message
+        if patchset_level_comment:
+            input_json["input"]["comments"] = {
+                "/PATCHSET_LEVEL": patchset_level_comment
+            }
+
         return self._run(
             name=name, subcmd="set-review", input_json=input_json, **kwargs
         )

@@ -21,8 +21,14 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
+# TODO(akbiggs): Remove message once changes to add comment have been tested.
 FX_LSC_MESSAGE = """
 Please run `fx lsc presubmit` on API+1 changes. See http://go/run-fx-lsc-presubmit.
+
+Note that the LSC tryjobs are non-blocking. You will need to check the results manually.
+"""
+FX_LSC_COMMENT = """
+`fx lsc presubmit` must be run on API+1 changes. Please run `fx lsc presubmit` and then resolve this comment. See http://go/run-fx-lsc-presubmit.
 
 Note that the LSC tryjobs are non-blocking. You will need to check the results manually.
 """
@@ -39,10 +45,29 @@ def RunSteps(api, props):
         has_fx_lsc_tag = any(
             message.get("tag") == FX_LSC_TAG for message in change["messages"]
         )
+
+        # Add an unresolved comment instead of a message when
+        # akbiggs@google.com is the author of the commit.
+        # TODO(akbiggs): Simplify this logic once changes have been tested.
+        author_is_akbiggs = (
+            change.get("author") and change["author"]["email"] == "akbiggs@google.com"
+        )
+
+        comment = None
+        step_name = "add fx lsc message to %d" % change["_number"]
+        if author_is_akbiggs:
+            comment = {"message": FX_LSC_COMMENT, "unresolved": True}
+            step_name = "add fx lsc message V2 to %d" % change["_number"]
+
         if not has_fx_lsc_tag:
-            step = api.gerrit.set_review(
-                "add fx lsc message to %d" % change["_number"],
+            api.gerrit.set_review(
+                step_name,
                 api.url.unquote(change["id"]),
+                patchset_level_comment=comment,
+                # We leave a message on the commit with a tag to easily identify
+                # commits that have already been commented on. We need a message
+                # because get_eligible_changes_with_messages uses
+                # Gerrit.ChangeQuery, which can only retrieve messages, not comments.
                 message=FX_LSC_MESSAGE,
                 tag=FX_LSC_TAG,
                 notify="OWNER",
@@ -95,8 +120,9 @@ def GenTests(api):
     yield api.status_check.test("empty") + api.properties(
         gerrit_host="fuchsia-review.googlesource.com"
     ) + api.step_data("get eligible changes", api.json.output([]))
-    # For this test, check that only change 1000 and 1001 got a fx lsc comment
-    # added.
+    # For this test, check that only change 1000, 1001 and 1002 got
+    # a fx lsc comment added. 1002 should use the new logic with an
+    # unresolved comment.
     yield api.status_check.test("default") + api.properties(
         gerrit_host="fuchsia-review.googlesource.com"
     ) + api.step_data(
@@ -125,9 +151,14 @@ def GenTests(api):
                     "project": "myProject",
                     "status": "NEW",
                     "_number": 1002,
+                    "author": {
+                        "name": "Alexander Biggs",
+                        "email": "akbiggs@google.com",
+                        "date": "2012-04-24 18:08:08.000000000",
+                        "tz": 120,
+                    },
                     "messages": [
                         {"message": ""},
-                        {"message": FX_LSC_MESSAGE, "tag": FX_LSC_TAG},
                         {"message": "nothing"},
                     ],
                 },
@@ -136,6 +167,17 @@ def GenTests(api):
                     "project": "myProject",
                     "status": "NEW",
                     "_number": 1003,
+                    "messages": [
+                        {"message": ""},
+                        {"message": FX_LSC_MESSAGE, "tag": FX_LSC_TAG},
+                        {"message": "nothing"},
+                    ],
+                },
+                {
+                    "id": "myProject~main~1004",
+                    "project": "myProject",
+                    "status": "NEW",
+                    "_number": 1004,
                     "messages": [
                         {
                             "message": "Different from current FX_LSC_MESSAGE",
@@ -146,5 +188,8 @@ def GenTests(api):
             ]
         ),
     ) + api.post_process(
-        post_process.MustRun, "add fx lsc message to 1000", "add fx lsc message to 1001"
+        post_process.MustRun,
+        "add fx lsc message to 1000",
+        "add fx lsc message to 1001",
+        "add fx lsc message V2 to 1002",
     )
