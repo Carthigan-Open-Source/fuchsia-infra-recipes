@@ -874,7 +874,7 @@ class TestEnvironment:
         if args.rust_src is not None:
             command += [
                 "--build-dir",
-                os.path.join(args.rust_src),
+                args.rust_src,
             ]
 
         # Add fuchsia source if it's available
