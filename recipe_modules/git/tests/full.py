@@ -123,8 +123,8 @@ def RunSteps(
             file="*.txt",
         )
 
-        # Update specified submodules.
-        api.git.update_submodule(paths=["a", "b", "c"], recursive=False)
+        # Update specified submodules from remote.
+        api.git.update_submodule(paths=["a", "b", "c"], recursive=False, remote=True)
 
         # Update all submodules recursively.
         api.git.update_submodule(recursive=True, force=True)

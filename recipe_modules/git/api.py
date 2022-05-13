@@ -343,6 +343,7 @@ class GitApi(recipe_api.RecipeApi):
         force=False,
         init=True,
         paths=None,
+        remote=False,
         **kwargs
     ):
         """Update submodule.
@@ -352,7 +353,8 @@ class GitApi(recipe_api.RecipeApi):
           recursive (bool): Recursively update submodule.
           force (bool): Force-update submodule.
           init (bool): Initialize uninitialized submodules.
-          submodule_path (str): Path(s) to submodule(s).
+          paths (str): Path(s) to submodule(s).
+          remote (bool): Update to remote tracking branch.
         """
         args = ["submodule", "update"]
         if init:
@@ -361,6 +363,8 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--recursive")
         if force:
             args.append("--force")
+        if remote:
+            args.append("--remote")
         args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
         if paths:
             args.extend(paths)

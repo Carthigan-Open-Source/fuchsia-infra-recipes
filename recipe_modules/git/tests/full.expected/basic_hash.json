@@ -385,6 +385,7 @@
       "submodule",
       "update",
       "--init",
+      "--remote",
       "--jobs",
       "4",
       "a",
