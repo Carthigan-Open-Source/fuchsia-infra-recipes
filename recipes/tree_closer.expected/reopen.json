@@ -198,6 +198,38 @@
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
       "example.com",
+      "get"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check for tree status collision",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@open@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-12-01 23:07:06.234\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"open\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@example.com@https://example.com@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
+      "example.com",
       "set",
       "Tree is open",
       "--username",

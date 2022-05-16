@@ -117,6 +117,7 @@ def RunSteps(api, props):
                     password=props.tree_status_password,
                     username=auto_closer_username,
                     step_name="open tree",
+                    last_status=status,
                 )
                 # TODO(fxbug.dev/97321): Also close the tree closure bug when
                 # reopening the tree.
@@ -152,6 +153,7 @@ def RunSteps(api, props):
             password=props.tree_status_password,
             username=auto_closer_username,
             step_name="close tree",
+            last_status=status,
         )
 
         return RawResult(

@@ -75,7 +75,7 @@ def GenTests(api):
         api.status_check.test("state_tree_closed")
         + api.properties(**properties)
         + api.builder_state(previous_state_retryable)
-        + api.tree_status.get("closed")
+        + api.tree_status.get(state="closed")
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data()

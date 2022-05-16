@@ -11,6 +11,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-12-01 23:07:06.234\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"closed\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",

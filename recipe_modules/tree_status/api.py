@@ -25,14 +25,17 @@ class TreeStatus(object):
     state = attr.ib(type=str)
     date = attr.ib(type=datetime.datetime)
     username = attr.ib(type=str)
+    # Unique ID of this status.
+    key = attr.ib(type=int)
 
     @classmethod
-    def from_dict(cls, general_state, date, username, **_):
+    def from_dict(cls, general_state, date, username, key, **_):
         """Create a TreeStatus from a dict, ignoring any unneeded values."""
         return cls(
             state=State(general_state),
             date=datetime.datetime.strptime(date, TREE_STATUS_DATE_FORMAT),
             username=username,
+            key=key,
         )
 
     @property
@@ -45,7 +48,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
     def _tree_status_script(self):
         return self.resource("tree_status.py")
 
-    def get(self, hostname):
+    def get(self, hostname, step_name="get current tree status"):
         """Get the current tree status.
 
         Args:
@@ -55,7 +58,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
             A `TreeStatus` corresponding to the current state of the tree.
         """
         step = self.m.step(
-            "get current tree status",
+            step_name,
             [self._tree_status_script, hostname, "get"],
             stdout=self.m.json.output(),
             step_test_data=self.test_api.status_step_data,
@@ -66,7 +69,13 @@ class TreeStatusApi(recipe_api.RecipeApi):
         return status
 
     def update(
-        self, hostname, password, message, username=None, step_name="update tree status"
+        self,
+        hostname,
+        password,
+        message,
+        username=None,
+        last_status=None,
+        step_name="update tree status",
     ):
         """Change the tree status text.
 
@@ -77,7 +86,21 @@ class TreeStatusApi(recipe_api.RecipeApi):
             message (str): Message to set as the tree status.
             username (str): Name or email to use as the author of the tree
                 status.
+            last_status (TreeStatus or None): Only update the tree status if it
+                has not changed since the specified status change.
         """
+        # Collision checking *should* be handled by the tree status app itself,
+        # but it doesn't do collision checking for status changes that use the
+        # bot-specific endpoint (as opposed to the web UI form):
+        # https://chromium.googlesource.com/infra/infra/+/09d53b324dd786b96d69c6cbb8ee6c389b22fd3f/appengine/chromium_status/appengine_module/chromium_status/status.py#426
+        if last_status:
+            current_status = self.get(
+                hostname, step_name="check for tree status collision"
+            )
+            if current_status.key != last_status.key:
+                raise self.m.step.StepFailure(
+                    "mid-air collision detected between tree status changes"
+                )
         return self.m.step(
             step_name,
             [
