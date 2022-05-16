@@ -21,8 +21,16 @@ RUST_EXT = ".rs"
 DART_EXT = ".dart"
 BUILD_EXT = ".gn"
 C_EXT = ".cc"
-TODO_ENABLE = re.compile(r"^\/\/ TODO.*(enable|disable).*test.*")
+TODO_ENABLE = re.compile(r"^(\/\/|\#).*(TODO).*(enable|disable).*(test|flake).*")
 FXB_REGEX = re.compile(r"fxb.*\/(\d+)")
+EXCLUDE_UNIT_TESTS = "with_unit_tests = false"
+DISABLED_CC_TEST = "DISABLED_"
+
+# Mapping language to method of disablement
+DISABLED_FLAG_MAP = {
+    BUILD_EXT: EXCLUDE_UNIT_TESTS,
+    C_EXT: DISABLED_CC_TEST,
+}
 
 
 def main():
@@ -37,18 +45,21 @@ def main():
         for filename in files:
             fname = os.path.join(dirpath, filename)
             if fname.endswith((RUST_EXT, DART_EXT, BUILD_EXT, C_EXT)):
-                find_disabled_tests(fname, disabled_tests, curpath)
+                file_ext = os.path.splitext(filename)[1]
+                find_disabled_tests(fname, disabled_tests, curpath, file_ext)
 
     with open(tmp_json, "w") as f:
         json.dump(disabled_tests, f, indent=1, separators=(",", ": "))
 
 
-def find_disabled_tests(file_path, disabled_tests, curpath):
+def find_disabled_tests(file_path, disabled_tests, curpath, file_ext):
     with open(file_path) as f:
         for i, line in enumerate(f.readlines()):
             line = line.strip()
-            # Check for TODO, hacky approach to scraping for comments signifying the test was disabled
-            if TODO_ENABLE.match(line):
+            # Check for TODO and language-specific flags signifying the test was disabled
+            if TODO_ENABLE.match(line) or (
+                file_ext in DISABLED_FLAG_MAP and DISABLED_FLAG_MAP[file_ext] in line
+            ):
                 bug = FXB_REGEX.search(line)
                 disabled_tests.append(
                     {
@@ -65,19 +76,25 @@ class TestFindDisabledTest(unittest.TestCase):
 
     def test_basic_file(self):
         got = []
-        path = os.path.join(self.tempdir.name, "test.rs")
+        path = os.path.join(self.tempdir.name, "test.cc")
         with open(path, "w") as f:
             f.write(
                 "\n".join(
                     [
                         "// TODO(fxbug.dev/12345) re-enable this test when de-flaked",
                         "fn flaky_test_we_need_to_fix() { ... }",
+                        "TEST_F(BlobfsTest, DISABLED_CorruptBlobNotify) { RunBlobCorruptionTest(); }",
                     ]
                 )
             )
         find_disabled_tests(path, got, _)
         want = [
             {"path": path, "line_number": 1, "bug": "12345"},
+            {
+                "path": path,
+                "line_number": 3,
+                "bug": "",
+            },
         ]
         self.assertEqual(got, want)
 
