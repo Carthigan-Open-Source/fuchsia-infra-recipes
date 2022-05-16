@@ -331,8 +331,6 @@ def postprocess_build(
 
     if spec.build.report_binary_sizes:
         build_results.check_size_budgets()
-    if spec.build.run_codesize:
-        build_results.generate_codesize_report()
 
     # In SDK subbuild mode, upload SDK archive and ninja targets to CAS.
     if spec.build.sdk_subbuild:
@@ -580,7 +578,6 @@ def GenTests(api):
         gce_mediator=None,
         size_diff_ci_bucket=None,
         size_creep_label=None,
-        run_codesize=False,
         test_on_gce=False,
         build_timeout_secs=0,
         # We rely on the buildbucket test API using this same
@@ -626,7 +623,6 @@ def GenTests(api):
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
                     report_binary_sizes=True,
-                    run_codesize=run_codesize,
                     size_diff_ci_bucket=size_diff_ci_bucket,
                     size_creep_label=size_creep_label,
                     assembly_artifacts_cipd_package="fuchsia/assembly-inputs/core.x64",
@@ -703,7 +699,6 @@ def GenTests(api):
             gcs_bucket="fuchsia-infra",
             size_diff_ci_bucket="ci",
             size_creep_label="Size-Review",
-            run_codesize=True,
             run_tests=True,
             max_attempts_per_test=5,
             build_timeout_secs=120 * 60,

@@ -105,27 +105,24 @@ message Fuchsia {
     // an appropriately named `Checkout` field.
     bool incremental = 8;
 
-    // Whether to generate codesize report.
-    bool run_codesize = 9;
-
     // CI bucket of the builder to use for size diffing. This field controls
     // whether a size diff will be computed.
-    string size_diff_ci_bucket = 10;
+    string size_diff_ci_bucket = 9;
 
     // CI builder name of the builder to use for size diffing. This can be set
     // to override the default of using the current builder's name.
-    string size_diff_ci_builder = 11;
+    string size_diff_ci_builder = 10;
 
     // The review label to use for size creep exemption. This field controls
     // whether size creep budgets are enforced.
-    string size_creep_label = 12;
+    string size_creep_label = 11;
 
     // The CIPD package to which assembly inputs should be uploaded. No upload
     // will happen if this is empty.
-    string assembly_artifacts_cipd_package = 13;
+    string assembly_artifacts_cipd_package = 12;
 
     // Whether to send binary size report to Gerrit and BigQuery.
-    bool report_binary_sizes = 14;
+    bool report_binary_sizes = 13;
   }
 
   // Describes how to test Fuchsia.

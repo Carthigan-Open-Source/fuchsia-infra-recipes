@@ -24,7 +24,6 @@
       "@@@STEP_LOG_LINE@properties@      \"run_tests\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"upload_results\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 7200, @@@",
-      "@@@STEP_LOG_LINE@properties@      \"run_codesize\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"size_diff_ci_bucket\": \"ci\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"size_creep_label\": \"Size-Review\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"assembly_artifacts_cipd_package\": \"fuchsia/assembly-inputs/core.x64\", @@@",
@@ -3852,48 +3851,6 @@
     "name": "check size budgets.check",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "generate codesize report",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@codesize logs@@@@",
-      "@@@STEP_LOG_END@codesize logs@@@",
-      "@@@SET_BUILD_PROPERTY@codesize report@{\"foo\": 1}@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/codesize",
-      "--checkout-dir",
-      "[START_DIR]/fuchsia",
-      "--build-dir",
-      "[START_DIR]/fuchsia/out/not-default",
-      "--output",
-      "/path/to/tmp/json",
-      "--format",
-      "json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate codesize report.codesize",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"foo\": 1@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {

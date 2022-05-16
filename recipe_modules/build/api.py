@@ -145,32 +145,6 @@ class _FuchsiaBuildResults(object):
         )
 
     @cached_property
-    def _codesize_report(self):
-        """The codesize report produced by the build.
-
-        Returns:
-            Tuple of (sizes dict, stdout str).
-        """
-        cmd = [
-            self.tool("codesize"),
-            "--checkout-dir",
-            self.checkout.root_dir,
-            "--build-dir",
-            self.build_dir,
-            "--output",
-            self._api.json.output(),
-            "--format",
-            "json",
-        ]
-        codesize_result = self._api.step(
-            "codesize",
-            cmd,
-            step_test_data=lambda: self._api.json.test_api.output({"foo": 1}),
-            stderr=self._api.raw_io.output_text(),
-        )
-        return codesize_result.json.output, codesize_result.stderr
-
-    @cached_property
     def cts_artifacts(self):
         """The paths to CTS artifacts relative to the checkout root."""
         relpaths = self._api.file.read_json(
@@ -354,15 +328,6 @@ class _FuchsiaBuildResults(object):
                     "you have %s+1, retry the build / CQ attempt."
                     % (size_creep_label, size_creep_label)
                 )
-
-    def generate_codesize_report(self):
-        """Generates a codesize report and presents the output JSON."""
-        with self._api.step.nest("generate codesize report") as presentation:
-            codesize_report, codesize_logs = self._codesize_report
-            presentation.logs["codesize logs"] = codesize_logs
-            # TODO(fxbug.dev/84202): Merge this report into the size_checker
-            # output once we confirm that codesize is working properly.
-            presentation.properties["codesize report"] = codesize_report
 
     def upload(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.

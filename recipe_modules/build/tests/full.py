@@ -120,8 +120,6 @@ def RunSteps(
             size_creep_label="Size-Review",
         )
 
-    build_results.generate_codesize_report()
-
     build_results.upload_tracing_data(
         gcs_bucket=artifact_gcs_bucket,
         namespace="namespace",
