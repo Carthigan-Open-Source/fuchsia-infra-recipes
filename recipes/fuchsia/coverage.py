@@ -41,6 +41,7 @@ DEPS = [
     "fuchsia/recipe_testing",
     "fuchsia/subbuild",
     "fuchsia/testing",
+    "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -423,7 +424,7 @@ def process_coverage(
         split_files = []
         # The chunk size is an empirically chosen value to avoid timing out in
         # the upload step.
-        chunk_size = 8000
+        chunk_size = 7000
         new_data = {k: v for k, v in data.items() if k != "data"}
         for i, d in enumerate(data["data"]):
             files = d["files"]
@@ -442,7 +443,7 @@ def process_coverage(
                 )
                 split_files.append(tmp)
 
-        for coverage_file in split_files:
+        def do_upload_absolute():
             upload_absolute(
                 api,
                 coverage_file,
@@ -450,6 +451,9 @@ def process_coverage(
                 build_dir,
                 gitiles_commit,
             )
+
+        for coverage_file in split_files:
+            api.utils.retry(do_upload_absolute, max_attempts=3)
 
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
