@@ -65,6 +65,7 @@ def RunSteps(api, override):
             snapshot="snapshot",
             local_manifest=True,
             override_optional=True,
+            packages_to_skip=("a", "b"),
             timeout=10 * 60,
         )
 
@@ -115,11 +116,12 @@ def RunSteps(api, override):
         api.jiri.run_hooks(
             local_manifest=True, fetch_packages=False, hook_timeout_secs=60
         )
+        api.jiri.run_hooks(packages_to_skip=("a", "b"))
 
     # Fetch packages separately.
     with api.context(cwd=api.path["start_dir"]):
         api.jiri.update(rebase_tracked=True, fetch_packages=False)
-    api.jiri.fetch_packages(local_manifest=True)
+    api.jiri.fetch_packages(local_manifest=True, packages_to_skip=("a", "b"))
 
     # Take a snapshot.
     api.jiri.snapshot("test/snapshot")

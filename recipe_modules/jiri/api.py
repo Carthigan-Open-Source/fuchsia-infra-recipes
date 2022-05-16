@@ -192,6 +192,7 @@ class JiriApi(recipe_api.RecipeApi):
         fetch_packages=True,
         snapshot=None,
         override_optional=False,
+        packages_to_skip=(),
         **kwargs
     ):
         cmd = [
@@ -212,6 +213,8 @@ class JiriApi(recipe_api.RecipeApi):
             env.update(self.runhooks_env)
         if not fetch_packages:
             cmd.append("-fetch-packages=false")
+        else:
+            cmd.extend(["-package-to-skip=%s" % p for p in packages_to_skip])
         if override_optional:
             cmd.append("-override-optional=true")
         if snapshot is not None:
@@ -225,6 +228,7 @@ class JiriApi(recipe_api.RecipeApi):
         local_manifest=False,
         fetch_packages=True,
         hook_timeout_secs=None,
+        packages_to_skip=(),
         attempts=3,
     ):
         cmd = [
@@ -239,6 +243,8 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-local-manifest=true")
         if not fetch_packages:
             cmd.append("-fetch-packages=false")
+        else:
+            cmd.extend(["-package-to-skip=%s" % p for p in packages_to_skip])
         with self.m.context(env=self.runhooks_env):
             step_result = self._run(
                 *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
@@ -247,13 +253,14 @@ class JiriApi(recipe_api.RecipeApi):
                 raise self.EnsureFileVerificationError("bad cipd package entry")
             return step_result
 
-    def fetch_packages(self, local_manifest=False, attempts=3):
+    def fetch_packages(self, local_manifest=False, packages_to_skip=(), attempts=3):
         cmd = [
             "fetch-packages",
             "-attempts=%d" % attempts,
         ]
         if local_manifest:
             cmd.append("-local-manifest=true")
+        cmd.extend(["-package-to-skip=%s" % p for p in packages_to_skip])
         step_result = self._run(
             *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
         )

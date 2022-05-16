@@ -171,6 +171,8 @@
       "-attempts=1",
       "-gc=true",
       "-local-manifest=true",
+      "-package-to-skip=a",
+      "-package-to-skip=b",
       "-override-optional=true",
       "snapshot"
     ],
@@ -415,6 +417,23 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "run-hooks",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-attempts=3",
+      "-package-to-skip=a",
+      "-package-to-skip=b"
+    ],
+    "env": {
+      "HOME": "[START_DIR]",
+      "INFRA_RECIPES": "1"
+    },
+    "name": "jiri run-hooks (2)"
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -462,7 +481,9 @@
       "-time",
       "-j=8",
       "-attempts=3",
-      "-local-manifest=true"
+      "-local-manifest=true",
+      "-package-to-skip=a",
+      "-package-to-skip=b"
     ],
     "name": "jiri fetch-packages"
   },

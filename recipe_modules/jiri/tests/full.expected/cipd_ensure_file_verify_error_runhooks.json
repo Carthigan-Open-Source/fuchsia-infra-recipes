@@ -171,6 +171,8 @@
       "-attempts=1",
       "-gc=true",
       "-local-manifest=true",
+      "-package-to-skip=a",
+      "-package-to-skip=b",
       "-override-optional=true",
       "snapshot"
     ],
