@@ -26,8 +26,8 @@ from PB.recipes.fuchsia.tree_closer import InputProperties
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/autogardener",
     "fuchsia/buildbucket_util",
-    "fuchsia/ensure_tool",
     "fuchsia/gitiles",
     "fuchsia/luci_config",
     "fuchsia/monorail",
@@ -144,17 +144,9 @@ def RunSteps(api, props):
             )
 
         try:
-            autogardener_path = api.ensure_tool(
-                "autogardener", api.resource("tool_manifest.json")
+            culprit_ranking_text = api.autogardener.find_culprits(
+                closure_reason.failed_build_ids()
             )
-            culprit_ranking_text = api.step(
-                "find culprits",
-                [autogardener_path, "culprit", "-json-output", api.json.output()]
-                + closure_reason.failed_build_ids(),
-                step_test_data=lambda: api.json.test_api.output(
-                    {"markdown_output": "1. foo\n2. bar"}
-                ),
-            ).json.output["markdown_output"]
         except Exception:  # pragma: no cover
             # TODO(fxbug.dev/99838): Once the autogardener is proven to be
             # stable, we should only tolerate StepFailures from the "find
