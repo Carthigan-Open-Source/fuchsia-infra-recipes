@@ -27,6 +27,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/ensure_tool",
     "fuchsia/gitiles",
     "fuchsia/luci_config",
     "fuchsia/monorail",
@@ -142,8 +143,33 @@ def RunSteps(api, props):
                 status=common_pb2.SUCCESS,
             )
 
+        try:
+            autogardener_path = api.ensure_tool(
+                "autogardener", api.resource("tool_manifest.json")
+            )
+            culprit_ranking_text = api.step(
+                "find culprits",
+                [autogardener_path, "culprit", "-json-output", api.json.output()]
+                + closure_reason.failed_build_ids(),
+                step_test_data=lambda: api.json.test_api.output(
+                    {"markdown_output": "1. foo\n2. bar"}
+                ),
+            ).json.output["markdown_output"]
+        except Exception:  # pragma: no cover
+            # TODO(fxbug.dev/99838): Once the autogardener is proven to be
+            # stable, we should only tolerate StepFailures from the "find
+            # culprits" step (which may fail for legitimate reasons, since the
+            # autogardener talks to remote services), and add an error message
+            # to the bug.
+            culprit_ranking_text = ""
+
         bug_link = file_bug(
-            api, console, closure_reason, props.bug_components, props.bug_labels
+            api,
+            console,
+            closure_reason,
+            props.bug_components,
+            props.bug_labels,
+            culprit_ranking_text,
         )
 
         message = "Tree is closed: %s" % bug_link
@@ -171,6 +197,13 @@ class TreeClosureReason(object):  # pragma: no cover
         Takes a URL pointing to HEAD of the repo that triggered the tree
         closure, for help with debugging. This commit will often be slightly
         later than the commit(s) that triggered the failing builder(s).
+        """
+        raise NotImplementedError()
+
+    def failed_build_ids(self):
+        """IDs of the failed Buildbucket builds that triggered the closure.
+
+        Returns: list of integers.
         """
         raise NotImplementedError()
 
@@ -211,6 +244,9 @@ class ReasonConsecutiveFailures(TreeClosureReason):
 
         return "\n".join(lines)
 
+    def failed_build_ids(self):
+        return [b.id for b in self._failed_builds]
+
 
 @attr.s
 class ReasonConcurrentFailures(TreeClosureReason):
@@ -237,6 +273,9 @@ class ReasonConcurrentFailures(TreeClosureReason):
             if latest_build.summary_markdown:
                 lines.extend(formatted_summary_lines(latest_build))
         return "\n".join(lines)
+
+    def failed_build_ids(self):
+        return [b.id for b in self._failed_builds_by_builder.values()]
 
 
 def build_link(build):
@@ -407,13 +446,16 @@ def last_n_builds(api, console_builder, n):
     return builds
 
 
-def file_bug(api, console, closure_reason, bug_components, bug_labels):
+def file_bug(api, console, closure_reason, bug_components, bug_labels, culprit_ranking):
     """Every tree closure needs a tracking bug linked from the tree status."""
     repo_head_url = get_head_url(api, console)
+    description = closure_reason.bug_description(repo_head_url)
+    if culprit_ranking:
+        description += "\n\nCulprit analysis:\n\n" + culprit_ranking
     return api.monorail.file_bug(
         "create monorail bug",
         closure_reason.bug_title(),
-        closure_reason.bug_description(repo_head_url),
+        description,
         components=bug_components,
         labels=bug_labels,
     )
