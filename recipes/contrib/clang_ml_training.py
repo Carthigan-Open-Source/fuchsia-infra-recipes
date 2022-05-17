@@ -51,7 +51,7 @@ def RunSteps(api, props):
 
     ml_compiler_opt_dir, _ = api.git_checkout(
         "https://github.com/google/ml-compiler-opt",
-        revision="b7c63499e4f845a2f083b0426b2e5ced6ff45341",
+        revision="e025c6dae7e97f2200cb0ff0d1a3199a1e85293d",
     )
     compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
 
