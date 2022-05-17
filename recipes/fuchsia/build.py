@@ -397,9 +397,8 @@ def postprocess_build(
             modifiers=modifiers,
             tags=spec.build.environment_tags,
             # TODO(fxbug.dev/50301): Remove "and" once rolled out.
-            use_affected_tests=(
-                use_affected_tests and spec.test.affected_tests_multiply_threshold
-            ),
+            use_affected_tests=use_affected_tests
+            and spec.test.affected_tests_multiply_threshold,
             affected_tests=affected_tests,
             affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
@@ -408,14 +407,7 @@ def postprocess_build(
             hermetic_deps=spec.test.use_cas,
             pave=spec.test.pave,
             disabled_device_types=spec.test.disabled_device_types,
-            skip_unaffected_tests=(
-                spec.test.skip_unaffected_tests
-                # Recipe and integration changes can impact tests in ways that
-                # aren't encompassed by affected tests analysis, so we should
-                # run all tests on such changes.
-                and not checkout.contains_integration_patch
-                and not api.recipe_testing.enabled
-            ),
+            skip_unaffected_tests=spec.test.skip_unaffected_tests,
         )
 
         if bb_input.gerrit_changes and should_report_multipliers:
