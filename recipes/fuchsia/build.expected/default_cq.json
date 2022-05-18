@@ -40,7 +40,8 @@
       "@@@STEP_LOG_LINE@properties@      \"targets_serial\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"target_shard_duration_secs\": 600, @@@",
       "@@@STEP_LOG_LINE@properties@      \"max_shards_per_env\": 8, @@@",
-      "@@@STEP_LOG_LINE@properties@      \"max_attempts_per_test\": 5@@@",
+      "@@@STEP_LOG_LINE@properties@      \"max_attempts_per_test\": 5, @@@",
+      "@@@STEP_LOG_LINE@properties@      \"skip_unaffected_tests\": true@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"gcs_bucket\": \"fuchsia-infra\", @@@",
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\"@@@",
@@ -3916,6 +3917,7 @@
       "8",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 5, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"max_attempts\": 2, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"max_attempts\": 2, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]",
+      "-skip-unaffected",
       "-pave"
     ],
     "luci_context": {

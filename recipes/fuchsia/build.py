@@ -585,6 +585,7 @@ def GenTests(api):
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         gce_mediator=None,
+        skip_unaffected_tests=False,
         size_diff_ci_bucket=None,
         size_creep_label=None,
         test_on_gce=False,
@@ -615,6 +616,7 @@ def GenTests(api):
                 max_attempts_per_test=max_attempts_per_test,
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 gce_mediator=gce_mediator,
+                skip_unaffected_tests=skip_unaffected_tests,
             )
         return api.properties(
             parent_id=parent_id,
@@ -711,6 +713,7 @@ def GenTests(api):
             run_tests=True,
             max_attempts_per_test=5,
             build_timeout_secs=120 * 60,
+            skip_unaffected_tests=True,
         )
         + api.build.create_shards()
         + api.step_data(
