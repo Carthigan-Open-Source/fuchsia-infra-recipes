@@ -3960,7 +3960,17 @@
       "@@@STEP_LOG_LINE@json.output@    \"timeout_secs\": 1800@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@[@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"affected\": false, @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_attempts\": 2, @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"name\": \"*\", @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"os\": \"\", @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"total_runs\": -1@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@  }@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@]@@@",
+      "@@@STEP_LOG_END@test_modifiers.json@@@"
     ]
   },
   {

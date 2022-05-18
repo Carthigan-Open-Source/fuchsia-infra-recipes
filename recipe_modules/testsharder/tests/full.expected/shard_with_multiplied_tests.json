@@ -131,7 +131,27 @@
       "@@@STEP_LOG_LINE@json.output@    \"timeout_secs\": 1800@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@[@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"affected\": true, @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_attempts\": 2, @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"name\": \"test1\", @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"os\": \"\", @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"total_runs\": 0@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@  }, @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"affected\": true, @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"max_attempts\": 2, @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"name\": \"test2\", @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"os\": \"\", @@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@    \"total_runs\": 0@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@  }@@@",
+      "@@@STEP_LOG_LINE@test_modifiers.json@]@@@",
+      "@@@STEP_LOG_END@test_modifiers.json@@@",
+      "@@@STEP_LOG_LINE@affected_tests.txt@foo@@@",
+      "@@@STEP_LOG_LINE@affected_tests.txt@bar@@@",
+      "@@@STEP_LOG_END@affected_tests.txt@@@"
     ]
   },
   {

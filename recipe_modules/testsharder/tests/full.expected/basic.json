@@ -90,7 +90,10 @@
       "@@@STEP_LOG_LINE@json.output@    \"timeout_secs\": 1800@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@affected_tests.txt@foo@@@",
+      "@@@STEP_LOG_LINE@affected_tests.txt@bar@@@",
+      "@@@STEP_LOG_END@affected_tests.txt@@@"
     ]
   },
   {

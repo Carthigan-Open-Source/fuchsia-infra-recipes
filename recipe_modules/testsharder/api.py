@@ -212,6 +212,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         Returns:
           A list of Shards, each representing one test shard.
         """
+        logs = {}
         cmd = [
             testsharder_path,
             "-build-dir",
@@ -239,20 +240,23 @@ class TestsharderApi(recipe_api.RecipeApi):
                 m.render_to_jsonish() for m in self._combine_modifiers(modifiers)
             ]
             cmd += ["-modifiers", self.m.json.input(input_json)]
+            logs["test_modifiers.json"] = self.m.json.dumps(input_json, indent=2)
         for tag in tags:
             cmd += ["-tag", tag]
         if mode:
             cmd += ["-mode", mode]
 
         if use_affected_tests:
+            affected_tests_text = "\n".join(affected_tests) + "\n"
             cmd += [
                 "-affected-tests",
-                self.m.raw_io.input("\n".join(affected_tests) + "\n"),
+                self.m.raw_io.input(affected_tests_text),
                 "-affected-tests-max-attempts",
                 affected_tests_max_attempts,
                 "-affected-tests-multiply-threshold",
                 affected_tests_multiply_threshold,
             ]
+            logs["affected_tests.txt"] = affected_tests_text
         if affected_only:
             cmd.append("-affected-only")
         if skip_unaffected_tests:
@@ -272,6 +276,7 @@ class TestsharderApi(recipe_api.RecipeApi):
             stderr=self.m.raw_io.output_text(add_output_log="on_failure"),
             ok_ret="any",
         )
+        step.presentation.logs.update(logs)
         if step.retcode > 0:
             step.presentation.status = self.m.step.FAILURE
             if not step.stderr.strip():  # pragma: no cover
