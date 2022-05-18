@@ -790,6 +790,22 @@ def RunSteps(
                     "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
                 ]
             )
+        if host_triple != target_triple:
+            # TODO(phosek): Switch to api.platform_util and avoid string split.
+            (os, arch) = target_platform.split("-")
+            system_name = os.replace("mac", "darwin").title()
+            system_processor = arch.replace("amd64", "x86_64").replace(
+                "arm64", "aarch64"
+            )
+            platform_options.extend(
+                [
+                    "-DCMAKE_SYSTEM_NAME=%s" % system_name,
+                    "-DCMAKE_SYSTEM_PROCESSOR=%s" % system_processor,
+                    "-DCMAKE_C_COMPILER_TARGET={target_triple}",
+                    "-DCMAKE_CXX_COMPILER_TARGET={target_triple}",
+                    "-DCMAKE_ASM_COMPILER_TARGET={target_triple}",
+                ]
+            )
 
         with api.step.nest("zlib"):
             zlib_install_dir = staging_dir.join("zlib_install")
@@ -1029,14 +1045,14 @@ def RunSteps(
                     ]
                 )
 
-        if host_triple != target_triple:  # pragma: no cover
-            # TODO(phosek): Switch to api.platform_util and avoid string split.
-            system_name = target_platform.split("-")[0].replace("mac", "darwin").title()
+        if host_triple != target_triple:
             options.extend(
                 [
                     "-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=%s" % system_name,
+                    "-D{BOOTSTRAP_}CMAKE_SYSTEM_PROCESSOR=%s" % system_processor,
                     "-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}",
                     "-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}",
+                    "-D{BOOTSTRAP_}CMAKE_ASM_COMPILER_TARGET={target_triple}",
                     "-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
                 ]
             )
