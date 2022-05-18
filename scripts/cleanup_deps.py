@@ -4,16 +4,15 @@
 # found in the LICENSE file.
 """
 A hacky script to clean up recipe DEPS:
-- Delete unused recipe and recipe module DEPS. It uses a simple heuristic for
-  this, which may produce some false positives and false negatives.
-  OPTIONAL_TODO: Using the ast module would be a more reliable way of
-  detecting dep uses, since this heuristic might find usages in docstrings
-  and trailing comments.
+- Delete unused recipe and recipe module DEPS. Whether a module is used is
+  determined based on AST analysis.
 - Ensure all deps are prefixed with a repo name (e.g. "fuchsia").
 - Sort all DEPS lists alphabetically.
 """
+# pylint: disable=unspecified-encoding
 
 import argparse
+import ast
 import difflib
 import functools
 import json
@@ -101,15 +100,6 @@ class FileWithDEPS:
         # To be updated by the caller after static analysis.
         self.used_deps = set()
 
-        # Modules imported using `from RECIPE_MODULES.repo.module import ...`.
-        # Even though the recipe engine doesn't enforce it, we require that
-        # every directly-imported module be declared in the importer's DEPS so
-        # that DEPS are a complete representation of the recipe's or module's
-        # dependencies.
-        #
-        # To be updated by the caller after static analysis.
-        self.recipe_module_imports = set()
-
         # A mapping from full dep name (e.g. "fuchsia/foo") to a list of lines
         # that correspond to that dep - the actual import line that names the
         # dep, along with any comments preceding the import line. All lines
@@ -182,10 +172,7 @@ class FileWithDEPS:
     @functools.lru_cache
     def new_lines(self):
         """Returns a list of the lines of the file with formatting applied."""
-        new_deps = {
-            dep: f"    {self._quote}{dep}{self._quote},\n"
-            for dep in self.recipe_module_imports
-        }
+        new_deps = {}
         for dep, lines in self.original_deps.items():
             dep_basename = dep.split("/")[-1]
             if dep in self.used_deps or dep_basename in self.used_deps:
@@ -220,19 +207,15 @@ def analyze_recipe(path, repo_name):
         repo_name (str): The name of the current recipes repo.
     """
     recipe_file = FileWithDEPS(path, repo_name)
-    for dep in recipe_file.original_deps:
-        # This is a simple heuristic: for a dep "foo", consider it used if
-        # "api.foo" is found anywhere in the file.
-        dep_regex = re.compile(r"api\.{}\b".format(dep.split("/")[-1]))
-        for line in recipe_file.original_lines:
-            if line.strip().startswith("#"):
-                continue
-            imported_module = parse_recipe_module_import(line)
-            if imported_module:
-                recipe_file.recipe_module_imports.add(imported_module)
-            if dep_regex.search(line):
-                recipe_file.used_deps.add(dep)
-                break
+    if not recipe_file.original_deps:
+        # If there are no original deps it may mean that this isn't actually a
+        # recipe file, so skip it.
+        return recipe_file
+
+    with open(path) as f:
+        tree = ast.parse(f.read())
+
+    recipe_file.used_deps.update(find_usages(tree))
 
     return recipe_file
 
@@ -246,7 +229,6 @@ def analyze_module(module_dir, repo_name):
     """
     # We'll search for matches of this regex in each of this module's files as
     # a heuristic for determining which dependencies the module uses.
-    usage_regex = re.compile(r"\b((self\.)?\b_?api|self\.m)\.(?P<dep>\w+)\b")
     init_path = os.path.join(module_dir, "__init__.py")
     module_name = os.path.basename(module_dir)
     if not os.path.exists(init_path):
@@ -259,7 +241,7 @@ def analyze_module(module_dir, repo_name):
         # "resources" directory contains standalone scripts that don't use
         # recipe DEPS at all.
         if subdir == module_dir:
-            for special_subdir in ["examples", "resources"]:
+            for special_subdir in ["examples", "tests", "resources"]:
                 if special_subdir in subdirs:
                     # Tell os.walk() not to enter this subdirectory.
                     subdirs.remove(special_subdir)
@@ -271,24 +253,58 @@ def analyze_module(module_dir, repo_name):
             path = os.path.join(subdir, relpath)
 
             with open(path) as f:
-                lines = f.readlines()
-            for line in lines:
-                if line.strip().startswith("#"):
-                    continue
-                imported_module = parse_recipe_module_import(line)
-                if imported_module and imported_module != f"{repo_name}/{module_name}":
-                    init_file.recipe_module_imports.add(imported_module)
-                for match in usage_regex.finditer(line):
-                    init_file.used_deps.add(match.group("dep"))
+                tree = ast.parse(f.read())
+
+            usages = set(find_usages(tree))
+            usages.difference_update({module_name, f"{repo_name}/{module_name}"})
+            init_file.used_deps.update(usages)
 
     return init_file
 
 
-def parse_recipe_module_import(line):
-    match = re.match(r"from RECIPE_MODULES.(?P<repo>\w+).(?P<module>\w+) import", line)
-    if not match:
-        return None
-    return match.group("repo") + "/" + match.group("module")
+def find_usages(tree: ast.AST):
+    """Given an AST of a Python file, find all recipe dep usages.
+
+    Scans the AST for references like `api.foo.func()`, `self.m.foo.func()`, and
+    `from RECIPE_MODULES.repo.foo.api import bar`.
+
+    Yields an iterator of module names. Modules accessed via `import
+    RECIPE_MODULES.repo.foo` imports will be of the form "repo/foo" because the
+    repository can be resolved, whereas modules accessed via `api.foo` will
+    correspond to returned values of the form "foo", since the source module
+    can't be determined definitively.
+    """
+    # Potential references to a RecipeApi object that dependencies are attached
+    # to.
+    # TODO(olivernewman): Using `ast.dump()` is a hacky way to check for AST
+    # equality. Use `ast.unparse()` instead once Python 3.9 is everywhere.
+    api_refs = [
+        ast.dump(ast.parse(r).body[0].value) for r in ("self._api", "self.m", "api")
+    ]
+    # RecipeApi attributes that should be ignored because they are methods
+    # provided by the recipe engine internals, rather than imported modules.
+    ignore_attrs = (
+        "test",
+        "step_data",
+        "post_process",
+        "resource",
+        "expect_exception",
+        "override_step_data",
+    )
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            if not node.module:
+                continue
+            parts = node.module.split(".")
+            if parts[0] == "RECIPE_MODULES":
+                yield f"{parts[1]}/{parts[2]}"
+        elif isinstance(node, ast.Attribute):
+            if (
+                ast.dump(node.value) in api_refs
+                and node.attr not in ignore_attrs
+                and re.match(r"[a-z][_a-z]*", node.attr)
+            ):
+                yield node.attr
 
 
 if __name__ == "__main__":
