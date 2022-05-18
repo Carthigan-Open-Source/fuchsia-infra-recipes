@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/autogardener/${platform}",
-  "version": "git_revision:d59e41eef7d478e2b6b8ccc8685491948e72207e"
+  "version": "git_revision:2dfe0edb01128ba86b9b2f92f3402c42f72745be"
 }
