@@ -1183,56 +1183,6 @@ def RunSteps(
                     ],
                 )
 
-            if api.platform.is_mac:
-                # build libunwind, libcxxabi and libcxx for Apple Silicon
-                runtimes_build_dir = staging_dir.join("runtimes_build")
-                with api.step.nest("runtimes"):
-                    runtimes_options = [
-                        "-GNinja",
-                        "-DCMAKE_MAKE_PROGRAM={ninja}",
-                        "-DCMAKE_INSTALL_PREFIX=",
-                        "-DCMAKE_ASM_COMPILER=%s" % pkg_dir.join("bin", "clang"),
-                        "-DCMAKE_ASM_COMPILER_TARGET=arm64-apple-darwin",
-                        "-DCMAKE_C_COMPILER=%s" % pkg_dir.join("bin", "clang"),
-                        "-DCMAKE_C_COMPILER_TARGET=arm64-apple-darwin",
-                        "-DCMAKE_CXX_COMPILER=%s" % pkg_dir.join("bin", "clang++"),
-                        "-DCMAKE_CXX_COMPILER_TARGET=arm64-apple-darwin",
-                        "-DCMAKE_APPLE_SILICON_PROCESSOR=arm64",
-                        "-DCMAKE_SYSROOT={target_sysroot}",
-                        "-DLLVM_ENABLE_RUNTIMES=libunwind;libcxxabi;libcxx",
-                        "-DLIBUNWIND_ENABLE_SHARED=OFF",
-                        "-DLIBUNWIND_INSTALL_LIBRARY=OFF",
-                        "-DLIBCXXABI_ENABLE_SHARED=OFF",
-                        "-DLIBCXXABI_INSTALL_LIBRARY=OFF",
-                        "-DLIBCXXABI_ENABLE_STATIC_UNWINDER=ON",
-                        "-DLIBCXXABI_USE_LLVM_UNWINDER=ON",
-                        "-DLIBCXX_ENABLE_SHARED=OFF",
-                        "-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON",
-                        "-DLIBCXX_ABI_VERSION=2",
-                    ]
-                    api.step(
-                        "configure",
-                        [cipd_dir.join("bin", "cmake")]
-                        + ["-B", runtimes_build_dir, "-S", llvm_dir.join("runtimes")]
-                        + [option.format(**arguments) for option in runtimes_options],
-                    )
-                    api.step(
-                        "build",
-                        [cipd_dir.join("ninja"), "-C", runtimes_build_dir],
-                    )
-                    for lib in ["libc++.a", "libc++experimental.a"]:
-                        api.step(
-                            "lipo %s" % lib,
-                            [
-                                pkg_dir.join("bin", "llvm-lipo"),
-                                "-create",
-                                pkg_dir.join("lib", lib),
-                                runtimes_build_dir.join("lib", lib),
-                                "-output",
-                                pkg_dir.join("lib", lib),
-                            ],
-                        )
-
             # Upload toolchain to CAS before running clang tests.
             with api.context(cwd=api.path["start_dir"]):
                 clang_version = read_clang_version_from_build(api, build_dir, do_2stage)
