@@ -800,9 +800,9 @@ def RunSteps(
                 + platform_options
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX}_COMPILER_TARGET
+                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
                     "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
-                    for lang in ["C", "CXX"]
+                    for lang in ["C", "CXX", "ASM"]
                 ]
                 + [
                     # TODO: once we no longer build libLTO, we can drop this
@@ -831,9 +831,9 @@ def RunSteps(
                 + platform_options
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX}_COMPILER_TARGET
+                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
                     "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
-                    for lang in ["C", "CXX"]
+                    for lang in ["C", "CXX", "ASM"]
                 ]
                 + use_zlib_options
                 + [
@@ -857,9 +857,9 @@ def RunSteps(
                     + platform_options
                     + [
                         # TODO: once we upgrade to CMake 3.20, we can use
-                        # CMAKE_{C,CXX}_COMPILER_TARGET
+                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
                         "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
-                        for lang in ["C", "CXX"]
+                        for lang in ["C", "CXX", "ASM"]
                     ],
                     arguments,
                     yasm_install_dir,
@@ -885,9 +885,9 @@ def RunSteps(
                 + platform_options
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX}_COMPILER_TARGET
+                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
                     "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
-                    for lang in ["C", "CXX"]
+                    for lang in ["C", "CXX", "ASM"]
                 ]
                 + ["-DGO_EXECUTABLE=%s" % api.go.go_root.join("bin", "go")]
                 + nasm_option,
@@ -907,9 +907,9 @@ def RunSteps(
                 + platform_options
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX}_COMPILER_TARGET
+                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
                     "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
-                    for lang in ["C", "CXX"]
+                    for lang in ["C", "CXX", "ASM"]
                 ]
                 + [
                     "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",

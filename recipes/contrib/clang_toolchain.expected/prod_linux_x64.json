@@ -1726,6 +1726,7 @@
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "[START_DIR]/zlib/src"
     ],
@@ -2567,6 +2568,7 @@
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
       "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
@@ -3468,6 +3470,7 @@
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DGO_EXECUTABLE=[START_DIR]/cipd/go/bin/go",
       "[START_DIR]/boringssl/src"
     ],
@@ -4309,6 +4312,7 @@
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
       "-DOpenSSL_ROOT=[START_DIR]/staging/boringssl_install/lib/cmake/OpenSSL",
       "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
