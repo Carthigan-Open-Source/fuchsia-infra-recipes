@@ -112,27 +112,11 @@ def RunSteps(api, props):
         with api.context(cwd=checkout.root_dir):
             repo_path = checkout.project(project)["path"]
 
-    # In perfcompare mode, we want each test to run a predictable number
-    # of times, regardless of the files being changed.
-    # In coverage mode, we want to collect all possible coverage from all tests
-    # so we don't want to abort early if an affected test task fails.
-    use_affected_tests = not props.perfcompare and (
-        props.affected_tests_only or not props.collect_coverage
-    )
-
     with api.autocorrelator.context(
         ci_base_commit=checkout.integration_revision, ignore_skipped_build=True
     ):
         run_build_steps(
-            api,
-            props,
-            spec,
-            upload_namespace,
-            checkout,
-            bb_input,
-            multipliers,
-            without_cl=False,
-            use_affected_tests=use_affected_tests,
+            api, props, spec, upload_namespace, checkout, multipliers, without_cl=False
         )
 
     if props.perfcompare:
@@ -151,31 +135,18 @@ def RunSteps(api, props):
                 api,
                 props,
                 spec,
-                upload_namespace,
+                upload_namespace + "_without_cl",
                 checkout,
-                bb_input,
                 multipliers,
                 without_cl=True,
-                use_affected_tests=use_affected_tests,
             )
 
 
 def run_build_steps(
-    api,
-    props,
-    spec,
-    upload_namespace,
-    checkout,
-    bb_input,
-    modifiers,
-    without_cl,
-    use_affected_tests,
+    api, props, spec, upload_namespace, checkout, modifiers, without_cl
 ):
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if build.upload_results is"
-
-    if without_cl:
-        upload_namespace += "_without_cl"
 
     build_results = api.build.with_options(
         checkout,
@@ -189,36 +160,6 @@ def run_build_steps(
         upload_namespace=upload_namespace,
     )
 
-    postprocess_build(
-        api,
-        spec,
-        props.parent_id,
-        upload_namespace,
-        checkout,
-        bb_input,
-        modifiers,
-        without_cl,
-        props.comment_led,
-        use_affected_tests,
-        props.affected_tests_only,
-        build_results,
-    )
-
-
-def postprocess_build(
-    api,
-    spec,
-    parent_id,
-    upload_namespace,
-    checkout,
-    bb_input,
-    modifiers,
-    without_cl,
-    comment_led,
-    use_affected_tests,
-    affected_tests_only,
-    build_results,
-):
     had_input_multipliers = bool(modifiers)
 
     with api.step.nest("check if build skipped") as presentation:
@@ -227,6 +168,14 @@ def postprocess_build(
             return
         # Used by ManagedOS.
         presentation.properties["target_arch"] = build_results.set_metadata.target_arch
+
+    # In perfcompare mode, we want each test to run a predictable number
+    # of times, regardless of the files being changed.
+    # In coverage mode, we want to collect all possible coverage from all tests
+    # so we don't want to abort early if an affected test task fails.
+    use_affected_tests = not props.perfcompare and (
+        props.affected_tests_only or not props.collect_coverage
+    )
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests
     # is False; initialize them here so we can do that.
@@ -358,14 +307,16 @@ def postprocess_build(
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.namespace = upload_namespace
 
+    bb_input = api.buildbucket.build.input
+
     # If the user didn't specifically request multipliers, testsharder
     # may still have produced them. In that case don't report anything.
     should_report_multipliers = had_input_multipliers
     if spec.build.run_tests:
-        if parent_id.isdigit():
+        if props.parent_id.isdigit():
             # Use parent build so that testing task requests refer to
             # that build, which actually orchestrates testing.
-            buildbucket_build = api.buildbucket.get(int(parent_id))
+            buildbucket_build = api.buildbucket.get(int(props.parent_id))
             # If it's a try build, the parent build will not have its
             # gitiles_commit populated (it's populated at runtime by
             # recipe_bootstrap, but that doesn't change the input values stored
@@ -382,10 +333,10 @@ def postprocess_build(
             # for now this is OK since none of those tests run in recipes CQ,
             # which uses led to test recipes changes.
             buildbucket_build = api.buildbucket.build
-            if not comment_led:
+            if not props.comment_led:
                 should_report_multipliers = False
 
-        build_url = parent_build_url(api, parent_id)
+        build_url = parent_build_url(api, props.parent_id)
 
         shards = api.testsharder.execute(
             "create test shards",
@@ -404,7 +355,7 @@ def postprocess_build(
             affected_tests=affected_tests,
             affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
-            affected_only=affected_tests_only and affected_tests,
+            affected_only=props.affected_tests_only and affected_tests,
             image_deps=spec.test.use_cas_for_images,
             hermetic_deps=spec.test.use_cas,
             pave=spec.test.pave,
