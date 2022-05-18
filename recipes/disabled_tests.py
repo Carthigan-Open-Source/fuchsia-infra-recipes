@@ -45,6 +45,7 @@ def RunSteps(api, props):
                         "path": "src/foo/bar",
                         "line_number": 100,
                         "bug": "12345",
+                        "compiled": False,
                     },
                 ]
             ),

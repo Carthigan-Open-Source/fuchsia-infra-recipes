@@ -66,6 +66,7 @@ def find_disabled_tests(file_path, disabled_tests, curpath, file_ext):
                         "path": os.path.relpath(file_path, curpath),
                         "line_number": i + 1,
                         "bug": bug.group(1) if bug else "",
+                        "compiled": file_ext is BUILD_EXT,
                     }
                 )
 
@@ -89,12 +90,8 @@ class TestFindDisabledTest(unittest.TestCase):
             )
         find_disabled_tests(path, got, _)
         want = [
-            {"path": path, "line_number": 1, "bug": "12345"},
-            {
-                "path": path,
-                "line_number": 3,
-                "bug": "",
-            },
+            {"path": path, "line_number": 1, "bug": "12345", "compiled": False},
+            {"path": path, "line_number": 3, "bug": "", "compiled": False},
         ]
         self.assertEqual(got, want)
 
