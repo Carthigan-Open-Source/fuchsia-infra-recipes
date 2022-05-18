@@ -24,8 +24,6 @@
       "red-tag",
       "-tag",
       "blue-tag",
-      "-mode",
-      "restricted",
       "-affected-tests",
       "foo\nbar\n",
       "-affected-tests-max-attempts",

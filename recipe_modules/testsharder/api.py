@@ -154,7 +154,6 @@ class TestsharderApi(recipe_api.RecipeApi):
         target_duration_secs=0,
         per_test_timeout_secs=0,
         max_shards_per_env=0,
-        mode=None,
         modifiers=None,
         output_file=None,
         tags=(),
@@ -186,11 +185,6 @@ class TestsharderApi(recipe_api.RecipeApi):
             this many shards, regardless of the values of max_shard_size and
             target_duration_secs. If 0, testsharder will use its hardcoded
             default max; if <0, no max will be set.
-          mode (str or None): mode in which the testsharder may run (e.g.,
-            normal or restricted); if None, the default normal mode will
-            be used.
-            See https://fuchsia.googlesource.com/fuchsia/+/main/tools/integration/testsharder/mode.go
-            for more details
           modifiers (list(TestModifier)): the test modifiers specifying
             tests to run multiple times or to label as affected tests; if
             supplied, new shards will be created to run them.
@@ -243,8 +237,6 @@ class TestsharderApi(recipe_api.RecipeApi):
             logs["test_modifiers.json"] = self.m.json.dumps(input_json, indent=2)
         for tag in tags:
             cmd += ["-tag", tag]
-        if mode:
-            cmd += ["-mode", mode]
 
         if use_affected_tests:
             affected_tests_text = "\n".join(affected_tests) + "\n"

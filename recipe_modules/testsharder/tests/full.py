@@ -46,7 +46,6 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         target_duration_secs=10 * 60,
         per_test_timeout_secs=5 * 60,
         max_shards_per_env=8,
-        mode="restricted",
         modifiers=modifiers,
         output_file=api.path["start_dir"].join("leak_output_here"),
         tags=("one-tag", "two-tag", "red-tag", "blue-tag"),
