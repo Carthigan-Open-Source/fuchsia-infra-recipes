@@ -21,6 +21,13 @@ def RunSteps(api):
         source_dir,
         source_dir.join("my_file"),
     ]
+    api.cipd_util.update_packages(
+        "update packages",
+        ensure_file=source_dir.join("cipd.ensure"),
+        packages=["fuchsia/bar/${platform}", "fuchsia/baz/${platform}"],
+        tag_name="git_revision",
+        version="abc1234",
+    )
     api.cipd_util.upload_package(
         "fuchsia/foo/${platform}",
         source_dir,
@@ -48,5 +55,9 @@ def GenTests(api):
         + api.step_data(
             "cipd.cipd search %s git_revision:%s" % (pkg, revision),
             api.cipd.example_search(pkg),
+        )
+        + api.cipd_util.update_packages(
+            "update packages",
+            packages=["fuchsia/bar/${platform}", "fuchsia/baz/${platform}"],
         )
     )

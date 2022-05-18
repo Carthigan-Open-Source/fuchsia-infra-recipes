@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 
-class CIPDPlatformApi(recipe_api.RecipeApi):
+class CIPDUtilApi(recipe_api.RecipeApi):
     """Utilities for interacting with CIPD."""
 
     @property
@@ -20,6 +20,50 @@ class CIPDPlatformApi(recipe_api.RecipeApi):
             self.m.platform.arch
         ][self.m.platform.bits]
         return "%s-%s" % (os, arch)
+
+    def update_packages(
+        self,
+        step_name,
+        ensure_file,
+        packages,
+        tag_name,
+        version,
+    ):
+        """Updates an ensure file's packages to the target version.
+
+        NOTE: This is a custom parser. This should be relatively safe because
+        the ensure file format is very stable, but we should eventually make
+        parsing natively supported by the CIPD client for robustness' sake. See
+        go/rolling-cipd-ensure-files.
+
+        Args:
+            step_name (str): Name of the step.
+            ensure_file (Path): Path to ensure file.
+            packages (seq(str)): Packages to update.
+            tag_name (str): Tag name to prefix the version.
+            version (str): Target version to update to.
+        """
+        with self.m.step.nest(step_name):
+            lines = self.m.file.read_text("read ensure file", ensure_file).split("\n")
+            modified_lines = []
+
+            for line in lines:
+                for package in packages:
+                    # Lines which do not start with the name of a package are
+                    # comments, settings, or directives, which should remain
+                    # untouched.
+                    #
+                    # Look for the terminating space character to ensure that we
+                    # don't accidentally touch a package whose name is a prefix
+                    # of another package.
+                    if line.startswith("%s " % package):
+                        line = "%s %s:%s" % (package, tag_name, version)
+                        break
+                modified_lines.append(line)
+
+            self.m.file.write_text(
+                "write ensure file", ensure_file, "\n".join(modified_lines)
+            )
 
     def upload_package(
         self,
