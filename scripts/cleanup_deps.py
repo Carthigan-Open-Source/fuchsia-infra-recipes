@@ -4,8 +4,9 @@
 # found in the LICENSE file.
 """
 A hacky script to clean up recipe DEPS:
-- Delete unused recipe and recipe module DEPS. Whether a module is used is
-  determined based on AST analysis.
+- Delete unused recipe and recipe module DEPS, and automatically add entries to
+  DEPS for potential dependencies that aren't yet in DEPS. Whether a module is
+  used is determined based on AST analysis.
 - Ensure all deps are prefixed with a repo name (e.g. "fuchsia").
 - Sort all DEPS lists alphabetically.
 """
@@ -50,6 +51,23 @@ def main():
 
     files_with_deps = []
 
+    # Collect a mapping of upstream repo to list of module names, so we can
+    # infer the source repo for `api.foo` references that don't yet have an
+    # entry in DEPS.
+    upstream_modules = {}
+    recipe_deps_dir = os.path.join(cwd, ".recipe_deps")
+    if os.path.isdir(recipe_deps_dir):
+        for upstream_repo in os.listdir(recipe_deps_dir):
+            repo_dir = os.path.join(recipe_deps_dir, upstream_repo)
+            config_path = os.path.join(repo_dir, "infra", "config", "recipes.cfg")
+            if not os.path.exists(config_path):
+                continue
+            for module in os.listdir(os.path.join(repo_dir, "recipe_modules")):
+                if os.path.exists(
+                    os.path.join(repo_dir, "recipe_modules", module, "api.py")
+                ):
+                    upstream_modules.setdefault(upstream_repo, set()).add(module)
+
     recipes_dir = os.path.join(cwd, "recipes")
     modules_dir = os.path.join(cwd, "recipe_modules")
     for directory in [recipes_dir, modules_dir]:
@@ -70,6 +88,9 @@ def main():
         path = os.path.join(modules_dir, relpath)
         if os.path.exists(os.path.join(path, "api.py")):
             files_with_deps.append(analyze_module(path, repo_name))
+
+    for f in files_with_deps:
+        f.upstream_modules = upstream_modules
 
     files_to_fix = [f for f in files_with_deps if f.diff]
     for f in files_to_fix:
@@ -96,6 +117,7 @@ class FileWithDEPS:
         """Read the file and its DEPS."""
         self.path = path
         self._repo_name = repo_name
+        self.upstream_modules = {}
 
         # To be updated by the caller after static analysis.
         self.used_deps = set()
@@ -173,10 +195,25 @@ class FileWithDEPS:
     def new_lines(self):
         """Returns a list of the lines of the file with formatting applied."""
         new_deps = {}
+        used_deps = self.used_deps.copy()
         for dep, lines in self.original_deps.items():
             dep_basename = dep.split("/")[-1]
-            if dep in self.used_deps or dep_basename in self.used_deps:
+            if dep in used_deps or dep_basename in used_deps:
                 new_deps[dep] = lines
+                used_deps.difference_update({dep, dep_basename})
+
+        # For any module reference that *doesn't* correspond to a declared dep,
+        # add it to DEPS. This isn't absolutely necessary, but it's a nice
+        # feature to automate the process of populating DEPS.
+        for dep in used_deps:
+            full_dep = dep
+            if "/" not in dep:
+                full_dep = f"{self._repo_name}/{dep}"
+                for upstream_repo, mods in self.upstream_modules.items():
+                    if dep in mods:
+                        full_dep = f"{upstream_repo}/{dep}"
+                        break
+            new_deps[full_dep] = f"    {self._quote}{full_dep}{self._quote},\n"
 
         sorted_dep_lines = [text for _, text in sorted(new_deps.items())]
         new_lines = self.original_lines[:]

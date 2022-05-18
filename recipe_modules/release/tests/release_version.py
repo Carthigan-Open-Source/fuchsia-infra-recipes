@@ -10,6 +10,7 @@ from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/release",
     "fuchsia/status_check",
     "recipe_engine/properties",
 ]
