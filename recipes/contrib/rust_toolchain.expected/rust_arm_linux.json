@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0\ninfra/3pp/tools/swig/${platform} version:4.0.2\nfuchsia/third_party/clang/${platform} integration\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 latest\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 latest\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
+      "infra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0\ninfra/3pp/tools/swig/${platform} version:4.0.2\nfuchsia/third_party/clang/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux latest\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -40,16 +40,10 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/swig/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"linux-amd64\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"linux\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sysroot/linux-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"linux-arm64\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sysroot/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/linux\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"sdk\": [@@@",
@@ -468,7 +462,7 @@
       "--prefix",
       "[START_DIR]/staging/rust",
       "--host-sysroot",
-      "[START_DIR]/cipd/linux-arm64"
+      "[START_DIR]/cipd/linux"
     ],
     "name": "generate config.toml"
   },
@@ -488,9 +482,9 @@
       "--revision",
       "deadbeef",
       "--linux-amd64-sysroot",
-      "[START_DIR]/cipd/linux-amd64",
+      "[START_DIR]/cipd/linux",
       "--linux-arm64-sysroot",
-      "[START_DIR]/cipd/linux-arm64"
+      "[START_DIR]/cipd/linux"
     ],
     "name": "generate environment",
     "~followup_annotations": [

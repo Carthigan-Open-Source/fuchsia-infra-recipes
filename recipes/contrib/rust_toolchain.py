@@ -105,8 +105,7 @@ def RunSteps(
             pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
             pkgs.add_package("infra/3pp/tools/swig/${platform}", "version:4.0.2")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-            pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
-            pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
+            pkgs.add_package("fuchsia/third_party/sysroot/linux", "latest", "linux")
             # We don't have SDK for linux-arm64 or win, but we only need sysroot.
             if (
                 api.platform.arch == "arm" and api.platform.bits == 64
@@ -135,7 +134,7 @@ def RunSteps(
 
     with api.macos_sdk(), goma_context:
         if api.platform.name == "linux":
-            host_sysroot = cipd_dir.join(host_platform)
+            host_sysroot = cipd_dir.join("linux")
         elif api.platform.name == "mac":
             # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
             step_result = api.step(
@@ -196,11 +195,10 @@ def RunSteps(
                 sdk_dir,
                 "--revision",
                 revision,
-                # TODO(tmandry): Switch to multiarch so these don't need to be separate
                 "--linux-amd64-sysroot",
-                cipd_dir.join("linux-amd64"),
+                cipd_dir.join("linux"),
                 "--linux-arm64-sysroot",
-                cipd_dir.join("linux-arm64"),
+                cipd_dir.join("linux"),
             ]
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else []),
             stdout=api.raw_io.output_text(name="environment", add_output_log=True),
