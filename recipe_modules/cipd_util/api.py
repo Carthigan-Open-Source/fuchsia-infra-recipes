@@ -8,6 +8,12 @@ from recipe_engine import recipe_api
 class CIPDUtilApi(recipe_api.RecipeApi):
     """Utilities for interacting with CIPD."""
 
+    # The CIPD CLI will substitute this string in a package name for the name of
+    # the platform that the CLI is running on. This feature can be used to avoid
+    # requiring multiple package entries for packages that support multiple
+    # platforms in either Jiri manifests or CIPD ensure files.
+    CIPD_PLATFORM_MAGIC_STRING = "${platform}"
+
     @property
     def platform_name(self):
         """Returns CIPD's name for the current platform.
@@ -20,6 +26,59 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             self.m.platform.arch
         ][self.m.platform.bits]
         return "%s-%s" % (os, arch)
+
+    def get_platforms(self, step_name, ensure_file):
+        """Get platforms specified in a CIPD ensure file.
+
+        Args:
+            step_name (str): Name of the step.
+            ensure_file (Path): Path to ensure file.
+
+        Returns:
+            list(str): List of platforms.
+        """
+        with self.m.step.nest(step_name):
+            lines = self.m.file.read_text("read ensure file", ensure_file).split("\n")
+            for line in lines:
+                # Get platforms from "$VerifiedPlatform <platform>...".
+                if line.startswith("$VerifiedPlatform"):
+                    return line.split(" ")[1:]
+            # If a $VerifiedPlatform directive was not found, return an empty
+            # list as the directive is not required assuming there are no
+            # platform-specific packages in the ensure file.
+            return []
+
+    def expand_packages_by_platforms(self, step_name, packages, platforms):
+        """Expand packages by platforms.
+
+        TODO(atyfto): Support ${os} and ${arch} magic strings.
+
+        e.g. for platforms mac-amd64 and linux-amd64, ["pkg/${platform}"]
+        expands to ["pkg/mac-amd64", "pkg/linux-amd64"].
+
+        Args:
+            packages (list(str)): Package names which may contain the CIPD magic
+              string "${platform}".
+            platforms (list(str)): List of platform names.
+
+        Returns:
+            list(str): Expanded list of platform-specific packages.
+        """
+        expanded_packages = []
+        with self.m.step.nest(step_name) as presentation:
+            for package in packages:
+                if self.CIPD_PLATFORM_MAGIC_STRING not in package:
+                    expanded_packages.append(package)
+                elif not platforms:
+                    presentation.status = self.m.step.FAILURE
+                    raise self.m.step.StepFailure(
+                        "Cannot expand %s with no specified platforms" % package
+                    )
+                expanded_packages += [
+                    package.replace(self.CIPD_PLATFORM_MAGIC_STRING, platform)
+                    for platform in platforms
+                ]
+            return expanded_packages
 
     def update_packages(
         self,

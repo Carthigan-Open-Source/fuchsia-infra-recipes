@@ -614,6 +614,45 @@
   },
   {
     "cmd": [],
+    "name": "get platforms for foo.ensure"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "foo.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "get platforms for foo.ensure.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@foo.ensure@$VerifiedPlatform linux-amd64 linux-arm64 mac-amd64@@@",
+      "@@@STEP_LOG_END@foo.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "expand foo.ensure packages by platforms"
+  },
+  {
+    "cmd": [],
     "name": "ensure cipd-resolver"
   },
   {
@@ -738,9 +777,17 @@
       "-tag",
       "version",
       "-flexible-pkg",
-      "fuchsia/bar/${platform}",
+      "fuchsia/bar/linux-amd64",
       "-flexible-pkg",
-      "fuchsia/foo/${platform}"
+      "fuchsia/bar/linux-arm64",
+      "-flexible-pkg",
+      "fuchsia/bar/mac-amd64",
+      "-flexible-pkg",
+      "fuchsia/foo/linux-amd64",
+      "-flexible-pkg",
+      "fuchsia/foo/linux-arm64",
+      "-flexible-pkg",
+      "fuchsia/foo/mac-amd64"
     ],
     "luci_context": {
       "realm": {

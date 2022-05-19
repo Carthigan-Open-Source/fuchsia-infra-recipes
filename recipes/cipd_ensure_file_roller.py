@@ -31,9 +31,20 @@ def RunSteps(api, props):
     checkout_dir = api.path.mkdtemp("checkout")
     api.git_checkout(props.remote, path=checkout_dir)
 
-    all_packages = sorted(
-        p for packages in props.packages_by_ensure_file.values() for p in packages
-    )
+    all_packages = []
+    for ensure_file, packages in props.packages_by_ensure_file.items():
+        platforms = api.cipd_util.get_platforms(
+            "get platforms for %s" % ensure_file,
+            ensure_file=ensure_file,
+        )
+        all_packages += api.cipd_util.expand_packages_by_platforms(
+            "expand %s packages by platforms" % ensure_file,
+            packages=packages,
+            platforms=platforms,
+        )
+
+    all_packages = sorted(all_packages)
+
     candidate_versions = api.cipd_resolver.resolve_common_tags(
         ref=props.ref,
         tag_name=props.tag,
@@ -77,6 +88,10 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("roll", builder="cipd-roller")
         + resolved_tags(["version:newest", "version:newer"])
+        + api.cipd_util.get_platforms(
+            "get platforms for %s" % ensure_file,
+            ["linux-amd64", "linux-arm64", "mac-amd64"],
+        )
         + api.cipd_util.update_packages("update %s" % ensure_file, packages)
         + api.auto_roller.success()
         + default_props

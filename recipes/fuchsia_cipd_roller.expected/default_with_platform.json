@@ -493,6 +493,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "resolve package platforms.expand pkgM/${platform} by platforms",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "manifest",
@@ -526,6 +533,13 @@
       "@@@STEP_LOG_LINE@json.output@  \"platforms\": \"linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "resolve package platforms.expand pkgN/${platform} by platforms",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

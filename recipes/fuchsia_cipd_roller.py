@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_resolver",
+    "fuchsia/cipd_util",
     "fuchsia/debug_symbols",
     "fuchsia/gerrit",
     "fuchsia/jiri",
@@ -30,12 +31,6 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
-
-# The CIPD CLI will substitute this string in a package name for the name of
-# the platform that the CLI is running on. Some Jiri manifests use this feature
-# to avoid requiring multiple manifest elements for packages that support
-# multiple platforms.
-CIPD_PLATFORM_MAGIC_STRING = "${platform}"
 
 
 def manifest_up_to_date(api, manifest, packages, candidate_versions):
@@ -103,7 +98,7 @@ def get_platform_specific_packages(api, manifest, package):
 
             "pkgA/${platform}" -> ["pkgA/mac-amd64", "pkgA/linux-amd64"]
     """
-    if CIPD_PLATFORM_MAGIC_STRING not in package:
+    if api.cipd_util.CIPD_PLATFORM_MAGIC_STRING not in package:
         return [package]
     package_def = api.jiri.read_manifest_element(manifest, "package", package)
     platforms = [
@@ -121,9 +116,11 @@ def get_platform_specific_packages(api, manifest, package):
         "platforms"
     ) % package
 
-    return [
-        package.replace(CIPD_PLATFORM_MAGIC_STRING, platform) for platform in platforms
-    ]
+    return api.cipd_util.expand_packages_by_platforms(
+        "expand %s by platforms" % package,
+        packages=[package],
+        platforms=platforms,
+    )
 
 
 def RunSteps(api, props):
