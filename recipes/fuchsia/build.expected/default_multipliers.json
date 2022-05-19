@@ -11,6 +11,7 @@
     "name": "input properties",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
+      "@@@STEP_LOG_LINE@properties@  \"coverage_collection\": 0, @@@",
       "@@@STEP_LOG_LINE@properties@  \"parent_id\": \"8945511751514863184\", @@@",
       "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/build\", @@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",

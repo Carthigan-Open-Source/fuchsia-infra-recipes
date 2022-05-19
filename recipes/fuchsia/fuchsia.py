@@ -100,7 +100,7 @@ def RunSteps(api, props):
             # Set by the coverage.py recipe to be passed through to build.py.
             "affected_tests_only": props.affected_tests_only,
             # Set by the coverage.py recipe to be passed through to build.py.
-            "collect_coverage": props.collect_coverage,
+            "coverage_collection": props.coverage_collection,
         }
         child_build, child_props = run_build_steps(
             api,
@@ -169,13 +169,14 @@ def RunSteps(api, props):
             ignore_skipped_tests=True,
         ):
             results_with_cl = run_test_steps(
-                api, orchestration_inputs, spec, runs_per_shard
+                api, props, orchestration_inputs, spec, runs_per_shard
             )
 
         if props.perfcompare:
             with api.step.nest("test without CL"):
                 results_without_cl = run_test_steps(
                     api,
+                    props,
                     orchestration_inputs_without_cl,
                     spec,
                     runs_per_shard,
@@ -289,7 +290,7 @@ def run_build_steps(
     return output_build, output_props
 
 
-def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
+def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     tryjob = api.buildbucket_util.is_tryjob
 
     testing_tasks = api.testing.run_test_tasks(
@@ -299,6 +300,7 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
         rerun_budget_secs=spec.test.rerun_budget_secs,
         runs_per_shard=runs_per_shard,
         retry_task_on_test_failure=spec.test.retry_task_on_test_failure,
+        abort_early_if_failed=not props.coverage_collection,
     )
     if not testing_tasks:
         # We didn't run any tasks, so no need to do any processing/uploading.

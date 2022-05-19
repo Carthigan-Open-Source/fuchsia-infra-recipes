@@ -410,6 +410,7 @@ class Task(swarming_retry_api.TriggeredTask):
         orchestration_inputs,
         debug_symbol_url,
         retry_task_on_test_failure=False,
+        abort_early_if_failed=False,
         **kwargs
     ):
         super().__init__(request, api, **kwargs)
@@ -428,9 +429,7 @@ class Task(swarming_retry_api.TriggeredTask):
             self._is_multiplied = False
         # Abort on test failures that are likely due to the change being tested
         # to decrease true rejection time.
-        self.abort_early_if_failed = (
-            self.name.startswith("affected:") or self._is_multiplied
-        )
+        self.abort_early_if_failed = abort_early_if_failed or self._is_multiplied
 
     def launch(self, priority_boost_amount):
         """Launches a swarming task attempt.
@@ -777,6 +776,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         rerun_budget_secs=None,
         runs_per_shard=1,
         retry_task_on_test_failure=False,
+        abort_early_if_failed=True,
     ):
         """Tests a Fuchsia build by sharding.
 
@@ -795,6 +795,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             retry_task_on_test_failure (bool): Retry tasks on all test
                 failures. If false, retry whole tasks on tefmocheck failures
                 but not on regular test failures.
+            abort_early_if_failed (bool): Abort early if affected shards fail.
 
         Returns:
             A list of swarming_retry.Tasks representing the completed test
@@ -827,6 +828,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     orchestration_inputs=orchestration_inputs,
                     debug_symbol_url=debug_symbol_url,
                     retry_task_on_test_failure=retry_task_on_test_failure,
+                    abort_early_if_failed=abort_early_if_failed
+                    and task_request.name.startswith("affected:"),
                 )
             )
 

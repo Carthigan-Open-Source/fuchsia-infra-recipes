@@ -6,6 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.fuchsia.fuchsia;
 
+import "infra/coverage.proto";
 import "infra/fuchsia.proto";
 import "recipe_modules/fuchsia/fxt/options.proto";
 
@@ -36,8 +37,8 @@ message InputProperties {
   // Whether to only run affected tests.
   bool affected_tests_only = 4;
 
-  // Whether to build for the purpose of collecting coverage.
-  bool collect_coverage = 5;
+  // The type of coverage collection this build should do.
+  infra.coverage.CoverageCollectionType coverage_collection = 5;
 
   // Message containing most properties that are common to most recipes under
   // recipes/fuchsia/.

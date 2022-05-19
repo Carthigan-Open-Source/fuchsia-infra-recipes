@@ -246,7 +246,7 @@
       "-p",
       "affected_tests_only=false",
       "-p",
-      "collect_coverage=true"
+      "coverage_collection=2"
     ],
     "luci_context": {
       "realm": {
@@ -276,7 +276,7 @@
       "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false,@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"coverage_collection\": 2.0@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
@@ -305,7 +305,7 @@
       }
     },
     "name": "launch builders.led edit-cr-cl",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"coverage-builder\",\n          \"project\": \"fuchsia\"\n        },\n        \"input\": {\n          \"properties\": {\n            \"affected_tests_only\": false,\n            \"collect_coverage\": true\n          }\n        }\n      }\n    }\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"coverage-builder\",\n          \"project\": \"fuchsia\"\n        },\n        \"input\": {\n          \"properties\": {\n            \"affected_tests_only\": false,\n            \"coverage_collection\": 2.0\n          }\n        }\n      }\n    }\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -328,7 +328,7 @@
       "@@@STEP_LOG_LINE@proto.output@          ],@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false,@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"coverage_collection\": 2.0@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
@@ -357,7 +357,7 @@
       }
     },
     "name": "launch builders.led launch",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"coverage-builder\",\n          \"project\": \"fuchsia\"\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"fuchsia-review.googlesource.com\",\n              \"patchset\": \"1337\",\n              \"project\": \"fuchsia\"\n            }\n          ],\n          \"properties\": {\n            \"affected_tests_only\": false,\n            \"collect_coverage\": true\n          }\n        }\n      }\n    }\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"coverage-builder\",\n          \"project\": \"fuchsia\"\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"fuchsia-review.googlesource.com\",\n              \"patchset\": \"1337\",\n              \"project\": \"fuchsia\"\n            }\n          ],\n          \"properties\": {\n            \"affected_tests_only\": false,\n            \"coverage_collection\": 2.0\n          }\n        }\n      }\n    }\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -416,7 +416,7 @@
       "-p",
       "affected_tests_only=false",
       "-p",
-      "collect_coverage=true"
+      "coverage_collection=2"
     ],
     "luci_context": {
       "realm": {
@@ -446,7 +446,7 @@
       "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false,@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"coverage_collection\": 2.0@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
@@ -475,7 +475,7 @@
       }
     },
     "name": "launch builders.led edit-cr-cl (2)",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"coverage-builder2\",\n          \"project\": \"fuchsia\"\n        },\n        \"input\": {\n          \"properties\": {\n            \"affected_tests_only\": false,\n            \"collect_coverage\": true\n          }\n        }\n      }\n    }\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"coverage-builder2\",\n          \"project\": \"fuchsia\"\n        },\n        \"input\": {\n          \"properties\": {\n            \"affected_tests_only\": false,\n            \"coverage_collection\": 2.0\n          }\n        }\n      }\n    }\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -498,7 +498,7 @@
       "@@@STEP_LOG_LINE@proto.output@          ],@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false,@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"coverage_collection\": 2.0@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
@@ -527,7 +527,7 @@
       }
     },
     "name": "launch builders.led launch (2)",
-    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"coverage-builder2\",\n          \"project\": \"fuchsia\"\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"fuchsia-review.googlesource.com\",\n              \"patchset\": \"1337\",\n              \"project\": \"fuchsia\"\n            }\n          ],\n          \"properties\": {\n            \"affected_tests_only\": false,\n            \"collect_coverage\": true\n          }\n        }\n      }\n    }\n  }\n}",
+    "stdin": "{\n  \"buildbucket\": {\n    \"bbagent_args\": {\n      \"build\": {\n        \"builder\": {\n          \"bucket\": \"try\",\n          \"builder\": \"coverage-builder2\",\n          \"project\": \"fuchsia\"\n        },\n        \"input\": {\n          \"gerrit_changes\": [\n            {\n              \"change\": \"123456\",\n              \"host\": \"fuchsia-review.googlesource.com\",\n              \"patchset\": \"1337\",\n              \"project\": \"fuchsia\"\n            }\n          ],\n          \"properties\": {\n            \"affected_tests_only\": false,\n            \"coverage_collection\": 2.0\n          }\n        }\n      }\n    }\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

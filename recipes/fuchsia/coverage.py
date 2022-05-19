@@ -24,6 +24,7 @@ from recipe_engine.config import Dict, List
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.infra.coverage import CoverageCollectionType
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
@@ -151,12 +152,15 @@ def _get_builds(api, builder_names, affected_tests_only=False, collect_absolute=
     with api.step.nest("launch builders") as presentation:
         properties = {
             "affected_tests_only": affected_tests_only,
-            # The `collect_coverage` property tells the builder to use selective
-            # instrumentation if run on a gerrit change. Otherwise, it will do a
-            # fully instrumented build. Thus, we do not want to set this
-            # property to True if we want to collect absolute coverage
-            # regardless of the changed files.
-            "collect_coverage": not collect_absolute,
+            # The `coverage_collection` property tells the launched builder that it
+            # was launched to collect coverage and should be handled
+            # accordingly. For example, coverage builders should not multiply
+            # tests or abort early if a task failed. A SELECTIVE type tells the
+            # builder to use selective instrumentation if run on a gerrit
+            # change.
+            "coverage_collection": CoverageCollectionType.FULL
+            if collect_absolute
+            else CoverageCollectionType.SELECTIVE,
         }
         builds = api.subbuild.launch(
             builders_to_launch,

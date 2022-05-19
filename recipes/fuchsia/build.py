@@ -6,6 +6,7 @@
 from recipe_engine import post_process
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.infra.coverage import CoverageCollectionType
 from PB.infra.fuchsia import Fuchsia
 from PB.recipes.fuchsia.fuchsia.build import InputProperties
 
@@ -82,15 +83,21 @@ def RunSteps(api, props):
     # Load test modifiers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
     multipliers = []
-    if bb_input.gerrit_changes and not props.collect_coverage:
+    if bb_input.gerrit_changes:
         commit_msg = get_commit_msg(api, bb_input, checkout)
-        with api.step.nest("test multipliers") as presentation:
-            multipliers = api.testsharder.extract_multipliers(commit_msg)
-            presentation.logs["multipliers"] = api.json.dumps(
-                [m.render_to_jsonish() for m in multipliers], indent=2
-            )
-        if api.testsharder.should_run_all_tests(commit_msg):
+        # Don't skip unaffected tests if collecting absolute coverage or if the
+        # commit message says to run all tests.
+        if (
+            props.coverage_collection == CoverageCollectionType.FULL
+        ) or api.testsharder.should_run_all_tests(commit_msg):
             spec.test.skip_unaffected_tests = False
+        # Don't multiply tests for coverage builders.
+        if not props.coverage_collection:
+            with api.step.nest("test multipliers") as presentation:
+                multipliers = api.testsharder.extract_multipliers(commit_msg)
+                presentation.logs["multipliers"] = api.json.dumps(
+                    [m.render_to_jsonish() for m in multipliers], indent=2
+                )
 
     # Give SDK subbuilds their own namespaces for upload, so they do not clobber
     # in the case of multiple subbuilds.
@@ -152,7 +159,11 @@ def run_build_steps(
         checkout,
         spec.build.fint_params_path,
         allow_dirty=without_cl,
-        collect_coverage=props.collect_coverage,
+        # Setting collect_coverage to true tells the build to use selective
+        # instrumentation if run on a gerrit change. Otherwise it will do a
+        # fully instrumented build. Thus, we only want to set it to true when
+        # collecting selective coverage and not when collecting full coverage.
+        collect_coverage=props.coverage_collection == CoverageCollectionType.SELECTIVE,
         incremental=spec.build.incremental,
         sdk_id=props.sdk_id if spec.build.sdk_subbuild else None,
         artifact_gcs_bucket=spec.artifact_gcs_bucket,
@@ -171,11 +182,7 @@ def run_build_steps(
 
     # In perfcompare mode, we want each test to run a predictable number
     # of times, regardless of the files being changed.
-    # In coverage mode, we want to collect all possible coverage from all tests
-    # so we don't want to abort early if an affected test task fails.
-    use_affected_tests = not props.perfcompare and (
-        props.affected_tests_only or not props.collect_coverage
-    )
+    use_affected_tests = not props.perfcompare
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests
     # is False; initialize them here so we can do that.
@@ -362,6 +369,7 @@ def run_build_steps(
             disabled_device_types=spec.test.disabled_device_types,
             skip_unaffected_tests=(
                 spec.test.skip_unaffected_tests
+                and use_affected_tests
                 # Recipe and integration changes can impact tests in ways that
                 # aren't encompassed by affected tests analysis, so we should
                 # run all tests on such changes.
@@ -704,6 +712,28 @@ def GenTests(api):
         )
     )
 
+    yield (
+        test("collect_absolute_coverage", tryjob=True)
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            run_tests=True,
+            skip_unaffected_tests=True,
+            coverage_collection=CoverageCollectionType.FULL,
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("collect_selective_coverage", tryjob=True)
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            run_tests=True,
+            skip_unaffected_tests=True,
+            coverage_collection=CoverageCollectionType.SELECTIVE,
+        )
+        + api.build.create_shards()
+    )
+
     # Test that max_attempts_per_test is ignored if no affected tests are
     # detected and default within-task attempts will be set to 1 if
     # retry_task_on_test_failure is set to True.
@@ -742,7 +772,7 @@ def GenTests(api):
             project="integration",
             git_repo=integration_remote,
         )
-        + properties(run_tests=True)
+        + properties(run_tests=True, coverage_collection=CoverageCollectionType.NONE)
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(
             "get commit msg",
