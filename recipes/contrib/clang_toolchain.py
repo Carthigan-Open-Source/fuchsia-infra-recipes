@@ -797,15 +797,22 @@ def RunSteps(
             system_processor = arch.replace("amd64", "x86_64").replace(
                 "arm64", "aarch64"
             )
-            platform_options.extend(
-                [
-                    "-DCMAKE_SYSTEM_NAME=%s" % system_name,
-                    "-DCMAKE_SYSTEM_PROCESSOR=%s" % system_processor,
-                    "-DCMAKE_C_COMPILER_TARGET={target_triple}",
-                    "-DCMAKE_CXX_COMPILER_TARGET={target_triple}",
-                    "-DCMAKE_ASM_COMPILER_TARGET={target_triple}",
-                ]
+            toolchain_file = api.path["start_dir"].join("ToolChain.cmake")
+            api.file.write_text(
+                "write CMake toolchain file",
+                toolchain_file,
+                "\n".join(
+                    [
+                        "set(CMAKE_SYSTEM_NAME %s)" % system_name,
+                        "set(CMAKE_SYSTEM_PROCESSOR %s)" % system_processor,
+                        "set(CMAKE_C_COMPILER_TARGET %s)" % target_triple,
+                        "set(CMAKE_CXX_COMPILER_TARGET %s)" % target_triple,
+                        "set(CMAKE_ASM_COMPILER_TARGET %s)" % target_triple,
+                        "",
+                    ]
+                ),
             )
+            platform_options.append("-DCMAKE_TOOLCHAIN_FILE=%s" % toolchain_file)
 
         with api.step.nest("zlib"):
             zlib_install_dir = staging_dir.join("zlib_install")
