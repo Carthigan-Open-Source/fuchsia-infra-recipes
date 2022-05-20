@@ -23,12 +23,10 @@ BUILD_EXT = ".gn"
 C_EXT = ".cc"
 TODO_ENABLE = re.compile(r"^(\/\/|\#).*(TODO).*(enable|disable).*(test|flake).*")
 FXB_REGEX = re.compile(r"fxb.*\/(\d+)")
-EXCLUDE_UNIT_TESTS = "with_unit_tests = false"
 DISABLED_CC_TEST = "DISABLED_"
 
 # Mapping language to method of disablement
 DISABLED_FLAG_MAP = {
-    BUILD_EXT: EXCLUDE_UNIT_TESTS,
     C_EXT: DISABLED_CC_TEST,
 }
 
