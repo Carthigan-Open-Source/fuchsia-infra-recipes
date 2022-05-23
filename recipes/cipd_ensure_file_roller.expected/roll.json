@@ -624,7 +624,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "foo.ensure",
+      "[CLEANUP]/checkout_tmp_1/foo.ensure",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -876,6 +876,35 @@
       "@@@STEP_LOG_LINE@foo.ensure@fuchsia/foo/${platform} version:version:newest@@@",
       "@@@STEP_LOG_LINE@foo.ensure@fuchsia/bar/${platform} version:version:newest@@@",
       "@@@STEP_LOG_END@foo.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure-file-resolve",
+      "-ensure-file",
+      "[CLEANUP]/checkout_tmp_1/foo.ensure",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd ensure-file-resolve",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
