@@ -18,7 +18,10 @@ message CIPDUploadManifest {
     // Path to the file, relative to the build directory.
     string source = 1;
 
-    // Path within the CIPD package where the file should be located.
+    // Path within the CIPD package where the file should be located. If `dest`
+    // is ".", `source` is assumed to be a directory that contains the desired
+    // contents of the root of the CIPD package. No other entries in the
+    // manifest will be allowed.
     string dest = 2;
   }
 

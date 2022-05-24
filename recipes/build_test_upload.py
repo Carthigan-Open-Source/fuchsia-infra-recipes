@@ -160,7 +160,9 @@ def RunSteps(api, props):
 def cipd_upload_from_manifest(
     api, cipd_package, cipd_manifest, build_dir, repository, git_revision
 ):
-    tree = api.cas_util.hardlink_tree(api.path.mkdtemp("cipd"))
+    staging_dir = api.path.mkdtemp("cipd")
+    tree = api.cas_util.hardlink_tree(staging_dir)
+
     for f in cipd_manifest.files:
         # We should generally not be uploading artifacts from outside the build
         # directory, in order to ensure everything flows through the
@@ -173,10 +175,25 @@ def cipd_upload_from_manifest(
                 "CIPD upload file source must within the build directory: %s" % f.source
             )
         abs_source = build_dir.join(*f.source.split("/"))
+
+        # For convenience, projects can specify dest="." to upload an entire
+        # directory as the contents of the package.
+        if f.dest == ".":
+            if len(cipd_manifest.files) > 1:  # pragma: no cover
+                raise api.step.StepFailure(
+                    "Only one CIPD manifest entry is allowed if any entry's destination is '.'"
+                )
+            # No need for a tree of symlinks anymore, we can just treat the
+            # source directory as the staging directory.
+            staging_dir = abs_source
+            tree = None
+            break
+
         abs_dest = tree.root.join(*f.dest.split("/"))
         tree.register_link(abs_source, linkname=abs_dest)
 
-    tree.create_links("create hardlinks")
+    if tree:
+        tree.create_links("create hardlinks")
 
     # Tryjobs should never upload to CIPD. We don't want to completely skip
     # reading the manifest in case of a tryjob because it's useful to check that
@@ -187,7 +204,7 @@ def cipd_upload_from_manifest(
 
     api.cipd_util.upload_package(
         cipd_package,
-        tree.root,
+        staging_dir,
         search_tag={"git_revision": git_revision},
         repository=repository,
     )
@@ -258,7 +275,11 @@ def GenTests(api):
         )
         + api.step_data(
             "cipd upload fuchsia/tools/foo.generate cipd manifest",
-            stdout=cipd_manifest_data(),
+            stdout=cipd_manifest_data(
+                # Cover the case where we upload an entire subdirectory into the
+                # root of the CIPD package.
+                {"dir/pkg": "."},
+            ),
         )
     )
 
