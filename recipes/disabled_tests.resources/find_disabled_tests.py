@@ -17,10 +17,10 @@ import tempfile
 import unittest
 import re
 
-RUST_EXT = ".rs"
-DART_EXT = ".dart"
-BUILD_EXT = ".gn"
-C_EXT = ".cc"
+RUST_EXT = "rs"
+DART_EXT = "dart"
+BUILD_EXT = "gn"
+C_EXT = "cc"
 TODO_ENABLE = re.compile(r"^(\/\/|\#).*(TODO).*(enable|disable).*(test|flake).*")
 FXB_REGEX = re.compile(r"fxb.*\/(\d+)")
 DISABLED_CC_TEST = "DISABLED_"
