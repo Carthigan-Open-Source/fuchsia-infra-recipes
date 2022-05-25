@@ -15,6 +15,49 @@ This recipe supports projects that need the following steps in their CI jobs:
 5. TODO(olivernewman): Run tests in parallel shards on separate machines.
 6. Trigger tests in downstream projects, passing through the uploaded build
    artifacts.
+
+## Entrypoint commands
+
+The recipe interacts with each project via a set of high-level entrypoint
+commands (often shell scripts), configured via properties. Interacting with each
+project only via these entrypoints has several benefits:
+
+- Prevents project-specific implementation details from leaking into the recipe.
+  This keeps the recipe simple, and minimizes the need for soft transitions by
+  allowing project owners to make changes within the project without changing
+  the infrastructure.
+- Ensures that continuous integration workflows can be easily run locally just
+  by running the same commands as the recipe.
+- Enforces that each project's continuous integration workflow follows a
+  reasonable process that's consistent with Fuchsia's CI guidelines:
+  https://fuchsia.dev/fuchsia-src/contribute/governance/rfcs/0148_ci_guidelines
+
+Some entrypoint commands run actions themselves (e.g. `build_command`). Other
+commands generate output that instructs the recipe what actions to take, for
+infrastructure-specific steps that are needed across many projects (e.g.
+`gcs_manifest_command` generates a list of files to upload to GCS).
+
+### Variable substitution
+
+Some of the project entrypoints commands need to take inputs from the recipe for
+values that can only be known at runtime. For example, a project's build command
+generally requires the absolute path to an infrastructure-created build
+directory as an argument so it knows where to place build outputs.
+
+For any input parameters that must come from the recipe, the recipe supports
+substitution of a small predefined set of variables used in the entrypoint
+configuration properties. For example, a builder for a given project might set
+its `build_command` property to something like ["scripts/build.sh",
+"--build-dir", "{build_dir}"], where "{build_dir}" is a magic string that will
+be replaced with the actual path to the build directory when the recipe runs the
+command.
+
+An alternative to variable substitution would be to require each entrypoint
+executable to implement a certain set of flags. However, this would make each
+project more coupled to the infrastructure, since the flag names would need to
+match what the recipe uses, and each entrypoint's command-line argument parser
+must support the flag format that the recipe expects. So the recipe should not
+assume that any entrypoint commands support any specific flags or flag formats.
 """
 
 from google.protobuf import json_format as jsonpb
@@ -83,11 +126,6 @@ def RunSteps(api, props):
     # configured arguments and it will be substituted for the actual value. For
     # example, "--build-dir={build_dir}" in a command's args will be
     # replaced with "--build-dir=/actual/path/to/build/dir".
-    #
-    # Where possible, this approach is preferred over requiring commands to
-    # support specific flags as it lets each project's commands be fairly
-    # infrastructure-agnostic and reduces coupling between the project and the
-    # infrastructure.
     build_dir = api.path.mkdtemp("build")
     variables = {
         "build_dir": build_dir,
