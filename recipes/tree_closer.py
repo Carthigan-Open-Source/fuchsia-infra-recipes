@@ -55,22 +55,17 @@ IGNORE_BUILDER_PROPERTY = "_tree_closer_ignore"
 
 
 def RunSteps(api, props):
-    # TODO(fxbug.dev/97321): The tree-closer should operate (but never close the
-    # tree) even outside working hours and on days where it's disabled. It
-    # should file non-blocking bugs if the console becomes unhealthy rather than
-    # closing the tree.
     now = los_angeles_now(api)
-    for date in props.disable_on_dates:
-        if now.date() == datetime.date.fromisoformat(date):
-            return RawResult(
-                summary_markdown="disabled today (%s)" % date,
-                status=common_pb2.SUCCESS,
-            )
+
+    closing_disabled_reason = None
 
     if not during_working_hours(now):
-        return RawResult(
-            summary_markdown="outside working hours", status=common_pb2.SUCCESS
-        )
+        closing_disabled_reason = "outside working hours"
+
+    for date in props.disable_on_dates:
+        if now.date() == datetime.date.fromisoformat(date):
+            closing_disabled_reason = "disabled today (%s)" % date
+            break
 
     grace_period = (
         datetime.timedelta(seconds=props.grace_period_seconds) or DEFAULT_GRACE_PERIOD
@@ -83,6 +78,15 @@ def RunSteps(api, props):
         # Under some conditions the auto-closer is guaranteed not to modify the
         # tree status regardless of the console health, in which case we can
         # exit early.
+
+        if status.open and closing_disabled_reason:
+            # If the tree is open and we're during a time that auto-closing is
+            # disabled, we should never close the tree.
+            return RawResult(
+                summary_markdown=closing_disabled_reason,
+                status=common_pb2.SUCCESS,
+            )
+
         if status.username != auto_closer_username:
             # If the tree is already closed by a human we shouldn't auto-reopen.
             if not status.open:
@@ -863,6 +867,25 @@ def GenTests(api):
     )
     yield test("nighttime", should_check_tree=False) + api.step_data(
         "get current time", api.raw_io.stream_output_text(weekday_nighttime)
+    )
+
+    # Tree closer should reopen the tree after an automatic closure, even if
+    # it's outside working hours.
+    yield (
+        test(
+            "nighttime_reopen_tree",
+            should_check_tree=True,
+            tree_status="closed",
+            tree_status_user=builder_name,
+            builder_history={
+                "bringup.arm64-asan": [success()],
+                "core.arm64-asan": [success()],
+            },
+            should_open_tree=True,
+        )
+        + api.step_data(
+            "get current time", api.raw_io.stream_output_text(weekday_nighttime)
+        )
     )
 
     yield test(
