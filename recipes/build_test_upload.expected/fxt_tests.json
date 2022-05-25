@@ -820,7 +820,7 @@
       "-bucket",
       "foo-artifacts",
       "-namespace",
-      "8945511751514863184",
+      "builds/8945511751514863184",
       "-manifest-path",
       "[{\"destination\": \"foo.txt\", \"source\": \"foo.txt\"}]",
       "-pkey",

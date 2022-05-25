@@ -160,7 +160,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
             "-bucket",
             self.gcs_bucket,
             "-namespace",
-            self.namespace,
+            self._build_path(),
             "-manifest-path",
             upload_manifest_json_input,
         ]

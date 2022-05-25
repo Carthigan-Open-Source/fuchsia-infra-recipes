@@ -1326,7 +1326,7 @@
       "-bucket",
       "fuchsia-artifacts",
       "-namespace",
-      "0",
+      "builds/0",
       "-manifest-path",
       "[{\"destination\": \"a.txt\", \"source\": \"a.txt\"}]",
       "-pkey",

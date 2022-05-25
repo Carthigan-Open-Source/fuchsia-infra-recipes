@@ -2850,7 +2850,7 @@
       "-bucket",
       "fuchsia-artifacts",
       "-namespace",
-      "8945511751514863184",
+      "builds/8945511751514863184",
       "-manifest-path",
       "[{\"destination\": \"a.txt\", \"source\": \"a.txt\"}]",
       "-pkey",
