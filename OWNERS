@@ -9,6 +9,10 @@ maruel@google.com
 mohrr@google.com
 olivernewman@google.com
 
+# Service accounts that may update certain files as part of recipe dependency
+# rolls.
+global-integration-roller@fuchsia-infra.iam.gserviceaccount.com
+
 # Anyone can make changes to expectation files, which are generated purely from
 # source-of-truth recipe code.
-per-file *.expected = *
+per-file *.expected/*.json = *
