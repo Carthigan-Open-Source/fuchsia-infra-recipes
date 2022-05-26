@@ -425,9 +425,7 @@ def run_build_steps(
         ] = orchestration_inputs_digest
 
     if spec.artifact_gcs_bucket:
-        api.artifacts.upload(
-            "upload artifacts",
-            build_results,
+        build_results.upload_artifacts(
             upload_host_tests=spec.build.run_tests,
             sign_artifacts=spec.build.sign_artifacts,
         )

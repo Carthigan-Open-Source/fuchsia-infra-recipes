@@ -34,13 +34,6 @@ def RunSteps(api):
 
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
     api.artifacts.namespace = api.buildbucket_util.id
-    api.artifacts.upload(
-        "upload artifacts",
-        build_results,
-        upload_host_tests=True,
-        sign_artifacts=True,
-        timeout_secs=UPLOAD_TIMEOUT,
-    )
     api.artifacts.upload_from_manifest(
         "upload artifacts from manifest",
         api.json.input([{"source": "a.txt", "destination": "a.txt"}]),
@@ -63,38 +56,21 @@ def GenTests(api):
     yield api.status_check.test("basic") + api.buildbucket.try_build()
     yield (
         api.status_check.test("transient_failure", status="infra_failure")
-        + api.step_data("upload artifacts", retcode=TRANSIENT_ERROR_RETCODE)
-    )
-    yield (
-        api.status_check.test("non_transient_failure", status="failure")
-        + api.step_data("upload artifacts", retcode=1)
-    )
-    yield (
-        api.status_check.test("build_cancelled", status="infra_failure")
-        + api.step_data("upload artifacts", cancel=True)
-        + api.post_process(StepCanceled, "upload artifacts")
-    )
-    yield (
-        api.status_check.test("timeout", status="infra_failure")
-        + api.step_data("upload artifacts", times_out_after=UPLOAD_TIMEOUT + 1)
-    )
-    yield (
-        api.status_check.test("manifest_transient_failure", status="infra_failure")
         + api.step_data(
             "upload artifacts from manifest", retcode=TRANSIENT_ERROR_RETCODE
         )
     )
     yield (
-        api.status_check.test("manifest_non_transient_failure", status="failure")
+        api.status_check.test("non_transient_failure", status="failure")
         + api.step_data("upload artifacts from manifest", retcode=1)
     )
     yield (
-        api.status_check.test("manifest_build_cancelled", status="infra_failure")
+        api.status_check.test("build_cancelled", status="infra_failure")
         + api.step_data("upload artifacts from manifest", cancel=True)
         + api.post_process(StepCanceled, "upload artifacts from manifest")
     )
     yield (
-        api.status_check.test("manifest_timeout", status="infra_failure")
+        api.status_check.test("timeout", status="infra_failure")
         + api.step_data(
             "upload artifacts from manifest", times_out_after=UPLOAD_TIMEOUT + 1
         )

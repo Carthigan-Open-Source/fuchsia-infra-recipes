@@ -52,10 +52,7 @@ def RunSteps(api, props):
                 upload_namespace=api.artifacts.namespace,
             )
             if props.artifact_gcs_bucket:
-                api.artifacts.upload(
-                    "upload artifacts",
-                    build_results,
-                )
+                build_results.upload_artifacts()
 
             with api.context(infra_steps=True):
                 shared_build_dir = build_results.build_dir.join(
