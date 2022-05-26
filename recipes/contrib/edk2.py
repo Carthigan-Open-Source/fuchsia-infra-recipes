@@ -1,0 +1,183 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""Recipe for building EDK II UEFI firmware for QEMU"""
+
+from collections import namedtuple
+
+PYTHON_VERSION_COMPATIBILITY = "PY3"
+
+DEPS = [
+    "fuchsia/cas_util",
+    "fuchsia/git_checkout",
+    "fuchsia/status_check",
+    "recipe_engine/cipd",
+    "recipe_engine/context",
+    "recipe_engine/file",
+    "recipe_engine/path",
+    "recipe_engine/platform",
+    "recipe_engine/step",
+]
+
+EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
+
+#
+# Build flags, as they are spelled by the project.
+#
+
+# Reads as "GCC version >= 5".
+TOOLCHAIN_TAGNAME = "GCC5"
+
+BUILDTARGET = "RELEASE"
+
+# Ranges from 0 (lowest) to 9 (highest). In the event of failures, it is
+# recommended to debug with a value of 9; this ensures failure messages that
+# are actually useful (e.g., python backtraces).
+DEBUG_LEVEL = 0
+
+
+# Represents an EDK II "package", the basic development unit. More or less
+# corresponds to a top-level directory in edk2.git.
+Package = namedtuple(
+    "Package",
+    [
+        # (str): The name of the package. Just used for display purposes.
+        "name",
+        # (str): The target architecture for the package, as spelled by the
+        # project (e.g., "X64" or "AARCH64").
+        "arch",
+        # (Path): Points to the "platform" file (*.dsc), detailing the
+        # firmware to build.
+        "platform",
+        # (str): The top-level subdirectory of the build directory under which
+        # the corresponding firmware images will be found.
+        "build_subdir",
+        # (str): The top-level directory of the final uploaded directory under
+        # which the corresponding firmware images will be organized.
+        "staging_subdir",
+    ],
+)
+
+
+def Packages(checkout_dir):
+    return [
+        Package(
+            name="OvmfPkg",
+            arch="X64",
+            platform=checkout_dir.join("OvmfPkg", "OvmfPkgX64.dsc"),
+            build_subdir="OvmfX64",
+            staging_subdir="x64",
+        ),
+        Package(
+            name="ArmVirtPkg",
+            arch="AARCH64",
+            platform=checkout_dir.join("ArmVirtPkg", "ArmVirtQemu.dsc"),
+            build_subdir="ArmVirtQemu-AARCH64",
+            staging_subdir="arm64",
+        ),
+    ]
+
+
+def RunSteps(api):
+    # TODO(fxbug.dev/99325): Check out stable branch or ref.
+    checkout_dir, _ = api.git_checkout(EDK2_REPO, submodules=True, recursive=True)
+
+    cipd_dir = api.path["start_dir"].join("cipd")
+    with api.step.nest("ensure packages"):
+        with api.context(infra_steps=True):
+            pkgs = api.cipd.EnsureFile()
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+            pkgs.add_package("fuchsia/sysroot/${platform}", "latest", "sysroot")
+
+            # TODO(joshuaseaton): Use clang instead.
+            pkgs.add_package("fuchsia/third_party/gcc/${platform}", "latest")
+            api.cipd.ensure(cipd_dir, pkgs)
+
+    bin_dir = cipd_dir.join("bin")
+    sysroot = cipd_dir.join("sysroot")
+
+    # BaseTools is needed to build anything else.
+    base_tools_dir = checkout_dir.join("BaseTools")
+    with api.context(
+        cwd=base_tools_dir,
+        env={
+            "CXX": "llvm",
+            "CLANG_BIN": "%s/" % bin_dir,
+            "BUILD_OPTFLAGS": "--sysroot=%s" % sysroot,
+        },
+        env_prefixes={"PATH": [bin_dir]},
+    ):
+        api.step("build BaseTools", ["make"])
+
+    # https://edk2-docs.gitbook.io/edk-ii-build-specification/4_edk_ii_build_process_overview/43_pre-build_stage_overview
+    #
+    # This copy happens as part of a `source edksetup.sh`, which is not
+    # recipe-kosher - so we copy them manually.
+    for basename in ["build_rule", "tools_def", "target"]:
+        src = base_tools_dir.join("Conf", basename + ".template")
+        dest = checkout_dir.join("Conf", basename + ".txt")
+        api.file.copy("install %s" % api.path.basename(dest), src, dest)
+
+    with api.context(
+        cwd=checkout_dir,
+        env={
+            "WORKSPACE": checkout_dir,
+            "EDK_TOOLS_PATH": base_tools_dir,
+            "PYTHON_COMMAND": "vpython3",
+            # TODO(joshuaseaton): Use clang instead.
+            "GCC5_AARCH64_PREFIX": "aarch64-elf-",
+        },
+        env_prefixes={
+            "PATH": [
+                base_tools_dir.join("BinWrappers", "PosixLike"),
+                bin_dir,
+            ],
+        },
+    ):
+        staging_dir = api.path.mkdtemp("staging")
+        build_dir = checkout_dir.join("Build")
+        for pkg in Packages(checkout_dir):
+            with api.step.nest("build %s" % pkg.name):
+                api.step(
+                    "build",
+                    [
+                        "build",
+                        "--verbose",
+                        "--debug=%d" % DEBUG_LEVEL,
+                        "--tagname=%s" % TOOLCHAIN_TAGNAME,
+                        "--buildtarget=%s" % BUILDTARGET,
+                        "--arch=%s" % pkg.arch,
+                        "--platform=%s" % pkg.platform,
+                        "-n",
+                        api.platform.cpu_count,
+                    ],
+                )
+
+                # Where the corresponding firmware volume images are found.
+                fv_dir = build_dir.join(
+                    pkg.build_subdir,
+                    "%s_%s" % (BUILDTARGET, TOOLCHAIN_TAGNAME),
+                    "FV",
+                )
+                api.file.copytree(
+                    "stage",
+                    fv_dir,
+                    staging_dir.join(pkg.staging_subdir),
+                )
+
+    api.file.copy(
+        "stage License.txt",
+        checkout_dir.join("License.txt"),
+        staging_dir.join("License.txt"),
+    )
+
+    # Unconditionally upload to CAS; this gives a simple view into the layout
+    # of what might eventually be uploaded to CIPD.
+    api.cas_util.upload(staging_dir, output_property="isolated")
+
+    # TODO(fxbug.dev/99325): Upload to CIPD when run in a non-try context.
+
+
+def GenTests(api):
+    yield api.status_check.test("basic")
