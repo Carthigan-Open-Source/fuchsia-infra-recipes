@@ -383,31 +383,32 @@ def run_build_steps(
             report_multipliers(api, shards, gerrit_change, build_url)
 
         shards_to_run = [s for s in shards if not s.should_skip]
-        task_requests = api.testing_requests.task_requests(
-            build_results,
-            buildbucket_build,
-            spec.test.pool,
-            shards_to_run,
-            spec.test.swarming_expiration_timeout_secs,
-            spec.test.swarming_io_timeout_secs,
-            spec.test.use_runtests,
-            spec.test.timeout_secs,
-            default_service_account=spec.test.default_service_account,
-            pave=spec.test.pave,
-            targets_serial=spec.test.targets_serial,
-            catapult_dashboard_master=spec.test.catapult_dashboard_master,
-            catapult_dashboard_bot=spec.test.catapult_dashboard_bot,
-            release_branch=checkout.release_branch,
-            release_version=checkout.release_version,
-            test_on_gce=spec.test.test_on_gce,
-            zircon_args=spec.test.zircon_args,
-            gcem_host=spec.test.gce_mediator.endpoint,
-            gcem_cloud_project=spec.test.gce_mediator.cloud_project,
-            gcem_machine_shape=spec.test.gce_mediator.machine_shape,
-            use_ffx=spec.test.use_ffx,
-            ffx_experiment_level=spec.test.ffx_experiment_level,
-            use_cas=spec.test.use_cas or spec.test.use_cas_for_images,
-        )
+        with api.step.nest("construct task requests"):
+            task_requests = api.testing_requests.task_requests(
+                build_results,
+                buildbucket_build,
+                spec.test.pool,
+                shards_to_run,
+                spec.test.swarming_expiration_timeout_secs,
+                spec.test.swarming_io_timeout_secs,
+                spec.test.use_runtests,
+                spec.test.timeout_secs,
+                default_service_account=spec.test.default_service_account,
+                pave=spec.test.pave,
+                targets_serial=spec.test.targets_serial,
+                catapult_dashboard_master=spec.test.catapult_dashboard_master,
+                catapult_dashboard_bot=spec.test.catapult_dashboard_bot,
+                release_branch=checkout.release_branch,
+                release_version=checkout.release_version,
+                test_on_gce=spec.test.test_on_gce,
+                zircon_args=spec.test.zircon_args,
+                gcem_host=spec.test.gce_mediator.endpoint,
+                gcem_cloud_project=spec.test.gce_mediator.cloud_project,
+                gcem_machine_shape=spec.test.gce_mediator.machine_shape,
+                use_ffx=spec.test.use_ffx,
+                ffx_experiment_level=spec.test.ffx_experiment_level,
+                use_cas=spec.test.use_cas or spec.test.use_cas_for_images,
+            )
 
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
             build_results,

@@ -3977,7 +3977,14 @@
   },
   {
     "cmd": [],
-    "name": "shard Vim2"
+    "name": "construct task requests"
+  },
+  {
+    "cmd": [],
+    "name": "construct task requests.shard Vim2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -4004,9 +4011,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Vim2.ensure relative cwd",
+    "name": "construct task requests.shard Vim2.ensure relative cwd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -4033,9 +4040,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Vim2.write test manifest",
+    "name": "construct task requests.shard Vim2.write test manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tests.json@[@@@",
       "@@@STEP_LOG_LINE@tests.json@  {@@@",
       "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test\"@@@",
@@ -4065,9 +4072,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Vim2.create tree of build artifacts",
+    "name": "construct task requests.shard Vim2.create tree of build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -4094,9 +4101,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Vim2.isolate build artifacts",
+    "name": "construct task requests.shard Vim2.isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
@@ -4123,9 +4130,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Vim2.remove isolate tree",
+    "name": "construct task requests.shard Vim2.remove isolate tree",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -6694,9 +6701,16 @@
   },
   {
     "cmd": [],
-    "name": "build without CL.shard Vim2",
+    "name": "build without CL.construct task requests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build without CL.construct task requests.shard Vim2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -6724,9 +6738,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build without CL.shard Vim2.ensure relative cwd",
+    "name": "build without CL.construct task requests.shard Vim2.ensure relative cwd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -6753,9 +6767,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build without CL.shard Vim2.write test manifest",
+    "name": "build without CL.construct task requests.shard Vim2.write test manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@tests.json@[@@@",
       "@@@STEP_LOG_LINE@tests.json@  {@@@",
       "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test\"@@@",
@@ -6785,9 +6799,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build without CL.shard Vim2.create tree of build artifacts",
+    "name": "build without CL.construct task requests.shard Vim2.create tree of build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -6814,9 +6828,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build without CL.shard Vim2.isolate build artifacts",
+    "name": "build without CL.construct task requests.shard Vim2.isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
@@ -6843,9 +6857,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build without CL.shard Vim2.remove isolate tree",
+    "name": "build without CL.construct task requests.shard Vim2.remove isolate tree",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
