@@ -121,6 +121,10 @@ INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-am
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION = "incremental_coverage_google3_cl:351634601"
 COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"
 
+# Version types to pass with the -summary and -llvm-profdata flags for covargs.
+CLANG_TYPE = "clang"
+RUST_TYPE = "rust"
+
 
 def _get_output_property(build, property_name):
     property_value = None
@@ -278,38 +282,17 @@ def process_coverage(
     report_dir = api.path["cleanup"].join("metadata")
     temp_dir = api.path.mkdtemp("covargs")
 
-    cipd_dir = api.path["start_dir"].join("clang")
-    pkgs = api.cipd.EnsureFile()
-
-    # TODO(gulfem): Remove Clang revision after Rust rolls to LLVM13.
-    pkgs.add_package(
-        "fuchsia/third_party/clang/${platform}",
-        "git_revision:f5603aa050cefff9052e9085920f3aa2d1d31b86",
-        "clang",
-    )
-
-    # Use Rust's llvm-profdata version for Rust profiles.
-    pkgs.add_package(
-        "fuchsia/third_party/rust/${platform}",
-        "git_revision:d7c97a02d1215e4ef26c31cb72dbaf16fd548b2c",
-        "rust",
-    )
-    ensured = api.cipd.ensure(cipd_dir, pkgs)
-    llvm_profdata5 = cipd_dir.join("clang", "bin", "llvm-profdata")
-    llvm_profdata7 = cipd_dir.join("rust", "bin", "llvm-profdata")
-
-    covargs_inputs_tree.register_link(
-        target=llvm_profdata5, linkname=covargs_inputs_tree.root.join("llvm-profdata5")
-    )
     # TODO(fxbug.dev/86596): Once llvm tools are statically linked, we can just
     # upload the llvm-profdata tool by itself.
-    covargs_inputs_tree.register_link(
-        target=cipd_dir.join("rust"), linkname=covargs_inputs_tree.root.join("rust")
-    )
-    for tool in [covargs_path, llvm_profdata, llvm_cov]:
+    for tool in [covargs_path, llvm_cov]:
         covargs_inputs_tree.register_link(
             target=tool,
             linkname=covargs_inputs_tree.root.join(api.path.basename(tool)),
+        )
+    for version, tool in llvm_profdata.items():
+        covargs_inputs_tree.register_link(
+            target=tool,
+            linkname=covargs_inputs_tree.root.join("llvm-profdata-%s" % version),
         )
 
     cmd = [
@@ -326,11 +309,11 @@ def process_coverage(
         "-output-dir",
         llvm_output_dir,
         "-llvm-profdata",
-        "%s=%d" % (llvm_profdata5, 5),
+        "%s=%s" % (llvm_profdata[RUST_TYPE], RUST_TYPE),
         "-llvm-profdata",
-        "%s=%d" % (llvm_profdata7, 7),
+        "%s=%s" % (llvm_profdata[CLANG_TYPE], CLANG_TYPE),
         "-llvm-profdata",
-        llvm_profdata,
+        llvm_profdata[CLANG_TYPE],
         "-llvm-cov",
         llvm_cov,
         "-symbol-server",
@@ -351,8 +334,9 @@ def process_coverage(
         checkout_root,
     ]
 
-    for summary_file in summary_files:
-        cmd.extend(["-summary", summary_file])
+    for version_type, summaries in summary_files.items():
+        for summary in summaries:
+            cmd.extend(["-summary", "%s=%s" % (summary, version_type)])
     for instrumentation_file in instrumentation_files:
         cmd.extend(["-src-file", instrumentation_file])
 
@@ -637,13 +621,15 @@ def RunSteps(
 
     checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
 
+    # Need to run api.build.gen() to generate the tool_paths.json to access the
+    # llvm tools and to generate the profile source list for cts coverage.
+    gn_results = api.build.gen(
+        checkout=checkout,
+        fint_params_path=fint_params_path,
+    )
+
     instrumentation_files = [] if collect_absolute else checkout.changed_files()
     if _is_cts_coverage(api):
-        # Need to run api.build.gen() to generate profile source list.
-        gn_results = api.build.gen(
-            checkout=checkout,
-            fint_params_path=fint_params_path,
-        )
         profile_source_list = api.file.read_json(
             "read profile source list",
             gn_results.build_dir.join(SDK_SOURCE_LIST),
@@ -753,9 +739,13 @@ def RunSteps(
 
     # Configure context of uploaded artifacts to get debug_symbol url.
     api.artifacts.gcs_bucket = artifact_gcs_bucket
-    summary_files = []
+    summary_files = {CLANG_TYPE: [], RUST_TYPE: []}
     covargs_inputs_tree = api.cas_util.tree(api.path.mkdtemp("covargs_inputs"))
     for build in builds:
+        builder = build.builder.builder
+        version_type = CLANG_TYPE
+        if ".rs" in coverage_builders[builder]:
+            version_type = RUST_TYPE
         task_ids = _get_output_property(build, TASK_IDS_PROPERTY)
         if not task_ids:
             continue
@@ -773,7 +763,9 @@ def RunSteps(
                     step_name="extract",
                     task_result=result,
                 )
-                summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))
+                summary_files[version_type].append(
+                    results_dir.join(api.testing.TEST_SUMMARY_JSON)
+                )
                 covargs_inputs_tree.register_link(
                     target=results_dir,
                     linkname=covargs_inputs_tree.root.join(
@@ -781,7 +773,7 @@ def RunSteps(
                     ),
                 )
 
-    if not summary_files:
+    if not summary_files[CLANG_TYPE] and not summary_files[RUST_TYPE]:
         raise api.step.StepFailure("no summary files could be retrieved")
 
     # The covargs tool must be run from the build dir since it deals with
@@ -798,8 +790,11 @@ def RunSteps(
                 covargs_path=orchestration_inputs.covargs,
                 summary_files=summary_files,
                 debug_symbol_url=api.artifacts.debug_symbol_url(),
-                llvm_profdata=orchestration_inputs.llvm_profdata,
-                llvm_cov=orchestration_inputs.llvm_cov,
+                llvm_profdata={
+                    CLANG_TYPE: gn_results.tool("llvm-profdata"),
+                    RUST_TYPE: gn_results.tool("llvm-profdata-rust"),
+                },
+                llvm_cov=gn_results.tool("llvm-cov"),
                 gcs_bucket=artifact_gcs_bucket,
                 build_dir=build_dir,
                 absolute_coverage_args=absolute_coverage_args,
@@ -870,6 +865,7 @@ def GenTests(api):
             "coverage_builders": {
                 "coverage-builder": [".cc"],
                 "coverage-builder2": [".h", ".c"],
+                "coverage-rust-builder": [".rs"],
             },
             "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
             "artifact_gcs_bucket": "fuchsia-infra-artifacts",
@@ -877,18 +873,18 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    def properties_with_malformed_tests():
-        return properties(
-            coverage_builders={
-                "coverage-builder": [".cc"],
-                "coverage-rust-builder": [".rs"],
-            },
-            absolute_coverage_args={"host": "fuchsia", "project": "fuchsia"},
-        )
-
     coverage_build = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
         builder="coverage-builder",
+        output_props={
+            "test-swarming-task-ids": ["610", "710", "810", "910"],
+            "test_orchestration_inputs_digest": "abc",
+        },
+        status="SUCCESS",
+    )
+    coverage_rust_build = api.subbuild.ci_build_message(
+        build_id=8945511751514863184,
+        builder="coverage-rust-builder",
         output_props={
             "test-swarming-task-ids": ["610", "710", "810", "910"],
             "test_orchestration_inputs_digest": "abc",
@@ -933,7 +929,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("default", tryjob=False)
-        + properties_with_malformed_tests()
+        + properties()
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
@@ -1044,10 +1040,10 @@ def GenTests(api):
         api.buildbucket_util.test(
             "unexpected_malformed_tests", tryjob=False, status="failure"
         )
-        + properties_with_malformed_tests()
+        + properties()
         + collect_steps
         + api.subbuild.child_build_steps(
-            builds=[coverage_build, coverage_build_without_tasks],
+            builds=[coverage_rust_build, coverage_build_without_tasks],
             launch_step="launch builders",
             collect_step="collect builds",
         )
@@ -1061,7 +1057,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "too_many_unexpected_malformed_tests", tryjob=False, status="failure"
         )
-        + properties_with_malformed_tests()
+        + properties()
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
