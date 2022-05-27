@@ -3899,6 +3899,9 @@
       "[START_DIR]/llvm-llvm-project/llvm"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3933,6 +3936,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -3964,6 +3970,9 @@
       "stage2-distribution"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4012,6 +4021,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4060,6 +4072,9 @@
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4097,6 +4112,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4141,6 +4159,9 @@
       "**/.ninja_log"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4192,6 +4213,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4240,6 +4264,9 @@
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4277,6 +4304,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4327,6 +4357,9 @@
       "gs://fuchsia-artifacts/builds/8945511751514863184/.ninja_log"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4367,6 +4400,9 @@
       "gs://fuchsia-artifacts/builds/8945511751514863184/test_.ninja_log"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4398,7 +4434,8 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "DESTDIR": "[START_DIR]/staging/llvm_install"
+      "DESTDIR": "[START_DIR]/staging/llvm_install",
+      "XDG_CACHE_HOME": "[CACHE]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4433,6 +4470,9 @@
       "[START_DIR]/staging/llvm_build/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
       "/path/to/tmp/"
     ],
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4471,6 +4511,9 @@
       "--objcopy",
       "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4521,6 +4564,9 @@
       "[START_DIR]/zlib/src/zlib.h",
       "4-22"
     ],
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4562,6 +4608,9 @@
       "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
       "/path/to/tmp/"
     ],
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4606,6 +4655,9 @@
       "0777",
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4642,6 +4694,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4687,6 +4742,9 @@
       "-paths",
       "[START_DIR]/staging/llvm_install:."
     ],
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4722,6 +4780,9 @@
       "stage2-check-polly"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4754,6 +4815,9 @@
       "**/r.j"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -4798,6 +4862,9 @@
       "--json=[START_DIR]/staging/llvm_build/test/r.j"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "XDG_CACHE_HOME": "[CACHE]"
+    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"

@@ -1137,8 +1137,15 @@ def RunSteps(
         else:
             env_prefixes = {"PATH": [cipd_dir.join("bin")]}
 
+        if api.platform.is_linux:
+            env = {"XDG_CACHE_HOME": api.path["cache"]}
+        else:
+            env = {}
+
         with api.step.nest("clang"), api.context(
-            cwd=build_dir, env_prefixes=env_prefixes
+            cwd=build_dir,
+            env_prefixes=env_prefixes,
+            env=env,
         ):
             api.step(
                 "configure",
