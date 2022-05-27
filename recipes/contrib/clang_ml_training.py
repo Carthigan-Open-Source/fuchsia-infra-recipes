@@ -569,7 +569,13 @@ def RunSteps(api, props):
                     "--data_path=%s" % corpus_dir,
                     "--policy_path=%s" % model_dir.join("saved_policy"),
                     "--output_performance_path=%s" % report_path,
-                    "--compile_task=inlining",
+                    "--gin_files=%s"
+                    % compiler_opt_dir.join(
+                        "rl",
+                        "inlining",
+                        "gin_configs",
+                        "common.gin",
+                    ),
                     "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
                     "--gin_bindings=llvm_size_path='%s'"
                     % clang_dir.join("bin", "llvm-size"),

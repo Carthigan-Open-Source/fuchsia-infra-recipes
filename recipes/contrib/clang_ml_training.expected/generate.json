@@ -2239,7 +2239,7 @@
       "--data_path=[START_DIR]/corpus",
       "--policy_path=[START_DIR]/model/saved_policy",
       "--output_performance_path=[START_DIR]/performance/performance_report",
-      "--compile_task=inlining",
+      "--gin_files=[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
       "--gin_bindings=clang_path='[START_DIR]/clang/bin/clang'",
       "--gin_bindings=llvm_size_path='[START_DIR]/clang/bin/llvm-size'",
       "--sampling_rate=0.2"
