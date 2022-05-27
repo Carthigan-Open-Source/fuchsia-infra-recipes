@@ -641,17 +641,22 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             ffx_experiment_level=ffx_experiment_level,
             use_cas=use_cas,
         )
-        task_requests = []
-        for s in shards:
-            if s.device_type == "GCE" and not test_on_gce:
+
+        futures = []
+        for shard in shards:
+            if shard.device_type == "GCE" and not test_on_gce:
                 # Do not generate a task request for GCE shards if the
                 # test_on_gce flag is disabled.
                 continue
-            with self.m.step.nest("shard %s" % s.name):
-                task_requests.append(
-                    task_requester.testrunner_request(s, build_results)
-                )
-        return task_requests
+
+            def create_request(shard):
+                with self.m.step.nest("shard %s" % shard.name):
+                    return task_requester.testrunner_request(shard, build_results)
+
+            futures.append(self.m.futures.spawn(create_request, shard))
+
+        self.m.futures.wait(futures)
+        return [f.result() for f in futures]
 
     def get_task_requester(self, **kwargs):
         """Returns a TaskRequester with self.m as the api.
