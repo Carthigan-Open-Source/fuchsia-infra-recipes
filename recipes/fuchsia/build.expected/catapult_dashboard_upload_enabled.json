@@ -4114,7 +4114,6 @@
       "builds/8945511751514863184",
       "-upload-manifest-json-output",
       "/path/to/tmp/json",
-      "-upload-host-tests",
       "[START_DIR]/fuchsia/out/not-default"
     ],
     "luci_context": {

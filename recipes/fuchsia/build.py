@@ -426,10 +426,7 @@ def run_build_steps(
         ] = orchestration_inputs_digest
 
     if spec.artifact_gcs_bucket:
-        build_results.upload_artifacts(
-            upload_host_tests=spec.build.run_tests,
-            sign_artifacts=spec.build.sign_artifacts,
-        )
+        build_results.upload_artifacts(sign_artifacts=spec.build.sign_artifacts)
         if spec.test.test_on_gce and spec.build.run_tests:
             api.gce.create_image(
                 spec.test.gce_mediator.endpoint,

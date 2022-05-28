@@ -4062,7 +4062,6 @@
       "builds/not-a-number",
       "-upload-manifest-json-output",
       "/path/to/tmp/json",
-      "-upload-host-tests",
       "[START_DIR]/fuchsia/out/not-default"
     ],
     "luci_context": {

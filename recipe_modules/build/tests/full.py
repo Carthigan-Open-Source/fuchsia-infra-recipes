@@ -142,10 +142,7 @@ def RunSteps(
         # artifacts has to be configured before calling task_requests().
         api.artifacts.gcs_bucket = gcs_bucket
         api.artifacts.namespace = "namespace"
-        build_results.upload_artifacts(
-            upload_host_tests=True,
-            sign_artifacts=True,
-        )
+        build_results.upload_artifacts(sign_artifacts=True)
         task_requests = api.testing_requests.task_requests(
             build_results,
             api.buildbucket.build,

@@ -2691,7 +2691,6 @@
       "builds/namespace",
       "-upload-manifest-json-output",
       "/path/to/tmp/json",
-      "-upload-host-tests",
       "[START_DIR]/out/not-default"
     ],
     "luci_context": {

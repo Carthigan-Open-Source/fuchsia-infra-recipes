@@ -248,17 +248,11 @@ class _FuchsiaBuildResults(object):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
 
-    def upload_artifacts(
-        self,
-        upload_host_tests=False,
-        sign_artifacts=False,
-    ):
+    def upload_artifacts(self, sign_artifacts=False):
         """Upload artifacts to GCS based on the manifest emitted by the
         artifactory tool.
 
         Args:
-            upload_host_tests (bool): Whether or not to upload host tests. This
-              may still be needed for bisection: https://fxbug.dev/60314.
             sign_artifacts (bool): Whether to sign the artifacts and attach the
               signatures to the uploaded files.
         """
@@ -270,8 +264,6 @@ class _FuchsiaBuildResults(object):
             "-upload-manifest-json-output",
             self._api.json.output(),
         ]
-        if upload_host_tests:
-            cmd.append("-upload-host-tests")
         cmd.append(self.build_dir)
         upload_manifest = self._api.step("emit artifactory manifest", cmd).json.output
         self._api.artifacts.upload_from_manifest(
