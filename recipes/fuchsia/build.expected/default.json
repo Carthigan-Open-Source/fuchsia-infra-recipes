@@ -3286,8 +3286,6 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
       "up",
-      "-bucket",
-      "fuchsia-infra-artifacts",
       "-namespace",
       "builds/8945511751514863184",
       "-upload-manifest-json-output",

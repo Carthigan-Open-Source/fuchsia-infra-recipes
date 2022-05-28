@@ -265,10 +265,6 @@ class _FuchsiaBuildResults(object):
         cmd = [
             self.tool("artifactory"),
             "up",
-            # TODO(fxbug.dev/92697): Stop setting -bucket once artifactory no
-            # longer requires it.
-            "-bucket",
-            self._api.artifacts.gcs_bucket,
             "-namespace",
             self._api.artifacts.build_path(),
             "-upload-manifest-json-output",
