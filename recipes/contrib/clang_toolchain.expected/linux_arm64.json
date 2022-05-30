@@ -3900,7 +3900,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -3937,7 +3937,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -3971,7 +3971,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4022,7 +4022,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4073,7 +4073,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4113,7 +4113,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4160,7 +4160,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4214,7 +4214,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4265,7 +4265,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4305,7 +4305,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4358,7 +4358,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4401,7 +4401,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4435,7 +4435,7 @@
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/llvm_install",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4471,7 +4471,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4512,7 +4512,7 @@
       "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4565,7 +4565,7 @@
       "4-22"
     ],
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4609,7 +4609,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4656,7 +4656,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4695,7 +4695,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4743,7 +4743,7 @@
       "[START_DIR]/staging/llvm_install:."
     ],
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4781,7 +4781,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4816,7 +4816,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4863,7 +4863,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [

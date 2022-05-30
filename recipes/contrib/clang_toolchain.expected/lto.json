@@ -4635,7 +4635,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4674,7 +4674,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4710,7 +4710,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4754,7 +4754,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4800,7 +4800,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4836,7 +4836,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4889,7 +4889,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4942,7 +4942,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -4984,7 +4984,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5039,7 +5039,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5085,7 +5085,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5122,7 +5122,7 @@
       "DESTDIR": "[START_DIR]/staging/llvm_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5160,7 +5160,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5205,7 +5205,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5260,7 +5260,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5306,7 +5306,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5355,7 +5355,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5396,7 +5396,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5446,7 +5446,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5487,7 +5487,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5524,7 +5524,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [
@@ -5573,7 +5573,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CACHE]"
+      "XDG_CACHE_HOME": "[CLEANUP]"
     },
     "env_prefixes": {
       "PATH": [

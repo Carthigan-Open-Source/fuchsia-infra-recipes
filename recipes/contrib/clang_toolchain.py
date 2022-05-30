@@ -1137,8 +1137,10 @@ def RunSteps(
         else:
             env_prefixes = {"PATH": [cipd_dir.join("bin")]}
 
+        # TODO(fxbug.dev/101244): We need a solution for other platforms once we
+        # start running libc++ tests there to avoid running out of disk space.
         if api.platform.is_linux:
-            env = {"XDG_CACHE_HOME": api.path["cache"]}
+            env = {"XDG_CACHE_HOME": api.path["cleanup"]}
         else:
             env = {}
 
