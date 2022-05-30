@@ -123,6 +123,12 @@ message Fuchsia {
 
     // Whether to send binary size report to Gerrit and BigQuery.
     bool report_binary_sizes = 13;
+
+    // Whether to enforce size budgets.
+    // TODO(fxbug.dev/100640): Make this flag not a no-op once this is
+    // configured to true for existing size builders, which all already enforce
+    // size budgets.
+    bool check_size_budgets = 14;
   }
 
   // Describes how to test Fuchsia.
