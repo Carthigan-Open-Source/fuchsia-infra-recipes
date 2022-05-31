@@ -2200,7 +2200,7 @@
   },
   {
     "cmd": [],
-    "name": "check size budgets",
+    "name": "report binary sizes",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"component\": 1}@@@"
     ]
@@ -2229,7 +2229,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check size budgets.read gerrit_size_report.json",
+    "name": "report binary sizes.read gerrit_size_report.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@gerrit_size_report.json@[@@@",
@@ -2262,7 +2262,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check size budgets.read size_report.json",
+    "name": "report binary sizes.read size_report.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@size_report.json@{@@@",
@@ -2273,10 +2273,7 @@
   },
   {
     "cmd": [],
-    "name": "check size budgets.ensure size_check",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure size_check"
   },
   {
     "cmd": [
@@ -2302,9 +2299,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check size budgets.ensure size_check.read manifest",
+    "name": "ensure size_check.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/size_check\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -2314,9 +2311,9 @@
   },
   {
     "cmd": [],
-    "name": "check size budgets.ensure size_check.install path/to/size_check",
+    "name": "ensure size_check.install path/to/size_check",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2344,9 +2341,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check size budgets.ensure size_check.install path/to/size_check.ensure package directory",
+    "name": "ensure size_check.install path/to/size_check.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2375,9 +2372,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check size budgets.ensure size_check.install path/to/size_check.ensure_installed",
+    "name": "ensure size_check.install path/to/size_check.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2410,10 +2407,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check size budgets.check",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "check budgets"
   },
   {
     "cmd": [

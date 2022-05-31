@@ -287,6 +287,8 @@ def run_build_steps(
                 }
 
     if spec.build.report_binary_sizes:
+        build_results.report_binary_sizes()
+    if spec.build.check_size_budgets:
         build_results.check_size_budgets()
 
     # In SDK subbuild mode, upload SDK archive and ninja targets to CAS.
@@ -589,6 +591,7 @@ def GenTests(api):
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
                     report_binary_sizes=True,
+                    check_size_budgets=True,
                     size_diff_ci_bucket=size_diff_ci_bucket,
                     size_creep_label=size_creep_label,
                     assembly_artifacts_cipd_package="fuchsia/assembly-inputs/core.x64",

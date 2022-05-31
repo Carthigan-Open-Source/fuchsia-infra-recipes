@@ -110,6 +110,7 @@ def RunSteps(
         pass
     # pylint: enable=pointless-statement
 
+    build_results.report_binary_sizes()
     build_results.check_size_budgets()
     if size_diff_ci_bucket:
         build_results.check_size_creep(

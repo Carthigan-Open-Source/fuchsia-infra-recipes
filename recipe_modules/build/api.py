@@ -272,18 +272,17 @@ class _FuchsiaBuildResults(object):
             sign_artifacts=sign_artifacts,
         )
 
-    def check_size_budgets(self):
-        """Checks binary size budgets.
-
-        This will always set the binary_sizes output property for consumption by
-        Gerrit regardless of whether one or more budgets were exceeded.
-        """
-        with self._api.step.nest("check size budgets") as presentation:
+    def report_binary_sizes(self):
+        """Reports binary_sizes output property for consumption by Gerrit."""
+        with self._api.step.nest("report binary sizes") as presentation:
             presentation.properties["binary_sizes"] = self.binary_sizes
-            self._api.binary_size.check_budgets(
-                "check",
-                self._api.json.input(self.binary_sizes),
-            )
+
+    def check_size_budgets(self):
+        """Checks whether binary size report has 1+ budgets exceeded."""
+        return self._api.binary_size.check_budgets(
+            "check budgets",
+            self._api.json.input(self.binary_sizes),
+        )
 
     def check_size_creep(
         self,
