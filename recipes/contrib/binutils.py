@@ -172,7 +172,10 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
 
         lib_install_dir = api.path["start_dir"].join("libs")
         host_cflags = "-O3"
-        if api.platform.name != "mac":
+        # TODO(fxbug.dev/101359): Disable LTO for Linux too pending
+        # fix for TLS model codegen regression.
+        # pylint: disable=condition-evals-to-constant
+        if api.platform.name != "mac" and False:  # pragma: no cover
             # LTO works for binutils on Linux but fails on macOS.
             host_cflags += " -flto"
         host_compiler_args = {
