@@ -831,10 +831,7 @@ def GenTests(api):
     )
     yield (
         api.buildbucket_util.test("skip_testing_and_gn_sdk")
-        + properties(
-            skip_sdk_tests=True,
-            skip_gn_sdk=True,
-        )
+        + properties(skip_gn_sdk=True)
         + ci_subbuilds
     )
     tryjob_msgs = [
