@@ -20,11 +20,6 @@ See https://fuchsia.dev/fuchsia-src/development/sdk#recipes for more info.
 Invoke an in-tree script to merge the SDK archives produced by each SDK
 subbuild, yielding the core SDK.
 
-## Test the core SDK
-
-Invoke an in-tree script to generate a bazel workspace using the core SDK, and
-invoke bazel to run tests.
-
 ## Build the GN SDK
 
 Invoke an in-tree script to generate the GN SDK based on the core SDK.
@@ -32,8 +27,8 @@ See https://fuchsia.dev/fuchsia-src/development/sdk/gn for more info.
 
 ## Test the GN SDK
 
-Invoke an in-tree script to generate a bazel workspace using the GN SDK, and
-invoke bazel to run tests.
+Invoke an in-tree script to generate a GN workspace using the GN SDK, and
+invoke a script to run tests.
 
 ## Collect companion image subbuilds
 
@@ -85,7 +80,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/gsutil",
     "fuchsia/jiri",
-    "fuchsia/macos_sdk",
     "fuchsia/presubmit_util",
     "fuchsia/release",
     "fuchsia/sso",
@@ -330,45 +324,6 @@ def RunSteps(api, props):
         full_archive_path = merge_archives(
             api, checkout.root_dir, sdk_builds, run_python
         )
-
-    if not props.skip_sdk_tests:
-        # Generate a Bazel workspace along with its tests.
-        # These tests are being run for every SDK flavor.
-        generate_bazel_path = checkout.root_dir.join(
-            "scripts", "sdk", "bazel", "generate.py"
-        )
-        sdk_dir = api.path["cleanup"].join("sdk-bazel")
-        test_workspace_dir = api.path["cleanup"].join("tests")
-
-        run_python(
-            "create bazel sdk",
-            [
-                generate_bazel_path,
-                "--archive",
-                full_archive_path,
-                "--output",
-                sdk_dir,
-                "--tests",
-                test_workspace_dir,
-            ],
-        )
-
-        with api.step.nest("test sdk") as presentation:
-            bazel_path = gn_results.tool("bazel")
-            bazel_user_root_path = api.path["cleanup"].join("bazel")
-
-            with api.macos_sdk():
-                run_python(
-                    "run bazel tests",
-                    [
-                        test_workspace_dir.join("run.py"),
-                        "--output_user_root",
-                        bazel_user_root_path,
-                        "--bazel",
-                        bazel_path,
-                    ],
-                    timeout=datetime.timedelta(hours=1),
-                )
 
     if not props.skip_gn_sdk:
         with api.step.nest("generate gn sdk"):
