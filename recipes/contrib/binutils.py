@@ -225,7 +225,10 @@ exec %s --embed "$@"
             )
             with_python = python_wrapper_path
         elif api.platform.name == "mac":
-            with_python = "/usr/bin/python3"
+            # TODO(fxbug.dev/99129): Disabled for now.  If we can figure out
+            # how to make the build work with macOS system Python, we should
+            # reenable it.
+            with_python = "no"
         else:  # pragma: no cover
             with_python = "yes"
 
