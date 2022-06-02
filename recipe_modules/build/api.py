@@ -1044,33 +1044,48 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         **kwargs
     ):
         context_textproto = self.m.proto.encode(context, "TEXTPB")
-        step = self.m.step(
-            step_name,
-            [
-                fint_path,
-                command,
-                "-static",
-                static_path,
-                "-context",
-                self.m.raw_io.input(context_textproto),
-            ],
-            ok_ret="any",
-            timeout=timeout,
-            **kwargs
-        )
-        if step.retcode or step.exc_result.had_timeout:
-            step.presentation.status = self.m.step.FAILURE
-            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
-        step.presentation.step_text = "run by `fint %s`" % command
-        step.presentation.logs["context.textproto"] = context_textproto
-        if step.exc_result.had_timeout:
-            timeout_string = "%d seconds" % timeout
-            if timeout > 60:
-                timeout_string = "%d minutes" % (timeout / 60)
-            raise self.m.step.StepFailure(
-                "`%s` timed out after %s." % (step_name, timeout_string)
+        # TODO(fxbug.dev/101594): These should be configured higher in the
+        # stack in one of {swarming_bot, bbagent, recipe_bootstrap}. Set them
+        # here for now to unblock isolation work (b/234060366).
+        xdg_env_vars = [
+            "HOME",
+            "XDG_CACHE_HOME",
+            "XDG_CONFIG_HOME",
+            "XDG_DATA_HOME",
+            "XDG_HOME",
+            "XDG_STATE_HOME",
+        ]
+        env = self.m.context.env
+        for env_var in xdg_env_vars:
+            env[env_var] = env.get("TMPDIR", str(self.m.path["cleanup"]))
+        with self.m.context(env=env):
+            step = self.m.step(
+                step_name,
+                [
+                    fint_path,
+                    command,
+                    "-static",
+                    static_path,
+                    "-context",
+                    self.m.raw_io.input(context_textproto),
+                ],
+                ok_ret="any",
+                timeout=timeout,
+                **kwargs
             )
-        return step
+            if step.retcode or step.exc_result.had_timeout:
+                step.presentation.status = self.m.step.FAILURE
+                step.presentation.properties[BUILD_FAILED_PROPERTY] = True
+            step.presentation.step_text = "run by `fint %s`" % command
+            step.presentation.logs["context.textproto"] = context_textproto
+            if step.exc_result.had_timeout:
+                timeout_string = "%d seconds" % timeout
+                if timeout > 60:
+                    timeout_string = "%d minutes" % (timeout / 60)
+                raise self.m.step.StepFailure(
+                    "`%s` timed out after %s." % (step_name, timeout_string)
+                )
+            return step
 
     def _upload_buildstats_output(
         self, gn_results, gcs_bucket, build_id, fint_build_artifacts

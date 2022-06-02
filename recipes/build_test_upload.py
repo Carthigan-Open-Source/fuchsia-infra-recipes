@@ -144,7 +144,21 @@ def RunSteps(api, props):
             cmd.append(arg.format(**variables))
         return api.step(step_name, cmd, **kwargs)
 
-    with api.context(cwd=checkout_dir):
+    # TODO(fxbug.dev/101594): These should be configured higher in the
+    # stack in one of {swarming_bot, bbagent, recipe_bootstrap}. Set them
+    # here for now to unblock isolation work (b/234060366).
+    xdg_env_vars = [
+        "HOME",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "XDG_HOME",
+        "XDG_STATE_HOME",
+    ]
+    env = api.context.env
+    for env_var in xdg_env_vars:
+        env[env_var] = env.get("TMPDIR", str(api.path["cleanup"]))
+    with api.context(cwd=checkout_dir, env=env):
         run_command("download extra dependencies", props.download_command)
 
         run_command("build", props.build_command)

@@ -1416,6 +1416,14 @@
       "0.0.0.1"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1439,6 +1447,14 @@
       "[CLEANUP]/checkout_tmp_1/scripts/emit_cipd_manifest.sh"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1474,6 +1490,14 @@
       "{\"[CLEANUP]/build_tmp_1/local/foo/bar\": [\"[CLEANUP]/cipd_tmp_1/package/foobar\"]}"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

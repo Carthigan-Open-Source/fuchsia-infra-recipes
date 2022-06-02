@@ -1035,6 +1035,14 @@
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"third_party/ffmpeg/foo.cc\"\n}\nchanged_files {\n  path: \"third_party/ffmpeg/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1469,6 +1477,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
+      "HOME": "[CLEANUP]",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
@@ -1477,7 +1486,12 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_gce_credentials": "True",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
     },
     "luci_context": {
       "realm": {
@@ -3363,6 +3377,14 @@
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"third_party/ffmpeg/foo.cc\"\n}\nchanged_files {\n  path: \"third_party/ffmpeg/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -3641,6 +3663,7 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
+      "HOME": "[CLEANUP]",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
@@ -3649,7 +3672,12 @@
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_gce_credentials": "True",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
     },
     "luci_context": {
       "realm": {
