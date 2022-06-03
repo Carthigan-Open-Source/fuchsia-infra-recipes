@@ -12,13 +12,16 @@ class FxtApi(recipe_api.RecipeApi):
 
     Options = Options
 
-    def orchestrate_fxt_tests(self, bucket, namespace, options):
+    def orchestrate_fxt_tests(
+        self, bucket, namespace, options, guitar_test_filter_exprs=()
+    ):
         with self.m.step.nest("run external tests") as presentation:
             resp = self._launch(
                 "launch",
                 bucket,
                 namespace,
                 options=options,
+                guitar_test_filter_exprs=guitar_test_filter_exprs,
                 presentation=presentation,
             )
             try:
@@ -40,6 +43,7 @@ class FxtApi(recipe_api.RecipeApi):
         bucket,
         namespace,
         options,
+        guitar_test_filter_exprs,
         presentation,
     ):
         """Launch tests in external infrastructure.
@@ -49,6 +53,8 @@ class FxtApi(recipe_api.RecipeApi):
           bucket (str): GCS bucket containing Fuchsia build artifacts.
           namespace (str): Unique identifier for a build.
           options (fxt.Options): fxt tool options.
+          guitar_test_filter_exprs (seq(str)): Guitar test filter expressions.
+            See go/bqr for examples.
           presentation (Step): Add links to this step.
 
         Returns:
@@ -81,6 +87,8 @@ class FxtApi(recipe_api.RecipeApi):
             args += ["-tap-project", project]
         if options.guitar_config:
             args += ["-guitar-config-json", self.m.json.input(options.guitar_config)]
+            for expr in guitar_test_filter_exprs:
+                args += ["-guitar-test-filter-expr", expr]
 
         step = self._run(step_name, args, options)
         resp = step.json.output

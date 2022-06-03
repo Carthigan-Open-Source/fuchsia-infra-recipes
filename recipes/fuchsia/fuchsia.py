@@ -197,6 +197,7 @@ def RunSteps(api, props):
             bucket=api.artifacts.gcs_bucket,
             namespace=api.artifacts.namespace,
             options=props.fxt_options,
+            guitar_test_filter_exprs=props.guitar_test_filter_exprs,
         )
 
 
@@ -511,6 +512,7 @@ def GenTests(api):
                 guitar_config=guitar_config,
                 timeout_secs=60 * 60,
             )
+            kwargs["guitar_test_filter_exprs"] = ["deps(//foo)"]
         return api.properties(
             spec=Fuchsia(
                 checkout=Fuchsia.Checkout(manifest="manifest", remote="remote"),

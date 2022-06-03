@@ -51,4 +51,11 @@ message InputProperties {
 
   // External testing options.
   recipe_modules.fuchsia.fxt.Options fxt_options = 7;
+
+  // Guitar test filter expressions. See go/bqr for examples.
+  //
+  // This property is intended to be set dynamically by the caller. For the
+  // convenience of the caller, the property is a top-level property such that
+  // the caller does not need to read and modify the statically set fxt_options.
+  repeated string guitar_test_filter_exprs = 8;
 }

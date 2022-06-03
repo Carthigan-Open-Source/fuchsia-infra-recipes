@@ -110,6 +110,8 @@
       "tap-project2",
       "-guitar-config-json",
       "{\"projectfoo\": \"bar\"}",
+      "-guitar-test-filter-expr",
+      "deps(//baz)",
       "-use-staging-host"
     ],
     "name": "run external tests.launch",

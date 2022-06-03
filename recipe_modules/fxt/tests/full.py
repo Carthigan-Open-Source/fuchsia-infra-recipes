@@ -33,6 +33,7 @@ def RunSteps(api, sdk_mode):
             ),
             sdk_mode=sdk_mode,
         ),
+        guitar_test_filter_exprs=["deps(//baz)"],
     )
 
 
