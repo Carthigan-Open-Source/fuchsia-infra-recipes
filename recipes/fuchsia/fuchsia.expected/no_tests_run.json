@@ -615,10 +615,10 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "no tests to run"
-  },
-  {
+    "failure": {
+      "failure": {},
+      "humanReason": "No tests run. Did the build produce any tests?"
+    },
     "name": "$result"
   }
 ]

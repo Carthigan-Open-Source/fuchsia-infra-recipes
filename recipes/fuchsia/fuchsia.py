@@ -293,6 +293,18 @@ def run_build_steps(
 def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     tryjob = api.buildbucket_util.is_tryjob
 
+    # It's very bad if a builder that's supposed to run tests stops running
+    # tests, so we want a noisy failure.
+    #
+    # Any builder that has a legitimate reason for not running tests should
+    # either use the fuchsia/build.py recipe instead if it's a build-only
+    # builder, or set `run_tests=False`.
+    if (
+        not orchestration_inputs.skipped_shards
+        and not orchestration_inputs.task_requests
+    ):
+        raise api.step.StepFailure("No tests run. Did the build produce any tests?")
+
     testing_tasks = api.testing.run_test_tasks(
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
@@ -302,9 +314,6 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         retry_task_on_test_failure=spec.test.retry_task_on_test_failure,
         abort_early_if_failed=not props.coverage_collection,
     )
-    if not testing_tasks:
-        # We didn't run any tasks, so no need to do any processing/uploading.
-        return []
 
     all_results = api.testing.test_results_from_skipped_shards(
         orchestration_inputs.skipped_shards
@@ -942,7 +951,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("no_tests_run")
+        api.buildbucket_util.test("no_tests_run", status="failure")
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.testing.task_requests_step_data(
