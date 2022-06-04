@@ -994,6 +994,91 @@
   },
   {
     "cmd": [],
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-buildvcs=false",
+      "-trimpath",
+      "-o",
+      "[CLEANUP]/staging_tmp_1/renamed_gndoc",
+      "-gcflags=-trimpath=[START_DIR]/fuchsia-tools/tools",
+      "-ldflags=-s -w -buildid=",
+      "go.fuchsia.dev/tools/cmd/gndoc"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "darwin",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-arm64.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-arm64.cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths",
+      "[CLEANUP]/staging_tmp_1:."
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "darwin"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-arm64.cas.archive",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "go.fuchsia.dev/tools/symbolizer/cmd"
   },
   {
@@ -1246,6 +1331,91 @@
       }
     },
     "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cas.archive",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-buildvcs=false",
+      "-trimpath",
+      "-o",
+      "[CLEANUP]/staging_tmp_1/symbolizer",
+      "-gcflags=-trimpath=[START_DIR]/fuchsia-tools/tools",
+      "-ldflags=-s -w -buildid=",
+      "go.fuchsia.dev/tools/symbolizer/cmd"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "darwin",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-arm64.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-arm64.cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths",
+      "[CLEANUP]/staging_tmp_1:."
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "darwin"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-arm64.cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
