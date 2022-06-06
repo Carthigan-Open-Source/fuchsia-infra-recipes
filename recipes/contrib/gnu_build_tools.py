@@ -242,8 +242,7 @@ def build(
             ["make", "install", "DESTDIR=%s" % install_dir],
         )
 
-    if api.buildbucket.builder_id.bucket == "ci":
-        api.cas_util.upload(install_dir, output_property="isolated")
+    api.cas_util.upload(install_dir, output_property="isolated")
     if api.buildbucket.builder_id.bucket == "prod":
         api.cipd_util.upload_package(
             "fuchsia/third_party/%s/%s" % (name, api.cipd_util.platform_name),
