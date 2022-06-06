@@ -113,6 +113,18 @@ def RunSteps(api):
                 "--disable-nls",
             ],
         ),
+        Package(
+            name="texinfo",
+            version="6.8.0",
+            patches=[api.resource("0001-Attempt-to-make-texi2any-relocatable.patch")],
+            options=[
+                "--disable-dependency-tracking",
+                "--disable-rpath",
+                "--disable-nls",
+                "--disable-perl-xs",
+                "--disable-perl-api-texi-build",
+            ],
+        ),
     ]
 
     flatten = lambda l: [item for sublist in l for item in sublist]
