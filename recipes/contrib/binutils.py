@@ -73,6 +73,7 @@ def RunSteps(api):
         pkgs.add_package("fuchsia/third_party/bison/${platform}", "version:3.7")
         pkgs.add_package("fuchsia/third_party/flex/${platform}", "version:2.6.4")
         pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
+        pkgs.add_package("fuchsia/third_party/texinfo/${platform}", "version:6.8.0")
         for pkg, version in [
             ("gmp", "6.2.1"),
             ("mpfr", "4.1.0"),
