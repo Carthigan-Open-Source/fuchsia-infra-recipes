@@ -161,6 +161,7 @@ def RunSteps(api):
                         "--platform=%s" % pkg.platform,
                         "-n",
                         api.platform.cpu_count,
+                        "--define=NETWORK_HTTP_BOOT_ENABLE",
                     ],
                 )
 
