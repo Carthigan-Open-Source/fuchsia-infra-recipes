@@ -363,6 +363,16 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "apply",
+      "RECIPE[fuchsia::contrib/edk2].resources/ld-notext.patch"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "name": "apply patch",
+    "timeout": 60.0
+  },
+  {
     "cmd": [],
     "name": "ensure packages"
   },
@@ -373,7 +383,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/gcc/${platform} latest\n@Subdir sysroot\nfuchsia/sysroot/${platform} latest",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/gcc/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir sysroot\nfuchsia/sysroot/${platform} latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -391,7 +401,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/gcc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -489,6 +499,7 @@
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
       "GCC5_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC5_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -518,6 +529,7 @@
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
       "GCC5_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC5_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -553,6 +565,7 @@
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
       "GCC5_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC5_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },
@@ -582,6 +595,7 @@
     "env": {
       "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
       "GCC5_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC5_BIN": "x86_64-elf-",
       "PYTHON_COMMAND": "vpython3",
       "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
     },

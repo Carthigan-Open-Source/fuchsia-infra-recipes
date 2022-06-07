@@ -9,6 +9,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/cas_util",
+    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/status_check",
     "recipe_engine/cipd",
@@ -26,6 +27,10 @@ EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
 #
 
 # Reads as "GCC version >= 5".
+#
+# TODO(fxbug.dev/99325): Unfortunately, there are too many bugs and obstacles
+# to getting the firmware built with clang at the moment; try again down the
+# road.
 TOOLCHAIN_TAGNAME = "GCC5"
 
 BUILDTARGET = "RELEASE"
@@ -82,16 +87,18 @@ def RunSteps(api):
     # TODO(fxbug.dev/99325): Check out stable branch or ref.
     checkout_dir, _ = api.git_checkout(EDK2_REPO, submodules=True, recursive=True)
 
+    # TODO(joshuaseaton): Report or fix this bug upstream.
+    with api.context(cwd=checkout_dir):
+        api.git.apply(api.resource("ld-notext.patch"))
+
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-            pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
             pkgs.add_package("fuchsia/sysroot/${platform}", "latest", "sysroot")
-
-            # TODO(joshuaseaton): Use clang instead.
-            pkgs.add_package("fuchsia/third_party/gcc/${platform}", "latest")
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/gcc/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
             api.cipd.ensure(cipd_dir, pkgs)
 
     bin_dir = cipd_dir.join("bin")
@@ -125,8 +132,11 @@ def RunSteps(api):
             "WORKSPACE": checkout_dir,
             "EDK_TOOLS_PATH": base_tools_dir,
             "PYTHON_COMMAND": "vpython3",
-            # TODO(joshuaseaton): Use clang instead.
+            # Annoyingly, GCC5_AARCH64_PREFIX is an environment variable that
+            # can be set by the user, but GCC5_X64_PREFIX is not and is defined
+            # in terms of a GCC5_BIN one.
             "GCC5_AARCH64_PREFIX": "aarch64-elf-",
+            "GCC5_BIN": "x86_64-elf-",
         },
         env_prefixes={
             "PATH": [
