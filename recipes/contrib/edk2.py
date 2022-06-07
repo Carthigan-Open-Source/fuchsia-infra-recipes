@@ -8,10 +8,11 @@ from collections import namedtuple
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
+    "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -20,7 +21,12 @@ DEPS = [
     "recipe_engine/step",
 ]
 
+# Bump this number whenever changing this recipe in ways that affect the
+# package built without also changing any upstream revision pin.
+RECIPE_SALT = ""  # 0
+
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
+EDK2_REF = "refs/tags/edk2-stable202205"
 
 #
 # Build flags, as they are spelled by the project.
@@ -84,8 +90,9 @@ def Packages(checkout_dir):
 
 
 def RunSteps(api):
-    # TODO(fxbug.dev/99325): Check out stable branch or ref.
-    checkout_dir, _ = api.git_checkout(EDK2_REPO, submodules=True, recursive=True)
+    checkout_dir, revision = api.git_checkout(
+        EDK2_REPO, fallback_ref=EDK2_REF, submodules=True, recursive=True
+    )
 
     # TODO(joshuaseaton): Report or fix this bug upstream.
     with api.context(cwd=checkout_dir):
@@ -187,8 +194,17 @@ def RunSteps(api):
     # of what might eventually be uploaded to CIPD.
     api.cas_util.upload(staging_dir, output_property="isolated")
 
-    # TODO(fxbug.dev/99325): Upload to CIPD when run in a non-try context.
+    if not api.buildbucket_util.is_tryjob:
+        api.cipd_util.upload_package(
+            "fuchsia/third_party/edk2",
+            staging_dir,
+            search_tag={
+                "git_revision": revision + (",%s" % RECIPE_SALT if RECIPE_SALT else "")
+            },
+            repository=EDK2_REPO,
+        )
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
+    yield api.buildbucket_util.test("ci")
+    yield api.buildbucket_util.test("cq", tryjob=True)
