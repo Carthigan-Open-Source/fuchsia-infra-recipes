@@ -14,7 +14,6 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
@@ -108,8 +107,7 @@ def RunSteps(api, props):
     with api.context(cwd=superproject_path):
         api.git.status()
         change = api.auto_roller.attempt_roll(
-            api.gerrit.host_from_remote_url(props.superproject),
-            gerrit_project=api.gerrit.project_from_remote_url(props.superproject),
+            remote=props.superproject,
             repo_dir=superproject_path,
             commit_message=commit_message,
             # TODO(yupingz): for single commit, override author with original

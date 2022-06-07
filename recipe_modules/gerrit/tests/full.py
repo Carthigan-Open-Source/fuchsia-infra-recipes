@@ -17,6 +17,12 @@ def RunSteps(api):
     if gerrit_changes:
         api.gerrit.resolve_change(gerrit_changes[0])
 
+    assert (
+        api.gerrit.host_from_remote_url("fuchsia.googlesource.com/foo")
+        == "fuchsia-review.googlesource.com"
+    )
+    assert api.gerrit.project_from_remote_url("fuchsia.googlesource.com/foo") == "foo"
+
     remote = "sso://fuchsia/fuchsia/config"
 
     change = api.gerrit.create_change(

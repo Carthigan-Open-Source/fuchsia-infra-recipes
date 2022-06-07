@@ -23,7 +23,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/auto_roller",
-    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
@@ -133,13 +132,12 @@ def RunSteps(api, props):
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(
-            api.gerrit.host_from_remote_url(props.remote),
-            gerrit_project=props.project,
+            remote=props.remote,
             repo_dir=project_dir,
             commit_message=commit_message,
             dry_run=props.dry_run,
             raise_on_failure=False,
-            roller_owners=props.owners,
+            roller_owners=list(props.owners),
         )
 
         roll_result = api.auto_roller.raw_result(change)

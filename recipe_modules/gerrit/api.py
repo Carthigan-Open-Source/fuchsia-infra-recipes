@@ -25,6 +25,9 @@ class GerritApi(recipe_api.RecipeApi):
 
     def host_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit host."""
+        # urlparse doesn't work as expected on scheme-less URLs.
+        if "://" not in remote:
+            remote = "https://%s" % remote
         parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
         host = parsed_remote.netloc
         host_parts = host.split(".")
@@ -33,6 +36,9 @@ class GerritApi(recipe_api.RecipeApi):
 
     def project_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit project."""
+        # urlparse doesn't work as expected on scheme-less URLs.
+        if "://" not in remote:
+            remote = "https://%s" % remote
         parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
         return parsed_remote.path.strip("/")
 

@@ -15,7 +15,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
-    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/gitiles",
@@ -104,8 +103,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
         build_id=api.buildbucket_util.id,
     )
     change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(remote),
-        gerrit_project=project,
+        remote=remote,
         repo_dir=manifest_repo,
         commit_message=commit_message,
     )
@@ -241,19 +239,29 @@ def update_manifest_project(api, manifest, project_name, revision, updated_deps)
 
 
 def GenTests(api):
+    def properties(**kwargs):
+        props = {
+            "revision": "abc123",
+            "project": "integration",
+            "manifest": "fuchsia/minimal",
+            "remote": "sso://fuchsia/integration",
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
     project_names = {
         "crashpad": CRASHPAD_PROJECT_NAME,
         "mini_chromium": MINI_CHROMIUM_PROJECT_NAME,
     }
 
-    noop_edit = lambda name: api.step_data(
-        "%s.jiri edit %s" % (name, project_names[name]),
-        api.json.output({"projects": []}),
-    )
+    def noop_edit(name):
+        return api.step_data(
+            "%s.jiri edit %s" % (name, project_names[name]),
+            api.json.output({"projects": []}),
+        )
 
-    log_data = lambda name: api.gitiles.log(
-        "%s.log %s" % (name, project_names[name]), "A"
-    )
+    def log_data(name):
+        return api.gitiles.log("%s.log %s" % (name, project_names[name]), "A")
 
     crashpad_check_data = api.jiri.read_manifest_element(
         manifest="fuchsia/third_party/flower",
@@ -275,24 +283,14 @@ def GenTests(api):
 
     yield (
         api.status_check.test("noop_roll")
-        + api.properties(
-            revision="abc123",
-            project="integration",
-            manifest="fuchsia/minimal",
-            remote="sso://integration",
-        )
+        + properties()
         + crashpad_check_data
         + noop_edit("crashpad")
     )
 
     yield (
         api.status_check.test("DEPS_parsing_error", status="infra_failure")
-        + api.properties(
-            revision="abc123",
-            project="integration",
-            manifest="fuchsia/minimal",
-            remote="sso://integration",
-        )
+        + properties()
         + crashpad_check_data
         + crashpad_log_data
         + api.step_data(
@@ -303,11 +301,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("missing_revision")
-        + api.properties(
-            project="integration",
-            manifest="fuchsia/minimal",
-            remote="sso://integration",
-        )
+        + properties(revision="")
         + api.git.get_remote_branch_head(
             "git ls-remote", "fc4dc762688d2263b254208f444f5c0a4b91bc07"
         )
@@ -320,13 +314,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("crashpad_roll_with_lockfile")
-        + api.properties(
-            revision="abc123",
-            project="integration",
-            manifest="fuchsia/minimal",
-            remote="sso://integration",
-            lockfiles=["manifest/foo=jiri.lock"],
-        )
+        + properties(lockfiles=["manifest/foo=jiri.lock"])
         + crashpad_check_data
         + crashpad_log_data
         + mini_chromium_check_data
@@ -336,12 +324,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("crashpad")
-        + api.properties(
-            revision="abc123",
-            project="integration",
-            manifest="fuchsia/minimal",
-            remote="sso://integration",
-        )
+        + properties()
         + crashpad_check_data
         + crashpad_log_data
         + mini_chromium_check_data
@@ -351,12 +334,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("crashpad_and_mini_chromium")
-        + api.properties(
-            revision="abc123",
-            project="integration",
-            manifest="fuchsia/minimal",
-            remote="sso://integration",
-        )
+        + properties()
         + crashpad_check_data
         + crashpad_log_data
         + mini_chromium_check_data

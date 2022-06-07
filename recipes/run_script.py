@@ -12,7 +12,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
-    "fuchsia/gerrit",
     "fuchsia/git_checkout",
     "fuchsia/repo",
     "fuchsia/sso",
@@ -65,8 +64,7 @@ def RunSteps(api, props):
 
         if props.attempt_roll:
             change = api.auto_roller.attempt_roll(
-                api.gerrit.host_from_remote_url(props.remote),
-                gerrit_project=urlparse(props.remote).path.lstrip("/"),
+                remote=props.remote,
                 repo_dir=checkout_dir,
                 commit_message='Run "%s"'
                 % ",".join([config.script for config in script_configs]),

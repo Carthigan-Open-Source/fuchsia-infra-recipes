@@ -43,7 +43,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_dependencies",
     "fuchsia/debug_symbols",
-    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/python3",
@@ -367,8 +366,7 @@ def RunSteps(
     project_dir = api.path["start_dir"].join(*project.split("/"))
     with api.context(cwd=project_dir):
         change = api.auto_roller.attempt_roll(
-            api.gerrit.host_from_remote_url(manifests[0]["remote"]),
-            gerrit_project=project,
+            remote=manifests[0]["remote"],
             repo_dir=project_dir,
             commit_message=message,
             dry_run=dry_run,
@@ -429,8 +427,7 @@ def update_3p_packages(
             + flutter_flags,
         )
         change = api.auto_roller.attempt_roll(
-            "fuchsia-review.googlesource.com",
-            gerrit_project="third_party/dart-pkg",
+            remote="fuchsia.googlesource.com/third_party/dart-pkg",
             repo_dir=packages_root,
             commit_message=commit_msg,
             commit_untracked=True,

@@ -20,7 +20,6 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/build",
     "fuchsia/checkout",
-    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/gitiles",
@@ -116,14 +115,13 @@ def RunSteps(api, props):
         )
 
     change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(props.remote),
-        gerrit_project="fuchsia",
+        remote="fuchsia.googlesource.com/fuchsia",
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE.format(
             current=current_platform_version, target=target_platform_version
         ),
         cl_notify_option=props.cl_notify_option,
-        create_unique_id=props.create_unique_change_id,
+        create_unique_change_id=props.create_unique_change_id,
         dry_run=props.dry_run,
     )
     return api.auto_roller.raw_result(change)

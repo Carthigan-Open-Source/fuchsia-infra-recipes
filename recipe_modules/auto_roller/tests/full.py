@@ -19,16 +19,13 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
-    "fuchsia/gerrit",
     "fuchsia/git_checkout",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
 ]
 
 PROPERTIES = {
-    "project": Property(kind=str, help="Gerrit project", default=None),
     "remote": Property(kind=str, help="Remote repository"),
     "commit_untracked_files": Property(
         kind=bool, default=False, help="Whether to commit untracked files"
@@ -76,7 +73,6 @@ PROPERTIES = {
 
 def RunSteps(
     api,
-    project,
     remote,
     commit_untracked_files,
     create_unique_id,
@@ -88,9 +84,7 @@ def RunSteps(
     bot_commit,
     include_tryjobs,
 ):
-    api.git_checkout(remote)
-
-    gerrit_host = api.gerrit.host_from_remote_url(remote)
+    checkout_dir, _ = api.git_checkout(remote)
 
     # Do some changes to the repo.
     # ...
@@ -105,20 +99,19 @@ def RunSteps(
 
     # Land the changes.
     change = api.auto_roller.attempt_roll(
-        gerrit_host,
-        gerrit_project=project,
-        repo_dir=api.path["start_dir"].join(project),
+        remote=remote,
+        repo_dir=checkout_dir,
         commit_message="hello world!",
         commit_untracked=commit_untracked_files,
         force_submit=force_submit,
         no_tryjobs=no_tryjobs,
         cl_notify_option="ALL",
-        create_unique_id=create_unique_id,
+        create_unique_change_id=create_unique_id,
         dry_run=dry_run,
         labels_to_set=labels_to_set,
         labels_to_wait_on=labels_to_wait_on,
-        cc=["noreply@example.com"],
-        cc_on_failure=["onfailure@example.com"],
+        cc_emails=["noreply@example.com"],
+        cc_on_failure_emails=["onfailure@example.com"],
         bot_commit=bot_commit,
         roller_owners=["foo@example.com", "bar@example.com"],
         include_tryjobs=include_tryjobs,
@@ -132,7 +125,6 @@ def RunSteps(
 def GenTests(api):
     def properties(**kwargs):
         props = {
-            "project": "integration",
             "remote": "https://fuchsia.googlesource.com/integration",
             "poll_interval_secs": 0.001,
             "poll_timeout_secs": 0.1,
@@ -458,7 +450,7 @@ def GenTests(api):
         api.buildbucket_util.test("test_extra_labels")
         + properties(
             labels_to_set={"Trigger": 1},
-            labels_to_wait_on=("Verified",),
+            labels_to_wait_on=["Verified"],
         )
         + api.auto_roller.success(
             labels={"Verified": {"approved": {}}, "Commit-Queue": {}}
@@ -470,7 +462,7 @@ def GenTests(api):
         api.buildbucket_util.test("test_extra_labels_rejected", status="failure")
         + properties(
             labels_to_set={"Trigger": 1},
-            labels_to_wait_on=("Verified",),
+            labels_to_wait_on=["Verified"],
         )
         + api.auto_roller.failure(
             labels={"Verified": {"rejected": {}}, "Commit-Queue": {}}
@@ -482,7 +474,7 @@ def GenTests(api):
         api.buildbucket_util.test("no_commit_queue")
         + properties(
             labels_to_set={"Commit-Queue": 0},
-            labels_to_wait_on=("Verified",),
+            labels_to_wait_on=["Verified"],
         )
         # Not looking for failure but without CQ failure and success look the
         # same.

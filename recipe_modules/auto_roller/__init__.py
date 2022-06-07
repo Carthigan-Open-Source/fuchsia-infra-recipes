@@ -22,6 +22,7 @@ DEPS = [
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import Single
 
+# TODO: move into options.proto.
 PROPERTIES = {
     "poll_timeout_secs": Property(
         kind=Single((float, int)),

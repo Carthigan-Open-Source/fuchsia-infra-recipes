@@ -620,7 +620,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/integration",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

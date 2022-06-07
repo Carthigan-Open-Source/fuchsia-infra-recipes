@@ -11,7 +11,6 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
-    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "recipe_engine/context",
@@ -35,8 +34,7 @@ def RunSteps(api, props):
         )
 
     change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(props.remote),
-        gerrit_project=api.gerrit.project_from_remote_url(props.remote),
+        remote=props.remote,
         repo_dir=checkout_dir,
         # TODO(atyfto): Improve the commit message.
         commit_message="[roll] Update submodules",

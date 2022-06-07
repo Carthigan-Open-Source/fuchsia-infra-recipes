@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_test_api
 
+from PB.recipe_modules.fuchsia.auto_roller.options import Options
+
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_MESSAGE_TAGS,
     FAILED_DRY_RUN_MESSAGE,
@@ -12,6 +14,8 @@ from RECIPE_MODULES.fuchsia.auto_roller.api import (
 
 
 class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
+    Options = Options
+
     def _check_done_step_data(
         self,
         output,

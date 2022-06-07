@@ -19,7 +19,6 @@ DEPS = [
     "fuchsia/cipd_resolver",
     "fuchsia/cipd_util",
     "fuchsia/debug_symbols",
-    "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -271,16 +270,17 @@ def RunSteps(api, props):
 
     # Land the changes.
     change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(props.remote),
-        gerrit_project=props.project,
+        api.auto_roller.Options(
+            remote=props.remote,
+            cl_notify_option=props.cl_notify_option,
+            create_unique_change_id=props.create_unique_change_id,
+            dry_run=props.dry_run,
+            force_submit=props.force_submit,
+            roller_owners=props.owners,
+            include_tryjobs=props.include_tryjobs,
+        ),
         repo_dir=project_dir,
         commit_message=message,
-        cl_notify_option=props.cl_notify_option,
-        create_unique_id=props.create_unique_change_id,
-        dry_run=props.dry_run,
-        force_submit=props.force_submit,
-        roller_owners=props.owners,
-        include_tryjobs=props.include_tryjobs,
     )
     rolled = change and change.success
 
@@ -305,7 +305,7 @@ def GenTests(api):
         props = {
             "project": "integration",
             "checkout_manifest": "minimal",
-            "remote": "https://fuchsia.googlesource.com",
+            "remote": "https://fuchsia.googlesource.com/integration",
             "packages_by_manifest": {"chromium/chromium": default_packages},
             "lockfiles": ["integration/flower=integration/jiri.lock"],
             "owners": ["nobody@google.com", "noreply@google.com"],

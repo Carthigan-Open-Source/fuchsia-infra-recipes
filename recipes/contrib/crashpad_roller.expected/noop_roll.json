@@ -107,7 +107,7 @@
       "-name",
       "integration",
       "fuchsia/minimal",
-      "sso://integration"
+      "sso://fuchsia/integration"
     ],
     "infra_step": true,
     "name": "jiri import"

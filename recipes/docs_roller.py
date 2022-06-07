@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -61,8 +60,7 @@ def RunSteps(api, props):
         )
 
     change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(props.remote),
-        gerrit_project="fuchsia",
+        remote="fuchsia.googlesource.com/fuchsia",
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE,
     )

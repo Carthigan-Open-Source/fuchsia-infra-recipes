@@ -8,10 +8,14 @@ import re
 import textwrap
 
 import attr
+from google.protobuf import json_format as jsonpb
+
+from recipe_engine import recipe_api
 
 from PB.recipe_engine import result
 from PB.go.chromium.org.luci.buildbucket.proto import common
-from recipe_engine import recipe_api
+
+from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 COMMIT_MESSAGE_TITLE = (
     """{prepend}[{type}] {type_descr} {roller} packages to {version}"""
@@ -100,13 +104,19 @@ class GerritChange(object):
     _api = attr.ib()
     # Full ID of the change, e.g. "fuchsia~main~Iabcd..."
     id = attr.ib(type=str)
-    project = attr.ib(type=str)
     upstream_ref = attr.ib(type=str)
-    host = attr.ib(type=str)
     dry_run = attr.ib(type=bool)
+    remote = attr.ib(type=str)
+    # project and host are computed from remote.
+    project = attr.ib(type=str, init=False)
+    host = attr.ib(type=str, init=False)
     cq_result = attr.ib(type=CQResult, default=None)
     _last_seen_status = attr.ib(type=str, default="")
     _revision = attr.ib(type=str, default="", init=False)
+
+    def __attrs_post_init__(self):
+        self.host = self._api.gerrit.host_from_remote_url(self.remote)
+        self.project = self._api.gerrit.project_from_remote_url(self.remote)
 
     @property
     def url(self):
@@ -196,6 +206,8 @@ class GerritChange(object):
 class AutoRollerApi(recipe_api.RecipeApi):
     """API for writing auto-roller recipes."""
 
+    Options = Options
+
     CQResult = CQResult
 
     def __init__(self, poll_interval_secs, poll_timeout_secs, *args, **kwargs):
@@ -220,28 +232,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._poll_timeout_secs = 50 * 60
             assert self._poll_timeout_secs > 0
 
+    # TODO(fxbug.dev/88439): Delete this wrapper once all callers have been
+    # migrated to `Options`.
     def attempt_roll(
         self,
-        gerrit_host,
-        gerrit_project,
-        repo_dir,
-        commit_message,
-        commit_untracked=False,
-        force_submit=False,
-        no_tryjobs=False,
+        opts=None,
+        repo_dir=None,
+        commit_message=None,
         author_override=None,
-        cl_notify_option=None,
-        create_unique_id=False,
-        dry_run=False,
-        upstream_ref=UPSTREAM_REF,
         raise_on_failure=True,
-        labels_to_set=None,
-        labels_to_wait_on=None,
-        cc=None,
-        cc_on_failure=None,
-        bot_commit=False,
-        roller_owners=(),
-        include_tryjobs=None,
+        **kwargs
     ):
         """Commit and attempt to submit local edits to a git repo.
 
@@ -280,10 +280,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 and turn the build red.
 
         Args:
-            gerrit_host (str): The name of the Gerrit host. e.g.
-                "fuchsia-review.googlesource.com".
-            gerrit_project (str): The name of the project to roll to in
-                Gerrit, which is hosted on gerrit_host.
+            opts (Options): Configuration proto; see options.proto for
+                schema.
             repo_dir (Path): The path to the directory containing a local
                 copy of the git repo with unstaged changes that will be
                 committed and rolled.
@@ -291,106 +289,105 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 this method will automatically append a Gerrit Change ID and
                 several other footers to the change. Also, it may be a
                 multiline string (embedded newlines are allowed).
-            commit_untracked (bool): Whether to commit untracked files as
-                well.
-            force_submit (bool): Whether to force-submit the CL, bypassing CQ
-                entirely (so changes will land even if the tree is closed).
-                This is useful when rolling changes that have already been
-                validated well enough that it's considered safe to roll them
-                without further checks.
-            no_tryjobs (bool): Whether CQ should skip running tryjobs on the
-                CL. This is useful for rolling changes that are known to be
-                no-ops but for which the tree status should still be
-                respected to avoid launching unnecessary CI builds during
-                tree closures.
             author_override (dict): Dict representation of a git.Commit_User
                 containing name and email keys. If specified, override the
                 author of the commit.
-            cl_notify_option (str): One of "NONE", "OWNER", "OWNER_REVIEWERS",
-                "ALL" specifying whom to send roll CL notifications to.
-            create_unique_id (bool): Whether to create a Gerrit Change ID
-                for the roll that is unique to this build.
-            dry_run (bool): Whether to execute this method in dry_run mode
-                (upload the changes and do a CQ dry run, but don't submit).
-            upstream_ref (str): The git ref to roll changes onto.
             raise_on_failure (bool): Whether to raise an exception if the
                 roll fails.
-            labels_to_set (dict(str, int)): Labels to set on created CL. This
-                is in addition to Commit-Queue (depending on dry_run), but
-                {"Commit-Queue": 0} deletes the "Commit-Queue" label. This
-                allows for integration with projects not using CQ.
-            labels_to_wait_on (seq(str)): Non-CQ/CR labels to wait on before
-                submitting.
-            cc (seq(str)): List of emails to CC on the roll CL.
-            cc_on_failure (seq(str)): Like cc, but only gets CCd on roll
-                failures.
-            bot_commit (bool): Vote Bot-Commit+1.
-            roller_owners (seq(str)): Emails of the owners of the auto-roller
-                that's creating this change. If set, the emails will be included in
-                a commit message footer for informational purposes.
-            include_tryjobs (dict(str, seq(str))): Extra tryjobs to include.
 
         Returns:
             A GerritChange corresponding to the roll CL created, or None if
             there were no changes to roll.
         """
+        # TODO(fxbug.dev/88439): Make these arguments required in the function
+        # signature. They only have default values so that `opts` can be the
+        # first argument (so it doesn't need to be passed as a kwarg) while not
+        # requiring it as long as callers are migrating to using Options.
+        assert repo_dir, "repo_dir is required"
+        assert commit_message, "commit_message is required"
+
+        # To make it easier for callers to migrate, accept `opts` but fall back
+        # to accepting individual kwargs.
+        if opts is None or opts == Options():
+            # Backwards compatibility shims to rename old attempt_roll() arguments
+            # to the names of the corresponding Options fields.
+            kwargs.setdefault("cc_emails", kwargs.pop("cc", None))
+            kwargs.setdefault("cc_on_failure_emails", kwargs.pop("cc_on_failure", None))
+            kwargs.setdefault(
+                "create_unique_change_id", kwargs.pop("create_unique_id", False)
+            )
+            # Use `ParseDict()` because `Options(**kwargs)` expects repeated fields
+            # and maps to use the protobuf-specific Python types instead of regular
+            # Python lists and dicts.
+            opts = jsonpb.ParseDict(kwargs, Options())
+        else:  # pragma: no cover
+            assert not kwargs, (
+                "keyword arguments not accepted when using `opts`: %r" % kwargs
+            )
+        return self._attempt_roll(
+            opts, repo_dir, commit_message, author_override, raise_on_failure
+        )
+
+    def _attempt_roll(
+        self,
+        opts,
+        repo_dir,
+        commit_message,
+        author_override,
+        raise_on_failure=True,
+    ):
+        # Make a copy of `opts` so we can modify it without affecting the
+        # caller.
+        new_opts = Options()
+        new_opts.CopyFrom(opts)
+        opts = new_opts
+
+        opts.upstream_ref = opts.upstream_ref or UPSTREAM_REF
+
         # Check to see if there are actually any changes in repo_dir before
         # continuing.
-        if not self._repo_has_uncommitted_files(repo_dir, commit_untracked):
+        if not self._repo_has_uncommitted_files(repo_dir, opts.commit_untracked):
             self.m.step.empty("no changes to roll")
             return None
 
         assert not (
-            force_submit and no_tryjobs
+            opts.force_submit and opts.no_tryjobs
         ), "`force_submit` and `no_tryjobs` are mutually exclusive"
 
         labels = {}
-        if not dry_run:
-            if bot_commit:
+        if not opts.dry_run:
+            if opts.bot_commit:
                 labels["Bot-Commit"] = 1
-        if not force_submit:
-            labels["Commit-Queue"] = 1 if dry_run else 2
+        if not opts.force_submit:
+            labels["Commit-Queue"] = 1 if opts.dry_run else 2
 
-        if labels_to_set:
-            labels.update(labels_to_set)
+        if opts.labels_to_set:
+            labels.update(opts.labels_to_set)
             labels = {k: v for k, v in labels.items() if v}
 
         # Create the change both locally and remotely and push, applying the
         # specified labels (which will trigger CQ if the Commit-Queue label is
         # set).
         change = self._create_gerrit_change(
-            gerrit_host=self.m.gerrit.normalize_host(gerrit_host),
-            gerrit_project=gerrit_project,
+            opts,
             repo_dir=repo_dir,
             commit_message=commit_message,
-            commit_untracked=commit_untracked,
-            dry_run=dry_run,
-            force_submit=force_submit,
-            no_tryjobs=no_tryjobs,
-            upstream_ref=upstream_ref,
-            labels=labels,
             author_override=author_override,
-            notify_option=cl_notify_option,
-            create_unique_id=create_unique_id,
-            cc=cc,
-            roller_owners=roller_owners,
-            include_tryjobs=include_tryjobs,
+            labels=labels,
         )
 
         # If not setting Commit-Queue on upload we shouldn't try to clear it
         # in _ensure_abandoned(). By default we set Commit-Queue, so if it's
         # not explicitly mentioned assume we're setting it.
-        clear_commit_queue = True
-        if labels_to_set:
-            clear_commit_queue = labels_to_set.get("Commit-Queue", True)
+        clear_commit_queue = opts.labels_to_set.get("Commit-Queue", True)
 
-        if force_submit:
+        if opts.force_submit:
             change.cq_result = CQResult.SKIPPED
-            if dry_run:
+            if opts.dry_run:
                 self._ensure_abandoned(
                     change,
                     reason="would force-submit",
-                    notify_option=cl_notify_option,
+                    notify_option=opts.cl_notify_option,
                     clear_commit_queue=clear_commit_queue,
                 )
             else:
@@ -401,27 +398,27 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # a previous dry run attempt) then don't bother rerunning CQ.
         if not change.cq_result or change.cq_result == CQResult.MISSING_COMMENT:
             change.cq_result = self._wait_for_cq(
-                change, dry_run, labels_to_set or {}, labels_to_wait_on
+                change, opts.dry_run, opts.labels_to_set or {}, opts.labels_to_wait_on
             )
 
-        if not change.success and cc_on_failure:
+        if not change.success and opts.cc_on_failure_emails:
             self.m.gerrit.set_review(
-                "cc", change.id, ccs=cc_on_failure, host=change.host
+                "cc", change.id, ccs=opts.cc_on_failure_emails, host=change.host
             )
 
         # Interpret the result and finish.
-        if dry_run:
+        if opts.dry_run:
             # Only abandon the roll on success if it was a dry-run.
             self._ensure_abandoned(
                 change,
                 reason="dry run %s" % ("passed" if change.success else "failed"),
-                notify_option=cl_notify_option,
+                notify_option=opts.cl_notify_option,
                 clear_commit_queue=clear_commit_queue,
             )
         elif not change.success:
             self._ensure_abandoned(
                 change,
-                notify_option=cl_notify_option,
+                notify_option=opts.cl_notify_option,
                 clear_commit_queue=clear_commit_queue,
                 retrigger_link=True,
             )
@@ -563,23 +560,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         return bool(step_result.stdout.strip())
 
     def _create_gerrit_change(
-        self,
-        gerrit_host,
-        gerrit_project,
-        repo_dir,
-        commit_message,
-        commit_untracked,
-        labels,
-        dry_run,
-        force_submit,
-        no_tryjobs,
-        author_override,
-        notify_option,
-        create_unique_id,
-        upstream_ref,
-        cc,
-        roller_owners,
-        include_tryjobs,
+        self, opts, repo_dir, commit_message, author_override, labels
     ):
         """Creates a Gerrit change containing modified files under repo_dir.
 
@@ -587,36 +568,29 @@ class AutoRollerApi(recipe_api.RecipeApi):
             A GerritChange corresponding to the created CL.
         """
         with self.m.context(cwd=repo_dir, infra_steps=True):
-            if commit_untracked:
+            if opts.commit_untracked:
                 add_kwargs = dict(add_all=True)
             else:
                 add_kwargs = dict(only_tracked=True)
             self.m.git.add(**add_kwargs)
 
-            change_id, dupe_details = self._find_usable_change_id(
-                gerrit_host,
-                gerrit_project,
-                create_unique_id,
-                dry_run,
-                upstream_ref,
-            )
+            change_id, dupe_details = self._find_usable_change_id(opts)
 
             if dupe_details:
-                if dry_run:
+                if opts.dry_run:
                     # If we've already done a CQ dry run with these changes,
                     # it's likely a waste of resources to do additional dry
                     # runs.
                     self.m.step.empty("no new changes to dry-run")
                     cq_result = None
-                    if not force_submit:
+                    if not opts.force_submit:
                         cq_result = self._cq_dry_run_result(dupe_details)
                     return GerritChange(
                         api=self.m,
-                        project=gerrit_project,
-                        upstream_ref=upstream_ref,
+                        remote=opts.remote,
+                        upstream_ref=opts.upstream_ref,
                         id=change_id,
-                        host=gerrit_host,
-                        dry_run=dry_run,
+                        dry_run=opts.dry_run,
                         cq_result=cq_result,
                         last_seen_status=dupe_details["status"],
                     )
@@ -640,16 +614,18 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     message=old_commit_message,
                     author_override=author_override,
                 )
-                self._push(upstream_ref, notify_option=notify_option, cc=cc)
+                self._push(opts)
 
             extra_footers = [
                 "Roller-URL: %s" % self.m.buildbucket_util.build_url,
             ]
-            if roller_owners:
+            if opts.roller_owners:
                 # Purely for informational purposes; it's useful for build
                 # gardeners to have an easily identifiable point of contact for
                 # rollers when debugging a breakage caused by a roll.
-                extra_footers.append("Roller-Owners: %s" % ", ".join(roller_owners))
+                extra_footers.append(
+                    "Roller-Owners: %s" % ", ".join(opts.roller_owners)
+                )
             extra_footers.extend(
                 [
                     "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
@@ -659,15 +635,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "Change-Id: %s" % change_id.id,
                 ]
             )
-            if no_tryjobs:
+            if opts.no_tryjobs:
                 extra_footers.append("No-Try: true")
-            if include_tryjobs:
+            if opts.include_tryjobs:
                 extra_footers.append(
                     "Cq-Include-Trybots: "
                     + ";".join(
                         [
                             "%s:%s" % (bucket, ",".join(builders))
-                            for bucket, builders in include_tryjobs.items()
+                            for bucket, builders in opts.include_tryjobs.items()
                         ]
                     )
                 )
@@ -687,32 +663,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 all_tracked=True,
             )
 
-            push_step = self._push(
-                upstream_ref, labels, notify_option=notify_option, cc=cc
-            )
-            if "redirect" in push_step.presentation.logs:
-                upstream_ref = push_step.presentation.logs["redirect"]
-                change_id.branch = upstream_ref
+            push_step, upstream_ref = self._push(opts, labels)
+            # Update the branch in case the push got redirected.
+            change_id.branch = upstream_ref
 
             change = GerritChange(
                 api=self.m,
-                project=gerrit_project,
+                remote=opts.remote,
                 upstream_ref=upstream_ref,
                 id=change_id,
-                host=gerrit_host,
-                dry_run=dry_run,
+                dry_run=opts.dry_run,
             )
             push_step.presentation.links[GERRIT_LINK_NAME] = change.url
             return change
 
-    def _find_usable_change_id(
-        self,
-        gerrit_host,
-        gerrit_project,
-        create_unique_id,
-        dry_run,
-        upstream_ref,
-    ):
+    def _find_usable_change_id(self, opts):
         """Finds a Change-Id for the CL that Gerrit will allow.
 
         The Change-Id must *NOT* be the same as the Change-Id of an existing
@@ -726,6 +691,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             The calculated Change-Id, along with the change details of an
             identical change (or None if there is no identical change).
         """
+        gerrit_host = self.m.gerrit.host_from_remote_url(opts.remote)
+        gerrit_project = self.m.gerrit.project_from_remote_url(opts.remote)
+
         possible_extra_hash_inputs = [
             # If there's an already-merged CL with the same diff, we'll fall
             # back to including the base revision in the Change-Id hash inputs.
@@ -740,13 +708,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
         for i in range(len(possible_extra_hash_inputs) + 1):
             with self.m.step.nest("calculate Change-Id") as presentation:
                 partial_change_id = self._calculate_change_id(
-                    create_unique_id,
-                    dry_run,
+                    opts.create_unique_change_id,
+                    opts.dry_run,
                     extra_hash_inputs=possible_extra_hash_inputs[:i],
                 )
                 presentation.step_text = partial_change_id
                 change_id = self._full_change_id(
-                    gerrit_project, upstream_ref, partial_change_id
+                    gerrit_project, opts.upstream_ref, partial_change_id
                 )
 
             # Check to see if there's an existing identical roll CL that the roller
@@ -780,7 +748,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # If there's a merged change with the same change ID, we'll
                 # recalculate the change ID using more specific hash inputs.
                 continue
-            elif change_details["status"] == "ABANDONED" and not dry_run:
+            elif change_details["status"] == "ABANDONED" and not opts.dry_run:
                 # Don't bother restoring abandoned changes in dry-run mode,
                 # since we'll just reuse the result of the previous dry run
                 # instead of retrying CQ.
@@ -908,7 +876,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         """
         return _ChangeId(project, upstream_ref, change_id)
 
-    def _push(self, upstream_ref, labels=None, notify_option=None, cc=None):
+    def _push(self, opts, labels=None):
         labels = labels or {}
         # Apply labels at push time rather than using `api.gerrit.set_review()`
         # to apply them post-push in order to avoid extra Gerrit API requests as
@@ -920,12 +888,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
             if score != 0:
                 # Label push options look like "l=Commit-Queue+2".
                 gerrit_options.append("l=%s%+d" % (label, score))
-        if notify_option:
-            gerrit_options.append("notify=%s" % notify_option)
-        if cc:
-            gerrit_options.extend("cc=%s" % c for c in cc)
+        if opts.cl_notify_option:
+            gerrit_options.append("notify=%s" % opts.cl_notify_option)
+        if opts.cc_emails:
+            gerrit_options.extend("cc=%s" % c for c in opts.cc_emails)
 
-        push_ref = "HEAD:refs/for/%s" % upstream_ref
+        push_ref = "HEAD:refs/for/%s" % opts.upstream_ref
         if gerrit_options:
             push_ref += "%" + ",".join(gerrit_options)
 
@@ -955,10 +923,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 r"Update redirected to refs/for/refs/heads/([-\w_]+)(%|\.)",
                 step.stdout,
             )
+            ref = opts.upstream_ref
             if match:
-                step.presentation.logs["redirect"] = match.group(1)
+                ref = match.group(1)
+                step.presentation.logs["redirect"] = ref
             step.presentation.logs["stdout"] = step.stdout
-            return step
+            return step, ref
 
         # Retry in case Gerrit backend replication delays cause the backend to
         # think that a recently restored CL is still closed.

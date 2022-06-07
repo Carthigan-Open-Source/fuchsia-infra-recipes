@@ -294,19 +294,20 @@ def RunSteps(api, props):
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(
-            api.gerrit.host_from_remote_url(props.remote),
-            gerrit_project=props.project,
+            api.auto_roller.Options(
+                remote=props.remote,
+                force_submit=props.force_submit,
+                no_tryjobs=props.no_tryjobs,
+                cl_notify_option=props.cl_notify_option,
+                create_unique_change_id=props.create_unique_change_id,
+                dry_run=props.dry_run,
+                roller_owners=props.owners,
+                include_tryjobs=props.include_tryjobs,
+            ),
             repo_dir=project_dir,
             commit_message=commit_message,
-            force_submit=props.force_submit,
-            no_tryjobs=props.no_tryjobs,
             author_override=author_override,
-            cl_notify_option=props.cl_notify_option,
-            create_unique_id=props.create_unique_change_id,
-            dry_run=props.dry_run,
             raise_on_failure=False,
-            roller_owners=props.owners,
-            include_tryjobs=props.include_tryjobs,
         )
 
         return api.auto_roller.raw_result(change)

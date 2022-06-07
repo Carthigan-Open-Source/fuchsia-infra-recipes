@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_resolver",
     "fuchsia/cipd_util",
-    "fuchsia/gerrit",
     "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/json",
@@ -64,14 +63,13 @@ def RunSteps(api, props):
         api.cipd.ensure_file_resolve(checkout_dir.join(ensure_file))
 
     change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(props.remote),
-        gerrit_project=api.gerrit.project_from_remote_url(props.remote),
-        repo_dir=checkout_dir,
-        # TODO(atyfto): Improve the commit message.
-        commit_message="[roll] Update cipd ensure files to %s" % props.ref,
+        remote=props.remote,
         cl_notify_option=props.cl_notify_option,
         create_unique_id=props.create_unique_change_id,
         dry_run=props.dry_run,
+        repo_dir=checkout_dir,
+        # TODO(atyfto): Improve the commit message.
+        commit_message="[roll] Update cipd ensure files to %s" % props.ref,
     )
     return api.auto_roller.raw_result(change)
 

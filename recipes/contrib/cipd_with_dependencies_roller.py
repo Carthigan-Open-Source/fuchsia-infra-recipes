@@ -20,7 +20,6 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_dependencies",
-    "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -53,7 +52,6 @@ CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
     ref = props.ref or "latest"
     with api.context(infra_steps=True):
-        gerrit_host = api.gerrit.host_from_remote_url(props.manifests[0]["remote"])
         if props.owners:
             with api.step.nest("owners") as owners_presentation:
                 owners_presentation.step_summary_text = ", ".join(props.owners)
@@ -136,12 +134,11 @@ def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
         project_dir = api.path["start_dir"].join(*props.project.split("/"))
         with api.context(cwd=project_dir):
             change = api.auto_roller.attempt_roll(
-                gerrit_host,
-                gerrit_project=props.project,
+                remote=props.manifests[0]["remote"],
                 repo_dir=project_dir,
                 commit_message=message,
                 dry_run=props.dry_run,
-                roller_owners=props.owners,
+                roller_owners=list(props.owners),
             )
             return api.auto_roller.raw_result(change)
 

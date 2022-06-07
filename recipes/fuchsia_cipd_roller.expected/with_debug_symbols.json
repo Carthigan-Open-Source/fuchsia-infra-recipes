@@ -11,7 +11,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_remote\": \"https://fuchsia.googlesource.com\", \"patches\": []}@@@"
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": []}@@@"
     ]
   },
   {
@@ -24,7 +24,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia-"
+      "[START_DIR]/fuchsia-integration"
     ],
     "infra_step": true,
     "luci_context": {
@@ -49,10 +49,10 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://fuchsia.googlesource.com",
+      "https://fuchsia.googlesource.com/integration",
       "main"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -92,7 +92,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -135,7 +135,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -167,7 +167,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -210,9 +210,9 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-enable-lockfile=true",
-      "[START_DIR]/fuchsia-"
+      "[START_DIR]/fuchsia-integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -243,9 +243,9 @@
       "-revision",
       "h3ll0",
       "minimal",
-      "https://fuchsia.googlesource.com"
+      "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -276,7 +276,7 @@
       "0777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -306,7 +306,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -338,7 +338,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -367,7 +367,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -395,9 +395,9 @@
       "-j=8",
       "-attempts=3"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "env": {
-      "HOME": "[START_DIR]/fuchsia-",
+      "HOME": "[START_DIR]/fuchsia-integration",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -429,7 +429,7 @@
       "/path/to/tmp/json",
       "integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-",
+    "cwd": "[START_DIR]/fuchsia-integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -446,7 +446,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-/integration\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-integration/integration\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -469,7 +469,7 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -672,7 +672,7 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -716,7 +716,7 @@
       "pkgY/debug=version:2",
       "chromium/chromium"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -780,7 +780,7 @@
       "integration/jiri.lock",
       "integration/flower"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -817,7 +817,7 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -852,7 +852,7 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -887,7 +887,7 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -922,7 +922,7 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -958,7 +958,7 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -994,7 +994,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1054,7 +1054,7 @@
       "RECIPE_MODULE[fuchsia::debug_symbols]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1097,7 +1097,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/debugsyms/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1129,7 +1129,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1168,7 +1168,7 @@
       "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
       "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1195,7 +1195,7 @@
       "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
       "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1221,7 +1221,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -1247,7 +1247,7 @@
       "add",
       "--update"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1270,7 +1270,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1301,7 +1301,7 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1341,7 +1341,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####chromium-roller########"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1376,7 +1376,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1419,7 +1419,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1451,7 +1451,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1492,7 +1492,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1532,7 +1532,7 @@
       "[roll] Roll chromium packages to version:2\n\npkgA old:https://chrome-infra-packages.appspot.com/p/pkgA/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgA/+/version:2\npkgB old:https://chrome-infra-packages.appspot.com/p/pkgB/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgB/+/version:2\npkgC old:https://chrome-infra-packages.appspot.com/p/pkgC/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgC/+/version:2\npkgX/debug/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgX/debug/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgX/debug/linux-amd64/+/version:2\npkgY/debug old:https://chrome-infra-packages.appspot.com/p/pkgY/debug/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgY/debug/+/version:2\n\nFrom: [OLD_VERSION]\nTo: version:2\n\nBEGIN_FOOTER\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCq-Cl-Tag: roller-builder:chromium-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I0a287a25cea4ce65cfe74dcd8b95122ffeead079",
       "-a"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1558,7 +1558,7 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1647,7 +1647,7 @@
       "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
       "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug"
     ],
-    "cwd": "[START_DIR]/fuchsia-/integration",
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
