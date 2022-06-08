@@ -6,8 +6,13 @@ syntax = "proto3";
 
 package recipe_modules.fuchsia.auto_roller.tests;
 
+import "google/protobuf/struct.proto";
 import "recipe_modules/fuchsia/auto_roller/options.proto";
 
 message InputProperties {
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 9;
+  // Remote repository.
+  string remote = 1;
+
+  // Options for creating and landing roll CLs.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 2;
 }

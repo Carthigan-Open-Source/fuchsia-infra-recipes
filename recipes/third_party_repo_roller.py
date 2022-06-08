@@ -132,12 +132,14 @@ def RunSteps(api, props):
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(
-            remote=props.remote,
+            api.auto_roller.Options(
+                remote=props.remote,
+                dry_run=props.dry_run,
+                roller_owners=props.owners,
+            ),
             repo_dir=project_dir,
             commit_message=commit_message,
-            dry_run=props.dry_run,
             raise_on_failure=False,
-            roller_owners=list(props.owners),
         )
 
         roll_result = api.auto_roller.raw_result(change)

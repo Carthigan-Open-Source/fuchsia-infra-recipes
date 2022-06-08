@@ -107,20 +107,22 @@ def RunSteps(api, props):
     with api.context(cwd=superproject_path):
         api.git.status()
         change = api.auto_roller.attempt_roll(
-            remote=props.superproject,
+            api.auto_roller.Options(
+                remote=props.superproject,
+                dry_run=props.dry_run,
+                # Rolling a manifest change that is already tested, no need to CQ.
+                force_submit=True,
+                # TODO(yupingz): Add roller owners.
+                roller_owners=None,
+                # TODO(yupingz): Add upstream_ref to support other branches.
+                # Default: MAIN
+            ),
             repo_dir=superproject_path,
             commit_message=commit_message,
             # TODO(yupingz): for single commit, override author with original
             # change's author.
             author_override=None,
-            dry_run=props.dry_run,
-            # Rolling a manifest change that is already tested, no need to CQ.
-            force_submit=True,
             raise_on_failure=False,
-            # TODO(yupingz): Add roller owners.
-            roller_owners=None,
-            # TODO(yupingz): Add upstream_ref to support other branches.
-            # Default: MAIN
         )
         return api.auto_roller.raw_result(change)
 

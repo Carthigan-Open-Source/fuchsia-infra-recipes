@@ -60,7 +60,9 @@ def RunSteps(api, props):
         )
 
     change = api.auto_roller.attempt_roll(
-        remote="fuchsia.googlesource.com/fuchsia",
+        api.auto_roller.Options(
+            remote="fuchsia.googlesource.com/fuchsia",
+        ),
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE,
     )

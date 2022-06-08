@@ -64,12 +64,15 @@ def RunSteps(api, props):
 
         if props.attempt_roll:
             change = api.auto_roller.attempt_roll(
-                remote=props.remote,
+                api.auto_roller.Options(
+                    remote=props.remote,
+                    commit_untracked=props.roll_props.commit_untracked_files,
+                    dry_run=props.roll_props.dry_run,
+                ),
                 repo_dir=checkout_dir,
-                commit_message='Run "%s"'
-                % ",".join([config.script for config in script_configs]),
-                commit_untracked=props.roll_props.commit_untracked_files,
-                dry_run=props.roll_props.dry_run,
+                commit_message=(
+                    'Run "%s"' % ",".join([config.script for config in script_configs])
+                ),
             )
             return api.auto_roller.raw_result(change)
 

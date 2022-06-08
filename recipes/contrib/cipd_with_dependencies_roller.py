@@ -134,11 +134,13 @@ def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
         project_dir = api.path["start_dir"].join(*props.project.split("/"))
         with api.context(cwd=project_dir):
             change = api.auto_roller.attempt_roll(
-                remote=props.manifests[0]["remote"],
+                api.auto_roller.Options(
+                    remote=props.manifests[0]["remote"],
+                    dry_run=props.dry_run,
+                    roller_owners=list(props.owners),
+                ),
                 repo_dir=project_dir,
                 commit_message=message,
-                dry_run=props.dry_run,
-                roller_owners=list(props.owners),
             )
             return api.auto_roller.raw_result(change)
 

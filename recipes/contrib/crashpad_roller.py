@@ -103,7 +103,9 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
         build_id=api.buildbucket_util.id,
     )
     change = api.auto_roller.attempt_roll(
-        remote=remote,
+        api.auto_roller.Options(
+            remote=remote,
+        ),
         repo_dir=manifest_repo,
         commit_message=commit_message,
     )

@@ -63,10 +63,12 @@ def RunSteps(api, props):
         api.cipd.ensure_file_resolve(checkout_dir.join(ensure_file))
 
     change = api.auto_roller.attempt_roll(
-        remote=props.remote,
-        cl_notify_option=props.cl_notify_option,
-        create_unique_id=props.create_unique_change_id,
-        dry_run=props.dry_run,
+        api.auto_roller.Options(
+            remote=props.remote,
+            cl_notify_option=props.cl_notify_option,
+            create_unique_change_id=props.create_unique_change_id,
+            dry_run=props.dry_run,
+        ),
         repo_dir=checkout_dir,
         # TODO(atyfto): Improve the commit message.
         commit_message="[roll] Update cipd ensure files to %s" % props.ref,

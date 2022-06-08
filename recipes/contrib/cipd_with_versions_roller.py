@@ -366,11 +366,13 @@ def RunSteps(
     project_dir = api.path["start_dir"].join(*project.split("/"))
     with api.context(cwd=project_dir):
         change = api.auto_roller.attempt_roll(
-            remote=manifests[0]["remote"],
+            api.auto_roller.Options(
+                remote=manifests[0]["remote"],
+                dry_run=dry_run,
+                roller_owners=owners,
+            ),
             repo_dir=project_dir,
             commit_message=message,
-            dry_run=dry_run,
-            roller_owners=owners,
         )
         rolled = change and change.success
 
@@ -427,11 +429,13 @@ def update_3p_packages(
             + flutter_flags,
         )
         change = api.auto_roller.attempt_roll(
-            remote="fuchsia.googlesource.com/third_party/dart-pkg",
+            api.auto_roller.Options(
+                remote="fuchsia.googlesource.com/third_party/dart-pkg",
+                commit_untracked=True,
+                dry_run=dry_run,
+            ),
             repo_dir=packages_root,
             commit_message=commit_msg,
-            commit_untracked=True,
-            dry_run=dry_run,
         )
         # If we rolled changes, the final hash of the merged CL should
         # correspond to the remote HEAD. Otherwise, we can assume that local

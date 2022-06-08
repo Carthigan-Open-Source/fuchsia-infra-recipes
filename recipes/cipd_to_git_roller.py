@@ -70,11 +70,13 @@ def RunSteps(api, props):
     )
 
     change = api.auto_roller.attempt_roll(
-        remote=props.remote,
-        commit_untracked=True,
-        cl_notify_option=props.cl_notify_option,
-        create_unique_change_id=props.create_unique_change_id,
-        dry_run=props.dry_run,
+        api.auto_roller.Options(
+            remote=props.remote,
+            commit_untracked=True,
+            cl_notify_option=props.cl_notify_option,
+            create_unique_change_id=props.create_unique_change_id,
+            dry_run=props.dry_run,
+        ),
         repo_dir=checkout_dir,
         commit_message=commit_message,
     )

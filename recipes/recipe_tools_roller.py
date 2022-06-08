@@ -87,8 +87,10 @@ def RunSteps(api, props):
     # TODO(fxbug.dev/84472): Parallelize roll attempts per tool manifest. The
     # current behavior combines all tool manifest changes into one CL.
     change = api.auto_roller.attempt_roll(
-        remote=props.remote,
-        dry_run=props.dry_run,
+        api.auto_roller.Options(
+            remote=props.remote,
+            dry_run=props.dry_run,
+        ),
         repo_dir=checkout_root,
         commit_message=commit_message,
     )

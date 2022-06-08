@@ -34,14 +34,16 @@ def RunSteps(api, props):
         )
 
     change = api.auto_roller.attempt_roll(
-        remote=props.remote,
+        api.auto_roller.Options(
+            remote=props.remote,
+            commit_untracked=True,
+            cl_notify_option=props.cl_notify_option,
+            create_unique_change_id=props.create_unique_change_id,
+            dry_run=props.dry_run,
+        ),
         repo_dir=checkout_dir,
         # TODO(atyfto): Improve the commit message.
         commit_message="[roll] Update submodules",
-        commit_untracked=True,
-        cl_notify_option=props.cl_notify_option,
-        create_unique_id=props.create_unique_change_id,
-        dry_run=props.dry_run,
     )
     return api.auto_roller.raw_result(change)
 

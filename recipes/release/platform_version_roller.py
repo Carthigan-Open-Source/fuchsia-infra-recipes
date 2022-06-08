@@ -115,14 +115,16 @@ def RunSteps(api, props):
         )
 
     change = api.auto_roller.attempt_roll(
-        remote="fuchsia.googlesource.com/fuchsia",
+        api.auto_roller.Options(
+            remote="fuchsia.googlesource.com/fuchsia",
+            cl_notify_option=props.cl_notify_option,
+            create_unique_change_id=props.create_unique_change_id,
+            dry_run=props.dry_run,
+        ),
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE.format(
             current=current_platform_version, target=target_platform_version
         ),
-        cl_notify_option=props.cl_notify_option,
-        create_unique_change_id=props.create_unique_change_id,
-        dry_run=props.dry_run,
     )
     return api.auto_roller.raw_result(change)
 

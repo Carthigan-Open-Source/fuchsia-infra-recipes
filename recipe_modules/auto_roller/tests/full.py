@@ -3,16 +3,16 @@
 # found in the LICENSE file.
 """Example recipe for auto-rolling."""
 
-from PB.go.chromium.org.luci.buildbucket.proto import common
-from recipe_engine.config import Dict, List
 from recipe_engine.post_process import MustRun
-from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_MESSAGE_TAGS,
     FAILED_DRY_RUN_MESSAGE,
     PASSED_DRY_RUN_MESSAGE,
 )
+
+from PB.go.chromium.org.luci.buildbucket.proto import common
+from PB.recipe_modules.fuchsia.auto_roller.tests.full import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -25,66 +25,11 @@ DEPS = [
     "recipe_engine/raw_io",
 ]
 
-PROPERTIES = {
-    "remote": Property(kind=str, help="Remote repository"),
-    "commit_untracked_files": Property(
-        kind=bool, default=False, help="Whether to commit untracked files"
-    ),
-    "create_unique_id": Property(
-        kind=bool,
-        default=False,
-        help="Whether to create a Gerrit Change ID unique to this build",
-    ),
-    "dry_run": Property(
-        kind=bool,
-        default=False,
-        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
-    ),
-    "force_submit": Property(
-        kind=bool,
-        default=False,
-        help="Whether to force-submit the change, bypassing CQ",
-    ),
-    "no_tryjobs": Property(
-        kind=bool,
-        default=False,
-        help="Whether CQ should skip running tryjobs",
-    ),
-    "labels_to_set": Property(
-        kind=Dict(),
-        default=None,
-        help="Extra labels to set on push.",  # str->int
-    ),
-    "labels_to_wait_on": Property(
-        kind=List(str),
-        default=None,
-        help="Extra labels to wait on before submitting.",
-    ),
-    "bot_commit": Property(
-        kind=bool,
-        default=False,
-        help="Set Bot-Commit",
-    ),
-    "include_tryjobs": Property(
-        kind=Dict(), default=None, help="Extra tryjobs to include"
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(
-    api,
-    remote,
-    commit_untracked_files,
-    create_unique_id,
-    dry_run,
-    force_submit,
-    no_tryjobs,
-    labels_to_set,
-    labels_to_wait_on,
-    bot_commit,
-    include_tryjobs,
-):
-    checkout_dir, _ = api.git_checkout(remote)
+def RunSteps(api, props):
+    checkout_dir, _ = api.git_checkout(props.remote)
 
     # Do some changes to the repo.
     # ...
@@ -94,27 +39,14 @@ def RunSteps(
         ["foo", "bar"],
         "version:2",
         old_version="version:1",
-        dry_run=dry_run,
+        dry_run=props.roll_options.dry_run,
     )
 
     # Land the changes.
     change = api.auto_roller.attempt_roll(
-        remote=remote,
+        props.roll_options,
         repo_dir=checkout_dir,
         commit_message="hello world!",
-        commit_untracked=commit_untracked_files,
-        force_submit=force_submit,
-        no_tryjobs=no_tryjobs,
-        cl_notify_option="ALL",
-        create_unique_change_id=create_unique_id,
-        dry_run=dry_run,
-        labels_to_set=labels_to_set,
-        labels_to_wait_on=labels_to_wait_on,
-        cc_emails=["noreply@example.com"],
-        cc_on_failure_emails=["onfailure@example.com"],
-        bot_commit=bot_commit,
-        roller_owners=["foo@example.com", "bar@example.com"],
-        include_tryjobs=include_tryjobs,
     )
     if change:  # For code coverage.
         change.revision  # pylint: disable=pointless-statement
@@ -123,9 +55,38 @@ def RunSteps(
 
 
 def GenTests(api):
-    def properties(**kwargs):
+    def properties(
+        create_unique_change_id=False,
+        dry_run=False,
+        commit_untracked=False,
+        no_tryjobs=False,
+        force_submit=False,
+        include_tryjobs=None,
+        labels_to_set=None,
+        labels_to_wait_on=None,
+        bot_commit=False,
+        **kwargs
+    ):
+
+        remote = "https://fuchsia.googlesource.com/integration"
         props = {
-            "remote": "https://fuchsia.googlesource.com/integration",
+            "remote": remote,
+            "roll_options": api.auto_roller.Options(
+                remote=remote,
+                bot_commit=bot_commit,
+                cc_emails=["noreply@example.com"],
+                cc_on_failure_emails=["onfailure@example.com"],
+                cl_notify_option="ALL",
+                commit_untracked=commit_untracked,
+                create_unique_change_id=create_unique_change_id,
+                dry_run=dry_run,
+                force_submit=force_submit,
+                include_tryjobs=include_tryjobs,
+                labels_to_set=labels_to_set,
+                labels_to_wait_on=labels_to_wait_on,
+                no_tryjobs=no_tryjobs,
+                roller_owners=["foo@example.com", "bar@example.com"],
+            ),
             "poll_interval_secs": 0.001,
             "poll_timeout_secs": 0.1,
         }
@@ -162,7 +123,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("untracked_files__with_led")
         + properties(
-            commit_untracked_files=True,
+            commit_untracked=True,
             **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
         )
         + api.auto_roller.success()
@@ -196,7 +157,7 @@ def GenTests(api):
         api.buildbucket_util.test("dry_run_success", execution_timeout=5 * 60)
         + properties(
             # Do not collide with other concurrent dryruns.
-            create_unique_id=True,
+            create_unique_change_id=True,
             dry_run=True,
             poll_timeout_secs=None,
         )

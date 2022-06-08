@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from google.protobuf import json_format as jsonpb
+
 from recipe_engine import recipe_test_api
 
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
@@ -14,7 +16,8 @@ from RECIPE_MODULES.fuchsia.auto_roller.api import (
 
 
 class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
-    Options = Options
+    def Options(self, **kwargs):
+        return jsonpb.ParseDict(kwargs, Options())
 
     def _check_done_step_data(
         self,

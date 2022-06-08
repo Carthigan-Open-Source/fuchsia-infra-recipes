@@ -232,16 +232,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._poll_timeout_secs = 50 * 60
             assert self._poll_timeout_secs > 0
 
-    # TODO(fxbug.dev/88439): Delete this wrapper once all callers have been
-    # migrated to `Options`.
     def attempt_roll(
         self,
-        opts=None,
-        repo_dir=None,
-        commit_message=None,
+        opts,
+        repo_dir,
+        commit_message,
         author_override=None,
         raise_on_failure=True,
-        **kwargs
     ):
         """Commit and attempt to submit local edits to a git repo.
 
@@ -299,43 +296,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
             A GerritChange corresponding to the roll CL created, or None if
             there were no changes to roll.
         """
-        # TODO(fxbug.dev/88439): Make these arguments required in the function
-        # signature. They only have default values so that `opts` can be the
-        # first argument (so it doesn't need to be passed as a kwarg) while not
-        # requiring it as long as callers are migrating to using Options.
-        assert repo_dir, "repo_dir is required"
-        assert commit_message, "commit_message is required"
-
-        # To make it easier for callers to migrate, accept `opts` but fall back
-        # to accepting individual kwargs.
-        if opts is None or opts == Options():
-            # Backwards compatibility shims to rename old attempt_roll() arguments
-            # to the names of the corresponding Options fields.
-            kwargs.setdefault("cc_emails", kwargs.pop("cc", None))
-            kwargs.setdefault("cc_on_failure_emails", kwargs.pop("cc_on_failure", None))
-            kwargs.setdefault(
-                "create_unique_change_id", kwargs.pop("create_unique_id", False)
-            )
-            # Use `ParseDict()` because `Options(**kwargs)` expects repeated fields
-            # and maps to use the protobuf-specific Python types instead of regular
-            # Python lists and dicts.
-            opts = jsonpb.ParseDict(kwargs, Options())
-        else:  # pragma: no cover
-            assert not kwargs, (
-                "keyword arguments not accepted when using `opts`: %r" % kwargs
-            )
-        return self._attempt_roll(
-            opts, repo_dir, commit_message, author_override, raise_on_failure
-        )
-
-    def _attempt_roll(
-        self,
-        opts,
-        repo_dir,
-        commit_message,
-        author_override,
-        raise_on_failure=True,
-    ):
         # Make a copy of `opts` so we can modify it without affecting the
         # caller.
         new_opts = Options()
