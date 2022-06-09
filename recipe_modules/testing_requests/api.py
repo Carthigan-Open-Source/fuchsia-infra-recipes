@@ -391,9 +391,13 @@ class TaskRequester(object):
                     cmd.extend(
                         [
                             "-repo",
-                            self._api.artifacts.package_repo_url(host=gcsproxy_host),
+                            self._api.artifacts.package_repo_url(
+                                host=gcsproxy_host if not shard.pkg_repo else None
+                            ),
                             "-blobs",
-                            self._api.artifacts.package_blob_url(host=gcsproxy_host),
+                            self._api.artifacts.package_blob_url(
+                                host=gcsproxy_host if not shard.pkg_repo else None
+                            ),
                         ]
                     )
                 outputs.append(self._api.testing_requests.SYSLOG_DIR)
