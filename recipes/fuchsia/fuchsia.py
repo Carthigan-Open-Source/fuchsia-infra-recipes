@@ -354,7 +354,23 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                         "%s:%s" % ("swarming_task_id", test_results.swarming_task_id)
                     )
                     tags.append(
+                        "%s:https://%s/task?id=%s"
+                        % (
+                            "swarming_task_url",
+                            test_results.swarming_host,
+                            test_results.swarming_task_id,
+                        )
+                    )
+                    tags.append(
                         "%s:%s" % ("swarming_bot_id", test_results.swarming_bot_id)
+                    )
+                    tags.append(
+                        "%s:https://%s/bot?id=%s"
+                        % (
+                            "swarming_bot_url",
+                            test_results.swarming_host,
+                            test_results.swarming_bot_id,
+                        )
                     )
                     swarming_task_ids.append(test_results.swarming_task_id)
                 test_results.upload_results(

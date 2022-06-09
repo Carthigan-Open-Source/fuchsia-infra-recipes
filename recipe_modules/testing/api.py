@@ -29,6 +29,7 @@ class FuchsiaTestResults(object):
         uploaded to GCS when upload_results() is called.
       swarming_bot_id (str): The ID of the swarming bot that ran the task.
       swarming_task_id (str): The ID of the task that ran these tests.
+      swarming_host (str): The swarming host that ran these tasks.
       env_name (str): The name of the environment that these tags ran in.
       shard_name (str): The name of the task that ran these tests.
       api (RecipeApi): The api to use for accessing recipe modules from this
@@ -43,6 +44,7 @@ class FuchsiaTestResults(object):
     task_output_dir = attr.ib(type=Path)
     swarming_bot_id = attr.ib(type=str)
     swarming_task_id = attr.ib(type=str)
+    swarming_host = attr.ib(type=str)
     env_name = attr.ib(type=str)
     _shard_name = attr.ib(type=str)
     _api = attr.ib(type=recipe_api.RecipeApi)
@@ -91,6 +93,7 @@ class FuchsiaTestResults(object):
             task_output_dir="",
             swarming_bot_id="",
             swarming_task_id="",
+            swarming_host="",
             env_name=shard.env_name,
             shard_name=shard.name,
             api=api,
@@ -567,6 +570,7 @@ class Task(swarming_retry_api.TriggeredTask):
             results_dir=test_results_dir,
             swarming_task_id=result.id,
             swarming_bot_id=result.bot_id,
+            swarming_host=attempt.host,
             shard_name=result.name,
             env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
             api=self._api,

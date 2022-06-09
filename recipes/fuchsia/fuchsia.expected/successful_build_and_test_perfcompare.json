@@ -2240,7 +2240,9 @@
       "--output=[CLEANUP]/9900100_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/9900100/summary.json",
       "--tag=swarming_task_id:9900100",
+      "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=9900100",
       "--tag=swarming_bot_id:vm-123",
+      "--tag=swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
       "--invocation-artifact=infra_and_test_std_and_klog.txt",
       "--invocation-artifact=triage_output"
     ],
@@ -2576,7 +2578,9 @@
       "--output=[CLEANUP]/9900101_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/9900101/summary.json",
       "--tag=swarming_task_id:9900101",
+      "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=9900101",
       "--tag=swarming_bot_id:vm-123",
+      "--tag=swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
       "--invocation-artifact=infra_and_test_std_and_klog.txt",
       "--invocation-artifact=triage_output"
     ],
@@ -3889,7 +3893,9 @@
       "--output=[CLEANUP]/9900200_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_2/9900200/summary.json",
       "--tag=swarming_task_id:9900200",
+      "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=9900200",
       "--tag=swarming_bot_id:vm-123",
+      "--tag=swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
       "--invocation-artifact=infra_and_test_std_and_klog.txt",
       "--invocation-artifact=triage_output"
     ],
@@ -4105,7 +4111,9 @@
       "--output=[CLEANUP]/9900201_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_2/9900201/summary.json",
       "--tag=swarming_task_id:9900201",
+      "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=9900201",
       "--tag=swarming_bot_id:vm-123",
+      "--tag=swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
       "--invocation-artifact=infra_and_test_std_and_klog.txt",
       "--invocation-artifact=triage_output"
     ],

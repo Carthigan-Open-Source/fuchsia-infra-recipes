@@ -1492,7 +1492,9 @@
       "--output=[CLEANUP]/610_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json",
       "--tag=swarming_task_id:610",
+      "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=610",
       "--tag=swarming_bot_id:vm-123",
+      "--tag=swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
       "--invocation-artifact=infra_and_test_std_and_klog.txt",
       "--invocation-artifact=triage_output"
     ],
