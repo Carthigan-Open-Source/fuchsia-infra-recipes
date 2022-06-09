@@ -4635,9 +4635,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -4674,9 +4674,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -4710,9 +4710,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -4754,9 +4754,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -4800,9 +4800,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -4836,9 +4836,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -4889,9 +4889,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -4942,9 +4942,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -4984,9 +4984,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5039,9 +5039,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5085,9 +5085,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5121,10 +5121,10 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/staging/llvm_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5160,9 +5160,9 @@
       "/path/to/tmp/"
     ],
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5205,9 +5205,9 @@
       "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5260,9 +5260,9 @@
       "4-22"
     ],
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5306,9 +5306,9 @@
       "/path/to/tmp/"
     ],
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5355,9 +5355,9 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5396,9 +5396,9 @@
       "/path/to/tmp/json"
     ],
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5446,9 +5446,9 @@
       "[START_DIR]/staging/llvm_install:."
     ],
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5487,9 +5487,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5524,9 +5524,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -5573,9 +5573,9 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False",
-      "XDG_CACHE_HOME": "[CLEANUP]"
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
