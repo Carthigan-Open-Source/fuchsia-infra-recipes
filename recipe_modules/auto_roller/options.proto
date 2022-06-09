@@ -46,28 +46,28 @@ message Options {
 
   // The git ref to roll changes into.
   // Default: "main".
-  string upstream_ref = 10;
+  string upstream_ref = 9;
 
   // Labels to set on created CL. This is in addition to Code-Review and
   // Commit-Queue (depending on dry_run), but {"Commit-Queue": 0} deletes the
   // "Commit-Queue" label. This allows for integration with projects not using
   // CQ.
-  map<string, int32> labels_to_set = 11;
+  map<string, int32> labels_to_set = 10;
 
   // Non-CQ/CR labels to wait on before submitting.
-  repeated string labels_to_wait_on = 12;
+  repeated string labels_to_wait_on = 11;
 
   // List of emails to CC on the roll CL.
-  repeated string cc_emails = 13;
+  repeated string cc_emails = 12;
 
   // Like cc_emails, but only gets CCd on roll failures.
-  repeated string cc_on_failure_emails = 14;
+  repeated string cc_on_failure_emails = 13;
 
   // Emails of the human owners of the auto-roller that's creating this change.
   // If set, the emails will be included in a commit message footer for
   // informational purposes.
-  repeated string roller_owners = 15;
+  repeated string roller_owners = 14;
 
   // Map of bucket to list of extra tryjobs to include.
-  map<string, google.protobuf.ListValue> include_tryjobs = 16;
+  map<string, google.protobuf.ListValue> include_tryjobs = 15;
 }
