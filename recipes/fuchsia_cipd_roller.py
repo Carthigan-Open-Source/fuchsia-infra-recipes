@@ -116,7 +116,6 @@ def get_platform_specific_packages(api, manifest, package):
     ) % package
 
     return api.cipd_util.expand_packages_by_platforms(
-        "expand %s by platforms" % package,
         packages=[package],
         platforms=platforms,
     )

@@ -150,10 +150,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "expand packages by platforms"
-  },
-  {
     "name": "$result"
   }
 ]

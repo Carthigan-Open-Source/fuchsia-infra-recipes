@@ -38,7 +38,6 @@ def RunSteps(api, props):
             ensure_file=checkout_dir.join(ensure_file),
         )
         all_packages += api.cipd_util.expand_packages_by_platforms(
-            "expand %s packages by platforms" % ensure_file,
             packages=packages,
             platforms=platforms,
         )

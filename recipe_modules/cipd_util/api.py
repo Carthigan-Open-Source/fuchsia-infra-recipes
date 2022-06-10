@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import re
+
 from recipe_engine import recipe_api
 
 
@@ -13,6 +15,10 @@ class CIPDUtilApi(recipe_api.RecipeApi):
     # requiring multiple package entries for packages that support multiple
     # platforms in either Jiri manifests or CIPD ensure files.
     CIPD_PLATFORM_MAGIC_STRING = "${platform}"
+
+    OS_RE = re.compile(r"\${os=?([^}]*)}")
+    ARCH_RE = re.compile(r"\${arch=?(.*)}")
+    PLATFORM_RE = re.compile(r"\${platform}")
 
     @property
     def platform_name(self):
@@ -48,37 +54,75 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             # platform-specific packages in the ensure file.
             return []
 
-    def expand_packages_by_platforms(self, step_name, packages, platforms):
+    def expand_packages_by_platforms(self, packages, platforms):
         """Expand packages by platforms.
 
-        TODO(atyfto): Support ${os} and ${arch} magic strings.
+        e.g. for platforms ["linux-amd64", "linux-arm64", "mac-amd64"],
 
-        e.g. for platforms mac-amd64 and linux-amd64, ["pkg/${platform}"]
-        expands to ["pkg/mac-amd64", "pkg/linux-amd64"].
+        ["pkg/${platform}"] -> ["pkg/linux-amd64", "pkg/linux-arm64", "pkg/mac-amd64"]
+        ["pkg/${os}-{arch}"] -> ["pkg/linux-amd64", "pkg/linux-arm64", "pkg/mac-amd64"]
+        ["pkg/${os=linux}-{arch}"] -> ["pkg/linux-amd64", "pkg/linux-arm64"]
+        ["pkg/${os=mac}-{arch=amd64}"] -> ["pkg/mac-amd64"]
+        ["pkg/${os=linux,mac}"] -> ["pkg/linux", "pkg/mac"]
 
         Args:
-            packages (list(str)): Package names which may contain the CIPD magic
-              string "${platform}".
+            packages (list(str)): Package names which may contain CIPD magic
+              strings.
             platforms (list(str)): List of platform names.
 
         Returns:
             list(str): Expanded list of platform-specific packages.
         """
-        expanded_packages = []
-        with self.m.step.nest(step_name) as presentation:
-            for package in packages:
-                if self.CIPD_PLATFORM_MAGIC_STRING not in package:
-                    expanded_packages.append(package)
-                elif not platforms:
-                    presentation.status = self.m.step.FAILURE
-                    raise self.m.step.StepFailure(
-                        "Cannot expand %s with no specified platforms" % package
+        if not platforms:
+            return packages
+
+        def parse_allowlist(match):
+            if not match:
+                return []
+            allowed = match.group(1)
+            return allowed.split(",") if allowed else []
+
+        expanded_packages = set()
+
+        for package in packages:
+            match_platform = self.PLATFORM_RE.search(package)
+            match_os = self.OS_RE.search(package)
+            match_arch = self.ARCH_RE.search(package)
+            os_allowlist = parse_allowlist(match_os) or [
+                p.split("-")[0] for p in platforms
+            ]
+            arch_allowlist = parse_allowlist(match_arch) or [
+                p.split("-")[1] for p in platforms
+            ]
+
+            for platform in platforms:
+                os, arch = platform.split("-")
+                # Replace all instances ${platform}, ${os}, and ${arch}. Apply
+                # allowlists if specified by the package. If an allowlist is
+                # empty, all values are valid.
+                if match_platform:
+                    expanded_packages.add(
+                        package.replace(match_platform.group(0), platform)
                     )
-                expanded_packages += [
-                    package.replace(self.CIPD_PLATFORM_MAGIC_STRING, platform)
-                    for platform in platforms
-                ]
-            return expanded_packages
+                elif match_os and match_arch:
+                    if os in os_allowlist and arch in arch_allowlist:
+                        expanded_packages.add(
+                            package.replace(match_os.group(0), os).replace(
+                                match_arch.group(0), arch
+                            )
+                        )
+                elif match_os:
+                    if os in os_allowlist:
+                        expanded_packages.add(package.replace(match_os.group(0), os))
+                elif match_arch:
+                    if arch in arch_allowlist:
+                        expanded_packages.add(
+                            package.replace(match_arch.group(0), arch)
+                        )
+                else:
+                    expanded_packages.add(package)
+
+        return sorted(list(expanded_packages))
 
     def update_packages(
         self,

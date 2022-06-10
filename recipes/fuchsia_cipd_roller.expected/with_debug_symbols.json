@@ -494,13 +494,6 @@
   },
   {
     "cmd": [],
-    "name": "resolve package platforms.expand pkgX/debug/${platform} by platforms",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "ensure cipd-resolver"
   },
   {

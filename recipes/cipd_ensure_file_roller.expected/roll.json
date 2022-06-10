@@ -649,10 +649,6 @@
   },
   {
     "cmd": [],
-    "name": "expand foo.ensure packages by platforms"
-  },
-  {
-    "cmd": [],
     "name": "ensure cipd-resolver"
   },
   {

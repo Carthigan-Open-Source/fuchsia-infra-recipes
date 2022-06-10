@@ -41,11 +41,6 @@ def RunSteps(api):
         "get platforms",
         ensure_file=ensure_file,
     )
-    api.cipd_util.expand_packages_by_platforms(
-        "expand packages by platforms",
-        packages=["fuchsia/foo/${platform}", "fuchsia/xyz"],
-        platforms=platforms,
-    )
 
 
 def GenTests(api):
@@ -58,13 +53,6 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.cipd_util.get_platforms(
-            "get platforms",
-            platforms=platforms,
-        )
-    )
-    yield (
-        api.buildbucket_util.test("missing_platforms", status="failure")
         + api.cipd_util.get_platforms(
             "get platforms",
             platforms=[],
