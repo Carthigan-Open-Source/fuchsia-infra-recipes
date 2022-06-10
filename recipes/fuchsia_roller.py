@@ -201,8 +201,10 @@ def sanitize_lines(lines):
 def RunSteps(api, props):
     with api.context(infra_steps=True):
         assert props.roll_type in ("import", "project")
-        if props.owners:
-            api.step.empty("owners", step_text=", ".join(props.owners))
+        if props.roll_options.roller_owners:
+            api.step.empty(
+                "owners", step_text=", ".join(props.roll_options.roller_owners)
+            )
 
         with api.step.nest("checkout"):
             api.jiri.init(use_lock_file=props.enforce_locks)
@@ -294,16 +296,7 @@ def RunSteps(api, props):
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(
-            api.auto_roller.Options(
-                remote=props.remote,
-                force_submit=props.force_submit,
-                no_tryjobs=props.no_tryjobs,
-                cl_notify_option=props.cl_notify_option,
-                create_unique_change_id=props.create_unique_change_id,
-                dry_run=props.dry_run,
-                roller_owners=props.owners,
-                include_tryjobs=props.include_tryjobs,
-            ),
+            props.roll_options,
             repo_dir=project_dir,
             commit_message=commit_message,
             author_override=author_override,
@@ -316,7 +309,7 @@ def RunSteps(api, props):
 def GenTests(api):
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
-    def properties(**kwargs):
+    def properties(dry_run=False, **kwargs):
         props = dict(
             project="integration",
             manifest="minimal",
@@ -324,9 +317,13 @@ def GenTests(api):
             import_in="stem",
             import_from="fuchsia",
             default_ref="refs/heads/main",
-            owners=["nobody@google.com", "noreply@google.com"],
             roll_type="import",
             send_comment=True,
+            roll_options=api.auto_roller.Options(
+                remote="https://fuchsia.googlesource.com/integration",
+                roller_owners=["nobody@google.com", "noreply@google.com"],
+                dry_run=dry_run,
+            ),
         )
         props.update(**kwargs)
         return api.properties(**props)
@@ -385,7 +382,7 @@ def GenTests(api):
 
     yield (
         test("successful_project_roll")
-        + properties(roll_type="project", include_tryjobs={"bucket": ["builder"]})
+        + properties(roll_type="project")
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",

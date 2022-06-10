@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.fuchsia_roller;
 
-import "google/protobuf/struct.proto";
+import "recipe_modules/fuchsia/auto_roller/options.proto";
 
 message InputProperties {
   // Jiri remote manifest project.
@@ -36,30 +36,12 @@ message InputProperties {
   // this ref. E.g. "refs/heads/main".
   string default_ref = 8;
 
-  // Whether to force-submit the change, bypassing CQ.
-  bool force_submit = 9;
-
-  // Whether CQ should skip running tryjobs (but still respect tree status).
-  bool no_tryjobs = 10;
-
-  // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
-  bool dry_run = 11;
-
   // Line of text to divide the commit header and body from the footers.
-  string commit_divider = 12;
+  string commit_divider = 9;
 
   // Whether to comment on the rolled commits once roll is complete.
-  bool send_comment = 13;
+  bool send_comment = 10;
 
-  // The owners responsible for watching this roller e.g. username@google.com.
-  repeated string owners = 14;
-
-  // Whether to make roll Change-Ids unique to the build.
-  bool create_unique_change_id = 15;
-
-  // Notify option when pushing roll CL.
-  string cl_notify_option = 16;
-
-  // Map of bucket to list of extra tryjobs to include.
-  map<string, google.protobuf.ListValue> include_tryjobs = 17;
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 11;
 }
