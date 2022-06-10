@@ -60,6 +60,12 @@ def RunSteps(api, props):
         )
         api.cipd.ensure_file_resolve(checkout_dir.join(ensure_file))
 
+    commit_message = api.auto_roller.generate_package_roll_message(
+        packages=all_packages,
+        version=version,
+        dry_run=props.dry_run,
+    )
+
     change = api.auto_roller.attempt_roll(
         api.auto_roller.Options(
             remote=props.remote,
@@ -68,8 +74,7 @@ def RunSteps(api, props):
             dry_run=props.dry_run,
         ),
         repo_dir=checkout_dir,
-        # TODO(atyfto): Improve the commit message.
-        commit_message="[roll] Update cipd ensure files to %s" % props.ref,
+        commit_message=commit_message,
     )
     return api.auto_roller.raw_result(change)
 
