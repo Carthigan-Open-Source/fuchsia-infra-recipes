@@ -83,14 +83,7 @@ def RunSteps(api, props):
             )
 
     change = api.auto_roller.attempt_roll(
-        api.auto_roller.Options(
-            remote=props.remote,
-            # Untracked config files may be generated.
-            commit_untracked=True,
-            cl_notify_option=props.cl_notify_option,
-            create_unique_change_id=props.create_unique_change_id,
-            dry_run=props.dry_run,
-        ),
+        props.roll_options,
         repo_dir=project_dir,
         commit_message=COMMIT_MESSAGE.format(
             current=current_milestone, target=target_milestone
@@ -106,6 +99,9 @@ def GenTests(api):
         remote="https://fuchsia.googlesource.com/integration",
         milestone_branches_path="config/milestone_branches.json",
         config_generator_path="config/generator.sh",
+        roll_options=api.auto_roller.Options(
+            remote="https://fuchsia.googlesource.com/integration",
+        ),
     )
     yield api.status_check.test("no_branches", status="failure") + default_props
 

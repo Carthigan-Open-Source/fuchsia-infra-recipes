@@ -64,11 +64,7 @@ def RunSteps(api, props):
 
         if props.attempt_roll:
             change = api.auto_roller.attempt_roll(
-                api.auto_roller.Options(
-                    remote=props.remote,
-                    commit_untracked=props.roll_props.commit_untracked_files,
-                    dry_run=props.roll_props.dry_run,
-                ),
+                props.roll_options,
                 repo_dir=checkout_dir,
                 commit_message=(
                     'Run "%s"' % ",".join([config.script for config in script_configs])
@@ -241,6 +237,7 @@ def GenTests(api):
             remote=sso_remote,
             checkout_with_repo=True,
             attempt_roll=True,
+            roll_options=api.auto_roller.Options(remote=sso_remote),
         )
         + api.buildbucket.ci_build(git_repo=remote)
         + api.auto_roller.success()
@@ -324,6 +321,7 @@ def GenTests(api):
             ],
             remote=remote,
             attempt_roll=True,
+            roll_options=api.auto_roller.Options(remote=remote),
         )
         + api.auto_roller.success()
     )

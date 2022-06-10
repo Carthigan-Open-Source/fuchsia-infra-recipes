@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.release.platform_version_roller;
 
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
 message InputProperties {
   // Jiri remote manifest project.
   string project = 1;
@@ -16,16 +18,10 @@ message InputProperties {
   // Remote integration manifest repository.
   string remote = 3;
 
-  // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
-  bool dry_run = 4;
-
-  // Notify option when pushing roll CL.
-  string cl_notify_option = 5;
-
-  // Whether to make roll Change-Ids unique to the build.
-  bool create_unique_change_id = 6;
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 4;
 
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
-  string fint_params_path = 7;
+  string fint_params_path = 5;
 }

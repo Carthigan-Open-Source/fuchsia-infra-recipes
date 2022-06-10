@@ -879,8 +879,7 @@
       "ls-files",
       "--modified",
       "--deleted",
-      "--exclude-standard",
-      "--others"
+      "--exclude-standard"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "luci_context": {
@@ -906,7 +905,7 @@
     "cmd": [
       "git",
       "add",
-      "--all"
+      "--update"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,

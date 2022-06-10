@@ -63,16 +63,11 @@ def RunSteps(api, props):
     commit_message = api.auto_roller.generate_package_roll_message(
         packages=all_packages,
         version=version,
-        dry_run=props.dry_run,
+        dry_run=props.roll_options.dry_run,
     )
 
     change = api.auto_roller.attempt_roll(
-        api.auto_roller.Options(
-            remote=props.remote,
-            cl_notify_option=props.cl_notify_option,
-            create_unique_change_id=props.create_unique_change_id,
-            dry_run=props.dry_run,
-        ),
+        props.roll_options,
         repo_dir=checkout_dir,
         commit_message=commit_message,
     )
@@ -85,6 +80,9 @@ def GenTests(api):
     default_props = api.properties(
         packages_by_ensure_file={ensure_file: packages},
         remote="https://fuchsia.googlesource.com/integration",
+        roll_options=api.auto_roller.Options(
+            remote="https://fuchsia.googlesource.com/integration",
+        ),
     )
 
     def resolved_tags(tags):

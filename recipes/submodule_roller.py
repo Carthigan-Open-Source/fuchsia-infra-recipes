@@ -34,13 +34,7 @@ def RunSteps(api, props):
         )
 
     change = api.auto_roller.attempt_roll(
-        api.auto_roller.Options(
-            remote=props.remote,
-            commit_untracked=True,
-            cl_notify_option=props.cl_notify_option,
-            create_unique_change_id=props.create_unique_change_id,
-            dry_run=props.dry_run,
-        ),
+        props.roll_options,
         repo_dir=checkout_dir,
         # TODO(atyfto): Improve the commit message.
         commit_message="[roll] Update submodules",
@@ -50,8 +44,13 @@ def RunSteps(api, props):
 
 def GenTests(api):
     default_props = api.properties(
-        submodule_paths=["a", "b", "c/d", "e"],
-        remote="https://fuchsia.googlesource.com/integration",
+        InputProperties(
+            submodule_paths=["a", "b", "c/d", "e"],
+            remote="https://fuchsia.googlesource.com/integration",
+            roll_options=api.auto_roller.Options(
+                remote="https://fuchsia.googlesource.com/integration",
+            ),
+        ),
     )
 
     yield api.buildbucket_util.test(

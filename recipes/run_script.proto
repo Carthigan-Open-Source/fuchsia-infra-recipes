@@ -5,6 +5,7 @@
 syntax = "proto3";
 
 package recipes.fuchsia.run_script;
+import "recipe_modules/fuchsia/auto_roller/options.proto";
 
 message InputProperties {
   // Remote URL of repository to checkout.
@@ -28,16 +29,8 @@ message InputProperties {
   // Whether to attempt a roll after the script updates the checkout.
   bool attempt_roll = 7;
 
-  // Properties for roll attempt.
-  RollProperties roll_props = 8;
-
-  message RollProperties {
-    // Whether to commit untracked files.
-    bool commit_untracked_files = 1;
-
-    // Whether to dryrun the roll.
-    bool dry_run = 2;
-  }
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
 
   // Whether to expect JSON-style CIPD .yaml manifest. TODO(atyfto): Remove this
   // option after transitioning all users to JSON-style.

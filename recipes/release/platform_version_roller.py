@@ -115,12 +115,7 @@ def RunSteps(api, props):
         )
 
     change = api.auto_roller.attempt_roll(
-        api.auto_roller.Options(
-            remote="fuchsia.googlesource.com/fuchsia",
-            cl_notify_option=props.cl_notify_option,
-            create_unique_change_id=props.create_unique_change_id,
-            dry_run=props.dry_run,
-        ),
+        props.roll_options,
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE.format(
             current=current_platform_version, target=target_platform_version
@@ -135,6 +130,9 @@ def GenTests(api):
         manifest="flower",
         remote="https://fuchsia.googlesource.com/integration",
         fint_params_path="fint_params/platform-version-roller.textproto",
+        roll_options=api.auto_roller.Options(
+            remote="https://fuchsia.googlesource.com/fuchsia",
+        ),
     )
     yield api.status_check.test("no_branches", status="failure") + default_props
 
