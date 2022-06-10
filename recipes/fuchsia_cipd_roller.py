@@ -126,8 +126,8 @@ def RunSteps(api, props):
     props.tag = props.tag or "version"
     props.ref = props.ref or "latest"
 
-    if props.owners:
-        api.step.empty("owners", step_text=", ".join(props.owners))
+    if props.roll_options.roller_owners:
+        api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))
 
     checkout_dir = api.checkout.with_options(
         manifest=props.checkout_manifest,
@@ -238,7 +238,7 @@ def RunSteps(api, props):
         old_version=old_version,
         multiply=multiply,
         divider=props.commit_divider,
-        dry_run=props.dry_run,
+        dry_run=props.roll_options.dry_run,
     )
 
     if props.preroll_debug_symbol_gcs_buckets:
@@ -269,15 +269,7 @@ def RunSteps(api, props):
 
     # Land the changes.
     change = api.auto_roller.attempt_roll(
-        api.auto_roller.Options(
-            remote=props.remote,
-            cl_notify_option=props.cl_notify_option,
-            create_unique_change_id=props.create_unique_change_id,
-            dry_run=props.dry_run,
-            force_submit=props.force_submit,
-            roller_owners=props.owners,
-            include_tryjobs=props.include_tryjobs,
-        ),
+        props.roll_options,
         repo_dir=project_dir,
         commit_message=message,
     )
@@ -293,22 +285,28 @@ def RunSteps(api, props):
             )
 
     return api.auto_roller.raw_result(
-        change, success_text=(None if props.dry_run else "Rolled to %s" % version)
+        change,
+        success_text=(None if props.roll_options.dry_run else "Rolled to %s" % version),
     )
 
 
 def GenTests(api):
     default_packages = ["pkgA", "pkgB", "pkgC"]
 
-    def properties(**kwargs):
+    def properties(dry_run=False, **kwargs):
+        remote = "https://fuchsia.googlesource.com/integration"
         props = {
             "project": "integration",
             "checkout_manifest": "minimal",
-            "remote": "https://fuchsia.googlesource.com/integration",
+            "remote": remote,
             "packages_by_manifest": {"chromium/chromium": default_packages},
             "lockfiles": ["integration/flower=integration/jiri.lock"],
-            "owners": ["nobody@google.com", "noreply@google.com"],
             "commit_divider": "BEGIN_FOOTER",
+            "roll_options": api.auto_roller.Options(
+                remote=remote,
+                dry_run=dry_run,
+                roller_owners=["nobody@google.com", "noreply@google.com"],
+            ),
         }
         props.update(kwargs)
         return api.properties(**props)

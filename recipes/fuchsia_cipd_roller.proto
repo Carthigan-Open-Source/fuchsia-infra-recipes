@@ -7,6 +7,7 @@ syntax = "proto3";
 package recipes.fuchsia.fuchsia_cipd_roller;
 
 import "google/protobuf/struct.proto";
+import "recipe_modules/fuchsia/auto_roller/options.proto";
 
 message InputProperties {
   // Jiri remote manifest project.
@@ -38,28 +39,15 @@ message InputProperties {
   // The list of lockfiles to update in "${manifest}=${lockfile}" format.
   repeated string lockfiles = 9;
 
-  // Whether to make roll Change-Id unique to the build.
-  bool create_unique_change_id = 10;
-
-  // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
-  bool dry_run = 11;
-
-  // Whether to force-submit the change, bypassing CQ.
-  bool force_submit = 12;
-
   // Line of text to divide the commit header and body from the footers.
-  string commit_divider = 13;
+  string commit_divider = 10;
 
   // A CIPD tag prefix common to all $packages where a common version can be
   // extracted.
-  string tag = 14;
+  string tag = 11;
 
   // A common CIPD ref to resolve when rolling a set of packages.
-  string ref = 15;
-
-  // The owners responsible for watching this roller (example:
-  // "username@google.com").
-  repeated string owners = 16;
+  string ref = 12;
 
   // JSON schema for multiplying a test in fuchsia CQ. See
   // https://fuchsia.dev/fuchsia-src/development/testing/testing_for_flakiness_in_cq?hl=en#multiply-examples
@@ -73,18 +61,14 @@ message InputProperties {
   }
 
   // A list of test multipliers to pass into the roll CL's MULTIPLY footer.
-  repeated TestMultiplier test_multipliers = 17;
-
-  // Notify option when pushing roll CL.
-  string cl_notify_option = 18;
-
-  // Extra tryjobs to include, as a mapping from absolute bucket name to list of
-  // builder names. Example: {"luci.project.bucket": ["builder1", "builder2"]}
-  map<string, google.protobuf.ListValue> include_tryjobs = 19;
+  repeated TestMultiplier test_multipliers = 13;
 
   // The max number of days for the packages in a manifest to be older than.
   // If set and the roller doesn't find new versions to roll for more than
   // max_stale_days, the roller will fail. If max_stale_days == 0, the roller
   // will never fail if it has nothing to roll.
-  int32 max_stale_days = 20;
+  int32 max_stale_days = 14;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 15;
 }
