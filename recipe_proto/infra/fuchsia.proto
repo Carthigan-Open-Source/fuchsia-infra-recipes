@@ -201,7 +201,7 @@ message Fuchsia {
     // results to Catapult.
     //
     // These correspond to the "masters" and "bots" fields described here:
-    // https://fuchsia.googlesource.com/fuchsia/+/main/garnet/bin/catapult_converter/README.md
+    // https://fuchsia.googlesource.com/fuchsia/+/main/src/testing/catapult_converter/README.md
     // https://chromium.googlesource.com/catapult/+/main/docs/how-to-write-metrics.md
     string catapult_dashboard_master = 16;
     string catapult_dashboard_bot = 17;
