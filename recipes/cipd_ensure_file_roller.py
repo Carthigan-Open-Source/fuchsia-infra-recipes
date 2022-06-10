@@ -56,7 +56,6 @@ def RunSteps(api, props):
             "update %s" % ensure_file,
             ensure_file=checkout_dir.join(ensure_file),
             packages=packages,
-            tag_name=props.tag,
             version=version,
         )
         api.cipd.ensure_file_resolve(checkout_dir.join(ensure_file))

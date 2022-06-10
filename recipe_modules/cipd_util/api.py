@@ -129,7 +129,6 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         step_name,
         ensure_file,
         packages,
-        tag_name,
         version,
     ):
         """Updates an ensure file's packages to the target version.
@@ -143,7 +142,6 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             step_name (str): Name of the step.
             ensure_file (Path): Path to ensure file.
             packages (seq(str)): Packages to update.
-            tag_name (str): Tag name to prefix the version.
             version (str): Target version to update to.
         """
         with self.m.step.nest(step_name):
@@ -160,7 +158,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                     # don't accidentally touch a package whose name is a prefix
                     # of another package.
                     if line.startswith("%s " % package):
-                        line = "%s %s:%s" % (package, tag_name, version)
+                        line = "%s %s" % (package, version)
                         break
                 modified_lines.append(line)
 

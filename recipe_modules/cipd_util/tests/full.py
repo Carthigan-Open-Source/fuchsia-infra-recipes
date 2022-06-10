@@ -26,8 +26,7 @@ def RunSteps(api):
         "update packages",
         ensure_file=ensure_file,
         packages=["fuchsia/bar/${platform}", "fuchsia/baz/${platform}"],
-        tag_name="git_revision",
-        version="abc1234",
+        version="git_revision:abc1234",
     )
     api.cipd_util.upload_package(
         "fuchsia/foo/${platform}",

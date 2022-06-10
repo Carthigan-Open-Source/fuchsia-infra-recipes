@@ -850,7 +850,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "fuchsia/foo/${platform} version:version:newest\nfuchsia/bar/${platform} version:version:newest",
+      "fuchsia/foo/${platform} version:newest\nfuchsia/bar/${platform} version:newest",
       "[CLEANUP]/checkout_tmp_1/foo.ensure"
     ],
     "infra_step": true,
@@ -869,8 +869,8 @@
     "name": "update foo.ensure.write ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@foo.ensure@fuchsia/foo/${platform} version:version:newest@@@",
-      "@@@STEP_LOG_LINE@foo.ensure@fuchsia/bar/${platform} version:version:newest@@@",
+      "@@@STEP_LOG_LINE@foo.ensure@fuchsia/foo/${platform} version:newest@@@",
+      "@@@STEP_LOG_LINE@foo.ensure@fuchsia/bar/${platform} version:newest@@@",
       "@@@STEP_LOG_END@foo.ensure@@@"
     ]
   },
