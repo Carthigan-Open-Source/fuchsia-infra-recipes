@@ -368,7 +368,15 @@ class TaskRequester(object):
                 task_input_tools.append("ffx")
 
             if shard.pkg_repo:
-                cmd.extend(["-local-repo", shard.pkg_repo])
+                outputs.append(self._api.testing_requests.BLOB_DOWNLOAD_MANIFEST)
+                cmd.extend(
+                    [
+                        "-local-repo",
+                        shard.pkg_repo,
+                        "-download-manifest",
+                        self._api.testing_requests.BLOB_DOWNLOAD_MANIFEST,
+                    ]
+                )
 
             # In the emulator case, serial is redirected to stdio.
             if not is_emu_type:
@@ -530,6 +538,7 @@ class TaskRequester(object):
 class TestingRequestsApi(recipe_api.RecipeApi):
     """APIs for constructing Swarming task requests to test Fuchsia."""
 
+    BLOB_DOWNLOAD_MANIFEST = "blob_downloads.json"
     SNAPSHOT_NAME = "snapshot.zip"
     SERIAL_LOG_DIR = "serial_logs"
     SYSLOG_DIR = "syslogs"
