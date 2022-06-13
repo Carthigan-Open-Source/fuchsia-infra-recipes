@@ -32,8 +32,4 @@ message Options {
 
   // Test against this ref.
   string ref = 8;
-
-  // Mapping from manifest path relative to the external repo root to list of
-  // packages that are pinned in that manifest and should be overridden.
-  map<string, google.protobuf.ListValue> packages_by_manifest = 9;
 }

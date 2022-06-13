@@ -27,7 +27,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         options,
         cl_subject=None,
         file_edits=None,
-        cas_digest_by_package=None,
+        package_overrides=None,
         gclient_variables=None,
     ):
         """Orchestrate a presubmit run in an external project.
@@ -40,7 +40,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
           options (presubmit_util.Options): Presubmit options.
           cl_subject (str): Subject of the CL for informational purposes.
           file_edits (list): List of (file, file_contents) pairs to edit.
-          cas_digest_by_package (dict(str,str)): Mapping from package to CAS
+          package_overrides (dict(str,str)): Mapping from package to CAS
             digest to populate package_overrides.json.
           gclient_variables (dict): Variables to pass to gclient.
         """
@@ -48,18 +48,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         patchset_num = None
         file_edits = file_edits or []
 
-        if cas_digest_by_package:
-            assert (
-                options.packages_by_manifest
-            ), "cannot set package_overrides.json without options.packages_by_manifest"
+        if package_overrides:
             file_edits += [
                 (
                     "package_overrides.json",
-                    self._package_overrides(
-                        "format package overrides",
-                        options,
-                        cas_digest_by_package=cas_digest_by_package,
-                    ),
+                    json.dumps(package_overrides, indent=2, sort_keys=True),
                 ),
             ]
 
@@ -117,26 +110,6 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         finally:
             if change_num:
                 self._abandon_cl("abandon CL", options, change_num=change_num)
-
-    def _package_overrides(self, step_name, options, cas_digest_by_package):
-        """Return JSON which conforms to the package_overrides.json schema.
-
-        Args:
-          step_name (str): Name of the step.
-          options (presubmit_util.Options): Presubmit options.
-          cas_digest_by_package (dict(str,str)): Mapping from package to CAS
-            digest.
-        """
-        package_overrides = {}
-        for manifest, packages in options.packages_by_manifest.items():
-            package_overrides[manifest] = [
-                [package, cas_digest_by_package[package]] for package in packages
-            ]
-        package_overrides_json = json.dumps(package_overrides, indent=2, sort_keys=True)
-        self.m.step.empty(step_name).presentation.logs[
-            "package_overrides_json"
-        ] = package_overrides_json
-        return package_overrides_json
 
     def _create_cl(self, step_name, options, subject, file_edits, presentation=None):
         """Create a CL.

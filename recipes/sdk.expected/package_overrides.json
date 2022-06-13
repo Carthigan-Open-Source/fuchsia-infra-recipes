@@ -1968,22 +1968,6 @@
   },
   {
     "cmd": [],
-    "name": "run external tests.format package overrides",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@{@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@  \"manifest\": [@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@    [@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@      \"fuchsia/sdk/core/${platform}\",@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@      \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@    ]@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@  ]@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@}@@@",
-      "@@@STEP_LOG_END@package_overrides_json@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "run external tests.ensure cl-util",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2115,7 +2099,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-file-edit",
-      "package_overrides.json:{\n  \"manifest\": [\n    [\n      \"fuchsia/sdk/core/${platform}\",\n      \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"\n    ]\n  ]\n}"
+      "package_overrides.json:{\n  \"fuchsia/sdk/core/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"\n}"
     ],
     "infra_step": true,
     "luci_context": {

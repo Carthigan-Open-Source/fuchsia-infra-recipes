@@ -197,11 +197,11 @@ def run_external_tests(
 ):
     """Dry-run SDK in an external Buildbucket-based presubmit."""
     file_edits = None
-    cas_digest_by_package = None
+    package_overrides = None
     gclient_variables = None
 
     if sdk_override_configs.use_package_overrides:
-        cas_digest_by_package = {cipd_pkg_name: cas_digest}
+        package_overrides = {cipd_pkg_name: cas_digest}
     elif sdk_override_configs.use_gclient_variables:
         gclient_variables = {
             "download_fuchsia_sdk": True,
@@ -221,7 +221,7 @@ def run_external_tests(
         options=external_testing,
         cl_subject="[test] Dryrun SDK version %s" % sdk_id,
         file_edits=file_edits,
-        cas_digest_by_package=cas_digest_by_package,
+        package_overrides=package_overrides,
         gclient_variables=gclient_variables,
     )
 
@@ -908,9 +908,6 @@ def GenTests(api):
                 gerrit_host="chromium-review.googlesource.com",
                 gerrit_project="chromium/src",
                 tryjobs=["chromium/try/fuchsia_x64"],
-                packages_by_manifest=jsonpb.ParseDict(
-                    {"manifest": ["fuchsia/sdk/core/${platform}"]}, struct_pb2.Struct()
-                ),
             ),
         )
         + ci_subbuilds

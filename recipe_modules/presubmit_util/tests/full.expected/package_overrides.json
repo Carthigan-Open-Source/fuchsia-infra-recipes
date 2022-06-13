@@ -1,21 +1,6 @@
 [
   {
     "cmd": [],
-    "name": "format package overrides",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@package_overrides_json@{@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@  \"manifest\": [@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@    [@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@      \"package\",@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@      \"abcdef\"@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@    ]@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@  ]@@@",
-      "@@@STEP_LOG_LINE@package_overrides_json@}@@@",
-      "@@@STEP_LOG_END@package_overrides_json@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "ensure cl-util"
   },
   {
@@ -112,7 +97,7 @@
       "-file-edit",
       "path/to/b.txt:bar",
       "-file-edit",
-      "package_overrides.json:{\n  \"manifest\": [\n    [\n      \"package\",\n      \"abcdef\"\n    ]\n  ]\n}",
+      "package_overrides.json:{\n  \"package\": \"abcdef\"\n}",
       "-ref",
       "refs/heads/main"
     ],

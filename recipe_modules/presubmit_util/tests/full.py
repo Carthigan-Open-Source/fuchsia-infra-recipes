@@ -58,16 +58,13 @@ def RunSteps(
         tryjobs_gerrit_host="alternate-review.googlesource.com",
         trigger_tryjobs=trigger_tryjobs,
         tryjobs_wait_secs=60,
-        packages_by_manifest=jsonpb.ParseDict(
-            {"manifest": ["package"]}, struct_pb2.Struct()
-        ),
     )
     api.presubmit_util.orchestrate(
         options=options,
         cl_subject="[infra] Very good code",
         file_edits=[("path/to/a.txt", "foo"), ("path/to/b.txt", "bar")],
+        package_overrides={"package": "abcdef"} if use_package_overrides else None,
         gclient_variables={"override": "foobar"} if use_gclient_override else None,
-        cas_digest_by_package={"package": "abcdef"} if use_package_overrides else None,
     )
 
 
