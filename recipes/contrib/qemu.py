@@ -46,6 +46,10 @@ PROPERTIES = {
     "prod": Property(kind=bool, help="Whether to do production build", default=True),
 }
 
+# Bump this number whenever changing this recipe in ways that affect the
+# package built without also changing any upstream revision pin.
+RECIPE_SALT = "1"
+
 
 def RunSteps(api, repository, ref, revision, platform, prod):
     api.goma.ensure()
@@ -687,7 +691,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                     "--disable-snappy",
                     "--disable-spice",
                     "--disable-tcg-interpreter",
-                    "--disable-tpm",
                     "--disable-usb-redir",
                     "--disable-vdi",
                     "--disable-vhost-scsi",
@@ -748,7 +751,9 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
         api.cipd_util.upload_package(
             "fuchsia/third_party/qemu/" + platform,
             install_dir,
-            search_tag={"git_revision": revision},
+            search_tag={
+                "git_revision": revision + (",%s" % RECIPE_SALT if RECIPE_SALT else "")
+            },
             repository=repository,
             refs=("latest",),
         )
