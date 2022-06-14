@@ -8,6 +8,7 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
     "fuchsia/cache",
+    "fuchsia/cas_util",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gsutil",

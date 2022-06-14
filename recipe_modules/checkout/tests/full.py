@@ -268,6 +268,15 @@ def GenTests(api):
     )
 
     yield (
+        api.buildbucket_util.test("with_package_overrides", tryjob=True)
+        + api.step_data(
+            "checkout.read package overrides",
+            api.file.read_json({"path/to/package": "abcdef"}),
+        )
+        + api.checkout.source_info(source_info)
+    )
+
+    yield (
         api.buildbucket_util.test(
             "fail_to_patch_over_gerrit_change",
             tryjob=True,

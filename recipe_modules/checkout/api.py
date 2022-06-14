@@ -674,6 +674,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         # to patching. So it's more efficient to only fetch packages once at the
         # very end.
         if fetch_packages:
+            # Handle package_overrides.json, if present.
+            packages_to_skip = self._apply_package_overrides(path)
             self.m.jiri.run_hooks(
                 # We must use the local manifest from integration.git rather
                 # than the contents of .jiri_manifest in cases where we might
@@ -685,6 +687,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                 fetch_packages=True,
                 # Jiri sets the fetch-packages timeout to 5x the hook timeout.
                 hook_timeout_secs=timeout_secs / 5 if timeout_secs else None,
+                # Skip downloading any packages that were already replaced by
+                # package_overrides.json.
+                packages_to_skip=packages_to_skip,
             )
 
         # This information is consumed by `fx sync-to` to reproduce infra
@@ -873,6 +878,39 @@ class CheckoutApi(recipe_api.RecipeApi):
                 rebase=True,
                 rebase_branch=target_branch,
             )
+
+    def _apply_package_overrides(self, path):
+        """Apply one or more package overrides if package_overrides.json is
+        present. package_overrides.json is a map of package to CAS digest pairs.
+
+        Args:
+            path (Path): Checkout root.
+
+        Returns:
+            list(str): List of packages in package_overrides.json.
+        """
+        package_overrides_path = path.join("package_overrides.json")
+        self.m.path.mock_add_paths(package_overrides_path)
+        if not self.m.path.exists(package_overrides_path):  # pragma: no cover
+            return []
+        package_overrides = (
+            self.m.file.read_json(
+                "read package overrides",
+                package_overrides_path,
+            )
+            or {}
+        )
+        for package, cas_digest in package_overrides.items():
+            package_entries = self.m.jiri.package([package]).json.output
+            # The package may appear more than once across the checkout.
+            for package_entry in package_entries:
+                # Download the CAS tree at the path that the package would be
+                # downloaded to.
+                self.m.cas_util.download(
+                    cas_digest,
+                    package_entry["path"],
+                )
+        return package_overrides.keys()
 
     def _get_change_details(self, gerrit_change):
         """Fetches the details of a Gerrit change."""
