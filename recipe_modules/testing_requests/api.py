@@ -369,12 +369,16 @@ class TaskRequester(object):
 
             if shard.pkg_repo:
                 outputs.append(self._api.testing_requests.BLOB_DOWNLOAD_MANIFEST)
+                blob_manifest_relpath = self._api.path.relpath(
+                    self._api.testing_requests.BLOB_DOWNLOAD_MANIFEST,
+                    relative_cwd,
+                )
                 cmd.extend(
                     [
                         "-local-repo",
                         shard.pkg_repo,
                         "-download-manifest",
-                        self._api.testing_requests.BLOB_DOWNLOAD_MANIFEST,
+                        blob_manifest_relpath,
                     ]
                 )
 
