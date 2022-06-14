@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/bqupload",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",

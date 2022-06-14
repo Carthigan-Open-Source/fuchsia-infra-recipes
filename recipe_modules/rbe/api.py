@@ -10,10 +10,6 @@ from PB.recipe_modules.fuchsia.rbe import rbe_metrics
 from PB.go.fuchsia.dev.foundry_x.re_client.api.stats import stats as stats_pb2
 from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
 
-RECLIENT_PKG = "infra/rbe/client/linux-amd64"
-RECLIENT_VERSION = "re_client_version:0.57.0.4865132-gomaip"
-LOGDUMP_BIN_NAME = "logdump"
-
 # Empirically chosen to avoid "request too large" errors.
 BQ_ROWS_BATCH_SIZE = 1000
 
@@ -183,7 +179,7 @@ class RbeApi(recipe_api.RecipeApi):
         """Start reproxy."""
         assert not self._started
 
-        with self.m.step.nest("setup remote execution") as presentation:
+        with self.m.step.nest("setup remote execution"):
             cmd = [self._bootstrap_path, "--re_proxy={}".format(self._reproxy_path)]
             if self._config_path:
                 cmd += ["--cfg={}".format(self._config_path)]
@@ -192,7 +188,7 @@ class RbeApi(recipe_api.RecipeApi):
 
     def _stop(self, working_dir):
         """Stop reproxy."""
-        with self.m.step.nest("teardown remote execution") as presentation:
+        with self.m.step.nest("teardown remote execution"):
             cmd = [self._bootstrap_path, "--shutdown"]
             if self._config_path:
                 cmd += ["--cfg={}".format(self._config_path)]
@@ -205,7 +201,7 @@ class RbeApi(recipe_api.RecipeApi):
                 # the following log files are used:
                 # 1. bootstrap.<INFO|WARNING|ERROR|FATAL> is standard logging
                 # for `bootstrap`. Each log file includes more severe logging
-                # levels, e.g. bootstrap.WARNING includes WARNNG, ERROR & FATAL
+                # levels, e.g. bootstrap.WARNING includes WARNING, ERROR & FATAL
                 # log messages.
                 # 2. rbe_metrics.txt is the text representation of a proto
                 # message that describes metrics related to the rbe execution.
@@ -341,13 +337,8 @@ class RbeApi(recipe_api.RecipeApi):
             # Skip the upload if it does not have build input information.
             return
 
-        logdump_path = self.m.cipd.ensure_tool(
-            RECLIENT_PKG,
-            RECLIENT_VERSION,
-            LOGDUMP_BIN_NAME,
-        )
         cmd = [
-            logdump_path,
+            self._rbe_path.join("logdump"),
             "--proxy_log_dir",
             working_dir,
             "--output_dir",
