@@ -12,6 +12,7 @@ per-file gnu_build_tools.**   = file:/TOOLCHAIN_OWNERS
 per-file linux_sysroot.**     = file:/TOOLCHAIN_OWNERS
 per-file llvm.**              = file:/TOOLCHAIN_OWNERS
 per-file llvm_test_suite.**   = file:/TOOLCHAIN_OWNERS
+per-file qemu.**              = joshuaseaton@google.com,phosek@google.com
 per-file rust_toolchain.**    = dkoloski@google.com,tmandry@google.com
 per-file tensorflow.**        = file:/TOOLCHAIN_OWNERS
 per-file toolchain_trigger.** = file:/TOOLCHAIN_OWNERS
