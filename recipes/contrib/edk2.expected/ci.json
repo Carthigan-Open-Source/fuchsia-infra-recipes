@@ -1136,6 +1136,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],

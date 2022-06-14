@@ -65,17 +65,23 @@ class CasUtilApi(recipe_api.RecipeApi):
             output_property (str): The name of the output property to set with
                 the digest.
         """
+        # TODO(olivernewman): Stop setting log_level after slow CAS uploads have
+        # been diagnosed.
+        log_level = "debug"
+
         # TODO(fxbug.dev/62939): The two codepaths below mirror what was in
         # upload_isolated before the migration happened so that step names stay
         # the same. Combine the two paths once we confirm there are no
         # dependencies on the step names.
         if output_property:
             with self.m.step.nest(step_name or "cas") as step:
-                cas_digest = self.m.cas.archive("archive", staging_dir, *upload_paths)
+                cas_digest = self.m.cas.archive(
+                    "archive", staging_dir, *upload_paths, log_level=log_level
+                )
                 step.presentation.properties[output_property] = cas_digest
         else:
             cas_digest = self.m.cas.archive(
-                step_name or "archive", staging_dir, *upload_paths
+                step_name or "archive", staging_dir, *upload_paths, log_level=log_level
             )
         return cas_digest
 
