@@ -266,9 +266,9 @@
     "name": "download AEMU artifacts and upload to CIPD.list downloaded targets",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/aarch64_sdk_tools_linux@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/aarch64_sdk_tools_mac@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/sdk_tools_linux@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_aarch64@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_x64_nolocationui@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/sdk_tools_mac@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
@@ -281,14 +281,83 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/1234567/aarch64_sdk_tools_linux"
+      "[CLEANUP]/1234567/aarch64_sdk_tools_mac"
     ],
     "infra_step": true,
-    "name": "download AEMU artifacts and upload to CIPD.list target in aarch64_sdk_tools_linux",
+    "name": "download AEMU artifacts and upload to CIPD.list target in aarch64_sdk_tools_mac",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/aarch64_sdk_tools_linux/invalid_file.json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/aarch64_sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/aarch64_sdk_tools_mac/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/aarch64_sdk_tools_mac/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/aarch64_sdk_tools_mac/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.unzip sdk-repo-linux-emulator-1234567.zip",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/android/aemu/release/mac-arm64\", \"root\": \"[CLEANUP]/1234567/aarch64_sdk_tools_mac/sdk-repo-linux-emulator-1234567/emulator\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download AEMU artifacts and upload to CIPD.create fuchsia/third_party/android/aemu/release/mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/android/aemu/release/mac-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/android/aemu/release/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/1234567/emulator-linux_aarch64"
+    ],
+    "infra_step": true,
+    "name": "download AEMU artifacts and upload to CIPD.list target in emulator-linux_aarch64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_aarch64/invalid_file.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_aarch64/sdk-repo-linux-emulator-1234567.zip@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },

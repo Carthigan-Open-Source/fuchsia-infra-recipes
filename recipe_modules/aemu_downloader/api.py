@@ -34,9 +34,9 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
 
         We currently check for Android build targets:
 
-        - sdk_tools_linux
+        - emulator-linux_x64_nolocationui
         - sdk_tools_mac
-        - aarch64_sdk_tools_linux
+        - emulator-linux_aarch64
         - aarch64_sdk_tools_mac
 
         Args:

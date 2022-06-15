@@ -24,9 +24,9 @@ CIPD_PKG_ROOT = "fuchsia/third_party/android/aemu"
 DEFAULT_PKG_TO_SEARCH = "%s/release/linux-amd64" % CIPD_PKG_ROOT
 
 ANDROID_TARGET_TO_CIPD_PLATFORM = {
-    "sdk_tools_linux": "linux-amd64",
+    "emulator-linux_x64_nolocationui": "linux-amd64",
     "sdk_tools_mac": "mac-amd64",
-    "aarch64_sdk_tools_linux": "linux-arm64",
+    "emulator-linux_aarch64": "linux-arm64",
     "aarch64_sdk_tools_mac": "mac-arm64",
 }
 
@@ -40,13 +40,13 @@ def RunSteps(api):
     3. If CIPD search returns empty, download all artifacts from go/ab, and upload to CIPD using
     the mapping:
 
-    sdk_tools_linux/sdk-repo-linux-emulator-<bid>.zip
+    emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-amd64
 
     sdk_tools_mac/sdk-repo-darwin-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-amd64
 
-    aarch64_sdk_tools_linux/sdk-repo-linux_aarch64-emulator-<bid>.zip
+    emulator-linux_aarch64/sdk-repo-linux_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-arm64
 
     aarch64_sdk_tools_mac/sdk-repo-darwin_aarch64-emulator-<bid>.zip
@@ -86,17 +86,12 @@ def RunSteps(api):
             )
             # The downloaded artifacts follow the file directory pattern
             # [download_root]/target/artifact. An example would be
-            # [download_root]/sdk_tools_linux/sdk-repo-linux-emulator-1234567.zip where
-            # sdk_tools_linux is the target and sdk-repo-linux-emulator-1234567.zip is the artifact
+            # [download_root]/emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-1234567.zip where
+            # emulator-linux_x64_nolocationui is the target and sdk-repo-linux-emulator-1234567.zip is the artifact
             for target in api.file.listdir(
                 "list downloaded targets",
                 download_root,
-                test_data=[
-                    "aarch64_sdk_tools_linux",
-                    "aarch64_sdk_tools_mac",
-                    "sdk_tools_linux",
-                    "sdk_tools_mac",
-                ],
+                test_data=ANDROID_TARGET_TO_CIPD_PLATFORM.keys(),
             ):
                 target_name = api.path.basename(target)
                 cipd_platform = ANDROID_TARGET_TO_CIPD_PLATFORM[target_name]
@@ -173,7 +168,7 @@ def GenTests(api):
             api.cipd.example_search(DEFAULT_PKG_TO_SEARCH, []),
         )
         + api.step_data(
-            "download AEMU artifacts and upload to CIPD.list target in aarch64_sdk_tools_linux",
+            "download AEMU artifacts and upload to CIPD.list target in emulator-linux_aarch64",
             api.file.listdir(
                 ["sdk-repo-linux-emulator-1234567.zip", "invalid_file.json"]
             ),
