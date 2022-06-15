@@ -187,6 +187,14 @@ def multiplier_unittests(api):
         "Multiply: testsharder_tests: 5": [
             TestModifier("testsharder_tests", "", 5, 0),
         ],
+        # No space between colon and runs
+        "Multiply: testsharder_tests:5": [
+            TestModifier("testsharder_tests", "", 5, 0),
+        ],
+        # No space between colon and runs with os
+        "Multiply: testsharder_tests (linux):5": [
+            TestModifier("testsharder_tests", "linux", 5, 0),
+        ],
         # No total_runs or os
         "Multiply: testsharder_tests": [TestModifier("testsharder_tests", "", 0, 0)],
         # Non-letter characters in name
@@ -227,6 +235,8 @@ def multiplier_unittests(api):
         try:
             multipliers = api.testsharder.extract_multipliers(multiply_input)
         except Exception as e:
+            if not issubclass(expected_result, Exception):  # pragma: no cover
+                raise
             assert isinstance(e, expected_result), "bad exception %s, expected %s" % (
                 type(e),
                 expected_result,

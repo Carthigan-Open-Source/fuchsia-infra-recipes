@@ -378,10 +378,10 @@ class TestsharderApi(recipe_api.RecipeApi):
 
         friendly_multiplier_regex = re.compile(
             r"""
-        # Required name. It cannot contain commas, spaces, or parentheses, and
-        # must not end with a colon.
-        \s*
-        (?P<name>[^,\(\s]+)(?<!:)
+        # Required name. It cannot contain commas, spaces, or parentheses. The
+        # question mark makes it non-greedy to prevent the colon preceding the
+        # optional run count from being considered part of the name.
+        (?P<name>[^,\(\s]+?)
         \s*
         # Optional "os" in parentheses
         (
@@ -392,13 +392,12 @@ class TestsharderApi(recipe_api.RecipeApi):
           \)
         )?
         \s*
-        # Optional "total_runs" integer, preceded by a colon and at least one
-        # space (to distinguish this colon from any colons in "name").
+        # Optional "total_runs" integer, preceded by a colon and any number of
+        # spaces.
         (
-          :\s+
+          :\s*
           (?P<total_runs>\d+)
         )?
-        \s*
         """,
             re.VERBOSE,
         )
@@ -412,7 +411,7 @@ class TestsharderApi(recipe_api.RecipeApi):
             raw_multipliers = line[footer_match.end() :].strip(" ,").split(",")
             for raw_multiplier in raw_multipliers:
                 raw_multiplier = raw_multiplier.strip()
-                match = friendly_multiplier_regex.match(raw_multiplier)
+                match = friendly_multiplier_regex.fullmatch(raw_multiplier)
                 if not match:
                     raise self.m.step.StepFailure(
                         "invalid multiplier %r" % raw_multiplier
