@@ -189,6 +189,7 @@ def run_external_tests(
     api,
     sdk_id,
     bucket,
+    sdk_gcs_prefix,
     gcs_archive_path,
     cipd_pkg_name,
     cas_digest,
@@ -206,6 +207,14 @@ def run_external_tests(
         gclient_variables = {
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": gcs_archive_path,
+            # The gclient variables are not consistent between gclient repos.
+            # See crbug.com/1328829. We may want to consolidate the variables
+            # at a later time.
+            "fuchsia_sdk_gcs_tarball_prefix": "gs://%s/%s"
+            % (
+                bucket,
+                sdk_gcs_prefix,
+            ),
         }
     else:
         file_edits = [
@@ -357,6 +366,7 @@ def RunSteps(api, props):
                 timeout=datetime.timedelta(hours=1),
             )
 
+    sdk_gcs_prefix = "development/%s/sdk" % sdk_id
     if image_builds:
         with api.step.nest("collect image subbuilds"):
             image_builds = api.subbuild.collect(
@@ -385,7 +395,7 @@ def RunSteps(api, props):
         api.gsutil.upload(
             bucket=props.gcs_bucket,
             src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
-            dst="development/%s/sdk/%s" % (sdk_id, PRODUCT_BUNDLES_JSON),
+            dst="%s/%s" % (sdk_gcs_prefix, PRODUCT_BUNDLES_JSON),
             name="upload %s" % PRODUCT_BUNDLES_JSON,
             # Publicly available.
             unauthenticated_url=True,
@@ -416,8 +426,8 @@ def RunSteps(api, props):
     #     `-- ${platform}
 
     # Publish core.
-    gcs_archive_path = "development/%s/sdk/%s-amd64/%s.tar.gz" % (
-        sdk_id,
+    gcs_archive_path = "%s/%s-amd64/%s.tar.gz" % (
+        sdk_gcs_prefix,
         api.platform.name,
         props.sdk_name,
     )
@@ -448,8 +458,8 @@ def RunSteps(api, props):
     if not props.skip_gn_sdk:
         with api.step.nest("publish gn sdk"):
             # Upload SDK dir to CIPD and tarball to GCS.
-            gcs_path = "development/%s/sdk/%s-amd64/gn.tar.gz" % (
-                sdk_id,
+            gcs_path = "%s/%s-amd64/gn.tar.gz" % (
+                sdk_gcs_prefix,
                 api.platform.name,
             )
             api.gsutil.upload(
@@ -481,6 +491,7 @@ def RunSteps(api, props):
                 api,
                 sdk_id=sdk_id,
                 bucket=props.gcs_bucket,
+                sdk_gcs_prefix=sdk_gcs_prefix,
                 gcs_archive_path=gcs_archive_path,
                 cipd_pkg_name=cipd_pkg_name,
                 cas_digest=cas_digest,
