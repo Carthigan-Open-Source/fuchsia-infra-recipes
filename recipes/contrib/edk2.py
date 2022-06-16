@@ -23,7 +23,7 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = ""  # 0
+RECIPE_SALT = "1"
 
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
 EDK2_REF = "refs/tags/edk2-stable202205"
@@ -168,6 +168,7 @@ def RunSteps(api):
                         "--platform=%s" % pkg.platform,
                         "-n",
                         api.platform.cpu_count,
+                        "--define=NETWORK_IP6_ENABLE",
                         "--define=NETWORK_HTTP_BOOT_ENABLE",
                     ],
                 )

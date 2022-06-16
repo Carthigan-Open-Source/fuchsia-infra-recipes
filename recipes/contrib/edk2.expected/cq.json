@@ -818,6 +818,7 @@
       "--platform=[START_DIR]/fuchsia-third_party-edk2/OvmfPkg/OvmfPkgX64.dsc",
       "-n",
       "8",
+      "--define=NETWORK_IP6_ENABLE",
       "--define=NETWORK_HTTP_BOOT_ENABLE"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
@@ -909,6 +910,7 @@
       "--platform=[START_DIR]/fuchsia-third_party-edk2/ArmVirtPkg/ArmVirtQemu.dsc",
       "-n",
       "8",
+      "--define=NETWORK_IP6_ENABLE",
       "--define=NETWORK_HTTP_BOOT_ENABLE"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-edk2",
