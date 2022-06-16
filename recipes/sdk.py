@@ -191,18 +191,17 @@ def run_external_tests(
     bucket,
     sdk_gcs_prefix,
     gcs_archive_path,
-    cipd_pkg_name,
-    cas_digest,
+    package_overrides,
     sdk_override_configs,
     external_testing,
 ):
     """Dry-run SDK in an external Buildbucket-based presubmit."""
     file_edits = None
-    package_overrides = None
+    final_package_overrides = None
     gclient_variables = None
 
     if sdk_override_configs.use_package_overrides:
-        package_overrides = {cipd_pkg_name: cas_digest}
+        final_package_overrides = package_overrides
     elif sdk_override_configs.use_gclient_variables:
         gclient_variables = {
             "download_fuchsia_sdk": True,
@@ -230,7 +229,7 @@ def run_external_tests(
         options=external_testing,
         cl_subject="[test] Dryrun SDK version %s" % sdk_id,
         file_edits=file_edits,
-        package_overrides=package_overrides,
+        package_overrides=final_package_overrides,
         gclient_variables=gclient_variables,
     )
 
@@ -367,6 +366,9 @@ def RunSteps(api, props):
             )
 
     sdk_gcs_prefix = "development/%s/sdk" % sdk_id
+
+    package_overrides = {}
+
     if image_builds:
         with api.step.nest("collect image subbuilds"):
             image_builds = api.subbuild.collect(
@@ -378,6 +380,17 @@ def RunSteps(api, props):
             builds=[b.build_proto for b in image_builds.values()],
             raise_on_failure=True,
         )
+
+        for b in image_builds.values():
+            try:
+                cas_digests = api.subbuild.get_property(b.build_proto, "cas_digests")
+            except Exception:
+                continue
+            for package, digest in cas_digests.items():
+                assert package not in package_overrides, (
+                    "duplicate overridden package %s" % package
+                )
+                package_overrides[package] = digest
 
         artifact_gcs_buckets = list(
             set(
@@ -453,6 +466,7 @@ def RunSteps(api, props):
         is_release_version=props.is_release_version,
         checkout_root=checkout.root_dir,
     )
+    package_overrides[cipd_pkg_name] = cas_digest
 
     # Publish GN SDK.
     if not props.skip_gn_sdk:
@@ -493,8 +507,7 @@ def RunSteps(api, props):
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
                 gcs_archive_path=gcs_archive_path,
-                cipd_pkg_name=cipd_pkg_name,
-                cas_digest=cas_digest,
+                package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
             )
@@ -750,6 +763,7 @@ def GenTests(api):
     )
     image_build.output.properties["artifact_gcs_bucket"] = "fuchsia-artifacts"
     image_build.output.properties["gcs_bucket"] = "###BUCKET###"
+    image_build.output.properties["cas_digests"] = {"fuchsia/tools/foo": "abc123/50"}
     other_image_build = api.subbuild.ci_build_message(
         builder="###OTHER_SDK_IMAGE_BUILDER###", status="SUCCESS", build_id=9876543210
     )
@@ -915,6 +929,7 @@ def GenTests(api):
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 use_package_overrides=True,
             ),
+            companion_images=companion_images,
             external_testing=api.presubmit_util.Options(
                 gerrit_host="chromium-review.googlesource.com",
                 gerrit_project="chromium/src",
@@ -922,6 +937,7 @@ def GenTests(api):
             ),
         )
         + ci_subbuilds
+        + ci_image_builds
         + api.presubmit_util.create_cl(
             "run external tests.create CL",
             test_data={
@@ -950,14 +966,13 @@ def GenTests(api):
         api.buildbucket_util.test(
             "release_ci_no_update_ref", git_ref="refs/heads/release"
         )
-        + properties()
-        + ci_subbuilds
-        + ci_image_builds
-        + api.properties(
+        + properties(
             is_release_version=True,
             companion_images=companion_images,
             ref_settings=ref_settings,
         )
+        + ci_subbuilds
+        + ci_image_builds
         + describe
         + no_release_versions
     )
