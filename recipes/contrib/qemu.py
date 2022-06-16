@@ -106,10 +106,6 @@ def RunSteps(api, repository, ref, revision, platform, prod):
                 "version:0.29",
                 "source/pkg-config",
             )
-
-            pkgs.add_package(
-                "fuchsia/third_party/source/ncurses", "version:6.1", "source/ncurses"
-            )
             pkgs.add_package(
                 "fuchsia/third_party/source/gettext",
                 "version:0.19.8.1",
@@ -182,12 +178,8 @@ def RunSteps(api, repository, ref, revision, platform, prod):
         with api.step.nest("libffi"):
             build_libffi(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
-        with api.step.nest("ncurses"):
-            build_ncurses(api, cipd_dir, pkg_dir, target_platform, host_platform)
-
-        if target_platform.startswith("mac"):
-            with api.step.nest("gettext"):
-                build_gettext(api, cipd_dir, pkg_dir, target_platform, host_platform)
+        with api.step.nest("gettext"):
+            build_gettext(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
         with api.step.nest("glib"):
             build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
@@ -217,7 +209,14 @@ def platform_sysroot(api, cipd_dir, platform):
 def environment(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=()):
     sysroot = ["--sysroot=%s" % platform_sysroot(api, cipd_dir, platform)]
     target = ["--target=%s" % PLATFORM_TO_TRIPLE[platform]] if platform != host else []
-    opt = ["-O3"]  # TODO(phosek): also enable ["-flto", "-fwhole-program-vtables"]
+    opt = ["-O3"]
+    # TODO: Enable LTO for Mac targets.
+    #
+    # On Mac this currently fails basic Make compile checks
+    #  configure: error: in `/opt/s/w/ir/x/w/make':
+    #  configure: error: C compiler cannot create executables
+    if platform.startswith("linux"):
+        opt.extend(["-flto", "-fwhole-program-vtables"])
     variables = {
         "CC": cipd_dir.join("bin", "clang"),
         "CXX": cipd_dir.join("bin", "clang++"),
@@ -389,8 +388,31 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
                 "--with-pic",
             ],
         )
-        api.step("build", ["make", "-j%d" % api.goma.jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
+        # pixman tests do not compile under LTO due to missing symbols [0]. We
+        # get around this by only building/installing the pixman directory,
+        # then dropping then installing the `pc` files so the library can be
+        # found. We could also fix this by upreving pixman to a new version
+        # which supports skipping test/demo builds natively.
+        #
+        # Missing symbol example:
+        #
+        #  ld.lld: error: undefined symbol: __floatditf
+        #  >>> referenced by ld-temp.o
+        #  >>>               lto.tmp:(test_matrix)
+        #  >>> referenced by ld-temp.o
+        #  >>>               lto.tmp:(test_matrix)
+        #  >>> referenced by ld-temp.o
+        #  >>>               lto.tmp:(test_matrix)
+        #  >>> referenced 3 more times
+        #
+        # Adding `--rtlib=compiler-rt` to LDFLAGS didn't seem to help, maybe I
+        # misunderstand where that symbol is supposed to come from.
+        api.step("build", ["make", "-C", "pixman", "-j%d" % api.goma.jobs])
+        api.step("install", ["make", "install", "-C", "pixman", "DESTDIR=%s" % pkg_dir])
+        api.step(
+            "install pixman-1.pc",
+            ["make", "install-pkgconfigDATA", "DESTDIR=%s" % pkg_dir],
+        )
 
 
 def build_sdl(
@@ -435,6 +457,7 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
             [
                 "--disable-debug",
                 "--disable-dependency-tracking",
+                "--disable-docs",
                 "--disable-shared",
                 "--enable-static",
                 "--prefix=",
@@ -446,70 +469,50 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
         api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
 
 
-def build_ncurses(api, cipd_dir, pkg_dir, platform, host):
-    src_dir = cipd_dir.join("source", "ncurses")
-    build_dir = api.path["start_dir"].join("ncurses")
-    api.file.ensure_directory("ncurses", build_dir)
-
-    with api.context(cwd=build_dir):
-        configure(
-            api,
-            cipd_dir,
-            src_dir,
-            platform,
-            host,
-            [
-                "--disable-debug",
-                "--disable-dependency-tracking",
-                "--disable-shared",
-                "--enable-pc-files",
-                "--enable-sigwinch",
-                "--enable-widec",
-                "--without-gpm",
-                "--without-progs",
-                "--without-cxx-binding",
-                "--with-pic",
-            ],
-        )
-        api.step("build", ["make", "-j%d" % api.goma.jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
-
-
 def build_gettext(api, cipd_dir, pkg_dir, platform, host):
-    src_dir = cipd_dir.join("source", "gettext")
-    build_dir = api.path["start_dir"].join("gettext")
-    api.file.ensure_directory("gettext", build_dir)
+    # Build gettext-{runtime,tools} separately, when cross-compiling we need to
+    # always build `tools` for the host and the `runtime` for the target. This
+    # is how the PACKAGING file recommends we split them.
+    #
+    # The order of tools, runtime is important here; the tools build will
+    # overwrite the runtimes installation.
+    for package in ["gettext-tools", "gettext-runtime"]:
+        src_dir = cipd_dir.join("source", "gettext", package)
+        build_dir = api.path["start_dir"].join("gettext", package)
+        api.file.ensure_directory("gettext", build_dir)
 
-    with api.context(cwd=build_dir):
-        configure(
-            api,
-            cipd_dir,
-            src_dir,
-            platform,
-            host,
-            [
-                "--disable-dependency-tracking",
-                "--disable-silent-rules",
-                "--disable-debug",
-                "--disable-shared",
-                "--disable-java",
-                "--disable-csharp",
-                "--disable-c++",
-                "--disable-openmp",
-                "--enable-static",
-                "--prefix=",
-                "--with-pic",
-                "--with-included-gettext",
-                "--with-included-glib",
-                "--with-included-libcroco",
-                "--with-included-libunistring",
-                "--without-git",
-                "--without-cvs",
-                "--without-xz",
-            ],
-        )
-        api.step("build", ["make", "-j%d" % api.goma.jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
+        with api.context(cwd=build_dir):
+            configure(
+                api,
+                cipd_dir,
+                src_dir,
+                platform if package == "gettext-runtime" else host,
+                host,
+                [
+                    "--disable-curses",
+                    "--disable-dependency-tracking",
+                    "--disable-silent-rules",
+                    "--disable-debug",
+                    "--disable-shared",
+                    "--disable-java",
+                    "--disable-csharp",
+                    "--disable-c++",
+                    "--disable-openmp",
+                    "--enable-static",
+                    "--prefix=",
+                    "--with-pic",
+                    "--with-included-gettext",
+                    "--with-included-glib",
+                    "--with-included-libcroco",
+                    "--with-included-libunistring",
+                    "--without-git",
+                    "--without-cvs",
+                    "--without-xz",
+                ],
+                ldflags=["-lm"],
+            )
+            api.step("build", ["make", "-j%d" % api.goma.jobs])
+            api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
 
 
 def build_glib(api, cipd_dir, pkg_dir, platform, host):
@@ -579,8 +582,10 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
 
     sysroot = ["--sysroot=%s" % platform_sysroot(api, cipd_dir, platform)]
     target = ["--target=%s" % PLATFORM_TO_TRIPLE[platform]] if platform != host else []
-    opt = ["-O3"]  # TODO(phosek): also enable ["-flto", "-fwhole-program-vtables"]
-
+    opt = ["-O3"]
+    # TODO: Enable LTO for Mac targets.
+    if platform.startswith("linux"):
+        opt.extend(["-flto", "-fwhole-program-vtables"])
     extra_options = {
         "linux": [
             "--build=%s" % PLATFORM_TO_TRIPLE[host],

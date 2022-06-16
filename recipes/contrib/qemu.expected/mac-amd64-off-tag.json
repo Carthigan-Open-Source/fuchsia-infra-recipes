@@ -55,7 +55,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/third_party/clang/${platform} integration\n@Subdir source/autoconf\nfuchsia/third_party/source/autoconf version:2.69\n@Subdir source/automake\nfuchsia/third_party/source/automake version:1.16\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3\n@Subdir source/libtool\nfuchsia/third_party/source/libtool version:2.4.6\n@Subdir source/m4\nfuchsia/third_party/source/m4 version:1.4.18\n@Subdir source/make\nfuchsia/third_party/source/make version:4.2.1\n@Subdir source/ncurses\nfuchsia/third_party/source/ncurses version:6.1\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/pkg-config\nfuchsia/third_party/source/pkg-config version:0.29\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.12\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
+      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/third_party/clang/${platform} integration\n@Subdir source/autoconf\nfuchsia/third_party/source/autoconf version:2.69\n@Subdir source/automake\nfuchsia/third_party/source/automake version:1.16\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3\n@Subdir source/libtool\nfuchsia/third_party/source/libtool version:2.4.6\n@Subdir source/m4\nfuchsia/third_party/source/m4 version:1.4.18\n@Subdir source/make\nfuchsia/third_party/source/make version:4.2.1\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/pkg-config\nfuchsia/third_party/source/pkg-config version:0.29\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.12\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
       "-max-threads",
       "0",
       "-json-output",
@@ -127,12 +127,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.2.1---\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/make\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"source/ncurses\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:6.1-----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/ncurses\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"source/pixman\": [@@@",
@@ -1297,6 +1291,8 @@
   {
     "cmd": [
       "make",
+      "-C",
+      "pixman",
       "-j80"
     ],
     "cwd": "[START_DIR]/pixman",
@@ -1320,6 +1316,8 @@
     "cmd": [
       "make",
       "install",
+      "-C",
+      "pixman",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
     "cwd": "[START_DIR]/pixman",
@@ -1335,6 +1333,29 @@
       ]
     },
     "name": "pixman.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install-pkgconfigDATA",
+      "DESTDIR=[START_DIR]/pkgconfig"
+    ],
+    "cwd": "[START_DIR]/pixman",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "pixman.install pixman-1.pc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1403,6 +1424,7 @@
       "[START_DIR]/cipd/source/libffi/configure",
       "--disable-debug",
       "--disable-dependency-tracking",
+      "--disable-docs",
       "--disable-shared",
       "--enable-static",
       "--prefix=",
@@ -1479,147 +1501,6 @@
   },
   {
     "cmd": [],
-    "name": "ncurses"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/ncurses"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "ncurses.ncurses",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/ncurses",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "ncurses.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/source/ncurses/configure",
-      "--disable-debug",
-      "--disable-dependency-tracking",
-      "--disable-shared",
-      "--enable-pc-files",
-      "--enable-sigwinch",
-      "--enable-widec",
-      "--without-gpm",
-      "--without-progs",
-      "--without-cxx-binding",
-      "--with-pic",
-      "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
-      "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
-    ],
-    "cwd": "[START_DIR]/ncurses",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "ncurses.configure",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "-j80"
-    ],
-    "cwd": "[START_DIR]/ncurses",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "ncurses.build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "install",
-      "DESTDIR=[START_DIR]/pkgconfig"
-    ],
-    "cwd": "[START_DIR]/ncurses",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "ncurses.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "gettext"
   },
   {
@@ -1632,7 +1513,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/gettext"
+      "[START_DIR]/gettext/gettext-tools"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1658,7 +1539,7 @@
       "macosx",
       "--show-sdk-path"
     ],
-    "cwd": "[START_DIR]/gettext",
+    "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1679,7 +1560,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/source/gettext/configure",
+      "[START_DIR]/cipd/source/gettext/gettext-tools/configure",
+      "--disable-curses",
       "--disable-dependency-tracking",
       "--disable-silent-rules",
       "--disable-debug",
@@ -1703,9 +1585,9 @@
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3 -lm"
     ],
-    "cwd": "[START_DIR]/gettext",
+    "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1727,7 +1609,7 @@
       "make",
       "-j80"
     ],
-    "cwd": "[START_DIR]/gettext",
+    "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1750,7 +1632,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[START_DIR]/gettext",
+    "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1763,6 +1645,152 @@
       ]
     },
     "name": "gettext.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/gettext/gettext-runtime"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "gettext.gettext (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "--show-sdk-path"
+    ],
+    "cwd": "[START_DIR]/gettext/gettext-runtime",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "gettext.xcrun (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/source/gettext/gettext-runtime/configure",
+      "--disable-curses",
+      "--disable-dependency-tracking",
+      "--disable-silent-rules",
+      "--disable-debug",
+      "--disable-shared",
+      "--disable-java",
+      "--disable-csharp",
+      "--disable-c++",
+      "--disable-openmp",
+      "--enable-static",
+      "--prefix=",
+      "--with-pic",
+      "--with-included-gettext",
+      "--with-included-glib",
+      "--with-included-libcroco",
+      "--with-included-libunistring",
+      "--without-git",
+      "--without-cvs",
+      "--without-xz",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
+      "LDFLAGS=--sysroot=/some/xcode/path -O3 -lm"
+    ],
+    "cwd": "[START_DIR]/gettext/gettext-runtime",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "gettext.configure (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j80"
+    ],
+    "cwd": "[START_DIR]/gettext/gettext-runtime",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "gettext.build (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/pkgconfig"
+    ],
+    "cwd": "[START_DIR]/gettext/gettext-runtime",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "gettext.install (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -59,7 +59,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/third_party/clang/${platform} integration\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir source/autoconf\nfuchsia/third_party/source/autoconf version:2.69\n@Subdir source/automake\nfuchsia/third_party/source/automake version:1.16\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3\n@Subdir source/libtool\nfuchsia/third_party/source/libtool version:2.4.6\n@Subdir source/m4\nfuchsia/third_party/source/m4 version:1.4.18\n@Subdir source/make\nfuchsia/third_party/source/make version:4.2.1\n@Subdir source/ncurses\nfuchsia/third_party/source/ncurses version:6.1\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/pkg-config\nfuchsia/third_party/source/pkg-config version:0.29\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.12\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
+      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/third_party/clang/${platform} integration\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir source/autoconf\nfuchsia/third_party/source/autoconf version:2.69\n@Subdir source/automake\nfuchsia/third_party/source/automake version:1.16\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3\n@Subdir source/libtool\nfuchsia/third_party/source/libtool version:2.4.6\n@Subdir source/m4\nfuchsia/third_party/source/m4 version:1.4.18\n@Subdir source/make\nfuchsia/third_party/source/make version:4.2.1\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/pkg-config\nfuchsia/third_party/source/pkg-config version:0.29\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.12\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
       "-max-threads",
       "0",
       "-json-output",
@@ -145,12 +145,6 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/make\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"source/ncurses\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:6.1-----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/ncurses\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"source/pixman\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.36.0--\", @@@",
@@ -234,11 +228,11 @@
       "--prefix=[START_DIR]/pkgconfig",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -344,11 +338,11 @@
       "--prefix=[START_DIR]/pkgconfig",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -454,11 +448,11 @@
       "--prefix=[START_DIR]/pkgconfig",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -564,11 +558,11 @@
       "--prefix=[START_DIR]/pkgconfig",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -674,11 +668,11 @@
       "--prefix=[START_DIR]/pkgconfig",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -787,11 +781,11 @@
       "--disable-debug",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -1018,11 +1012,11 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -fPIC",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -fPIC",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1051,11 +1045,11 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -fPIC",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -fPIC",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1085,11 +1079,11 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -fPIC",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -fPIC",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1156,11 +1150,11 @@
       "--host=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -1186,6 +1180,8 @@
   {
     "cmd": [
       "make",
+      "-C",
+      "pixman",
       "-j80"
     ],
     "cwd": "[START_DIR]/pixman",
@@ -1209,6 +1205,8 @@
     "cmd": [
       "make",
       "install",
+      "-C",
+      "pixman",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
     "cwd": "[START_DIR]/pixman",
@@ -1224,6 +1222,29 @@
       ]
     },
     "name": "pixman.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install-pkgconfigDATA",
+      "DESTDIR=[START_DIR]/pkgconfig"
+    ],
+    "cwd": "[START_DIR]/pixman",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "pixman.install pixman-1.pc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1266,6 +1287,7 @@
       "[START_DIR]/cipd/source/libffi/configure",
       "--disable-debug",
       "--disable-dependency-tracking",
+      "--disable-docs",
       "--disable-shared",
       "--enable-static",
       "--prefix=",
@@ -1275,11 +1297,11 @@
       "--host=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -1349,7 +1371,7 @@
   },
   {
     "cmd": [],
-    "name": "ncurses"
+    "name": "gettext"
   },
   {
     "cmd": [
@@ -1361,7 +1383,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/ncurses"
+      "[START_DIR]/gettext/gettext-tools"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1375,39 +1397,46 @@
       ]
     },
     "infra_step": true,
-    "name": "ncurses.ncurses",
+    "name": "gettext.gettext",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/source/ncurses/configure",
-      "--disable-debug",
+      "[START_DIR]/cipd/source/gettext/gettext-tools/configure",
+      "--disable-curses",
       "--disable-dependency-tracking",
+      "--disable-silent-rules",
+      "--disable-debug",
       "--disable-shared",
-      "--enable-pc-files",
-      "--enable-sigwinch",
-      "--enable-widec",
-      "--without-gpm",
-      "--without-progs",
-      "--without-cxx-binding",
+      "--disable-java",
+      "--disable-csharp",
+      "--disable-c++",
+      "--disable-openmp",
+      "--enable-static",
+      "--prefix=",
       "--with-pic",
-      "--build=x86_64-linux-gnu",
-      "--host=aarch64-linux-gnu",
+      "--with-included-gettext",
+      "--with-included-glib",
+      "--with-included-libcroco",
+      "--with-included-libunistring",
+      "--without-git",
+      "--without-cvs",
+      "--without-xz",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -lm",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
-    "cwd": "[START_DIR]/ncurses",
+    "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1419,7 +1448,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "ncurses.configure",
+    "name": "gettext.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1429,7 +1458,7 @@
       "make",
       "-j80"
     ],
-    "cwd": "[START_DIR]/ncurses",
+    "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1441,7 +1470,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "ncurses.build",
+    "name": "gettext.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1452,7 +1481,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[START_DIR]/ncurses",
+    "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1464,7 +1493,134 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "ncurses.install",
+    "name": "gettext.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/gettext/gettext-runtime"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "gettext.gettext (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/source/gettext/gettext-runtime/configure",
+      "--disable-curses",
+      "--disable-dependency-tracking",
+      "--disable-silent-rules",
+      "--disable-debug",
+      "--disable-shared",
+      "--disable-java",
+      "--disable-csharp",
+      "--disable-c++",
+      "--disable-openmp",
+      "--enable-static",
+      "--prefix=",
+      "--with-pic",
+      "--with-included-gettext",
+      "--with-included-glib",
+      "--with-included-libcroco",
+      "--with-included-libunistring",
+      "--without-git",
+      "--without-cvs",
+      "--without-xz",
+      "--build=x86_64-linux-gnu",
+      "--host=aarch64-linux-gnu",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -lm",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/gettext/gettext-runtime",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "gettext.configure (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j80"
+    ],
+    "cwd": "[START_DIR]/gettext/gettext-runtime",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "gettext.build (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/pkgconfig"
+    ],
+    "cwd": "[START_DIR]/gettext/gettext-runtime",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "gettext.install (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1575,11 +1731,11 @@
       "--host=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -L[START_DIR]/pkgconfig/lib",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -L[START_DIR]/pkgconfig/lib",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -2439,9 +2595,9 @@
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--build=x86_64-linux-gnu",
       "--host=['--target=aarch64-linux-gnu']",
-      "--extra-cflags=--sysroot=[START_DIR]/cipd/linux-arm64 -O3 --target=aarch64-linux-gnu",
-      "--extra-cxxflags=--sysroot=[START_DIR]/cipd/linux-arm64 -O3 --target=aarch64-linux-gnu",
-      "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -static-libstdc++ -Qunused-arguments",
+      "--extra-cflags=--sysroot=[START_DIR]/cipd/linux-arm64 -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu",
+      "--extra-cxxflags=--sysroot=[START_DIR]/cipd/linux-arm64 -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu",
+      "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -static-libstdc++ -Qunused-arguments",
       "--disable-gtk",
       "--enable-sdl",
       "--enable-kvm",
