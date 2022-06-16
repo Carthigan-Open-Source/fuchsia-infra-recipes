@@ -13,6 +13,9 @@ olivernewman@google.com
 # rolls.
 global-integration-roller@fuchsia-infra.iam.gserviceaccount.com
 
+# Copybara copies some proto files into recipes from other repos.
+copybara-worker-blackhole@google.com
+
 # Anyone can make changes to expectation files, which are generated purely from
 # source-of-truth recipe code.
 per-file *.expected/*.json = *
