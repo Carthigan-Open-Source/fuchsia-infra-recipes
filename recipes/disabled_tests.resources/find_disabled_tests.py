@@ -17,18 +17,36 @@ import tempfile
 import unittest
 import re
 
+# Files matching these types are scraped for various flags and patterns associated with
+# disabled tests.
 RUST_EXT = ".rs"
 DART_EXT = ".dart"
 BUILD_EXT = ".gn"
 C_EXT = ".cc"
-TODO_ENABLE = re.compile(r"^(\/\/|\#).*(TODO).*(enable|disable).*(test|flake).*")
-FXB_REGEX = re.compile(r"fxb.*\/(\d+)")
-DISABLED_CC_TEST = "DISABLED_"
 
-# Mapping language to method of disablement
+# Mapping language to method of disablement.
+# Lines with flags that match these are considered disabled. See
+# https://fuchsia.dev/fuchsia-src/development/testing/faq#disable-test for more details on
+# language-specific approaches
 DISABLED_FLAG_MAP = {
-    C_EXT: DISABLED_CC_TEST,
+    C_EXT: [
+        "DISABLED_",
+        ".disabled = true",
+    ],
+    BUILD_EXT: [
+        "with_unit_tests = false",
+    ],
 }
+
+# Additionally, tests can be disabled by being commented out. This regex searches files for comments
+# that reference disabling or enabling tests or flakes. This is a hacky approach, but catches many
+# disabled tests.
+TODO_ENABLE = re.compile(
+    r"^(\/\/|\#).*(TODO)?.*((enable|disable|test|flake|fxr|fxb).*){2}"
+)
+
+# This regex intends to capture a bug, if one is present in a comment captured by the TODO_ENABLE regex.
+FXB_REGEX = re.compile(r"fxb.*\/(\d+)")
 
 
 def main():
@@ -38,6 +56,7 @@ def main():
     disabled_tests = []
 
     exclude = set(["third_party"])
+    # Search for files matching select file extensions
     for dirpath, dirs, files in os.walk(curpath):
         dirs[:] = [d for d in dirs if d not in exclude]
         for filename in files:
@@ -50,13 +69,15 @@ def main():
         json.dump(disabled_tests, f, indent=1, separators=(",", ": "))
 
 
+# Identify disabled tests in a file by searching for either a lanague-specific flag or a comment matching
+# the TODO_ENABLE regex.
 def find_disabled_tests(file_path, disabled_tests, curpath, file_ext):
     with open(file_path) as f:
         for i, line in enumerate(f.readlines()):
             line = line.strip()
-            # Check for TODO and language-specific flags signifying the test was disabled
-            if TODO_ENABLE.match(line) or (
-                file_ext in DISABLED_FLAG_MAP and DISABLED_FLAG_MAP[file_ext] in line
+            # Check for TODO and language-specific flags identifying a disabled tests
+            if TODO_ENABLE.match(line) or any(
+                pattern in line for pattern in DISABLED_FLAG_MAP.get(file_ext, [])
             ):
                 bug = FXB_REGEX.search(line)
                 disabled_tests.append(
@@ -73,7 +94,7 @@ class TestFindDisabledTest(unittest.TestCase):
     def setUp(self):
         self.tempdir = tempfile.TemporaryDirectory("find_disabled_tests")
 
-    def test_basic_file(self):
+    def test_cc_file(self):
         got = []
         path = os.path.join(self.tempdir.name, "test.cc")
         with open(path, "w") as f:
@@ -86,10 +107,29 @@ class TestFindDisabledTest(unittest.TestCase):
                     ]
                 )
             )
-        find_disabled_tests(path, got, _)
+        find_disabled_tests(path, got, self.tempdir.name, ".cc")
         want = [
-            {"path": path, "line_number": 1, "bug": "12345", "compiled": False},
-            {"path": path, "line_number": 3, "bug": "", "compiled": False},
+            {"path": "test.cc", "line_number": 1, "bug": "12345", "compiled": False},
+            {"path": "test.cc", "line_number": 3, "bug": "", "compiled": False},
+        ]
+        self.assertEqual(got, want)
+
+    def test_gn_file(self):
+        got = []
+        path = os.path.join(self.tempdir.name, "test.gn")
+        with open(path, "w") as f:
+            f.write(
+                "\n".join(
+                    [
+                        'rustc_library("lib") {',
+                        "with_unit_tests = false",
+                        "}",
+                    ]
+                )
+            )
+        find_disabled_tests(path, got, self.tempdir.name, ".gn")
+        want = [
+            {"path": "test.gn", "line_number": 2, "bug": "", "compiled": False},
         ]
         self.assertEqual(got, want)
 
