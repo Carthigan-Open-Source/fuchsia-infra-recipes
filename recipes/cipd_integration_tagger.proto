@@ -1,0 +1,21 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.cipd_integration_tagger;
+
+message InputProperties {
+  // Jiri manifest to use.
+  string manifest = 1;
+
+  // Remote manifest repository.
+  string remote = 2;
+
+  // List of CIPD packages to set <ref> on.
+  repeated string packages = 3;
+
+  // Ref to set on the CIPD packages.
+  string ref = 4;
+}

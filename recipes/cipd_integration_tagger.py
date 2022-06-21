@@ -3,8 +3,7 @@
 # found in the LICENSE file.
 """Recipe for updating CIPD refs based on the contents of Fuchsia integration."""
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.cipd_integration_tagger import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -17,49 +16,39 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use.", default="flower"),
-    "remote": Property(
-        kind=str,
-        help="Remote manifest repository.",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
-    "packages": Property(
-        kind=List(str),
-        help="List of CIPD packages to set <ref> on.",
-    ),
-    "ref": Property(
-        kind=str,
-        help="Ref to set on the CIPD packages.",
-        default="integration",
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, manifest, remote, packages, ref):
+def RunSteps(api, props):
+    props.ref = props.ref or "integration"
+
     # TODO(nmulcahey): Get the manifest structure without checkout out all of
     # Fuchsia. Jiri doesn't currently expose this as an explicit option, it
     # may be possible to do it by running int + import + using remote
     # manifests.
     checkout = api.checkout.fuchsia_with_options(
-        manifest=manifest,
-        remote=remote,
+        manifest=props.manifest,
+        remote=props.remote,
     )
 
     with api.context(cwd=checkout.root_dir):
-        package_data = api.jiri.package(packages).json.output
+        package_data = api.jiri.package(props.packages).json.output
 
         for package in package_data:
             platforms = package.get("platforms", None)
             if not platforms:
                 api.cipd.set_ref(
-                    package_name=package["name"], version=package["version"], refs=[ref]
+                    package_name=package["name"],
+                    version=package["version"],
+                    refs=[props.ref],
                 )
                 continue
             for platform in platforms:
                 package_name = package["name"].replace("${platform}", platform)
                 api.cipd.set_ref(
-                    package_name=package_name, version=package["version"], refs=[ref]
+                    package_name=package_name,
+                    version=package["version"],
+                    refs=[props.ref],
                 )
 
 
@@ -78,7 +67,11 @@ def GenTests(api):
         },
     ]
 
-    properties = {"packages": ["ref-set", "ref-unset"]}
+    properties = {
+        "packages": ["ref-set", "ref-unset"],
+        "remote": "https://fuchsia.googlesource.com/integration",
+        "manifest": "flower",
+    }
 
     yield (
         api.status_check.test("default")
