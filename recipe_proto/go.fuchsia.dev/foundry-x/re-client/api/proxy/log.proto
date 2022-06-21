@@ -12,33 +12,6 @@ message LogDump {
   repeated LogRecord records = 1;
 }
 
-enum CompletionStatus {
-  // Invalid value.
-  STATUS_UNKNOWN = 0;
-  // Retrieved from cache.
-  STATUS_CACHE_HIT = 1;
-  // Executed remotely.
-  STATUS_REMOTE_EXECUTION = 2;
-  // Execution failed remotely but succeeded in local fallback run.
-  STATUS_LOCAL_FALLBACK = 3;
-  // Executed locally.
-  STATUS_LOCAL_EXECUTION = 4;
-  // Execution completed locally first during racing mode.
-  STATUS_RACING_LOCAL = 5;
-  // Execution completed remotely first during racing mode.
-  STATUS_RACING_REMOTE = 6;
-  // Execution failed remotely.
-  STATUS_REMOTE_FAILURE = 7;
-  // Execution failed locally.
-  STATUS_LOCAL_FAILURE = 8;
-  // Execution failed due a non zero exit code.
-  STATUS_NON_ZERO_EXIT = 9;
-  // Execution timed out
-  STATUS_TIMEOUT = 10;
-  // Execution was interrupted
-  STATUS_INTERRUPTED = 11;
-}
-
 // The full record of a single command execution.
 message LogRecord {
   // The executed command.
@@ -52,9 +25,6 @@ message LogRecord {
 
   // Properties relevant to local execution.
   LocalMetadata local_metadata = 4;
-
-  // Overall completion status of the command execution.
-  CompletionStatus completion_status = 5;
 
   // TODO(olaola): gRPC log records go here, as well as other proxy stuff.
 }
@@ -148,8 +118,8 @@ message RemoteMetadata {
   // Contains information about results from the rerun of the action.
   repeated RerunMetadata rerun_metadata = 17;
 
-  // Output File digests. In compare mode where numRetriesIfMismatched > 1, this will be
-  // the output digests from the first remote-execution run.
+  // Output File digests. In compare mode where numRetriesIfMismatched > 1, this
+  // will be the output digests from the first remote-execution run.
   map<string, string> output_file_digests = 18;
 
   // Output directory digests.
@@ -197,11 +167,11 @@ message Verification {
 
     // WARNING: Deprecated. Use remote_digests instead.
     // The digest given by remote execution (or cache), if exists.
-    string remote_digest = 2 [deprecated=true];
+    string remote_digest = 2 [deprecated = true];
 
     // WARNING: Deprecated. Use local_digests instead.
     // The digest produced locally, if exists.
-    string local_digest = 3 [deprecated=true];
+    string local_digest = 3 [deprecated = true];
 
     // Determines if the action inherently non-deterministic.
     bool non_deterministic = 4;
@@ -215,20 +185,13 @@ message Verification {
 
     // Lists the various output digests we got from multiple local reruns
     repeated string local_digests = 7;
-
-    // If true, the mismatch is considered expected/known thus can be ignored.
-    bool ignored = 8;
   }
 
   // Any SHA mismatches in the action.
   repeated Mismatch mismatches = 1;
 
-  // The number of overall mismatches. This includes both ignored and
-  // non-ignored mismatches
+  // The number of overall mismatches.
   int32 total_mismatches = 2;
-
-  // The number of ignored mismatches.
-  int32 total_ignored_mismatches = 4;
 
   // The number of digests verified.
   int64 total_verified = 3;
