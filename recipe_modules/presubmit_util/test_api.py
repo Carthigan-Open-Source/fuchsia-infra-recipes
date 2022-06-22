@@ -17,8 +17,8 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
     def create_cl(self, step_name, test_data):
         return self.step_data(step_name, self.m.json.output(test_data))
 
-    def trigger_cq(self, success=True):
-        return self.step_data("trigger CQ+1", retcode=0 if success else 1)
+    def wait_for_cq(self, success=True):
+        return self.step_data("wait for CQ", self.m.json.output(success))
 
     def trigger_tryjobs(self, step_name, tryjob_msgs):
         responses = [dict(schedule_build=m) for m in tryjob_msgs]

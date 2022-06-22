@@ -102,12 +102,13 @@ def GenTests(api):
     yield (
         api.status_check.test("package_overrides")
         + create_cl_test_data
+        + api.presubmit_util.wait_for_cq()
         + api.properties(use_package_overrides=True)
     )
     yield (
         api.status_check.test("failed_cq", status="failure")
         + create_cl_test_data
-        + api.presubmit_util.trigger_cq(success=False)
+        + api.presubmit_util.wait_for_cq(success=False)
     )
     yield (
         api.status_check.test("failed_tryjobs", status="failure")

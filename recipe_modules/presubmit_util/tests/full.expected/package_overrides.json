@@ -127,12 +127,30 @@
       "infra/test",
       "-change-num",
       "123456",
-      "-wait",
-      "-timeout",
-      "1800s",
       "-dryrun"
     ],
     "name": "trigger CQ+1"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cl-util/version%3Apinned-version/cl-util",
+      "wait-for-cq",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-change-num",
+      "123456",
+      "-timeout",
+      "1800s",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "wait for CQ",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@true@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
   },
   {
     "cmd": [

@@ -94,7 +94,13 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     options,
                     change_num=change_num,
                 )
-            if options.tryjobs:
+            if not bool(options.tryjobs):
+                self._wait_for_cq(
+                    "wait for CQ",
+                    options,
+                    change_num=change_num,
+                )
+            else:
                 # Give tryjobs time to start after applying CQ label.
                 # This is only required in the case that we used CQ to trigger
                 # tryjobs, not when we have triggered the tryjobs explicitly.
@@ -152,7 +158,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         options,
         change_num,
     ):
-        """Trigger dryrun on a CL and optionally wait for completion.
+        """Trigger dryrun on a CL.
 
         Args:
           step_name (str): Name of the step.
@@ -162,16 +168,44 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         args = [
             "-change-num",
             change_num,
+            "-dryrun",
         ]
-        # If we're collecting tryjobs, don't wait on CQ to complete.
-        if not bool(options.tryjobs):
-            args += [
-                "-wait",
-                "-timeout",
-                "%ds" % options.timeout_secs,
-            ]
-        args.append("-dryrun")
         self._run(step_name, options, "trigger-cq", args)
+
+    def _wait_for_cq(
+        self,
+        step_name,
+        options,
+        change_num,
+    ):
+        """Wait on a CQ attempt for completion and get its status.
+
+        Args:
+          step_name (str): Name of the step.
+          options (presubmit_util.Options): Presubmit options.
+          change_num (int): Gerrit change number.
+        """
+        args = [
+            "-change-num",
+            change_num,
+            "-timeout",
+            "%ds" % options.timeout_secs,
+            "-json-output",
+            self.m.json.output(),
+        ]
+        step = self._run(step_name, options, "wait-for-cq", args)
+        passed = step.json.output
+        if not passed:
+            gerrit_link = "https://%s/c/%s/+/%d" % (
+                options.gerrit_host,
+                options.gerrit_project,
+                change_num,
+            )
+            self.m.step.empty(
+                "CQ attempt failed",
+                status="FAILURE",
+                step_text="CQ attempt failed. See [gerrit UI](%s)" % gerrit_link,
+            )
 
     def _abandon_cl(self, step_name, options, change_num):
         """Abandon a CL.
