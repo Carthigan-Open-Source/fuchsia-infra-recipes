@@ -414,15 +414,17 @@ def RunSteps(api, props):
             unauthenticated_url=True,
         )
 
-        # Relocate the image build outputs into a well-known location based on
-        # sdk_id.
-        relocate_artifacts(
-            api,
-            [b.build_proto for b in image_builds.values()],
-            props.companion_images,
-            sdk_id,
-            props.gcs_bucket,
-        )
+        # Relocate the image build outputs into a well-known layout based on
+        # SDK ID. This layout is only expected for SDK releases and should not
+        # be used in any other context.
+        if props.is_release_version:
+            relocate_artifacts(
+                api,
+                [b.build_proto for b in image_builds.values()],
+                props.companion_images,
+                sdk_id,
+                props.gcs_bucket,
+            )
 
     # Publish the core and GN SDK.
     #
