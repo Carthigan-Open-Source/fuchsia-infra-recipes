@@ -414,10 +414,11 @@ def RunSteps(api, props):
             unauthenticated_url=True,
         )
 
-        # Relocate the image build outputs into a well-known layout based on
-        # SDK ID. This layout is only expected for SDK releases and should not
-        # be used in any other context.
-        if props.is_release_version:
+        if props.relocate_image_archives:
+            # Relocate the image archives into a well-known layout based on
+            # SDK ID. Requires that the (deprecated) archives are published to
+            # GCS. Unfortunately they are still required by some downstream
+            # users.
             relocate_artifacts(
                 api,
                 [b.build_proto for b in image_builds.values()],
@@ -957,6 +958,7 @@ def GenTests(api):
         + properties(
             is_release_version=True,
             companion_images=companion_images,
+            relocate_image_archives=True,
             ref_settings=ref_settings,
         )
         + ci_subbuilds
@@ -971,6 +973,7 @@ def GenTests(api):
         + properties(
             is_release_version=True,
             companion_images=companion_images,
+            relocate_image_archives=True,
             ref_settings=ref_settings,
         )
         + ci_subbuilds

@@ -92,4 +92,7 @@ message InputProperties {
 
   // External testing options.
   recipe_modules.fuchsia.fxt.Options fxt_options = 14;
+
+  // Whether to relocate image archives.
+  bool relocate_image_archives = 15;
 }
