@@ -5,9 +5,8 @@
 
 import functools
 
-from recipe_engine.config import ConfigGroup, ConfigList, List, Single
 from recipe_engine.post_process import MustRun
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.tricium.tricium import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -28,39 +27,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use", default=None),
-    "remote": Property(kind=str, help="Manifest project remote", default=None),
-    "analyses": Property(kind=List(str), help="Analyzers to run", default=()),
-    "luci_analyzers": Property(
-        kind=List(str),
-        help=(
-            "Names of 'legacy' analyzers to run from the recipe engine's tricium "
-            "recipe module"
-        ),
-        default=(),
-    ),
-    "cipd_packages": Property(
-        help="CIPD packages containing necessary binaries.",
-        kind=ConfigList(
-            lambda: ConfigGroup(
-                name=Single(str),
-                version=Single(str),
-                # Language subdirectory (e.g. clang) in which to put the
-                # package. The Tricium modules assume a Fuchsia prebuilts-like
-                # layout.
-                subdir=Single(str),
-            )
-        ),
-        default=(),
-    ),
-    "fint_params_path": Property(
-        kind=str, help="Path to a fint params file", default=None
-    ),
-    "incremental_build": Property(
-        kind=bool, help="Whether or not to build incrementally.", default=False
-    ),
-}
+PROPERTIES = InputProperties
 
 # We'll skip running checks on any files for which this git attribute is
 # explicitly unset. We *will* run checks on all files for which this attribute
@@ -68,36 +35,27 @@ PROPERTIES = {
 TRICIUM_GIT_ATTR = "tricium"
 
 
-def RunSteps(
-    api,
-    manifest,
-    remote,
-    analyses,
-    luci_analyzers,
-    cipd_packages,
-    fint_params_path,
-    incremental_build,
-):
+def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
-        manifest=manifest,
-        remote=remote,
+        manifest=props.manifest,
+        remote=props.remote,
         # Tricium should always be triggered on CLs that affect projects in
         # the checkout, so we shouldn't skip patching any CLs.
         skip_patch_projects=(),
-        use_incremental_cache=incremental_build,
+        use_incremental_cache=props.incremental_build,
     )
 
     project_name = api.buildbucket.build.input.gerrit_changes[0].project
 
     # If specified, download CIPD packages.
-    if cipd_packages:
+    if props.cipd_packages:
         with api.step.nest("ensure_packages"):
             with api.context(infra_steps=True):
                 cipd_dir = checkout.root_dir.join("cipd")
                 pkgs = api.cipd.EnsureFile()
-                for package in cipd_packages:
+                for package in props.cipd_packages:
                     pkgs.add_package(
-                        package["name"], package["version"], subdir=package["subdir"]
+                        package.name, package.version, subdir=package.subdir
                     )
                 api.cipd.ensure(cipd_dir, pkgs)
                 platform = "%s-%s" % (
@@ -125,11 +83,11 @@ def RunSteps(
 
     api.tricium_analyze.check_commit_message()
 
-    if fint_params_path:
+    if props.fint_params_path:
         api.tricium_analyze.build_results = api.build.with_options(
             checkout=checkout,
-            fint_params_path=fint_params_path,
-            incremental=incremental_build,
+            fint_params_path=props.fint_params_path,
+            incremental=props.incremental_build,
         )
 
     with api.context(cwd=project_dir):
@@ -152,8 +110,8 @@ def RunSteps(
         api.tricium_analyze.checkout = checkout
         api.tricium_analyze(
             paths,
-            enabled_analyzers=analyses,
-            enabled_luci_analyzers=luci_analyzers,
+            enabled_analyzers=props.analyses,
+            enabled_luci_analyzers=props.luci_analyzers,
         )
 
 
