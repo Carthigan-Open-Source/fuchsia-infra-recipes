@@ -84,8 +84,11 @@ def check_gn_formatting(api, checkout, gn_tool):
         StepFailure: One or more GN files are not formatted properly.
     """
     with api.step.nest("gn format"):
-        # On try jobs, only check the modified files. On CI, check them all.
-        if api.buildbucket_util.is_tryjob:
+        # On try jobs, only check the modified files (with the exception of
+        # integration changes, which may be GN rolls that could result in some
+        # existing files being considered unformatted). On CI, always check all
+        # files.
+        if api.buildbucket_util.is_tryjob and not checkout.contains_integration_patch:
             files = checkout.changed_files(
                 test_data=["bar/BUILD.gn", "foo.cc", "third_party/foo/BUILD.gn"],
                 deleted=False,
