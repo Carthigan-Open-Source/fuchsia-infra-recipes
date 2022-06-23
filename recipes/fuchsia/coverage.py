@@ -20,6 +20,8 @@ It collects the test results from all the coverage builders and generates a
 coverage report based on the coverage data.
 """
 
+import functools
+
 from recipe_engine.config import Dict, List
 from recipe_engine.recipe_api import Property
 
@@ -142,7 +144,7 @@ def _download_artifact(api, artifact_name, bid, errors):
             artifact_name,
             local_path,
         )
-    except:
+    except Exception:
         local_path = None
         errors.append("%s not found from build %s" % (artifact_name, bid))
     return local_path
@@ -252,9 +254,9 @@ def process_coverage(
     build_dir,
     absolute_coverage_args,
     covargs_inputs_tree,
-    instrumentation_files=[],
-    build_ids_to_labels={},
-    malformed_tests_allowlist=[],
+    instrumentation_files,
+    build_ids_to_labels,
+    malformed_tests_allowlist,
     fidl_api_mapping_list=None,
     plasa_list=None,
     use_authenticated_url=False,
@@ -431,17 +433,18 @@ def process_coverage(
                 )
                 split_files.append(tmp)
 
-        def do_upload_absolute():
-            upload_absolute(
-                api,
-                coverage_file,
-                absolute_coverage_args,
-                build_dir,
-                gitiles_commit,
-            )
-
         for coverage_file in split_files:
-            api.utils.retry(do_upload_absolute, max_attempts=3)
+            api.utils.retry(
+                functools.partial(
+                    upload_absolute,
+                    api,
+                    coverage_file,
+                    absolute_coverage_args,
+                    build_dir,
+                    gitiles_commit,
+                ),
+                max_attempts=3,
+            )
 
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
@@ -758,7 +761,7 @@ def RunSteps(
         for result in results:
             if not result.success:
                 continue
-            with api.step.nest("process result for %s" % result.name) as presentation:
+            with api.step.nest("process result for %s" % result.name):
                 results_dir = api.testing.extract_test_results(
                     step_name="extract",
                     task_result=result,
