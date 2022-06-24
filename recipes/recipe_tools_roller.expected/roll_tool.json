@@ -621,7 +621,7 @@
       "/path/to/tmp/json",
       "glob",
       "[START_DIR]/fuchsia-infra-recipes/recipe_modules",
-      "*/resources/**/tool_manifest.json"
+      "*/*resources/**/tool_manifest.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -636,17 +636,46 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "find tool manifests",
+    "name": "find module tool manifests",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_a/resources/tool_manifest.json@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_b/resources/tool_manifest.json@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_c/resources/tool_manifest.json@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/fuchsia-infra-recipes/recipes",
+      "**/*.resources/**/tool_manifest.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "find recipe tool manifests",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia-infra-recipes/recipes/foo/resources/tool_manifest.json@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "read module_a/resources/tool_manifest"
+    "name": "read recipe_modules/module_a/resources/tool_manifest"
   },
   {
     "cmd": [
@@ -672,7 +701,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read module_a/resources/tool_manifest.read manifest",
+    "name": "read recipe_modules/module_a/resources/tool_manifest.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -684,7 +713,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure module_a/resources/tool_manifest is latest"
+    "name": "ensure recipe_modules/module_a/resources/tool_manifest is latest"
   },
   {
     "cmd": [
@@ -708,7 +737,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure module_a/resources/tool_manifest is latest.cipd describe path/to/tool",
+    "name": "ensure recipe_modules/module_a/resources/tool_manifest is latest.cipd describe path/to/tool",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -761,7 +790,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure module_a/resources/tool_manifest is latest.cipd describe path/to/tool (2)",
+    "name": "ensure recipe_modules/module_a/resources/tool_manifest is latest.cipd describe path/to/tool (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -794,7 +823,7 @@
   },
   {
     "cmd": [],
-    "name": "read module_b/resources/tool_manifest"
+    "name": "read recipe_modules/module_b/resources/tool_manifest"
   },
   {
     "cmd": [
@@ -820,7 +849,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read module_b/resources/tool_manifest.read manifest",
+    "name": "read recipe_modules/module_b/resources/tool_manifest.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -832,7 +861,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure module_b/resources/tool_manifest is latest"
+    "name": "ensure recipe_modules/module_b/resources/tool_manifest is latest"
   },
   {
     "cmd": [
@@ -856,7 +885,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure module_b/resources/tool_manifest is latest.cipd describe path/to/tool",
+    "name": "ensure recipe_modules/module_b/resources/tool_manifest is latest.cipd describe path/to/tool",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -909,7 +938,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure module_b/resources/tool_manifest is latest.cipd describe path/to/tool (2)",
+    "name": "ensure recipe_modules/module_b/resources/tool_manifest is latest.cipd describe path/to/tool (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -964,7 +993,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure module_b/resources/tool_manifest is latest.write manifest",
+    "name": "ensure recipe_modules/module_b/resources/tool_manifest is latest.write manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -976,7 +1005,7 @@
   },
   {
     "cmd": [],
-    "name": "read module_c/resources/tool_manifest",
+    "name": "read recipes/foo/resources/tool_manifest",
     "~followup_annotations": [
       "@@@STEP_TEXT@autoroll disabled by manifest@@@"
     ]
@@ -989,7 +1018,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia-infra-recipes/recipe_modules/module_c/resources/tool_manifest.json",
+      "[START_DIR]/fuchsia-infra-recipes/recipes/foo/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -1005,7 +1034,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read module_c/resources/tool_manifest.read manifest",
+    "name": "read recipes/foo/resources/tool_manifest.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",

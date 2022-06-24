@@ -30,11 +30,16 @@ def RunSteps(api, props):
     checkout_root, _ = api.git_checkout(repo=props.remote)
 
     # Find all tool manifests.
-    modules_dir = checkout_root.join("recipe_modules")
-    tool_manifest_paths = api.file.glob_paths(
-        "find tool manifests",
-        modules_dir,
-        "*/resources/**/tool_manifest.json",
+    tool_manifest_paths = []
+    tool_manifest_paths += api.file.glob_paths(
+        "find module tool manifests",
+        checkout_root.join("recipe_modules"),
+        "*/*resources/**/tool_manifest.json",
+    )
+    tool_manifest_paths += api.file.glob_paths(
+        "find recipe tool manifests",
+        checkout_root.join("recipes"),
+        "**/*.resources/**/tool_manifest.json",
     )
 
     updated_tools = []
@@ -42,10 +47,11 @@ def RunSteps(api, props):
     # Ensure all tool manifests match the target ref.
     for tool_manifest_path in tool_manifest_paths:
         # Get relpath with a stripped extension for a unique and valid step
-        # name, which will look like "module/resource/tool_manifest".
+        # name, which will look like
+        # "recipe_modules/module/resource/tool_manifest".
         tool_manifest_relpath = api.path.relpath(
             api.path.splitext(tool_manifest_path)[0],
-            modules_dir,
+            checkout_root,
         )
         with api.step.nest("read %s" % tool_manifest_relpath) as presentation:
             tool_metadata = api.ensure_tool.get_tool_metadata(
@@ -102,18 +108,24 @@ def GenTests(api):
         remote="https://fuchsia.googlesource.com/infra/recipes",
     )
     tool_manifests = api.step_data(
-        "find tool manifests",
+        "find module tool manifests",
         api.file.glob_paths(
             [
                 "module_a/resources/tool_manifest.json",
                 "module_b/resources/tool_manifest.json",
-                "module_c/resources/tool_manifest.json",
+            ]
+        ),
+    ) + api.step_data(
+        "find recipe tool manifests",
+        api.file.glob_paths(
+            [
+                "foo/resources/tool_manifest.json",
             ]
         ),
     )
     # module_a should not roll.
     describe_current_a = api.step_data(
-        "ensure module_a/resources/tool_manifest is latest.cipd describe path/to/tool",
+        "ensure recipe_modules/module_a/resources/tool_manifest is latest.cipd describe path/to/tool",
         api.cipd.example_describe(
             package_name="path/to/tool",
             version="version:pinned-version",
@@ -121,7 +133,7 @@ def GenTests(api):
         ),
     )
     describe_target_a = api.step_data(
-        "ensure module_a/resources/tool_manifest is latest.cipd describe path/to/tool (2)",
+        "ensure recipe_modules/module_a/resources/tool_manifest is latest.cipd describe path/to/tool (2)",
         api.cipd.example_describe(
             package_name="path/to/tool",
             version="version:pinned-version",
@@ -130,7 +142,7 @@ def GenTests(api):
     )
     # module_b should roll.
     describe_current_b = api.step_data(
-        "ensure module_b/resources/tool_manifest is latest.cipd describe path/to/tool",
+        "ensure recipe_modules/module_b/resources/tool_manifest is latest.cipd describe path/to/tool",
         api.cipd.example_describe(
             package_name="path/to/tool",
             version="version:pinned-version",
@@ -138,15 +150,15 @@ def GenTests(api):
         ),
     )
     describe_target_b = api.step_data(
-        "ensure module_b/resources/tool_manifest is latest.cipd describe path/to/tool (2)",
+        "ensure recipe_modules/module_b/resources/tool_manifest is latest.cipd describe path/to/tool (2)",
         api.cipd.example_describe(
             package_name="path/to/tool",
             version="version:new-version-to-pin",
             test_data_tags=["version:new-version-to-pin"],
         ),
     )
-    read_manifest_c = api.step_data(
-        "read module_c/resources/tool_manifest.read manifest",
+    read_manifest_foo = api.step_data(
+        "read recipes/foo/resources/tool_manifest.read manifest",
         api.file.read_proto(
             ToolMetadata(
                 path="path/to/tool",
@@ -163,6 +175,6 @@ def GenTests(api):
         + describe_target_a
         + describe_current_b
         + describe_target_b
-        + read_manifest_c
+        + read_manifest_foo
         + api.auto_roller.success()
     )
