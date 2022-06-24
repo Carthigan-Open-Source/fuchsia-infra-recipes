@@ -22,14 +22,12 @@ coverage report based on the coverage data.
 
 import functools
 
-from recipe_engine.config import Dict, List
-from recipe_engine.recipe_api import Property
-
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.coverage import CoverageCollectionType
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
+from PB.recipes.fuchsia.fuchsia.coverage import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
@@ -57,50 +55,7 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "fint_params_path": Property(
-        kind=str,
-        help="Path to a fint params file",
-        default=None,
-    ),
-    "artifact_gcs_bucket": Property(
-        kind=str,
-        help="GCS bucket to upload build artifacts to",
-        default=None,
-    ),
-    "coverage_builders": Property(
-        kind=Dict(),
-        help="The map of builders to process coverage on and the filetypes they collect coverage for",
-        default=None,
-    ),
-    "absolute_coverage_args": Property(
-        kind=Dict(),
-        help="Extra args to pass to the absolute coverage uploader tool",
-        default=None,
-    ),
-    "affected_tests_only": Property(
-        kind=bool,
-        help="Whether to only run affected tests",
-        default=False,
-    ),
-    "child_build_ids": Property(
-        kind=List(str),
-        help="A list of child build ids to process coverage on instead of launching new coverage builders",
-        default=None,
-    ),
-    "collect_absolute": Property(
-        kind=bool,
-        help="Whether to launch all coverage_builders and collect the absolute coverage report regardless of changed filetype",
-        default=False,
-    ),
-    "use_authenticated_url": Property(
-        kind=bool,
-        help="Whether to use the authenticated URL for viewing the HTML report in GCS",
-        default=False,
-    ),
-}
+PROPERTIES = InputProperties
 
 # The property name for the list of test task ids run by a fuchsia builder.
 TASK_IDS_PROPERTY = "test-swarming-task-ids"
@@ -226,8 +181,8 @@ def upload_absolute(
     cmd = [
         tool_path,
         "--absolute_coverage_service_env=prod",
-        "--host=%s" % absolute_coverage_args["host"],
-        "--project=%s" % absolute_coverage_args["project"],
+        "--host=%s" % absolute_coverage_args.host,
+        "--project=%s" % absolute_coverage_args.project,
         "--ref=%s" % gitiles_commit.ref,
         "--uploader_name=%s" % api.buildbucket.build.builder.builder,
         "--uploader_id=%s" % api.buildbucket_util.id,
@@ -583,28 +538,18 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
     ]
 
 
-def RunSteps(
-    api,
-    manifest,
-    remote,
-    fint_params_path,
-    coverage_builders,
-    absolute_coverage_args,
-    affected_tests_only,
-    artifact_gcs_bucket,
-    child_build_ids,
-    collect_absolute,
-    use_authenticated_url,
-):
+def RunSteps(api, props):
     # Collect non-fatal errors here to return at the end.
     errors = []
 
-    if not child_build_ids:
+    if not props.child_build_ids:
         with api.step.nest("get builders to launch") as pres:
             # For CTS coverage, we don't care about the changed files and always
             # want to launch the coverage builders.
-            launch_all = collect_absolute or _is_cts_coverage(api)
-            builder_names = builders_by_filetype(api, coverage_builders, launch_all)
+            launch_all = props.collect_absolute or _is_cts_coverage(api)
+            builder_names = builders_by_filetype(
+                api, props.coverage_builders, launch_all
+            )
             if not builder_names:
                 pres.step_text = "no builders collect coverage for the changed files"
                 return
@@ -612,26 +557,28 @@ def RunSteps(
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
 
-    build_ids = child_build_ids
-    if not child_build_ids:
+    build_ids = props.child_build_ids
+    if not props.child_build_ids:
         build_ids = _get_builds(
             api,
             builder_names,
-            affected_tests_only=affected_tests_only,
-            collect_absolute=collect_absolute,
+            affected_tests_only=props.affected_tests_only,
+            collect_absolute=props.collect_absolute,
         )
     assert build_ids, "failed to get builds"
 
-    checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest, remote=props.remote
+    )
 
     # Need to run api.build.gen() to generate the tool_paths.json to access the
     # llvm tools and to generate the profile source list for cts coverage.
     gn_results = api.build.gen(
         checkout=checkout,
-        fint_params_path=fint_params_path,
+        fint_params_path=props.fint_params_path,
     )
 
-    instrumentation_files = [] if collect_absolute else checkout.changed_files()
+    instrumentation_files = [] if props.collect_absolute else checkout.changed_files()
     if _is_cts_coverage(api):
         profile_source_list = api.file.read_json(
             "read profile source list",
@@ -644,13 +591,15 @@ def RunSteps(
         instrumentation_files = [checkout.root_dir.join(f) for f in profile_source_list]
 
     launched_by_led = None
-    if child_build_ids:
+    if props.child_build_ids:
         # Try to determine whether the build_ids are buildbucket build ids or
         # led swarming task ids. Buildbucket build ids are only composed of
         # digits, but swarming task ids can contain letters as well. This will
         # not work in the case that the build_ids happen to all be swarming task
         # ids with only digits, but it should be good enough in most cases.
-        launched_by_led = any(not build_id.isdigit() for build_id in child_build_ids)
+        launched_by_led = any(
+            not build_id.isdigit() for build_id in props.child_build_ids
+        )
     builds = _collect_builds(api, build_ids, launched_by_led)
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
@@ -741,13 +690,13 @@ def RunSteps(
         )
 
     # Configure context of uploaded artifacts to get debug_symbol url.
-    api.artifacts.gcs_bucket = artifact_gcs_bucket
+    api.artifacts.gcs_bucket = props.artifact_gcs_bucket
     summary_files = {CLANG_TYPE: [], RUST_TYPE: []}
     covargs_inputs_tree = api.cas_util.tree(api.path.mkdtemp("covargs_inputs"))
     for build in builds:
         builder = build.builder.builder
         version_type = CLANG_TYPE
-        if ".rs" in coverage_builders[builder]:
+        if ".rs" in props.coverage_builders[builder]:
             version_type = RUST_TYPE
         task_ids = _get_output_property(build, TASK_IDS_PROPERTY)
         if not task_ids:
@@ -798,16 +747,16 @@ def RunSteps(
                     RUST_TYPE: gn_results.tool("llvm-profdata-rust"),
                 },
                 llvm_cov=gn_results.tool("llvm-cov"),
-                gcs_bucket=artifact_gcs_bucket,
+                gcs_bucket=props.artifact_gcs_bucket,
                 build_dir=build_dir,
-                absolute_coverage_args=absolute_coverage_args,
+                absolute_coverage_args=props.absolute_coverage_args,
                 covargs_inputs_tree=covargs_inputs_tree,
                 instrumentation_files=instrumentation_files,
                 build_ids_to_labels=build_ids_to_labels,
                 malformed_tests_allowlist=malformed_tests_allowlist,
                 fidl_api_mapping_list=fidl_api_mapping_list,
                 plasa_list=plasa_list,
-                use_authenticated_url=use_authenticated_url,
+                use_authenticated_url=props.use_authenticated_url,
             )
         except Exception as e:
             errors.append(str(e))
