@@ -14,9 +14,9 @@
 
 syntax = "proto3";
 
-package cq.config;
+package cv.config;
 
-option go_package = "go.chromium.org/luci/cv/api/config/v2;config";
+option go_package = "go.chromium.org/luci/cv/api/config/v2;cfgpb";
 
 import "google/protobuf/duration.proto";
 
@@ -26,20 +26,37 @@ option (luci.file_metadata) = {
   doc_url: "https://luci-config.appspot.com/schemas/projects:commit-queue.cfg";
 };
 
+
 // This message describes a CQ configuration.
 //
 // The config file commit-queue.cfg should be stored in the config directory of
 // your project, alongside cr-buildbucket.cfg.
+//
+// Pro-tip: a command line tool exists to validate a locally generated .cfg
+// file and verify that it matches arbitrary given CLs as expected.
+// See https://chromium.googlesource.com/infra/luci/luci-go/+/refs/heads/main/cv/#luci-cv-command-line-utils
 message Config {
-  // Optional. If present, the CQ will refrain from processing any CLs,
-  // on which CQ was triggered after the specified time.
-  //
-  // This is an UTC RFC3339 (stiptime(tm)) string representing the time.
-  // For example, "2017-12-23T15:47:58Z", where Z is required.
-  string draining_start_time = 1;
+  // Deprecated. Ignored. Do not use.
+  // See also https://crbug.com/1208569 to implement an alternative.
+  string draining_start_time = 1 [deprecated = true];
 
-  // Optional and deprecated.
-  // URL of the CQ status app to push updates to.
+  // Optional.
+  //
+  // Originally, this was used to specify the URL of the CQ status app where
+  // users have access to their Run details. Currently, with the migration
+  // from CQ to LUCI CV, this field no longer serves as the same meaning,
+  // but is used to decide the visibility of the Run details via LUCI CV UI at
+  // https://luci-change-verifier.appspot.com/ui/recents
+  //
+  // This field accepts the following values:
+  //   * "chromium-cq-status.appspot.com": all Runs in this Project are public.
+  //   * "internal-cq-status.appspot.com": all Runs in this Project are visible
+  //     to Googler only.
+  //
+  // Note that the Run details page contains the name of the builders launched
+  // to verify CL(s). Therefore, if this Project launches internal builders for
+  // public repos and the builder names are confidential, please don't
+  // use public host.
   string cq_status_host = 2 [deprecated = true];
 
   // Optional options for how CLs should be submitted.
@@ -48,58 +65,16 @@ message Config {
   // At least 1 ConfigGroup is required.
   repeated ConfigGroup config_groups = 4;
 
-  // DO NOT USE.
+  // Deprecated. Ignored. Do not use.
   Toggle project_scoped_account = 5 [deprecated = true];
-}
-
-// SubmitOptions control how CQ submits CLs.
-message SubmitOptions {
-  // Optional. Maximum number of successful CQ attempts completed by submitting
-  // corresponding Gerrit CL(s) before waiting burst_delay.
-  //
-  // This feature today applies to all attempts processed by this CQ, across all
-  // config_groups.
-  //
-  // Must be >0 to take effect. Requires burst_delay to be set, too.
-  int32 max_burst = 1;
-
-  // Optional. Delay between bursts of submissions of CQ attempts.
-  // See max_burst for more info.
-  //
-  // Must be >0 to take effect. Requires max_burst to be set, too.
-  google.protobuf.Duration burst_delay = 2;
-}
-
-
-// A boolean with an "unset" default value.
-enum Toggle {
-  UNSET = 0;
-  YES = 1;
-  NO = 2;
-}
-
-
-// Determines how visible the results of a build for this builder are in Gerrit
-// comments.
-//
-// This doesn't affect the buildbucket plugin (green/red chips).
-enum CommentLevel {
-  // Currently default to full visibility.
-  COMMENT_LEVEL_UNSET = 0;
-  // The CQ reports the summary markdown and a link to the buildbucket build id
-  // in Milo with the builder name in the URL in a Gerrit comment.
-  COMMENT_LEVEL_FULL = 1;
-  // The CQ reports a generic "Build failed: https://ci.chromium.org/b/1234"
-  // with no summary markdown.
-  COMMENT_LEVEL_RESTRICTED = 2;
 }
 
 
 // ConfigGroup allows one to share single verifiers config across a set of
 // Gerrit repositories, which may be in different Gerrit installations.
-//
-// Next field number: 8
 message ConfigGroup {
+  // Next field number: 8.
+
   reserved 3; // allow_cq_depend.
 
   // The human- and machine-readable name (unique within this project) of this
@@ -175,15 +150,15 @@ message ConfigGroup {
   // Defines how to verify a CL before submitting it. Required.
   Verifiers verifiers = 2;
 
-  // EXPERIMENTAL! TODO(tandrii, crbug/966115): add better doc or remove.
-  //
   // If set, this ConfigGroup will be used if no other ConfigGroup matches.
   //
   // At most 1 config_group can be YES.
   //
-  // Example use is to define specific config_group for refs/heads/master,
+  // Example use is to define specific config_group for refs/heads/main,
   // and fallback one for refs/heads/* which will pick up all CLs on
-  // non-master branches.
+  // non-main branches.
+  //
+  // TODO(crbug/966115): provide a better solution.
   Toggle fallback = 5;
 
   // Optional. Additional run modes supported besides standard DRY_RUN and
@@ -193,7 +168,35 @@ message ConfigGroup {
   // mode for which triggering conditions are fulfilled. If there is no such
   // mode, CQ will fallback to standard DRY_RUN or FULL_RUN.
   repeated Mode additional_modes = 7;
+
+  // Per-user quota config.
+  //
+  // Runs triggered under this ConfigGroup will be affected by the per-user
+  // quota configs, if there is a QuotaPolicy applicable to a given user.
+  //
+  // If not specified, no quota policy will be enforced.
+  UserQuotaConfig user_quota_config = 8;
 }
+
+
+// SubmitOptions control how CQ submits CLs.
+message SubmitOptions {
+  // Optional. Maximum number of successful CQ attempts completed by submitting
+  // corresponding Gerrit CL(s) before waiting burst_delay.
+  //
+  // This feature today applies to all attempts processed by this CQ, across all
+  // config_groups.
+  //
+  // Must be >0 to take effect. Requires burst_delay to be set, too.
+  int32 max_burst = 1;
+
+  // Optional. Delay between bursts of submissions of CQ attempts.
+  // See max_burst for more info.
+  //
+  // Must be >0 to take effect. Requires max_burst to be set, too.
+  google.protobuf.Duration burst_delay = 2;
+}
+
 
 // Mode defines a CQ Run mode and how it can be triggered.
 message Mode {
@@ -255,8 +258,7 @@ message Mode {
 // can be used to CLs in the right order.
 //
 // WARNING: When submitting CLs, CQ can not do so atomically (all submitted or
-// none submitted) because Gerrit doesn't support this even for the same repo &
-// target_ref.
+// none submitted) because Gerrit doesn't support this even for the same repo.
 message CombineCLs {
   // Roughly, how long CQ waits for CQ to be triggered on each of the related
   // CLs.
@@ -277,6 +279,7 @@ message CombineCLs {
   // it (i.e., before it triggers first tryjob).
   google.protobuf.Duration stabilization_delay = 1;
 }
+
 
 // Verifiers are various types of checks that a Commit Queue performs on a CL.
 // All verifiers must pass in order for a CL to be submitted. Configuration file
@@ -368,12 +371,13 @@ message Verifiers {
 
   // Tryjob configures builders which CQ may trigger and/or use to verify CL(s).
   message Tryjob {
-    // Next field number: 4
+    // Next field number: 15
 
     // Builders on which tryjobs should be triggered.
     //
     // CQ won't allow adding any builder via `CQ-Include-Trybots:` in CL
-    // description except those in this list.
+    // description except those in this list (including the equivalent
+    // builders).
     repeated Builder builders = 1;
 
     // Optional, defaulting to no retries whatsoever.
@@ -405,6 +409,7 @@ message Verifiers {
       //
       // Not combinable with:
       //   * location_regexp[_exclude]
+      //   * location_filters
       //   * experiment_percentage
       //   * triggered_by
       bool includable_only = 9;
@@ -485,8 +490,8 @@ message Verifiers {
       // experimental. It is only triggered on a given percentage of the CLs
       // and the outcome does not affect the decision of whether a CL can land
       // or not. This is typically used to test new builders and estimate their
-      // capacity requirements.  May be combined with location_regexp and
-      // location_regexp_exclude.
+      // capacity requirements. May be combined with location_regexp and
+      // location_regexp_exclude or location_filters.
       float experiment_percentage = 4;
 
       // Optionally specified alternative builder for CQ to choose instead.
@@ -494,18 +499,24 @@ message Verifiers {
       // required based purely on given CL and CL's owner and **regardless** of
       // the possibly already completed tryjobs.
       //
-      // Note: none of the equivalent builders should be part of triggered_by
-      // chain, although CQ may eventually relax this requirement.
+      // Note:
+      //  * None of the equivalent builders should be part of triggered_by
+      //    chain, although CQ may eventually relax this requirement.
+      //  * The equivalent builders can be included using `CQ-Include-Trybots:`
+      //    footer. In this case, CQ will always try to trigger the equivalent
+      //    builders regardless of the equivalent percentage.
       EquivalentBuilder equivalent_to = 5;
 
       // Optional. Require this builder only if location_regexp matches a file
       // in this CL.
       //
+      // Replaced by location_filters. See crbug.com/1171945.
+      //
       // This means:
-      //   * If specified and no file in a CL matches any of the location_regexp,
-      //   then CQ will not care about this builder.
-      //   * If a file in a CL matches any location_regexp_exclude, then this file
-      //   won't be considered when matching location_regexp.
+      //   * If specified and no file in a CL matches any of the
+      //     location_regexp, then CQ will not care about this builder.
+      //   * If a file in a CL matches any location_regexp_exclude, then this
+      //     file won't be considered when matching location_regexp.
       //
       // If location_regexp is not specified (default), builder will be used
       // on all CLs.
@@ -523,7 +534,8 @@ message Verifiers {
       //
       // Touching a file means either adding, modifying or removing it.
       //
-      // These options currently can not be combined with the following other options:
+      // These options currently can not be combined with the following other
+      // options:
       //   * triggered_by
       //   * GerritCQAbility.allow_submit_with_open_deps
       // If you need to combine them, please talk to CQ owners.
@@ -545,8 +557,86 @@ message Verifiers {
       //     will match a CL which touches at least one file other than
       //     'one.txt' in any repository OR belongs to any other Gerrit server.
       //     Note, in this case location_regexp defaults to ".*".
-      repeated string location_regexp = 6;
-      repeated string location_regexp_exclude = 7;
+      repeated string location_regexp = 6 [deprecated = true];
+      repeated string location_regexp_exclude = 7 [deprecated = true];
+
+      // Optional. Require this builder only if a file in the CL is included
+      // by location_filters.
+      //
+      // location_filters is an ordered list of LocationFilter messages, where
+      // each message includes regular expressions for the matching Gerrit
+      // host, Gerrit project and file path, as well as a boolean field to
+      // specify whether the filter is an exclude filter or not.
+      //
+      // Files "in the CL" means all files touched, i.e. added, modified or
+      // deleted.
+      //
+      // The Gerrit host, Gerrit project and file path are matched against the
+      // respective patterns in the LocationFilter. The last LocationFilter
+      // that match all patterns (host, project, and path) determines whether
+      // the the file is considered included, i.e. if the last matching
+      // LocationFilter has exclude set to false, then it's included; else
+      // included.
+      //
+      // If none of the LocationFilters match, then the file is considered
+      // included if the first rule is an exclude rule; else the file is
+      // excluded.
+      //
+      // If host, project or path are empty, then they will match anything
+      // (".*") by default. The comparison is a full match; the pattern is
+      // implicitly anchored with "^" and "$", so there is no need add them.
+      // The syntax for regular expressions is Google's re2 syntax for regexp,
+      // documented here: https://github.com/google/re2/wiki/Syntax.
+      //
+      // If location_filters is non-empty, and no file in a CL is included by
+      // location_filters, then this builder will not be triggered. If
+      // location_filters is empty or not specified, then the builder will be
+      // triggered by default, subject to other conditions, e.g.
+      // mode_allowlist.
+      //
+      // These options currently can not be combined with the following other
+      // options:
+      //   * triggered_by
+      //   * GerritCQAbility.allow_submit_with_open_deps
+      // If you need to combine them, please talk to LUCI CV owners.
+      // (https://chromium.googlesource.com/infra/luci/luci-go/+/HEAD/cv/OWNERS)
+      //
+      // Examples:
+      //
+      //   location_filters: {path_regexp: "excluded/.+", exclude: true}
+      //   location_filters: {path_regexp: "excluded/exception", exclude: false}
+      //
+      //     Result: files outside of the "excluded" directory will be
+      //     included, and so will "excluded/exception" will, but other files
+      //     in the "excluded" directory will not match.
+      //
+      //   location_filters: {path_regexp: ".*", exclude: false} // include all by default
+      //   location_filters: {host_regexp: "example.com",
+      //                      project_regexp: "repo",
+      //                      exclude: true}
+      //   location_filters: {host_regexp: "example.com",
+      //                      project_regexp: "repo",
+      //                      path_regexp: "all/one.txt",
+      //                      exclude: false}
+      //
+      //     Result: files in the specified host and repo will not be included,
+      //     except all/one.txt which will be included; files outside of the
+      //     given host/repo will be included.
+      message LocationFilter {
+        // Pattern to match Gerrit host. Does not include scheme, which is
+        // always assumed to be "https://".
+        string gerrit_host_regexp = 1;
+        // Pattern to match Gerrit project, e.g. "infra/luci/luci-go".
+        string gerrit_project_regexp = 2;
+        // Pattern to match file path. This is a relative path from repo root
+        // (no starting slash).
+        string path_regexp = 3;
+        // If exclude is true, then if this filter matches a file, the file is
+        // considered not included. (If all files are not included, then the
+        // builder is not triggered.)
+        bool exclude = 4;
+      }
+      repeated LocationFilter location_filters = 15;
 
       // If set, this builder will only be triggered if the CL owner (who first
       // uploaded the CL) is a member of at least one of these groups.
@@ -633,12 +723,92 @@ message Verifiers {
   }
 
   // CQLinter is for internal use in CQ.
+  //
+  // Deprecated. Do not use.
+  // TODO(crbug/1127991): Remove after migration off CQDaemon is completed.
   message CQLinter{}
 
   // Fake is for internal use in CQ.
+  //
+  // Deprecated. Do not use.
+  // TODO(crbug/1127991): Remove after migration off CQDaemon is completed.
   message Fake {
     string name = 1;
     string eventual_state = 2;
     int32 delay = 3;
   }
+}
+
+
+// Determines how visible the results of a build for this builder are in Gerrit
+// comments.
+//
+// This doesn't affect the buildbucket plugin (green/red chips).
+enum CommentLevel {
+  // Currently default to full visibility.
+  COMMENT_LEVEL_UNSET = 0;
+  // The CQ reports the summary markdown and a link to the buildbucket build id
+  // in Milo with the builder name in the URL in a Gerrit comment.
+  COMMENT_LEVEL_FULL = 1;
+  // The CQ reports a generic "Build failed: https://ci.chromium.org/b/1234"
+  // with no summary markdown.
+  COMMENT_LEVEL_RESTRICTED = 2;
+}
+
+
+// A boolean with an "unset" default value.
+enum Toggle {
+  UNSET = 0;
+  YES = 1;
+  NO = 2;
+}
+
+// QuotaPolicy specifies the quota policy limits.
+message QuotaPolicy {
+    oneof apply_to {
+      // Email of the Gerrit user to apply the quota policy to.
+      string user = 1;
+      // CrIA group to apply the quota policy to.
+      string cria_group = 2;
+    }
+    // Maximum number of active Runs allowed at any given moment.
+    //
+    // Active Run is a Run that has started but not ended yet.
+    int32 max_active_runs = 3;
+    // Maximum number of active Tryjobs allowed at any given moment.
+    //
+    // Active TryJob is a tryjob that CV has successfully launched, and has not
+    // ended yet from CV's point of view. Also, optional tryjobs, which are
+    // experimental tryjobs that were not explicitly requested via the git
+    // footer, are not counted as active tryjobs.
+    //
+    // Note that counting active tryjobs and launching tryjobs are not atomic
+    // operations. So, # of active tryjobs may not match # of the successfully
+    // launched tryjobs for a short period, but will match eventually.
+    int32 max_active_tryjobs = 4;
+}
+
+// UserQuotaConfig specifies per-user quota configs.
+message UserQuotaConfig {
+    // A list of QuotaPolicy(s) for Gerrit users.
+    //
+    // * Always pick the first matching QuotaPolicy
+    // If there are more than one applicable QuotaPolicy(s) for a given user,
+    // CV will pick the left-most applicable QuotaPolicy.
+    //
+    // * No QuotaPolicy, no quota enforcement.
+    // If there is no QuotaPolicy applicable to a given Gerrit user, no quota
+    // policy will be enforced, i.e., unlimited quota.
+    repeated QuotaPolicy policies = 2;
+    // Payer tells whose quotas should be consumed for the Run.
+    // If omitted, the CL owner pays the quota charges.
+    enum Payer {
+        // CL owner pays the charged amount.
+        PAYER_CL_OWNER = 0;
+        // Run triggerer, who is the first voter with a CQ label for the Run,
+        // pays the charged amount.
+        PAYER_RUN_TRIGGERER = 1;
+    }
+    Payer payer = 3;
+    bool include_optional = 4;
 }
