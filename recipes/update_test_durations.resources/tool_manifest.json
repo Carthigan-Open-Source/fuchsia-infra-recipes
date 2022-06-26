@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/update_test_durations/${platform}",
-  "version": "git_revision:ef4e0c9c99d6531cbebaa2df343dee58d05529e0"
+  "version": "git_revision:835fbc18f86ace8d4f6385555499f742ec80215d"
 }
