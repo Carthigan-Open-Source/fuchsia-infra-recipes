@@ -102,11 +102,11 @@ def GenTests(api):  # pylint: disable=invalid-name
         )
 
         if projects:
-            ret += api.recipe_testing.config(projects=projects)
+            ret += api.recipe_testing.options(projects=projects)
 
         if run_tests:
             ret += api.commit_queue.test_data(
-                "fuchsia", config_name=projects[0]["cq_config_name"]
+                "fuchsia", config_name=projects[0].cq_config_name
             ) + api.recipe_testing.affected_recipes_data(["none"])
         return ret
 

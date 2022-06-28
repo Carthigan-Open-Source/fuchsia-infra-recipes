@@ -10,6 +10,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.led.job import job as job_pb2
+from PB.recipe_modules.fuchsia.recipe_testing import options as options_pb2
 from recipe_engine import recipe_test_api
 
 ONE_DAY = int(datetime.timedelta(days=1).total_seconds())
@@ -24,19 +25,20 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         include_restricted=False,
         cq_config_name="commit-queue.cfg",
     ):
-        return {
-            "name": name,
-            "include_unrestricted": include_unrestricted,
-            "include_restricted": include_restricted,
-            "cq_config_name": cq_config_name,
-        }
+        return options_pb2.Project(
+            name=name,
+            include_unrestricted=include_unrestricted,
+            include_restricted=include_restricted,
+            cq_config_name=cq_config_name,
+        )
 
-    def config(self, projects=(), use_buildbucket=False):
+    def options(self, projects=(), use_buildbucket=False, **kwargs):
+        if not projects:
+            projects = [self.project()]
         return self.m.properties(
-            recipe_testing_options={
-                "projects": list(projects),
-                "use_buildbucket": use_buildbucket,
-            }
+            recipe_testing_options=options_pb2.Options(
+                projects=list(projects), use_buildbucket=use_buildbucket, **kwargs
+            )
         )
 
     def build_data(

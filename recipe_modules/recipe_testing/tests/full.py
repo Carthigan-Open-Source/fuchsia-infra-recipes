@@ -5,15 +5,14 @@
 
 import datetime
 
-import attr
-from recipe_engine.recipe_api import Property
+from PB.recipe_modules.fuchsia.recipe_testing.tests.full import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/commit_queue",
     "fuchsia/recipe_testing",
-    "fuchsia/status_check",
     "fuchsia/swarming_retry",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -22,33 +21,10 @@ DEPS = [
 ONE_DAY = int(datetime.timedelta(days=1).total_seconds())
 MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 
-
-PROPERTIES = {
-    "use_buildbucket": Property(
-        kind=bool,
-        help="Launch tryjobs through Buildbucket API instead of led",
-        default=False,
-    ),
-}
+PROPERTIES = InputProperties
 
 
-# TODO(fxbug.dev/88439) Use the proto object directly.
-@attr.s
-class Project(object):
-    name = attr.ib(default="fuchsia")
-    include_unrestricted = attr.ib(default=True)
-    include_restricted = attr.ib(default=False)
-    cq_config_name = attr.ib(default="commit-queue.cfg")
-
-
-# TODO(fxbug.dev/88439) Use the proto object directly.
-@attr.s
-class RecipeTestingOptions(object):
-    use_buildbucket = attr.ib(default=False)
-    projects = attr.ib(default=(Project(),))
-
-
-def RunSteps(api, use_buildbucket):  # pylint: disable=invalid-name
+def RunSteps(api, props):  # pylint: disable=invalid-name
     recipes_path = api.path["start_dir"].join("recipe_path")
 
     api.recipe_testing.run_lint(recipes_path, allowlist=r"allowed_module")
@@ -59,7 +35,7 @@ def RunSteps(api, use_buildbucket):  # pylint: disable=invalid-name
     api.recipe_testing.run_tests(
         recipes_path,
         selftest_cl,
-        RecipeTestingOptions(use_buildbucket=use_buildbucket),
+        props.recipe_testing_options,
         selftest_builder=selftest_builder,
     )
 
@@ -71,7 +47,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     project = "fuchsia"
 
     yield (
-        api.status_check.test("recursive_ls")
+        api.buildbucket_util.test("recursive_ls")
+        + api.recipe_testing.options()
         + api.commit_queue.test_data(project, "empty")
         + test.affected_recipes_data(
             affected_recipes=[],
@@ -80,7 +57,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.status_check.test("recipes_cfg")
+        api.buildbucket_util.test("recipes_cfg")
+        + api.recipe_testing.options()
         + api.commit_queue.test_data(project, "empty")
         + test.affected_recipes_data(
             affected_recipes=[],
@@ -90,7 +68,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.status_check.test("recipe_proto")
+        api.buildbucket_util.test("recipe_proto")
+        + api.recipe_testing.options()
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(
             affected_recipes=[],
@@ -99,7 +78,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.status_check.test("no_build_old_build_ignored_build")
+        api.buildbucket_util.test("no_build_old_build_ignored_build")
+        + api.recipe_testing.options()
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data(
@@ -117,7 +97,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.status_check.test("two_pass_one_skip")
+        api.buildbucket_util.test("two_pass_one_skip")
+        + api.recipe_testing.options()
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data("fuchsia/try/cobalt-x64-linux", "cobalt", skip=True)
@@ -134,7 +115,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.status_check.test("fuchsia_recipe_unaffected")
+        api.buildbucket_util.test("fuchsia_recipe_unaffected")
+        + api.recipe_testing.options()
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["qemu"])
         + test.build_data("fuchsia/try/cobalt-x64-linux", "cobalt", skip=True)
@@ -143,7 +125,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.status_check.test("recipes")
+        api.buildbucket_util.test("recipes")
+        + api.recipe_testing.options()
         + api.commit_queue.test_data(project, "recipes-only")
         + test.affected_recipes_data(["recipes"])
         + test.build_data("fuchsia/try/recipes", "recipes")
@@ -153,7 +136,7 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.status_check.test("with_buildbucket")
+        api.buildbucket_util.test("with_buildbucket")
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data(
@@ -173,25 +156,25 @@ def GenTests(api):  # pylint: disable=invalid-name
             using_led=False,
         )
         + test.existing_green_tryjobs(["fuchsia/try/core.arm64-release"])
-        + api.properties(use_buildbucket=True)
         # This line only affects coverage. It's sufficiently tested in other
         # modules that use this module.
-        + api.recipe_testing.config(
+        + api.recipe_testing.options(
             use_buildbucket=True,
             projects=(api.recipe_testing.project(),),
         )
     )
 
     yield (
-        api.status_check.test("recipes_with_buildbucket")
+        api.buildbucket_util.test("recipes_with_buildbucket")
         + api.commit_queue.test_data(project, "recipes-only")
         + test.affected_recipes_data(["recipes"])
         + test.build_data("fuchsia/try/recipes", "recipes", using_led=False)
-        + api.properties(use_buildbucket=True)
+        + api.recipe_testing.options(use_buildbucket=True)
     )
 
     yield (
-        api.status_check.test("no_latest_cl")
+        api.buildbucket_util.test("no_latest_cl")
+        + api.recipe_testing.options()
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data("fuchsia/try/core.x64-debug", "fuchsia", cl_cached=True)
@@ -210,6 +193,6 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.status_check.test("depth", status="infra_failure")
+        api.buildbucket_util.test("depth", status="infra_failure")
         + api.properties(**{"$fuchsia/recipe_testing": {"recipe_depth": 2}})
     )
