@@ -139,6 +139,7 @@ class GitApi(recipe_api.RecipeApi):
         tags=False,
         recurse_submodules=None,
         depth=None,
+        filters=False,
         step_name="git fetch",
         **kwargs
     ):
@@ -156,6 +157,9 @@ class GitApi(recipe_api.RecipeApi):
               Default in Git is "on-demand" unless git config is different.
               None means pass no options into git to use the default.
           depth (int or None): History fetch depth. If None, do a full fetch.
+          filters (bool or str): Use git's --filter option. If True, uses
+            "blob:none".
+          step_name (str): Passed through to __call__().
         """
         assert (repository and not all_remotes) or (
             all_remotes and not repository
@@ -171,6 +175,11 @@ class GitApi(recipe_api.RecipeApi):
             args.append(repository)
         if refspec:
             args.append(refspec)
+        if filters:
+            if filters is True:
+                args.append("--filter=blob:none")
+            else:
+                args.append("--filter={}".format(filters))
 
         # The default value for recurse-submodules is usually "on-demand"
         # (unless set otherwise in git config). If not specified by the caller
@@ -344,6 +353,7 @@ class GitApi(recipe_api.RecipeApi):
         init=True,
         paths=None,
         remote=False,
+        filters=False,
         **kwargs
     ):
         """Update submodule.
@@ -355,6 +365,8 @@ class GitApi(recipe_api.RecipeApi):
           init (bool): Initialize uninitialized submodules.
           paths (str): Path(s) to submodule(s).
           remote (bool): Update to remote tracking branch.
+          filters (bool or str): Use git's --filter option. If True, uses
+            "blob:none".
         """
         args = ["submodule", "update"]
         if init:
@@ -366,6 +378,12 @@ class GitApi(recipe_api.RecipeApi):
         if remote:
             args.append("--remote")
         args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
+        if filters:
+            if filters is True:
+                args.append("--filter=blob:none")
+            else:
+                args.append("--filter={}".format(filters))
+
         if paths:
             args.extend(paths)
         return self(step_name, *args, **kwargs)

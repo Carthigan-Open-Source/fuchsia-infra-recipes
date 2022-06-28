@@ -16,6 +16,7 @@
       "--prune",
       "--tags",
       "https://fuchsia.googlesource.com/fuchsia",
+      "--filter=blob:none",
       "--recurse-submodules",
       "--depth",
       "5"
@@ -29,6 +30,7 @@
       "git",
       "fetch",
       "--all",
+      "--filter=blob:limit=1k",
       "--no-recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -387,6 +389,7 @@
       "--remote",
       "--jobs",
       "4",
+      "--filter=blob:none",
       "a",
       "b",
       "c"
@@ -401,13 +404,30 @@
       "submodule",
       "update",
       "--init",
+      "--jobs",
+      "4",
+      "--filter=blob:limit=1k",
+      "a",
+      "b",
+      "c"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git submodule update (2)",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
       "--recursive",
       "--force",
       "--jobs",
       "4"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git submodule update (2)",
+    "name": "git submodule update (3)",
     "timeout": 600.0
   },
   {

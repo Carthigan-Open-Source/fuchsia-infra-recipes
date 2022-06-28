@@ -58,8 +58,13 @@ def RunSteps(
             prune=True,
             tags=True,
             depth=5,
+            filters=True,
         )
-        api.git.fetch(all_remotes=True, recurse_submodules=False)
+        api.git.fetch(
+            all_remotes=True,
+            recurse_submodules=False,
+            filters="blob:limit=1k",
+        )
         api.git.get_hash()
         api.git.remote_add("origin", URL)
         api.git.get_remote_url("origin")
@@ -124,7 +129,10 @@ def RunSteps(
         )
 
         # Update specified submodules from remote.
-        api.git.update_submodule(paths=["a", "b", "c"], recursive=False, remote=True)
+        api.git.update_submodule(
+            paths=["a", "b", "c"], recursive=False, remote=True, filters=True
+        )
+        api.git.update_submodule(paths=["a", "b", "c"], filters="blob:limit=1k")
 
         # Update all submodules recursively.
         api.git.update_submodule(recursive=True, force=True)
