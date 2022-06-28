@@ -256,6 +256,7 @@
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"bug\": \"12345\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"compiled\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"date_discovered\": \"2012-05-14\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"line_number\": 100, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"src/foo/bar\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -348,7 +349,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
       "tq-resilience-data.test_metrics.disabled_tests",
-      "{\"bug\": \"12345\", \"compiled\": false, \"line_number\": 100, \"path\": \"src/foo/bar\"}"
+      "{\"bug\": \"12345\", \"compiled\": false, \"date_discovered\": \"2012-05-14\", \"line_number\": 100, \"path\": \"src/foo/bar\"}"
     ],
     "infra_step": true,
     "name": "upload to bigquery"

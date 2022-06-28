@@ -18,6 +18,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -32,6 +33,7 @@ def RunSteps(api, props):
         fetch_packages=False,
     )
 
+    date = str(api.time.utcnow().date())  # E.g. "2021-05-27".
     with api.context(cwd=checkout_dir):
         tests = api.step(
             "find disabled tests",
@@ -46,6 +48,7 @@ def RunSteps(api, props):
                         "line_number": 100,
                         "bug": "12345",
                         "compiled": False,
+                        "date_discovered": date,
                     },
                 ]
             ),

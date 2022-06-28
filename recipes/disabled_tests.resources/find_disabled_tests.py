@@ -9,7 +9,7 @@ checkout.
 """
 # pylint: disable=consider-using-with,unspecified-encoding
 
-import functools
+import datetime
 import json
 import os
 import sys
@@ -80,12 +80,14 @@ def find_disabled_tests(file_path, disabled_tests, curpath, file_ext):
                 pattern in line for pattern in DISABLED_FLAG_MAP.get(file_ext, [])
             ):
                 bug = FXB_REGEX.search(line)
+                date = str(datetime.date.today())  # E.g. "2021-05-27".
                 disabled_tests.append(
                     {
                         "path": os.path.relpath(file_path, curpath),
                         "line_number": i + 1,
                         "bug": bug.group(1) if bug else "",
                         "compiled": file_ext is BUILD_EXT,
+                        "date_discovered": date,
                     }
                 )
 
@@ -97,6 +99,8 @@ class TestFindDisabledTest(unittest.TestCase):
     def test_cc_file(self):
         got = []
         path = os.path.join(self.tempdir.name, "test.cc")
+        date = str(datetime.date.today())  # E.g. "2021-05-27".
+
         with open(path, "w") as f:
             f.write(
                 "\n".join(
@@ -107,16 +111,32 @@ class TestFindDisabledTest(unittest.TestCase):
                     ]
                 )
             )
+
         find_disabled_tests(path, got, self.tempdir.name, ".cc")
+
         want = [
-            {"path": "test.cc", "line_number": 1, "bug": "12345", "compiled": False},
-            {"path": "test.cc", "line_number": 3, "bug": "", "compiled": False},
+            {
+                "path": "test.cc",
+                "line_number": 1,
+                "bug": "12345",
+                "compiled": False,
+                "date": date,
+            },
+            {
+                "path": "test.cc",
+                "line_number": 3,
+                "bug": "",
+                "compiled": False,
+                "date": date,
+            },
         ]
         self.assertEqual(got, want)
 
     def test_gn_file(self):
         got = []
         path = os.path.join(self.tempdir.name, "test.gn")
+        date = str(datetime.date.today())  # E.g. "2021-05-27".
+
         with open(path, "w") as f:
             f.write(
                 "\n".join(
@@ -129,7 +149,13 @@ class TestFindDisabledTest(unittest.TestCase):
             )
         find_disabled_tests(path, got, self.tempdir.name, ".gn")
         want = [
-            {"path": "test.gn", "line_number": 2, "bug": "", "compiled": False},
+            {
+                "path": "test.gn",
+                "line_number": 2,
+                "bug": "",
+                "compiled": False,
+                "date": date,
+            },
         ]
         self.assertEqual(got, want)
 
