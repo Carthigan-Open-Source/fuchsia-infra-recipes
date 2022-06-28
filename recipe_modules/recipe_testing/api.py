@@ -343,7 +343,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
         builders = set()
         for project in config.projects:
-            builders.update(
+            project_builders = set(
                 self.m.commit_queue.all_tryjobs(
                     project=project.name,
                     include_unrestricted=project.include_unrestricted,
@@ -351,6 +351,27 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                     config_name=project.cq_config_name or "commit-queue.cfg",
                 )
             )
+
+            for excluded_bucket in project.excluded_buckets:
+                excluded_builders = set()
+                for builder in project_builders:
+                    # Retrieve "<bucket>" from "<project>/<bucket>/<builder>".
+                    bucket = builder.split("/")[1]
+                    if bucket == excluded_bucket:
+                        excluded_builders.add(builder)
+
+                if excluded_builders:
+                    project_builders -= excluded_builders
+                    with self.m.step.nest(
+                        "excluding {} builders from bucket {}/{}".format(
+                            len(excluded_builders),
+                            project.name,
+                            excluded_bucket,
+                        )
+                    ) as pres:
+                        pres.step_summary_text = "\n".join(sorted(excluded_builders))
+
+            builders.update(project_builders)
 
         builders = sorted(builders)
 

@@ -5,6 +5,7 @@
 
 import datetime
 
+from recipe_engine import post_process
 from PB.recipe_modules.fuchsia.recipe_testing.tests.full import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -94,6 +95,20 @@ def GenTests(api):  # pylint: disable=invalid-name
             age_seconds=MAX_BUILD_AGE_SECONDS + ONE_DAY,
         )
         + test.no_build("fuchsia/try/core.arm64-debug")
+    )
+
+    yield (
+        api.buildbucket_util.test("excluded")
+        + api.recipe_testing.options(
+            [api.recipe_testing.project(excluded_buckets=("try",))]
+        )
+        + api.properties(ignored_buckets=["try"])
+        + api.commit_queue.test_data(project)
+        + test.affected_recipes_data(["fuchsia"])
+        + api.post_process(
+            post_process.MustRun,
+            "excluding 3 builders from bucket fuchsia/try",
+        )
     )
 
     yield (

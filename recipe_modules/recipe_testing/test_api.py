@@ -24,12 +24,14 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         include_unrestricted=True,
         include_restricted=False,
         cq_config_name="commit-queue.cfg",
+        excluded_buckets=(),
     ):
         return options_pb2.Project(
             name=name,
             include_unrestricted=include_unrestricted,
             include_restricted=include_restricted,
             cq_config_name=cq_config_name,
+            excluded_buckets=excluded_buckets,
         )
 
     def options(self, projects=(), use_buildbucket=False, **kwargs):
