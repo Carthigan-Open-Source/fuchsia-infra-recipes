@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.go.chromium.org.luci.cq.api.config.v2 import cq as cq_pb2
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -39,7 +39,7 @@ def GenTests(api):
         api.status_check.test("basic")
         + api.buildbucket.try_build(project="project")
         + api.luci_config.mock_local_config(
-            "project", "commit-queue.cfg", cq_pb2.Config()
+            "project", "commit-queue.cfg", cv_config_pb2.Config()
         )
         + api.luci_config.mock_config(
             "project",
@@ -53,7 +53,7 @@ def GenTests(api):
         + api.properties(console_exists=False)
         + api.buildbucket.try_build("project")
         + api.luci_config.mock_local_config(
-            "project", "commit-queue.cfg", cq_pb2.Config()
+            "project", "commit-queue.cfg", cv_config_pb2.Config()
         )
         + api.luci_config.mock_config("project", "luci-milo.cfg", milo_pb2.Project())
     )

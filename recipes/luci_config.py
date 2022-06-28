@@ -9,7 +9,7 @@ from recipe_engine import post_process
 
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
-from PB.go.chromium.org.luci.cq.api.config.v2 import cq as cq_pb2
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.recipes.fuchsia.luci_config import InputProperties
 
 PYTHON_VERSION_COMPATIBILITY = "PY3"
@@ -243,7 +243,7 @@ def GenTests(api):
     nesting = "check for config deployment race conditions"
 
     def cq_config(builders, includable_only=False):
-        return cq_pb2.Config(
+        return cv_config_pb2.Config(
             config_groups=[
                 dict(
                     verifiers=dict(

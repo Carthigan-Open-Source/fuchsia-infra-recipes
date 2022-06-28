@@ -9,7 +9,7 @@ from google.protobuf import text_format as textpb
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
-from PB.go.chromium.org.luci.cq.api.config.v2 import cq as cq_pb2
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 
 
@@ -70,7 +70,7 @@ class LuciConfigApi(recipe_api.RecipeApi):
         # projects that don't want a dedicated CQ instance but for which we
         # still want to know which tryjobs exist.
         config_name = config_name or "commit-queue.cfg"
-        return self.fetch_config(config_name, cq_pb2.Config, **kwargs)
+        return self.fetch_config(config_name, cv_config_pb2.Config, **kwargs)
 
     def milo(self, **kwargs):
         return self.fetch_config("luci-milo.cfg", milo_pb2.Project, **kwargs)

@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.go.chromium.org.luci.cq.api.config.v2 import cq as config_pb2
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as config_pb2
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import memoize

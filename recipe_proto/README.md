@@ -9,10 +9,10 @@ from PB.foo.proto import Foo
 ## Updating
 
 Retrieve https://chromium.googlesource.com/infra/luci/luci-go.git and copy the
-cq.proto from it:
+proto from it. E.g.
 
 ```
-cp ${LUCI}/cv/api/config/v2/cq.proto go.chromium.org/luci/cq/api/config/v2
+cp ${LUCI}/milo/api/config/project.proto go.chromium.org/luci/milo/api/config
 ```
 
 As a general note, only add the ones that are not already in recipes-py at
