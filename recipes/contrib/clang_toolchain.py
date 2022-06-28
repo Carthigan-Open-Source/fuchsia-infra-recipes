@@ -85,6 +85,11 @@ PROPERTIES = {
         help="Mapping from platform name to list of builders to trigger",
         default=None,
     ),
+    "tot_builders": Property(
+        kind=dict,
+        help="Mapping from platform name to list of builders to trigger that build tip of tree Fuchsia",
+        default=None,
+    ),
 }
 
 
@@ -541,6 +546,7 @@ def RunSteps(
     upload_package,
     artifact_gcs_bucket,
     builders,
+    tot_builders,
 ):
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
@@ -1252,13 +1258,26 @@ def RunSteps(
             revision,
             cas_digest,
             builders=builders[target_platform],
+            fuchsia_ref="refs/heads/releases/canary",
         )
+        if tot_builders and target_platform in tot_builders:
+            api.toolchain.trigger_build(
+                "clang_toolchain",
+                repository,
+                revision,
+                cas_digest,
+                builders=tot_builders[target_platform],
+                fuchsia_ref="refs/heads/main",
+            )
 
 
 def GenTests(api):
     builders = {
         "linux-amd64": ["linux-x64-builder"],
         "mac-amd64": ["mac-x64-builder"],
+    }
+    tot_builders = {
+        "linux-amd64": ["linux-x64-builder-tot"],
     }
     for os in ("linux", "mac"):
         yield (
@@ -1275,6 +1294,7 @@ def GenTests(api):
                 enable_assertions=True,
                 enable_backtraces=True,
                 builders=builders,
+                tot_builders=tot_builders,
             )
         )
 
@@ -1287,7 +1307,9 @@ def GenTests(api):
                 revision="a" * 40,
             )
             + api.platform.name(os)
-            + api.properties(platform=os + "-amd64", builders=builders)
+            + api.properties(
+                platform=os + "-amd64", builders=builders, tot_builders=tot_builders
+            )
             + api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         )
 
@@ -1301,7 +1323,10 @@ def GenTests(api):
         )
         + api.platform.name("win")
         + api.properties(
-            platform="windows-amd64", use_inliner_model=True, builders=builders
+            platform="windows-amd64",
+            use_inliner_model=True,
+            builders=builders,
+            tot_builders=tot_builders,
         )
     )
 
@@ -1315,7 +1340,11 @@ def GenTests(api):
         )
         + api.platform("linux", arch="arm", bits=64)
         + api.properties(
-            platform="linux-arm64", do_2stage=True, enable_lto=False, builders=builders
+            platform="linux-arm64",
+            do_2stage=True,
+            enable_lto=False,
+            builders=builders,
+            tot_builders=tot_builders,
         )
     )
 
@@ -1335,6 +1364,7 @@ def GenTests(api):
             enable_lto=False,
             upload_package=False,
             builders=builders,
+            tot_builders=tot_builders,
         )
     )
 
@@ -1347,7 +1377,12 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("mac")
-        + api.properties(platform="mac-amd64", enable_lld=True, builders=builders)
+        + api.properties(
+            platform="mac-amd64",
+            enable_lld=True,
+            builders=builders,
+            tot_builders=tot_builders,
+        )
     )
 
     yield (
@@ -1359,7 +1394,12 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(platform="linux-amd64", enable_lto=True, builders=builders)
+        + api.properties(
+            platform="linux-amd64",
+            enable_lto=True,
+            builders=builders,
+            tot_builders=tot_builders,
+        )
     )
 
     yield (
@@ -1372,6 +1412,10 @@ def GenTests(api):
         )
         + api.platform.name("linux")
         + api.properties(
-            platform="linux-amd64", enable_lto=True, lto_mode="thin", builders=builders
+            platform="linux-amd64",
+            enable_lto=True,
+            lto_mode="thin",
+            builders=builders,
+            tot_builders=tot_builders,
         )
     )
