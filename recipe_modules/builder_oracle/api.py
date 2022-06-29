@@ -27,7 +27,7 @@ class BuilderOracleApi(recipe_api.RecipeApi):
         cmd = [
             self._builder_oracle_tool,
             "simulate",
-            "-output-json",
+            "-json-output",
             self.m.json.output(),
         ]
         for pair in config_pairs:

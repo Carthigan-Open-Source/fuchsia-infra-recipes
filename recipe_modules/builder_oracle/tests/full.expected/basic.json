@@ -84,7 +84,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/builder_oracle/version%3Apinned-version/builder_oracle",
       "simulate",
-      "-output-json",
+      "-json-output",
       "/path/to/tmp/json",
       "-config",
       "a,b",
