@@ -342,8 +342,10 @@ class FuchsiaTestResults(object):
         if self.results_dir:
             cmd.append("--output=%s" % self.results_dir)
         cmd.append("--summary=%s" % summary_path)
-        for tag in tags:
-            cmd.append("--tag=%s" % tag)
+        for k, v in tags.items():
+            assert isinstance(k, str), "tag key is not a string: %s" % repr(k)
+            assert isinstance(v, str), "tag value is not a string: %s" % repr(v)
+            cmd.append("--tag=%s:%s" % (k, v))
         for artifact in self._resultdb_artifacts:
             cmd.append("--invocation-artifact=%s" % artifact)
         try:

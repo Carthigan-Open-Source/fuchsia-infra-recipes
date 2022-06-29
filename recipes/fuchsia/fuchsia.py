@@ -344,36 +344,26 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
             }
             # All test results, including non-final attempts that were retried.
             # We care so we can analyze flakiness.
-            for test_results in all_results:
+            for result in all_results:
                 final_resultdb_base_variant = resultdb_base_variant.copy()
-                final_resultdb_base_variant["test_environment"] = test_results.env_name
-                tags = []
+                final_resultdb_base_variant["test_environment"] = result.env_name
+                tags = {}
                 # Skipped test shards will not have swarming bot ID and task ID set.
-                if not test_results.skipped:
-                    tags.append(
-                        "%s:%s" % ("swarming_task_id", test_results.swarming_task_id)
+                if not result.skipped:
+                    tags.update(
+                        swarming_task_id=result.swarming_task_id,
+                        swarming_task_url=(
+                            "https://%s/task?id=%s"
+                            % (result.swarming_host, result.swarming_task_id)
+                        ),
+                        swarming_bot_id=result.swarming_bot_id,
+                        swarming_bot_url=(
+                            "https://%s/bot?id=%s"
+                            % (result.swarming_host, result.swarming_bot_id)
+                        ),
                     )
-                    tags.append(
-                        "%s:https://%s/task?id=%s"
-                        % (
-                            "swarming_task_url",
-                            test_results.swarming_host,
-                            test_results.swarming_task_id,
-                        )
-                    )
-                    tags.append(
-                        "%s:%s" % ("swarming_bot_id", test_results.swarming_bot_id)
-                    )
-                    tags.append(
-                        "%s:https://%s/bot?id=%s"
-                        % (
-                            "swarming_bot_url",
-                            test_results.swarming_host,
-                            test_results.swarming_bot_id,
-                        )
-                    )
-                    swarming_task_ids.append(test_results.swarming_task_id)
-                test_results.upload_results(
+                    swarming_task_ids.append(result.swarming_task_id)
+                result.upload_results(
                     gcs_bucket=spec.artifact_gcs_bucket,
                     upload_to_catapult=(
                         not tryjob

@@ -142,7 +142,7 @@ def RunSteps(
                 upload_to_catapult=upload_to_catapult,
                 orchestration_inputs=orchestration_inputs,
                 resultdb_base_variant={"test_environment": test_results.env_name},
-                resultdb_tags=["key1:var1", "key2:var2"],
+                resultdb_tags={"key1": "var1", "key2": "var2"},
             )
 
     api.testing.raise_failures(testing_tasks)
