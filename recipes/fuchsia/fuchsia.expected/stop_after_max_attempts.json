@@ -2883,6 +2883,7 @@
       "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
       "--output=[CLEANUP]/600_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/600/summary.json",
+      "--tag=shard_name:Shard2",
       "--tag=swarming_task_id:600",
       "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=600",
       "--tag=swarming_bot_id:vm-123",

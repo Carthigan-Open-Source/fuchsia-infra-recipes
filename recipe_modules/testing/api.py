@@ -46,7 +46,7 @@ class FuchsiaTestResults(object):
     swarming_task_id = attr.ib(type=str)
     swarming_host = attr.ib(type=str)
     env_name = attr.ib(type=str)
-    _shard_name = attr.ib(type=str)
+    shard_name = attr.ib(type=str)
     _api = attr.ib(type=recipe_api.RecipeApi)
     _summary_bytes = attr.ib(type=bytes)
     _is_multiplied = attr.ib(type=bool)
@@ -157,7 +157,7 @@ class FuchsiaTestResults(object):
     @property
     def gcs_namespace_path(self):
         """Subpath to which test output files will be uploaded in GCS."""
-        return "%s/%s" % (self._shard_name, self.swarming_task_id)
+        return "%s/%s" % (self.shard_name, self.swarming_task_id)
 
     def _separate_tests_by_result(self):
         """Separates entries in |self._outputs| into maps based on test result.
@@ -277,11 +277,9 @@ class FuchsiaTestResults(object):
         """Upload select test results (e.g., coverage data) to a given GCS bucket."""
         assert gcs_bucket
         with self._api.context(infra_steps=True), self._api.step.nest(
-            "upload %s test results" % self._shard_name
+            "upload %s test results" % self.shard_name
         ):
-            upload_dir = self.task_output_dir or self._api.path.mkdtemp(
-                self._shard_name
-            )
+            upload_dir = self.task_output_dir or self._api.path.mkdtemp(self.shard_name)
             if self.summary:
                 # Save the summary JSON to the test shard output dir so it gets
                 # uploaded to GCS for easy access by e.g. Dachsiaboard.

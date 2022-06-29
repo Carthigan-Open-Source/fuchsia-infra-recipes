@@ -347,7 +347,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
             for result in all_results:
                 final_resultdb_base_variant = resultdb_base_variant.copy()
                 final_resultdb_base_variant["test_environment"] = result.env_name
-                tags = {}
+                tags = {"shard_name": result.shard_name}
                 # Skipped test shards will not have swarming bot ID and task ID set.
                 if not result.skipped:
                     tags.update(

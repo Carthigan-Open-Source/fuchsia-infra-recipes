@@ -2452,6 +2452,7 @@
       "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
       "--output=[CLEANUP]/501_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/501/summary.json",
+      "--tag=shard_name:affected:Shard1",
       "--tag=swarming_task_id:501",
       "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=501",
       "--tag=swarming_bot_id:vm-123",
