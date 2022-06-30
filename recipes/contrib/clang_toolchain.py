@@ -11,6 +11,8 @@ from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
 import re
 
+GIT_VERSION = "version:2@2.35.1.chromium.8"
+
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
@@ -591,6 +593,10 @@ def RunSteps(
             # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
             if api.platform.is_win:
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
+                # boringssl and clang rely on POSIX tools provided in the
+                # "git for windows" package, but they are not in PATH.
+                # Bootstrap git again so these tools can be added to PATH.
+                pkgs.add_package("infra/3pp/tools/git/${platform}", GIT_VERSION)
             else:
                 pkgs.add_package(
                     "fuchsia/third_party/cmake/${platform}",
@@ -642,8 +648,15 @@ def RunSteps(
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
     cas_digest = ""
     clang_version = ""
+    if api.platform.is_win:
+        # Add git's tools to PATH.
+        env_prefixes = {"PATH": [cipd_dir.join("usr", "bin"), cipd_dir.join("bin")]}
+    else:
+        env_prefixes = {"PATH": [cipd_dir.join("bin")]}
 
-    with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context:
+    with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context, api.context(
+        env_prefixes=env_prefixes
+    ):
         if api.platform.name == "linux":
             target_sysroot = host_sysroot = cipd_dir.join("linux")
         elif api.platform.name == "mac":
@@ -1135,19 +1148,10 @@ def RunSteps(
                 ]
             )
 
-        if api.platform.is_win:
-            # TODO(fxbug.dev/75901): Remove this once we roll new Windows image.
-            env_prefixes = {
-                "PATH": ["C:\\Program Files\\Git\\usr\\bin", cipd_dir.join("bin")]
-            }
-        else:
-            env_prefixes = {"PATH": [cipd_dir.join("bin")]}
-
         env = {"CLANG_MODULE_CACHE_PATH": ""}
 
         with api.step.nest("clang"), api.context(
             cwd=build_dir,
-            env_prefixes=env_prefixes,
             env=env,
         ):
             api.step(

@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]\\cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\ninfra/cmake/${platform} version:3.16.1\nfuchsia/third_party/ninja/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC\n@Subdir model\nfuchsia/model/inlining/windows-amd64 latest\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
+      "fuchsia/third_party/clang/${platform} integration\ninfra/cmake/${platform} version:3.16.1\ninfra/3pp/tools/git/${platform} version:2@2.35.1.chromium.8\nfuchsia/third_party/ninja/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC\n@Subdir model\nfuchsia/model/inlining/windows-amd64 latest\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -42,6 +42,10 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2@2.35.1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/git/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\", @@@",
@@ -819,6 +823,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -864,6 +870,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -896,6 +904,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -932,6 +942,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -967,6 +979,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1013,6 +1027,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1052,6 +1068,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1085,6 +1103,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1120,6 +1140,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1155,6 +1177,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1192,6 +1216,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1228,6 +1254,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1268,6 +1296,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1306,6 +1336,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1345,6 +1377,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1380,6 +1414,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1415,6 +1451,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1449,6 +1487,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1485,6 +1525,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1526,6 +1568,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1563,6 +1607,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1602,6 +1648,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1656,6 +1704,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1687,6 +1737,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1719,6 +1771,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1760,6 +1814,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1805,6 +1861,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1837,6 +1895,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1873,6 +1933,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1908,6 +1970,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1954,6 +2018,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -1993,6 +2059,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2026,6 +2094,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2061,6 +2131,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2096,6 +2168,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2133,6 +2207,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2169,6 +2245,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2209,6 +2287,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2247,6 +2327,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2286,6 +2368,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2321,6 +2405,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2356,6 +2442,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2390,6 +2478,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2426,6 +2516,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2467,6 +2559,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2504,6 +2598,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2543,6 +2639,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2606,6 +2704,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2637,6 +2737,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2668,6 +2770,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2709,6 +2813,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2754,6 +2860,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2786,6 +2894,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2822,6 +2932,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2857,6 +2969,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2903,6 +3017,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2942,6 +3058,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -2975,6 +3093,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3010,6 +3130,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3045,6 +3167,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3082,6 +3206,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3118,6 +3244,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3158,6 +3286,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3196,6 +3326,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3235,6 +3367,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3270,6 +3404,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3305,6 +3441,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3339,6 +3477,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3375,6 +3515,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3416,6 +3558,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3453,6 +3597,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3492,6 +3638,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3545,6 +3693,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3576,6 +3726,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3608,6 +3760,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3649,6 +3803,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3695,6 +3851,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3751,6 +3909,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3783,6 +3943,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3819,6 +3981,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3854,6 +4018,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3900,6 +4066,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3939,6 +4107,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -3972,6 +4142,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4007,6 +4179,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4042,6 +4216,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4079,6 +4255,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4115,6 +4293,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4155,6 +4335,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4193,6 +4375,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4232,6 +4416,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4266,6 +4452,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4301,6 +4489,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4335,6 +4525,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4371,6 +4563,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4412,6 +4606,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4449,6 +4645,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4488,6 +4686,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4543,6 +4743,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4574,6 +4776,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4606,6 +4810,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4647,6 +4853,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4692,6 +4900,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4724,6 +4934,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4760,6 +4972,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4795,6 +5009,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4841,6 +5057,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4880,6 +5098,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4913,6 +5133,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4948,6 +5170,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -4983,6 +5207,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5020,6 +5246,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5056,6 +5284,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5096,6 +5326,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5134,6 +5366,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5173,6 +5407,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5208,6 +5444,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5243,6 +5481,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5277,6 +5517,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5313,6 +5555,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5354,6 +5598,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5391,6 +5637,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5430,6 +5678,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5489,6 +5739,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5520,6 +5772,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5552,6 +5806,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5580,7 +5836,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]\\\\boringssl\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"infra/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/windows-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\curl\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\libxml2\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\yasm\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/yasm\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\zlib\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]\\\\boringssl\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"infra/3pp/tools/git/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:2@2.35.1\"\n        },\n        \"infra/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/windows-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\cipd\\\\sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\curl\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\libxml2\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\yasm\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/yasm\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]\\\\zlib\\\\src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]\\staging\\llvm_install\\source_manifest.json"
     ],
     "env": {
@@ -5588,6 +5844,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5621,6 +5879,9 @@
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/ninja/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/git/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:2@2.35.1\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/cmake/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:3.16.1--\"@@@",
@@ -5704,6 +5965,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5734,6 +5997,8 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
@@ -5808,7 +6073,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -5848,7 +6113,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -5885,7 +6150,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -5939,7 +6204,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -5993,7 +6258,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6036,7 +6301,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6086,7 +6351,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6143,7 +6408,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6197,7 +6462,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6240,7 +6505,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6296,7 +6561,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6342,7 +6607,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6379,7 +6644,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6418,7 +6683,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6462,7 +6727,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6518,7 +6783,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6565,7 +6830,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6615,7 +6880,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6657,7 +6922,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6710,7 +6975,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6751,7 +7016,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6789,7 +7054,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
@@ -6839,7 +7104,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "C:\\Program Files\\Git\\usr\\bin",
+        "[START_DIR]\\cipd\\usr\\bin",
         "[START_DIR]\\cipd\\bin",
         "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]

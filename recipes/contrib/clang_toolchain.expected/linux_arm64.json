@@ -721,6 +721,11 @@
       "0777",
       "[START_DIR]/staging/zlib_install"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -758,6 +763,11 @@
       "0777",
       "[START_DIR]/zlib/src"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -782,6 +792,11 @@
       "init"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -810,6 +825,11 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -837,6 +857,11 @@
       "https"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -875,6 +900,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -906,6 +936,11 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -931,6 +966,11 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -958,6 +998,11 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -985,6 +1030,11 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1014,6 +1064,11 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1042,6 +1097,11 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1074,6 +1134,11 @@
       "[START_DIR]/zlib/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1104,6 +1169,11 @@
       "[START_DIR]/zlib/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1135,6 +1205,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1162,6 +1237,11 @@
       "refs/tags/v1.2.11"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1189,6 +1269,11 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1215,6 +1300,11 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1243,6 +1333,11 @@
       "-x"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1276,6 +1371,11 @@
       "sync"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1305,6 +1405,11 @@
       "4"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1336,6 +1441,11 @@
       "0777",
       "[START_DIR]/zlib/build"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1380,6 +1490,11 @@
       "[START_DIR]/zlib/src"
     ],
     "cwd": "[START_DIR]/zlib/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1403,6 +1518,11 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/zlib/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1428,6 +1548,11 @@
     "cwd": "[START_DIR]/zlib/build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/zlib_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "luci_context": {
       "realm": {
@@ -1462,6 +1587,11 @@
       "0777",
       "[START_DIR]/staging/libxml2_install"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1499,6 +1629,11 @@
       "0777",
       "[START_DIR]/libxml2/src"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1523,6 +1658,11 @@
       "init"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1551,6 +1691,11 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1578,6 +1723,11 @@
       "https"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1616,6 +1766,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1647,6 +1802,11 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1672,6 +1832,11 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1699,6 +1864,11 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1726,6 +1896,11 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1755,6 +1930,11 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1783,6 +1963,11 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1815,6 +2000,11 @@
       "[START_DIR]/libxml2/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1845,6 +2035,11 @@
       "[START_DIR]/libxml2/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1876,6 +2071,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1903,6 +2103,11 @@
       "refs/tags/v2.9.12"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1930,6 +2135,11 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1956,6 +2166,11 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1984,6 +2199,11 @@
       "-x"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2017,6 +2237,11 @@
       "sync"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2046,6 +2271,11 @@
       "4"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2077,6 +2307,11 @@
       "0777",
       "[START_DIR]/libxml2/build"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2130,6 +2365,11 @@
       "[START_DIR]/libxml2/src"
     ],
     "cwd": "[START_DIR]/libxml2/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2153,6 +2393,11 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/libxml2/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2176,6 +2421,11 @@
       "install"
     ],
     "cwd": "[START_DIR]/libxml2/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2209,6 +2459,11 @@
       "0777",
       "[START_DIR]/staging/boringssl_install"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2247,6 +2502,11 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2295,6 +2555,11 @@
       "0777",
       "[START_DIR]/boringssl/src"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2319,6 +2584,11 @@
       "init"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2347,6 +2617,11 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2374,6 +2649,11 @@
       "https"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2412,6 +2692,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2443,6 +2728,11 @@
       "[CACHE]/git/boringssl.googlesource.com-boringssl"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2468,6 +2758,11 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2495,6 +2790,11 @@
       "https://boringssl.googlesource.com/boringssl"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2522,6 +2822,11 @@
       "https"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2551,6 +2856,11 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2579,6 +2889,11 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2611,6 +2926,11 @@
       "[START_DIR]/boringssl/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2641,6 +2961,11 @@
       "[START_DIR]/boringssl/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2672,6 +2997,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2698,6 +3028,11 @@
       "origin"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2725,6 +3060,11 @@
       "48f794765b0df3310649e6a6c6f71c5cd845f445"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2751,6 +3091,11 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2779,6 +3124,11 @@
       "-x"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2812,6 +3162,11 @@
       "sync"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2841,6 +3196,11 @@
       "4"
     ],
     "cwd": "[START_DIR]/boringssl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2872,6 +3232,11 @@
       "0777",
       "[START_DIR]/boringssl/build"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2916,6 +3281,11 @@
       "[START_DIR]/boringssl/src"
     ],
     "cwd": "[START_DIR]/boringssl/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2939,6 +3309,11 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/boringssl/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -2964,6 +3339,11 @@
     "cwd": "[START_DIR]/boringssl/build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/boringssl_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "luci_context": {
       "realm": {
@@ -2998,6 +3378,11 @@
       "0777",
       "[START_DIR]/staging/curl_install"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3035,6 +3420,11 @@
       "0777",
       "[START_DIR]/curl/src"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3059,6 +3449,11 @@
       "init"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3087,6 +3482,11 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3114,6 +3514,11 @@
       "https"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3152,6 +3557,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3183,6 +3593,11 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-curl"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3208,6 +3623,11 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3235,6 +3655,11 @@
       "https://fuchsia.googlesource.com/third_party/curl"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3262,6 +3687,11 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3291,6 +3721,11 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3319,6 +3754,11 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3351,6 +3791,11 @@
       "[START_DIR]/curl/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3381,6 +3826,11 @@
       "[START_DIR]/curl/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3412,6 +3862,11 @@
       "[CACHE]/git/.GUARD_FILE"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3439,6 +3894,11 @@
       "refs/tags/curl-7_82_0"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3466,6 +3926,11 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3492,6 +3957,11 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3520,6 +3990,11 @@
       "-x"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3553,6 +4028,11 @@
       "sync"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3582,6 +4062,11 @@
       "4"
     ],
     "cwd": "[START_DIR]/curl/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3613,6 +4098,11 @@
       "0777",
       "[START_DIR]/curl/build"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3662,6 +4152,11 @@
       "[START_DIR]/curl/src"
     ],
     "cwd": "[START_DIR]/curl/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3685,6 +4180,11 @@
       "-j8"
     ],
     "cwd": "[START_DIR]/curl/build",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -3710,6 +4210,11 @@
     "cwd": "[START_DIR]/curl/build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/curl_install"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "luci_context": {
       "realm": {
@@ -3739,6 +4244,11 @@
       "{\n  \"directories\": {\n    \"[START_DIR]/boringssl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/curl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]/staging/llvm_install/source_manifest.json"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3833,6 +4343,11 @@
       "0777",
       "[START_DIR]/staging/llvm_build"
     ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
