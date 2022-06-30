@@ -149,7 +149,7 @@ def RunSteps(api, props):
 
         try:
             culprit_ranking_text = api.autogardener.find_culprits(
-                closure_reason.failed_build_ids()
+                [b.id for b in closure_reason.failed_builds()]
             )
         except Exception:  # pragma: no cover
             # TODO(fxbug.dev/99838): Once the autogardener is proven to be
@@ -158,6 +158,11 @@ def RunSteps(api, props):
             # autogardener talks to remote services), and add an error message
             # to the bug.
             culprit_ranking_text = ""
+
+        with api.step.nest("emit tree_closing_builders") as presentation:
+            presentation.properties["tree_closing_builders"] = sorted(
+                {b.builder.builder for b in closure_reason.failed_builds()}
+            )
 
         bug_link = file_bug(
             api,
@@ -196,10 +201,10 @@ class TreeClosureReason(object):  # pragma: no cover
         """
         raise NotImplementedError()
 
-    def failed_build_ids(self):
-        """IDs of the failed Buildbucket builds that triggered the closure.
+    def failed_builds(self):
+        """Failed Buildbucket builds that triggered the closure.
 
-        Returns: list of integers.
+        Returns: list of build.proto.
         """
         raise NotImplementedError()
 
@@ -240,8 +245,8 @@ class ReasonConsecutiveFailures(TreeClosureReason):
 
         return "\n".join(lines)
 
-    def failed_build_ids(self):
-        return [b.id for b in self._failed_builds]
+    def failed_builds(self):
+        return self._failed_builds
 
 
 @attr.s
@@ -270,8 +275,8 @@ class ReasonConcurrentFailures(TreeClosureReason):
                 lines.extend(formatted_summary_lines(latest_build))
         return "\n".join(lines)
 
-    def failed_build_ids(self):
-        return [b.id for b in self._failed_builds_by_builder.values()]
+    def failed_builds(self):
+        return self._failed_builds_by_builder.values()
 
 
 def build_link(build):

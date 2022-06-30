@@ -386,6 +386,13 @@
   },
   {
     "cmd": [],
+    "name": "emit tree_closing_builders",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@tree_closing_builders@[\"core.arm64-asan\", \"core.x64-asan\"]@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "get latest revision of integration"
   },
   {
