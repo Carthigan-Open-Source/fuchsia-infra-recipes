@@ -342,7 +342,10 @@ class FuchsiaTestResults(object):
         cmd.append("--summary=%s" % summary_path)
         for k, v in tags.items():
             assert isinstance(k, str), "tag key is not a string: %s" % repr(k)
-            assert isinstance(v, str), "tag value is not a string: %s" % repr(v)
+            assert isinstance(v, str), "value of tag %r is not a string: %s" % (
+                k,
+                repr(v),
+            )
             cmd.append("--tag=%s:%s" % (k, v))
         for artifact in self._resultdb_artifacts:
             cmd.append("--invocation-artifact=%s" % artifact)

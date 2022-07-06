@@ -350,19 +350,23 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                 tags = {"shard_name": result.shard_name}
                 # Skipped test shards will not have swarming bot ID and task ID set.
                 if not result.skipped:
+                    swarming_task_ids.append(result.swarming_task_id)
                     tags.update(
                         swarming_task_id=result.swarming_task_id,
                         swarming_task_url=(
                             "https://%s/task?id=%s"
                             % (result.swarming_host, result.swarming_task_id)
                         ),
-                        swarming_bot_id=result.swarming_bot_id,
-                        swarming_bot_url=(
-                            "https://%s/bot?id=%s"
-                            % (result.swarming_host, result.swarming_bot_id)
-                        ),
                     )
-                    swarming_task_ids.append(result.swarming_task_id)
+                    # Tasks that failed with NO_RESOURCE will not have a bot ID.
+                    if result.swarming_bot_id:
+                        tags.update(
+                            swarming_bot_id=result.swarming_bot_id,
+                            swarming_bot_url=(
+                                "https://%s/bot?id=%s"
+                                % (result.swarming_host, result.swarming_bot_id)
+                            ),
+                        )
                 result.upload_results(
                     gcs_bucket=spec.artifact_gcs_bucket,
                     upload_to_catapult=(
