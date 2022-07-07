@@ -787,12 +787,11 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[START_DIR]/fuchsia/integration",
       "rev-list",
       "--count",
       "HEAD"
     ],
+    "cwd": "[START_DIR]/fuchsia/integration",
     "luci_context": {
       "realm": {
         "name": ":"
@@ -805,7 +804,7 @@
       }
     },
     "name": "upload checkout results.set integration-revision-count property",
-    "timeout": 600.0,
+    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

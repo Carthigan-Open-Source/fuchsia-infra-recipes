@@ -118,20 +118,14 @@ class _CheckoutResults(object):
                 subpath=self._api.path.basename(self.snapshot_file),
                 namespace=namespace,
             )
-            presentation.properties[REVISION_COUNT_PROPERTY] = int(
-                self._api.git(
-                    "set %s property" % REVISION_COUNT_PROPERTY,
-                    "-C",
-                    self._root_dir.join("integration"),
-                    "rev-list",
-                    "--count",
+            with self._api.context(cwd=self._root_dir.join("integration")):
+                presentation.properties[
+                    REVISION_COUNT_PROPERTY
+                ] = self._api.git.rev_list_count(
                     "HEAD",
-                    step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
-                        "1"
-                    ),
-                    stdout=self._api.raw_io.output_text(),
-                ).stdout.strip()
-            )
+                    step_name="set %s property" % REVISION_COUNT_PROPERTY,
+                    test_data="1",
+                )
             if not self._api.platform.is_mac:
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
 
