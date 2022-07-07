@@ -632,8 +632,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[START_DIR]/fuchsia",
       "checkout",
       "-f",
       "HEAD"
@@ -664,8 +662,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "foo/bar",
       "log",
       "-n",
       "10",
@@ -799,8 +795,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[CLEANUP]/snap_branch_tmp_1",
       "checkout",
       "snap_branch"
     ],

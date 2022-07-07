@@ -576,8 +576,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[START_DIR]/fuchsia/integration",
       "checkout",
       "releases/targetbranch"
     ],
@@ -740,8 +738,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[START_DIR]/local/path/to/bar",
       "checkout",
       "releases/targetbranch"
     ],

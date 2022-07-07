@@ -474,8 +474,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[START_DIR]/fuchsia-integration",
       "checkout",
       "releases/channels/product-channel"
     ],

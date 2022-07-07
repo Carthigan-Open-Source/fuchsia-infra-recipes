@@ -367,8 +367,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[START_DIR]/-",
       "checkout",
       "releases/channels/product-channel"
     ],

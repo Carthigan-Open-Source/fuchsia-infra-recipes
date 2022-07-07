@@ -632,8 +632,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[START_DIR]/foo",
       "checkout",
       "-f",
       "HEAD"
@@ -664,8 +662,6 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "foo/bar",
       "log",
       "-n",
       "10",

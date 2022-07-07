@@ -198,7 +198,7 @@ def RunSteps(
         )
 
         # Do a raw checkout.
-        api.git.raw_checkout(ref="HEAD", directory=root_dir, force=True)
+        api.git.raw_checkout(ref="HEAD", force=True)
 
         # Compute object ID.
         api.git.hash_object("foo")
@@ -207,7 +207,7 @@ def RunSteps(
         api.git.status()
 
         # Get log.
-        api.git.log(directory="foo/bar", fmt="%H")
+        api.git.log(fmt="%H")
 
         # Apply a patch.
         api.git.apply(patch=patch_file)

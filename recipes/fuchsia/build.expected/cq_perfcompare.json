@@ -4686,11 +4686,10 @@
   {
     "cmd": [
       "git",
-      "-C",
-      "[START_DIR]/fuchsia/third_party/example_repo",
       "checkout",
       "HEAD^"
     ],
+    "cwd": "[START_DIR]/fuchsia/third_party/example_repo",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"

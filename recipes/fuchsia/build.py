@@ -117,7 +117,7 @@ def RunSteps(api, props):
         ), "perfcompare mode is for CQ builds only, not CI: no Gerrit changes found"
         project = bb_input.gerrit_changes[0].project
         with api.context(cwd=checkout.root_dir):
-            repo_path = checkout.project(project)["path"]
+            repo_path = api.path.abs_to_path(checkout.project(project)["path"])
 
     with api.autocorrelator.context(
         ci_base_commit=checkout.integration_revision, ignore_skipped_build=True
@@ -133,11 +133,11 @@ def RunSteps(api, props):
             # CLs are left applied.
             # TODO(mseaborn): This does not handle cases where the CL changed
             # Jiri manifest files or contained a patches.json file.
-            api.git.raw_checkout(
-                step_name='git checkout of "without CL" revision',
-                ref="HEAD^",
-                directory=repo_path,
-            )
+            with api.context(cwd=repo_path):
+                api.git.raw_checkout(
+                    step_name='git checkout of "without CL" revision',
+                    ref="HEAD^",
+                )
             run_build_steps(
                 api,
                 props,

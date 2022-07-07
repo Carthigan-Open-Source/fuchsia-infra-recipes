@@ -307,13 +307,7 @@ class GitApi(recipe_api.RecipeApi):
         return self(step_name, *args, **kwargs)
 
     def raw_checkout(
-        self,
-        step_name="git checkout",
-        ref=None,
-        force=False,
-        branch=None,
-        directory=None,
-        **kwargs
+        self, step_name="git checkout", ref=None, force=False, branch=None, **kwargs
     ):
         """Run a git checkout.
 
@@ -322,12 +316,8 @@ class GitApi(recipe_api.RecipeApi):
           ref (str or None): Ref to checkout.
           force (bool): Checkout with force.
           branch (str): Checkout new branch with this name.
-          directory (Path): Checkout in this directory. TODO(atyfto): Move
-            this to __call__.
         """
         args = []
-        if directory:
-            args += ["-C", directory]
         args.append("checkout")
         if force:
             args.append("-f")
@@ -610,27 +600,16 @@ class GitApi(recipe_api.RecipeApi):
         )
 
     def log(
-        self,
-        step_name="git log",
-        directory=None,
-        depth=10,
-        fmt=None,
-        test_data="aabbccdd",
-        **kwargs
+        self, step_name="git log", depth=10, fmt=None, test_data="aabbccdd", **kwargs
     ):
         """Get git log.
 
         Args:
           step_name (str): Name of the step.
-          directory (Path or None): Directory to run git log in. Defaults to
-            cwd. TODO(atyfto): Move this to __call__.
           depth (int): Commit depth of log.
           fmt (string): Format string to pass to '--pretty'.
         """
-        args = []
-        if directory:
-            args += ["-C", directory]
-        args += ["log", "-n", depth]
+        args = ["log", "-n", depth]
         if fmt:
             args += ["--pretty=%s" % fmt]
         # Raise the timeout if it takes more time, very long log requests could
@@ -997,29 +976,28 @@ class GitApi(recipe_api.RecipeApi):
           push (bool): push snap to target branch.
           tmp_branch (str): temporary branch name.
         """
-        with self.m.step.nest(step_name):
-            path = path or self.m.path.mkdtemp("snap_branch")
-            with self.m.context(cwd=path):
-                self.fetch(repository="origin", refspec=branch)
-                self.raw_checkout(ref=branch, directory=path)
-                # If branch HEAD is already at snap ref, no further action needed.
-                if self.get_hash() == snap_ref:
-                    return
+        path = path or self.m.path.mkdtemp("snap_branch")
+        with self.m.step.nest(step_name), self.m.context(cwd=path):
+            self.fetch(repository="origin", refspec=branch)
+            self.raw_checkout(ref=branch)
+            # If branch HEAD is already at snap ref, no further action needed.
+            if self.get_hash() == snap_ref:
+                return
 
-                remote_branch = "origin/{branch}".format(branch=branch)
-                # Create temporary branch off target branch.
-                self.raw_checkout(ref=remote_branch, branch=tmp_branch)
-                # Reset temporary branch to snap ref, preserving history.
-                self.reset(snap_ref, hard=True)
-                self.merge(remote_branch, strategy="ours", message=message)
-                if push:
-                    # Push snapped temporary branch to target branch.
-                    self.push(
-                        "{tmp_branch}:refs/heads/{branch}".format(
-                            tmp_branch=tmp_branch,
-                            branch=branch,
-                        )
+            remote_branch = "origin/{branch}".format(branch=branch)
+            # Create temporary branch off target branch.
+            self.raw_checkout(ref=remote_branch, branch=tmp_branch)
+            # Reset temporary branch to snap ref, preserving history.
+            self.reset(snap_ref, hard=True)
+            self.merge(remote_branch, strategy="ours", message=message)
+            if push:
+                # Push snapped temporary branch to target branch.
+                self.push(
+                    "{tmp_branch}:refs/heads/{branch}".format(
+                        tmp_branch=tmp_branch,
+                        branch=branch,
                     )
+                )
 
     def merge(self, ref, step_name="git merge", strategy=None, message=None):
         """Merge ref into current branch.
