@@ -439,6 +439,7 @@
       "@@@STEP_LOG_LINE@requests@            \"out\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-snapshot-output\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"snapshot.zip\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-prefetch-packages\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-nsjail\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"./nsjail\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-nsjail-root\", @@@",

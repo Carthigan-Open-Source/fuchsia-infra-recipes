@@ -103,13 +103,6 @@ class TaskRequester(object):
             indent=2,
         )
 
-        image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)
-        # If we're using CAS for delivery, then the testsharder will have
-        # provisioned the images as part of the CAS inputs, so the image
-        # manifest will be present in the working directory.
-        if self._use_cas:
-            image_manifest = IMAGES_JSON
-
         cmd = [
             "./testrunner",
             "-level",
@@ -125,6 +118,15 @@ class TaskRequester(object):
             "-snapshot-output",
             self._api.testing_requests.SNAPSHOT_NAME,
         ]
+
+        image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)
+        # If we're using CAS for delivery, then the testsharder will have
+        # provisioned the images as part of the CAS inputs, so the image
+        # manifest will be present in the working directory.
+        if self._use_cas:
+            image_manifest = IMAGES_JSON
+            cmd.append("-prefetch-packages")
+
         if self._use_runtests:
             cmd.append("-use-runtests")
 
