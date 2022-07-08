@@ -66,10 +66,7 @@ def RunSteps(api, props):
             api.gerrit.set_review(
                 "add builder oracle comment to CL",
                 str(gerrit_change.change),
-                patchset_level_comment={
-                    "message": json_output["cl_comment"],
-                    "unresolved": True,
-                },
+                message=json_output["cl_comment"],
                 notify="OWNER",
                 host=gerrit_change.host,
             )
