@@ -186,7 +186,7 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["input"]["message"] = message
         if patchset_level_comment:
             input_json["input"]["comments"] = {
-                "/PATCHSET_LEVEL": patchset_level_comment
+                "/PATCHSET_LEVEL": [patchset_level_comment]
             }
 
         return self._run(
