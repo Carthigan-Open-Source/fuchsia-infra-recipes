@@ -5925,7 +5925,13 @@
       "-",
       "--extract",
       "[START_DIR]/zlib/src/zlib.h",
-      "4-22"
+      "4-22",
+      "--extract",
+      "[START_DIR]/boringssl/src/LICENSE",
+      "-",
+      "--extract",
+      "[START_DIR]/curl/src/COPYING",
+      "-"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",

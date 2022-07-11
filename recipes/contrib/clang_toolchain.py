@@ -528,6 +528,12 @@ def generate_clang_license(api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes)
             "--extract",
             api.path["start_dir"].join("zlib", "src", "zlib.h"),
             "4-22",
+            "--extract",
+            api.path["start_dir"].join("boringssl", "src", "LICENSE"),
+            "-",
+            "--extract",
+            api.path["start_dir"].join("curl", "src", "COPYING"),
+            "-",
         ],
         stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
     )
