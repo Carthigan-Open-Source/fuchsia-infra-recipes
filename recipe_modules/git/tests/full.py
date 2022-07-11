@@ -132,7 +132,10 @@ def RunSteps(
         api.git.update_submodule(
             paths=["a", "b", "c"], recursive=False, remote=True, filters=True
         )
-        api.git.update_submodule(paths=["a", "b", "c"], filters="blob:limit=1k")
+        api.git.update_submodule(
+            paths=["a", "b", "c"],
+            filters=("blob:limit=1k", "object:type=blob"),
+        )
 
         # Update all submodules recursively.
         api.git.update_submodule(recursive=True, force=True)

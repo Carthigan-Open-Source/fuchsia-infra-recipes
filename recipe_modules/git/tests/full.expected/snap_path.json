@@ -407,6 +407,7 @@
       "--jobs",
       "4",
       "--filter=blob:limit=1k",
+      "--filter=object:type=blob",
       "a",
       "b",
       "c"

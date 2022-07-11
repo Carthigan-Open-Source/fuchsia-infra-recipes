@@ -157,8 +157,8 @@ class GitApi(recipe_api.RecipeApi):
               Default in Git is "on-demand" unless git config is different.
               None means pass no options into git to use the default.
           depth (int or None): History fetch depth. If None, do a full fetch.
-          filters (bool or str): Use git's --filter option. If True, uses
-            "blob:none".
+          filters (bool or str or seq[str]): Use git's --filter option. If
+            True, uses "blob:none".
           step_name (str): Passed through to __call__().
         """
         assert (repository and not all_remotes) or (
@@ -179,7 +179,9 @@ class GitApi(recipe_api.RecipeApi):
             if filters is True:
                 args.append("--filter=blob:none")
             else:
-                args.append("--filter={}".format(filters))
+                if isinstance(filters, str):
+                    filters = (filters,)  # pragma: no cover
+                args.extend("--filter={}".format(x) for x in filters)
 
         # The default value for recurse-submodules is usually "on-demand"
         # (unless set otherwise in git config). If not specified by the caller
@@ -355,8 +357,8 @@ class GitApi(recipe_api.RecipeApi):
           init (bool): Initialize uninitialized submodules.
           paths (str): Path(s) to submodule(s).
           remote (bool): Update to remote tracking branch.
-          filters (bool or str): Use git's --filter option. If True, uses
-            "blob:none".
+          filters (bool or str or seq[str]): Use git's --filter option. If
+            True, uses "blob:none".
         """
         args = ["submodule", "update"]
         if init:
@@ -372,7 +374,9 @@ class GitApi(recipe_api.RecipeApi):
             if filters is True:
                 args.append("--filter=blob:none")
             else:
-                args.append("--filter={}".format(filters))
+                if isinstance(filters, str):
+                    filters = (filters,)  # pragma: no cover
+                args.extend("--filter={}".format(x) for x in filters)
 
         if paths:
             args.extend(paths)
