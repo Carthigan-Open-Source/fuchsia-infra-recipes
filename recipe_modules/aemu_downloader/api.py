@@ -35,9 +35,9 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
         We currently check for Android build targets:
 
         - emulator-linux_x64_nolocationui
-        - sdk_tools_mac
+        - emulator-mac_x64
         - emulator-linux_aarch64
-        - aarch64_sdk_tools_mac
+        - emulator-mac_aarch64
 
         Args:
             step_name (str): Name of the step.

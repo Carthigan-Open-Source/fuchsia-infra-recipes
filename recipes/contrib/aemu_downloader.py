@@ -25,9 +25,9 @@ DEFAULT_PKG_TO_SEARCH = "%s/release/linux-amd64" % CIPD_PKG_ROOT
 
 ANDROID_TARGET_TO_CIPD_PLATFORM = {
     "emulator-linux_x64_nolocationui": "linux-amd64",
-    "sdk_tools_mac": "mac-amd64",
+    "emulator-mac_x64": "mac-amd64",
     "emulator-linux_aarch64": "linux-arm64",
-    "aarch64_sdk_tools_mac": "mac-arm64",
+    "emulator-mac_aarch64": "mac-arm64",
 }
 
 
@@ -43,13 +43,13 @@ def RunSteps(api):
     emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-amd64
 
-    sdk_tools_mac/sdk-repo-darwin-emulator-<bid>.zip
+    emulator-mac_x64/sdk-repo-darwin-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-amd64
 
     emulator-linux_aarch64/sdk-repo-linux_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-arm64
 
-    aarch64_sdk_tools_mac/sdk-repo-darwin_aarch64-emulator-<bid>.zip
+    emulator-mac_aarch64/sdk-repo-darwin_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-arm64
     """
     with api.step.nest("check latest versions"):
