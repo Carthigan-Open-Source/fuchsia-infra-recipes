@@ -130,6 +130,9 @@ class TaskRequester(object):
         if self._use_runtests:
             cmd.append("-use-runtests")
 
+        if "bringup" in build_results.set_metadata.product:
+            cmd.append("-use-serial")
+
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
         if test_bot_cpu == "x64":
