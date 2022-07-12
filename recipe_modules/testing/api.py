@@ -606,7 +606,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 # https://fuchsia.googlesource.com/fuchsia/+/e2f3065a52c5bd69090d0c2dcd8cbc76a75d601c/tools/testing/tefmocheck/cmd/main.go#125
                 should_retry = (
                     all(t.get("is_testing_failure_mode") for t in failed_tests)
-                    or len(failed_tests) > 5
+                    or len(set(t["name"] for t in failed_tests)) > 5
                 )
                 if not self._retry_task_on_test_failure and not should_retry:
                     self.max_attempts = 1
