@@ -119,6 +119,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         remote="origin",
         cache=True,
         depth=None,
+        filters=None,
         **kwargs
     ):
         """Clone a repo and return the checked out directory and revision.
@@ -135,6 +136,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             cache (bool): Whether to use the reference cache.
             depth (int or None): Depth in history of checkout. If None, do a
                 full checkout.
+            filters (bool or str or seq[str]): Use git's --filter option. If
+                True, uses "blob:none".
         """
         if path is None:
             path = self.m.path["start_dir"].join(self.m.git.remote_alias(url))
@@ -191,6 +194,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                             prune=True,
                             tags=True,
                             depth=depth,
+                            filters=filters,
                             **kwargs
                         )
 
@@ -225,6 +229,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 tags=True,
                 recurse_submodules=recursive or None,
                 depth=depth,
+                filters=filters,
                 **kwargs
             )
             self.m.git.raw_checkout(ref=checkout_ref, force=True, **kwargs)
@@ -241,6 +246,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         recursive=recursive,
                         force=submodule_force,
                         paths=submodule_paths,
+                        filters=filters,
                         **kwargs
                     )
             return path, sha

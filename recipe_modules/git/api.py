@@ -158,7 +158,7 @@ class GitApi(recipe_api.RecipeApi):
               None means pass no options into git to use the default.
           depth (int or None): History fetch depth. If None, do a full fetch.
           filters (bool or str or seq[str]): Use git's --filter option. If
-            True, uses "blob:none".
+              True, uses "blob:none".
           step_name (str): Passed through to __call__().
         """
         assert (repository and not all_remotes) or (
