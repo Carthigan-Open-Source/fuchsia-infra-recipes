@@ -5,7 +5,7 @@ syntax = "proto3";
 
 package recipe_modules.fuchsia.gerrit_auto_submit;
 
-message InputProperties {
+message HostConfig {
   // Label to trigger auto-submission. Defaults to "Fuchsia-Auto-Submit".
   string auto_submit_label = 1;
 
@@ -14,7 +14,11 @@ message InputProperties {
 
   // Hostname of tree status site.
   string tree_status_host = 3;
+}
+
+message Options {
+  repeated HostConfig host_configs = 1;
 
   // Maximum number of times to attempt submission. Defaults to 4.
-  int32 max_attempts = 4;
+  int32 max_attempts = 2;
 }

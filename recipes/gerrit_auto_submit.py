@@ -10,20 +10,22 @@ PYTHON_VERSION_COMPATIBILITY = "PY3"
 DEPS = [
     "fuchsia/gerrit_auto_submit",
     "fuchsia/status_check",
-    "recipe_engine/properties",
 ]
 
 PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    return api.gerrit_auto_submit(dry_run=props.dry_run)
+    return api.gerrit_auto_submit(
+        opts=props.gerrit_auto_submit_options,
+        dry_run=props.dry_run,
+    )
 
 
 def GenTests(api):
     yield (
         api.status_check.test("default")
-        + api.properties(**api.gerrit_auto_submit.properties())
+        + api.gerrit_auto_submit.options()
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data()

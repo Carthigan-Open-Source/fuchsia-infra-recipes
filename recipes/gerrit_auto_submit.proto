@@ -6,6 +6,10 @@ syntax = "proto3";
 
 package recipes.fuchsia.gerrit_auto_submit;
 
+import "recipe_modules/fuchsia/gerrit_auto_submit/options.proto";
+
 message InputProperties {
-  bool dry_run = 1;
+  recipe_modules.fuchsia.gerrit_auto_submit.Options gerrit_auto_submit_options = 1;
+
+  bool dry_run = 2;
 }

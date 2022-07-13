@@ -21,13 +21,6 @@ CQ_MESSAGE_TAGS = (
 
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
-    def __init__(self, props, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._gerrit_host = props.gerrit_host or "fuchsia-review.googlesource.com"
-        self._auto_submit_label = props.auto_submit_label or "Fuchsia-Auto-Submit"
-        self._tree_status_host = props.tree_status_host
-        self._max_attempts = props.max_attempts or 4
-
     def _get_change_url(self, gerrit_host, change):
         return "https://%s/c/%s/+/%s" % (
             gerrit_host,
@@ -71,7 +64,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             ]
         ).format(auto_submit_label)
         changes = self.m.gerrit.change_query(
-            name="get changes for %s" % gerrit_host,
+            name="get changes",
             query_string=raw_query,
             query_params=["CURRENT_REVISION"],
             host=gerrit_host,
@@ -282,23 +275,48 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         return self.host_result(gerrit_host, changes, dry_run)
 
-    def __call__(self, dry_run):
+    def __call__(self, opts, dry_run):
         state = self.m.builder_state.fetch_previous_state()
         results = []
+        max_attempts = opts.max_attempts or 4
 
         try:
-            host_state = state.get(self._gerrit_host, state)
-            results.extend(
-                self.process_host(
-                    self._tree_status_host,
-                    self._gerrit_host,
-                    self._auto_submit_label,
-                    self._max_attempts,
-                    dry_run,
-                    host_state,
+            hosts = set()
+            for host_config in opts.host_configs:
+                gerrit_host = (
+                    host_config.gerrit_host or "fuchsia-review.googlesource.com"
                 )
-            )
-            state[self._gerrit_host] = host_state.copy()
+                auto_submit_label = (
+                    host_config.auto_submit_label or "Fuchsia-Auto-Submit"
+                )
+                hosts.add(gerrit_host)
+
+                def run_host():
+                    # pylint: disable=cell-var-from-loop
+                    host_state = state.get(gerrit_host, state)
+                    results.extend(
+                        self.process_host(
+                            host_config.tree_status_host,
+                            gerrit_host,
+                            auto_submit_label,
+                            max_attempts,
+                            dry_run,
+                            host_state,
+                        )
+                    )
+                    state[gerrit_host] = host_state.copy()
+
+                if len(opts.host_configs) == 1:
+                    run_host()
+                else:
+                    with self.m.step.nest(gerrit_host.split("-review")[0]):
+                        run_host()
+
+            # Remove any top-level state entries that aren't Gerrit hosts.
+            # These entries are no longer used once the Gerrit host-prefixed
+            # entries are present.
+            # TODO(b/238792726) Remove after a transitional period.
+            state = {k: v for k, v in state.items() if k in hosts}
 
         finally:
             self.m.builder_state.save(state)
