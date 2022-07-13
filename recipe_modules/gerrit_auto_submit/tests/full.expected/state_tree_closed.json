@@ -1,25 +1,6 @@
 [
   {
     "cmd": [
-      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
-      "fuchsia-stem-status.appspot.com",
-      "get"
-    ],
-    "name": "get current tree status",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@closed@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-12-01 23:07:06.234\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"closed\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia-stem-status.appspot.com@https://fuchsia-stem-status.appspot.com@@@"
-    ]
-  },
-  {
-    "cmd": [
       "bb",
       "ls",
       "-host",
@@ -40,6 +21,25 @@
       "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"project\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863184\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"project\", \"ref\": \"refs/heads/main\"}}, \"output\": {\"properties\": {\"state\": \"{\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1336913700}, \\\"27cc4558b5a3d3387dd11ee2df7a117e7e581825\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1336913500}}\"}}}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
+      "fuchsia-stem-status.appspot.com",
+      "get"
+    ],
+    "name": "get current tree status",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@closed@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-12-01 23:07:06.234\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"closed\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"username\": \"user@example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia-stem-status.appspot.com@https://fuchsia-stem-status.appspot.com@@@"
     ]
   },
   {
@@ -283,7 +283,7 @@
     "cmd": [],
     "name": "record state",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@state@\"{\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1336913700}}\"@@@"
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1336913700}, \\\"fuchsia-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1336913700}}}\"@@@"
     ]
   },
   {

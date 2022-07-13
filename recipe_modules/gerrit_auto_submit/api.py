@@ -28,9 +28,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self._tree_status_host = props.tree_status_host
         self._max_attempts = props.max_attempts or 4
 
-    def _get_change_url(self, change):
+    def _get_change_url(self, gerrit_host, change):
         return "https://%s/c/%s/+/%s" % (
-            self._gerrit_host,
+            gerrit_host,
             change["project"],
             change["_number"],
         )
@@ -47,7 +47,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             # TODO(crbug.com/1275620) Remove this except block.
             return "auto-submit" in email
 
-    def get_eligible_changes(self):
+    def get_eligible_changes(
+        self,
+        gerrit_host,
+        auto_submit_label,
+        max_attempts,
+    ):
         raw_query = " ".join(
             [
                 "is:submittable",
@@ -64,12 +69,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 # get submitted until all reviewer feedback has been addressed.
                 "-has:unresolved",
             ]
-        ).format(self._auto_submit_label)
+        ).format(auto_submit_label)
         changes = self.m.gerrit.change_query(
-            name="get changes for %s" % self._gerrit_host,
+            name="get changes for %s" % gerrit_host,
             query_string=raw_query,
             query_params=["CURRENT_REVISION"],
-            host=self._gerrit_host,
+            host=gerrit_host,
             max_attempts=3,
             timeout=GERRIT_TIMEOUT,
         ).json.output
@@ -85,11 +90,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             with self.m.step.nest(
                 "get messages for %s" % change["_number"]
             ) as presentation:
-                presentation.links["change"] = self._get_change_url(change)
+                presentation.links["change"] = self._get_change_url(gerrit_host, change)
                 messages = self.m.gerrit.change_details(
                     "get details",
                     change_id,
-                    host=self._gerrit_host,
+                    host=gerrit_host,
                     max_attempts=3,
                     timeout=GERRIT_TIMEOUT,
                     test_data=self.m.json.test_api.output({"messages": []}),
@@ -104,21 +109,21 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
                 # Stop retrying if the last `max_attempts` comments are all
                 # from the auto-submit service account.
-                if len(updates) >= self._max_attempts and all(
+                if len(updates) >= max_attempts and all(
                     self._is_auto_submit_service_account(email)
-                    for email in updates[-self._max_attempts :]
+                    for email in updates[-max_attempts:]
                 ):
                     continue
 
             with self.m.step.nest(
                 "get details for %s" % change["_number"]
             ) as presentation:
-                presentation.links["change"] = self._get_change_url(change)
+                presentation.links["change"] = self._get_change_url(gerrit_host, change)
                 other_changes_info = self.m.gerrit.changes_submitted_together(
                     "find dependent changes",
                     change_id,
                     query_params=["NON_VISIBLE_CHANGES"],
-                    host=self._gerrit_host,
+                    host=gerrit_host,
                     max_attempts=3,
                     timeout=GERRIT_TIMEOUT,
                 ).json.output
@@ -132,7 +137,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     change_mergeability = self.m.gerrit.get_mergeable(
                         "get mergeable",
                         change_id,
-                        host=self._gerrit_host,
+                        host=gerrit_host,
                         max_attempts=3,
                         timeout=GERRIT_TIMEOUT,
                     ).json.output
@@ -150,7 +155,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     if self.m.gerrit.rebase(
                         "rebase",
                         change_id,
-                        host=self._gerrit_host,
+                        host=gerrit_host,
                         ok_ret="any",
                         timeout=GERRIT_TIMEOUT,
                     ).retcode:
@@ -158,32 +163,34 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 eligible_changes.append(change)
         return eligible_changes
 
-    def set_commit_queue(self, change):
+    def set_commit_queue(self, gerrit_host, change):
         step = self.m.gerrit.set_review(
             name="%s" % change["_number"],
             change_id=self.m.url.unquote(change["id"]),
             labels={"Commit-Queue": 2},
-            host=self._gerrit_host,
+            host=gerrit_host,
             notify="NONE",
             ok_ret="any",
             timeout=GERRIT_TIMEOUT,
         )
-        step.presentation.links["change"] = self._get_change_url(change)
+        step.presentation.links["change"] = self._get_change_url(gerrit_host, change)
         return step.retcode == 0
 
-    def raw_result(self, changes, dry_run):
+    def host_result(self, gerrit_host, changes, dry_run):
         if changes:
             contents = [
-                "Submitted the following CLs{}:".format(" (dry run)" if dry_run else "")
+                "Submitted the following CLs on {}{}:".format(
+                    gerrit_host, " (dry run)" if dry_run else ""
+                )
             ]
-            contents.extend(self._get_change_url(change) for change in changes)
+            contents.extend(
+                self._get_change_url(gerrit_host, change) for change in changes
+            )
         else:
             contents = ["No CLs to submit."]
+        contents.append("")
 
-        return result.RawResult(
-            summary_markdown="  \n".join(contents),
-            status=common_pb2.SUCCESS,
-        )
+        return contents
 
     def filter_state(self, now, state):
         delete = []
@@ -194,7 +201,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             del state[k]
         return state
 
-    def can_try_submit(self, now, change_state, tree_status):
+    def can_try_submit(self, now, change_state, tree_status, max_attempts):
         # Never seen this change before.
         if not change_state:
             return True
@@ -208,17 +215,25 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             now - change_state["last_action_time_secs"]
             > 2 ** change_state["attempts"] * 30 * 60
         ):
-            if change_state["attempts"] < self._max_attempts:
+            if change_state["attempts"] < max_attempts:
                 return True
         return False
 
-    def submit(self, now, state, changes, tree_status):
+    def submit(
+        self,
+        gerrit_host,
+        now,
+        state,
+        changes,
+        tree_status,
+        max_attempts,
+    ):
         submitted_changes = []
         for change in changes:
             current_revision = change["current_revision"]
             change_state = state.get(current_revision, {})
-            if self.can_try_submit(now, change_state, tree_status):
-                if self.set_commit_queue(change):
+            if self.can_try_submit(now, change_state, tree_status, max_attempts):
+                if self.set_commit_queue(gerrit_host, change):
                     change_state["attempts"] = change_state.get("attempts", 0) + 1
                     change_state["last_action_time_secs"] = now
                     state[current_revision] = change_state
@@ -227,34 +242,68 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     # TODO(nmulcahey): Add a Change class to the GerritApi to simplify this, and
     # other logic in recipes.
-    def __call__(self, dry_run):
+    def process_host(
+        self,
+        tree_status_host,
+        gerrit_host,
+        auto_submit_label,
+        max_attempts,
+        dry_run,
+        state,
+    ):
         tree_status = None
-        if self._tree_status_host:
-            tree_status = self.m.tree_status.get(self._tree_status_host)
-        state = self.m.builder_state.fetch_previous_state()
-        changes = None
-        try:
-            with self.m.step.nest("get eligible") as presentation:
-                changes = self.get_eligible_changes()
-                if not changes:
-                    presentation.step_text = "\nno eligible changes."
+        if tree_status_host:
+            tree_status = self.m.tree_status.get(tree_status_host)
 
-            if changes:
-                with self.m.step.nest("cq") as presentation:
-                    if dry_run:
-                        for change in [
-                            self._get_change_url(change) for change in changes
-                        ]:
-                            presentation.links[change] = change
-                    else:
-                        now = int(self.m.time.time())
-                        # Drop all state for changes that are no longer eligible
-                        # (e.g. because they've been submitted)
-                        state = self.filter_state(now, state)
-                        # Attempt to submit all the changes we found.
-                        changes = self.submit(now, state, changes, tree_status)
+        changes = None
+        with self.m.step.nest("get eligible") as presentation:
+            changes = self.get_eligible_changes(
+                gerrit_host, auto_submit_label, max_attempts
+            )
+            if not changes:
+                presentation.step_text = "\nno eligible changes."
+
+        if changes:
+            with self.m.step.nest("cq") as presentation:
+                if dry_run:
+                    for change in [
+                        self._get_change_url(gerrit_host, change) for change in changes
+                    ]:
+                        presentation.links[change] = change
+                else:
+                    now = int(self.m.time.time())
+                    # Drop all state for changes that are no longer eligible
+                    # (e.g. because they've been submitted).
+                    state = self.filter_state(now, state)
+                    # Attempt to submit all the changes we found.
+                    changes = self.submit(
+                        gerrit_host, now, state, changes, tree_status, max_attempts
+                    )
+
+        return self.host_result(gerrit_host, changes, dry_run)
+
+    def __call__(self, dry_run):
+        state = self.m.builder_state.fetch_previous_state()
+        results = []
+
+        try:
+            host_state = state.get(self._gerrit_host, state)
+            results.extend(
+                self.process_host(
+                    self._tree_status_host,
+                    self._gerrit_host,
+                    self._auto_submit_label,
+                    self._max_attempts,
+                    dry_run,
+                    host_state,
+                )
+            )
+            state[self._gerrit_host] = host_state.copy()
 
         finally:
             self.m.builder_state.save(state)
 
-        return self.raw_result(changes, dry_run)
+        return result.RawResult(
+            summary_markdown="  \n".join(results),
+            status=common_pb2.SUCCESS,
+        )
