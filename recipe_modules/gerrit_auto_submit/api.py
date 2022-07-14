@@ -180,7 +180,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 self._get_change_url(gerrit_host, change) for change in changes
             )
         else:
-            contents = ["No CLs to submit."]
+            contents = ["No CLs to submit on {}.".format(gerrit_host)]
         contents.append("")
 
         return contents
