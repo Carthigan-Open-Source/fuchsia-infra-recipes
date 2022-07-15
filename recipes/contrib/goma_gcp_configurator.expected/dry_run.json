@@ -1527,6 +1527,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "name": "abandon the change",
     "timeout": 600,
     "~followup_annotations": [

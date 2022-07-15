@@ -247,7 +247,7 @@ def GenTests(api):
     # If we get a Gerrit error commenting on the first CL, we should still try
     # comment on the second one.
     yield (
-        api.buildbucket_util.test("failed_comment", status="failure")
+        api.buildbucket_util.test("failed_comment", status="infra_failure")
         + api.properties(max_attempts=1)
         + api.gitiles.log(
             "get commit message",

@@ -407,6 +407,7 @@ class GerritApi(recipe_api.RecipeApi):
         host=None,
         test_data=None,
         max_attempts=1,
+        infra_step=True,
         **kwargs
     ):
         """Invoke the gerrit command-line interface.
@@ -421,6 +422,8 @@ class GerritApi(recipe_api.RecipeApi):
             this step.
           max_attempts (int): The maximum number of times to attempt this
             command.
+          infra_step (bool): Whether this should be considered an infra step.
+          **kwargs (dict): Passed through to api.step().
         """
         if not host:
             assert self.host
@@ -449,7 +452,13 @@ class GerritApi(recipe_api.RecipeApi):
         for i in range(max_attempts):
             try:
                 # Run the gerrit client command.
-                return self.m.step(name, cmd, step_test_data=step_test_data, **kwargs)
+                return self.m.step(
+                    name,
+                    cmd,
+                    step_test_data=step_test_data,
+                    infra_step=infra_step,
+                    **kwargs
+                )
             except self.m.step.StepFailure:
                 # Raise exception if not a transient failure or on the last attempt
                 step = self.m.step.active_result

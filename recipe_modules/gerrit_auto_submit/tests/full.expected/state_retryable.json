@@ -141,6 +141,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "get eligible.get changes",
     "timeout": 120.0,
     "~followup_annotations": [
@@ -193,6 +194,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "get eligible.get messages for 3965.get details",
     "timeout": 120.0,
     "~followup_annotations": [
@@ -262,6 +264,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "get eligible.get details for 3965.find dependent changes",
     "timeout": 120.0,
     "~followup_annotations": [
@@ -294,6 +297,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "get eligible.get details for 3965.get mergeable",
     "timeout": 120.0,
     "~followup_annotations": [
@@ -325,6 +329,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "cq.3965",
     "timeout": 120.0,
     "~followup_annotations": [

@@ -352,6 +352,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -379,7 +380,7 @@
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
       "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/12345@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -393,6 +394,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -424,8 +426,7 @@
   },
   {
     "failure": {
-      "failure": {},
-      "humanReason": "1 out of 2 aggregated steps failed: Step('comment successful roll.comment on 100000a') (retcode: 1)"
+      "humanReason": "1 out of 2 aggregated steps failed: Infra Failure: Step('comment successful roll.comment on 100000a') (retcode: 1)"
     },
     "name": "$result"
   }

@@ -127,6 +127,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -168,6 +169,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -210,6 +212,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -250,6 +253,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -286,6 +290,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -348,6 +353,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -384,6 +390,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -424,6 +431,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -463,6 +471,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -499,6 +508,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -536,6 +546,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -577,6 +588,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"
@@ -616,6 +628,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "manifest:ci"

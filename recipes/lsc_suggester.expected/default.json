@@ -91,6 +91,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "get eligible changes",
     "timeout": 120.0,
     "~followup_annotations": [
@@ -190,6 +191,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "add fx lsc message to 1000",
     "timeout": 600,
     "~followup_annotations": [
@@ -220,6 +222,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "add fx lsc message to 1001",
     "timeout": 600,
     "~followup_annotations": [
@@ -250,6 +253,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "add fx lsc message V2 to 1002",
     "timeout": 600,
     "~followup_annotations": [

@@ -1527,6 +1527,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "name": "submit to commit queue",
     "timeout": 600,
     "~followup_annotations": [
@@ -1558,6 +1559,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",
+    "infra_step": true,
     "name": "submit",
     "timeout": 600,
     "~followup_annotations": [

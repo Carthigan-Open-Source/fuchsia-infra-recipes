@@ -100,7 +100,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic", status="failure") + api.step_data(
+    yield api.status_check.test("basic", status="infra_failure") + api.step_data(
         "restore", retcode=1  # Cover exception handling.
     ) + api.buildbucket.try_build(
         project="manifest",
