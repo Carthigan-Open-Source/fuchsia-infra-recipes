@@ -179,9 +179,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             contents.extend(
                 self._get_change_url(gerrit_host, change) for change in changes
             )
+            contents.append("")
         else:
-            contents = ["No CLs to submit on {}.".format(gerrit_host)]
-        contents.append("")
+            contents = []
 
         return contents
 
