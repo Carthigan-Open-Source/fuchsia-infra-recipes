@@ -188,7 +188,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def filter_state(self, now, state):
         delete = []
         for k, v in state.items():
-            if now - v["last_action_time_secs"] > 24 * 60 * 60:
+            if "last_action_time_secs" not in v:
+                delete.append(k)  # pragma: no cover
+            elif now - v["last_action_time_secs"] > 24 * 60 * 60:
                 delete.append(k)
         for k in delete:
             del state[k]
@@ -293,7 +295,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
                 def run_host():
                     # pylint: disable=cell-var-from-loop
-                    host_state = state.get(gerrit_host, state)
+                    host_state = state.get(gerrit_host, {})
                     results.extend(
                         self.process_host(
                             host_config.tree_status_host,

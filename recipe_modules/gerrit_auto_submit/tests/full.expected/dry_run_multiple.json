@@ -484,7 +484,7 @@
     "cmd": [],
     "name": "record state",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@state@\"{\\\"fuchsia-review.googlesource.com\\\": {}, \\\"test-review.googlesource.com\\\": {\\\"fuchsia-review.googlesource.com\\\": {}}}\"@@@"
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"fuchsia-review.googlesource.com\\\": {}, \\\"test-review.googlesource.com\\\": {}}\"@@@"
     ]
   },
   {
