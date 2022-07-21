@@ -24,19 +24,57 @@ class GitApi(recipe_api.RecipeApi):
 
     _GIT_HASH_RE = re.compile("[0-9a-fA-F]{40}")
 
+    def __init__(self, props, *args, **kwargs):
+        super(GitApi, self).__init__(*args, **kwargs)
+        self._trace = props.trace
+
     def __call__(self, step_name, *args, **kwargs):
         """Return a git command step.
 
         Args:
           step_name (str): Name of the step.
         """
+        trace = kwargs.pop("trace", self._trace)
+
+        env = {}
+        logs = []
+
+        if trace:
+            variables = [
+                "GIT_TRACE",
+                "GIT_TRACE2_EVENT",
+                "GIT_DAPPER_TRACE",
+                "GIT_TRACE_CURL",
+                "GIT_TRACE_CURL_NO_DATA",
+                "GIT_TRACE_PACKET",
+                "GIT_BACKENDINFO",
+            ]
+
+            trace_dir = self.m.path.mkdtemp()
+            env[
+                "GIT_SSH_COMMAND"
+            ] = "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO"
+            for var in variables:
+                log = trace_dir.join("{}.log".format(var))
+                env[var] = log
+                logs.append(log)
+
         cmd = ["git"]
         for k, v in sorted(kwargs.pop("config", {}).items()):
             cmd.extend(["-c", "%s=%s" % (k, v)])
         cmd += list(args)
         # Default timeout for generic git operations.
         kwargs.setdefault("timeout", datetime.timedelta(minutes=10))
-        return self.m.step(step_name, cmd, **kwargs)
+        with self.m.context(env=env):
+            if not trace:
+                return self.m.step(step_name, cmd, **kwargs)
+
+            with self.m.step.nest(step_name):
+                try:
+                    return self.m.step(step_name, cmd, **kwargs)
+                finally:
+                    for log in logs:
+                        self.m.file.read_text(self.m.path.basename(log), log)
 
     def apply(self, patch, **kwargs):
         """Apply the specified git patch file.
@@ -63,7 +101,11 @@ class GitApi(recipe_api.RecipeApi):
             self.REMOTE_OPERATION_TIMEOUT if remotes else self.LOCAL_OPERATION_TIMEOUT
         )
         step = self(
-            step_name, *args, timeout=timeout, stdout=self.m.raw_io.output_text()
+            step_name,
+            *args,
+            timeout=timeout,
+            trace=False,
+            stdout=self.m.raw_io.output_text()
         )
         step.presentation.logs["stdout"] = step.stdout
         lines = step.stdout.strip().split("\n")
@@ -902,6 +944,7 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output_text(),
+            trace=False,
             **kwargs
         )
         commit_msg = step.stdout.strip()
@@ -952,6 +995,7 @@ class GitApi(recipe_api.RecipeApi):
                 "".join("{}\0".format(f) for f in test_data)
             ),
             stdout=self.m.raw_io.output_text(),
+            trace=False,
             **kwargs
         )
         stdout = step.stdout.strip("\0")
@@ -1117,7 +1161,8 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             timeout=self.REMOTE_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(),
-            step_test_data=step_test_data
+            step_test_data=step_test_data,
+            trace=False
         )
         stdout = step.stdout.strip()
         step.presentation.logs["stdout"] = stdout

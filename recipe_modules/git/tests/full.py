@@ -285,7 +285,11 @@ def GenTests(api):
         branch="snap_branch",
         snap_path="snap_workdir",
     )
-    yield api.status_check.test("snap_to_same_ref") + api.properties(
-        snap_ref="deadbeef",
-        branch="snap_branch",
+    yield (
+        api.status_check.test("snap_to_same_ref")
+        + api.properties(
+            snap_ref="deadbeef",
+            branch="snap_branch",
+            **{"$fuchsia/git": {"trace": True}}
+        )
     )
