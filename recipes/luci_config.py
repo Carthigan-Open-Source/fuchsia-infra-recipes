@@ -7,8 +7,10 @@ import re
 
 from recipe_engine import post_process
 
-from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
+    project_config as project_config_pb2,
+)
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.recipes.fuchsia.luci_config import InputProperties
 
@@ -199,7 +201,7 @@ def all_builder_names(api, project_name, bb_config):
     for bucket in bb_config.buckets:
         for builder in bucket.swarming.builders:
             yield api.buildbucket_util.full_builder_name(
-                builder_pb2.BuilderID(
+                builder_common_pb2.BuilderID(
                     project=project_name,
                     bucket=bucket.name,
                     builder=builder.name,
@@ -267,7 +269,7 @@ def GenTests(api):
         + api.luci_config.mock_local_config(
             "fuchsia",
             "cr-buildbucket.cfg",
-            bb_pb2.BuildbucketCfg(
+            project_config_pb2.BuildbucketCfg(
                 buckets=[
                     dict(
                         name="try",

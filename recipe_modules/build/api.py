@@ -20,7 +20,9 @@ from recipe_engine import recipe_api
 
 from .orchestration_inputs import _TestOrchestrationInputs
 
-from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
+)
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     context as context_pb2,
     set_artifacts as fint_set_artifacts_pb2,
@@ -316,7 +318,7 @@ class _FuchsiaBuildResults(object):
                 "diff ci",
                 gitiles_remote,
                 base_commit,
-                builder_pb2.BuilderID(
+                builder_common_pb2.BuilderID(
                     project=self._api.buildbucket.build.builder.project,
                     bucket=ci_bucket,
                     builder=ci_builder or self._api.buildbucket.build.builder.builder,

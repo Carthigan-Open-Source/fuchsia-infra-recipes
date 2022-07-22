@@ -8,7 +8,10 @@ from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
+)
+
 
 AUTOCORRELATOR_MAX_SUMMARY_SIZE = 750
 AUTOCORRELATOR_HEADER = "This failure may be a false rejection."
@@ -112,7 +115,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 base_commit,
                 "-builder",
                 self.m.buildbucket_util.full_builder_name(
-                    builder_pb2.BuilderID(
+                    builder_common_pb2.BuilderID(
                         project=self.m.buildbucket.build.builder.project,
                         bucket=self.ci_bucket,
                         builder=self.ci_builder

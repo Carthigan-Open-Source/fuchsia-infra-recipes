@@ -8,7 +8,7 @@ from collections import OrderedDict
 from future.moves.urllib.parse import urlparse
 from google.protobuf import timestamp_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
-    builder as builder_pb2,
+    builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
     common as common_pb2,
 )
@@ -63,7 +63,7 @@ def RunSteps(api, props):
     with api.step.nest("lookup build history"):
         build_predicate_list = []
         for builder in props.input_builders:
-            builder_id = builder_pb2.BuilderID(
+            builder_id = builder_common_pb2.BuilderID(
                 project=api.buildbucket.build.builder.project,
                 bucket=props.input_builder_bucket,
                 builder=builder,
@@ -95,7 +95,7 @@ def RunSteps(api, props):
     prod_builds = api.buildbucket.search(
         predicate=[
             builds_service_pb2.BuildPredicate(
-                builder=builder_pb2.BuilderID(
+                builder=builder_common_pb2.BuilderID(
                     project=api.buildbucket.build.builder.project,
                     bucket=props.bucket,
                     builder=builder,

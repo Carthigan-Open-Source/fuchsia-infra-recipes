@@ -13,12 +13,12 @@ import attr
 
 from recipe_engine import post_process
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.tree_closer import InputProperties
@@ -431,7 +431,7 @@ def last_n_builds(api, console_builder, n):
     _, full_bucket, builder_name = console_builder.name.split("/")
     _, project, bucket = full_bucket.split(".", 2)
     predicate = builds_service_pb2.BuildPredicate(
-        builder=builder_pb2.BuilderID(
+        builder=builder_common_pb2.BuilderID(
             builder=builder_name,
             bucket=bucket,
             project=project,

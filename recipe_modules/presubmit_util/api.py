@@ -8,10 +8,10 @@ from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
 
 from PB.recipe_modules.fuchsia.presubmit_util.options import Options
@@ -305,7 +305,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 for builder in tryjobs:
                     project, bucket, builder_name = builder.split("/")
                     predicate = builds_service_pb2.BuildPredicate(
-                        builder=builder_pb2.BuilderID(
+                        builder=builder_common_pb2.BuilderID(
                             project=project,
                             bucket=bucket,
                             builder=builder_name,
