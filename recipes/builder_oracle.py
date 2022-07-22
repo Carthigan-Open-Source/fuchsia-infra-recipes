@@ -59,7 +59,7 @@ def RunSteps(api, props):
     json_output = api.builder_oracle.simulate(config_pairs=cfg_pairs)
 
     # Comment on the CL.
-    if json_output:
+    if json_output and json_output["cl_comment"] != "":
         with api.step.nest("comment on CL with recommendation"):
             bb_input = api.buildbucket.build.input
             gerrit_change = bb_input.gerrit_changes[0]
