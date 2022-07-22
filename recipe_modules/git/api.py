@@ -73,8 +73,10 @@ class GitApi(recipe_api.RecipeApi):
                 try:
                     return self.m.step(step_name, cmd, **kwargs)
                 finally:
+                    self.m.path.mock_add_file(logs[0])
                     for log in logs:
-                        self.m.file.read_text(self.m.path.basename(log), log)
+                        if self.m.path.isfile(log):
+                            self.m.file.read_text(self.m.path.basename(log), log)
 
     def apply(self, patch, **kwargs):
         """Apply the specified git patch file.
