@@ -239,7 +239,7 @@
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/infra/catalyst/${platform}\", @@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\", @@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"git_revision:abe363c58e4d974a3696ee9f9cca1446f385ed29\"@@@",
       "@@@STEP_LOG_LINE@requests@              }@@@",
       "@@@STEP_LOG_LINE@requests@            ]@@@",
       "@@@STEP_LOG_LINE@requests@          }, @@@",
