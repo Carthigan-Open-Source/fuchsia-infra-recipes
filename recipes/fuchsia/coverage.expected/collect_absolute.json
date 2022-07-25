@@ -2468,7 +2468,7 @@
       "-json-output",
       "[CLEANUP]/covargs_tmp_1/covargs-output.json",
       "-output-dir",
-      "[CLEANUP]/coverage/coverage/coverage/coverage/coverage",
+      "[CLEANUP]/coverage",
       "-llvm-profdata",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata-rust=rust",
       "-llvm-profdata",
@@ -2489,6 +2489,8 @@
       "../..,[START_DIR]/fuchsia",
       "-base",
       "[START_DIR]/fuchsia",
+      "-compilation-dir",
+      "[START_DIR]/fuchsia/out/not-default",
       "-summary",
       "[CLEANUP]/610_tmp_1/test_results/summary.json=clang",
       "-summary",
@@ -2550,33 +2552,6 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/coverage/coverage/coverage/coverage/coverage/style.css",
-      "[CLEANUP]/coverage"
-    ],
-    "cwd": "[START_DIR]/fuchsia/out/not-default",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "copy style.css"
-  },
-  {
-    "cmd": [
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
@@ -2621,7 +2596,7 @@
     "cmd": [],
     "name": "coverage report",
     "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/coverage/coverage/coverage/coverage/coverage/index.html@@@"
+      "@@@STEP_LINK@index.html@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/coverage/index.html@@@"
     ]
   },
   {
