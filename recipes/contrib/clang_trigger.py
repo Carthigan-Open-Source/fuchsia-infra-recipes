@@ -15,8 +15,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from PB.recipes.fuchsia.contrib.clang_trigger import InputProperties
 
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gitiles",

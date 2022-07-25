@@ -11,8 +11,6 @@ from RECIPE_MODULES.fuchsia.utils import (
     pluralize,
 )
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/status_check",
     "fuchsia/utils",

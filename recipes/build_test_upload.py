@@ -65,8 +65,6 @@ from google.protobuf import json_format as jsonpb
 from PB.recipes.fuchsia.build_test_upload import InputProperties
 from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/buildbucket_util",

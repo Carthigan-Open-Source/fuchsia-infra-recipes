@@ -4,8 +4,6 @@
 
 from PB.recipe_modules.fuchsia.gerrit_auto_submit.tests.full import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/builder_state",
     "fuchsia/gerrit_auto_submit",

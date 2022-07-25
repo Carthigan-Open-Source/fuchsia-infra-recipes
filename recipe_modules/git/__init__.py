@@ -4,8 +4,6 @@
 
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",

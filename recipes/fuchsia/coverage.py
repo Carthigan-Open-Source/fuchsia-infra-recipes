@@ -29,8 +29,6 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 )
 from PB.recipes.fuchsia.fuchsia.coverage import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",

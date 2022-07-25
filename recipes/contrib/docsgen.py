@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.contrib.docsgen import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",

@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.jiri import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",

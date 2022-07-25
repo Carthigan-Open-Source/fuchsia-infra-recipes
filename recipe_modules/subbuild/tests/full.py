@@ -9,8 +9,6 @@ from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/subbuild",

@@ -26,8 +26,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.recipe_bootstrap_test.parent import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git_checkout",

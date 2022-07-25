@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.contrib.ffmpeg import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",

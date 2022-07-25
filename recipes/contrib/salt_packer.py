@@ -9,8 +9,6 @@ from recipe_engine.recipe_api import Property
 
 import re
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",

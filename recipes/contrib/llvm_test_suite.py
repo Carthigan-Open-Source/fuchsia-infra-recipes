@@ -6,8 +6,6 @@
 from recipe_engine.config import ConfigGroup, Enum, Single
 from recipe_engine.recipe_api import Property
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",

@@ -8,8 +8,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     common as common_pb2,
 )
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/status_check",

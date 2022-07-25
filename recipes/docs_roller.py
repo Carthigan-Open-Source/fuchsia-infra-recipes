@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.docs_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/build",

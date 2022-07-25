@@ -10,8 +10,6 @@ from recipe_engine.post_process import DoesNotRunRE
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_cipd_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",

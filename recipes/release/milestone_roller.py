@@ -8,8 +8,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.milestone_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/jiri",

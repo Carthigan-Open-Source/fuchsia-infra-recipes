@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.contrib.buildbucket_trigger import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "recipe_engine/buildbucket",

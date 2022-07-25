@@ -17,8 +17,6 @@ compatibility has several advantages:
 
 from PB.recipes.fuchsia.fuchsia.go_tests import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/status_check",

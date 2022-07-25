@@ -4,8 +4,6 @@
 
 from PB.recipe_modules.fuchsia.goma.properties import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/bqupload",
     "fuchsia/daemonizer",

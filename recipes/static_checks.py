@@ -8,8 +8,6 @@
 from RECIPE_MODULES.fuchsia.utils import pluralize
 from PB.recipes.fuchsia.static_checks import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/autocorrelator",
     "fuchsia/build",

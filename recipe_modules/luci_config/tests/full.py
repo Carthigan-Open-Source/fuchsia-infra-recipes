@@ -5,8 +5,6 @@
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/luci_config",
     "fuchsia/status_check",

@@ -23,8 +23,6 @@ from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.tree_closer import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/autogardener",
     "fuchsia/buildbucket_util",

@@ -8,8 +8,6 @@ from recipe_engine.recipe_api import Property
 
 import hashlib
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",

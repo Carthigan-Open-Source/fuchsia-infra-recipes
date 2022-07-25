@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.cipd_integration_tagger import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/jiri",

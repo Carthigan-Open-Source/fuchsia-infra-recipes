@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.contrib.breakpad_tools import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",

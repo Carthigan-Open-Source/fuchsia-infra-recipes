@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.recipes import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/commit_queue",
     "fuchsia/git_checkout",

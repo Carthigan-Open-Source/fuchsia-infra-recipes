@@ -5,8 +5,6 @@
 
 from PB.recipes.fuchsia.prebuilt_host_tool import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",

@@ -5,8 +5,6 @@
 
 from collections import namedtuple
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",

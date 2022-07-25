@@ -7,8 +7,6 @@
 from PB.infra.tool_metadata import ToolMetadata
 from PB.recipes.fuchsia.recipe_tools_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",

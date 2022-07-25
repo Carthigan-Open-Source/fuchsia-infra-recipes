@@ -6,8 +6,6 @@ from recipe_engine.post_process import StepCanceled
 
 from RECIPE_MODULES.fuchsia.artifacts.api import TRANSIENT_ERROR_RETCODE
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",

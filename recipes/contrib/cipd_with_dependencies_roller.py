@@ -14,8 +14,6 @@ import re
 
 from PB.recipes.fuchsia.contrib.cipd_with_dependencies_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",

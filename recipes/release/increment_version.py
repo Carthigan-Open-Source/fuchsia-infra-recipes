@@ -16,8 +16,6 @@ Options
 
 from PB.recipes.fuchsia.release.increment_version import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",

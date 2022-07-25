@@ -4,8 +4,6 @@
 
 from PB.recipe_modules.fuchsia.autocorrelator.properties import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/ensure_tool",

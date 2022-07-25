@@ -6,8 +6,6 @@
 
 from PB.recipes.fuchsia.contrib.jq import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",

@@ -4,8 +4,6 @@
 
 from PB.recipe_modules.fuchsia.checkout.properties import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/cache",
     "fuchsia/cas_util",

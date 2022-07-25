@@ -8,8 +8,6 @@ import datetime
 from recipe_engine import post_process
 from PB.recipe_modules.fuchsia.recipe_testing.tests.full import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/commit_queue",

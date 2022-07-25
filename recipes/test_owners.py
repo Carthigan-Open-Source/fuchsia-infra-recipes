@@ -15,8 +15,6 @@ the appropriate components.
 
 from PB.recipes.fuchsia.test_owners import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/bigquery",
     "fuchsia/bqupload",

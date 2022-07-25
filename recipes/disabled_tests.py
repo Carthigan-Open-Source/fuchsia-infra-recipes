@@ -8,8 +8,6 @@ Traverses files looking for flags associated with disabled tests.
 
 from PB.recipes.fuchsia.disabled_tests import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/bqupload",
     "fuchsia/checkout",

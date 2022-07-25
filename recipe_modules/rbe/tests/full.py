@@ -6,8 +6,6 @@ from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
 from PB.go.api.command import command as command_pb2
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/rbe",
     "fuchsia/status_check",

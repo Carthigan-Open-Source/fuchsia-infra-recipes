@@ -9,8 +9,6 @@
 
 from PB.recipes.fuchsia.fuchsia.determinism_check import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",

@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building and publishing fastboot to CIPD."""
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",

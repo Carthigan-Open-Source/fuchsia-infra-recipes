@@ -11,8 +11,6 @@ produce shards of approximately equal duration.
 
 from PB.recipes.fuchsia.update_test_durations import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",

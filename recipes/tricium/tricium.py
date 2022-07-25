@@ -8,8 +8,6 @@ import functools
 from recipe_engine.post_process import MustRun
 from PB.recipes.fuchsia.tricium.tricium import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",

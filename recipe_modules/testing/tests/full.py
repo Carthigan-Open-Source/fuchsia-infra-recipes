@@ -9,8 +9,6 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 )
 from PB.infra.fuchsia import Fuchsia
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",

@@ -8,8 +8,6 @@ from recipe_engine.recipe_api import Property
 from google.protobuf import json_format as jsonpb
 from google.protobuf import struct_pb2
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/presubmit_util",
     "fuchsia/status_check",

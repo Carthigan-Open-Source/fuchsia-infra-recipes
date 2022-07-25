@@ -14,8 +14,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.recipes.fuchsia.luci_config import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git_checkout",

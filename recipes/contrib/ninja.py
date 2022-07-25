@@ -5,8 +5,6 @@
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",

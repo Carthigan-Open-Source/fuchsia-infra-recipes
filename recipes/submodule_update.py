@@ -8,8 +8,6 @@ from recipe_engine import post_process
 from PB.recipes.fuchsia.submodule_update import InputProperties
 from PB.go.chromium.org.luci.buildbucket.proto import common
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",

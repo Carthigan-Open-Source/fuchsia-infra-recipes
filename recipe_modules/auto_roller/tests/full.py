@@ -14,8 +14,6 @@ from RECIPE_MODULES.fuchsia.auto_roller.api import (
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_modules.fuchsia.auto_roller.tests.full import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",

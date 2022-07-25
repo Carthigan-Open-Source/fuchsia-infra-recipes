@@ -6,8 +6,6 @@
 import contextlib
 import re
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",

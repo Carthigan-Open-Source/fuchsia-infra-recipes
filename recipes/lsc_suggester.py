@@ -9,8 +9,6 @@ from recipe_engine import post_process
 
 from PB.recipes.fuchsia.lsc_suggester import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/gerrit",
     "fuchsia/status_check",

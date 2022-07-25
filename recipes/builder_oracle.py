@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for simulating the impact of changes on builder configuration files."""
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 from PB.recipes.fuchsia.builder_oracle import InputProperties
 
 DEPS = [

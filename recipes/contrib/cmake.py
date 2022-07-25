@@ -7,8 +7,6 @@ from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
 import re
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",

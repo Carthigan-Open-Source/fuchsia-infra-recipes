@@ -13,8 +13,6 @@ import re
 
 GIT_VERSION = "version:2@2.35.1.chromium.8"
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",

@@ -10,8 +10,6 @@ DEPS = [
     "fuchsia/status_check",
 ]
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 
 def RunSteps(api):
     state = api.builder_state.fetch_previous_state()

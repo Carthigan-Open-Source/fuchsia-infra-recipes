@@ -15,8 +15,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from PB.recipes.fuchsia.sapling import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/bigquery",
     "fuchsia/buildbucket_util",

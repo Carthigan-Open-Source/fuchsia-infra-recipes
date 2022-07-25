@@ -8,8 +8,6 @@ import re
 
 from recipe_engine.recipe_api import Property
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",

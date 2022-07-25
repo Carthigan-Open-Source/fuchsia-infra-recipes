@@ -67,8 +67,6 @@ from google.protobuf import struct_pb2
 from PB.recipes.fuchsia.sdk import InputProperties
 from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",

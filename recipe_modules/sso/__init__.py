@@ -4,8 +4,6 @@
 
 from PB.recipe_modules.fuchsia.sso.properties import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/git",
     "recipe_engine/step",

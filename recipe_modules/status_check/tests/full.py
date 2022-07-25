@@ -5,8 +5,6 @@
 # Must keep this file or else recipe engine complains that StatusApi has no
 # test coverage.
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/status_check",
 ]

@@ -6,8 +6,6 @@
 
 from PB.recipes.fuchsia.cipd_ensure_file_roller import InputProperties
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",

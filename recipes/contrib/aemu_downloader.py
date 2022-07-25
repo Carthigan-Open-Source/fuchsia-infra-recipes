@@ -6,8 +6,6 @@
 from PB.recipe_engine.result import RawResult
 from PB.go.chromium.org.luci.buildbucket.proto import common
 
-PYTHON_VERSION_COMPATIBILITY = "PY3"
-
 DEPS = [
     "fuchsia/aemu_downloader",
     "fuchsia/buildbucket_util",
