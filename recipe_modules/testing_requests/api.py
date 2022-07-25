@@ -24,7 +24,6 @@ IMAGES_JSON = "images.json"
 
 _PRIVATE_KEY_PATH = "private_key"
 
-CATALYST_CIPD_REVISION = "git_revision:abe363c58e4d974a3696ee9f9cca1446f385ed29"
 GCSPROXY_CIPD_REVISION = "git_revision:9f8534bc114000de0b4e3a85738bcb0e7af06109"
 NSJAIL_CIPD_REVISION = "build_id:8840659429159557552"
 
@@ -337,14 +336,6 @@ class TaskRequester(object):
                     subdir=relative_cwd,
                 )
                 cmd.extend(["./gcsproxy", "-port", gcsproxy_port])
-            if not is_emu_type and not is_gce_type:
-                # catalyst is needed for testing on physical hardware.
-                ensure_file.add_package(
-                    "fuchsia/infra/catalyst/${platform}",
-                    CATALYST_CIPD_REVISION,
-                    subdir=relative_cwd,
-                )
-                cmd.append("./catalyst")
 
             cmd.extend(
                 [
