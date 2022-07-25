@@ -25,14 +25,9 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             auto_submit_label=auto_submit_label,
         )
 
-    def options(self, *host_configs, **kwargs):
+    def options(self, *host_configs, max_attempts=4):
         if not host_configs:
             host_configs = [self.host_config()]
-        # TODO(fxbug.dev/83858) Change max_attempts to be a Python 3
-        # keyword-only argument once recipes no longer have to have Python 2
-        # syntax.
-        max_attempts = kwargs.pop("max_attempts", 4)
-        assert not kwargs
 
         opts = gas_options.Options(
             host_configs=host_configs,
