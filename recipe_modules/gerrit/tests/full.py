@@ -60,9 +60,13 @@ def RunSteps(api):
         ccs=["test2@example.com"],
         notify="ALL",
         tag="testing",
-        patchset_level_comment={
-            "message": "test comment",
-            "unresolved": True,
+        comments={
+            "/PATCHSET_LEVEL": [
+                {
+                    "message": "test comment",
+                    "unresolved": True,
+                }
+            ]
         },
     )
 

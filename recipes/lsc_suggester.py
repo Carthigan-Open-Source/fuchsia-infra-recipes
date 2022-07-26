@@ -51,17 +51,24 @@ def RunSteps(api, props):
             change.get("author") and change["author"]["email"] == "akbiggs@google.com"
         )
 
-        comment = None
+        comments = None
         step_name = "add fx lsc message to %d" % change["_number"]
         if author_is_akbiggs:
-            comment = {"message": FX_LSC_COMMENT, "unresolved": True}
+            comments = {
+                "/PATCHSET_LEVEL": [
+                    {
+                        "message": FX_LSC_COMMENT,
+                        "unresolved": True,
+                    }
+                ]
+            }
             step_name = "add fx lsc message V2 to %d" % change["_number"]
 
         if not has_fx_lsc_tag:
             api.gerrit.set_review(
                 step_name,
                 api.url.unquote(change["id"]),
-                patchset_level_comment=comment,
+                comments=comments,
                 # We leave a message on the commit with a tag to easily identify
                 # commits that have already been commented on. We need a message
                 # because get_eligible_changes_with_messages uses
