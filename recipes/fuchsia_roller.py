@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for rolling Fuchsia layers into upper layers."""
 
-from future.moves.urllib.parse import urlparse
+from urllib.parse import urlparse
 
 import re
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties

@@ -4,10 +4,10 @@
 """Recipe for closing the tree when builders in a specified Milo console fail."""
 
 import datetime
-from future.moves.urllib.parse import urlparse
 import hashlib
 import re
 import textwrap
+from urllib.parse import urlparse
 
 import attr
 

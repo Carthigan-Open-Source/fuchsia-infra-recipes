@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from past.builtins import basestring
-
 import copy
 
 import attr
@@ -862,7 +860,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         for k, val in tags.items():
             if not val:
                 val = []
-            elif isinstance(val, basestring):
+            elif isinstance(val, str):
                 val = [val]
             swarming_tags[str(k)] = [str(i) for i in val]
         return swarming_tags

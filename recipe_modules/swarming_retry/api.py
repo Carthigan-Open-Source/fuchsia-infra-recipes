@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
-from future.moves.urllib.parse import urlparse
 import gc
 import itertools
+from urllib.parse import urlparse
 
 import attr
 from recipe_engine import recipe_api

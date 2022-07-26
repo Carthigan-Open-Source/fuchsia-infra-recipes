@@ -7,7 +7,7 @@ Uses Cobalt's cobaltb.py script to build the config_parser tool, then
 runs it on Cobalt's `config` repo.
 """
 
-from future.moves.urllib.parse import urlparse
+from urllib.parse import urlparse
 
 from PB.recipes.fuchsia.cobalt_config import InputProperties
 

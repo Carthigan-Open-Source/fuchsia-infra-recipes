@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for running a specified script from a given repo."""
 
-from future.moves.urllib.parse import urlparse
-
 from PB.recipes.fuchsia.run_script import InputProperties
 
 DEPS = [

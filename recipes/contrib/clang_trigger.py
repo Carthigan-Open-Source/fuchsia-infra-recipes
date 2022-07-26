@@ -5,7 +5,8 @@
 """Recipe for triggering clang prod builds."""
 
 from collections import OrderedDict
-from future.moves.urllib.parse import urlparse
+from urllib.parse import urlparse
+
 from google.protobuf import timestamp_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,

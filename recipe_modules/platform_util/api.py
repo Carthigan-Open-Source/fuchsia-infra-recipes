@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from past.builtins import basestring
-
 from recipe_engine import recipe_api
 
 
@@ -73,7 +71,7 @@ class Platform(object):
     def __eq__(self, other):
         if isinstance(other, Platform):
             return self._os == other._os and self._arch == other._arch
-        elif isinstance(other, basestring):
+        elif isinstance(other, str):
             return self.platform == other
         return False
 

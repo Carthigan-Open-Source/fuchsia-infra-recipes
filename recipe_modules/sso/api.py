@@ -4,7 +4,7 @@
 """API for SSO utility functions."""
 
 import re
-from future.moves.urllib.parse import urlparse
+from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 

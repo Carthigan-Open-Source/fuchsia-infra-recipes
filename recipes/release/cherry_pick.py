@@ -16,7 +16,7 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
-from future.moves.urllib.parse import urlparse
+from urllib.parse import urlparse
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 

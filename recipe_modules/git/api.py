@@ -2,8 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from future.moves.urllib.parse import urlparse
-from past.builtins import basestring
+from urllib.parse import urlparse
 
 import collections
 import datetime
@@ -700,7 +699,7 @@ class GitApi(recipe_api.RecipeApi):
         for option in options:
             args.extend(["--push-option", option])
         args.append(remote)
-        if isinstance(refs, basestring):
+        if isinstance(refs, str):
             args.append(refs)
         else:
             args.extend(refs)
