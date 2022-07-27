@@ -4,12 +4,13 @@
 
 import attr
 import collections
+import functools
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
-from RECIPE_MODULES.fuchsia.utils import cached_property, nice_duration, pluralize
+from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
 # Name of the file produced by a testing task that contains results and outputs
 # of the tests that were run.
@@ -103,7 +104,7 @@ class FuchsiaTestResults(object):
             resultdb_artifacts=[],
         )
 
-    @cached_property
+    @functools.cached_property
     def summary(self):
         """The parsed summary file as a Dict or {} if missing."""
         if not self._summary_bytes:

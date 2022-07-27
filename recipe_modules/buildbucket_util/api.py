@@ -1,7 +1,8 @@
-# -*- coding: utf-8 -*-
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
+
+import functools
 
 from recipe_engine import recipe_api
 
@@ -10,7 +11,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-from RECIPE_MODULES.fuchsia.utils import cached_property, pluralize
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
@@ -44,7 +45,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         else:
             return "https://ci.chromium.org/b/%d" % self.m.buildbucket.build.id
 
-    @cached_property
+    @functools.cached_property
     def triggering_ref(self):
         """Determine the git ref that triggered this build.
 

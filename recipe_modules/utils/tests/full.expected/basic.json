@@ -22,20 +22,6 @@
     ]
   },
   {
-    "cmd": [
-      "sleep",
-      "5"
-    ],
-    "name": "sleep 5 seconds"
-  },
-  {
-    "cmd": [
-      "sleep",
-      "6"
-    ],
-    "name": "sleep 6 seconds"
-  },
-  {
     "name": "$result"
   }
 ]

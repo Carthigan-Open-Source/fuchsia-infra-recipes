@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/subbuild",
     "fuchsia/swarming_retry",
-    "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",

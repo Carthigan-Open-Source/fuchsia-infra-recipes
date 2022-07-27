@@ -6,16 +6,7 @@
 Top-level functions stored in __init__.py can be imported and used directly
 (without needing a `RecipeApi` object) using `RECIPE_MODULES` imports. E.g.:
 
-  ```
-  from RECIPE_MODULES.fuchsia.utils import memoize
-
-  @memoize
-  def expensive_computation(inputs):
-    return do_work(inputs)
-
-  def RunSteps(api, ...):
-    expensive_computation(...)
-  ```
+  from RECIPE_MODULES.fuchsia.utils import pluralize
 """
 
 import traceback

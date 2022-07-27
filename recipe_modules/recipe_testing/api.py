@@ -5,6 +5,7 @@
 
 import datetime
 import fnmatch
+import functools
 
 from google.protobuf import json_format as jsonpb
 from google.protobuf import timestamp_pb2
@@ -16,7 +17,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from PB.recipe_modules.fuchsia.recipe_testing import properties as properties_pb2
 from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
-from RECIPE_MODULES.fuchsia.utils import memoize
 
 
 class Build(swarming_retry_api.LedTask):
@@ -236,7 +236,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
         return build
 
-    @memoize
+    @functools.lru_cache(maxsize=None)
     def _get_latest_cl(self, gerrit_host, project):
         """Returns number and patchset for a project's most recently landed CL.
 

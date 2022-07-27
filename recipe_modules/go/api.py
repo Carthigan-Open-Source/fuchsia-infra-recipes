@@ -2,9 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine import recipe_api
+import functools
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
+from recipe_engine import recipe_api
 
 GO_CIPD_PACKAGE = "infra/3pp/tools/go/${platform}"
 GO_CIPD_VERSION = "version:2@1.18"
@@ -23,7 +23,7 @@ class GoApi(recipe_api.RecipeApi):
             go_cmd = [self.m.path.join(self.go_root, "bin", "go")]
             return self.m.step(name, go_cmd + list(args or []), **kwargs)
 
-    @cached_property
+    @functools.cached_property
     def go_root(self):
         """Ensure that Go is installed and return the path to the Go dir."""
         with self.m.step.nest("ensure go"), self.m.context(infra_steps=True):

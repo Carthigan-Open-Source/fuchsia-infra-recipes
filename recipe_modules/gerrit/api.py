@@ -2,11 +2,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import functools
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
-
-from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 class GerritApi(recipe_api.RecipeApi):
@@ -56,7 +55,7 @@ class GerritApi(recipe_api.RecipeApi):
     def _gerrit_path(self):
         return self.m.ensure_tool("gerrit", self.resource("tool_manifest.json"))
 
-    @cached_property
+    @functools.cached_property
     def host(self):
         bb_input = self.m.buildbucket.build.input
         if bb_input.gerrit_changes:

@@ -4,6 +4,5 @@
 
 DEPS = [
     "fuchsia/luci_config",
-    "fuchsia/utils",
     "recipe_engine/step",
 ]

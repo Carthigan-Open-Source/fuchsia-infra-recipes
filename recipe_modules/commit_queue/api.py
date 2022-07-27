@@ -2,16 +2,16 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import functools
+
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as config_pb2
 from recipe_engine import recipe_api
-
-from RECIPE_MODULES.fuchsia.utils import memoize
 
 
 class CommitQueueApi(recipe_api.RecipeApi):
     """Module for polling parsing commit-queue.cfg."""
 
-    @memoize
+    @functools.lru_cache(maxsize=None)
     def _load(self, project, config_name=None):
         return self.m.luci_config.commit_queue(project=project, config_name=config_name)
 

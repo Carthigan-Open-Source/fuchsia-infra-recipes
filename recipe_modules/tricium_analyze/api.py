@@ -2,21 +2,13 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-# Pylint is not smart enough to infer the return type of methods with a custom
-# property decorator like @cached_property, so we have to disable some spurious
-# warnings from cached property accesses. See
-# https://github.com/PyCQA/pylint/issues/3484
-#
-# pylint: disable=no-member
-
 import collections
 from contextlib import contextmanager
+import functools
 import itertools
 import re
 
 from recipe_engine import recipe_api
-
-from RECIPE_MODULES.fuchsia.utils import memoize
 
 Range = collections.namedtuple("Range", "start end")
 
@@ -647,7 +639,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")
 
-    @memoize
+    @functools.lru_cache(maxsize=None)
     def _go_vet_package(self, package_dir):
         with self.m.context(cwd=package_dir):
             if not self.go:
@@ -828,7 +820,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # mdlint's output is already of the format that tricium expects.
             self.m.tricium.add_comment(**finding)
 
-    @memoize
+    @functools.lru_cache(maxsize=None)
     def _run_mdlint_once(self):
         assert self.checkout
         mdlint = self.build_results.tool("mdlint")
@@ -937,7 +929,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 return line, char
         return 0, 0
 
-    @memoize  # Only read a file once even if it has multiple analysis errors.
+    # Only read a file once even if it has multiple analysis errors.
+    @functools.lru_cache(maxsize=None)
     def _read_file(self, path):
         return self.m.file.read_text(
             "read %s" % path,
@@ -1042,7 +1035,7 @@ newlineoutput""",
                     "",
                 )
 
-    @memoize
+    @functools.lru_cache(maxsize=None)
     def _gerrit_change(self):
         change = self.m.buildbucket.build.input.gerrit_changes[0]
         details = self.m.gerrit.change_details(

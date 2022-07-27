@@ -13,21 +13,7 @@ DEPS = [
 
 # We store top-level util functions in __init__.py rather than api.py to make
 # them slightly less verbose to import.
-# Example: `from RECIPE_MODULES.fuchsia.utils import memoize`
-
-
-def memoize(func):
-    """A decorator to cache the return values of a function by args/kwargs."""
-    cache = {}
-
-    @functools.wraps(func)
-    def wrapper(*args, **kwargs):
-        key = (args, frozenset(kwargs.items()))
-        if key not in cache:
-            cache[key] = func(*args, **kwargs)
-        return cache[key]
-
-    return wrapper
+# Example: `from RECIPE_MODULES.fuchsia.utils import pluralize`
 
 
 def pluralize(singular, items_or_count, plural=None):
@@ -90,25 +76,3 @@ def nice_duration(seconds):
         divisor /= unit_size
 
     return " ".join(result_parts)
-
-
-# Copied from recipes-py/recipe-engine/internal/class_util.py
-# TODO(olivernewman): Switch to using `functools.cached_property` once we're
-# running Python >= 3.8.
-def cached_property(getter):
-    """A very basic @property-style decorator for read-only cached properties.
-
-    The result of the first successful call to `getter` will be cached on `self`
-    with the key _cached_property_{getter.__name__}.
-    """
-    key = "_cached_property_%s" % (getter.__name__,)
-
-    @property
-    def _inner(self):
-        if not hasattr(self, key):
-            # object.__setattr__ is needed to cheat attr.s' freeze. This is the
-            # documented way to work around the lack of fine-grained immutability.
-            object.__setattr__(self, key, getter(self))
-        return getattr(self, key)
-
-    return _inner

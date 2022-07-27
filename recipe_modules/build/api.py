@@ -2,16 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-# Pylint is not smart enough to infer the return type of methods with a custom
-# property decorator like @cached_property, so we have to disable some spurious
-# warnings from cached property accesses. See
-# https://github.com/PyCQA/pylint/issues/3484
-#
-# pylint: disable=no-member, not-an-iterable, not-context-manager
-# pylint: disable=unsubscriptable-object
-
 import contextlib
 import copy
+import functools
 
 import attr
 from google.protobuf import json_format as jsonpb
@@ -28,8 +21,6 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
     build_artifacts as fint_build_artifacts_pb2,
 )
-
-from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
 
 # `fint set` and `fint build`, respectively, will write these files to the
 # artifact directory specified by the context spec.
@@ -124,7 +115,7 @@ class _FuchsiaBuildResults(object):
     def private_key(self):
         return self.checkout.root_dir.join(CHECKOUT_PRIVATE_KEY)
 
-    @cached_property
+    @functools.cached_property
     def binary_sizes(self):
         """The binary size report produced by the build.
 
@@ -146,7 +137,7 @@ class _FuchsiaBuildResults(object):
             test_data={"component": 1},
         )
 
-    @cached_property
+    @functools.cached_property
     def cts_artifacts(self):
         """The paths to CTS artifacts relative to the checkout root."""
         relpaths = self._api.file.read_json(
@@ -161,7 +152,7 @@ class _FuchsiaBuildResults(object):
             for relpath in relpaths
         ]
 
-    @cached_property
+    @functools.cached_property
     def cipd_assembly_artifacts(self):
         """Paths to files to include in an assembly artifacts CIPD package.
 
@@ -207,14 +198,14 @@ class _FuchsiaBuildResults(object):
             for inp in inputs:
                 source, dest = abspath(inp["source"]), inp["destination"]
                 if dest in copy_mapping:  # pragma: no cover
-                    raise self.m.step.StepFailure(
+                    raise self._api.step.StepFailure(
                         "Multiple files have the same destination %s: %s, %s"
                         % (dest, copy_mapping[dest], source)
                     )
                 copy_mapping[dest] = source
         return copy_mapping
 
-    @cached_property
+    @functools.cached_property
     def generated_sources(self):
         """The paths to the generated source files relative to the checkout root."""
         generated_sources = []
@@ -234,7 +225,7 @@ class _FuchsiaBuildResults(object):
                 )
         return generated_sources
 
-    @cached_property
+    @functools.cached_property
     def triage_sources(self):
         """The paths to the triage sources relative to the checkout root."""
         return [
@@ -420,7 +411,7 @@ class _GNResults(object):
         """The path to a GN trace file produced by `fint set`."""
         return self.fint_set_artifacts.gn_trace_path
 
-    @cached_property
+    @functools.cached_property
     def generated_sources(self):
         """Returns the generated source files (list(str)) from the fuchsia build.
 
@@ -432,7 +423,7 @@ class _GNResults(object):
             test_data=["generated_header.h"],
         )
 
-    @cached_property
+    @functools.cached_property
     def sdk_archives(self):
         """Returns a list of absolute paths to the SDK archives."""
         archives = self._api.file.read_json(
@@ -488,7 +479,7 @@ class _GNResults(object):
                 "Invalid path in tool_paths.json: %s" % tool_relpath
             )
 
-    @cached_property
+    @functools.cached_property
     def _tools(self):
         tools = {}
         tool_paths_manifest = self._api.file.read_json(
@@ -508,7 +499,7 @@ class _GNResults(object):
             tools[key] = tool["path"]
         return tools
 
-    @cached_property
+    @functools.cached_property
     def triage_sources(self):
         """Returns the absolute paths of the files defined in the triage_sources
         manifest."""
@@ -524,7 +515,7 @@ class _GNResults(object):
             for source in triage_sources_manifest
         ]
 
-    @cached_property
+    @functools.cached_property
     def rbe_config_path(self):
         """Returns the checkout relative path to the RBE config specified in
         the Fuchsia source tree."""
@@ -1000,7 +991,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             return _TestOrchestrationInputs.DIGEST_PROPERTY
 
-    @memoize
+    @functools.lru_cache(maxsize=None)
     def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage):
         """Assembles a fint Context spec."""
         return context_pb2.Context(
@@ -1025,7 +1016,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             goma_job_count=self.m.goma.jobs,
         )
 
-    @memoize
+    @functools.lru_cache(maxsize=None)
     def _fint_path(self, checkout):
         """Builds and returns the path to a fint executable."""
         # TODO(olivernewman): Rebuild fint if the checkout hash changes (e.g.
