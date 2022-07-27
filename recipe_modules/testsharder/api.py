@@ -18,7 +18,7 @@ from recipe_engine import recipe_api
 
 
 @attr.s(frozen=True)
-class Shard(object):
+class Shard:
     """Represents an immutable shard of several tests with one common environment."""
 
     # The name of the shard.
@@ -101,7 +101,7 @@ class Shard(object):
 
 
 @attr.s(frozen=True)
-class TestModifier(object):
+class TestModifier:
     name = attr.ib(type=str)
     os = attr.ib(type=str, converter=lambda x: x or "", default="")
     total_runs = attr.ib(type=int, converter=lambda x: int(x) if x else 0, default=0)

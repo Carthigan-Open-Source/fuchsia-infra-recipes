@@ -7,7 +7,7 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
 
 
-class ArchiveTree(object):
+class ArchiveTree:
     """A representation of a tree to archive in RBE-CAS.
 
     This tree uses the same interface as api.file.SymlinkTree.

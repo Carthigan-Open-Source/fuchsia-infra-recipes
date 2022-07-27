@@ -68,7 +68,7 @@ class NoSuchTool(Exception):
 
 
 @attr.s
-class _FuchsiaBuildResults(object):
+class _FuchsiaBuildResults:
     """Represents the outputs of a completed build of Fuchsia."""
 
     _api = attr.ib()
@@ -373,7 +373,7 @@ class _FuchsiaBuildResults(object):
 
 
 @attr.s(frozen=True)
-class _GNResults(object):
+class _GNResults:
     """_GNResults represents the result of a `gn gen` invocation in the fuchsia build.
 
     It exposes the API of the build, which defines how one can invoke

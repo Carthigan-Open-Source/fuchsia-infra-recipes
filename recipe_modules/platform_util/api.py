@@ -15,7 +15,7 @@ PLATFORM_TO_TRIPLE = {
 }
 
 
-class Platform(object):
+class Platform:
     def __init__(self, api, os, arch):
         self._api = api
         self._os = os

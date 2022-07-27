@@ -30,7 +30,7 @@ CACHED_REVISION_PROPERTY = "cached_revision"
 SKIP_PATCH_PROJECTS = ("infra/recipes",)
 
 
-class _CheckoutResults(object):
+class _CheckoutResults:
     """Represents a Fuchsia source checkout."""
 
     def __init__(

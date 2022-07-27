@@ -19,7 +19,7 @@ import collections
 PatchInput = collections.namedtuple("PatchInput", "ref host project")
 
 
-class PatchFile(object):
+class PatchFile:
     """A file used to patch one or more changes from unrelated projects into a
     workspace.
 

@@ -16,7 +16,7 @@ DEFAULT_MAX_ATTEMPTS = 2
 
 
 @attr.s
-class Attempt(object):
+class Attempt:
     """References a specific attempt of a task."""
 
     task_id = attr.ib(type=str)
@@ -74,7 +74,7 @@ class Attempt(object):
             return False
 
 
-class TaskTracker(object):
+class TaskTracker:
     """TaskTracker tracks state about attempts to run a task.
 
     This has two modes:
@@ -290,7 +290,7 @@ class TaskTracker(object):
                 task_step_presentation.status = self._api.step.FAILURE
 
 
-class Task(object):
+class Task:
     """A Task object describes:
 
      * How to launch a task.

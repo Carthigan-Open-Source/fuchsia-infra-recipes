@@ -36,7 +36,7 @@ def int_match(pattern):
 
 
 @attr.s(eq=True, order=True)  # Set up __eq__() and __lt__() based on attribs.
-class ReleaseVersion(object):
+class ReleaseVersion:
     """Representation of a release version, versioned by major number > date > release
     number > candidate number.
 

@@ -60,7 +60,7 @@ class TarApi(recipe_api.RecipeApi):
         return self(step_name, cmd)
 
 
-class TarArchive(object):
+class TarArchive:
     """Used to gather a list of files to tar."""
 
     def __init__(self, api, path, compression):

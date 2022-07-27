@@ -50,7 +50,7 @@ PASS_THROUGH_PROPERTIES = {
 
 
 @attr.s
-class SubbuildResult(object):
+class SubbuildResult:
     """Subbuild result metadata."""
 
     builder = attr.ib(type=str)

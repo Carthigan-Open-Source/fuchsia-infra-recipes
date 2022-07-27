@@ -186,7 +186,7 @@ def RunSteps(api, props):
         )
 
 
-class TreeClosureReason(object):  # pragma: no cover
+class TreeClosureReason:  # pragma: no cover
     def bug_title(self):
         raise NotImplementedError()
 

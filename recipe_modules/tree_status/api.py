@@ -21,7 +21,7 @@ class State(enum.Enum):
 
 
 @attr.s
-class TreeStatus(object):
+class TreeStatus:
     state = attr.ib(type=str)
     date = attr.ib(type=datetime.datetime)
     username = attr.ib(type=str)

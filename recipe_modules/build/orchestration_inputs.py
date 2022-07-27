@@ -42,7 +42,7 @@ def tool_attrib(tool, linux_x64=False, **kwargs):
 
 
 @attr.s
-class SkippedShard(object):
+class SkippedShard:
     """Represents a skipped Fuchsia test shard.
 
     Attributes:
@@ -73,7 +73,7 @@ class SkippedShard(object):
 
 
 @attr.s
-class _TestOrchestrationInputs(object):
+class _TestOrchestrationInputs:
     """Data used to orchestrate testing."""
 
     _api = attr.ib()

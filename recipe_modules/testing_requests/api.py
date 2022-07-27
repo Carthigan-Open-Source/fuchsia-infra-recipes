@@ -31,7 +31,7 @@ FFX_MAX_EXPERIMENT_LEVEL = 2
 
 
 @attr.s
-class TaskRequester(object):
+class TaskRequester:
     """Creates requests for swarming tasks that run tests."""
 
     _api = attr.ib()

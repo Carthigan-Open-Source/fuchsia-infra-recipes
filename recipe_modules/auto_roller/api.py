@@ -90,7 +90,7 @@ FAILURE_REASONS = {
 
 
 @attr.s
-class _ChangeId(object):
+class _ChangeId:
     project = attr.ib(type=str)
     branch = attr.ib(type=str)
     id = attr.ib(type=str)
@@ -100,7 +100,7 @@ class _ChangeId(object):
 
 
 @attr.s
-class GerritChange(object):
+class GerritChange:
     _api = attr.ib()
     # Full ID of the change, e.g. "fuchsia~main~Iabcd..."
     id = attr.ib(type=str)

@@ -18,7 +18,7 @@ TEST_SUMMARY_JSON = "summary.json"
 
 
 @attr.s
-class FuchsiaTestResults(object):
+class FuchsiaTestResults:
     """Represents the result of testing of a Fuchsia build.
 
     Attributes:
@@ -458,7 +458,7 @@ class Task(swarming_retry_api.TriggeredTask):
             attempt.task_outputs_link = result.cas_outputs.url
 
         @attr.s
-        class _LogToProcess(object):
+        class _LogToProcess:
             name = attr.ib(type=str)
             data = attr.ib(type=str)
             path = attr.ib(type=Path)
