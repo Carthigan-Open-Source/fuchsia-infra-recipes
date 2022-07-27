@@ -17,14 +17,17 @@ message InputProperties {
     // Name of the tool as it appears in tool_paths.json.
     string name = 1;
 
+    // OS of the tool to build, if cross-compiling. Defaults to the current OS.
+    string os = 2;
+
     // If set, upload the tool to this CIPD package.
-    string cipd_package = 2;
+    string cipd_package = 3;
 
     // If set, upload the tool to this GCS bucket.
-    string gcs_bucket = 3;
+    string gcs_bucket = 4;
 
     // Path within `gcs_bucket` to upload the tool to.
-    string gcs_path = 4;
+    string gcs_path = 5;
   }
 
   repeated Tool tools = 3;

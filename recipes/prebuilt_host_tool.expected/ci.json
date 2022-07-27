@@ -2294,7 +2294,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"\", \"package\": \"tools/bar/${platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default/linux_x64\"}",
+      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"\", \"package\": \"tools/bar/${platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default/win_x64\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -2461,7 +2461,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/bar",
+      "[START_DIR]/fuchsia/out/not-default/win_x64/bar",
       "gs://bkt/bar"
     ],
     "infra_step": true,

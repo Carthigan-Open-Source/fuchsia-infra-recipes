@@ -33,7 +33,7 @@ def RunSteps(api, props):
         revision = str(api.buildbucket.build.input.gitiles_commit.id)
         assert revision
         for tool in props.tools:
-            path = build_results.tool(tool.name)
+            path = build_results.tool(tool.name, os=tool.os)
             if tool.cipd_package:
                 upload_to_cipd(api, tool, path, props.remote, revision)
             if tool.gcs_bucket:
@@ -76,6 +76,7 @@ def GenTests(api):
                 InputProperties.Tool(name="foo", cipd_package="tools/foo/${platform}"),
                 InputProperties.Tool(
                     name="bar",
+                    os="win",
                     cipd_package="tools/bar/${platform}",
                     gcs_bucket="bkt",
                     gcs_path="bar",
