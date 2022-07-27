@@ -81,6 +81,9 @@ message InputProperties {
 
     // Contents of the SDK version list.
     string version_list_contents = 6;
+
+    // Filepath to override the SDK GCS path.
+    string override_config_file = 7;
   }
 
   // Configurations for overriding the SDK in external infrastructures.

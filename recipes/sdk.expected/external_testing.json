@@ -2137,7 +2137,9 @@
       "-file-edit",
       "build/fuchsia/sdk.version:8945511751514863184",
       "-file-edit",
-      "build/fuchsia/sdk.list:sdk.version"
+      "build/fuchsia/sdk.list:sdk.version",
+      "-file-edit",
+      "build/fuchsia/sdk_override.txt:gs://fuchsia/development/8945511751514863184/sdk"
     ],
     "infra_step": true,
     "luci_context": {

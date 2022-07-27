@@ -214,6 +214,8 @@ def run_external_tests(
             ),
         }
     else:
+        # TODO(fxb/103903): Clean this up once we have figured out what we
+        # want to do with the other LSC pipelines based on gclient.
         file_edits = [
             (sdk_override_configs.bucket_filepath, bucket),
             (sdk_override_configs.version_filepath, sdk_id),
@@ -222,6 +224,17 @@ def run_external_tests(
                 sdk_override_configs.version_list_contents,
             ),
         ]
+        if sdk_override_configs.override_config_file:
+            file_edits.append(
+                (
+                    sdk_override_configs.override_config_file,
+                    "gs://%s/%s"
+                    % (
+                        bucket,
+                        sdk_gcs_prefix,
+                    ),
+                )
+            )
 
     api.presubmit_util.orchestrate(
         options=external_testing,
@@ -830,6 +843,7 @@ def GenTests(api):
             ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 bucket_filepath="build/fuchsia/sdk-bucket.txt",
+                override_config_file="build/fuchsia/sdk_override.txt",
                 version_filepath="build/fuchsia/sdk.version",
                 version_list_filepath="build/fuchsia/sdk.list",
                 version_list_contents="sdk.version",
@@ -873,6 +887,7 @@ def GenTests(api):
             ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 bucket_filepath="build/fuchsia/sdk-bucket.txt",
+                override_config_file="build/fuchsia/sdk_override.txt",
                 version_filepath="build/fuchsia/sdk.version",
                 version_list_filepath="build/fuchsia/sdk.list",
                 version_list_contents="sdk.version",
