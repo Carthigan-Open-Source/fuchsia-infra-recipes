@@ -64,5 +64,5 @@ class GitilesApi(recipe_api.RecipeApi):
             step_test_data=test_data,
             infra_step=True,
             timeout=datetime.timedelta(minutes=5),
-            **kwargs
+            **kwargs,
         )

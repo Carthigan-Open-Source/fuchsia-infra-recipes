@@ -132,7 +132,7 @@ class DockerApi(recipe_api.RecipeApi):
         dir_mapping=None,
         env=None,
         inherit_luci_context=False,
-        **kwargs
+        **kwargs,
     ):
         """Run a command in a Docker image as the current user:group.
 

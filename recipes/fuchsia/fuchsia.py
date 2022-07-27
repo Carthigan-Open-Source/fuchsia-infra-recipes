@@ -498,7 +498,7 @@ def GenTests(api):
         retry_task_on_test_failure=False,
         tap_projects=(),
         guitar_config=None,
-        **kwargs
+        **kwargs,
     ):
         test_spec = None
         if run_tests:
@@ -531,7 +531,7 @@ def GenTests(api):
                 test=test_spec,
                 artifact_gcs_bucket=artifact_gcs_bucket,
             ),
-            **kwargs
+            **kwargs,
         )
 
     child_build = api.subbuild.ci_build_message(
@@ -616,7 +616,7 @@ def GenTests(api):
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             max_attempts=1,
-            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         # Pass max_attempts=1 because it keeps the test expectations

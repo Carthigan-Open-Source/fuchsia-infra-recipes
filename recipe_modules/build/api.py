@@ -601,7 +601,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         incremental=False,
         sdk_id=None,
         clean_check=True,
-        **kwargs
+        **kwargs,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -661,7 +661,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 checkout=checkout,
                 gn_results=gn_results,
                 presentation=presentation,
-                **kwargs
+                **kwargs,
             )
 
             # Verify the checkout is not dirtied by a build.
@@ -1034,7 +1034,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         static_path,
         context,
         timeout=None,
-        **kwargs
+        **kwargs,
     ):
         context_textproto = self.m.proto.encode(context, "TEXTPB")
         # TODO(fxbug.dev/101594): These should be configured higher in the
@@ -1064,7 +1064,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 ],
                 ok_ret="any",
                 timeout=timeout,
-                **kwargs
+                **kwargs,
             )
             if step.retcode or step.exc_result.had_timeout:
                 step.presentation.status = self.m.step.FAILURE

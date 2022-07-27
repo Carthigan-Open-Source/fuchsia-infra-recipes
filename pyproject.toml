@@ -1,5 +1,5 @@
 [tool.black]
-target-version = ['py27']
+target-version = ['py38']
 include = '\.pyi?$'
 exclude = '''
 # Start regex with a forward slash so that black will only ignore these files

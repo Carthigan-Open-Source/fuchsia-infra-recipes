@@ -549,7 +549,7 @@ def GenTests(api):
         # ID for ci_build_message and the builds returned by get().
         parent_id=str(api.buildbucket.ci_build_message().id),
         is_release_version=False,
-        **kwargs
+        **kwargs,
     ):
         test_spec = None
         if run_tests:
@@ -598,7 +598,7 @@ def GenTests(api):
                 gcs_bucket=gcs_bucket,
                 artifact_gcs_bucket="fuchsia-infra-artifacts",
             ),
-            **kwargs
+            **kwargs,
         )
 
     integration_remote = "https://fuchsia.googlesource.com/integration"
@@ -863,7 +863,7 @@ def GenTests(api):
         + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=False,
-            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
         )
         + api.step_data("build.ninja", retcode=1)
         + api.autocorrelator.check_try(

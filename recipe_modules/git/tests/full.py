@@ -288,6 +288,6 @@ def GenTests(api):
         + api.properties(
             snap_ref="deadbeef",
             branch="snap_branch",
-            **{"$fuchsia/git": {"trace": True}}
+            **{"$fuchsia/git": {"trace": True}},
         )
     )

@@ -236,7 +236,7 @@ def GenTests(api):
                 remote=remote,
                 starlark_paths=["main.star", "dev.star"],
                 generated_dir="generated",
-                **kwargs
+                **kwargs,
             )
         )
 

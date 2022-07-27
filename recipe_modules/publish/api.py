@@ -19,7 +19,7 @@ class PublishApi(recipe_api.RecipeApi):
         urgent_update=False,
         stop_rollout=False,
         switch_channel=None,
-        **kwargs
+        **kwargs,
     ):
         """Publish a release to a channel.
 

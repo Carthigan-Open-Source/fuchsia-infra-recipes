@@ -171,7 +171,7 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/integration",
             manifest="flower",
             super_manifest_project="https://fuchsia.googlesource.com/super",
-            **kwargs
+            **kwargs,
         )
 
     yield api.status_check.test("no_diff") + props() + api.checkout.source_info(

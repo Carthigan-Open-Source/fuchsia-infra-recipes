@@ -193,7 +193,7 @@ class JiriApi(recipe_api.RecipeApi):
         snapshot=None,
         override_optional=False,
         packages_to_skip=(),
-        **kwargs
+        **kwargs,
     ):
         cmd = [
             "update",
@@ -276,7 +276,7 @@ class JiriApi(recipe_api.RecipeApi):
         revision=None,
         overwrite=False,
         remote_branch=None,
-        **kwargs
+        **kwargs,
     ):
         """Imports manifest into Jiri project.
 
@@ -332,7 +332,7 @@ class JiriApi(recipe_api.RecipeApi):
             *cmd,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
-            **kwargs
+            **kwargs,
         )
         if step.retcode:
             return None
@@ -345,7 +345,7 @@ class JiriApi(recipe_api.RecipeApi):
         imports=None,
         packages=None,
         test_data=None,
-        **kwargs
+        **kwargs,
     ):
         """Creates a step to edit a Jiri manifest.
 
@@ -468,7 +468,7 @@ class JiriApi(recipe_api.RecipeApi):
 
         step_result = self._run(
             *cmd,
-            ok_ret=(0, self.NoSuchProjectError.EXIT_CODE, self.RebaseError.EXIT_CODE)
+            ok_ret=(0, self.NoSuchProjectError.EXIT_CODE, self.RebaseError.EXIT_CODE),
         )
         if step_result.retcode == self.NoSuchProjectError.EXIT_CODE:
             raise self.NoSuchProjectError(
@@ -525,7 +525,7 @@ class JiriApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
                 step_test_data
-            )
+            ),
         )
         step_result.presentation.logs["output"] = step_result.stdout.split("\n")
         return step_result
@@ -594,7 +594,7 @@ class JiriApi(recipe_api.RecipeApi):
             *cmd,
             stdout=self.m.json.output(name="snapshot diff", leak_to=output_file),
             step_test_data=lambda: self.test_api.snapshot_diff(test_data),
-            **kwargs
+            **kwargs,
         )
         return step.stdout
 
@@ -616,7 +616,7 @@ class JiriApi(recipe_api.RecipeApi):
         step = self._run(
             *cmd,
             step_test_data=lambda: self.test_api.source_manifest(test_data),
-            **kwargs
+            **kwargs,
         )
         return step.json.output
 
@@ -701,7 +701,7 @@ class JiriApi(recipe_api.RecipeApi):
             template=template,
             stdout=self.m.json.output(),
             name=name,
-            **kwargs
+            **kwargs,
         ).stdout
 
         # Strip whitespace from any attribute values.  Discard empty values.
@@ -751,7 +751,7 @@ class JiriApi(recipe_api.RecipeApi):
             "-template",
             template,
             manifest,
-            **kwargs
+            **kwargs,
         )
 
     def generate_gitmodules(

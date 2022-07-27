@@ -95,7 +95,7 @@ def GenTests(api):  # pylint: disable=invalid-name
                 manifest="manifest/minimal",
                 remote="https://fuchsia.googlesource.com/infra/recipes",
                 check_deps=True,
-                **props
+                **props,
             )
         )
 

@@ -22,7 +22,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         metadata=None,
         no_clobber=True,
         unauthenticated_url=False,
-        **kwargs
+        **kwargs,
     ):
         """Uploads a file to GCS under a subpath specific to the given build.
 
@@ -52,7 +52,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             no_clobber=no_clobber,
             unauthenticated_url=unauthenticated_url,
             name="upload %s to %s" % (subpath, bucket),
-            **kwargs
+            **kwargs,
         )
 
     def upload_namespaced_directory(
@@ -85,7 +85,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             multithreaded=True,
             no_clobber=True,
             name="upload %s to %s" % (subpath, bucket),
-            **kwargs
+            **kwargs,
         )
 
     def namespaced_gcs_path(self, relative_path, namespace=None):
@@ -164,7 +164,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         recursive=False,
         no_clobber=False,
         gzip_exts=(),
-        **kwargs
+        **kwargs,
     ):
         kwargs["metadata"] = self._add_custom_time(kwargs.pop("metadata", {}))
         args = ["cp"]
@@ -201,7 +201,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         recursive=True,
         no_clobber=False,
         gzip_exts=(),
-        **kwargs
+        **kwargs,
     ):
         kwargs["metadata"] = self._add_custom_time(kwargs.pop("metadata", {}))
         args = ["rsync"]
@@ -229,7 +229,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         link_name="gsutil.copy",
         unauthenticated_url=False,
         recursive=False,
-        **kwargs
+        **kwargs,
     ):
         args = ["cp"]
         if recursive:

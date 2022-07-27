@@ -106,7 +106,7 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             timeout=timeout,
             trace=False,
-            stdout=self.m.raw_io.output_text()
+            stdout=self.m.raw_io.output_text(),
         )
         step.presentation.logs["stdout"] = step.stdout
         lines = step.stdout.strip().split("\n")
@@ -158,7 +158,7 @@ class GitApi(recipe_api.RecipeApi):
         value,
         value_regex=None,
         step_name="git config replace all",
-        **kwargs
+        **kwargs,
     ):
         """Replace all matching config lines.
 
@@ -184,7 +184,7 @@ class GitApi(recipe_api.RecipeApi):
         depth=None,
         filters=False,
         step_name="git fetch",
-        **kwargs
+        **kwargs,
     ):
         """Fetch a ref.
 
@@ -333,7 +333,7 @@ class GitApi(recipe_api.RecipeApi):
         force=False,
         recursive=False,
         ignore_rules=False,
-        **kwargs
+        **kwargs,
     ):
         """Remove untracked files from working tree.
 
@@ -389,7 +389,7 @@ class GitApi(recipe_api.RecipeApi):
         paths=None,
         remote=False,
         filters=False,
-        **kwargs
+        **kwargs,
     ):
         """Update submodule.
 
@@ -436,7 +436,7 @@ class GitApi(recipe_api.RecipeApi):
         all_tracked=False,
         all_files=False,
         author_override=None,
-        **kwargs
+        **kwargs,
     ):
         """Run git commit in the current working directory.
 
@@ -498,7 +498,7 @@ class GitApi(recipe_api.RecipeApi):
         intent_to_add=False,
         only_tracked=False,
         force=False,
-        **kwargs
+        **kwargs,
     ):
         """Add file contents to index.
 
@@ -546,7 +546,7 @@ class GitApi(recipe_api.RecipeApi):
         line_termination=False,
         file=None,
         test_data="hello",
-        **kwargs
+        **kwargs,
     ):
         """
         List files in index.
@@ -580,7 +580,7 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
-            **kwargs
+            **kwargs,
         )
 
     def diff(
@@ -593,7 +593,7 @@ class GitApi(recipe_api.RecipeApi):
         cached=False,
         exit_code=False,
         step_test_data=None,
-        **kwargs
+        **kwargs,
     ):
         """Run git diff in the current working directory.
 
@@ -643,7 +643,7 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output_text(leak_to=patch_file),
-            **kwargs
+            **kwargs,
         )
 
     def log(
@@ -667,7 +667,7 @@ class GitApi(recipe_api.RecipeApi):
             timeout=self.LOCAL_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
-            **kwargs
+            **kwargs,
         )
 
     def push(
@@ -678,7 +678,7 @@ class GitApi(recipe_api.RecipeApi):
         atomic=False,
         options=(),
         dryrun=False,
-        **kwargs
+        **kwargs,
     ):
         """Run a git push for a ref or sequence of refs.
 
@@ -768,7 +768,7 @@ class GitApi(recipe_api.RecipeApi):
         exact_match=True,
         expected_num=None,
         test_data=None,
-        **kwargs
+        **kwargs,
     ):
         """Describe a commit by its tag(s).
 
@@ -807,7 +807,7 @@ class GitApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(),
             step_test_data=test_data,
             ok_ret="any",
-            **kwargs
+            **kwargs,
         )
         # An error will be raised if the commit has no tags to describe it.
         tags = [] if step.retcode else step.stdout.strip().split("\n")
@@ -831,7 +831,7 @@ class GitApi(recipe_api.RecipeApi):
             "remote.%s.url" % name,
             stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
-            **kwargs
+            **kwargs,
         ).stdout.strip()
 
     def get_timestamp(self, commit="HEAD", step_name="get commit ts", **kwargs):
@@ -852,7 +852,7 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output_text(),
-            **kwargs
+            **kwargs,
         ).stdout.strip()
 
     def get_author_name(
@@ -883,7 +883,7 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output_text(),
-            **kwargs
+            **kwargs,
         ).stdout.strip()
 
     def get_author_email(
@@ -914,7 +914,7 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output_text(),
-            **kwargs
+            **kwargs,
         ).stdout.strip()
 
     def get_commit_message(
@@ -946,7 +946,7 @@ class GitApi(recipe_api.RecipeApi):
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output_text(),
             trace=False,
-            **kwargs
+            **kwargs,
         )
         commit_msg = step.stdout.strip()
         step.presentation.logs["commit message"] = commit_msg.splitlines()
@@ -959,7 +959,7 @@ class GitApi(recipe_api.RecipeApi):
         deleted=True,
         ignore_submodules=False,
         test_data=("foo/bar/baz", "foo/baz"),
-        **kwargs
+        **kwargs,
     ):
         """Return a list of files changed/added/removed in a CL.
 
@@ -997,7 +997,7 @@ class GitApi(recipe_api.RecipeApi):
             ),
             stdout=self.m.raw_io.output_text(),
             trace=False,
-            **kwargs
+            **kwargs,
         )
         stdout = step.stdout.strip("\0")
         files = stdout.split("\0") if stdout else []
@@ -1163,7 +1163,7 @@ class GitApi(recipe_api.RecipeApi):
             timeout=self.REMOTE_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
-            trace=False
+            trace=False,
         )
         stdout = step.stdout.strip()
         step.presentation.logs["stdout"] = stdout

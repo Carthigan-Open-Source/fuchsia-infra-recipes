@@ -139,7 +139,7 @@ def filter_by_git_attrs(api, paths):
             # cell-var-from-loop warning.
             step_test_data=functools.partial(
                 api.raw_io.test_api.stream_output_text, mock_output
-            )
+            ),
         )
         raw_records = step.stdout.strip("\0").split("\0")
         attr_statuses = [raw_records[i : i + 3] for i in range(0, len(raw_records), 3)]

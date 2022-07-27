@@ -297,7 +297,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             attributes=checkout_spec.attributes,
             is_release_version=checkout_spec.is_release_version,
             min_rebase_distance=checkout_spec.min_rebase_distance,
-            **kwargs
+            **kwargs,
         )
 
     @_nest
@@ -310,7 +310,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         is_release_version=False,
         timeout_secs=45 * 60,
         use_incremental_cache=False,
-        **kwargs
+        **kwargs,
     ):
         """Uses Jiri to check out a Fuchsia project.
 
@@ -358,7 +358,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 project=project,
                 timeout_secs=timeout_secs,
                 use_incremental_cache=use_incremental_cache,
-                **kwargs
+                **kwargs,
             )
 
         with self.m.context(infra_steps=True, cwd=path):

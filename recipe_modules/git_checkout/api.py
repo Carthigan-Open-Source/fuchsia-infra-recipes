@@ -24,7 +24,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         revision=None,
         ignore_build_input=False,
         step_name="checkout",
-        **kwargs
+        **kwargs,
     ):
         """Clone a repository using git, respecting the Buildbucket input.
 
@@ -120,7 +120,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         cache=True,
         depth=None,
         filters=None,
-        **kwargs
+        **kwargs,
     ):
         """Clone a repo and return the checked out directory and revision.
 
@@ -176,7 +176,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                             "remote.%s.url" % remote or "origin",
                             url,
                             step_name="remote set-url",
-                            **kwargs
+                            **kwargs,
                         )
                         self._enable_packfiles(**kwargs)
                         # Make sure to fetch all refs into the cache, not just
@@ -186,7 +186,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                             "+refs/heads/*:refs/heads/*",
                             value_regex=r"\+refs/heads/\*:.*",
                             step_name="replace fetch configs",
-                            **kwargs
+                            **kwargs,
                         )
                         # Download objects and refs to the cache.
                         self.m.git.fetch(
@@ -195,7 +195,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                             tags=True,
                             depth=depth,
                             filters=filters,
-                            **kwargs
+                            **kwargs,
                         )
 
                     # Configure the cache directory as an alternative objects
@@ -230,7 +230,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 recurse_submodules=recursive or None,
                 depth=depth,
                 filters=filters,
-                **kwargs
+                **kwargs,
             )
             self.m.git.raw_checkout(ref=checkout_ref, force=True, **kwargs)
             step_test_data = kwargs.pop(
@@ -247,7 +247,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         force=submodule_force,
                         paths=submodule_paths,
                         filters=filters,
-                        **kwargs
+                        **kwargs,
                     )
             return path, sha
 

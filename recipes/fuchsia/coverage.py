@@ -908,7 +908,7 @@ def GenTests(api):
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
                 )
-            }
+            },
         )
         + collect_steps
         + api.buildbucket.simulated_collect_output(

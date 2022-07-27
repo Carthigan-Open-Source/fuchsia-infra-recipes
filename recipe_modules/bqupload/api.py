@@ -31,5 +31,5 @@ class BquploadApi(recipe_api.RecipeApi):
         return self.m.step(
             step_name,
             [self._bqupload_tool, full_table_name, self.m.raw_io.input(data)],
-            **kwargs
+            **kwargs,
         )

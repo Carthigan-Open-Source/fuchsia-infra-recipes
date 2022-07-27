@@ -188,7 +188,7 @@ def GenTests(api):
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/integration",
             fint_params_path="specs/static-checks.textproto",
-            **kwargs
+            **kwargs,
         )
 
     yield (

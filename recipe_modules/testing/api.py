@@ -418,7 +418,7 @@ class Task(swarming_retry_api.TriggeredTask):
         debug_symbol_url,
         retry_task_on_test_failure=False,
         abort_early_if_failed=False,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(request, api, **kwargs)
         self._orchestration_inputs = orchestration_inputs

@@ -127,7 +127,7 @@ class GerritApi(recipe_api.RecipeApi):
         notify=None,
         tag=None,
         patchset_level_comment=None,
-        **kwargs
+        **kwargs,
     ):
         """Sets a change at a revision for review. Can optionally set labels, reviewers,
         CCs, and tag.
@@ -207,7 +207,7 @@ class GerritApi(recipe_api.RecipeApi):
             name=name,
             subcmd="submit",
             input_json={"change_id": str(change_id)},
-            **kwargs
+            **kwargs,
         )
 
     def rebase(self, name, change_id, **kwargs):
@@ -225,7 +225,7 @@ class GerritApi(recipe_api.RecipeApi):
             name=name,
             subcmd="rebase",
             input_json={"change_id": str(change_id)},
-            **kwargs
+            **kwargs,
         )
 
     def change_details(self, name, change_id, query_params=None, **kwargs):
@@ -309,7 +309,7 @@ class GerritApi(recipe_api.RecipeApi):
             name=name,
             subcmd="get-mergeable",
             input_json={"change_id": str(change_id), "revision_id": revision_id},
-            **kwargs
+            **kwargs,
         )
 
     def changes_submitted_together(self, name, change_id, query_params=None, **kwargs):
@@ -332,7 +332,7 @@ class GerritApi(recipe_api.RecipeApi):
             name=name,
             subcmd="changes-submitted-together",
             input_json=input_json,
-            **kwargs
+            **kwargs,
         )
 
     def list_change_comments(self, name, change_id, **kwargs):
@@ -407,7 +407,7 @@ class GerritApi(recipe_api.RecipeApi):
         test_data=None,
         max_attempts=1,
         infra_step=True,
-        **kwargs
+        **kwargs,
     ):
         """Invoke the gerrit command-line interface.
 
@@ -456,7 +456,7 @@ class GerritApi(recipe_api.RecipeApi):
                     cmd,
                     step_test_data=step_test_data,
                     infra_step=infra_step,
-                    **kwargs
+                    **kwargs,
                 )
             except self.m.step.StepFailure:
                 # Raise exception if not a transient failure or on the last attempt

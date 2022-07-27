@@ -182,7 +182,7 @@ def GenTests(api):
             manifest="flower",
             superproject_remote="https://turquoise-internal.googlesource.com/sandbox/iankaz/public/superproject",
             super_manifest_project="https://fuchsia.googlesource.com/super",
-            **kwargs
+            **kwargs,
         )
 
     yield api.status_check.test("preserve_root") + props(

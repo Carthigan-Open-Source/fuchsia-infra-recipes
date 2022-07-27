@@ -63,7 +63,7 @@ def GenTests(api):
         labels_to_set=None,
         labels_to_wait_on=None,
         bot_commit=False,
-        **kwargs
+        **kwargs,
     ):
 
         remote = "https://fuchsia.googlesource.com/integration"
@@ -122,7 +122,7 @@ def GenTests(api):
         api.buildbucket_util.test("untracked_files__with_led")
         + properties(
             commit_untracked=True,
-            **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
+            **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}},
         )
         + api.auto_roller.success()
     )
