@@ -6,46 +6,43 @@ from recipe_engine import recipe_test_api
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as gas_options
 
 
-def _step_name_prefix(host):
+def _step_name_prefix(host, iteration):
+    parts = []
+    if iteration is not None:
+        parts.append(str(iteration))
     if host:
-        return "{}.".format(host)
-    return ""
+        parts.append(host)
+    return "".join(part + "." for part in parts)
 
 
 class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
-    def host_config(
-        self,
-        gerrit_host="",
-        tree_status_host="fuchsia-stem-status.appspot.com",
-        auto_submit_label="",
-    ):
-        return gas_options.HostConfig(
-            gerrit_host=gerrit_host,
-            tree_status_host=tree_status_host,
-            auto_submit_label=auto_submit_label,
-        )
+    def host_config(self, tree_status_host="fuchsia-stem-status.appspot.com", **kwargs):
+        return gas_options.HostConfig(tree_status_host=tree_status_host, **kwargs)
 
-    def options(self, *host_configs, max_attempts=4):
+    def options(self, *host_configs, max_attempts=4, **kwargs):
         if not host_configs:
             host_configs = [self.host_config()]
 
         opts = gas_options.Options(
             host_configs=host_configs,
             max_attempts=max_attempts,
+            **kwargs,
         )
 
         return self.m.properties(**{"gerrit_auto_submit_options": opts})
 
-    def cq_success(self, gerrit_host=None):
+    def cq_success(self, gerrit_host=None, iteration=None):
         return self.step_data(
-            "{}cq.3965".format(_step_name_prefix(gerrit_host)),
+            "{}cq.3965".format(_step_name_prefix(gerrit_host, iteration)),
             self.m.json.output({}),
             retcode=0,
         )
 
-    def changes_query_test_data(self, gerrit_host=None):
+    def changes_query_test_data(self, gerrit_host=None, iteration=None):
         return self.step_data(
-            "{}get eligible.get changes".format(_step_name_prefix(gerrit_host)),
+            "{}get eligible.get changes".format(
+                _step_name_prefix(gerrit_host, iteration)
+            ),
             self.m.json.output(
                 [
                     {
@@ -65,7 +62,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             ),
         )
 
-    def change_detail_messages(self, num, gerrit_host=None):
+    def change_detail_messages(self, num, gerrit_host=None, iteration=None):
         # Include a message posted without an author email address because
         # some prod accounts don't use an email address.
         messages = [
@@ -79,7 +76,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
         return self.step_data(
             "{}get eligible.get messages for 3965.get details".format(
-                _step_name_prefix(gerrit_host)
+                _step_name_prefix(gerrit_host, iteration)
             ),
             self.m.json.output(
                 {
@@ -91,11 +88,11 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def changes_submitted_together_test_data(
-        self, other_change_count=0, gerrit_host=None
+        self, other_change_count=0, gerrit_host=None, iteration=None
     ):
         return self.step_data(
             ("{}get eligible.get details for 3965." "find dependent changes").format(
-                _step_name_prefix(gerrit_host)
+                _step_name_prefix(gerrit_host, iteration)
             ),
             self.m.json.output(
                 {
@@ -111,19 +108,21 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             ),
         )
 
-    def mergeable_test_data(self, mergeable=True, retcode=0, gerrit_host=None):
+    def mergeable_test_data(
+        self, mergeable=True, retcode=0, gerrit_host=None, iteration=None
+    ):
         return self.step_data(
             "{}get eligible.get details for 3965.get mergeable".format(
-                _step_name_prefix(gerrit_host)
+                _step_name_prefix(gerrit_host, iteration)
             ),
             self.m.json.output({"mergeable": mergeable}),
             retcode=retcode,
         )
 
-    def rebase_test_data(self, success=True, gerrit_host=None):
+    def rebase_test_data(self, success=True, gerrit_host=None, iteration=None):
         return self.step_data(
             "{}get eligible.get details for 3965.rebase".format(
-                _step_name_prefix(gerrit_host)
+                _step_name_prefix(gerrit_host, iteration)
             ),
             retcode=0 if success else 1,
         )

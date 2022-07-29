@@ -19,6 +19,11 @@ message HostConfig {
 message Options {
   repeated HostConfig host_configs = 1;
 
-  // Maximum number of times to attempt submission. Defaults to 4.
+  // Maximum number of times to attempt submission for a single patchset of a
+  // CL. Defaults to 4.
   int32 max_attempts = 2;
+
+  // Keep the build alive and continuously poll for this amount of time. If
+  // unset, only do one round of polling.
+  int32 repeat_duration_seconds = 3;
 }

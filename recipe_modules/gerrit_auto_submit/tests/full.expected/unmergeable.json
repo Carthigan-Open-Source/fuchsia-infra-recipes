@@ -344,7 +344,7 @@
     "cmd": [],
     "name": "record state",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@state@\"{\\\"fuchsia-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1337000001}}}\"@@@"
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"fuchsia-review.googlesource.com\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1337000003}}}\"@@@"
     ]
   },
   {

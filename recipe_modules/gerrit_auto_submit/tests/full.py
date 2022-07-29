@@ -134,3 +134,21 @@ def GenTests(api):
         + api.gerrit_auto_submit.mergeable_test_data(gerrit_host="fuchsia")
         + api.gerrit_auto_submit.mergeable_test_data(gerrit_host="test")
     )
+
+    yield (
+        api.status_check.test("multiple_iterations")
+        + api.gerrit_auto_submit.options(
+            api.gerrit_auto_submit.host_config(
+                gerrit_host="fuchsia-review.googlesource.com"
+            ),
+            repeat_duration_seconds=10,
+        )
+        + api.gerrit_auto_submit.changes_query_test_data(iteration=0)
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
+        + api.gerrit_auto_submit.mergeable_test_data(iteration=0)
+        + api.gerrit_auto_submit.changes_query_test_data(iteration=1)
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=1)
+        + api.gerrit_auto_submit.mergeable_test_data(iteration=1)
+        # There will be more iterations, but since we don't provide any mock
+        # data the queries will not return any more changes.
+    )

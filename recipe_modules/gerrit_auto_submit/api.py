@@ -2,10 +2,12 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import contextlib
 import datetime
+import itertools
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.recipe_engine import result
+from PB.recipe_engine import result as result_pb2
 from recipe_engine import recipe_api
 
 # Timeout for Gerrit API operations.
@@ -280,50 +282,58 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def __call__(self, opts, dry_run):
         state = self.m.builder_state.fetch_previous_state()
         results = []
-        max_attempts = opts.max_attempts or 4
+
+        finish_time = self.m.time.time() + opts.repeat_duration_seconds
 
         try:
-            hosts = set()
-            for host_config in opts.host_configs:
-                gerrit_host = (
-                    host_config.gerrit_host or "fuchsia-review.googlesource.com"
-                )
-                auto_submit_label = (
-                    host_config.auto_submit_label or "Fuchsia-Auto-Submit"
-                )
-                hosts.add(gerrit_host)
-
-                def run_host():
-                    # pylint: disable=cell-var-from-loop
-                    host_state = state.get(gerrit_host, {})
-                    results.extend(
-                        self.process_host(
-                            host_config.tree_status_host,
-                            gerrit_host,
-                            auto_submit_label,
-                            max_attempts,
-                            dry_run,
-                            host_state,
-                        )
-                    )
-                    state[gerrit_host] = host_state.copy()
-
-                if len(opts.host_configs) == 1:
-                    run_host()
+            for i in itertools.count():
+                if opts.repeat_duration_seconds:
+                    ctx = self.m.step.nest(str(i))
                 else:
-                    with self.m.step.nest(gerrit_host.split("-review")[0]):
-                        run_host()
+                    ctx = contextlib.nullcontext()
+                with ctx:
+                    results.extend(self._one_iteration(opts, state, dry_run))
 
-            # Remove any top-level state entries that aren't Gerrit hosts.
-            # These entries are no longer used once the Gerrit host-prefixed
-            # entries are present.
-            # TODO(b/238792726) Remove after a transitional period.
-            state = {k: v for k, v in state.items() if k in hosts}
-
+                if not opts.repeat_duration_seconds or self.m.time.time() > finish_time:
+                    break
+                # Sleep between iterations to avoid overwhelming Gerrit with
+                # requests.
+                self.m.time.sleep(30)
         finally:
             self.m.builder_state.save(state)
 
-        return result.RawResult(
-            summary_markdown="  \n".join(results),
+        return result_pb2.RawResult(
+            # Don't construct a summary_markdown when doing repeated
+            # iterations, since it might be very large.
+            summary_markdown=(
+                "" if opts.repeat_duration_seconds else "  \n".join(results)
+            ),
             status=common_pb2.SUCCESS,
         )
+
+    def _one_iteration(self, opts, state, dry_run):
+        results = []
+        max_attempts = opts.max_attempts or 4
+        for host_config in opts.host_configs:
+            gerrit_host = host_config.gerrit_host or "fuchsia-review.googlesource.com"
+            auto_submit_label = host_config.auto_submit_label or "Fuchsia-Auto-Submit"
+
+            if len(opts.host_configs) == 1:
+                ctx = contextlib.nullcontext()
+            else:
+                ctx = self.m.step.nest(gerrit_host.split("-review")[0])
+
+            with ctx:
+                host_state = state.get(gerrit_host, {})
+                results.extend(
+                    self.process_host(
+                        host_config.tree_status_host,
+                        gerrit_host,
+                        auto_submit_label,
+                        max_attempts,
+                        dry_run,
+                        host_state,
+                    )
+                )
+                state[gerrit_host] = host_state.copy()
+        return results
