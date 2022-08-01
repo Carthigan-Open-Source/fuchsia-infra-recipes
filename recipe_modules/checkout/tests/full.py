@@ -58,6 +58,11 @@ PROPERTIES = {
         help="Age of cache (in revisions) at which point we rebase to HEAD",
         default=0,
     ),
+    "allow_skipping_patch": Property(
+        kind=bool,
+        help="Whether to allow skipping the patch if the project doesn't exist",
+        default=False,
+    ),
 }
 
 
@@ -70,6 +75,7 @@ def RunSteps(
     attributes,
     use_incremental_cache,
     min_rebase_distance,
+    allow_skipping_patch,
 ):
     checkout_spec = Fuchsia.Checkout(
         project=project,
@@ -78,6 +84,7 @@ def RunSteps(
         is_release_version=is_release_version,
         attributes=attributes,
         min_rebase_distance=min_rebase_distance,
+        allow_skipping_patch=allow_skipping_patch,
     )
     checkout = api.checkout.from_spec(
         checkout_spec,
@@ -359,6 +366,18 @@ def GenTests(api):
             tryjob=True,
             repo="integration",
         )
+        + api.checkout.source_info(source_info)
+        + api.step_data("checkout.jiri project", api.json.output([]))
+        + api.post_process(post_process.MustRun, "checkout.skipping patch")
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "allow_skipping_patch",
+            tryjob=True,
+            repo="doesnotexist",
+        )
+        + api.properties(allow_skipping_patch=True)
         + api.checkout.source_info(source_info)
         + api.step_data("checkout.jiri project", api.json.output([]))
         + api.post_process(post_process.MustRun, "checkout.skipping patch")

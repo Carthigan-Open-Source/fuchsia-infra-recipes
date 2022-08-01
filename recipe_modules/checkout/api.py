@@ -297,6 +297,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             attributes=checkout_spec.attributes,
             is_release_version=checkout_spec.is_release_version,
             min_rebase_distance=checkout_spec.min_rebase_distance,
+            allow_skipping_patch=checkout_spec.allow_skipping_patch,
             **kwargs,
         )
 
@@ -420,6 +421,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         timeout_secs=None,
         use_incremental_cache=False,
         min_rebase_distance=0,
+        allow_skipping_patch=False,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -454,6 +456,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             min_rebase_distance (int): The minimum number of revisions needed
                 between the cached checkout revision and HEAD to trigger a
                 rebase to HEAD. Ignored if use_incremental_cache is False.
+            allow_skipping_patch (bool): Whether to ignore patch failures
+                resulting from the affected project not existing in the
+                checkout.
 
         Returns: A Path to the checkout root.
         """
@@ -638,10 +643,10 @@ class CheckoutApi(recipe_api.RecipeApi):
                         timeout_secs,
                     )
                 except self.m.jiri.NoSuchProjectError as e:
-                    # Hack to support running tryjobs on infra config changes
-                    # even when the tryjob's checkout doesn't include the
-                    # integration repo.
-                    if p["project"] == "integration":
+                    # Always allow skipping integration patches to support
+                    # running tryjobs on infra config changes even when the
+                    # tryjob's checkout doesn't include the integration repo.
+                    if allow_skipping_patch or p["project"] == "integration":
                         self.m.step.empty("skipping patch", step_text=str(e))
                         continue
                     # Aside from the integration repo, there isn't a reason to
