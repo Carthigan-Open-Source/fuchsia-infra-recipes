@@ -1945,7 +1945,8 @@
       "docker",
       "system",
       "prune",
-      "-f"
+      "-f",
+      "-a"
     ],
     "luci_context": {
       "realm": {

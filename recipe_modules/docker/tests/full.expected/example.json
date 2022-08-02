@@ -18,8 +18,8 @@
     "cmd": [
       "docker",
       "run",
-      "--volume",
-      "/foo:/bar",
+      "--mount",
+      "type=bind,source=/foo,destination=/bar",
       "--env",
       "var1=1",
       "--env",
@@ -148,7 +148,8 @@
       "docker",
       "system",
       "prune",
-      "-f"
+      "-f",
+      "-a"
     ],
     "name": "docker cleanup"
   },

@@ -29,7 +29,9 @@ class DockerApi(recipe_api.RecipeApi):
         step_name = kwargs.pop("step_name", "docker %s" % args[0])
         return self.m.step(step_name, cmd + list(args), **kwargs)
 
-    def build(self, dockerfile, tags=(), build_args=(), cache_from=None):
+    def build(
+        self, dockerfile, tags=(), build_args=(), docker_args=(), cache_from=None
+    ):
         """Build docker image based on dockerfile.
 
         E.g.with api.context(cwd=working_dir):
@@ -53,6 +55,7 @@ class DockerApi(recipe_api.RecipeApi):
             "build",
             "--file=%s" % dockerfile,
         ]
+        args.extend(docker_args)
         if cache_from:
             args.append("--cache-from=%s" % cache_from)
         for tag in tags:
@@ -121,12 +124,10 @@ class DockerApi(recipe_api.RecipeApi):
 
     def cleanup(self):
         """Clean up storage resources used by docker."""
-        self("system", "prune", "-f", step_name="docker cleanup")
+        self("system", "prune", "-f", "-a", step_name="docker cleanup")
 
     def run(
         self,
-        server,
-        project,
         image,
         cmd_args=(),
         dir_mapping=None,
@@ -137,9 +138,7 @@ class DockerApi(recipe_api.RecipeApi):
         """Run a command in a Docker image as the current user:group.
 
         Args:
-          server (str): Docker registry server.
-          project (str): Docker registry project.
-          image (str): Name of the image to run.
+          image (str): Name of the image to run, including version tag.
           cmd_args (seq[str]): Used to specify command to run in an image as a list of
               arguments. If not specified, then the default command embedded into
               the image is executed.
@@ -159,7 +158,12 @@ class DockerApi(recipe_api.RecipeApi):
                 # command, which makes them owned by root and thus hard to remove/modify.
                 if not self.m.path.exists(host_dir):
                     self.m.file.ensure_directory("host dir", host_dir)
-                args.extend(["--volume", "%s:%s" % (host_dir, docker_dir)])
+                args.extend(
+                    [
+                        "--mount",
+                        "type=bind,source=%s,destination=%s" % (host_dir, docker_dir),
+                    ]
+                )
 
         if env:
             for k, v in sorted((env or {}).items()):
@@ -185,7 +189,7 @@ class DockerApi(recipe_api.RecipeApi):
                 ]
             )
 
-        args.append("%s/%s/%s" % (server, project, image))
+        args.append(image)
         args.extend(cmd_args)
 
         return self(*args, **kwargs)

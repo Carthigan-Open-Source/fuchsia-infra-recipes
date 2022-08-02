@@ -12,9 +12,7 @@ DEPS = [
 
 def RunSteps(api):
     api.docker.run(
-        "gcr.io",
-        "fuchsia-container-registry",
-        "testimage",
+        "gcr.io/fuchsia-container-registry/testimage",
         cmd_args=["test", "cmd"],
         dir_mapping=[("/foo", "/bar")],
         env={"var1": "1", "var2": "2"},

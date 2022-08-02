@@ -1,0 +1,234 @@
+[
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]\\windsdk_docker_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "ensure working directory"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::contrib/winsdk].resources\\Dockerfile",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\Dockerfile"
+    ],
+    "infra_step": true,
+    "name": "copy dockerfile"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::contrib/winsdk].resources\\Install.cmd",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\Install.cmd"
+    ],
+    "infra_step": true,
+    "name": "copy install.cmd"
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[CLEANUP]\\windsdk_docker_tmp_1",
+      "-ensure-file",
+      "infra/3pp/tools/go/windows-amd64 latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/go/windows-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]\\resources\\pycurl.py",
+      "--url",
+      "https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/tools/winsdk/winsdk.go?format=TEXT",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "/path/to/tmp/"
+    ],
+    "name": "fetch winsdk script"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\winsdk.go"
+    ],
+    "infra_step": true,
+    "name": "write winsdk script file"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]\\windsdk_docker_tmp_1\\bin\\go.exe",
+      "build",
+      "-o",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\winsdk.exe",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\winsdk.go"
+    ],
+    "name": "build winsdk script"
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=[CLEANUP]\\windsdk_docker_tmp_1\\Dockerfile",
+      "-m",
+      "2GB",
+      "--tag=vs2022",
+      "[CLEANUP]\\windsdk_docker_tmp_1"
+    ],
+    "cwd": "[CLEANUP]\\windsdk_docker_tmp_1",
+    "name": "docker build vs2022"
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[CLEANUP]\\windsdk_docker_tmp_1,destination=C:\\TEMP\\winsdk",
+      "vs2022:latest",
+      "C:\\TEMP\\winsdk\\winsdk.exe",
+      "--output=winsdk"
+    ],
+    "cwd": "[CLEANUP]\\windsdk_docker_tmp_1",
+    "name": "pack winsdk"
+  },
+  {
+    "cmd": [
+      "docker",
+      "system",
+      "prune",
+      "-f",
+      "-a"
+    ],
+    "cwd": "[CLEANUP]\\windsdk_docker_tmp_1",
+    "name": "docker cleanup"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\winsdk\\content.lock",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read lockfile",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@content.lock@{@@@",
+      "@@@STEP_LOG_LINE@content.lock@  \"hash\": \"3bf53ee8f76154537b0903095a7c402de0c67d8a58f85a2105113460db491a73\",@@@",
+      "@@@STEP_LOG_LINE@content.lock@  \"updated\": \"2022-07-22T15:30:52.3133295-07:00\"@@@",
+      "@@@STEP_LOG_LINE@content.lock@}@@@",
+      "@@@STEP_LOG_END@content.lock@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@lock_hash@\"3bf53ee8f76154537b0903095a7c402de0c67d8a58f85a2105113460db491a73\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/test/winsdk\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "search",
+      "fuchsia/test/winsdk",
+      "-tag",
+      "lock_hash:3bf53ee8f76154537b0903095a7c402de0c67d8a58f85a2105113460db491a73",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.cipd search fuchsia/test/winsdk lock_hash:3bf53ee8f76154537b0903095a7c402de0c67d8a58f85a2105113460db491a73",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/test.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/test/winsdk\", \"root\": \"[CLEANUP]\\\\windsdk_docker_tmp_1\\\\winsdk\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "lock_hash:3bf53ee8f76154537b0903095a7c402de0c67d8a58f85a2105113460db491a73",
+      "-tag",
+      "updated:2022-07-22T15:30:52.3133295-07:00",
+      "-metadata",
+      "bbid:0",
+      "-metadata",
+      "updated:2022-07-22T15:30:52.3133295-07:00",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.create fuchsia/test/winsdk",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/test/winsdk\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/test/winsdk/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
