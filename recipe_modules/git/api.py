@@ -372,13 +372,17 @@ class GitApi(recipe_api.RecipeApi):
             args.append(ref)
         return self(step_name, *args, **kwargs)
 
-    def sync_submodule(self, step_name="git submodule sync", **kwargs):
+    def sync_submodule(self, step_name="git submodule sync", recursive=False, **kwargs):
         """Sync submodule.
 
         Args:
           step_name (str): Name of the step.
+          recursive (bool): Recursively sync submodules.
         """
-        return self(step_name, "submodule", "sync", **kwargs)
+        args = ["submodule", "sync"]
+        if recursive:
+            args.append("--recursive")
+        return self(step_name, *args, **kwargs)
 
     def update_submodule(
         self,

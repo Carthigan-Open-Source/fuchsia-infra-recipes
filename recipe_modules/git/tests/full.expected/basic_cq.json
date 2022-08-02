@@ -312,7 +312,8 @@
     "cmd": [
       "git",
       "submodule",
-      "sync"
+      "sync",
+      "--recursive"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {

@@ -167,7 +167,8 @@
     "cmd": [
       "git",
       "submodule",
-      "sync"
+      "sync",
+      "--recursive"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git submodule sync",
