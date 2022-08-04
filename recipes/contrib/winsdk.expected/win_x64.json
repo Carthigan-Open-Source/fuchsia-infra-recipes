@@ -129,7 +129,7 @@
       "type=bind,source=[CLEANUP]\\windsdk_docker_tmp_1,destination=C:\\TEMP\\winsdk",
       "vs2022:latest",
       "C:\\TEMP\\winsdk\\winsdk.exe",
-      "--output=winsdk"
+      "--output=C:\\TEMP\\winsdk\\winsdk"
     ],
     "cwd": "[CLEANUP]\\windsdk_docker_tmp_1",
     "name": "pack winsdk"

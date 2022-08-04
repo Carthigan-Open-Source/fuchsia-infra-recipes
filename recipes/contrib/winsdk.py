@@ -89,7 +89,7 @@ def RunSteps(api, props):
             image="vs2022:latest",
             cmd_args=[
                 "C:\\TEMP\\winsdk\\winsdk.exe",
-                "--dryrun" if props.dry_run else "--output=winsdk",
+                "--dryrun" if props.dry_run else "--output=C:\\TEMP\\winsdk\\winsdk",
             ],
             dir_mapping=[(winsdk_temp_dir, "C:\\TEMP\\winsdk")],
             step_name="pack winsdk",
