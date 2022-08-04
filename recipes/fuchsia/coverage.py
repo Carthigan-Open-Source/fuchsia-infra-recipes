@@ -71,7 +71,7 @@ PLASA_LIST = "test_coverage_report.plasa.json"
 
 
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
-ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:416501045"
+ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:465203703"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION = "incremental_coverage_google3_cl:351634601"
 COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"
@@ -168,7 +168,7 @@ def upload_incremental(api, test_coverage, build_dir):
 
 
 def upload_absolute(
-    api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit
+    api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit, requests_log
 ):
     tool_path = api.cipd.ensure_tool(
         ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
@@ -186,6 +186,7 @@ def upload_absolute(
         "--uploader_id=%s" % api.buildbucket_util.id,
         "--llvm_json_file=%s" % test_coverage,
         "--insert_path_prefix=%s" % build_dir,
+        "--requests_log=%s" % requests_log,
         "--timeout=5m",
     ]
 
@@ -348,6 +349,7 @@ def process_coverage(
             test_data={"version": "1", "data": [{"files": [{"filename": "file1"}]}]},
         )
         split_files = []
+        requests_logs_dir = api.path.mkdtemp("requests_logs")
         # The chunk size is an empirically chosen value to avoid timing out in
         # the upload step.
         chunk_size = 7000
@@ -369,7 +371,8 @@ def process_coverage(
                 )
                 split_files.append(tmp)
 
-        for coverage_file in split_files:
+        for i, coverage_file in enumerate(split_files):
+            requests_log = api.path.join(requests_logs_dir, "%d_requests_log" % i)
             api.utils.retry(
                 functools.partial(
                     upload_absolute,
@@ -378,9 +381,11 @@ def process_coverage(
                     absolute_coverage_args,
                     build_dir,
                     gitiles_commit,
+                    requests_log,
                 ),
                 max_attempts=3,
             )
+        api.cas_util.upload(requests_logs_dir, step_name="requests_logs")
 
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
