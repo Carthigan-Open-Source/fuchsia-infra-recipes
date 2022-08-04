@@ -43,6 +43,9 @@ message InputProperties {
   // Path to JSON file with incremental settings.
   string incremental_settings_path = 11;
 
+  // Path to JSON file with size creep settings.
+  string size_creep_settings_path = 12;
+
   // Path to script which generates configurations.
-  string config_generator_path = 12;
+  string config_generator_path = 13;
 }

@@ -469,6 +469,48 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/integration/size_creep_settings.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "create release branch.read size creep settings",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@size_creep_settings.json@{@@@",
+      "@@@STEP_LOG_LINE@size_creep_settings.json@  \"disabled\": false@@@",
+      "@@@STEP_LOG_LINE@size_creep_settings.json@}@@@",
+      "@@@STEP_LOG_END@size_creep_settings.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"disabled\": true}",
+      "[START_DIR]/fuchsia/integration/size_creep_settings.json"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "create release branch.write size creep settings",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@size_creep_settings.json@{\"disabled\": true}@@@",
+      "@@@STEP_LOG_END@size_creep_settings.json@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/integration/gen.sh"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",

@@ -135,30 +135,22 @@ def RunSteps(api, props):
             create_message = "%s (equal to %s)" % (create_message, source_version)
 
         if props.incremental_settings_path:
-            incremental_settings_path = integration_root.join(
-                props.incremental_settings_path
+            disable_builder_settings(
+                api,
+                settings_name="incremental",
+                settings_path=integration_root.join(props.incremental_settings_path),
             )
-            api.path.mock_add_paths(incremental_settings_path)
-            # The incremental settings file may not exist depending on the
-            # branch point.
-            if api.path.exists(incremental_settings_path):
-                incremental_settings = api.file.read_json(
-                    "read incremental settings",
-                    incremental_settings_path,
-                )
-                # Disable incremental builds on branches since they thrash the
-                # cache and we do not yet have branch-specific caches to isolate
-                # from main.
-                incremental_settings["disabled"] = True
-                api.file.write_json(
-                    "write incremental settings",
-                    incremental_settings_path,
-                    incremental_settings,
-                )
-                api.step(
-                    "generate configs",
-                    [integration_root.join(props.config_generator_path)],
-                )
+        if props.size_creep_settings_path:
+            disable_builder_settings(
+                api,
+                settings_name="size creep",
+                settings_path=integration_root.join(props.size_creep_settings_path),
+            )
+        if props.incremental_settings_path or props.size_creep_settings_path:
+            api.step(
+                "generate configs",
+                [integration_root.join(props.config_generator_path)],
+            )
 
         # Create commit to mark the creation of the branch, possibly including
         # any config changes from above.
@@ -199,6 +191,23 @@ def RunSteps(api, props):
             builders=props.downstream_builders,
             revision=release_revision,
             remote=https_remote,
+        )
+
+
+def disable_builder_settings(api, settings_name, settings_path):
+    """Disable builder settings for a single settings file."""
+    api.path.mock_add_paths(settings_path)
+    # The settings file may not exist depending on the branch point.
+    if api.path.exists(settings_path):
+        settings = api.file.read_json(
+            "read %s settings" % settings_name,
+            settings_path,
+        )
+        settings["disabled"] = True
+        api.file.write_json(
+            "write %s settings" % settings_name,
+            settings_path,
+            settings,
         )
 
 
@@ -302,10 +311,15 @@ def GenTests(api):
             remote=default_remote,
             downstream_builders=["a/b/c"],
             incremental_settings_path="incremental_settings.json",
+            size_creep_settings_path="size_creep_settings.json",
             config_generator_path="gen.sh",
         )
         + api.step_data(
             "create release branch.read incremental settings",
+            api.file.read_json({"disabled": False}),
+        )
+        + api.step_data(
+            "create release branch.read size creep settings",
             api.file.read_json({"disabled": False}),
         )
         + branch_does_not_exist
