@@ -2240,6 +2240,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "doc check"
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/doc-checker",
       "--local-links-only"
@@ -2257,10 +2261,38 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "doc check",
+    "name": "doc check.execute",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "vpython",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\"testResults\": [{\"testId\": \"doc_check\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"stdout\": {\"contents\": \"\"}}}]}"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "doc check.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

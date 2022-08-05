@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/reported_step",
     "fuchsia/utils",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -51,22 +52,24 @@ def check_docs(api, doc_checker_tool):
     Raises:
         StepFailure: One or more errors found in documentation.
     """
-    step = api.step(
+    with api.reported_step(
+        "doc_check",
         "doc check",
         [doc_checker_tool, "--local-links-only"],
         stdout=api.raw_io.output_text(),
         ok_ret="any",
-    )
-    step.presentation.logs["stdout"] = step.stdout
-    if step.retcode:
-        step.presentation.status = api.step.FAILURE
-        raise api.step.StepFailure(
-            api.buildbucket_util.summary_message(
-                step.stdout,
-                "(failure summary truncated, see `doc check` stdout for full "
-                "failure details)",
+    ) as step:
+
+        step.presentation.logs["stdout"] = step.stdout
+        if step.retcode:
+            step.presentation.status = api.step.FAILURE
+            raise api.step.StepFailure(
+                api.buildbucket_util.summary_message(
+                    step.stdout,
+                    "(failure summary truncated, see `doc check` stdout for full "
+                    "failure details)",
+                )
             )
-        )
 
 
 def check_gn_formatting(api, checkout, gn_tool):
@@ -215,7 +218,9 @@ def GenTests(api):
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
-            "doc check", api.raw_io.stream_output_text("Found 2 errors."), retcode=1
+            "doc check.execute",
+            api.raw_io.stream_output_text("Found 2 errors."),
+            retcode=1,
         )
     )
 
