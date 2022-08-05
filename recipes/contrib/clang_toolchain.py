@@ -596,16 +596,14 @@ def RunSteps(
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             # TODO(fxbug.dev/87518) Unify cmake and ninja revisions after test failures are fixed.
             if api.platform.is_win:
-                pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
                 # boringssl and clang rely on POSIX tools provided in the
                 # "git for windows" package, but they are not in PATH.
                 # Bootstrap git again so these tools can be added to PATH.
                 pkgs.add_package("infra/3pp/tools/git/${platform}", GIT_VERSION)
-            else:
-                pkgs.add_package(
-                    "fuchsia/third_party/cmake/${platform}",
-                    "integration",
-                )
+            pkgs.add_package(
+                "fuchsia/third_party/cmake/${platform}",
+                "integration",
+            )
             pkgs.add_package(
                 "fuchsia/third_party/ninja/${platform}",
                 "integration",
