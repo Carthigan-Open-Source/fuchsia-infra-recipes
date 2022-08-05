@@ -36,15 +36,10 @@ class RepoApi(recipe_api.RecipeApi):
             ]
             ref = fallback_ref or "HEAD"
             gitiles_commit = build_input.gitiles_commit
-            if (
-                gitiles_commit
-                and "https://%s/%s"
-                % (
-                    gitiles_commit.host,
-                    gitiles_commit.project,
-                )
-                == self.m.sso.sso_to_https(remote)
-            ):
+            if gitiles_commit and "https://%s/%s" % (
+                gitiles_commit.host,
+                gitiles_commit.project,
+            ) == self.m.sso.sso_to_https(remote):
                 ref = gitiles_commit.id
             args += [
                 # This flag is misleadingly named. It accepts a revision or a
