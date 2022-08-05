@@ -1,4 +1,4 @@
 {
   "path": "fuchsia_internal/infra/fxt/${platform}",
-  "version": "version:27"
+  "version": "g3-revision:turquoise_infra_fxt_20220804_RC00"
 }
