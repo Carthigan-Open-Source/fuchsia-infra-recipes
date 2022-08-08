@@ -223,6 +223,11 @@ class TaskRequester:
         is_gce_type = shard.device_type == "GCE"
         # To take advantage of KVM, we execute emu-arm tasks on arm hardware.
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
+        # Non-bringup products require ssh access to the target. The bringup
+        # product and zbi tests require serial. A zbi test shard is
+        # distinguished by a non-empty image_overrides field.
+        need_ssh = "bringup" not in build_results.set_metadata.product
+        need_serial = not need_ssh or bool(shard.image_overrides)
 
         # TODO(fxbug.dev/40840): In the hardware case, we cannot yet run the GCS
         # proxy server in the task (it must be run outside of the container on the
@@ -325,7 +330,7 @@ class TaskRequester:
                 relative_cwd,
             )
 
-            if "bringup" not in build_results.set_metadata.product and is_emu_type:
+            if need_ssh and is_emu_type:
                 # TODO(fxbug.dev/40840): As mentioned above, once this bug is resolved.
                 # we should run gcsproxy regardless of is_emu_type.
                 ensure_file.add_package(
@@ -382,7 +387,7 @@ class TaskRequester:
             if not is_emu_type:
                 cmd.extend(["-serial-log-dir", serial_log_dir])
 
-            if self._pave:
+            if need_ssh:
                 # We expect the syslogs to be in the swarming task root
                 # directory, but the path provided to botanist should be
                 # relative to the relative_cwd.
@@ -412,7 +417,7 @@ class TaskRequester:
 
                 if is_emu_type:
                     cmd.extend(["-ssh", _PRIVATE_KEY_PATH])
-            else:
+            if not self._pave:
                 cmd.append("-netboot")
 
             for arg in self._zircon_args:
@@ -434,7 +439,7 @@ class TaskRequester:
                         # case, this being used for executing tests at that level;
                         # restriction to the minimal case is especially important as this
                         # mode shows tendencies to slow certain processes down.
-                        "serial": not self._pave,
+                        "serial": need_serial,
                         # Added to the root below in _upload_build_artifacts().
                         # Used to dynamically extend fvm.blk to fit downloaded test
                         # packages.
@@ -442,6 +447,12 @@ class TaskRequester:
                         "logfile": serial_log_path,
                     }
                 ]
+
+                if shard.image_overrides and need_ssh:
+                    # Used to embed the ssh key into the zbi for zbi test
+                    # shards.
+                    qemu_config[0]["zbi_tool"] = "zbi"
+                    task_input_tools.append("zbi")
 
                 if shard.device_type == "AEMU":
                     self._api.emu.add_aemu_to_ensure_file(
@@ -842,7 +853,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     break
                 elif image["name"] == "zircon-a":  # pragma: no cover
                     zbi = image
-
         assert zbi, "No ZBI image found in image manifest"
         return zbi["path"]
 
