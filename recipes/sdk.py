@@ -204,14 +204,6 @@ def run_external_tests(
         gclient_variables = {
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": gcs_archive_path,
-            # The gclient variables are not consistent between gclient repos.
-            # See crbug.com/1328829. We may want to consolidate the variables
-            # at a later time.
-            "fuchsia_sdk_gcs_tarball_prefix": "gs://%s/%s"
-            % (
-                bucket,
-                sdk_gcs_prefix,
-            ),
         }
     else:
         # TODO(fxb/103903): Clean this up once we have figured out what we
