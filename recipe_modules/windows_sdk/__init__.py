@@ -22,9 +22,11 @@ PROPERTIES = {
     "windows_sdk.cipd_package": Property(
         param_name="cipd_package",
         kind=Single(str),
-        default="chrome_internal/third_party/sdk/windows",
+        default="fuchsia_internal/third_party/winsdk",
     ),
     "windows_sdk.cipd_version": Property(
-        param_name="cipd_version", kind=Single(str), default="uploaded:2021-04-28"
+        param_name="cipd_version",
+        kind=Single(str),
+        default="updated:2022-08-08T17:06:14.502758Z",
     ),
 }
