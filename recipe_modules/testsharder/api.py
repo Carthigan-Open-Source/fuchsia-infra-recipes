@@ -167,6 +167,8 @@ class TestsharderApi(recipe_api.RecipeApi):
         pave=False,
         disabled_device_types=(),
         skip_unaffected_tests=False,
+        per_shard_package_repos=False,
+        cache_test_packages=False,
     ):
         """Executes the testsharder tool.
 
@@ -202,6 +204,8 @@ class TestsharderApi(recipe_api.RecipeApi):
           pave (bool): whether the shards should pave or netboot fuchsia.
           disabled_device_types (list(str)): the device types to not return shards for.
           skip_unaffected_tests (bool): whether to skip running unaffected tests.
+          per_shard_package_repos (bool): whether to generate per-shard package repos.
+          cache_test_packages (bool): whether to cache test packages in CAS.
 
         Returns:
           A list of Shards, each representing one test shard.
@@ -258,6 +262,10 @@ class TestsharderApi(recipe_api.RecipeApi):
             cmd.append("-image-deps")
         if hermetic_deps:
             cmd.append("-hermetic-deps")
+        if per_shard_package_repos:
+            cmd.append("-per-shard-package-repos")
+        if cache_test_packages:
+            cmd.append("-cache-test-packages")
 
         if pave:
             cmd.append("-pave")

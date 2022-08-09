@@ -32,6 +32,8 @@
       "-skip-unaffected",
       "-image-deps",
       "-hermetic-deps",
+      "-per-shard-package-repos",
+      "-cache-test-packages",
       "-pave"
     ],
     "name": "shard test specs",

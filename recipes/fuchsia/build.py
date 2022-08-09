@@ -376,6 +376,8 @@ def run_build_steps(
                 and not checkout.contains_integration_patch
                 and not api.recipe_testing.enabled
             ),
+            per_shard_package_repos=spec.test.per_shard_package_repos,
+            cache_test_packages=spec.test.cache_test_packages,
         )
 
         if bb_input.gerrit_changes and should_report_multipliers:

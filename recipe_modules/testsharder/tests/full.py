@@ -57,6 +57,8 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         pave=True,
         disabled_device_types=disabled_device_types,
         skip_unaffected_tests=True,
+        per_shard_package_repos=True,
+        cache_test_packages=True,
     )
 
     # pylint: disable=pointless-statement
