@@ -9,8 +9,10 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/release",
     "recipe_engine/archive",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -20,20 +22,42 @@ DEPS = [
 ]
 
 REFERENCE_DOCS_REPOSITORY = "https://fuchsia.googlesource.com/reference-docs"
+REFERENCE_DOCS_PROJECT = "reference-docs"
 
 PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest, remote=props.remote
+        manifest=props.manifest,
+        remote=props.remote,
+        is_release_version=props.is_release_version,
     )
+
     build_results = api.build.with_options(
         checkout=checkout, fint_params_path=props.fint_params_path
     )
 
     with api.step.nest("checkout reference-docs"):
-        reference_docs_dir, _ = api.git_checkout(REFERENCE_DOCS_REPOSITORY)
+        reference_docs_dir, ref_doc_sha = api.git_checkout(REFERENCE_DOCS_REPOSITORY)
+        release_branch = checkout.release_branch
+
+        if release_branch:
+            with api.context(cwd=reference_docs_dir):
+                branch_exists = api.git.get_remote_branch_head(
+                    step_name="check remote_branch exists",
+                    url=REFERENCE_DOCS_REPOSITORY,
+                    branch=release_branch,
+                )
+                if not branch_exists:
+                    api.gerrit.create_branch(
+                        name="create %s" % release_branch,
+                        ref=release_branch,
+                        revision=ref_doc_sha,
+                        project=REFERENCE_DOCS_PROJECT,
+                    )
+                    api.git.fetch(props.remote, refspec=release_branch)
+                api.git.raw_checkout(ref=release_branch)
 
     gen_docs_dict = api.file.read_json(
         "read generated_docs.json", build_results.build_dir.join("generated_docs.json")
@@ -51,7 +75,7 @@ def RunSteps(api, props):
         if props.dry_run:
             api.step.empty("dry run - skipping git push")
         else:
-            api.git.push(refs=["HEAD:main"])
+            api.git.push(refs=["HEAD:%s" % (checkout.release_branch or "main")])
 
 
 def gen_doc(api, build_dir, doc_params, reference_docs_dir):
@@ -151,6 +175,33 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("basic")
         + properties()
+        + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
+        + api.step_data("driversdoc.git diff", retcode=1)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "existing_release_branch", repo="fuchsia", git_ref="refs/heads/releases/f5"
+        )
+        + properties(is_release_version=True)
+        + api.release.ref_to_release_version(
+            "releases/5.20210102.3.1", nesting="checkout.resolve release version"
+        )
+        + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
+        + api.step_data("driversdoc.git diff", retcode=1)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "new_release_branch", repo="fuchsia", git_ref="refs/heads/releases/f5"
+        )
+        + properties(is_release_version=True)
+        + api.release.ref_to_release_version(
+            "releases/5.20210102.3.1", nesting="checkout.resolve release version"
+        )
+        + api.git.get_all_remote_branch_heads(
+            "checkout reference-docs.check remote_branch exists", {}
+        )
         + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
         + api.step_data("driversdoc.git diff", retcode=1)
     )
