@@ -265,5 +265,11 @@ message Fuchsia {
 
     // Whether to skip running unaffected tests.
     bool skip_unaffected_tests = 29;
+
+    // Whether to generate per-shard package repositories to serve artifacts.
+    bool per_shard_package_repos = 30;
+
+    // Whether to cache test packages locally in each shard.
+    bool cache_test_packages = 31;
   }
 }
