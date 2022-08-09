@@ -7,8 +7,8 @@ from recipe_engine.post_process import MustRun
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_MESSAGE_TAGS,
-    FAILED_DRY_RUN_MESSAGE,
-    PASSED_DRY_RUN_MESSAGE,
+    FAILED_DRY_RUN_MESSAGES,
+    PASSED_DRY_RUN_MESSAGES,
 )
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
@@ -256,7 +256,7 @@ def GenTests(api):
     )
 
     def previous_dry_run_attempt_data(success):
-        message = PASSED_DRY_RUN_MESSAGE if success else FAILED_DRY_RUN_MESSAGE
+        message = PASSED_DRY_RUN_MESSAGES[-1] if success else FAILED_DRY_RUN_MESSAGES[-1]
         return api.step_data(
             "check for identical roll",
             api.json.output(

@@ -43,8 +43,14 @@ UPSTREAM_REF = "main"
 GERRIT_LINK_NAME = "gerrit link"
 
 # A substring of the message that CQ posts to CLs that pass the dry run.
-PASSED_DRY_RUN_MESSAGE = "Dry run: This CL passed the CQ dry run."
-FAILED_DRY_RUN_MESSAGE = "Dry run: Failed builds"
+PASSED_DRY_RUN_MESSAGES = (
+    "Dry run: This CL passed the CQ dry run.",
+    "This CL has passed the run",
+)
+FAILED_DRY_RUN_MESSAGES = (
+    "Dry run: Failed builds",
+    "This CL has failed the run",
+)
 
 # CQ's dry run update comment will have on of these values in its "tag" field.
 CQ_MESSAGE_TAGS = (
@@ -984,10 +990,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
         for message in reversed(messages):
             if message.get("tag") not in CQ_MESSAGE_TAGS:
                 continue
-            if PASSED_DRY_RUN_MESSAGE in message["message"]:
-                return CQResult.SUCCESS
-            elif FAILED_DRY_RUN_MESSAGE in message["message"]:
-                return CQResult.FAILURE
+            for msg in PASSED_DRY_RUN_MESSAGES:
+                if msg in message["message"]:
+                    return CQResult.SUCCESS
+            for msg in FAILED_DRY_RUN_MESSAGES:
+                if msg in message["message"]:
+                    return CQResult.FAILURE
             # If we get here then this message is likely a "CQ is trying the
             # patch" comment, which indicates that CQ has not yet posted the
             # dry run result.

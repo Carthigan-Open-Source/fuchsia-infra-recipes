@@ -10,8 +10,8 @@ from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_MESSAGE_TAGS,
-    FAILED_DRY_RUN_MESSAGE,
-    PASSED_DRY_RUN_MESSAGE,
+    FAILED_DRY_RUN_MESSAGES,
+    PASSED_DRY_RUN_MESSAGES,
 )
 
 
@@ -77,7 +77,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                     "message": "Dry run: CQ is trying the patch",
                     "tag": CQ_MESSAGE_TAGS[0],
                 },
-                {"message": FAILED_DRY_RUN_MESSAGE, "tag": CQ_MESSAGE_TAGS[0]},
+                {"message": FAILED_DRY_RUN_MESSAGES[0], "tag": CQ_MESSAGE_TAGS[0]},
                 {
                     # This is to test that the roller ignores comments that aren't
                     # from CQ.
@@ -97,7 +97,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                     "message": "Dry run: CQ is trying the patch",
                     "tag": CQ_MESSAGE_TAGS[0],
                 },
-                {"message": PASSED_DRY_RUN_MESSAGE, "tag": CQ_MESSAGE_TAGS[0]},
+                {"message": PASSED_DRY_RUN_MESSAGES[0], "tag": CQ_MESSAGE_TAGS[0]},
             ],
         }
         return self._check_done_step_data(output, *args, **kwargs)
