@@ -256,7 +256,9 @@ def GenTests(api):
     )
 
     def previous_dry_run_attempt_data(success):
-        message = PASSED_DRY_RUN_MESSAGES[-1] if success else FAILED_DRY_RUN_MESSAGES[-1]
+        message = (
+            PASSED_DRY_RUN_MESSAGES[-1] if success else FAILED_DRY_RUN_MESSAGES[-1]
+        )
         return api.step_data(
             "check for identical roll",
             api.json.output(
