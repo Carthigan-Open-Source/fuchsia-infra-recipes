@@ -2249,6 +2249,69 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "gs://fuchsia-artifacts/builds/9876543210/product_bundles.txt\ngs://fuchsia-artifacts/builds/123456789/product_bundles.txt\n",
+      "[CLEANUP]/bundle_tmp_1/product_bundles.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write product_bundles.txt",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@product_bundles.txt@gs://fuchsia-artifacts/builds/9876543210/product_bundles.txt@@@",
+      "@@@STEP_LOG_LINE@product_bundles.txt@gs://fuchsia-artifacts/builds/123456789/product_bundles.txt@@@",
+      "@@@STEP_LOG_END@product_bundles.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/bundle_tmp_1/product_bundles.txt",
+      "gs://fuchsia/development/0.20191018.0.1/sdk/product_bundles.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload product_bundles.txt",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/0.20191018.0.1/sdk/product_bundles.txt@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "relocate sdk image(s)"
   },
@@ -2582,7 +2645,7 @@
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -2642,7 +2705,7 @@
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:24.500000Z",
+      "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -2706,7 +2769,7 @@
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:26.000000Z",
+      "Custom-Time:2012-05-14T12:53:27.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -2834,7 +2897,7 @@
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:27.500000Z",
+      "Custom-Time:2012-05-14T12:53:29.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
