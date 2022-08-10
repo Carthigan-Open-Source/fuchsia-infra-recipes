@@ -2790,6 +2790,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "gn format.gn format --dry-run",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/gn",
       "format",
@@ -2809,12 +2816,43 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gn format.gn format --dry-run",
+    "name": "gn format.gn format --dry-run.execute",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "vpython",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\"testResults\": [{\"testId\": \"gn_format\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"stdout\": {\"contents\": \"\"}}}]}"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gn format.gn format --dry-run.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check licenses"
   },
   {
     "cmd": [
@@ -2834,10 +2872,38 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "check licenses",
+    "name": "check licenses.execute",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stderr@@@@",
       "@@@STEP_LOG_END@stderr@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "vpython",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\"testResults\": [{\"testId\": \"check_licenses\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"stderr\": {\"contents\": \"\"}}}]}"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check licenses.upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

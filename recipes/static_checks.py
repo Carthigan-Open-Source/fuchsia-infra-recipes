@@ -104,33 +104,34 @@ def check_gn_formatting(api, checkout, gn_tool):
             f for f in files if f.endswith((".gn", ".gni")) and "third_party" not in f
         ]
         if files:
-            format_step = api.step(
+            with api.reported_step(
+                "gn_format",
                 "gn format --dry-run",
                 [gn_tool, "format", "--dry-run"] + files,
                 stdout=api.raw_io.output_text(),
                 ok_ret=(0, 2),
-            )
-            format_step.presentation.logs["stdout"] = format_step.stdout
-            # Retcode 2 indicates that formatting is successful but differs
-            # from disk. See `gn help format` for more information.
-            if format_step.retcode == 2:
-                format_step.presentation.status = api.step.FAILURE
-                unformatted_files = format_step.stdout.strip("\n").split("\n")
-                header = "%s not formatted: \n" % pluralize(
-                    "file", len(unformatted_files)
-                )
-                error_lines = [header] + [
-                    "- %s" % api.path.relpath(f, checkout.root_dir)
-                    for f in unformatted_files
-                ]
-                raise api.step.StepFailure(
-                    api.buildbucket_util.summary_message(
-                        "\n".join(error_lines),
-                        "(failure summary truncated, see `gn format --dry-run` "
-                        "stdout for full failure details)",
-                        escape_markdown=False,
+            ) as format_step:
+                format_step.presentation.logs["stdout"] = format_step.stdout
+                # Retcode 2 indicates that formatting is successful but differs
+                # from disk. See `gn help format` for more information.
+                if format_step.retcode == 2:
+                    format_step.presentation.status = api.step.FAILURE
+                    unformatted_files = format_step.stdout.strip("\n").split("\n")
+                    header = "%s not formatted: \n" % pluralize(
+                        "file", len(unformatted_files)
                     )
-                )
+                    error_lines = [header] + [
+                        "- %s" % api.path.relpath(f, checkout.root_dir)
+                        for f in unformatted_files
+                    ]
+                    raise api.step.StepFailure(
+                        api.buildbucket_util.summary_message(
+                            "\n".join(error_lines),
+                            "(failure summary truncated, see `gn format --dry-run` "
+                            "stdout for full failure details)",
+                            escape_markdown=False,
+                        )
+                    )
 
 
 def check_licenses(api, check_licenses_tool, check_licenses_configs):
@@ -152,22 +153,24 @@ def check_licenses(api, check_licenses_tool, check_licenses_configs):
         check_licenses_command.append(
             "-config_file=%s" % ",".join(check_licenses_configs)
         )
-    step = api.step(
+
+    with api.reported_step(
+        "check_licenses",
         "check licenses",
         check_licenses_command,
         stderr=api.raw_io.output_text(),
         ok_ret="any",
-    )
-    step.presentation.logs["stderr"] = step.stderr
-    if step.retcode:
-        step.presentation.status = api.step.FAILURE
-        raise api.step.StepFailure(
-            api.buildbucket_util.summary_message(
-                step.stderr,
-                "(failure summary truncated, see `check licenses` stderr for "
-                "full failure details)",
+    ) as step:
+        step.presentation.logs["stderr"] = step.stderr
+        if step.retcode:
+            step.presentation.status = api.step.FAILURE
+            raise api.step.StepFailure(
+                api.buildbucket_util.summary_message(
+                    step.stderr,
+                    "(failure summary truncated, see `check licenses` stderr for "
+                    "full failure details)",
+                )
             )
-        )
 
 
 def GenTests(api):
@@ -229,7 +232,7 @@ def GenTests(api):
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
-            "gn format.gn format --dry-run",
+            "gn format.gn format --dry-run.execute",
             api.raw_io.stream_output_text("foo/BUILD.gn\nbar/BUILD.gn\n"),
             retcode=2,
         )
@@ -242,7 +245,7 @@ def GenTests(api):
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
-            "check licenses",
+            "check licenses.execute",
             stderr=api.raw_io.output_text("Encountered prohibited license types."),
             retcode=1,
         )
