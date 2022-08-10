@@ -52,6 +52,7 @@ def RunSteps(api, props):
                 if not branch_exists:
                     api.gerrit.create_branch(
                         name="create %s" % release_branch,
+                        host=api.gerrit.host_from_remote_url(REFERENCE_DOCS_REPOSITORY),
                         ref=release_branch,
                         revision=ref_doc_sha,
                         project=REFERENCE_DOCS_PROJECT,
