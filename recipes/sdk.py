@@ -101,6 +101,9 @@ PRODUCT_BUNDLES_JSON = "product_bundles.json"
 # The name of the output file that lists the URIs for all the product bundles
 # which should be uploaded with the sdk.
 PRODUCT_BUNDLES_TXT = "product_bundles.txt"
+# The name of a single product bundle manifest to add to the product_bundles.txt
+# file.
+PRODUCT_BUNDLE_JSON = "product_bundle.json"
 
 # This represents the location of the CAS digest for the sdk archives in the
 # output of fuchsia/build.py. Needs to be kept in sync with fuchsia/build.py.
@@ -426,14 +429,15 @@ def RunSteps(api, props):
         )
 
         # Create a file containing a newline-separated list of product bundle manifest URIs.
-        product_bundles_txt = ""
+        product_bundles = []
         for b in image_builds.values():
-            uri = "gs://%s/builds/%s/%s" % (
+            uri = "gs://%s/builds/%s/images/%s" % (
                 artifact_gcs_buckets[0],
                 b.build_id,
-                PRODUCT_BUNDLES_TXT,
+                PRODUCT_BUNDLE_JSON,
             )
-            product_bundles_txt += uri + "\n"
+            product_bundles.append(uri)
+        product_bundles_txt = "\n".join(product_bundles) + "\n"
         api.file.write_text(
             text_data=product_bundles_txt,
             dest=bundle_dir.join(PRODUCT_BUNDLES_TXT),

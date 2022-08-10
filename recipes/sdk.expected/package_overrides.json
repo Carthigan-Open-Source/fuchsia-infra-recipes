@@ -2158,7 +2158,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "gs://fuchsia-artifacts/builds/9876543210/product_bundles.txt\ngs://fuchsia-artifacts/builds/123456789/product_bundles.txt\n",
+      "gs://fuchsia-artifacts/builds/9876543210/images/product_bundle.json\ngs://fuchsia-artifacts/builds/123456789/images/product_bundle.json\n",
       "[CLEANUP]/bundle_tmp_1/product_bundles.txt"
     ],
     "infra_step": true,
@@ -2176,8 +2176,8 @@
     },
     "name": "write product_bundles.txt",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@product_bundles.txt@gs://fuchsia-artifacts/builds/9876543210/product_bundles.txt@@@",
-      "@@@STEP_LOG_LINE@product_bundles.txt@gs://fuchsia-artifacts/builds/123456789/product_bundles.txt@@@",
+      "@@@STEP_LOG_LINE@product_bundles.txt@gs://fuchsia-artifacts/builds/9876543210/images/product_bundle.json@@@",
+      "@@@STEP_LOG_LINE@product_bundles.txt@gs://fuchsia-artifacts/builds/123456789/images/product_bundle.json@@@",
       "@@@STEP_LOG_END@product_bundles.txt@@@"
     ]
   },
