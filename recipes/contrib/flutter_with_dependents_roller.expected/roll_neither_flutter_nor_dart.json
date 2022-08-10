@@ -965,7 +965,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll builder packages and projects:\n\nproject skia rolled from [OLD_REVISION] to 7fab38d97acec313f1a5e9d416c8400837a5149a\n\nTest: CQ\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: abc@gmail.com\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "[roll] Roll builder packages and projects:\n\nproject skia rolled from [OLD_REVISION] to 7fab38d97acec313f1a5e9d416c8400837a5149a\n\nTest: CQ\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: abc@gmail.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

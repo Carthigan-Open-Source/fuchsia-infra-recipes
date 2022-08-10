@@ -596,8 +596,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 )
             extra_footers.extend(
                 [
-                    "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
-                    "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
                     "CQ-Do-Not-Cancel-Tryjobs: true",
                     # Convert from a full change ID back to a partial change ID.
                     "Change-Id: %s" % change_id.id,

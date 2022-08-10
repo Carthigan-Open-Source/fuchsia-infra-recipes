@@ -929,7 +929,7 @@
       "git",
       "commit",
       "-m",
-      "hello world!\n\nRoller-URL: https://ci.chromium.org/swarming/task/fake-task-id?server=\nRoller-Owners: foo@example.com, bar@example.com\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:led/user_example.com/abc123\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I39c728fcca5b367ef24016ce1809f30da45a11a9",
+      "hello world!\n\nRoller-URL: https://ci.chromium.org/swarming/task/fake-task-id?server=\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I39c728fcca5b367ef24016ce1809f30da45a11a9",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",

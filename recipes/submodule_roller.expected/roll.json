@@ -957,7 +957,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update submodules\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:submodule-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Id96ef77a6d8355fa0316ebce695110c253ab43f3",
+      "[roll] Update submodules\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Id96ef77a6d8355fa0316ebce695110c253ab43f3",
       "-a"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
