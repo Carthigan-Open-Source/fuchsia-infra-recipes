@@ -743,6 +743,7 @@ def RunSteps(
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
             "-DCMAKE_ASM_COMPILER={cc}",
+            "-DCLANG_REPOSITORY_STRING=%s" % repository,
         ]
         if use_goma:
             options.extend(
