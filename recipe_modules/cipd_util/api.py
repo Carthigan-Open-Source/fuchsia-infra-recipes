@@ -10,12 +10,6 @@ from recipe_engine import recipe_api
 class CIPDUtilApi(recipe_api.RecipeApi):
     """Utilities for interacting with CIPD."""
 
-    # The CIPD CLI will substitute this string in a package name for the name of
-    # the platform that the CLI is running on. This feature can be used to avoid
-    # requiring multiple package entries for packages that support multiple
-    # platforms in either Jiri manifests or CIPD ensure files.
-    CIPD_PLATFORM_MAGIC_STRING = "${platform}"
-
     OS_RE = re.compile(r"\${os=?([^}]*)}")
     ARCH_RE = re.compile(r"\${arch=?(.*)}")
     PLATFORM_RE = re.compile(r"\${platform}")

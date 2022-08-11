@@ -532,7 +532,7 @@
       "-time",
       "-j=8",
       "-element",
-      "pkgN/${platform}",
+      "pkgN/${os}-x64",
       "-template",
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "fuchsia/prebuilts"
@@ -550,11 +550,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "resolve package platforms.read manifest for pkgN/${platform}",
+    "name": "resolve package platforms.read manifest for pkgN/${os}-x64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"name\": \"pkgN/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"pkgN/${os}-x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"platforms\": \"linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -690,7 +690,7 @@
       "-flexible-pkg",
       "pkgM/mac-amd64",
       "-flexible-pkg",
-      "pkgN/linux-amd64"
+      "pkgN/linux-x64"
     ],
     "luci_context": {
       "realm": {
@@ -765,7 +765,7 @@
       "-package",
       "pkgM/${platform}=git_revision:a",
       "-package",
-      "pkgN/${platform}=git_revision:a",
+      "pkgN/${os}-x64=git_revision:a",
       "fuchsia/prebuilts"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
@@ -793,7 +793,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgN/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgN/${os}-x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:a\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
@@ -1153,7 +1153,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll tools packages to git_revision:a\n\npkgM/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/git_revision:a\npkgM/mac-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/git_revision:a\npkgN/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/git_revision:a\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\nBEGIN_FOOTER\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I464f38a6b900c626b90b200809bd909de7e2eb08",
+      "[roll] Roll tools packages to git_revision:a\n\npkgM/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/git_revision:a\npkgM/mac-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/git_revision:a\npkgN/linux-x64 old:https://chrome-infra-packages.appspot.com/p/pkgN/linux-x64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgN/linux-x64/+/git_revision:a\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\nBEGIN_FOOTER\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I464f38a6b900c626b90b200809bd909de7e2eb08",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",

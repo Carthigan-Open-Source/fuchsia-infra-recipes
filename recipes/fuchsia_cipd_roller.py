@@ -95,7 +95,9 @@ def get_platform_specific_packages(api, manifest, package):
 
             "pkgA/${platform}" -> ["pkgA/mac-amd64", "pkgA/linux-amd64"]
     """
-    if api.cipd_util.CIPD_PLATFORM_MAGIC_STRING not in package:
+    # If the package name does contain any CIPD platform variables then no
+    # variable expansion is necessary.
+    if "${" not in package:
         return [package]
     package_def = api.jiri.read_manifest_element(manifest, "package", package)
     platforms = [
@@ -105,9 +107,9 @@ def get_platform_specific_packages(api, manifest, package):
     # Jiri has default platforms that it uses for any platform-dependent
     # package whose manifest element doesn't specify a `packages` field. So
     # Jiri should always return a non-empty list of platforms as long as the
-    # package name contains `CIPD_PLATFORM_MAGIC_STRING`. This is just a safety
-    # check to ensure we exit early with a clear error message if that
-    # assumption is violated.
+    # package name contains a platform variable. This is just a safety check to
+    # ensure we exit early with a clear error message if that assumption is
+    # violated.
     assert platforms, (
         "package %s is platform-dependent but its jiri manifest doesn't specify any "
         "platforms"
@@ -422,12 +424,12 @@ def GenTests(api):
         api.buildbucket_util.test("default_with_platform", builder="tools-roller")
         + properties(
             packages_by_manifest={
-                "fuchsia/prebuilts": ["pkgM/${platform}", "pkgN/${platform}"]
+                "fuchsia/prebuilts": ["pkgM/${platform}", "pkgN/${os}-x64"]
             },
             tag="git_revision",
         )
         + get_platforms("pkgM/${platform}", ["mac-amd64", "linux-amd64"])
-        + get_platforms("pkgN/${platform}", ["linux-amd64"])
+        + get_platforms("pkgN/${os}-x64", ["linux-amd64"])
         + resolved_tags(["git_revision:a", "git_revision:b"])
         + api.auto_roller.success()
     )
