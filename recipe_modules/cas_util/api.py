@@ -60,7 +60,7 @@ class CasUtilApi(recipe_api.RecipeApi):
 
         Args:
             staging_dir (Path): The root of the directory to upload.
-            upload_paths (list(UploadPath)): A list of files under the staging_dir
+            upload_paths (list(Path)): A list of files under the staging_dir
                 to upload if not uploading the entire directory.
             output_property (str): The name of the output property to set with
                 the digest.

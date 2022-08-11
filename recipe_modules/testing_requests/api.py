@@ -190,7 +190,7 @@ class TaskRequester:
         image_manifest,
         log_level,
         relative_cwd,
-        subcmd_outputs=[],
+        subcmd_outputs=(),
     ):
         """Returns a swarming.TaskRequest for the specified shard.
 
@@ -609,7 +609,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             QEMU).
           targets_serial (bool): Whether the task should target a bot with serial
             enabled.
-          release_branches (str or None): The release branch corresponding to
+          release_branch (str or None): The release branch corresponding to
             the checkout. Passed as a task environment variable.
           release_version (release.ReleaseVersion or None): The release version
             that we checked out.  Passed as a task environment variable.
@@ -786,7 +786,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         build_results,
         shard=None,
         test_bot_cpu="x64",
-        extra_tools=[],
+        extra_tools=(),
     ):
         """Populates a tree with build artifacts and uploads it.
 
