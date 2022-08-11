@@ -64,6 +64,7 @@ from google.protobuf import json_format as jsonpb
 
 from PB.recipes.fuchsia.build_test_upload import InputProperties
 from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest
+from PB.infra.build_test_upload.test_manifest import TestManifest
 
 DEPS = [
     "fuchsia/artifacts",
@@ -160,6 +161,15 @@ def RunSteps(api, props):
         run_command("download extra dependencies", props.download_command)
 
         run_command("build", props.build_command)
+
+        if props.test_manifest_command.path:
+            # TODO(fxbug.dev/106189): Convert test groups into Swarming task
+            # requests, and run the tasks.
+            run_command(
+                "generate test manifest",
+                props.test_manifest_command,
+                stdout=api.proto.output(TestManifest, codec="JSONPB"),
+            )
 
         if props.gcs_manifest_command.path:
             with api.step.nest("gcs upload"):
@@ -373,5 +383,16 @@ def GenTests(api):
         + api.step_data(
             "cipd upload fuchsia/tools/foo.generate cipd manifest",
             stdout=cipd_manifest_data(),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("run_tests", git_repo=default_remote)
+        + properties(
+            test_manifest_command={"path": "scripts/emit_test_manifest.sh"},
+        )
+        + api.step_data(
+            "generate test manifest",
+            stdout=api.proto.output(TestManifest(root_dir="/tmp/foo")),
         )
     )

@@ -1,0 +1,43 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+// `from PB.infra.build_test_upload.test_manifest import TestManifest`
+package infra.build_test_upload.test_manifest;
+
+import "go.chromium.org/luci/common/proto/options.proto";
+
+option go_package = "recipes";
+
+// TestManifest is the format that repos using the `build_test_upload.py`
+// recipe can emit to declare testing tasks to run.
+message TestManifest {
+  // Absolute path to the build output directory ("exec root" in Bazel
+  // terminology). All paths referenced in the rest of the manifest are relative
+  // to this.
+  string root_dir = 1;
+
+  message TestGroup {
+    // Name of the test group, to be used as the name of the Swarming task. Must
+    // be unique within this manifest.
+    string name = 1;
+
+    // Bot dimensions for selecting a bot to run on.
+    map<string, string> scheduling_dimensions = 2;
+
+    // Files and directories that must be present when the test runs.
+    repeated string runfiles = 3;
+
+    // Overall timeout for this test group.
+    int64 timeout_secs = 4;
+
+    // Entrypoint command for the test group. It will be run within a directory
+    // that contains the subset of contents of `root_dir` that is listed in
+    // `runfiles`.
+    repeated string command = 5;
+  }
+
+  repeated TestGroup test_groups = 2;
+}

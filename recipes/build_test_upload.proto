@@ -27,6 +27,12 @@ message InputProperties {
   // Command that builds the code.
   Command build_command = 5;
 
+  // Name of the Swarming pool in which to schedule testing tasks.
+  string testing_pool = 6;
+
+  // Command that lists tests to run.
+  Command test_manifest_command = 7;
+
   message CIPDManifestCommand {
     // Command that emits JSON stdout corresponding to the `CIPDUploadManifest`
     // proto message.
@@ -41,25 +47,25 @@ message InputProperties {
   }
 
   // List of commands that declare CIPD packages to upload.
-  repeated CIPDManifestCommand cipd_manifest_commands = 6;
+  repeated CIPDManifestCommand cipd_manifest_commands = 8;
 
   // Command that declares files and/or directories to upload to cloud storage.
   // Command must emit JSON stdout corresponding to the GCS upload manifest
   // format.
   // TODO(fxbug.dev/92697): Make proto message.
-  Command gcs_manifest_command = 7;
+  Command gcs_manifest_command = 9;
 
   // GCS bucket to which artifacts should be uploaded.
-  string gcs_bucket = 8;
+  string gcs_bucket = 10;
 
   // Whether to sign artifacts.
-  bool sign_artifacts = 9;
+  bool sign_artifacts = 11;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 10;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 12;
 
   // The Options for MOS-TUF upload.
-  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 11;
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 13;
 }
 
 // Represents a command that the recipe should run from the repo under test.
