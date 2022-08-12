@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/release",
     "recipe_engine/archive",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -28,10 +29,13 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    commit_ref = api.buildbucket.build.input.gitiles_commit.ref
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
-        is_release_version=props.is_release_version,
+        is_release_version=(
+            bool(commit_ref) and commit_ref.startswith("refs/heads/releases/")
+        ),
     )
 
     build_results = api.build.with_options(
@@ -184,7 +188,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "existing_release_branch", repo="fuchsia", git_ref="refs/heads/releases/f5"
         )
-        + properties(is_release_version=True)
+        + properties()
         + api.release.ref_to_release_version(
             "releases/5.20210102.3.1", nesting="checkout.resolve release version"
         )
@@ -196,7 +200,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "new_release_branch", repo="fuchsia", git_ref="refs/heads/releases/f5"
         )
-        + properties(is_release_version=True)
+        + properties()
         + api.release.ref_to_release_version(
             "releases/5.20210102.3.1", nesting="checkout.resolve release version"
         )

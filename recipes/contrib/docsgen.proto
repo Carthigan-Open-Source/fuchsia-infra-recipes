@@ -18,7 +18,4 @@ message InputProperties {
 
   // Path to a fint params file.
   string fint_params_path = 4;
-
-  // Whether the builder is triggered by commits on release branches.
-  bool is_release_version = 5;
 }
