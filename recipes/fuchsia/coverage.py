@@ -71,7 +71,7 @@ PLASA_LIST = "test_coverage_report.plasa.json"
 
 
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
-ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:465203703"
+ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:467631030"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION = "incremental_coverage_google3_cl:351634601"
 COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"

@@ -2384,7 +2384,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A465203703"
+      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A467631030"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -2410,9 +2410,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A465203703",
+      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A467631030",
       "-ensure-file",
-      "fuchsia/coverage/upload-absolute-amd64 absolute_coverage_google3_cl:465203703",
+      "fuchsia/coverage/upload-absolute-amd64 absolute_coverage_google3_cl:467631030",
       "-max-threads",
       "0",
       "-json-output",
@@ -2450,7 +2450,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A465203703/llvm_cloud_uploader",
+      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A467631030/llvm_cloud_uploader",
       "--absolute_coverage_service_env=prod",
       "--host=fuchsia",
       "--project=fuchsia",
