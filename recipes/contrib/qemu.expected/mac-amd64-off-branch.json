@@ -2974,6 +2974,8 @@
   {
     "cmd": [
       "make",
+      "V=1",
+      "DEBUG=1",
       "check"
     ],
     "cwd": "[START_DIR]/qemu/build",

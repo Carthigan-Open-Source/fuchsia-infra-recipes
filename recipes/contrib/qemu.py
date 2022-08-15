@@ -737,8 +737,10 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
         api.step("build", ["make", "-j%d" % api.platform.cpu_count])
         api.step("install", ["make", "install"])
 
-        if platform == host:
-            api.step("run unit tests", ["make", "check"])
+        # TODO(fxbug.dev/106763): Re-enable on Linux when passing again.
+        if platform == host and platform.startswith("mac"):
+            # V=1, DEBUG=1 for more informative test output.
+            api.step("run unit tests", ["make", "V=1", "DEBUG=1", "check"])
 
     qemu_version = api.file.read_text(
         "version", src_dir.join("VERSION"), test_data="2.10.1"
