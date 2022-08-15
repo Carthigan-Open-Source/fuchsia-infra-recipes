@@ -264,18 +264,14 @@ def GenTests(api):
         return api.gitiles.log("%s.log %s" % (name, project_names[name]), "A")
 
     crashpad_check_data = api.jiri.read_manifest_element(
-        manifest="fuchsia/third_party/flower",
         element_name=project_names["crashpad"],
-        element_type="project",
         test_output={"remote": "https://fuchsia.googlesource.com/third_party/crashpad"},
         nesting="crashpad",
     )
     crashpad_log_data = log_data("crashpad")
 
     mini_chromium_check_data = api.jiri.read_manifest_element(
-        manifest="fuchsia/third_party/flower",
         element_name=project_names["mini_chromium"],
-        element_type="project",
         test_output={"remote": "https://fuchsia.googlesource.com/third_party/crashpad"},
         nesting="mini_chromium",
     )

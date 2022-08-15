@@ -314,10 +314,6 @@ def GenTests(api):
     def check_current_version(pkg, version):
         return api.jiri.read_manifest_element(
             element_name=pkg,
-            # read_manifest_element requires `manifest` and `element_type`
-            # arguments even though they're no-ops for test data.
-            manifest="",
-            element_type="package",
             test_output={"version": version},
             step_name="edit manifests.current version of %s" % pkg,
         )
@@ -325,10 +321,6 @@ def GenTests(api):
     def get_platforms(pkg, platforms):
         return api.jiri.read_manifest_element(
             element_name=pkg,
-            # read_manifest_element requires `manifest` and `element_type`
-            # arguments even though they're no-ops for test data.
-            manifest="",
-            element_type="package",
             test_output={"name": pkg, "platforms": ",".join(platforms)},
             step_name="resolve package platforms.read manifest for %s" % pkg,
         )
@@ -439,8 +431,6 @@ def GenTests(api):
         if attributes:
             test_output["attributes"] = attributes
         return api.jiri.read_manifest_element(
-            "chromium/chromium",
-            "package",
             pkg,
             test_output=test_output,
             nesting="preroll fetch and upload debug symbols",

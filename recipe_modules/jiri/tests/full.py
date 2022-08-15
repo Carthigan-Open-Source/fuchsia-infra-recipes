@@ -169,9 +169,7 @@ def GenTests(api):
     yield (
         api.status_check.test("basic_ci")
         + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
+            "test/project",
             test_output={
                 "gerrithost": "project_gerrit_host",
                 "githooks": "project_githooks",

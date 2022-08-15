@@ -14,21 +14,12 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
 
     def read_manifest_element(
         self,
-        manifest,  # pylint: disable=unused-argument
-        element_type,  # pylint: disable=unused-argument
         element_name,
         test_output,
         nesting=None,
         step_name=None,
     ):
-        """Simulates a call to JiriApi.read_manifest_element.
-
-        Use this in-favor of creating testing step data directly in a test case.  It
-        prevents the need for a test_data= parameter JiriApi.read_manfiest_element,
-        the need to put test code inline with production code, and the need to
-        understand how the returned step provides output (via step_result.sdout,
-        step_result.json.output, etc).  Calling this is like "injecting a step" into
-        the execution pipeline.
+        """Mocks a call to JiriApi.read_manifest_element.
 
         Args:
           test_output (Dict): The data to use as JSON in the step's stdout response.

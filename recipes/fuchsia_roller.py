@@ -335,9 +335,6 @@ def GenTests(api):
             element_name="fuchsia",
             nesting="edit manifest",
             test_output=output,
-            # No-ops, so just leave them unset.
-            manifest="",
-            element_type="",
         )
 
     # If available, we should always roll to the commit that triggered this build.

@@ -331,8 +331,6 @@ def GenTests(api):
     )
 
     project_info = api.jiri.read_manifest_element(
-        "integration_root",
-        "project",
         default_target_project,
         test_output={
             "manifest": "fuchsia/manifest",

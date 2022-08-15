@@ -357,8 +357,6 @@ def GenTests(api):
             ),
         )
         + api.jiri.read_manifest_element(
-            "flower",
-            "project",
             "test-project",
             test_output={
                 "gerrithost": "https://fuchsia-review.googlesource.com",
