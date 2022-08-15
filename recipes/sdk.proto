@@ -19,20 +19,24 @@ message InputProperties {
   // The remote integration manifest repository.
   string remote = 2;
 
+  // Jiri attributes to set during the checkout to include extra
+  // packages/projects.
+  repeated string attributes = 3;
+
   // GCS bucket to upload the SDK to.
-  string gcs_bucket = 3;
+  string gcs_bucket = 4;
 
   // Name to assign to the base SDK, e.g. "core".
-  string sdk_name = 4;
+  string sdk_name = 5;
 
   // CIPD package root to upload the SDK to.
-  string cipd_root = 5;
+  string cipd_root = 6;
 
   // Whether to skip creating the GN SDK.
-  bool skip_gn_sdk = 6;
+  bool skip_gn_sdk = 7;
 
   // Images to accompany the SDK.
-  repeated CompanionImage companion_images = 7;
+  repeated CompanionImage companion_images = 8;
 
   message CompanionImage {
     // Name of the image when referred to in the SDK.
@@ -43,10 +47,10 @@ message InputProperties {
   }
 
   // If true, overwrite the SDK version to match the input release version.
-  bool is_release_version = 8;
+  bool is_release_version = 9;
 
   // Branch and ref settings for the SDK.
-  repeated RefSetting ref_settings = 9;
+  repeated RefSetting ref_settings = 10;
 
   message RefSetting {
     // Update refs and stamps if input release version is reachable on this
@@ -58,10 +62,10 @@ message InputProperties {
   }
 
   // Timeout for collecting subbuilds.
-  int32 subbuild_collect_timeout_secs = 10;
+  int32 subbuild_collect_timeout_secs = 11;
 
   // Presubmit options for testing in external infrastructures.
-  recipe_modules.fuchsia.presubmit_util.Options external_testing = 11;
+  recipe_modules.fuchsia.presubmit_util.Options external_testing = 12;
 
   message SDKOverrideConfigs {
     // Whether to use package_overrides.json to override the SDK.
@@ -87,15 +91,15 @@ message InputProperties {
   }
 
   // Configurations for overriding the SDK in external infrastructures.
-  SDKOverrideConfigs sdk_override_configs = 12;
+  SDKOverrideConfigs sdk_override_configs = 13;
 
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
-  string fint_params_path = 13;
+  string fint_params_path = 14;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 14;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 15;
 
   // Whether to relocate image archives.
-  bool relocate_image_archives = 15;
+  bool relocate_image_archives = 16;
 }

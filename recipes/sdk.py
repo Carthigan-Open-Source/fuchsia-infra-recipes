@@ -252,6 +252,7 @@ def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
+        attributes=props.attributes,
     )
 
     integration_repo = checkout.root_dir.join("integration")
@@ -847,7 +848,11 @@ def GenTests(api):
         },
     ]
 
-    yield api.buildbucket_util.test("cq", tryjob=True) + properties() + cq_subbuilds
+    yield (
+        api.buildbucket_util.test("cq_with_attributes", tryjob=True)
+        + properties(attributes=["foo"])
+        + cq_subbuilds
+    )
     yield (
         api.buildbucket_util.test("fxt_tests")
         + properties(
