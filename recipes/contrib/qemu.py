@@ -293,13 +293,21 @@ def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
     )
 
 
-def automake(api, name, cipd_dir, pkg_dir, platform, host):
+def automake(api, name, cipd_dir, pkg_dir, platform, host, cflags=()):
     src_dir = cipd_dir.join("source", name)
     build_dir = api.path["start_dir"].join(name)
     api.file.ensure_directory(name, build_dir)
 
     with api.context(cwd=build_dir):
-        configure(api, cipd_dir, src_dir, platform, host, ["--prefix=%s" % pkg_dir])
+        configure(
+            api,
+            cipd_dir,
+            src_dir,
+            platform,
+            host,
+            ["--prefix=%s" % pkg_dir],
+            cflags,
+        )
         api.step("build", ["make", "-j%d" % api.goma.jobs])
         api.step("install", ["make", "install"])
 
@@ -309,7 +317,15 @@ def build_make(api, cipd_dir, pkg_dir, platform, host):
 
 
 def build_m4(api, cipd_dir, pkg_dir, platform, host):
-    automake(api, "m4", cipd_dir, pkg_dir, platform, host)
+    automake(
+        api,
+        "m4",
+        cipd_dir,
+        pkg_dir,
+        platform,
+        host,
+        cflags=["-Wno-incompatible-function-pointer-types"],
+    )
 
 
 def build_autoconf(api, cipd_dir, pkg_dir, platform, host):
@@ -347,6 +363,10 @@ def build_pkg_config(api, cipd_dir, pkg_dir, platform, host):
                 "--disable-debug",
             ],
             ldflags=ldflags,
+            cflags=[
+                # The internal copy of glib has some violations.
+                "-Wno-int-conversion",
+            ],
         )
         api.step("build", ["make", "-j%d" % api.goma.jobs])
         api.step("install", ["make", "install"])
@@ -555,11 +575,8 @@ glib_cv_uscore=no
             + extra_args,
             cflags=[
                 "-I%s" % pkg_dir.join("include"),
-                # TODO(fxbug.dev/95000): glib's build sets
-                # `-Werror=declaration-after-statement` by default; however,
-                # Clang has altered the behaviour of this check in a way that
-                # now results in build failures. Disable it for now.
                 "-Wno-declaration-after-statement",
+                "-Wno-int-conversion",
             ],
             cxxflags=["-I%s" % pkg_dir.join("include")],
             ldflags=["-L%s" % pkg_dir.join("lib")],

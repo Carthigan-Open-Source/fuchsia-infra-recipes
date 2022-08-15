@@ -461,8 +461,8 @@
       "[START_DIR]/cipd/source/m4/configure",
       "--prefix=[START_DIR]/pkgconfig",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "LDFLAGS=--sysroot=/some/xcode/path -O3"
@@ -988,8 +988,8 @@
       "--disable-host-tool",
       "--disable-debug",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-int-conversion",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-int-conversion",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "LDFLAGS=--sysroot=/some/xcode/path -O3 -framework CoreFoundation -framework CoreServices"
@@ -1894,8 +1894,8 @@
       "--with-pic",
       "--with-pcre=internal",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement",
+      "CFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement -Wno-int-conversion",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement -Wno-int-conversion",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include",
       "LDFLAGS=--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib"
