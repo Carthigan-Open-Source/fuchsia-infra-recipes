@@ -1,0 +1,13 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs"
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "`target_branch` must start with \"releases/\""
+    },
+    "name": "$result"
+  }
+]
