@@ -521,6 +521,11 @@ def generate_clang_license(api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes)
             llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
             "-",
             "--extract",
+            llvm_dir.join(
+                "llvm", "lib", "Support", "UnicodeNameToCodepointGenerated.cpp"
+            ),
+            "17-63",
+            "--extract",
             api.path["start_dir"].join("libxml2", "src", "Copyright"),
             "-",
             "--extract",
