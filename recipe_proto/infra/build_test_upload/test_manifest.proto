@@ -37,6 +37,10 @@ message TestManifest {
     // that contains the subset of contents of `root_dir` that is listed in
     // `runfiles`.
     repeated string command = 5;
+
+    // Path to a directory relative to `root_dir` in which the command will be
+    // run.
+    string exec_dir = 6;
   }
 
   repeated TestGroup test_groups = 2;

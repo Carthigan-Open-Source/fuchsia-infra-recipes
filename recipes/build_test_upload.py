@@ -12,7 +12,7 @@ This recipe supports projects that need the following steps in their CI jobs:
    http://go/git-superproject-source-control-for-fuchsia.
 3. Build.
 4. Upload build artifacts (images, blobs, drivers, etc.).
-5. TODO(olivernewman): Run tests in parallel shards on separate machines.
+5. Run tests in parallel shards on separate machines.
 6. Trigger tests in downstream projects, passing through the uploaded build
    artifacts.
 
@@ -66,6 +66,8 @@ from PB.recipes.fuchsia.build_test_upload import InputProperties
 from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest
 from PB.infra.build_test_upload.test_manifest import TestManifest
 
+from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
+
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/buildbucket_util",
@@ -76,12 +78,14 @@ DEPS = [
     "fuchsia/fxt",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/swarming_retry",
     "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/proto",
     "recipe_engine/step",
+    "recipe_engine/swarming",
 ]
 
 PROPERTIES = InputProperties
@@ -163,13 +167,19 @@ def RunSteps(api, props):
         run_command("build", props.build_command)
 
         if props.test_manifest_command.path:
-            # TODO(fxbug.dev/106189): Convert test groups into Swarming task
-            # requests, and run the tasks.
-            run_command(
+            assert (
+                props.testing_pool
+            ), "testing_pool must be set if test_manifest_command is set"
+            test_manifest = run_command(
                 "generate test manifest",
                 props.test_manifest_command,
                 stdout=api.proto.output(TestManifest, codec="JSONPB"),
-            )
+            ).stdout
+            with api.step.nest("upload test dependencies"):
+                task_requests = create_task_requests(
+                    api, test_manifest, testing_pool=props.testing_pool
+                )
+            run_tests(api, task_requests)
 
         if props.gcs_manifest_command.path:
             with api.step.nest("gcs upload"):
@@ -215,6 +225,43 @@ def RunSteps(api, props):
             namespace=upload_namespace,
             options=props.fxt_options,
         )
+
+
+def create_task_requests(api, test_manifest, testing_pool):
+    root_dir = api.path.abs_to_path(test_manifest.root_dir)
+
+    task_requests = []
+    for test_group in test_manifest.test_groups:
+        cas_digest = api.cas_util.upload(
+            root_dir,
+            upload_paths=[root_dir.join(f) for f in test_group.runfiles],
+            step_name="upload files for %s" % test_group.name,
+        )
+
+        request = api.swarming.task_request().with_name(test_group.name)
+        request = request.with_slice(
+            0,
+            request[0]
+            .with_command(list(test_group.command))
+            .with_relative_cwd(test_group.exec_dir)
+            .with_cas_input_root(cas_digest)
+            .with_dimensions(pool=testing_pool, **test_group.scheduling_dimensions)
+            .with_execution_timeout_secs(test_group.timeout_secs)
+            .with_io_timeout_secs(5 * 60)
+            .with_expiration_secs(60 * 60),
+        )
+        task_requests.append(request)
+
+    return task_requests
+
+
+def run_tests(api, task_requests):
+    tasks = [Task(request, api) for request in task_requests]
+    api.swarming_retry.run_and_present_tasks(tasks, max_attempts=1)
+
+
+class Task(swarming_retry_api.TriggeredTask):
+    pass
 
 
 def cipd_upload_from_manifest(
@@ -387,12 +434,31 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("run_tests", git_repo=default_remote)
+        api.buildbucket_util.test(
+            "failed_tests", git_repo=default_remote, status="failure"
+        )
         + properties(
+            testing_pool="testpool",
             test_manifest_command={"path": "scripts/emit_test_manifest.sh"},
         )
         + api.step_data(
             "generate test manifest",
-            stdout=api.proto.output(TestManifest(root_dir="/tmp/foo")),
+            stdout=api.proto.output(
+                TestManifest(
+                    root_dir="[START_DIR]/foo",
+                    test_groups=[
+                        TestManifest.TestGroup(
+                            name="group1",
+                            command=["run-tests", "--verbose"],
+                            exec_dir="path/to/exec/dir",
+                            scheduling_dimensions=[("foo", "bar")],
+                            runfiles=["some/runtime/dep"],
+                        )
+                    ],
+                )
+            ),
+        )
+        + api.swarming_retry.collect_data(
+            [api.swarming_retry.failed_task(name="group1", task_id=0)]
         )
     )
