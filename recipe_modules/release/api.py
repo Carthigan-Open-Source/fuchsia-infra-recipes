@@ -88,7 +88,7 @@ class ReleaseVersion:
     def from_string(cls, string):
         """Create a release version from a string."""
         match = re.search(cls.get_regexp(), string)
-        assert match
+        assert match, "%s is not a valid release version" % string
         return cls(
             major=match.group("major"),
             date=match.group("date"),

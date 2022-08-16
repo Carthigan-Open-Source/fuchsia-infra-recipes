@@ -61,6 +61,11 @@ def RunSteps(api, props):
                 step_text='`target_branch` must start with "releases/"',
                 status=api.step.FAILURE,
             )
+        if props.release_version:
+            try:
+                api.release.ReleaseVersion.from_string(props.release_version)
+            except AssertionError as e:
+                raise api.step.StepFailure(str(e))
 
     with api.step.nest("resolve checkout ref"):
         checkout_ref = resolve_checkout_ref(
@@ -270,6 +275,13 @@ def GenTests(api):
             "",
             nesting="resolve release version",
             retcode=1,
+        )
+    )
+    yield (
+        api.status_check.test("invalid_target_version", status="failure")
+        + api.properties(
+            release_version="1.0.0",
+            remote="sso://fuchsia/integration",
         )
     )
     yield (

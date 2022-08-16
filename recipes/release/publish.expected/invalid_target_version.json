@@ -1,0 +1,16 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "1.0.0 is not a valid release version"
+    },
+    "name": "$result"
+  }
+]
