@@ -67,7 +67,7 @@ def RunSteps(api, props):
         ).json.output:
             project_name = project_info["name"]
             step_name = "create branch %s in %s" % (props.target_branch, project_name)
-            if props.dry_run:
+            if props.dryrun:
                 api.step.empty("(dry run) would %s" % step_name)
             else:
                 api.gerrit.create_branch(
@@ -93,7 +93,7 @@ def GenTests(api):
 
     yield api.status_check.test("success") + properties()
 
-    yield api.status_check.test("dry_run") + properties(dry_run=True)
+    yield api.status_check.test("dry_run") + properties(dryrun=True)
 
     yield (
         api.status_check.test("invalid_branch_input", status="failure")

@@ -11,7 +11,7 @@ message InputProperties {
   string target_branch = 1;
 
   // Enable dry run mode: do not modify anything remotely.
-  bool dry_run = 2;
+  bool dryrun = 2;
 
   // Remote to check out.
   string remote = 3;
