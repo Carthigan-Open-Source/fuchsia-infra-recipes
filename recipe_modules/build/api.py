@@ -601,6 +601,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         incremental=False,
         sdk_id=None,
         clean_check=True,
+        run_all_tests=False,
         **kwargs,
     ):
         """Builds Fuchsia from a Jiri checkout.
@@ -617,6 +618,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 coverage.
             incremental (bool): Whether or not to build incrementally.
             sdk_id (str): If specified, set sdk_id in GN.
+            run_all_tests (bool): Whether to run all tests. If true, the build will NOT
+                be skipped even if it is determined to be unaffected.
             **kwargs (dict): Passed through to _build().
 
         Returns:
@@ -654,7 +657,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "read tests.json", gn_results.build_dir.join("tests.json")
             )
 
-            if self.can_exit_early_if_unaffected(checkout) and gn_results.skip_build:
+            if (
+                not run_all_tests
+                and self.can_exit_early_if_unaffected(checkout)
+                and gn_results.skip_build
+            ):
                 return None
 
             build_result = self._build(

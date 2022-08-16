@@ -167,6 +167,7 @@ def run_build_steps(
         artifact_gcs_bucket=spec.artifact_gcs_bucket,
         timeout_secs=spec.build.timeout_secs or 90 * 60,
         upload_namespace=upload_namespace,
+        run_all_tests=not spec.test.skip_unaffected_tests,
     )
 
     had_input_multipliers = bool(modifiers)
@@ -752,7 +753,10 @@ def GenTests(api):
 
     yield (
         test("skip_if_unaffected", tryjob=True)
-        + properties(gcs_bucket="fuchsia-infra")
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            skip_unaffected_tests=True,
+        )
         + api.build.fint_set_artifacts(skip_build=True)
     )
 
@@ -791,6 +795,9 @@ def GenTests(api):
             git_repo=integration_remote,
         )
         + properties(run_tests=True)
+        + api.build.fint_set_artifacts(
+            skip_build=True,
+        )
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(
             "get commit msg",
