@@ -43,26 +43,32 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("checkout reference-docs"):
-        reference_docs_dir, ref_doc_sha = api.git_checkout(REFERENCE_DOCS_REPOSITORY)
         release_branch = checkout.release_branch
-
         if release_branch:
-            with api.context(cwd=reference_docs_dir):
-                branch_exists = api.git.get_remote_branch_head(
-                    step_name="check remote_branch exists",
-                    url=REFERENCE_DOCS_REPOSITORY,
-                    branch=release_branch,
+            branch_exists = api.git.get_remote_branch_head(
+                step_name="check remote_branch exists",
+                url=REFERENCE_DOCS_REPOSITORY,
+                branch=release_branch,
+            )
+            if not branch_exists:
+                api.gerrit.create_branch(
+                    name="create %s" % release_branch,
+                    host=api.gerrit.host_from_remote_url(REFERENCE_DOCS_REPOSITORY),
+                    ref=release_branch,
+                    # HEAD may not always be a suitable base revision for
+                    # release branches, but it doesn't matter very much since we
+                    # overwrite the repo's contents anyway, and keeping the git
+                    # history clean isn't super important since the repo is
+                    # auto-generated.
+                    revision="HEAD",
+                    project=REFERENCE_DOCS_PROJECT,
                 )
-                if not branch_exists:
-                    api.gerrit.create_branch(
-                        name="create %s" % release_branch,
-                        host=api.gerrit.host_from_remote_url(REFERENCE_DOCS_REPOSITORY),
-                        ref=release_branch,
-                        revision=ref_doc_sha,
-                        project=REFERENCE_DOCS_PROJECT,
-                    )
-                    api.git.fetch(props.remote, refspec=release_branch)
-                api.git.raw_checkout(ref=release_branch)
+
+        reference_docs_dir, _ = api.git_checkout(
+            REFERENCE_DOCS_REPOSITORY,
+            # Falls back to the main branch when `release_branch` is None.
+            fallback_ref=release_branch,
+        )
 
     gen_docs_dict = api.file.read_json(
         "read generated_docs.json", build_results.build_dir.join("generated_docs.json")
