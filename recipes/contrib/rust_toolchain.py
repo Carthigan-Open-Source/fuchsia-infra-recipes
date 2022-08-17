@@ -99,9 +99,8 @@ def RunSteps(
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
-            pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
-            pkgs.add_package("infra/3pp/tools/swig/${platform}", "version:4.0.2")
+            pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/sysroot/linux", "latest", "linux")
             # We don't have SDK for linux-arm64 or win, but we only need sysroot.
