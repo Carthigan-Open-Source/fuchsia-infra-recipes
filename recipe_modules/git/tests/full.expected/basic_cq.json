@@ -430,7 +430,7 @@
       }
     },
     "name": "git rebase",
-    "timeout": 60.0
+    "timeout": 600.0
   },
   {
     "cmd": [

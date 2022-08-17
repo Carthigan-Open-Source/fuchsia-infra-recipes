@@ -746,7 +746,7 @@
       "GIT_TRACE_PACKET": "[CLEANUP]/tmp_tmp_12/GIT_TRACE_PACKET.log"
     },
     "name": "git rebase.git rebase",
-    "timeout": 60.0,
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
