@@ -229,26 +229,6 @@ class TaskRequester:
         need_ssh = "bringup" not in build_results.set_metadata.product
         need_serial = not need_ssh or bool(shard.image_overrides)
 
-        # TODO(fxbug.dev/40840): In the hardware case, we cannot yet run the GCS
-        # proxy server in the task (it must be run outside of the container on the
-        # controller). In this case we rely on provisioning logic to set
-        # $GCS_PROXY_HOST in the environment so that we may pass this to botanist.
-        # Once we can scope the server in the task, delete this codepath and do as
-        # we do in the emu case.
-        #
-        # Note: in the emu case, we pass the placeholder of "localhost" to
-        # botanist. This is because we cannot know an absolute address ahead of
-        # time. Botanist has logic to resolve this address and scope it for the
-        # host and target accordingly.
-        #
-        # In the testing on GCE case, ephemerality is still unsupported, so
-        # leave gcsproxy out.
-        if is_emu_type:
-            gcsproxy_port = "8080"
-            gcsproxy_host = "localhost:%s" % gcsproxy_port
-        elif not is_gce_type:
-            gcsproxy_host = "$GCS_PROXY_HOST"
-
         # This command spins up a metadata server that allows its subcommands to
         # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
         # was written in go or dart and respectively makes use of the standard
@@ -330,16 +310,6 @@ class TaskRequester:
                 relative_cwd,
             )
 
-            if need_ssh and is_emu_type:
-                # TODO(fxbug.dev/40840): As mentioned above, once this bug is resolved.
-                # we should run gcsproxy regardless of is_emu_type.
-                ensure_file.add_package(
-                    "fuchsia/infra/gcsproxy/${platform}",
-                    GCSPROXY_CIPD_REVISION,
-                    subdir=relative_cwd,
-                )
-                cmd.extend(["./gcsproxy", "-port", gcsproxy_port])
-
             cmd.extend(
                 [
                     "./botanist",
@@ -404,13 +374,9 @@ class TaskRequester:
                     cmd.extend(
                         [
                             "-repo",
-                            self._api.artifacts.package_repo_url(
-                                host=gcsproxy_host if not shard.pkg_repo else None
-                            ),
+                            self._api.artifacts.package_repo_url(),
                             "-blobs",
-                            self._api.artifacts.package_blob_url(
-                                host=gcsproxy_host if not shard.pkg_repo else None
-                            ),
+                            self._api.artifacts.package_blob_url(),
                         ]
                     )
                 outputs.append(self._api.testing_requests.SYSLOG_DIR)
