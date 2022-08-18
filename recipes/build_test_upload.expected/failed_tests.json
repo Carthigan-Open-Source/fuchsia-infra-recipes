@@ -703,7 +703,8 @@
       "@@@STEP_LOG_LINE@proto.output@      \"exec_dir\": \"path/to/exec/dir\",@@@",
       "@@@STEP_LOG_LINE@proto.output@      \"name\": \"group1\",@@@",
       "@@@STEP_LOG_LINE@proto.output@      \"runfiles\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"some/runtime/dep\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@        \"some/runtime/dep\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@        \"some/runtime\"@@@",
       "@@@STEP_LOG_LINE@proto.output@      ],@@@",
       "@@@STEP_LOG_LINE@proto.output@      \"scheduling_dimensions\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"foo\": \"bar\"@@@",
@@ -717,6 +718,41 @@
   {
     "cmd": [],
     "name": "upload test dependencies"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
+      "--link-json",
+      "{\"[START_DIR]/foo/some/runtime\": [\"[CLEANUP]/cas-inputs_tmp_1/some/runtime\"]}"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload test dependencies.create links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -866,7 +902,7 @@
       "-log-level",
       "debug",
       "-paths",
-      "[START_DIR]/foo:some/runtime/dep"
+      "[CLEANUP]/cas-inputs_tmp_1:."
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {

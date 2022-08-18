@@ -799,7 +799,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 target=tool, linkname=artifact_tree.root.join(relative_cwd, tool_name)
             )
 
-        artifact_tree.create_links("create tree of build artifacts")
+        artifact_tree.create_links(
+            "create tree of build artifacts",
+            # Some Fuchsia tests have dependencies that must be symlinks.
+            preserve_symlinks=True,
+        )
         digest = self.m.cas_util.upload(
             artifact_tree.root,
             step_name="isolate build artifacts",

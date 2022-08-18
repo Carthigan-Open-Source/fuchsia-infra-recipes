@@ -42,6 +42,8 @@ def main(args):
             made_dirs.add(path)
             path = os.path.dirname(path)
 
+    preserve_symlinks = os.environ.get("PRESERVE_SYMLINKS") == "1"
+
     for target, linknames in list(links.items()):
         for linkname in linknames:
             make_parent_dirs(linkname)
@@ -50,7 +52,7 @@ def main(args):
             # permission issues, so this script just copies the files instead of
             # hardlinking them.
             if os.path.isdir(target):
-                shutil.copytree(target, linkname, symlinks=True)
+                shutil.copytree(target, linkname, symlinks=preserve_symlinks)
             else:
                 shutil.copy(target, linkname)
 

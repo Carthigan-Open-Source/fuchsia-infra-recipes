@@ -403,6 +403,9 @@
       "--link-json",
       "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_/fvm\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_/testrunner\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/testrunner\"]}"
     ],
+    "env": {
+      "PRESERVE_SYMLINKS": "1"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

@@ -19,7 +19,7 @@ def RunSteps(api):
     tree.register_link(
         target=temp_dir.join("path/to/file"), linkname=tree.root.join("temp2")
     )
-    tree.create_links("create links")
+    tree.create_links("create links", preserve_symlinks=True)
     upload_paths = [
         tree.root,
         tree.root.join("my_file"),

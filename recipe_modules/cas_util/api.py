@@ -30,9 +30,17 @@ class ArchiveTree:
             linkname,
         )
 
-    def create_links(self, name):
+    def create_links(self, name, preserve_symlinks=False):
         """Creates all registered links on disk."""
-        self._tree.create_links(name)
+        # Use an env var instead of a flag to pass `preserve_symlinks` so we can
+        # call SymlinkTree.create_links as usual.
+        # TODO(crbug.com/1216363): this should no longer be necessary once the
+        # `cas` CLI respects symlinks.
+        env = {}
+        if preserve_symlinks:
+            env["PRESERVE_SYMLINKS"] = "1"
+        with self._api.context(env=env):
+            self._tree.create_links(name)
 
 
 class HardlinkTree(SymlinkTree):

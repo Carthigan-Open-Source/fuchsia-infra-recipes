@@ -227,14 +227,37 @@ def RunSteps(api, props):
         )
 
 
+def dirnames(api, path):
+    """Lists all parent directories of a path."""
+    dirname = api.path.dirname(path)
+    # When dirname() becomes a no-op it means we've reached the root.
+    if path == dirname:
+        return
+    yield dirname
+    yield from dirnames(api, dirname)
+
+
 def create_task_requests(api, test_manifest, testing_pool):
     root_dir = api.path.abs_to_path(test_manifest.root_dir)
 
     task_requests = []
     for test_group in test_manifest.test_groups:
+        original_runfiles = set(test_group.runfiles)
+        # TODO(crbug.com/1216363): Once the `cas` tool is capable of following
+        # symlinks we won't need to reconstruct the runfiles in a temporary
+        # directory and can instead upload the runfiles directly from
+        # `root_dir`.
+        tree = api.cas_util.hardlink_tree(api.path.mkdtemp("cas-inputs"))
+        for f in test_group.runfiles:
+            # Ignore a file if we're also linking in the full contents of one of
+            # its parent directories.
+            if any(d in original_runfiles for d in dirnames(api, f)):
+                continue
+            tree.register_link(root_dir.join(f), linkname=tree.root.join(f))
+        tree.create_links("create links")
+
         cas_digest = api.cas_util.upload(
-            root_dir,
-            upload_paths=[root_dir.join(f) for f in test_group.runfiles],
+            tree.root,
             step_name="upload files for %s" % test_group.name,
         )
 
@@ -452,7 +475,9 @@ def GenTests(api):
                             command=["run-tests", "--verbose"],
                             exec_dir="path/to/exec/dir",
                             scheduling_dimensions=[("foo", "bar")],
-                            runfiles=["some/runtime/dep"],
+                            # The first file should be ignored since its entire
+                            # directory is included.
+                            runfiles=["some/runtime/dep", "some/runtime"],
                         )
                     ],
                 )
