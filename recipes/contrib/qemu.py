@@ -29,6 +29,7 @@ PLATFORM_TO_TRIPLE = {
     "linux-amd64": "x86_64-linux-gnu",
     "linux-arm64": "aarch64-linux-gnu",
     "mac-amd64": "x86_64-apple-darwin",
+    "mac-arm64": "arm64-apple-darwin",
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
@@ -46,7 +47,7 @@ PROPERTIES = {
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "1"
+RECIPE_SALT = "2"
 
 
 def RunSteps(api, repository, ref, revision, platform, prod):
@@ -249,10 +250,23 @@ def configure(
     ldflags=(),
     step_name="configure",
 ):
-    target = PLATFORM_TO_TRIPLE[platform]
     variables = environment(api, cipd_dir, platform, host, cflags, cxxflags, ldflags)
     if platform != host:
-        flags.extend(["--build=%s" % PLATFORM_TO_TRIPLE[host], "--host=%s" % target])
+        flags.extend(
+            [
+                # config.sub used by QEMU doesn't yet recognize arm64-apple-darwin which
+                # is used by Clang, so replace it with aarch64-apple-darwin to make the
+                # script not fail.
+                "--build=%s"
+                % PLATFORM_TO_TRIPLE[host].replace(
+                    "arm64-apple-darwin", "aarch64-apple-darwin"
+                ),
+                "--host=%s"
+                % PLATFORM_TO_TRIPLE[platform].replace(
+                    "arm64-apple-darwin", "aarch64-apple-darwin"
+                ),
+            ]
+        )
     return api.step(
         step_name,
         [src_dir.join("configure")]
@@ -479,7 +493,13 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
                 "--disable-shared",
                 "--enable-static",
                 "--prefix=",
-                "--target=%s" % PLATFORM_TO_TRIPLE[platform],
+                "--target=%s"
+                # config.sub used by QEMU doesn't yet recognize arm64-apple-darwin which
+                # is used by Clang, so replace it with aarch64-apple-darwin to make the
+                # script not fail.
+                % PLATFORM_TO_TRIPLE[platform].replace(
+                    "arm64-apple-darwin", "aarch64-apple-darwin"
+                ),
                 "--with-pic",
             ],
         )
@@ -659,7 +679,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 # https://patchwork.kernel.org/project/qemu-devel/patch/20220215080307.69550-3-f4bug@amsat.org/
                 # is mainlined. "OBJCFLAGS" is something known by meson itself, but not the
                 # QEMU project.
-                "OBJCFLAGS": " ".join(sysroot),
+                "OBJCFLAGS": " ".join(sysroot + target),
             }
         )
 
