@@ -43,18 +43,23 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("checkout reference-docs"):
-        release_branch = checkout.release_branch
-        if release_branch:
+        branch = "main"
+        # Even if we're on a release branch of fuchsia we should check out the
+        # main branch of the reference docs repo because the corresponding
+        # release branch might not exist, and we can't create the branch when
+        # running in dry-run mode.
+        if checkout.release_branch and not props.dry_run:
+            branch = checkout.release_branch
             branch_exists = api.git.get_remote_branch_head(
                 step_name="check remote_branch exists",
                 url=REFERENCE_DOCS_REPOSITORY,
-                branch=release_branch,
+                branch=branch,
             )
             if not branch_exists:
                 api.gerrit.create_branch(
-                    name="create %s" % release_branch,
+                    name="create %s" % branch,
                     host=api.gerrit.host_from_remote_url(REFERENCE_DOCS_REPOSITORY),
-                    ref=release_branch,
+                    ref=branch,
                     # HEAD may not always be a suitable base revision for
                     # release branches, but it doesn't matter very much since we
                     # overwrite the repo's contents anyway, and keeping the git
@@ -66,8 +71,7 @@ def RunSteps(api, props):
 
         reference_docs_dir, _ = api.git_checkout(
             REFERENCE_DOCS_REPOSITORY,
-            # Falls back to the main branch when `release_branch` is None.
-            fallback_ref=release_branch,
+            fallback_ref=branch,
         )
 
     gen_docs_dict = api.file.read_json(
