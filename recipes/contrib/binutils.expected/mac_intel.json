@@ -1005,7 +1005,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nexec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
+      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nextra+=(-Wno-enum-constexpr-conversion)\nexec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
       "[START_DIR]/staging/host-cxx"
     ],
     "infra_step": true,
@@ -1033,6 +1033,7 @@
       "@@@STEP_LOG_LINE@host-cxx@    ;;@@@",
       "@@@STEP_LOG_LINE@host-cxx@  esac@@@",
       "@@@STEP_LOG_LINE@host-cxx@done@@@",
+      "@@@STEP_LOG_LINE@host-cxx@extra+=(-Wno-enum-constexpr-conversion)@@@",
       "@@@STEP_LOG_LINE@host-cxx@exec  [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"@@@",
       "@@@STEP_LOG_END@host-cxx@@@"
     ]

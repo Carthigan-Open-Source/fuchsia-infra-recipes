@@ -125,7 +125,10 @@ def RunSteps(api):
         cc_path = staging_dir.join("host-cc")
         cxx_path = staging_dir.join("host-cxx")
         gomacc_path = api.goma.goma_dir.join("gomacc") if use_goma else ""
-        for script, compiler in [(cc_path, "clang"), (cxx_path, "clang++")]:
+        for script, compiler, trailing_switches in [
+            (cc_path, "clang", []),
+            (cxx_path, "clang++", ["-Wno-enum-constexpr-conversion"]),
+        ]:
             compiler_path = cipd_dir.join("bin", compiler)
             if api.platform.name == "mac" and compiler == "clang++":
                 # Our host toolchain for Mac provides static libc++ but doesn't
@@ -146,9 +149,11 @@ for arg; do
     ;;
   esac
 done
+extra+=(%s)
 exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 """ % (
                     cipd_dir.join("lib", "libc++.a"),
+                    " ".join(trailing_switches),
                     gomacc_path,
                     compiler_path,
                     host_sysroot,
