@@ -305,7 +305,18 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             raise error
                         try:
                             binutils_make_step(
-                                "test", "check", api.platform.cpu_count, ["-k"]
+                                "test",
+                                "check",
+                                api.platform.cpu_count,
+                                ["-k"]
+                                # Gold's tests don't really work when the
+                                # native target is not ELF, so skip them on
+                                # macOS.
+                                + (
+                                    ["-o" "check-gold"]
+                                    if api.platform.name == "mac"
+                                    else []
+                                ),
                             )
                         except api.step.StepFailure as error:
                             logs = {
