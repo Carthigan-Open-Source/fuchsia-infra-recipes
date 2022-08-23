@@ -39,7 +39,7 @@ PROPERTIES = {
         help="Git repository URL",
         default="https://fuchsia.googlesource.com/third_party/qemu",
     ),
-    "ref": Property(kind=str, help="Git ref", default="refs/tags/v6.2.0"),
+    "ref": Property(kind=str, help="Git ref", default="refs/tags/v7.0.0"),
     "revision": Property(kind=str, help="Revision", default=None),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "prod": Property(kind=bool, help="Whether to do production build", default=True),
@@ -47,7 +47,7 @@ PROPERTIES = {
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "2"
+RECIPE_SALT = ""
 
 
 def RunSteps(api, repository, ref, revision, platform, prod):
