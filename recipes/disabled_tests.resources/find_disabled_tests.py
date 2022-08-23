@@ -33,8 +33,8 @@ DISABLED_FLAG_MAP = {
         "DISABLED_",
         ".disabled = true",
     ],
-    BUILD_EXT: [
-        "with_unit_tests = false",
+    RUST_EXT: [
+        "#[test]\n#[ignore]",
     ],
 }
 
@@ -130,17 +130,21 @@ class TestFindDisabledTest(unittest.TestCase):
         ]
         self.assertEqual(got, want)
 
-    def test_gn_file(self):
+    def test_rs_file(self):
         got = []
-        path = os.path.join(self.tempdir.name, "test.gn")
+        path = os.path.join(self.tempdir.name, "test.rs")
         date = str(datetime.date.today())  # E.g. "2021-05-27".
 
         with open(path, "w") as f:
             f.write(
                 "\n".join(
                     [
-                        'rustc_library("lib") {',
-                        "with_unit_tests = false",
+                        "use std::thread;",
+                        "\n",
+                        "#[test]",
+                        "#[ignore]",
+                        "fn works() {",
+                        "const N: usize = 4;",
                         "}",
                     ]
                 )
@@ -148,8 +152,8 @@ class TestFindDisabledTest(unittest.TestCase):
         find_disabled_tests(path, got, self.tempdir.name, ".gn")
         want = [
             {
-                "path": "test.gn",
-                "line_number": 2,
+                "path": "test.rs",
+                "line_number": 1,
                 "bug": "",
                 "compiled": False,
                 "date": date,
