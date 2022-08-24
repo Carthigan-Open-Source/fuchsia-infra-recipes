@@ -936,6 +936,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         for label in labels_to_wait_on or ():
             with self.m.step.nest("check %s label (%d)" % (label, iteration)) as pres:
                 pres.step_summary_text = "not set"
+                if label not in details["labels"]:
+                    pres.step_summary_text = "no such label"
+                    return CQResult.FAILURE
                 for status in LABEL_STATUSES:
                     if status in details["labels"][label]:
                         pres.step_summary_text = status

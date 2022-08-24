@@ -430,6 +430,16 @@ def GenTests(api):
         )
     )
 
+    # Verified label not found
+    yield (
+        api.buildbucket_util.test("test_extra_labels_not_found", status="failure")
+        + properties(
+            labels_to_set={"Trigger": 1},
+            labels_to_wait_on=["Verified"],
+        )
+        + api.auto_roller.failure(labels={"Commit-Queue": {}})
+    )
+
     # No Commit-Queue label on target repository.
     yield (
         api.buildbucket_util.test("no_commit_queue")
