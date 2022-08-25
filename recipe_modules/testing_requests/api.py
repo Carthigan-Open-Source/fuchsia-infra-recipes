@@ -122,9 +122,7 @@ class TaskRequester:
         # manifest will be present in the working directory.
         if self._use_cas:
             image_manifest = IMAGES_JSON
-            # TODO(b/238709034): Re-enable if/when prefetching doesn't overload
-            # blobfs.
-            # cmd.append("-prefetch-packages")
+            cmd.append("-prefetch-packages")
 
         if self._use_runtests:
             cmd.append("-use-runtests")
