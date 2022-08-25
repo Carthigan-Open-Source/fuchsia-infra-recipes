@@ -61,7 +61,7 @@ def RunSteps(api, props):
                         revision=ref_doc_sha,
                         project=REFERENCE_DOCS_PROJECT,
                     )
-                api.git.fetch(props.remote, refspec=release_branch)
+                api.git.fetch(REFERENCE_DOCS_REPOSITORY, refspec=release_branch)
                 api.git.raw_checkout(ref="FETCH_HEAD")
 
     gen_docs_dict = api.file.read_json(

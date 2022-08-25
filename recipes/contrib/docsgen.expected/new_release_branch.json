@@ -3100,7 +3100,7 @@
     "cmd": [
       "git",
       "fetch",
-      "https://fuchsia.googlesource.com/integration",
+      "https://fuchsia.googlesource.com/reference-docs",
       "releases/f5"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
