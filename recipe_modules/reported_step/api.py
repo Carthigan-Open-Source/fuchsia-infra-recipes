@@ -39,27 +39,35 @@ class ReportedStepApi(recipe_api.RecipeApi):
         }
         return status_map.get(step_status, TestStatus.FAIL)
 
-    @contextmanager
-    def __call__(self, test_id, step_name, *args, **kwargs):
-        with self.m.step.nest(step_name):
-            step_result = self.m.step("execute", *args, **kwargs)
-            try:
-                yield step_result
-            finally:
-                status = self._status_to_test_result(step_result.presentation.status)
-                expected = status == TestStatus.PASS
+    def upload(self, test_id, step):
+        step_name = f"{step.name_tokens[-1]} - upload to resultdb"
 
-                test_result = {
-                    "testId": test_id,
-                    "expected": expected,
-                    "status": TestStatus.Name(status),
-                    "artifacts": _logs_to_artifacts(step_result.presentation.logs),
-                }
+        if not self.m.resultdb.enabled:
+            self.m.step.empty(
+                step_name,
+                status=self.m.step.INFRA_FAILURE,
+                step_text="ResultDB integration was not enabled for this build",
+                raise_on_failure=False,
+            )
+            return
 
-                cmd = [
-                    "vpython",
-                    self.resource("resultdb.py"),
-                    json.dumps({"testResults": [test_result]}),
-                ]
-                if not self.m.runtime.in_global_shutdown:
-                    self.m.step("upload to resultdb", self.m.resultdb.wrap(cmd))
+        status = self._status_to_test_result(step.presentation.status)
+        expected = status == TestStatus.PASS
+
+        test_result = {
+            "testId": test_id,
+            "expected": expected,
+            "status": TestStatus.Name(status),
+            "artifacts": _logs_to_artifacts(step.presentation.logs),
+        }
+
+        cmd = [
+            "vpython",
+            self.resource("resultdb.py"),
+            json.dumps({"testResults": [test_result]}),
+        ]
+        if not self.m.runtime.in_global_shutdown:
+            self.m.step(
+                f"{step.name_tokens[-1]} - upload to resultdb",
+                self.m.resultdb.wrap(cmd),
+            )

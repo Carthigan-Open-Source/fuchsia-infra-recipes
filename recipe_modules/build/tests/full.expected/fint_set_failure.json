@@ -111,6 +111,32 @@
   },
   {
     "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "vpython",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\"testResults\": [{\"testId\": \"gn_gen\", \"expected\": false, \"status\": \"FAIL\", \"artifacts\": {\"context.textproto\": {\"contents\": \"Y2hlY2tvdXRfZGlyOiAiW1NUQVJUX0RJUl0iCmJ1aWxkX2RpcjogIltTVEFSVF9ESVJdL291dC9ub3QtZGVmYXVsdCIKYXJ0aWZhY3RfZGlyOiAiW0NMRUFOVVBdL2ZpbnRfYXJ0aWZhY3RzX3RtcF8xIgpzZGtfaWQ6ICJzZGstaWQiCmNhY2hlX2RpcjogIltDQUNIRV0iCmdvbWFfam9iX2NvdW50OiA4MAo=\"}}}]}"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.gn gen - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

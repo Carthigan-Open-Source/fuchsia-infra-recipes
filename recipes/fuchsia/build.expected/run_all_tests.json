@@ -1603,6 +1603,33 @@
   },
   {
     "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "vpython",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\"testResults\": [{\"testId\": \"gn_gen\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"context.textproto\": {\"contents\": \"Y2hlY2tvdXRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYSIKYnVpbGRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYS9vdXQvbm90LWRlZmF1bHQiCmFydGlmYWN0X2RpcjogIltDTEVBTlVQXS9maW50X2FydGlmYWN0c190bXBfMSIKY2hhbmdlZF9maWxlcyB7CiAgcGF0aDogImludGVncmF0aW9uL2Zvby5jYyIKfQpjaGFuZ2VkX2ZpbGVzIHsKICBwYXRoOiAiaW50ZWdyYXRpb24vYmFyLmNjIgp9CmNhY2hlX2RpcjogIltDQUNIRV0iCmdvbWFfam9iX2NvdW50OiA4MAo=\"}}}]}"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "integration:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.gn gen - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -1952,6 +1979,36 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "vpython",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\"testResults\": [{\"testId\": \"ninja\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"context.textproto\": {\"contents\": \"Y2hlY2tvdXRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYSIKYnVpbGRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYS9vdXQvbm90LWRlZmF1bHQiCmFydGlmYWN0X2RpcjogIltDTEVBTlVQXS9maW50X2FydGlmYWN0c190bXBfMSIKY2hhbmdlZF9maWxlcyB7CiAgcGF0aDogImludGVncmF0aW9uL2Zvby5jYyIKfQpjaGFuZ2VkX2ZpbGVzIHsKICBwYXRoOiAiaW50ZWdyYXRpb24vYmFyLmNjIgp9CmNhY2hlX2RpcjogIltDQUNIRV0iCmdvbWFfam9iX2NvdW50OiA4MAo=\"}}}]}"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "integration:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ninja - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

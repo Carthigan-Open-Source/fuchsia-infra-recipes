@@ -52,14 +52,14 @@ def check_docs(api, doc_checker_tool):
     Raises:
         StepFailure: One or more errors found in documentation.
     """
-    with api.reported_step(
-        "doc_check",
+    step = api.step(
         "doc check",
         [doc_checker_tool, "--local-links-only"],
         stdout=api.raw_io.output_text(),
         ok_ret="any",
-    ) as step:
+    )
 
+    try:
         step.presentation.logs["stdout"] = step.stdout
         if step.retcode:
             step.presentation.status = api.step.FAILURE
@@ -70,6 +70,8 @@ def check_docs(api, doc_checker_tool):
                     "failure details)",
                 )
             )
+    finally:
+        api.reported_step.upload("doc_check", step)
 
 
 def check_gn_formatting(api, checkout, gn_tool):
@@ -104,13 +106,13 @@ def check_gn_formatting(api, checkout, gn_tool):
             f for f in files if f.endswith((".gn", ".gni")) and "third_party" not in f
         ]
         if files:
-            with api.reported_step(
-                "gn_format",
+            format_step = api.step(
                 "gn format --dry-run",
                 [gn_tool, "format", "--dry-run"] + files,
                 stdout=api.raw_io.output_text(),
                 ok_ret=(0, 2),
-            ) as format_step:
+            )
+            try:
                 format_step.presentation.logs["stdout"] = format_step.stdout
                 # Retcode 2 indicates that formatting is successful but differs
                 # from disk. See `gn help format` for more information.
@@ -132,6 +134,8 @@ def check_gn_formatting(api, checkout, gn_tool):
                             escape_markdown=False,
                         )
                     )
+            finally:
+                api.reported_step.upload("gn_format_dry_run", format_step)
 
 
 def check_licenses(api, check_licenses_tool, check_licenses_configs):
@@ -154,13 +158,14 @@ def check_licenses(api, check_licenses_tool, check_licenses_configs):
             "-config_file=%s" % ",".join(check_licenses_configs)
         )
 
-    with api.reported_step(
-        "check_licenses",
+    step = api.step(
         "check licenses",
         check_licenses_command,
         stderr=api.raw_io.output_text(),
         ok_ret="any",
-    ) as step:
+    )
+
+    try:
         step.presentation.logs["stderr"] = step.stderr
         if step.retcode:
             step.presentation.status = api.step.FAILURE
@@ -171,6 +176,8 @@ def check_licenses(api, check_licenses_tool, check_licenses_configs):
                     "full failure details)",
                 )
             )
+    finally:
+        api.reported_step.upload("check_licenses", step)
 
 
 def GenTests(api):
@@ -221,7 +228,7 @@ def GenTests(api):
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
-            "doc check.execute",
+            "doc check",
             api.raw_io.stream_output_text("Found 2 errors."),
             retcode=1,
         )
@@ -232,7 +239,7 @@ def GenTests(api):
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
-            "gn format.gn format --dry-run.execute",
+            "gn format.gn format --dry-run",
             api.raw_io.stream_output_text("foo/BUILD.gn\nbar/BUILD.gn\n"),
             retcode=2,
         )
@@ -245,7 +252,7 @@ def GenTests(api):
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
-            "check licenses.execute",
+            "check licenses",
             stderr=api.raw_io.output_text("Encountered prohibited license types."),
             retcode=1,
         )

@@ -14,18 +14,21 @@ DEPS = [
 
 
 def RunSteps(api):
-    with api.reported_step("a_test_id", "echo", ["echo", "reported_step_test"]) as step:
-        step.presentation.logs["test"] = "This is a test log"
+    step = api.step("echo", ["echo", "reported_step_test"])
+    step.presentation.logs["test"] = "This is a test log"
+    api.reported_step.upload("echo_test_id", step)
 
-    with api.reported_step(
-        "test_id",
+    step = api.step(
         "raising step",
         ["echo", "reported failed step"],
         ok_ret="any",
-    ) as step:
+    )
+    try:
         if step.retcode:
             step.presentation.status = api.step.FAILURE
             raise api.step.StepFailure("test failing step")
+    finally:
+        api.reported_step.upload("raising_step_id", step)
 
 
 def GenTests(api):
@@ -45,5 +48,7 @@ def GenTests(api):
     yield (
         api.status_check.test("raising_step", "failure")
         + luci_context
-        + api.step_data("raising step.execute", retcode=1)
+        + api.step_data("raising step", retcode=1)
     )
+
+    yield api.status_check.test("resultdb_not_enabled")

@@ -895,7 +895,8 @@
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"fint_params/core.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_action_metrics@{}@@@",
-      "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
+      "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -990,6 +991,15 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.gn gen - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -1425,6 +1435,15 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ninja - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {

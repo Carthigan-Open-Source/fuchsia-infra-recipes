@@ -1,9 +1,5 @@
 [
   {
-    "cmd": [],
-    "name": "echo"
-  },
-  {
     "cmd": [
       "echo",
       "reported_step_test"
@@ -20,9 +16,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "echo.execute",
+    "name": "echo",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@test@This is a test log@@@",
       "@@@STEP_LOG_END@test@@@"
     ]
@@ -34,7 +29,7 @@
       "--",
       "vpython",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testResults\": [{\"testId\": \"a_test_id\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"test\": {\"contents\": \"VGhpcyBpcyBhIHRlc3QgbG9n\"}}}]}"
+      "{\"testResults\": [{\"testId\": \"echo_test_id\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"test\": {\"contents\": \"VGhpcyBpcyBhIHRlc3QgbG9n\"}}}]}"
     ],
     "luci_context": {
       "realm": {
@@ -48,17 +43,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "echo.upload to resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "raising step",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "echo - upload to resultdb"
   },
   {
     "cmd": [
@@ -77,9 +62,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "raising step.execute",
+    "name": "raising step",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -90,7 +74,7 @@
       "--",
       "vpython",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testResults\": [{\"testId\": \"test_id\", \"expected\": false, \"status\": \"FAIL\", \"artifacts\": {}}]}"
+      "{\"testResults\": [{\"testId\": \"raising_step_id\", \"expected\": false, \"status\": \"FAIL\", \"artifacts\": {}}]}"
     ],
     "luci_context": {
       "realm": {
@@ -104,10 +88,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "raising step.upload to resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "raising step - upload to resultdb"
   },
   {
     "failure": {

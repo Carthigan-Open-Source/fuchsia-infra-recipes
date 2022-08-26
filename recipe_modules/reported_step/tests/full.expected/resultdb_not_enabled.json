@@ -1,0 +1,39 @@
+[
+  {
+    "cmd": [
+      "echo",
+      "reported_step_test"
+    ],
+    "name": "echo",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@test@This is a test log@@@",
+      "@@@STEP_LOG_END@test@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "echo - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "echo",
+      "reported failed step"
+    ],
+    "name": "raising step"
+  },
+  {
+    "cmd": [],
+    "name": "raising step - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

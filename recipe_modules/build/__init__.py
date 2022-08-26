@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/rbe",
     "fuchsia/recipe_testing",
+    "fuchsia/reported_step",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",

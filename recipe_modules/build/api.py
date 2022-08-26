@@ -733,6 +733,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 context,
             )
 
+            self.m.reported_step.upload("gn_gen", step)
+
             # Artifacts should be produced even if some `fint set` steps
             # failed, as the artifacts may contain useful logs.
             artifacts = self.m.file.read_proto(
@@ -841,6 +843,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 context=context,
                 timeout=timeout_secs,
             )
+
+            self.m.reported_step.upload("ninja", fint_build_step)
 
         # Artifacts should be produced even if some `fint build` steps failed,
         # as the artifacts may contain useful logs that will help understand
@@ -1082,6 +1086,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 timeout_string = "%d seconds" % timeout
                 if timeout > 60:
                     timeout_string = "%d minutes" % (timeout / 60)
+
+                self.m.reported_step.upload(step_name, step)
+
                 raise self.m.step.StepFailure(
                     "`%s` timed out after %s." % (step_name, timeout_string)
                 )
