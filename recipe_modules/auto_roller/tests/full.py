@@ -63,6 +63,7 @@ def GenTests(api):
         labels_to_set=None,
         labels_to_wait_on=None,
         bot_commit=False,
+        add_gitwatcher_ignore=False,
         **kwargs,
     ):
 
@@ -84,6 +85,7 @@ def GenTests(api):
                 labels_to_wait_on=labels_to_wait_on,
                 no_tryjobs=no_tryjobs,
                 roller_owners=["foo@example.com", "bar@example.com"],
+                add_gitwatcher_ignore=add_gitwatcher_ignore,
             ),
             "poll_interval_secs": 0.001,
             "poll_timeout_secs": 0.1,
@@ -93,7 +95,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("successful_roll", execution_timeout=60 * 60)
-        + properties(poll_timeout_secs=None)
+        + properties(poll_timeout_secs=None, add_gitwatcher_ignore=True)
         + api.step_data(
             "git push",
             stdout=api.raw_io.output_text(

@@ -594,6 +594,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 extra_footers.append(
                     "Roller-Owners: %s" % ", ".join(opts.roller_owners)
                 )
+            if opts.add_gitwatcher_ignore:
+                extra_footers.append("GitWatcher: ignore")
             extra_footers.extend(
                 [
                     "CQ-Do-Not-Cancel-Tryjobs: true",
