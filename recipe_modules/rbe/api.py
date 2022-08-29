@@ -46,33 +46,37 @@ def record_to_bq_dict(record):
             record.command.input.environment_variables
         )
 
-    record_dict["remote_metadata"]["event_times"] = map_to_list_proto_val(
-        record.remote_metadata.event_times
-    )
-    record_dict["remote_metadata"]["output_file_digests"] = map_to_list(
-        record.remote_metadata.output_file_digests
-    )
-    record_dict["remote_metadata"]["output_directory_digests"] = map_to_list(
-        record.remote_metadata.output_directory_digests
-    )
-    if "rerun_metadata" in record_dict["remote_metadata"]:
-        rerun_metadata_map_to_list(
-            record_dict["remote_metadata"]["rerun_metadata"],
-            record.remote_metadata.rerun_metadata,
+    if "remote_metadata" in record_dict:
+        record_dict["remote_metadata"]["event_times"] = map_to_list_proto_val(
+            record.remote_metadata.event_times
         )
+        record_dict["remote_metadata"]["output_file_digests"] = map_to_list(
+            record.remote_metadata.output_file_digests
+        )
+        record_dict["remote_metadata"]["output_directory_digests"] = map_to_list(
+            record.remote_metadata.output_directory_digests
+        )
+        if "rerun_metadata" in record_dict["remote_metadata"]:
+            rerun_metadata_map_to_list(
+                record_dict["remote_metadata"]["rerun_metadata"],
+                record.remote_metadata.rerun_metadata,
+            )
 
-    record_dict["local_metadata"]["event_times"] = map_to_list_proto_val(
-        record.local_metadata.event_times
-    )
-    record_dict["local_metadata"]["environment"] = map_to_list(
-        record.local_metadata.environment
-    )
-    record_dict["local_metadata"]["labels"] = map_to_list(record.local_metadata.labels)
-    if "rerun_metadata" in record_dict["local_metadata"]:
-        rerun_metadata_map_to_list(
-            record_dict["local_metadata"]["rerun_metadata"],
-            record.local_metadata.rerun_metadata,
+    if "local_metadata" in record_dict:
+        record_dict["local_metadata"]["event_times"] = map_to_list_proto_val(
+            record.local_metadata.event_times
         )
+        record_dict["local_metadata"]["environment"] = map_to_list(
+            record.local_metadata.environment
+        )
+        record_dict["local_metadata"]["labels"] = map_to_list(
+            record.local_metadata.labels
+        )
+        if "rerun_metadata" in record_dict["local_metadata"]:
+            rerun_metadata_map_to_list(
+                record_dict["local_metadata"]["rerun_metadata"],
+                record.local_metadata.rerun_metadata,
+            )
 
     return record_dict
 
