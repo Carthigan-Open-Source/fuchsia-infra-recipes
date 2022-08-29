@@ -16,4 +16,10 @@ message InputProperties {
   // Default is "reducedtext", override to "text" if more Information
   // is needed from a builder.
   string log_format = 2;
+
+  // Platform specification, including docker image.
+  string platform = 3;
+
+  // reclient package version in CIPD
+  string reclient_version = 4;
 }

@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import functools
+import os
 from contextlib import contextmanager
 
 from recipe_engine import recipe_api
@@ -13,6 +15,7 @@ from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
 # Empirically chosen to avoid "request too large" errors.
 BQ_ROWS_BATCH_SIZE = 1000
 
+RECLIENT_CXX_WRAPPER = "reclient-cxx-wrapper.sh"
 
 # Helper function to serialize protos to dictionary expected by BQ.
 #
@@ -83,8 +86,12 @@ class RbeApi(recipe_api.RecipeApi):
 
         self._rbe_path = None
         self._config_path = None
+        self._platform = props.platform
         self._instance = props.instance
+        self._reclient_version = props.reclient_version
 
+        if not self._platform and self._test_data.enabled:
+            self._platform = "fake_rbe_platform"
         if not self._instance and self._test_data.enabled:
             self._instance = "fake_rbe_instance"
         self._log_format = props.log_format or "reducedtext"
@@ -120,10 +127,64 @@ class RbeApi(recipe_api.RecipeApi):
                 if not self.m.runtime.in_global_shutdown:
                     self._stop(working_dir)
 
+    def ensure(self):
+        with self.m.context(infra_steps=True):
+            pkgs = self.m.cipd.EnsureFile()
+            pkgs.add_package("infra/rbe/client/${platform}", self._reclient_version)
+            self._rbe_path = self.m.path["cache"].join("reclient")
+            self.m.cipd.ensure(self._rbe_path, pkgs)
+            return self._rbe_path
+
     @property
     def _bootstrap_path(self):
         assert self._rbe_path
         return self._rbe_path.join("bootstrap")
+
+    @property
+    def _rewrapper_path(self):
+        assert self._rbe_path
+        return self._rbe_path.join("rewrapper")
+
+    @property
+    def cxx_compiler_wrapper_command(self):
+        start_dir = self.m.path["start_dir"]
+        # Note: the flags here should closely track those used in
+        # the Fuchsia project's cxx-remote-wrapper.sh.
+        # cmake generates commands with absolute paths, which can be a problem
+        # for reclient.  Once reclient supports internal path relativization
+        # (b/232261587) we can drop the python wrapper.
+        return [
+            "vpython3",
+            "-u",  # unbuffered stdout/stderr
+            str(self.resource("relativize_args.py")),
+            "--",
+            str(self._rewrapper_path),
+            "--labels=type=compile,compiler=clang,lang=cpp",
+            "--canonicalize_working_dir=true",
+            "--exec_root="
+            + os.path.commonpath([str(start_dir), str(self.m.path["cache"])]),
+        ]
+
+    @functools.cached_property
+    def cxx_compiler_wrapper(self):
+        generated_script_dir = self.m.path.mkdtemp("cxx-rbe")
+        wrapped_command = " ".join(self.cxx_compiler_wrapper_command)
+        cxx_wrapper_script_path = generated_script_dir.join(RECLIENT_CXX_WRAPPER)
+        wrapper_script_text = """#!/bin/sh
+exec {wrapper} "$@"
+""".format(
+            wrapper=wrapped_command
+        )
+        self.m.file.write_text(
+            "write %s script" % RECLIENT_CXX_WRAPPER,
+            cxx_wrapper_script_path,
+            wrapper_script_text,
+        )
+        self.m.step(
+            "make %s executable" % RECLIENT_CXX_WRAPPER,
+            ["chmod", "+x", cxx_wrapper_script_path],
+        )
+        return cxx_wrapper_script_path
 
     def _environment(self, working_dir):
         cache_dir = self.m.path["cache"].join("rbe")
@@ -134,6 +195,9 @@ class RbeApi(recipe_api.RecipeApi):
         # appropriate. These should not be used to modify the behavior of the
         # build in a meaningful way.
         return {
+            "RBE_service": "remotebuildexecution.googleapis.com:443",
+            # TODO(fangism): sync docker image with that used in Fuchsia
+            "RBE_platform": self._platform,
             # Override default instance. Infrastructure uses different RBE
             # backends for different environments.
             "RBE_instance": self._instance,

@@ -18,10 +18,19 @@ DEPS = [
 
 
 def RunSteps(api):
+    api.rbe.ensure()
     api.rbe.set_path(api.path["cleanup"].join("rbe"))
     with api.rbe():
         # build something using rbe.
         api.step("build", ["echo", "Mission Complete!"])
+        api.step(
+            "cmake",
+            [
+                "cmake -DCMAKE_CXX_COMPILER_LAUNCHER="
+                + str(api.rbe.cxx_compiler_wrapper),
+                "C++ compiler wrapped!",
+            ],
+        )
 
     api.rbe.set_config_path(api.path["cleanup"].join("configs"))
     with api.rbe():
@@ -32,6 +41,11 @@ def RunSteps(api):
 def GenTests(api):
     def rbe_properties(**kwargs):
         kwargs.setdefault("instance", "projects/fuchsia-infra/instance/default")
+        kwargs.setdefault(
+            "platform",
+            "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+        )
+        kwargs.setdefault("reclient_version", "re_client_version:0.76.1.a2cdb59-gomaip")
         props = api.properties(
             **{"$fuchsia/rbe": InputProperties(**kwargs)}
         ) + api.buildbucket.try_build(project="test", builder="test")

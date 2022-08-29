@@ -24,6 +24,7 @@ DEPS = [
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
     "fuchsia/python3",
+    "fuchsia/rbe",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
@@ -59,6 +60,7 @@ RESULTDB_JSON = "r.j"
 
 NINJA_LOG = ".ninja_log"
 
+# TODO: migrate properties to .proto
 PROPERTIES = {
     "repository": Property(
         kind=str,
@@ -71,6 +73,11 @@ PROPERTIES = {
     "enable_lto": Property(kind=bool, help="Enable LTO", default=None),
     "lto_mode": Property(kind=Enum("full", "thin"), help="LTO mode", default="full"),
     "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
+    "use_rbe": Property(
+        kind=bool,
+        help="Use reclient for remote C++ builds (takes precedence over Goma)",
+        default=False,
+    ),
     "enable_assertions": Property(kind=bool, help="Enable assertions", default=False),
     "enable_backtraces": Property(kind=bool, help="Enable backtraces", default=False),
     "use_inliner_model": Property(kind=bool, help="Use inliner model", default=True),
@@ -558,17 +565,23 @@ def RunSteps(
     artifact_gcs_bucket,
     builders,
     tot_builders,
+    use_rbe,
 ):
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
     ) and not api.platform.is_win
-    if use_goma:
+
+    if use_rbe:
+        api.rbe.ensure()
+        ninja_jobs = api.goma.jobs  # doesn't really use Goma
+        remote_build_context = api.rbe()
+    elif use_goma:
         api.goma.ensure()
         ninja_jobs = api.goma.jobs
-        goma_context = api.goma.build_with_goma()
+        remote_build_context = api.goma.build_with_goma()
     else:
         ninja_jobs = api.platform.cpu_count
-        goma_context = contextlib.nullcontext()
+        remote_build_context = contextlib.nullcontext()
 
     # TODO: builders would ideally set this explicitly
     if do_2stage is None:
@@ -661,9 +674,9 @@ def RunSteps(
     else:
         env_prefixes = {"PATH": [cipd_dir.join("bin")]}
 
-    with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context, api.context(
-        env_prefixes=env_prefixes
-    ):
+    with api.macos_sdk(
+        kind="ios"
+    ), api.windows_sdk(), remote_build_context, api.context(env_prefixes=env_prefixes):
         if api.platform.name == "linux":
             target_sysroot = host_sysroot = cipd_dir.join("linux")
         elif api.platform.name == "mac":
@@ -738,8 +751,15 @@ def RunSteps(
             }[api.platform.name]
         )
 
-        if use_goma:
-            arguments.update({"gomacc": api.goma.goma_dir.join("gomacc")})
+        if use_rbe:
+            arguments.update(
+                {"compiler_wrapper": str(api.rbe.cxx_compiler_wrapper)}
+                # TODO(https://fxbug.dev/107610): prefer pass a multi-token
+                # wrapper directly, joining with ';'.
+                # {"compiler_wrapper": ";".join(api.rbe.cxx_compiler_wrapper_command)}
+            )
+        elif use_goma:
+            arguments.update({"compiler_wrapper": api.goma.goma_dir.join("gomacc")})
 
         options = [
             "-GNinja",
@@ -750,12 +770,12 @@ def RunSteps(
             "-DCMAKE_ASM_COMPILER={cc}",
             "-DCLANG_REPOSITORY_STRING=%s" % repository,
         ]
-        if use_goma:
+        if use_goma or use_rbe:
             options.extend(
                 [
-                    "-DCMAKE_C_COMPILER_LAUNCHER={gomacc}",
-                    "-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc}",
-                    "-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc}",
+                    "-DCMAKE_C_COMPILER_LAUNCHER={compiler_wrapper}",
+                    "-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_wrapper}",
+                    "-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_wrapper}",
                 ]
             )
 
@@ -1257,11 +1277,17 @@ def RunSteps(
         )
 
     # TODO(phosek): move this logic to clang_trigger.py recipe.
-    if cas_digest and not target_platform in [
-        "linux-arm64",
-        "mac-arm64",
-        "windows-amd64",
-    ]:
+    # Suppress triggering from the RBE-built tools for now.
+    if (
+        cas_digest
+        and not use_rbe
+        and not target_platform
+        in [
+            "linux-arm64",
+            "mac-arm64",
+            "windows-amd64",
+        ]
+    ):
         # Do a full integration build. This will use the just-built toolchain
         # to build all of Fuchsia to check whether there are any regressions.
         api.toolchain.trigger_build(
@@ -1429,5 +1455,22 @@ def GenTests(api):
             lto_mode="thin",
             builders=builders,
             tot_builders=tot_builders,
+        )
+    )
+
+    yield (
+        api.status_check.test("rbe")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(
+            platform="linux-amd64",
+            builders=builders,
+            tot_builders=tot_builders,
+            use_rbe=True,
         )
     )

@@ -1,5 +1,34 @@
 [
   {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/reclient",
+      "-ensure-file",
+      "infra/rbe/client/${platform} ",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/rbe/client/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "setup remote execution",
     "~followup_annotations": [
@@ -17,8 +46,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -44,8 +75,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -72,8 +105,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -102,8 +137,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -132,8 +169,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -162,8 +201,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -192,8 +233,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -222,8 +265,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -252,8 +297,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -282,8 +329,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },

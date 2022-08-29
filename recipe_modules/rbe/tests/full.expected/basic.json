@@ -1,5 +1,46 @@
 [
   {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/reclient",
+      "-ensure-file",
+      "infra/rbe/client/${platform} re_client_version:0.76.1.a2cdb59-gomaip",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-re_client_versio\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/rbe/client/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "setup remote execution"
   },
@@ -14,8 +55,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -48,8 +91,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -68,6 +113,115 @@
     "name": "build"
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --canonicalize_working_dir=true --exec_root= \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write reclient-cxx-wrapper.sh script",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --canonicalize_working_dir=true --exec_root= \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "make reclient-cxx-wrapper.sh executable"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cmake"
+  },
+  {
     "cmd": [],
     "name": "teardown remote execution"
   },
@@ -82,8 +236,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -122,8 +278,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -164,8 +322,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -206,8 +366,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -248,8 +410,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -290,8 +454,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -332,8 +498,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -374,8 +542,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -416,8 +586,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -458,8 +630,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -514,8 +688,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -567,8 +743,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -609,8 +787,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -655,8 +835,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -705,8 +887,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -745,8 +929,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -780,8 +966,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -819,8 +1007,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -853,8 +1043,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -888,8 +1080,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -928,8 +1122,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -970,8 +1166,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1012,8 +1210,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1054,8 +1254,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1096,8 +1298,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1138,8 +1342,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1180,8 +1386,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1222,8 +1430,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1264,8 +1474,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1308,8 +1520,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1358,8 +1572,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
@@ -1398,8 +1614,10 @@
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
       "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
       "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_use_application_default_credentials": "False",
       "RBE_use_gce_credentials": "True"
     },
