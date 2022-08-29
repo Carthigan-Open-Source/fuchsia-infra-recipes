@@ -4,6 +4,7 @@
 """Recipe for building Ninja."""
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
+from PB.recipes.fuchsia.contrib.ninja import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -11,6 +12,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/platform_util",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -18,9 +20,12 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
+    "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
+
+PROPERTIES = InputProperties
 
 GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja"
 
@@ -58,19 +63,25 @@ def read_revision(api, source):
     raise api.step.StepFailure("revision string not found")  # pragma no cover
 
 
-def _get_platform_triple(platform):
-    platform_arch = platform.name.replace("win", "windows") + "-" + platform.arch
-    return {
-        "linux-intel": "x86_64-linux-gnu",
-        "linux-arm": "aarch64-linux-gnu",
-        "mac-intel": "x86_64-apple-darwin",
-        "mac-arm": "arm64-apple-darwin",
-    }.get(platform_arch, platform_arch)
+def _get_sysroot(api, cipd_dir, platform):
+    if platform.is_linux:
+        return cipd_dir.join("sysroot")
+    if platform.is_mac:
+        step_result = api.step(
+            "xcrun",
+            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
+            stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                "/some/xcode/path"
+            ),
+        )
+        return step_result.stdout.strip()
+    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
-def _get_build_config(api, cipd_dir):
+def _get_build_config(api, cipd_dir, platform):
     config = {}
-    if api.platform.is_win:
+    if platform.is_win:
         config.update(
             {
                 "cc": cipd_dir.join("bin", "clang-cl.exe"),
@@ -85,25 +96,21 @@ def _get_build_config(api, cipd_dir):
                 "cc": cipd_dir.join("bin", "clang"),
                 "cxx": cipd_dir.join("bin", "clang++"),
                 "ninja": cipd_dir.join("ninja"),
-                "sysroot": cipd_dir.join("sysroot"),
+                "sysroot": _get_sysroot(api, cipd_dir, platform),
             }
         )
-
-    if api.platform.is_mac:
-        config["sysroot"] = api.step(
-            "xcrun",
-            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-            stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                "/some/xcode/path"
-            ),
-        ).stdout.strip()
+    if platform.is_mac:
         config["link_flags"] = "-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")
 
     return config
 
 
-def RunSteps(api):
+def RunSteps(api, props):
+    host_platform = api.platform_util.host
+    target_platform = (
+        api.platform_util.platform(props.platform) if props.platform else host_platform
+    )
+
     manifest = Manifest()
 
     if not GIT_REVISION:
@@ -184,8 +191,8 @@ def RunSteps(api):
                 rpmalloc_os = RPMALLOC_MAP.get(rpmalloc_os, rpmalloc_os)
                 rpmalloc_arch = RPMALLOC_MAP.get(rpmalloc_arch, rpmalloc_arch)
 
-                config = _get_build_config(api, cipd_dir)
-                triple = "--target=%s" % _get_platform_triple(api.platform)
+                config = _get_build_config(api, cipd_dir, target_platform)
+                triple = "--target=%s" % target_platform.triple
                 env = {
                     "CC": config["cc"],
                     "CXX": config["cxx"],
@@ -265,7 +272,7 @@ target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
 
     arguments = {}
     with api.macos_sdk(), api.windows_sdk(), api.context(cwd=build_dir):
-        arguments = _get_build_config(api, cipd_dir)
+        arguments = _get_build_config(api, cipd_dir, target_platform)
         options = [
             "-GNinja",
             "-DCMAKE_C_COMPILER={cc}",
@@ -276,6 +283,17 @@ target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
             "-DCMAKE_INSTALL_PREFIX=",
             "-DCMAKE_SYSROOT={sysroot}",
         ]
+
+        if target_platform != host_platform:
+            options.extend(
+                [
+                    "-DCMAKE_C_COMPILER_TARGET=%s" % target_platform.triple,
+                    "-DCMAKE_CXX_COMPILER_TARGET=%s" % target_platform.triple,
+                    "-DCMAKE_ASM_COMPILER_TARGET=%s" % target_platform.triple,
+                    "-DCMAKE_SYSTEM_NAME=%s"
+                    % target_platform.os.replace("mac", "darwin").title(),
+                ]
+            )
 
         if api.platform.is_linux:
             options.extend(
@@ -301,7 +319,8 @@ target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
             + [cmake_src_dir],
         )
         api.step("build", [cipd_dir.join("ninja")])
-        api.step("test", [cipd_dir.join("ninja"), "test"])
+        if target_platform == host_platform:
+            api.step("test", [cipd_dir.join("ninja"), "test"])
 
         with api.context(env={"DESTDIR": pkg_dir}):
             if api.platform.is_win:
@@ -338,3 +357,11 @@ def GenTests(api):
             )
             + api.platform.name(platform)
         )
+
+    yield (
+        api.buildbucket_util.test(
+            "mac-arm64", bucket="prod", git_repo=GIT_URL, revision="a" * 40
+        )
+        + api.platform.name("mac")
+        + api.properties(platform="mac-arm64")
+    )

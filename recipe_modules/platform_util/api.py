@@ -12,6 +12,8 @@ PLATFORM_TO_TRIPLE = {
     "linux-arm64": "aarch64-linux-gnu",
     "mac-amd64": "x86_64-apple-darwin",
     "mac-arm64": "arm64-apple-darwin",
+    "windows-amd64": "x86_64-pc-windows-msvc",
+    "windows-arm64": "aarch64-pc-windows-msvc",
 }
 
 
