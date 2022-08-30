@@ -102,7 +102,11 @@ def RunSteps(
             pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-            pkgs.add_package("fuchsia/third_party/sysroot/linux", "latest", "linux")
+
+            # TODO(https://fxbug.dev/108193) switch back to using latest once unblocked
+            sysroot_tag = "git_revision:db18eec0b4f14b6b16174aa2b91e016663157376"
+            pkgs.add_package("fuchsia/third_party/sysroot/linux", sysroot_tag, "linux")
+
             # We don't have SDK for linux-arm64 or win, but we only need sysroot.
             if (
                 api.platform.arch == "arm" and api.platform.bits == 64
