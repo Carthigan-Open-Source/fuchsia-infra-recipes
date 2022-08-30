@@ -46,6 +46,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
+    "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -538,7 +539,7 @@ def RunSteps(api, props):
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
 
-    build_ids = props.child_build_ids
+    build_ids = list(props.child_build_ids)
     if not props.child_build_ids:
         build_ids = _get_builds(
             api,
@@ -571,7 +572,7 @@ def RunSteps(api, props):
         # append the paths to the checkout root to make them absolute.
         instrumentation_files = [checkout.root_dir.join(f) for f in profile_source_list]
 
-    launched_by_led = None
+    launched_by_led = api.led.launched_by_led
     if props.child_build_ids:
         # Try to determine whether the build_ids are buildbucket build ids or
         # led swarming task ids. Buildbucket build ids are only composed of
@@ -636,6 +637,10 @@ def RunSteps(api, props):
         build_ids_file = api.path.mkstemp()
         api.artifacts.gcs_bucket = _get_output_property(build, "artifact_gcs_bucket")
         api.artifacts.namespace = build.id
+        if launched_by_led and "$recipe_engine/led" in build.input.properties:
+            api.artifacts.namespace = build.input.properties["$recipe_engine/led"][
+                "led_run_id"
+            ]
         api.artifacts.download(
             "get build-ids.json",
             "build-ids.json",
@@ -815,6 +820,19 @@ def GenTests(api):
         },
         status="SUCCESS",
     )
+    coverage_led_build = api.subbuild.ci_build_message(
+        builder="coverage-builder",
+        output_props={
+            "test-swarming-task-ids": ["610", "710", "810", "910"],
+            "test_orchestration_inputs_digest": "abc",
+        },
+        input_props={
+            "$recipe_engine/led": {
+                "led_run_id": "led/user_example.com/abc123",
+            },
+        },
+        status="SUCCESS",
+    )
     coverage_rust_build = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
         builder="coverage-rust-builder",
@@ -900,7 +918,7 @@ def GenTests(api):
         )
         + collect_steps
         + api.subbuild.child_led_steps(
-            builds=[coverage_build, coverage_build_without_tasks],
+            builds=[coverage_led_build, coverage_build_without_tasks],
             collect_step="collect builds",
         )
     )
