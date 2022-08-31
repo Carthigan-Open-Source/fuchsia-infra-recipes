@@ -288,6 +288,26 @@ def RunSteps(
     version = m.group(1)
 
     if not local and upload_to_cipd:
+        if package == "rust":
+            try:
+                upload_targets(
+                    api,
+                    pkg_dir,
+                    repository,
+                    revision,
+                    version,
+                )
+                upload_host(
+                    api,
+                    pkg_dir,
+                    repository,
+                    revision,
+                    version,
+                )
+            except api.step.StepFailure:
+                # Don't fail the entire build if host/target upload fails...
+                pass
+
         api.cipd_util.upload_package(
             "fuchsia/third_party/%s/${platform}" % package,
             pkg_dir,
@@ -306,6 +326,120 @@ def RunSteps(
                 digest,
                 builders=builders[host_platform],
             )
+
+
+def upload_host(api, pkg_dir, repository, revision, version):
+    """
+    Depending on host triple, uploads host toolchain
+    """
+    host_platform = api.cipd_util.platform_name
+
+    # TODO: Restore once windows builder is introduced.
+    # if api.platform.is_win:
+    #     return
+
+    host_manifests = [
+        "manifest-cargo",
+        "manifest-clippy-preview",
+        "manifest-rust-analyzer-preview",
+        "manifest-rustc",
+        "manifest-rust-demangler-preview",
+        "manifest-rustfmt-preview",
+        "manifest-rust-src",
+    ]
+    step_name = "generate host manifest file paths for {}".format(host_platform)
+    pkg_name = "fuchsia/third_party/rust/host/" + host_platform
+
+    upload_package_from_toolchain_manifests(
+        api, host_manifests, pkg_dir, repository, revision, version, step_name, pkg_name
+    )
+
+
+def upload_targets(api, pkg_dir, repository, revision, version):
+    """
+    Depending on host platform, uploads necessary std library files
+    to build against target
+    """
+    host_platform = api.cipd_util.platform_name
+    target_triple_groups = []
+    target_triple_groups.extend(
+        {
+            "linux-amd64": [
+                "aarch64-fuchsia,x86_64-fuchsia",
+                "aarch64-unknown-linux-gnu",
+                "x86_64-unknown-linux-gnu",
+                "wasm32-unknown-unknown",
+            ],
+            "linux-arm64": [],
+            "mac-amd64": [
+                "x86_64-apple-darwin",
+            ],
+            "win-amd64": [
+                "x86_64-pc-windows-gnu",
+            ],
+        }[host_platform]
+    )
+
+    for target_triple_group in target_triple_groups:
+        manifests = [
+            "manifest-rust-std-{}".format(x) for x in target_triple_group.split(",")
+        ]
+        # Fuchsia targets are bundled in one... just call triple "fuchsia"
+        target_name = (
+            target_triple_group if "fuchsia" not in target_triple_group else "fuchsia"
+        )
+
+        step_name = "generate target manifest file paths for {}".format(target_name)
+        pkg_name = "fuchsia/third_party/rust/target/" + target_name
+
+        upload_package_from_toolchain_manifests(
+            api, manifests, pkg_dir, repository, revision, version, step_name, pkg_name
+        )
+
+
+def upload_package_from_toolchain_manifests(
+    api, manifests, pkg_dir, repository, revision, version, step_name, pkg_name
+):
+    manifest_file_step = api.step(
+        step_name,
+        cmd=[
+            "python",
+            api.resource("generate_manifest_file_paths.py"),
+            "read_manifests",
+            "--manifests",
+            ",".join(manifests),
+            "--pkg-dir",
+            pkg_dir,
+        ],
+        stdout=api.raw_io.output_text(),
+    )
+
+    pkg_file_paths = []
+    for line in manifest_file_step.stdout.splitlines():
+        absolute_file_path = pkg_dir.join(line.strip())
+        pkg_file_paths.append(absolute_file_path)
+
+    is_host = pkg_name.startswith("fuchsia/third_party/rust/host")
+    is_fuchsia_target = pkg_name == "fuchsia/third_party/rust/target/fuchsia"
+    if is_host:
+        # Only add "bin/llvm-profdata" for host toolings.
+        llvm_profdata_file_path = pkg_dir.join("bin", "llvm-profdata")
+        pkg_file_paths.append(llvm_profdata_file_path)
+    if is_fuchsia_target:
+        # "lib/debug/.build-id" and "lib/runtime.json" needed for Fuchsia targets.
+        build_id_file_path = pkg_dir.join("lib", "debug", ".build-id")
+        runtime_json = pkg_dir.join("lib", "runtime.json")
+        pkg_file_paths.append(build_id_file_path)
+        pkg_file_paths.append(runtime_json)
+
+    api.cipd_util.upload_package(
+        pkg_name,
+        pkg_dir,
+        pkg_paths=pkg_file_paths,
+        search_tag={"git_revision": revision},
+        repository=repository,
+        metadata=[("version", version)],
+    )
 
 
 def run_tests(
@@ -418,6 +552,11 @@ def GenTests(api):
         "mac-amd64": ["mac-x64-builder"],
     }
 
+    recipe_arch_to_cipd_arch = {
+        "intel": "amd64",
+        "arm": "arm64",
+    }
+
     for platform in ("linux", "mac"):
         for package in ("rust",):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
@@ -430,6 +569,12 @@ def GenTests(api):
                         builders=builders,
                     )
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
+                    + api.step_data(
+                        "generate host manifest file paths for {}-{}".format(
+                            platform, recipe_arch_to_cipd_arch[arch]
+                        ),
+                        stdout=api.raw_io.output_text("relative/file/path"),
+                    )
                 )
     yield (
         api.status_check.test("rust_intel_linux_full")
@@ -451,4 +596,14 @@ def GenTests(api):
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("rust test x86_64-fuchsia", retcode=1)
+    )
+    yield (
+        api.status_check.test("failing_target_upload")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.properties(package="rust", builders=builders)
+        + api.step_data(
+            "generate target manifest file paths for x86_64-unknown-linux-gnu",
+            retcode=1,
+        )
     )
