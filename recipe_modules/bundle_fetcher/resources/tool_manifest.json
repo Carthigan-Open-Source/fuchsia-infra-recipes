@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/tools/bundle_fetcher/${platform}",
-  "version": "git_revision:346576d0781f49e0dc5108b664d0a987169b4737"
+  "version": "git_revision:130a71ae657088f583d2d03a30456fdbb81a1493"
 }
