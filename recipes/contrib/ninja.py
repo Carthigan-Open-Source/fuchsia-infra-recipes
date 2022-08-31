@@ -340,7 +340,7 @@ target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
-            "fuchsia/third_party/ninja/${platform}",
+            "fuchsia/third_party/ninja/%s" % target_platform,
             pkg_dir,
             pkg_paths=[ninja, copied_ninja],
             search_tag={"git_revision": revision},

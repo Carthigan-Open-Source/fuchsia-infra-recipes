@@ -1882,14 +1882,14 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/ninja/resolved-platform\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/ninja/linux-amd64\"@@@"
     ]
   },
   {
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/third_party/ninja/${platform}",
+      "fuchsia/third_party/ninja/linux-amd64",
       "-tag",
       "git_revision:deadbeef",
       "-json-output",
@@ -1907,7 +1907,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/third_party/ninja/${platform} git_revision:deadbeef",
+    "name": "cipd.cipd search fuchsia/third_party/ninja/linux-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1921,7 +1921,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"bin/ninja\"}, {\"file\": \"ninja\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[CLEANUP]/ninja_tmp_1/ninja\"}",
+      "{\"data\": [{\"file\": \"bin/ninja\"}, {\"file\": \"ninja\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/linux-amd64\", \"root\": \"[CLEANUP]/ninja_tmp_1/ninja\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -1951,17 +1951,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.create fuchsia/third_party/ninja/${platform}",
+    "name": "cipd.create fuchsia/third_party/ninja/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/ninja/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/ninja/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/ninja/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
