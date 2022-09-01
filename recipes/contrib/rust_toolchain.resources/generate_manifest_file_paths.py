@@ -21,7 +21,7 @@ def get_relative_file_paths(manifest_path, pkg_dir):
     for absolute_file_path in absolute_file_paths:
         assert absolute_file_path.startswith(
             file_path_prefix
-        ), f"unexpected manifest entry: {}".format(absolute_file_path)
+        ), "unexpected manifest entry: {}".format(absolute_file_path)
 
         # Trimming file prefix absolute path
         relative_file_path = absolute_file_path.strip()[file_path_prefix_len:]
