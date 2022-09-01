@@ -10,6 +10,7 @@ from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
@@ -37,7 +38,6 @@ PROPERTIES = {
         help="Git repository URL",
         default="https://fuchsia.googlesource.com/third_party/rust",
     ),
-    "branch": Property(kind=str, help="Git branch", default="refs/heads/main"),
     "revision": Property(kind=str, help="Revision", default=None),
     "package": Property(
         kind=Enum(*PACKAGES), help="Which package to build", default="rust"
@@ -71,7 +71,6 @@ PROPERTIES = {
 def RunSteps(
     api,
     repository,
-    branch,
     revision,
     package,
     builders,
@@ -123,7 +122,7 @@ def RunSteps(
             sdk_dir = cipd_dir.join("sdk")
 
     rust_dir, revision = api.git_checkout(
-        repository, fallback_ref=revision or branch, recursive=True
+        repository, fallback_ref=revision, recursive=True
     )
 
     # build rust
@@ -561,7 +560,10 @@ def GenTests(api):
         for package in ("rust",):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
                 yield (
-                    api.status_check.test("%s_%s_%s" % (package, arch, platform))
+                    api.buildbucket_util.test(
+                        "%s_%s_%s" % (package, arch, platform),
+                        repo="third_party/rust",
+                    )
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + api.properties(
@@ -577,7 +579,7 @@ def GenTests(api):
                     )
                 )
     yield (
-        api.status_check.test("rust_intel_linux_full")
+        api.buildbucket_util.test("rust_intel_linux_full", repo="third_party/rust")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.properties(
@@ -589,7 +591,7 @@ def GenTests(api):
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
     yield (
-        api.status_check.test("failing_tests")
+        api.buildbucket_util.test("failing_tests", repo="third_party/rust")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.properties(package="rust", builders=builders)
@@ -598,7 +600,7 @@ def GenTests(api):
         + api.step_data("rust test x86_64-fuchsia", retcode=1)
     )
     yield (
-        api.status_check.test("failing_target_upload")
+        api.buildbucket_util.test("failing_target_upload", repo="third_party/rust")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.properties(package="rust", builders=builders)
@@ -606,4 +608,14 @@ def GenTests(api):
             "generate target manifest file paths for x86_64-unknown-linux-gnu",
             retcode=1,
         )
+    )
+    yield (
+        api.status_check.test("manual")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.properties(
+            package="rust",
+            builders=builders,
+        )
+        + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
