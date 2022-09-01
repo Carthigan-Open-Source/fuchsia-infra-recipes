@@ -1057,7 +1057,7 @@
       "--",
       "vpython",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testResults\": [{\"testId\": \"gn_gen\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"context.textproto\": {\"contents\": \"Y2hlY2tvdXRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYSIKYnVpbGRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYS9vdXQvbm90LWRlZmF1bHQiCmFydGlmYWN0X2RpcjogIltDTEVBTlVQXS9maW50X2FydGlmYWN0c190bXBfMSIKY2hhbmdlZF9maWxlcyB7CiAgcGF0aDogImZ1Y2hzaWEvZm9vLmNjIgp9CmNoYW5nZWRfZmlsZXMgewogIHBhdGg6ICJmdWNoc2lhL2Jhci5jYyIKfQpjYWNoZV9kaXI6ICJbQ0FDSEVdIgpnb21hX2pvYl9jb3VudDogODAK\"}}}]}"
+      "{\"testResults\": [{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}]}"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {

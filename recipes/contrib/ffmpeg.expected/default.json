@@ -712,7 +712,7 @@
       "--",
       "vpython",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testResults\": [{\"testId\": \"gn_gen\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"context.textproto\": {\"contents\": \"Y2hlY2tvdXRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYSIKYnVpbGRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYS9vdXQvbm90LWRlZmF1bHQiCmFydGlmYWN0X2RpcjogIltDTEVBTlVQXS9maW50X2FydGlmYWN0c190bXBfMSIKY2FjaGVfZGlyOiAiW0NBQ0hFXSIKZ29tYV9qb2JfY291bnQ6IDgwCg==\"}}}]}"
+      "{\"testResults\": [{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/arm64|build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/arm64|build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}]}"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
@@ -1188,7 +1188,7 @@
       "--",
       "vpython",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testResults\": [{\"testId\": \"ninja\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"context.textproto\": {\"contents\": \"Y2hlY2tvdXRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYSIKYnVpbGRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYS9vdXQvbm90LWRlZmF1bHQiCmFydGlmYWN0X2RpcjogIltDTEVBTlVQXS9maW50X2FydGlmYWN0c190bXBfMSIKY2FjaGVfZGlyOiAiW0NBQ0hFXSIKZ29tYV9qb2JfY291bnQ6IDgwCg==\"}}}]}"
+      "{\"testResults\": [{\"testId\": \"ninja\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/arm64|build|ninja?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/arm64|build|ninja?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}]}"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3037,7 +3037,7 @@
       "--",
       "vpython",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testResults\": [{\"testId\": \"gn_gen\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"context.textproto\": {\"contents\": \"Y2hlY2tvdXRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYSIKYnVpbGRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYS9vdXQvbm90LWRlZmF1bHQiCmFydGlmYWN0X2RpcjogIltDTEVBTlVQXS9maW50X2FydGlmYWN0c190bXBfMSIKY2FjaGVfZGlyOiAiW0NBQ0hFXSIKZ29tYV9qb2JfY291bnQ6IDgwCg==\"}}}]}"
+      "{\"testResults\": [{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/x64|build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/x64|build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}]}"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
@@ -3357,7 +3357,7 @@
       "--",
       "vpython",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testResults\": [{\"testId\": \"ninja\", \"expected\": true, \"status\": \"PASS\", \"artifacts\": {\"context.textproto\": {\"contents\": \"Y2hlY2tvdXRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYSIKYnVpbGRfZGlyOiAiW1NUQVJUX0RJUl0vZnVjaHNpYS9vdXQvbm90LWRlZmF1bHQiCmFydGlmYWN0X2RpcjogIltDTEVBTlVQXS9maW50X2FydGlmYWN0c190bXBfMSIKY2FjaGVfZGlyOiAiW0NBQ0hFXSIKZ29tYV9qb2JfY291bnQ6IDgwCg==\"}}}]}"
+      "{\"testResults\": [{\"testId\": \"ninja\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/x64|build|ninja?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/x64|build|ninja?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}]}"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

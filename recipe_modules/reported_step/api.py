@@ -8,16 +8,19 @@ import json
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestStatus
 
+# step_name must include all parents steps separated by | (pipe), this is the
+# default for `step.name` e.g. parent|nested|step
+LOGDOG_LINK_FORMAT = (
+    "https://cr-buildbucket.appspot.com/log/{build_id}/{step_name}?log={log_name}"
+)
 
-def _logs_to_artifacts(logs):
-    """Convert the logs from step_result.presentation into a string"""
-    result = {}
-    # TODO: log can be a list of strings, not necessarily a single string.
-    # https://fxrev.dev/702632
-    for key, log in logs.items():
-        log_bytes = base64.b64encode(log.encode())
-        result[key] = {"contents": log_bytes.decode()}
-    return result
+
+def _build_summary_html(logs):
+    links_html = [
+        f'<li><a href="{value}" target="_blank">{key}</a></li>'
+        for key, value in logs.items()
+    ]
+    return "<ul>" + "\n".join(links_html) + "</ul>"
 
 
 class ReportedStepApi(recipe_api.RecipeApi):
@@ -39,6 +42,36 @@ class ReportedStepApi(recipe_api.RecipeApi):
         }
         return status_map.get(step_status, TestStatus.FAIL)
 
+    def _logs_to_links(self, step):
+        """Get the links to the logs uploaded to logdog.
+        returns a new dict with the following shape:
+        {
+            "log_name_1": "https://link_to_log_name_1.com",
+            "log_name_2": "https://link_to_log_name_2.com",
+            ...
+        }
+        """
+
+        log_links = {
+            log_name: LOGDOG_LINK_FORMAT.format(
+                build_id=self.m.buildbucket.build.id,
+                step_name=step.name,
+                log_name=log_name,
+            )
+            for log_name in step.presentation.logs.keys()
+        }
+
+        # Since stdout is not always included in the logs dict, make sure to
+        # always have it as part of the summary of the test.
+        if "stdout" not in log_links:
+            log_links["stdout"] = LOGDOG_LINK_FORMAT.format(
+                build_id=self.m.buildbucket.build.id,
+                step_name=step.name,
+                log_name="stdout",
+            )
+
+        return log_links
+
     def upload(self, test_id, step):
         step_name = f"{step.name_tokens[-1]} - upload to resultdb"
 
@@ -57,8 +90,8 @@ class ReportedStepApi(recipe_api.RecipeApi):
         test_result = {
             "testId": test_id,
             "expected": expected,
+            "summaryHtml": _build_summary_html(self._logs_to_links(step)),
             "status": TestStatus.Name(status),
-            "artifacts": _logs_to_artifacts(step.presentation.logs),
         }
 
         cmd = [
