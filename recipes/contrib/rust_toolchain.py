@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/python3",
     "fuchsia/status_check",
     "fuchsia/toolchain",
+    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -307,12 +308,13 @@ def RunSteps(
                 # Don't fail the entire build if host/target upload fails...
                 pass
 
-        api.cipd_util.upload_package(
+        upload_package(
+            api,
             "fuchsia/third_party/%s/${platform}" % package,
             pkg_dir,
-            search_tag={"git_revision": revision},
+            revision=revision,
             repository=repository,
-            metadata=[("version", version)],
+            version=version,
         )
 
         if package == "rust" and host_platform in builders:
@@ -431,13 +433,32 @@ def upload_package_from_toolchain_manifests(
         pkg_file_paths.append(build_id_file_path)
         pkg_file_paths.append(runtime_json)
 
-    api.cipd_util.upload_package(
+    upload_package(
+        api,
         pkg_name,
         pkg_dir,
         pkg_paths=pkg_file_paths,
+        revision=revision,
+        repository=repository,
+        version=version,
+    )
+
+
+def upload_package(api, pkg_name, pkg_root, revision, repository, version, **kwargs):
+    git_ref = api.buildbucket.build.input.gitiles_commit.ref
+    cipd_refs = ()
+    if git_ref == "refs/heads/main":
+        cipd_refs = ("latest",)
+    elif git_ref == "refs/heads/upstream/beta":
+        cipd_refs = ("latest_beta",)
+    api.cipd_util.upload_package(
+        pkg_name,
+        pkg_root,
         search_tag={"git_revision": revision},
         repository=repository,
-        metadata=[("version", version)],
+        metadata=[("version", version)] + ([("ref", git_ref)] if git_ref else []),
+        refs=cipd_refs,
+        **kwargs,
     )
 
 
@@ -559,25 +580,31 @@ def GenTests(api):
     for platform in ("linux", "mac"):
         for package in ("rust",):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
-                yield (
-                    api.buildbucket_util.test(
-                        "%s_%s_%s" % (package, arch, platform),
-                        repo="third_party/rust",
+                for branch in ("main", "upstream/beta"):
+                    yield (
+                        # pylint: disable=use-maxsplit-arg
+                        api.buildbucket_util.test(
+                            "%s_%s_%s_%s"
+                            % (package, arch, platform, branch.split("/")[-1]),
+                            repo="third_party/rust",
+                            git_ref="refs/heads/%s" % (branch),
+                        )
+                        + api.platform.name(platform)
+                        + api.platform.arch(arch)
+                        + api.properties(
+                            package=package,
+                            builders=builders,
+                        )
+                        + api.step_data(
+                            "generate runtime spec", stdout=api.json.output([])
+                        )
+                        + api.step_data(
+                            "generate host manifest file paths for {}-{}".format(
+                                platform, recipe_arch_to_cipd_arch[arch]
+                            ),
+                            stdout=api.raw_io.output_text("relative/file/path"),
+                        )
                     )
-                    + api.platform.name(platform)
-                    + api.platform.arch(arch)
-                    + api.properties(
-                        package=package,
-                        builders=builders,
-                    )
-                    + api.step_data("generate runtime spec", stdout=api.json.output([]))
-                    + api.step_data(
-                        "generate host manifest file paths for {}-{}".format(
-                            platform, recipe_arch_to_cipd_arch[arch]
-                        ),
-                        stdout=api.raw_io.output_text("relative/file/path"),
-                    )
-                )
     yield (
         api.buildbucket_util.test("rust_intel_linux_full", repo="third_party/rust")
         + api.platform.name("linux")

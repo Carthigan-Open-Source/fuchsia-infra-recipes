@@ -56,7 +56,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\nfuchsia/third_party/clang/${platform} integration\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} latest\n@Subdir linux\nfuchsia/third_party/sysroot/linux git_revision:db18eec0b4f14b6b16174aa2b91e016663157376\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
+      "fuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\nfuchsia/third_party/clang/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux git_revision:db18eec0b4f14b6b16174aa2b91e016663157376\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -92,12 +92,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"breakpad\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/breakpad/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"linux\": [@@@",
@@ -787,6 +781,143 @@
   },
   {
     "cmd": [],
+    "name": "ensure XCode 12b5025f"
+  },
+  {
+    "cmd": [],
+    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280",
+      "-ensure-file",
+      "infra/tools/mac_toolchain/${platform} git_revision:e9b1fe29fe21a1cd36428c43ea2aba244bd31280",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e9b\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/mac_toolchain/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
+      "install",
+      "-kind",
+      "mac",
+      "-xcode-version",
+      "12b5025f",
+      "-output-dir",
+      "[CACHE]/macos_sdk/XCode.app"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure XCode 12b5025f.install XCode 12b5025f",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "sudo",
+      "xcode-select",
+      "--switch",
+      "[CACHE]/macos_sdk/XCode.app"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure XCode 12b5025f.select XCode 12b5025f",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "setup goma"
   },
   {
@@ -983,17 +1114,46 @@
   },
   {
     "cmd": [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "--show-sdk-path"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "xcrun",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "config_toml",
       "--targets",
-      "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,wasm32-unknown-unknown",
+      "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,wasm32-unknown-unknown,x86_64-apple-darwin",
       "--clang-prefix",
       "[START_DIR]/cipd",
       "--prefix",
       "[START_DIR]/staging/rust",
       "--host-sysroot",
-      "[START_DIR]/cipd/linux",
+      "/some/xcode/path",
       "--goma-dir",
       "[CACHE]/goma/client"
     ],
@@ -1021,7 +1181,7 @@
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "environment",
       "--targets",
-      "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,wasm32-unknown-unknown",
+      "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,wasm32-unknown-unknown,x86_64-apple-darwin",
       "--source",
       "[START_DIR]/fuchsia-third_party-rust",
       "--clang-prefix",
@@ -1033,7 +1193,9 @@
       "--linux-amd64-sysroot",
       "[START_DIR]/cipd/linux",
       "--linux-arm64-sysroot",
-      "[START_DIR]/cipd/linux"
+      "[START_DIR]/cipd/linux",
+      "--darwin-sysroot",
+      "/some/xcode/path"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1538,6 +1700,27 @@
   },
   {
     "cmd": [
+      "sudo",
+      "xcode-select",
+      "--reset"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "reset XCode"
+  },
+  {
+    "cmd": [
       "python",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "runtime"
@@ -1570,8 +1753,6 @@
       "debug/.build-id",
       "--readelf",
       "[START_DIR]/cipd/bin/llvm-readelf",
-      "--dump_syms",
-      "[START_DIR]/cipd/breakpad/dump_syms/dump_syms",
       "--objcopy",
       "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
@@ -1603,7 +1784,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/build/fuchsia-build/x86_64-unknown-linux-gnu/llvm/bin/llvm-profdata",
+      "[START_DIR]/staging/build/fuchsia-build/x86_64-apple-darwin/llvm/bin/llvm-profdata",
       "[START_DIR]/staging/rust/bin"
     ],
     "infra_step": true,
@@ -1795,7 +1976,7 @@
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
-      "manifest-rust-std-aarch64-fuchsia,manifest-rust-std-x86_64-fuchsia",
+      "manifest-rust-std-x86_64-apple-darwin",
       "--pkg-dir",
       "[START_DIR]/staging/rust"
     ],
@@ -1811,7 +1992,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate target manifest file paths for fuchsia"
+    "name": "generate target manifest file paths for x86_64-apple-darwin"
   },
   {
     "cmd": [],
@@ -1819,14 +2000,14 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/fuchsia\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/x86_64-apple-darwin\"@@@"
     ]
   },
   {
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/third_party/rust/target/fuchsia",
+      "fuchsia/third_party/rust/target/x86_64-apple-darwin",
       "-tag",
       "git_revision:deadbeef",
       "-json-output",
@@ -1844,7 +2025,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/third_party/rust/target/fuchsia git_revision:deadbeef",
+    "name": "cipd.cipd search fuchsia/third_party/rust/target/x86_64-apple-darwin git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1858,7 +2039,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"lib/debug/.build-id\"}, {\"file\": \"lib/runtime.json\"}, {\"version_file\": \".versions/target.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/fuchsia\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/x86_64-apple-darwin\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -1866,117 +2047,7 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
-      "version:1.19.0-nightly",
-      "-metadata",
-      "bbid:8945511751514863184",
-      "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "version:1.19.0-nightly",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.create fuchsia/third_party/rust/target/fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/fuchsia/+/40-chars-fake-of-the-package-instance_id@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
-      "read_manifests",
-      "--manifests",
-      "manifest-rust-std-aarch64-unknown-linux-gnu",
-      "--pkg-dir",
-      "[START_DIR]/staging/rust"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate target manifest file paths for aarch64-unknown-linux-gnu"
-  },
-  {
-    "cmd": [],
-    "name": "cipd (2)",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
-      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
-      "-tag",
-      "git_revision:deadbeef",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (2).cipd search fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu git_revision:deadbeef",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
-      "-ref",
-      "latest",
-      "-tag",
-      "git_revision:deadbeef",
+      "ref:refs/heads/main",
       "-tag",
       "version:1.19.0-nightly",
       "-metadata",
@@ -1984,6 +2055,8 @@
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
       "-metadata",
+      "ref:refs/heads/main",
+      "-metadata",
       "version:1.19.0-nightly",
       "-json-output",
       "/path/to/tmp/json"
@@ -2000,241 +2073,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (2).create fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
+    "name": "cipd.create fuchsia/third_party/rust/target/x86_64-apple-darwin",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/x86_64-apple-darwin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu/+/40-chars-fake-of-the-package-instance_id@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
-      "read_manifests",
-      "--manifests",
-      "manifest-rust-std-x86_64-unknown-linux-gnu",
-      "--pkg-dir",
-      "[START_DIR]/staging/rust"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate target manifest file paths for x86_64-unknown-linux-gnu"
-  },
-  {
-    "cmd": [],
-    "name": "cipd (3)",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
-      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
-      "-tag",
-      "git_revision:deadbeef",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (3).cipd search fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu git_revision:deadbeef",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
-      "-ref",
-      "latest",
-      "-tag",
-      "git_revision:deadbeef",
-      "-tag",
-      "version:1.19.0-nightly",
-      "-metadata",
-      "bbid:8945511751514863184",
-      "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "version:1.19.0-nightly",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (3).create fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu/+/40-chars-fake-of-the-package-instance_id@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
-      "read_manifests",
-      "--manifests",
-      "manifest-rust-std-wasm32-unknown-unknown",
-      "--pkg-dir",
-      "[START_DIR]/staging/rust"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate target manifest file paths for wasm32-unknown-unknown"
-  },
-  {
-    "cmd": [],
-    "name": "cipd (4)",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
-      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/wasm32-unknown-unknown\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/third_party/rust/target/wasm32-unknown-unknown",
-      "-tag",
-      "git_revision:deadbeef",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (4).cipd search fuchsia/third_party/rust/target/wasm32-unknown-unknown git_revision:deadbeef",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/wasm32-unknown-unknown\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
-      "-ref",
-      "latest",
-      "-tag",
-      "git_revision:deadbeef",
-      "-tag",
-      "version:1.19.0-nightly",
-      "-metadata",
-      "bbid:8945511751514863184",
-      "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust",
-      "-metadata",
-      "version:1.19.0-nightly",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (4).create fuchsia/third_party/rust/target/wasm32-unknown-unknown",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/wasm32-unknown-unknown\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/wasm32-unknown-unknown/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/x86_64-apple-darwin/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -2259,22 +2108,22 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate host manifest file paths for linux-amd64"
+    "name": "generate host manifest file paths for mac-amd64"
   },
   {
     "cmd": [],
-    "name": "cipd (5)",
+    "name": "cipd (2)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/host/linux-amd64\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/host/mac-amd64\"@@@"
     ]
   },
   {
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/third_party/rust/host/linux-amd64",
+      "fuchsia/third_party/rust/host/mac-amd64",
       "-tag",
       "git_revision:deadbeef",
       "-json-output",
@@ -2292,7 +2141,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).cipd search fuchsia/third_party/rust/host/linux-amd64 git_revision:deadbeef",
+    "name": "cipd (2).cipd search fuchsia/third_party/rust/host/mac-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2306,7 +2155,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"relative/file/path\"}, {\"file\": \"bin/llvm-profdata\"}, {\"version_file\": \".versions/host.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/host/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "{\"data\": [{\"file\": \"relative/file/path\"}, {\"file\": \"bin/llvm-profdata\"}, {\"version_file\": \".versions/host.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/host/mac-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -2314,11 +2163,15 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "ref:refs/heads/main",
+      "-tag",
       "version:1.19.0-nightly",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "ref:refs/heads/main",
       "-metadata",
       "version:1.19.0-nightly",
       "-json-output",
@@ -2336,22 +2189,22 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).create fuchsia/third_party/rust/host/linux-amd64",
+    "name": "cipd (2).create fuchsia/third_party/rust/host/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/host/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/host/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/host/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/host/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "cipd (6)",
+    "name": "cipd (3)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -2380,7 +2233,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).cipd search fuchsia/third_party/rust/${platform} git_revision:deadbeef",
+    "name": "cipd (3).cipd search fuchsia/third_party/rust/${platform} git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2402,11 +2255,15 @@
       "-tag",
       "git_revision:deadbeef",
       "-tag",
+      "ref:refs/heads/main",
+      "-tag",
       "version:1.19.0-nightly",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
       "git_repository:https://fuchsia.googlesource.com/third_party/rust",
+      "-metadata",
+      "ref:refs/heads/main",
       "-metadata",
       "version:1.19.0-nightly",
       "-json-output",
@@ -2424,7 +2281,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).create fuchsia/third_party/rust/${platform}",
+    "name": "cipd (3).create fuchsia/third_party/rust/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2486,14 +2343,14 @@
       }
     },
     "name": "luci-scheduler.EmitTriggers",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"linux-x64-builder\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/build\": {\"rust_toolchain\": {\"source\": \"isolated\", \"version\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}}, \"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"rust_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", \"git_revision\": \"deadbeef\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/deadbeef\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000004500000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"mac-x64-builder\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/build\": {\"rust_toolchain\": {\"source\": \"isolated\", \"version\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}}, \"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"rust_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", \"git_revision\": \"deadbeef\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/deadbeef\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000004500000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
       "@@@STEP_LOG_LINE@input@        {@@@",
       "@@@STEP_LOG_LINE@input@            \"jobs\": [@@@",
       "@@@STEP_LOG_LINE@input@                {@@@",
-      "@@@STEP_LOG_LINE@input@                    \"job\": \"linux-x64-builder\", @@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"mac-x64-builder\", @@@",
       "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@input@                }@@@",
       "@@@STEP_LOG_LINE@input@            ], @@@",
