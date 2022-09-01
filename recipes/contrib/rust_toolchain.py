@@ -310,7 +310,7 @@ def RunSteps(
 
         upload_package(
             api,
-            "fuchsia/third_party/%s/${platform}" % package,
+            "fuchsia/third_party/{}/{}".format(package, host_platform),
             pkg_dir,
             revision=revision,
             repository=repository,
