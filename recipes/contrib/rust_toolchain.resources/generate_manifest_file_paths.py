@@ -9,9 +9,9 @@ import sys
 
 
 def get_relative_file_paths(manifest_path, pkg_dir):
+    file_path_prefix = "file:" + pkg_dir
     # +1 to remove leading '/'
-    file_path_prefix = "file:" + len(pkg_dir) + 1
-    file_path_prefix_len = len(file_path_prefix)
+    file_path_prefix_len = len(file_path_prefix) + 1
     file_set = set()
     absolute_file_paths = []
 
