@@ -210,6 +210,8 @@ def generate_env(args):
             + ["-C link-arg=--target=%s" % target, "-C link-arg=--sysroot=%s" % sysroot]
             + (["-C link-arg=-fuse-ld=lld"] if "apple" not in target else [])
         )
+        # This flag is unstable; see https://fxbug.dev/108610 for details.
+        env["CARGOFLAGS"] = "-Ztarget-applies-to-host"
 
     for key, val in list(env.items()):
         if args.eval:
