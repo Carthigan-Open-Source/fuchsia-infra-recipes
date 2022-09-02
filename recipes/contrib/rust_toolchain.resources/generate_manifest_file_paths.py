@@ -9,13 +9,14 @@ import sys
 
 
 def get_relative_file_paths(manifest_path, pkg_dir):
-    file_path_prefix = "file:" + pkg_dir
-    # +1 to remove leading '/'
-    file_path_prefix_len = len(file_path_prefix) + 1
+    file_path_prefix = "file:" + pkg_dir + "/"
+    file_path_prefix_len = len(file_path_prefix)
     file_set = set()
     absolute_file_paths = []
 
-    with open(manifest_path, "r", encoding="utf-8") as fp:
+    # Disabling pylint here. Python2 does not have encoding param.
+    # pylint: disable=unspecified-encoding
+    with open(manifest_path, "r") as fp:
         absolute_file_paths = fp.readlines()
 
     for absolute_file_path in absolute_file_paths:
