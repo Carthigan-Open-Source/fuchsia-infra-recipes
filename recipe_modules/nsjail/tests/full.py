@@ -1,0 +1,37 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+DEPS = [
+    "fuchsia/nsjail",
+    "fuchsia/status_check",
+    "recipe_engine/path",
+    "recipe_engine/raw_io",
+]
+
+
+def RunSteps(api):
+    api.nsjail.sandboxed_step(
+        "sandboxed step",
+        ["/bin/bash"],
+        env={"HOME": "$tmpdir"},
+        symlinks={"/usr/bin/bash": "/usr/bin/sh"},
+        ro_mounts=[
+            "/dev/urandom",
+            "/usr/bin/openssl",
+            "/first/level/second",
+            "/first/level",
+        ],
+        rw_mounts=[api.path["cache"].join("incremental"), api.path["cache"]],
+        use_linux_tools=True,
+        use_luci_git=True,
+        ok_ret="any",
+        timeout=60,
+    )
+
+
+def GenTests(api):
+    yield api.status_check.test("default") + api.step_data(
+        "find all git binaries",
+        stdout=api.raw_io.output_text("/b/s/w/ir/cipd_bin_packages/bin/git"),
+    )

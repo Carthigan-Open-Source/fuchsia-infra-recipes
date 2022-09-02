@@ -1,0 +1,257 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from recipe_engine import recipe_api
+
+
+class NsjailCmdBuilder:
+    """NsjailCmdBuilder builds a command to run an nsjail sandbox."""
+
+    def __init__(self, api, bin_path):
+        self._api = api
+
+        self._path = None
+        self._bin_path = bin_path
+        self._ro_mounts = []
+        self._rw_mounts = []
+        self._symlinks = {}
+        self._env = {}
+
+    def _prepend_to_path(self, val):
+        if self._path:
+            self._path = "%s:%s" % (val, self._path)
+        else:
+            self._path = val
+
+    def build(self, subcmd):
+        """
+        Build an nsjail command that wraps the given subcmd.
+
+        Args:
+            subcmd (str): The subcommand to run inside the sandbox.
+
+        Returns: A command, which takes the form list[str].
+        """
+        cmd = [
+            self._bin_path,
+            # Disable some of the lesser used namespaces.
+            "--disable_clone_newipc",
+            "--disable_clone_newuts",
+            "--disable_clone_newcgroup",
+            # We set resource limits to the system soft limits.
+            # Ideally, we would be a bit more restrictive than this, but it is
+            # unlikely that callers would be able to provide realistic values,
+            # so we go with the system soft limits.
+            "--rlimit_as",
+            "soft",
+            "--rlimit_fsize",
+            "soft",
+            "--rlimit_nofile",
+            "soft",
+            "--rlimit_nproc",
+            "soft",
+            "--rlimit_cpu",
+            "soft",
+        ]
+
+        # Initialize the PATH variable.
+        self._env["PATH"] = self._path
+
+        # Create a tmpdir for use by this sandbox.
+        # Ideally, we would just use a tmpfs, but nsjail limits the size of
+        # a tmpfs mount to ~16MB, and we write far more than that to the
+        # directory.
+        tmp = self._api.path.mkdtemp("tmp")
+        cmd.extend(["--bindmount", "%s:/tmp" % tmp])
+        self._env["TMPDIR"] = "/tmp"
+
+        # We sort mounts to make sure that we mount parent directories before
+        # mounting their children.
+        for m in sorted(self._ro_mounts):
+            cmd.extend(["--bindmount_ro", m])
+
+        for m in sorted(self._rw_mounts):
+            cmd.extend(["--bindmount", m])
+
+        # We sort the dictionaries to maintain stable ordering.
+        for k in sorted(self._symlinks.keys()):
+            cmd.extend(["--symlink", "%s:%s" % (k, self._symlinks[k])])
+
+        for k in sorted(self._env.keys()):
+            v = self._env[k]
+            v = v.replace("$tmpdir", "/tmp")
+            cmd.extend(["--env", "%s=%s" % (k, v)])
+
+        cmd.append("--")
+        cmd.extend(subcmd)
+        return cmd
+
+    def add_ro_mounts(self, mounts):
+        """
+        Adds a set of read-only mounts to the sandbox.
+
+        Args:
+            mounts (list[str]): A list of paths to mount read-only.
+        """
+        self._ro_mounts.extend(mounts)
+
+    def add_rw_mounts(self, mounts):
+        """
+        Adds a set of read-write mounts to the sandbox.
+
+        Args:
+            mounts (list[str]): A list of paths to mount read-write.
+        """
+        self._rw_mounts.extend(mounts)
+
+    def add_env_vars(self, env_vars):
+        """
+        Adds a set of environment variables to add to the sandbox.
+
+        Args:
+            env_vars (dict{str: str}): A map of key:value pairs.
+        """
+        self._env.update(env_vars)
+
+    def add_symlinks(self, symlinks):
+        """
+        Adds a set of symlinks to add to the sandbox.
+
+        Args:
+            symlinks (dict{str: str}): A map of target:link_name pairs to
+                symlink in the sandbox.
+        """
+        self._symlinks.update(symlinks)
+
+    def add_luci_git(self):
+        """
+        Adds the paths containing the git wrapper and git binary provisioned
+        by LUCI environments to the sandbox.
+        """
+        s = self._api.step(
+            "find all git binaries",
+            ["which", "-a", "git"],
+            stdout=self._api.raw_io.output_text(),
+        )
+        paths = s.stdout.strip().split("\n")
+        # Only mount if this is not system git.
+        paths = [
+            p
+            for p in paths
+            if p and not p.startswith("/usr/bin") and not p.startswith("/bin")
+        ]
+        self.add_ro_mounts(paths)
+        for p in paths:
+            self._prepend_to_path(p)
+
+    def add_linux_tools(self):
+        """
+        Adds a set of linux tools we expect most programs in infra to use.
+        """
+        tools = [
+            "/bin/bash",
+            "/usr/bin/awk",
+            "/usr/bin/basename",
+            "/usr/bin/cat",
+            "/usr/bin/chmod",
+            "/usr/bin/cmp",
+            "/usr/bin/comm",
+            "/usr/bin/cp",
+            "/usr/bin/cut",
+            "/usr/bin/diff",
+            "/usr/bin/dirname",
+            "/usr/bin/egrep",
+            "/usr/bin/env",
+            "/usr/bin/expr",
+            "/usr/bin/find",
+            "/usr/bin/grep",
+            "/usr/bin/gzip",
+            "/usr/bin/head",
+            "/usr/bin/ldd",
+            "/usr/bin/ls",
+            "/usr/bin/mkdir",
+            "/usr/bin/mktemp",
+            "/usr/bin/readlink",
+            "/usr/bin/rm",
+            "/usr/bin/sed",
+            "/usr/bin/sort",
+            "/usr/bin/tail",
+            "/usr/bin/tar",
+            "/usr/bin/tee",
+            "/usr/bin/touch",
+            "/usr/bin/tr",
+            "/usr/bin/uname",
+            "/usr/bin/wc",
+            "/usr/bin/which",
+            # These are required for bash to work.
+            "/lib",
+            "/lib64",
+        ]
+        self.add_ro_mounts(tools)
+
+        # Add these tools to PATH.
+        self._prepend_to_path("/bin")
+        self._prepend_to_path("/usr/bin")
+
+
+class NsjailApi(recipe_api.RecipeApi):
+    """NsjailApi allows callers to run steps in lightweight sandboxes."""
+
+    @property
+    def _nsjail_tool(self):
+        """Fetch and provision nsjail from CIPD."""
+        return self.m.ensure_tool("nsjail", self.resource("tool_manifest.json"))
+
+    def sandboxed_step(
+        self,
+        step_name,
+        cmd,
+        env=None,
+        symlinks=None,
+        ro_mounts=None,
+        rw_mounts=None,
+        use_linux_tools=False,
+        use_luci_git=False,
+        **kwargs,
+    ):
+        """
+        Constructs and returns a step that runs the given cmd in a sandbox.
+
+        Args:
+            step_name (str): The name of the step.
+            cmd (list[str]): The command to run inside the sandbox.
+            env (dict{str: str}): A map of key:value pairs to add to the env.
+            symlinks (dict{str: str}): A map of target:link_name pairs to add
+                to the sandbox.
+            ro_mounts (list[str]): A list of read-only mounts.
+            rw_mounts (list[str]): A list of read-write mounts.
+            use_linux_tools (bool): Whether to mount a canonical set of linux
+                system tools.
+            use_luci_git (bool): Whether to mount the git wrapper provisioned
+                by LUCI.
+            ok_ret (str): Allowed return codes from the step.
+            timeout (int): The timeout for the step.
+            **kwargs (dict): Passed through as kwargs to step.
+
+        Returns: A step that runs the given cmd inside an Nsjail sandbox.
+        """
+        b = NsjailCmdBuilder(self.m, self._nsjail_tool)
+        if env:
+            b.add_env_vars(env)
+        if symlinks:
+            b.add_symlinks(symlinks)
+        if ro_mounts:
+            b.add_ro_mounts(ro_mounts)
+        if rw_mounts:
+            b.add_rw_mounts(rw_mounts)
+        if use_linux_tools:
+            b.add_linux_tools()
+        if use_luci_git:
+            b.add_luci_git()
+        sandboxed_cmd = b.build(cmd)
+        return self.m.step(
+            step_name,
+            sandboxed_cmd,
+            **kwargs,
+        )
