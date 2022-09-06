@@ -48,6 +48,7 @@ TARGETS = TARGET_TO_ARCH.keys()
 
 LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
 ZLIB_GIT = "https://fuchsia.googlesource.com/third_party/zlib"
+ZSTD_GIT = "https://fuchsia.googlesource.com/third_party/zstd"
 BORINGSSL_GIT = "https://boringssl.googlesource.com/boringssl"
 CURL_GIT = "https://fuchsia.googlesource.com/third_party/curl"
 YASM_GIT = "https://fuchsia.googlesource.com/third_party/yasm"
@@ -134,6 +135,40 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
                 "install",
                 [cipd_dir.join("ninja"), "install"],
             )
+
+
+def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    zstd_dir = api.path["start_dir"].join("zstd")
+    src_dir = zstd_dir.join("src")
+    checkout_source(api, ZSTD_GIT, "refs/tags/v1.5.2", src_dir, manifest)
+    build_dir = zstd_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    with api.context(cwd=build_dir):
+        api.step(
+            "configure",
+            [cipd_dir.join("bin", "cmake")]
+            + [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DCMAKE_INSTALL_PREFIX=%s" % destdir,
+                "-DZSTD_BUILD_SHARED=OFF",
+            ]
+            + [
+                formatted
+                for formatted in (
+                    slashes(api, option.format(**arguments)) for option in options
+                )
+                if not formatted.startswith("-DCMAKE_INSTALL_PREFIX=")
+            ]
+            + [src_dir.join("build", "cmake")],
+        )
+        api.step(
+            "build",
+            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+        )
+        api.step(
+            "install",
+            [cipd_dir.join("ninja"), "install"],
+        )
 
 
 @contextlib.contextmanager
@@ -892,6 +927,30 @@ def RunSteps(
                 ),
             ]
 
+        with api.step.nest("zstd"):
+            zstd_install_dir = staging_dir.join("zstd_install_prefix")
+            api.file.ensure_directory("create zstd_install_dir", zstd_install_dir)
+            build_zstd(
+                api,
+                options
+                + platform_options
+                + [
+                    # TODO: once we upgrade to CMake 3.20, we can use
+                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
+                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    for lang in ["C", "CXX", "ASM"]
+                ]
+                + [
+                    # TODO: once we no longer build libLTO, we can drop this
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                ],
+                arguments,
+                zstd_install_dir,
+                ninja_jobs,
+                cipd_dir,
+                manifest,
+            )
+
         with api.step.nest("libxml2"):
             libxml2_install_dir = staging_dir.join("libxml2_install")
             api.file.ensure_directory("create libxml2_install_dir", libxml2_install_dir)
@@ -1023,6 +1082,9 @@ def RunSteps(
                 % zlib_install_dir.join(
                     "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
                 ),
+                "-D{BOOTSTRAP_}LLVM_ENABLE_ZSTD=FORCE_ON",
+                "-D{BOOTSTRAP_}zstd_DIR=%s"
+                % zstd_install_dir.join("lib", "cmake", "zstd"),
                 "-D{BOOTSTRAP_}LLVM_ENABLE_LIBXML2=FORCE_ON",
                 # Note that the LibXml2 spelling has to match the spelling used in
                 # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
