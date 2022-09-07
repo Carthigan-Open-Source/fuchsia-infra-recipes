@@ -54,7 +54,7 @@ class ReportedStepApi(recipe_api.RecipeApi):
 
         log_links = {
             log_name: LOGDOG_LINK_FORMAT.format(
-                build_id=self.m.buildbucket.build.id,
+                build_id=self.m.buildbucket_util.id,
                 step_name=step.name,
                 log_name=log_name,
             )
@@ -65,7 +65,7 @@ class ReportedStepApi(recipe_api.RecipeApi):
         # always have it as part of the summary of the test.
         if "stdout" not in log_links:
             log_links["stdout"] = LOGDOG_LINK_FORMAT.format(
-                build_id=self.m.buildbucket.build.id,
+                build_id=self.m.buildbucket_util.id,
                 step_name=step.name,
                 log_name="stdout",
             )
