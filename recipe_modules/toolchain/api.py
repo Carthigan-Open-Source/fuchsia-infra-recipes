@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import collections
+
 from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_api
@@ -100,7 +102,8 @@ class ToolchainApi(recipe_api.RecipeApi):
             gitiles_repository (str): URL of the gitiles repository for this toolchain.
             gitiles_revision (str): Hash of the toolchain commit in the gitiles repository.
             digest (str): Digest of the CAS upload of the toolchain build.
-            builders ([str]): List of builders to schedule.
+            builders ([str]): List of builders to schedule, optionally prefixed
+                with '<project>/'.
         Optional args:
             gitiles_ref (str): Git ref of the toolchain. Default "refs/heads/main".
             git_repository_info (str): String to publish under the
@@ -127,34 +130,47 @@ class ToolchainApi(recipe_api.RecipeApi):
         if git_revision_info is None:
             git_revision_info = gitiles_revision
 
-        self.m.scheduler.emit_trigger(
-            self.m.scheduler.BuildbucketTrigger(
-                properties={
-                    toolchain_name: {
-                        # Purely for informational purposes; not consumed by
-                        # any recipe or recipe module.
-                        "git_repository": git_repository_info,
-                        "git_revision": git_revision_info,
-                    },
-                    "$fuchsia/build": {
-                        toolchain_name: {"source": "isolated", "version": digest}
-                    },
-                    "$fuchsia/checkout": {
-                        "gitiles_commit": jsonpb.MessageToDict(
-                            common_pb2.GitilesCommit(
-                                host=fuchsia_host,
-                                project=fuchsia_project,
-                                id=fuchsia_rev,
+        current_project = self.m.buildbucket.build.builder.project
+
+        builders_by_project = collections.defaultdict(list)
+        for builder in builders:
+            parts = builder.split("/")
+            if len(parts) == 1:
+                builders_by_project[current_project].append(parts[0])
+            elif len(parts) == 2:
+                builders_by_project[parts[0]].append(parts[1])
+            else:  # pragma: no cover
+                raise ValueError(f"bad builder string: {builder!r}")
+
+        for project in builders_by_project:
+            self.m.scheduler.emit_trigger(
+                self.m.scheduler.BuildbucketTrigger(
+                    properties={
+                        toolchain_name: {
+                            # Purely for informational purposes; not consumed by
+                            # any recipe or recipe module.
+                            "git_repository": git_repository_info,
+                            "git_revision": git_revision_info,
+                        },
+                        "$fuchsia/build": {
+                            toolchain_name: {"source": "isolated", "version": digest}
+                        },
+                        "$fuchsia/checkout": {
+                            "gitiles_commit": jsonpb.MessageToDict(
+                                common_pb2.GitilesCommit(
+                                    host=fuchsia_host,
+                                    project=fuchsia_project,
+                                    id=fuchsia_rev,
+                                )
                             )
-                        )
+                        },
                     },
-                },
-                tags={
-                    "buildset": "commit/gitiles/%s/+/%s"
-                    % (gitiles_repository.split("://")[1], gitiles_revision),
-                    "gitiles_ref": gitiles_ref,
-                },
-            ),
-            project=self.m.buildbucket.build.builder.project,
-            jobs=builders,
-        )
+                    tags={
+                        "buildset": "commit/gitiles/%s/+/%s"
+                        % (gitiles_repository.split("://")[1], gitiles_revision),
+                        "gitiles_ref": gitiles_ref,
+                    },
+                ),
+                project=project,
+                jobs=builders_by_project[project],
+            )
