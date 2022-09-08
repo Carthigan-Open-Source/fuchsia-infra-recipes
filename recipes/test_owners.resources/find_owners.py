@@ -142,8 +142,17 @@ def load_owners(owners_file):
                     )
                 else:
                     path = os.path.join(os.getcwd(), *included_file_parts)
-                included_owners, _ = load_owners(path)
-                owners.extend(included_owners)
+                try:
+                    included_owners, _ = load_owners(path)
+                except FileNotFoundError:
+                    # Ignore include statements that reference nonexistent
+                    # files. Ideally such invalid includes would be prevented by
+                    # presubmit checks, but until that's possible the
+                    # test-owners builder shouldn't fall over when such a
+                    # breakage is introduced.
+                    pass
+                else:
+                    owners.extend(included_owners)
             if OWNER_REGEX.match(line):
                 owners.append(line)
     return owners, bug_components
@@ -153,24 +162,60 @@ def load_owners(owners_file):
 class TestLoadOwners(unittest.TestCase):
     def setUp(self):
         self.tempdir = tempfile.TemporaryDirectory("find_owners_tests")
+        os.chdir(self.tempdir.name)
+
+    def _write_file(self, path, lines):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write("\n".join(lines))
 
     def test_basic_file(self):
         path = os.path.join(self.tempdir.name, "OWNERS")
-        with open(path, "w") as f:
-            f.write(
-                "\n".join(
-                    [
-                        "foo@example.com",
-                        "",
-                        "# component: C1, C2,C3",
-                        "# COMPONENT: Base>C4",
-                        "bar@example.com",
-                    ]
-                )
-            )
+        self._write_file(
+            path,
+            [
+                "foo@example.com",
+                "",
+                "# component: C1, C2,C3",
+                "# COMPONENT: Base>C4",
+                "bar@example.com",
+            ],
+        )
         owners, bug_components = load_owners(path)
         self.assertEqual(owners, ["foo@example.com", "bar@example.com"])
         self.assertEqual(bug_components, ["C1", "C2", "C3", "Base>C4"])
+
+    def test_include(self):
+        path = os.path.join(self.tempdir.name, "OWNERS")
+        self._write_file(
+            path,
+            [
+                "include /foo/OWNERS",
+                "bar@example.com",
+            ],
+        )
+        self._write_file(
+            os.path.join(self.tempdir.name, "foo", "OWNERS"),
+            [
+                "included@example.com",
+            ],
+        )
+        owners, bug_components = load_owners(path)
+        self.assertEqual(owners, ["included@example.com", "bar@example.com"])
+        self.assertEqual(bug_components, [])
+
+    def test_invalid_include(self):
+        path = os.path.join(self.tempdir.name, "OWNERS")
+        self._write_file(
+            path,
+            [
+                "include /does-not-exist/OWNERS",
+                "bar@example.com",
+            ],
+        )
+        owners, bug_components = load_owners(path)
+        self.assertEqual(owners, ["bar@example.com"])
+        self.assertEqual(bug_components, [])
 
     def tearDown(self):
         self.tempdir.cleanup()
