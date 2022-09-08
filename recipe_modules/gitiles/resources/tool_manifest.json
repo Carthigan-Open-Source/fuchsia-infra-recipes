@@ -1,4 +1,4 @@
 {
   "path": "infra/tools/luci/gitiles/${platform}",
-  "version": "git_revision:e71b07162fb1593f8bfba873ffe1174e1f24c88c"
+  "version": "git_revision:f4d33857b83ff401f70d3f7b5545bffec9ff7b98"
 }
