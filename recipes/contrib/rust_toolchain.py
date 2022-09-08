@@ -154,14 +154,12 @@ def RunSteps(
         else:  # pragma: no cover
             assert False, "unsupported platform"
 
-        targets = [
-            "x86_64-unknown-linux-gnu",
-            "aarch64-unknown-linux-gnu",
-            "wasm32-unknown-unknown",
-        ]
-        if api.platform.is_mac:
-            targets.append("x86_64-apple-darwin")
-
+        # We use generate_config's default target list, which is all the targets
+        # needed for a Fuchsia build on the current host platform. We don't
+        # actually upload all of them, so some are just there to make sure they
+        # keep building (important for toolchain dev workflows and especially
+        # for Fuchsia targets). But each target std only adds about 90s-120s to
+        # the build, depending on the machine, so it's not that expensive.
         config_file = "config.toml"
         api.step(
             "generate config.toml",
@@ -169,8 +167,6 @@ def RunSteps(
                 "python",
                 api.resource("generate_config.py"),
                 "config_toml",
-                "--targets",
-                ",".join(targets),
                 "--clang-prefix",
                 cipd_dir,
                 "--prefix",
@@ -190,8 +186,6 @@ def RunSteps(
                 "python",
                 api.resource("generate_config.py"),
                 "environment",
-                "--targets",
-                ",".join(targets),
                 "--source",
                 rust_dir,
                 "--clang-prefix",
