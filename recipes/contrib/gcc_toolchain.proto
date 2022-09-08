@@ -7,6 +7,6 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.gcc_toolchain;
 
 message InputProperties {
-  // List of builders to trigger.
+  // List of builders to trigger. Format: "<project>/<trigger name>".
   repeated string builders = 1;
 }

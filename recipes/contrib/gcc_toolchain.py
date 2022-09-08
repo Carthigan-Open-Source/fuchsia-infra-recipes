@@ -507,7 +507,9 @@ def GenTests(api):
             + api.platform.name(platform)
             + api.platform.arch(arch)
             + api.platform.bits(64)
-            + api.properties(InputProperties(builders=["foo-arm64", "foo-x64"]))
+            + api.properties(
+                InputProperties(builders=["fuchsia/foo-arm64", "fuchsia/foo-x64"])
+            )
         )
         if bucket == "ci" and not fail and platform == "linux" and arch == "intel":
             result += api.git.get_remote_branch_head("git ls-remote", "b" * 40)

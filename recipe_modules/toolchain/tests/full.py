@@ -68,7 +68,7 @@ def RunSteps(api):
         gitiles_repository="https://fuchsia.googlesource.com/third_party/llvm-project",
         gitiles_revision="65577e6e78b89123aeea2699fa67ac5a09318207",
         digest="527ffd078a64dfa3f93909ba9f8dd8d71617897a/123",
-        builders=["clang_toolchain-arm64", "other_project/clang_toolchain-x64"],
+        builders=["fuchsia/clang_toolchain-arm64", "other_project/clang_toolchain-x64"],
     )
 
 

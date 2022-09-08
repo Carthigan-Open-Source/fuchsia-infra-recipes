@@ -44,7 +44,11 @@ PROPERTIES = {
         kind=Enum(*PACKAGES), help="Which package to build", default="rust"
     ),
     "builders": Property(
-        kind=dict, help="Mapping from platform name to list of builders to trigger"
+        kind=dict,
+        help=(
+            "Mapping from platform name to list of builders to trigger "
+            "(Format: '<project>/<trigger name>')"
+        ),
     ),
     "test_suites": Property(
         kind=list,
@@ -568,8 +572,8 @@ def run_tests(
 
 def GenTests(api):
     builders = {
-        "linux-amd64": ["linux-x64-builder"],
-        "mac-amd64": ["mac-x64-builder"],
+        "linux-amd64": ["fuchsia/linux-x64-builder"],
+        "mac-amd64": ["fuchsia/mac-x64-builder"],
     }
 
     recipe_arch_to_cipd_arch = {

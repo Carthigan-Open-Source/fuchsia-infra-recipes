@@ -90,7 +90,10 @@ PROPERTIES = {
     ),
     "builders": Property(
         kind=dict,
-        help="Mapping from platform name to list of builders to trigger",
+        help=(
+            "Mapping from platform name to list of builders to trigger "
+            "(Format: '<project>/<trigger name>')"
+        ),
         default=None,
     ),
     "tot_builders": Property(
@@ -1373,11 +1376,11 @@ def RunSteps(
 
 def GenTests(api):
     builders = {
-        "linux-amd64": ["linux-x64-builder"],
-        "mac-amd64": ["mac-x64-builder"],
+        "linux-amd64": ["fuchsia/linux-x64-builder"],
+        "mac-amd64": ["fuchsia/mac-x64-builder"],
     }
     tot_builders = {
-        "linux-amd64": ["linux-x64-builder-tot"],
+        "linux-amd64": ["fuchsia/linux-x64-builder-tot"],
     }
     for os in ("linux", "mac"):
         yield (

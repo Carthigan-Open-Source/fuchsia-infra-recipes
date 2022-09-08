@@ -114,7 +114,7 @@
       }
     },
     "name": "luci-scheduler.EmitTriggers",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"clang_toolchain-arm64\", \"project\": \"project\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/build\": {\"clang_toolchain\": {\"source\": \"isolated\", \"version\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\"}}, \"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000001500000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"clang_toolchain-arm64\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/build\": {\"clang_toolchain\": {\"source\": \"isolated\", \"version\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\"}}, \"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\"}}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000001500000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -122,7 +122,7 @@
       "@@@STEP_LOG_LINE@input@            \"jobs\": [@@@",
       "@@@STEP_LOG_LINE@input@                {@@@",
       "@@@STEP_LOG_LINE@input@                    \"job\": \"clang_toolchain-arm64\", @@@",
-      "@@@STEP_LOG_LINE@input@                    \"project\": \"project\"@@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@input@                }@@@",
       "@@@STEP_LOG_LINE@input@            ], @@@",
       "@@@STEP_LOG_LINE@input@            \"trigger\": {@@@",

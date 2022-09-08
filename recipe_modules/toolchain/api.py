@@ -133,14 +133,9 @@ class ToolchainApi(recipe_api.RecipeApi):
         current_project = self.m.buildbucket.build.builder.project
 
         builders_by_project = collections.defaultdict(list)
-        for builder in builders:
-            parts = builder.split("/")
-            if len(parts) == 1:
-                builders_by_project[current_project].append(parts[0])
-            elif len(parts) == 2:
-                builders_by_project[parts[0]].append(parts[1])
-            else:  # pragma: no cover
-                raise ValueError(f"bad builder string: {builder!r}")
+        for project_builder in builders:
+            project, builder = project_builder.split("/")
+            builders_by_project[project].append(builder)
 
         for project in builders_by_project:
             self.m.scheduler.emit_trigger(
