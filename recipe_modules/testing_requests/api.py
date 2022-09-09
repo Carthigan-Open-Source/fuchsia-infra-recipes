@@ -142,7 +142,14 @@ class TaskRequester:
         is_gce_type = shard.device_type == "GCE"
         # TODO(rudymathu): Eventually we may want to distribute nsjail to ARM64
         # bots, but we don't have an nsjail build on ARM set up yet.
-        if is_linux and not is_gce_type and test_bot_cpu == "x64":
+        # We also may want to eventually support doing this on device shards,
+        # but our on-device testing infrastructure doesn't support nsjail
+        # sandboxing yet.
+        if (
+            (is_emu_type or not shard.device_type)
+            and test_bot_cpu == "x64"
+            and is_linux
+        ):
             cmd.extend(
                 [
                     "-nsjail",
