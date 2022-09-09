@@ -5293,6 +5293,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5330,6 +5331,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5364,6 +5366,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5415,6 +5418,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5466,6 +5470,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5506,6 +5511,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5553,6 +5559,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5607,6 +5614,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5658,6 +5666,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5698,6 +5707,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5751,6 +5761,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5794,6 +5805,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5827,6 +5839,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/staging/llvm_install"
     },
@@ -5864,6 +5877,7 @@
       "/path/to/tmp/"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5905,6 +5919,7 @@
       "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -5967,6 +5982,7 @@
       "-"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -6011,6 +6027,7 @@
       "/path/to/tmp/"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -6058,6 +6075,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -6097,6 +6115,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -6147,6 +6166,7 @@
       "[START_DIR]/staging/llvm_install:."
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -6185,6 +6205,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -6220,6 +6241,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {
@@ -6267,6 +6289,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": ""
     },
     "env_prefixes": {

@@ -7221,6 +7221,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7269,6 +7270,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7314,6 +7316,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7376,6 +7379,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7438,6 +7442,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7489,6 +7494,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7547,6 +7553,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7602,6 +7609,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7647,6 +7655,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7709,6 +7718,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7771,6 +7781,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7822,6 +7833,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7886,6 +7898,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7941,6 +7954,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -7986,6 +8000,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/staging/llvm_install",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
@@ -8034,6 +8049,7 @@
       "/path/to/tmp/"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8088,6 +8104,7 @@
       "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8161,6 +8178,7 @@
       "-"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8216,6 +8234,7 @@
       "/path/to/tmp/"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8274,6 +8293,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8324,6 +8344,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8385,6 +8406,7 @@
       "[START_DIR]/staging/llvm_install:."
     ],
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8435,6 +8457,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8481,6 +8504,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",
@@ -8539,6 +8563,7 @@
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
       "RBE_instance": "fake_rbe_instance",

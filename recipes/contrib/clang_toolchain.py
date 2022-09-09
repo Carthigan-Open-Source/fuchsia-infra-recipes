@@ -26,6 +26,7 @@ DEPS = [
     "fuchsia/python3",
     "fuchsia/rbe",
     "fuchsia/status_check",
+    "fuchsia/tar",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
@@ -433,6 +434,40 @@ def extract_trace_filename(api, build_dir, trace):
     relative_path = str(api.path.relpath(trace, build_dir))
     relative_path = relative_path.replace(api.path.sep, "_")
     return relative_path
+
+
+def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
+    with api.step.nest("upload crash reproducer"), api.context(infra_steps=True):
+        temp = api.path.mkdtemp("reproducers")
+        reproducers = api.file.glob_paths(
+            "find reproducers",
+            crashreports_dir,
+            "*.sh",
+            test_data=(crashreports_dir.join("foo.sh"),),
+        )
+        for reproducer in reproducers:
+            base = api.path.splitext(api.path.basename(reproducer))[0]
+            files = api.file.glob_paths(
+                "find %s files" % base,
+                crashreports_dir,
+                base + ".*",
+                test_data=(
+                    crashreports_dir.join("foo.sh"),
+                    crashreports_dir.join("foo.cpp"),
+                ),
+            )
+            tgz_basename = "%s.tar.gz" % base
+            tgz_path = temp.join(tgz_basename)
+            archive = api.tar.create(tgz_path, compression="gzip")
+            for f in files:
+                archive.add(f, crashreports_dir)
+            archive.tar("create %s" % tgz_basename)
+            api.gsutil.upload_namespaced_file(
+                source=tgz_path,
+                bucket=gcs_bucket,
+                subpath=tgz_basename,
+                namespace=build_id,
+            )
 
 
 def upload_build_traces(
@@ -1241,7 +1276,12 @@ def RunSteps(
                 ]
             )
 
-        env = {"CLANG_MODULE_CACHE_PATH": ""}
+        # Directory name for storing clang reproducers during clang build
+        crash_report_dir = build_dir.join("clang-crashreports")
+        env = {
+            "CLANG_MODULE_CACHE_PATH": "",
+            "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
+        }
 
         with api.step.nest("clang"), api.context(
             cwd=build_dir,
@@ -1266,17 +1306,25 @@ def RunSteps(
                 "read CMakeError.log", build_dir.join("CMakeFiles", "CMakeError.log")
             )
 
-            # Build the full (two-stage) distribution.
-            api.step(
-                "build",
-                [
-                    cipd_dir.join("ninja"),
-                    # This only applies to the first stage, second stage is invoked by
-                    # CMake as a subprocess and will use Ninja's default.
-                    "-j%d" % ninja_jobs,
-                    "{stage2_}distribution".format(**arguments),
-                ],
-            )
+            try:
+                # Build the full (two-stage) distribution.
+                api.step(
+                    "build",
+                    [
+                        cipd_dir.join("ninja"),
+                        # This only applies to the first stage, second stage is invoked by
+                        # CMake as a subprocess and will use Ninja's default.
+                        "-j%d" % ninja_jobs,
+                        "{stage2_}distribution".format(**arguments),
+                    ],
+                )
+            except api.step.StepFailure:
+                upload_crash_reproducer(
+                    api,
+                    crash_report_dir,
+                    artifact_gcs_bucket,
+                    api.buildbucket_util.id,
+                )
 
             # Extract build traces.
             upload_build_traces(
@@ -1538,4 +1586,23 @@ def GenTests(api):
             tot_builders=tot_builders,
             use_rbe=True,
         )
+    )
+
+    yield (
+        api.status_check.test("clang_reproducer")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(
+            platform="linux-amd64",
+            enable_lto=True,
+            lto_mode="thin",
+            builders=builders,
+            tot_builders=tot_builders,
+        )
+        + api.step_data("clang.build", retcode=1)
     )
