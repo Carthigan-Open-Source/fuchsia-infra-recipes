@@ -41,22 +41,14 @@ class EnsureToolApi(recipe_api.RecipeApi):
             ),
         )
 
-    def write_tool_metadata(self, manifest_path, path, version, do_not_autoroll=False):
+    def write_tool_metadata(self, manifest_path, tool_metadata):
         """
         Write a tool metadata to a manifest.
 
         Args:
             manifest_path (Path): Path to tool manifest jsonpb to write.
-            path (str): Tool CIPD path.
-            version (str): Tool CIPD version.
-            do_not_autoroll (bool): Whether to instruct autorollers to ignore
-              the tool.
+            tool_metadata (ToolMetadata): Metadata to write.
         """
-        tool_metadata = ToolMetadata(
-            path=path,
-            version=version,
-            do_not_autoroll=do_not_autoroll,
-        )
         self.m.file.write_proto(
             "write manifest",
             manifest_path,
