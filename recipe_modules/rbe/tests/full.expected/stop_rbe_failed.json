@@ -84,7 +84,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --canonicalize_working_dir=true --exec_root= \"$@\"\n",
+      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --canonicalize_working_dir=true --exec_strategy=remote_local_fallback --exec_root= \"$@\"\n",
       "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
     ],
     "env": {
@@ -104,7 +104,7 @@
     "name": "write reclient-cxx-wrapper.sh script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --canonicalize_working_dir=true --exec_root= \"$@\"@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --canonicalize_working_dir=true --exec_strategy=remote_local_fallback --exec_root= \"$@\"@@@",
       "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
     ]
   },

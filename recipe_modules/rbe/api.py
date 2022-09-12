@@ -165,6 +165,7 @@ class RbeApi(recipe_api.RecipeApi):
             str(self._rewrapper_path),
             "--labels=type=compile,compiler=clang,lang=cpp",
             "--canonicalize_working_dir=true",
+            "--exec_strategy=remote_local_fallback",  # better diagnostics
             "--exec_root="
             + os.path.commonpath([str(start_dir), str(self.m.path["cache"])]),
         ]
