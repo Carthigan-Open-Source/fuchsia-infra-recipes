@@ -347,12 +347,12 @@ exec {wrapper} "$@"
                     ] = lines
 
     def _upload_metrics(self, working_dir):
-        if not (self.m.buildbucket.builder_name and self.m.buildbucket.build.id):
+        if not (self.m.buildbucket.builder_name and self.m.buildbucket_util.id):
             # Skip the upload if it does not have build input information.
             return
 
         bq_pb = rbe_metrics.RbeMetrics()
-        bq_pb.build_id = self.m.buildbucket.build.id
+        bq_pb.build_id = self.m.buildbucket_util.id
         bq_pb.builder_name = self.m.buildbucket.builder_name
         bq_pb.created_at.FromDatetime(self.m.time.utcnow())
         bq_pb.instance = self._instance
@@ -393,7 +393,7 @@ exec {wrapper} "$@"
             step_name="upload metrics",
             project="fuchsia-engprod-metrics-prod",
             dataset="metrics",
-            table="rbe_client_metrics",
+            table="rbe_client_metrics_v2",
             rows=[bq_json_dict],
         )
 
@@ -402,7 +402,7 @@ exec {wrapper} "$@"
         ).splitlines()
 
     def _upload_logs(self, working_dir):
-        if not (self.m.buildbucket.builder_name and self.m.buildbucket.build.id):
+        if not (self.m.buildbucket.builder_name and self.m.buildbucket_util.id):
             # Skip the upload if it does not have build input information.
             return
 
@@ -427,8 +427,7 @@ exec {wrapper} "$@"
 
         rows = [
             {
-                # Convert to str to avoid precision loss.
-                "build_id": str(self.m.buildbucket.build.id),
+                "build_id": self.m.buildbucket_util.id,
                 "log": record_to_bq_dict(record),
             }
             for record in log_dump.records
@@ -442,6 +441,6 @@ exec {wrapper} "$@"
                 step_name="upload logs batch {} ({} rows)".format(i, len(batch)),
                 project="fuchsia-engprod-metrics-prod",
                 dataset="metrics",
-                table="rbe_client_command_logs",
+                table="rbe_client_command_logs_v2",
                 rows=batch,
             )

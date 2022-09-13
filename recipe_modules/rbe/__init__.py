@@ -6,6 +6,7 @@ from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 
 DEPS = [
     "fuchsia/bqupload",
+    "fuchsia/buildbucket_util",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",

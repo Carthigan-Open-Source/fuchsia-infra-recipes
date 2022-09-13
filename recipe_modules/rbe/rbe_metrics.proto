@@ -12,7 +12,7 @@ import "go.fuchsia.dev/foundry-x/re-client/api/stats/stats.proto";
 // Next field number: 6
 message RbeMetrics {
     // Buildbucket id.
-    int64 build_id = 1;
+    string build_id = 1;
 
     // Buildbucket builder name.
     string builder_name = 2;
