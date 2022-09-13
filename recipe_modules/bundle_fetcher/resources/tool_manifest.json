@@ -1,5 +1,5 @@
 {
   "hours_between_rolls": 24,
   "path": "fuchsia/tools/bundle_fetcher/${platform}",
-  "version": "git_revision:1d0643056d6f1deaef0bc3ea557201412f8363dd"
+  "version": "git_revision:badad23905cb2a81f0f272c0f76cf1b1cf5e9aed"
 }
