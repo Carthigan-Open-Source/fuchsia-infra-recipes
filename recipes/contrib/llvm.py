@@ -39,7 +39,7 @@ PLATFORM_TO_TRIPLE = {
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
-LLVM_PROJECT_GIT = "https://fuchsia.googlesource.com/third_party/llvm-project"
+LLVM_PROJECT_GIT = "https://llvm.googlesource.com/llvm-project"
 
 # The components to build & distribute. This contains all the dependencies of zxdb, i.e.
 # LLVMAArch64Disassembler, LLVMX86Disassembler, LLVMDebugInfoDWARF and their recursive dependencies.
