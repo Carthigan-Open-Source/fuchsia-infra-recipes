@@ -70,6 +70,12 @@ def RunSteps(api, props):
     gerrit_host = api.gerrit.host_from_remote_url(source_repo)
     roll_cl_url = "http://go/roll-cl/%s" % commit.id
 
+    if props.gerrit_host_allowlist and gerrit_host not in map(
+        api.gerrit.normalize_host, props.gerrit_host_allowlist
+    ):
+        api.step.empty("gerrit host not allow-listed", step_text=gerrit_host)
+        return
+
     # Defer results because comment failures shouldn't prevent the roller from
     # commenting on the rest of the changes.
     with api.step.nest("comment successful roll"), api.step.defer_results():
@@ -133,14 +139,19 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    default_props = api.properties(max_attempts=3)
+    def properties(**kwargs):
+        defaults = {
+            "max_attempts": 3,
+            "gerrit_host_allowlist": ["https://foo-review.googlesource.com"],
+        }
+        return api.properties(**{**defaults, **kwargs})
 
     remote = "https://foo.googlesource.com/bar-project"
     gerrit_project = "https://foo-review.googlesource.com/c/bar-project"
 
     yield (
         api.buildbucket_util.test("basic")
-        + default_props
+        + properties()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -161,7 +172,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("no_reviewed_on")
-        + default_props
+        + properties()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -176,7 +187,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("no_change_ids")
-        + default_props
+        + properties()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -191,7 +202,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("different_gerrit_host")
-        + default_props
+        + properties()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -214,7 +225,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("copybara")
-        + default_props
+        + properties()
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -236,7 +247,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("no_footers")
-        + default_props
+        + properties()
         + api.gitiles.log("get commit message", "A", n=1)
     )
 
@@ -244,7 +255,7 @@ def GenTests(api):
     # comment on the second one.
     yield (
         api.buildbucket_util.test("failed_comment", status="infra_failure")
-        + api.properties(max_attempts=1)
+        + properties(max_attempts=1)
         + api.gitiles.log(
             "get commit message",
             "A",
@@ -283,4 +294,20 @@ def GenTests(api):
         + api.post_process(
             post_process.MustRun, "comment successful roll.comment on 100000b"
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("host_not_allowlisted")
+        + properties(gerrit_host_allowlist=["allowlisted-review.googlesource.com"])
+        + api.gitiles.log(
+            "get commit message",
+            "A",
+            n=1,
+            extra_footers={
+                ROLLED_REPO_FOOTER: remote,
+                ROLLED_COMMITS_FOOTER: "100000a..100000b",
+            },
+        )
+        + api.post_process(post_process.MustRun, "gerrit host not allow-listed")
+        + api.post_process(post_process.DoesNotRun, "comment successful roll")
     )

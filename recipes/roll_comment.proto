@@ -9,4 +9,7 @@ package recipes.fuchsia.roll_comment;
 message InputProperties {
   // Max attempts to retry the comment.
   int32 max_attempts = 1;
+
+  // Only comment on changes from these Gerrit hosts.
+  repeated string gerrit_host_allowlist = 2;
 }
