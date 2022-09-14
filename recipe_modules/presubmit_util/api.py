@@ -269,7 +269,15 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             )
             reqs.append(req)
         with self.m.step.nest(step_name):
-            return self.m.buildbucket.schedule(reqs, step_name="schedule")
+            return self.m.buildbucket.schedule(
+                reqs,
+                step_name="schedule",
+                # Don't propagate ResultDB data from the tryjobs. It may be
+                # useful, but it can result in a huge amount of ResultDB data if
+                # we're running many tryjobs. We also don't want to pollute our
+                # ResultDB data with data from other projects.
+                include_sub_invs=False,
+            )
 
     def _collect_tryjobs(
         self,
