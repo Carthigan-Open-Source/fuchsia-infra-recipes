@@ -32,6 +32,9 @@ PROPERTIES = {
     "revision": Property(
         kind=str, help="git revision/branch of goma server repository", default=""
     ),
+    "skip_test": Property(
+        kind=bool, help="Whether to skip Goma unit tests", default=False
+    ),
     "dry_run": Property(
         kind=bool, help="Whether to upload goma client to CIPD.", default=False
     ),
@@ -57,7 +60,7 @@ flags.update({'GOMA_SERVER_HOST': 'clients5.google.com'})
 """
 
 
-def RunSteps(api, repository, revision, dry_run):
+def RunSteps(api, repository, revision, skip_test, dry_run):
     if not revision:
         gitiles_commit = api.buildbucket.build_input.gitiles_commit
         if (
@@ -143,9 +146,7 @@ def RunSteps(api, repository, revision, dry_run):
                 api.step("ninja", [ninja_path, "-C", build_dir])
 
         # Run basic tests
-        # TODO(fxbug.dev/88199): Re-enable the unit test step on Windows
-        # after the symlink permission issue is resolved.
-        if not api.platform.is_win:
+        if not skip_test:
             api.python3(
                 "tests",
                 [
