@@ -431,15 +431,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build.gn gen - upload to resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
-      "@@@STEP_EXCEPTION@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython3",
       "-u",
@@ -470,6 +461,15 @@
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"use_goma\": true@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.gn gen - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -766,15 +766,6 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ninja - upload to resultdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
-      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -1254,6 +1245,15 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_log_path\": \"/tmp/ninja_log.txt\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ninja - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
