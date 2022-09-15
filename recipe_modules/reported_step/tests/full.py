@@ -30,15 +30,6 @@ def RunSteps(api):
     finally:
         api.reported_step.upload("raising_step_id", step)
 
-    step = api.step("preparing step", ["echo", "reported_step_test"])
-    prepared_step = api.reported_step.prepare_step("prepared_step", step)
-
-    prepared_step.add_log("specific_log")
-    prepared_step.add_artifact("string_artifact", "this is the content")
-    prepared_step.add_artifact("list_artifact", ["this", "is", "a", "list", "artifact"])
-
-    prepared_step.upload()
-
 
 def GenTests(api):
     luci_context = api.context.luci_context(

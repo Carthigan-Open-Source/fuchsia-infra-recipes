@@ -88,48 +88,6 @@
     "name": "raising step - upload to resultdb"
   },
   {
-    "cmd": [
-      "echo",
-      "reported_step_test"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "proj:realm"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/inv",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "preparing step"
-  },
-  {
-    "cmd": [
-      "rdb",
-      "stream",
-      "--",
-      "vpython",
-      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testResults\": [{\"testId\": \"prepared_step\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/preparing step?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/preparing step?log=specific_log\\\" target=\\\"_blank\\\">specific_log</a></li></ul>\", \"status\": \"PASS\", \"artifacts\": {\"string_artifact\": {\"contents\": \"dGhpcyBpcyB0aGUgY29udGVudA==\"}, \"list_artifact\": {\"contents\": \"dGhpcwppcwphCmxpc3QKYXJ0aWZhY3Q=\"}}}]}"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "proj:realm"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/inv",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "preparing step - upload to resultdb"
-  },
-  {
     "name": "$result"
   }
 ]

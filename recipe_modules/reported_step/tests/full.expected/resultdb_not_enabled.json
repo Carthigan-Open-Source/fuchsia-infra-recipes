@@ -34,21 +34,6 @@
     ]
   },
   {
-    "cmd": [
-      "echo",
-      "reported_step_test"
-    ],
-    "name": "preparing step"
-  },
-  {
-    "cmd": [],
-    "name": "preparing step - upload to resultdb",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
-      "@@@STEP_EXCEPTION@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]

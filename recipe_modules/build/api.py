@@ -733,7 +733,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 context,
             )
 
-            prepared_step = self.m.reported_step.prepare_step("gn_gen", step)
+            self.m.reported_step.upload("gn_gen", step)
 
             # Artifacts should be produced even if some `fint set` steps
             # failed, as the artifacts may contain useful logs.
@@ -761,11 +761,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # Log the full failure summary so the entire text is visible even if
             # it's truncated in the summary markdown.
             if artifacts.failure_summary and presentation:
-                summary = artifacts.failure_summary.splitlines()
-                presentation.logs[FAILURE_SUMMARY_LOG] = summary
-                prepared_step.add_artifact(FAILURE_SUMMARY_LOG, summary)
-
-            prepared_step.upload()
+                presentation.logs[
+                    FAILURE_SUMMARY_LOG
+                ] = artifacts.failure_summary.splitlines()
 
             if step.retcode:
                 if artifacts.failure_summary:
@@ -846,7 +844,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 timeout=timeout_secs,
             )
 
-            prepared_step = self.m.reported_step.prepare_step("ninja", fint_build_step)
+            self.m.reported_step.upload("ninja", fint_build_step)
 
         # Artifacts should be produced even if some `fint build` steps failed,
         # as the artifacts may contain useful logs that will help understand
@@ -869,11 +867,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # Log the full failure summary so the entire text is visible even if
         # it's truncated in the summary markdown.
         if fint_build_artifacts.failure_summary:
-            summary = fint_build_artifacts.failure_summary.splitlines()
-            presentation.logs[FAILURE_SUMMARY_LOG] = summary
-            prepared_step.add_artifact(FAILURE_SUMMARY_LOG, summary)
-
-        prepared_step.upload()
+            presentation.logs[
+                FAILURE_SUMMARY_LOG
+            ] = fint_build_artifacts.failure_summary.splitlines()
 
         if fint_build_artifacts.log_files:
             with self.m.step.nest("read fint log files"):
