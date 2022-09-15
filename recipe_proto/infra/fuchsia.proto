@@ -271,5 +271,8 @@ message Fuchsia {
 
     // Whether to cache test packages locally in each shard.
     bool cache_test_packages = 31;
+
+    // Whether to enable sandboxing for host tests.
+    bool enable_sandboxing = 32;
   }
 }

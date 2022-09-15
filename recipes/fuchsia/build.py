@@ -411,6 +411,7 @@ def run_build_steps(
                 use_ffx=spec.test.use_ffx,
                 ffx_experiment_level=spec.test.ffx_experiment_level,
                 use_cas=spec.test.use_cas or spec.test.use_cas_for_images,
+                enable_sandboxing=spec.test.enable_sandboxing,
             )
 
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
@@ -575,6 +576,7 @@ def GenTests(api):
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 gce_mediator=gce_mediator,
                 skip_unaffected_tests=skip_unaffected_tests,
+                enable_sandboxing=True,
             )
         return api.properties(
             parent_id=parent_id,

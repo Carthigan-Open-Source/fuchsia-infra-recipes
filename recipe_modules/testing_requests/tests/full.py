@@ -156,6 +156,7 @@ def RunSteps(
         use_ffx=use_ffx,
         ffx_experiment_level=ffx_experiment_level,
         use_cas=use_cas,
+        enable_sandboxing=True,
     )
 
     image_overrides = {}
@@ -206,6 +207,7 @@ def RunSteps(
         use_ffx=test_spec.use_ffx,
         ffx_experiment_level=test_spec.ffx_experiment_level,
         use_cas=test_spec.use_cas,
+        enable_sandboxing=test_spec.enable_sandboxing,
     )
 
     task_requests_data = [r.to_jsonish() for r in task_requests]

@@ -55,6 +55,7 @@ class TaskRequester:
     _use_ffx = attr.ib(type=bool, default=False)
     _ffx_experiment_level = attr.ib(type=int, default=0)
     _use_cas = attr.ib(type=bool, default=False)
+    _enable_sandboxing = attr.ib(type=bool, default=False)
 
     def testrunner_request(self, shard, build_results):
         """Returns a swarming.TaskRequest that uses `testrunner` to run tests.
@@ -146,7 +147,8 @@ class TaskRequester:
         # but our on-device testing infrastructure doesn't support nsjail
         # sandboxing yet.
         if (
-            (is_emu_type or not shard.device_type)
+            self._enable_sandboxing
+            and (is_emu_type or not shard.device_type)
             and test_bot_cpu == "x64"
             and is_linux
         ):
@@ -277,11 +279,12 @@ class TaskRequester:
         # Ensure we use GCE VMs whenever possible.
         is_linux = not shard.os or shard.os.lower() == "linux"
         if is_linux and not is_gce_type and test_bot_cpu == "x64":
-            ensure_file.add_package(
-                "infra/3pp/tools/nsjail/${platform}",
-                NSJAIL_CIPD_REVISION,
-                subdir=relative_cwd,
-            )
+            if self._enable_sandboxing:
+                ensure_file.add_package(
+                    "infra/3pp/tools/nsjail/${platform}",
+                    NSJAIL_CIPD_REVISION,
+                    subdir=relative_cwd,
+                )
             dimensions["kvm"] = "1"
         if (
             (is_emu_type or not shard.device_type)
@@ -560,6 +563,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         use_ffx=False,
         ffx_experiment_level=0,
         use_cas=False,
+        enable_sandboxing=False,
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
@@ -593,6 +597,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           ffx_experiment_level (int): The level of experimental ffx features to
             enable in infra.
           use_cas (bool): Whether to deliver images and blobs via CAS.
+          enable_sandboxing (bool): Whether to enable sandboxing for host tests.
         """
         # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
         # into QEMU, in which case we are unable to supply the key at pave-time (as
@@ -635,6 +640,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             use_ffx=use_ffx,
             ffx_experiment_level=ffx_experiment_level,
             use_cas=use_cas,
+            enable_sandboxing=enable_sandboxing,
         )
 
         futures = []
