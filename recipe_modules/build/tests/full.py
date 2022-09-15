@@ -368,13 +368,6 @@ def GenTests(api):
         + api.build.create_shards()
     )
 
-    # Test case for skipping blobstats uploading if the blobstats script fails.
-    yield (
-        api.buildbucket_util.test("blobstats_fails")
-        + api.step_data("upload build results.blobstats", retcode=255)
-        + api.build.create_shards()
-    )
-
     yield (
         api.buildbucket_util.test("ninjatrace_fails")
         + api.step_data("ninjatrace", retcode=1)

@@ -1211,7 +1211,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 namespace=namespace,
                 metadata=metadata,
             )
-        self._upload_blobstats_output(build_results, gcs_bucket, namespace)
 
     def _try_sign_archive(self, archive_path):
         args = [
@@ -1229,31 +1228,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             + args,
             stdout=self.m.raw_io.output_text(),
         ).stdout
-
-    def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):
-        """Runs the blobstats command and uploads the output files to GCS."""
-        dir_name = "blobstats"
-        blobstats_output_dir = self.m.path["cleanup"].join(dir_name)
-        with self.m.context(cwd=build_results.build_dir):
-            result = self.m.step(
-                "blobstats",
-                [build_results.tool("blobstats"), "--output=%s" % blobstats_output_dir],
-                ok_ret="any",
-            )
-        # If blobstats failed, it's probably because the build intentionally
-        # didn't produce the input files that blobstats requires. Blobstats is
-        # generally just a nice-to-have anyway, so either way it's probably okay
-        # to silently continue without uploading results if blobstats fails.
-        if result.retcode != 0:
-            return
-
-        self.m.gsutil.upload_namespaced_directory(
-            source=blobstats_output_dir,
-            bucket=gcs_bucket,
-            subpath=dir_name,
-            namespace=build_id,
-            rsync=False,
-        )
 
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""

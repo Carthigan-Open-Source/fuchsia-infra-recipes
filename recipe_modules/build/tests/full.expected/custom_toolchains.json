@@ -1461,65 +1461,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/blobstats",
-      "--output=[CLEANUP]/blobstats"
-    ],
-    "cwd": "[START_DIR]/out/not-default",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload build results.blobstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:26.000000Z",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "-m",
-      "cp",
-      "-r",
-      "-n",
-      "[CLEANUP]/blobstats",
-      "gs://###fuchsia-build###/builds/8945511751514863184/blobstats"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload build results.upload blobstats to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@blobstats@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/blobstats@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/not-default/linux_x64/testsharder",
       "-build-dir",
       "[START_DIR]/out/not-default",
