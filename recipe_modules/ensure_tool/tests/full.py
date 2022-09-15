@@ -13,8 +13,9 @@ def RunSteps(api):
     tool_manifest_path = api.path["start_dir"].join("tool_manifest.json")
     api.ensure_tool("tool", tool_manifest_path)
     tool_metadata = api.ensure_tool.get_tool_metadata("tool", tool_manifest_path)
-    tool_metadata.version = "new-version"
-    api.ensure_tool.write_tool_metadata(tool_manifest_path, tool_metadata)
+    api.ensure_tool.write_tool_metadata(
+        tool_manifest_path, tool_metadata.path, "new-version", do_not_autoroll=True
+    )
 
 
 def GenTests(api):

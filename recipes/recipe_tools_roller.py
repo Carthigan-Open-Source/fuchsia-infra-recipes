@@ -17,7 +17,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
-    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -63,14 +62,6 @@ def RunSteps(api, props):
             # Use the tag prefix which is currently in the tool manifest.
             tag_prefix = tool_metadata.version.split(":", 1)[0]
             current = api.cipd.describe(tool_metadata.path, tool_metadata.version)
-            current_age_hours = (api.time.time() - current.registered_ts) / 60 / 60
-            if (
-                tool_metadata.hours_between_rolls
-                and current_age_hours < tool_metadata.hours_between_rolls
-            ):
-                # The currently pinned version is not old enough that a new roll
-                # is required.
-                continue
             target = api.cipd.describe(tool_metadata.path, target_ref)
             if current.pin.instance_id == target.pin.instance_id:
                 # This tool is already pinned to the latest available instance,
@@ -83,8 +74,12 @@ def RunSteps(api, props):
             # attempts.
             tags = [t for t in target.tags if t.tag.startswith(tag_prefix)]
             oldest_tag = min(tags, key=lambda t: t.registered_ts)
-            tool_metadata.version = oldest_tag.tag
-            api.ensure_tool.write_tool_metadata(tool_manifest_path, tool_metadata)
+            api.ensure_tool.write_tool_metadata(
+                tool_manifest_path,
+                tool_metadata.path,
+                oldest_tag.tag,
+                do_not_autoroll=tool_metadata.do_not_autoroll,
+            )
             updated_tools.append(tool_metadata.path)
 
     # TODO(fxbug.dev/84472): Construct a meaningful commit message on a per-tool
@@ -110,15 +105,12 @@ def GenTests(api):
     props = api.properties(
         remote="https://fuchsia.googlesource.com/infra/recipes",
     )
-    now = 1662753305
-
     tool_manifests = api.step_data(
         "find module tool manifests",
         api.file.glob_paths(
             [
                 "module_a/resources/tool_manifest.json",
                 "module_b/resources/tool_manifest.json",
-                "module_c/resources/tool_manifest.json",
             ]
         ),
     ) + api.step_data(
@@ -163,25 +155,6 @@ def GenTests(api):
             test_data_tags=["version:new-version-to-pin"],
         ),
     )
-    # module_c should not roll because the currently pinned version is newer
-    # than `hours_between_rolls`.
-    read_manifest_c = api.step_data(
-        "read recipe_modules/module_c/resources/tool_manifest.read manifest",
-        api.file.read_proto(
-            ToolMetadata(
-                path="path/to/tool",
-                version="version:pinned-version",
-                hours_between_rolls=24,
-            )
-        ),
-    )
-    describe_current_c = api.step_data(
-        "ensure recipe_modules/module_c/resources/tool_manifest is latest.cipd describe path/to/tool",
-        api.cipd.example_describe(
-            package_name="path/to/tool",
-            tstamp=now - 60,
-        ),
-    )
     read_manifest_foo = api.step_data(
         "read recipes/foo/resources/tool_manifest.read manifest",
         api.file.read_proto(
@@ -194,15 +167,12 @@ def GenTests(api):
     )
     yield (
         api.buildbucket_util.test("roll_tool")
-        + api.time.seed(now)
         + tool_manifests
         + props
         + describe_current_a
         + describe_target_a
         + describe_current_b
         + describe_target_b
-        + read_manifest_c
-        + describe_current_c
         + read_manifest_foo
         + api.auto_roller.success()
     )

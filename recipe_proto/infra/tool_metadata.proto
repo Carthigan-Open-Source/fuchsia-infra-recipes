@@ -17,10 +17,4 @@ message ToolMetadata {
 
   // Whether to instruct autorollers to ignore the tool.
   bool do_not_autoroll = 3;
-
-  // Do not roll a new version of the package until the currently pinned version
-  // is at least this many hours old. This is to prevent noisy rolls of
-  // frequently-updated tools where it doesn't actually matter if the tool gets
-  // rolled as fast as possible.
-  uint32 hours_between_rolls = 4;
 }
