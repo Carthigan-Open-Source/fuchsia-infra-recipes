@@ -346,11 +346,20 @@ def upload_host(api, pkg_dir, repository, revision, version):
         "manifest-rustfmt-preview",
         "manifest-rust-src",
     ]
+    version_name = "rust"
     step_name = "generate host manifest file paths for {}".format(host_platform)
     pkg_name = "fuchsia/third_party/rust/host/" + host_platform
 
     upload_package_from_toolchain_manifests(
-        api, host_manifests, pkg_dir, repository, revision, version, step_name, pkg_name
+        api,
+        host_manifests,
+        pkg_dir,
+        repository,
+        revision,
+        version,
+        step_name,
+        pkg_name,
+        version_name,
     )
 
 
@@ -388,16 +397,33 @@ def upload_targets(api, pkg_dir, repository, revision, version):
             target_triple_group if "fuchsia" not in target_triple_group else "fuchsia"
         )
 
+        version_name = "target_{}".format(target_name)
         step_name = "generate target manifest file paths for {}".format(target_name)
         pkg_name = "fuchsia/third_party/rust/target/" + target_name
 
         upload_package_from_toolchain_manifests(
-            api, manifests, pkg_dir, repository, revision, version, step_name, pkg_name
+            api,
+            manifests,
+            pkg_dir,
+            repository,
+            revision,
+            version,
+            step_name,
+            pkg_name,
+            version_name,
         )
 
 
 def upload_package_from_toolchain_manifests(
-    api, manifests, pkg_dir, repository, revision, version, step_name, pkg_name
+    api,
+    manifests,
+    pkg_dir,
+    repository,
+    revision,
+    version,
+    step_name,
+    pkg_name,
+    version_name,
 ):
     manifest_file_step = api.step(
         step_name,
@@ -439,10 +465,13 @@ def upload_package_from_toolchain_manifests(
         revision=revision,
         repository=repository,
         version=version,
+        version_name=version_name,
     )
 
 
-def upload_package(api, pkg_name, pkg_root, revision, repository, version, **kwargs):
+def upload_package(
+    api, pkg_name, pkg_root, revision, repository, version, version_name=None, **kwargs
+):
     git_ref = api.buildbucket.build.input.gitiles_commit.ref
     cipd_refs = ()
     if git_ref == "refs/heads/main":
@@ -456,6 +485,7 @@ def upload_package(api, pkg_name, pkg_root, revision, repository, version, **kwa
         repository=repository,
         metadata=[("version", version)] + ([("ref", git_ref)] if git_ref else []),
         refs=cipd_refs,
+        name=version_name,
         **kwargs,
     )
 
