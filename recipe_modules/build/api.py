@@ -29,7 +29,7 @@ FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 
 # Manifests produced by the build.
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
-CTS_ARTIFACTS_JSON = "cts_artifacts.json"
+CTF_ARTIFACTS_JSON = "ctf_artifacts.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
@@ -142,7 +142,7 @@ class _FuchsiaBuildResults:
         """The paths to CTS artifacts relative to the checkout root."""
         relpaths = self._api.file.read_json(
             "read cts artifacts manifest",
-            self.build_dir.join(CTS_ARTIFACTS_JSON),
+            self.build_dir.join(CTF_ARTIFACTS_JSON),
             test_data=["foo.far", "bar.far"],
         )
         return [

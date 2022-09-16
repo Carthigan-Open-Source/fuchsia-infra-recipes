@@ -2114,7 +2114,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/cts_artifacts.json",
+      "[START_DIR]/out/not-default/ctf_artifacts.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2132,11 +2132,11 @@
     },
     "name": "read cts artifacts manifest",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@cts_artifacts.json@[@@@",
-      "@@@STEP_LOG_LINE@cts_artifacts.json@  \"foo.far\",@@@",
-      "@@@STEP_LOG_LINE@cts_artifacts.json@  \"bar.far\"@@@",
-      "@@@STEP_LOG_LINE@cts_artifacts.json@]@@@",
-      "@@@STEP_LOG_END@cts_artifacts.json@@@"
+      "@@@STEP_LOG_LINE@ctf_artifacts.json@[@@@",
+      "@@@STEP_LOG_LINE@ctf_artifacts.json@  \"foo.far\",@@@",
+      "@@@STEP_LOG_LINE@ctf_artifacts.json@  \"bar.far\"@@@",
+      "@@@STEP_LOG_LINE@ctf_artifacts.json@]@@@",
+      "@@@STEP_LOG_END@ctf_artifacts.json@@@"
     ]
   },
   {
