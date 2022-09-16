@@ -1141,7 +1141,7 @@
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
       "M4=[START_DIR]/cipd/bin/m4"
     ],
@@ -1277,7 +1277,7 @@
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
       "M4=[START_DIR]/cipd/bin/m4",
       "--with-gmp=[START_DIR]/libs"
@@ -1414,7 +1414,7 @@
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
       "M4=[START_DIR]/cipd/bin/m4"
     ],
@@ -1550,7 +1550,7 @@
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
       "M4=[START_DIR]/cipd/bin/m4",
       "--enable-pc-files",
@@ -1710,7 +1710,7 @@
       "CFLAGS=-O3",
       "CPPFLAGS=-I[START_DIR]/libs/include -I[START_DIR]/libs/include/ncursesw",
       "CXX=[START_DIR]/staging/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -Wno-enum-constexpr-conversion -Wno-switch",
       "LDFLAGS=-L[START_DIR]/libs/lib",
       "M4=[START_DIR]/cipd/bin/m4"
     ],

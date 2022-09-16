@@ -182,11 +182,14 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
         if api.platform.name != "mac" and False:  # pragma: no cover
             # LTO works for binutils on Linux but fails on macOS.
             host_cflags += " -flto"
+        # Suppress some warnings that are fatal in Clang but harmless enough in
+        # the GDB code.
+        host_cxxflags = host_cflags + " -Wno-enum-constexpr-conversion -Wno-switch"
         host_compiler_args = {
             "CC": "%s" % cc_path,
             "CXX": "%s" % cxx_path,
             "CFLAGS": host_cflags,
-            "CXXFLAGS": host_cflags,
+            "CXXFLAGS": host_cxxflags,
             "CPPFLAGS": "-I%s -I%s"
             % (
                 lib_install_dir.join("include"),
