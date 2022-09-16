@@ -493,6 +493,9 @@ class TestEnvironment:
         self.log_info("Success! Your environment is ready to run tests.")
 
     # TODO(dkoloski): shardify this
+    # `facet` statement required for TCP testing via
+    # protocol `fuchsia.posix.socket.Provider`. See
+    # https://fuchsia.dev/fuchsia-src/development/testing/components/test_runner_framework?hl=en#legacy_non-hermetic_tests
     CML_TEMPLATE: ClassVar[
         str
     ] = """
@@ -515,10 +518,13 @@ class TestEnvironment:
             }},
         ],
         use: [
-        {{ storage: "data", path: "/data" }},
-        {{ protocol: [ "fuchsia.process.Launcher" ] }},
-        {{ protocol: [ "fuchsia.posix.socket.Provider" ] }}
-        ]
+            {{ storage: "data", path: "/data" }},
+            {{ protocol: [ "fuchsia.process.Launcher" ] }},
+            {{ protocol: [ "fuchsia.posix.socket.Provider" ] }}
+        ],
+        facets: {{
+            "fuchsia.test": {{ type: "system" }},
+        }},
     }}
     """
 
