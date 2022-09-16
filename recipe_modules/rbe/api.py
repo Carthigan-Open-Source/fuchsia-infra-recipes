@@ -215,6 +215,7 @@ exec {wrapper} "$@"
             "RBE_output_dir": working_dir,
             "RBE_proxy_log_dir": working_dir,
             "RBE_server_address": "unix://{}".format(working_dir.join("reproxy.sock")),
+            "RBE_socket_path": working_dir.join("reproxy.sock"),
             # Use GCE credentials by default. Infrastructure presents an
             # emulated GCE metadata server in all environments for uniformity.
             "RBE_use_application_default_credentials": "False",

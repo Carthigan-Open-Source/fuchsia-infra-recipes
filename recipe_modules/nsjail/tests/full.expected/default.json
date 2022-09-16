@@ -11,7 +11,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -81,6 +81,87 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure dumb_init"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure dumb_init.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/dumb_init\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure dumb_init.install path/to/dumb_init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "ensure dumb_init.install path/to/dumb_init.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/dumb_init version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure dumb_init.install path/to/dumb_init.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/dumb_init\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [
       "which",
       "-a",
@@ -94,16 +175,9 @@
       "--disable_clone_newipc",
       "--disable_clone_newuts",
       "--disable_clone_newcgroup",
-      "--rlimit_as",
-      "soft",
-      "--rlimit_fsize",
-      "soft",
-      "--rlimit_nofile",
-      "soft",
-      "--rlimit_nproc",
-      "soft",
-      "--rlimit_cpu",
-      "soft",
+      "--disable_rlimits",
+      "--time_limit",
+      "43200",
       "--bindmount",
       "[CLEANUP]/tmp_tmp_1:/tmp",
       "--bindmount_ro",
@@ -190,17 +264,20 @@
       "/usr/bin/which",
       "--bindmount",
       "[CACHE]",
-      "--bindmount",
+      "--bindmount_ro",
       "[CACHE]/incremental",
+      "--bindmount_ro",
+      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
       "--symlink",
       "/usr/bin/bash:/usr/bin/sh",
       "--env",
       "HOME=/tmp",
       "--env",
-      "PATH=/b/s/w/ir/cipd_bin_packages/bin/git:/usr/bin:/bin",
+      "PATH=/b/s/w/ir/cipd_bin_packages/bin:/usr/bin:/bin",
       "--env",
       "TMPDIR=/tmp",
       "--",
+      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
       "/bin/bash"
     ],
     "name": "sandboxed step",

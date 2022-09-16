@@ -8,12 +8,13 @@ from recipe_engine import recipe_api
 class NsjailCmdBuilder:
     """NsjailCmdBuilder builds a command to run an nsjail sandbox."""
 
-    def __init__(self, api, bin_path):
+    def __init__(self, api, bin_path, dumb_init_path):
         self._api = api
 
         self._path = None
         self._bin_path = bin_path
-        self._ro_mounts = []
+        self._dumb_init_path = str(dumb_init_path)
+        self._ro_mounts = [self._dumb_init_path]
         self._rw_mounts = []
         self._symlinks = {}
         self._env = {}
@@ -29,7 +30,7 @@ class NsjailCmdBuilder:
         Build an nsjail command that wraps the given subcmd.
 
         Args:
-            subcmd (str): The subcommand to run inside the sandbox.
+            subcmd (list[str]): The subcommand to run inside the sandbox.
 
         Returns: A command, which takes the form list[str].
         """
@@ -39,20 +40,12 @@ class NsjailCmdBuilder:
             "--disable_clone_newipc",
             "--disable_clone_newuts",
             "--disable_clone_newcgroup",
-            # We set resource limits to the system soft limits.
-            # Ideally, we would be a bit more restrictive than this, but it is
-            # unlikely that callers would be able to provide realistic values,
-            # so we go with the system soft limits.
-            "--rlimit_as",
-            "soft",
-            "--rlimit_fsize",
-            "soft",
-            "--rlimit_nofile",
-            "soft",
-            "--rlimit_nproc",
-            "soft",
-            "--rlimit_cpu",
-            "soft",
+            # Disable rlimits because our builds are single-tenant and can
+            # safely use all of the system resources.
+            "--disable_rlimits",
+            # Increase the time limit to 12 hours.
+            "--time_limit",
+            "43200",
         ]
 
         # Initialize the PATH variable.
@@ -66,13 +59,20 @@ class NsjailCmdBuilder:
         cmd.extend(["--bindmount", "%s:/tmp" % tmp])
         self._env["TMPDIR"] = "/tmp"
 
-        # We sort mounts to make sure that we mount parent directories before
-        # mounting their children.
-        for m in sorted(self._ro_mounts):
-            cmd.extend(["--bindmount_ro", m])
+        # We need to sort mounts to make sure that we mount parent directories
+        # before mounting their children. This must be done regardless of
+        # whether the mount point is rw or ro.
+        is_writable = {}
+        for m in self._ro_mounts:
+            is_writable[m] = False
+        for m in self._rw_mounts:
+            is_writable[m] = True
 
-        for m in sorted(self._rw_mounts):
-            cmd.extend(["--bindmount", m])
+        for m in sorted(is_writable.keys()):
+            if is_writable[m]:
+                cmd.extend(["--bindmount", m])
+            else:
+                cmd.extend(["--bindmount_ro", m])
 
         # We sort the dictionaries to maintain stable ordering.
         for k in sorted(self._symlinks.keys()):
@@ -84,6 +84,7 @@ class NsjailCmdBuilder:
             cmd.extend(["--env", "%s=%s" % (k, v)])
 
         cmd.append("--")
+        cmd.append(self._dumb_init_path)
         cmd.extend(subcmd)
         return cmd
 
@@ -143,7 +144,7 @@ class NsjailCmdBuilder:
         ]
         self.add_ro_mounts(paths)
         for p in paths:
-            self._prepend_to_path(p)
+            self._prepend_to_path(self._api.path.dirname(p))
 
     def add_linux_tools(self):
         """
@@ -201,7 +202,14 @@ class NsjailApi(recipe_api.RecipeApi):
     @property
     def _nsjail_tool(self):
         """Fetch and provision nsjail from CIPD."""
-        return self.m.ensure_tool("nsjail", self.resource("tool_manifest.json"))
+        return self.m.ensure_tool("nsjail", self.resource("nsjail/tool_manifest.json"))
+
+    @property
+    def _dumb_init_tool(self):
+        """Fetch and provision dumb_init from CIPD."""
+        return self.m.ensure_tool(
+            "dumb_init", self.resource("dumb_init/tool_manifest.json")
+        )
 
     def sandboxed_step(
         self,
@@ -236,7 +244,7 @@ class NsjailApi(recipe_api.RecipeApi):
 
         Returns: A step that runs the given cmd inside an Nsjail sandbox.
         """
-        b = NsjailCmdBuilder(self.m, self._nsjail_tool)
+        b = NsjailCmdBuilder(self.m, self._nsjail_tool, self._dumb_init_tool)
         if env:
             b.add_env_vars(env)
         if symlinks:
