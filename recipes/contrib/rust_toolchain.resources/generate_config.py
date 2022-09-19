@@ -198,14 +198,10 @@ def generate_env(args):
             target,
             sysroot,
         )
-        env["LDFLAGS_%s" % triple_lower] = (
-            "--target=%s --sysroot=%s"
-            % (
-                target,
-                sysroot,
-            )
-            + (" -fuse-ld=lld" if "apple" not in target else "")
-        )
+        env["LDFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s" % (
+            target,
+            sysroot,
+        ) + (" -fuse-ld=lld" if "apple" not in target else "")
         env["CARGO_TARGET_%s_AR" % triple_upper] = path.join(
             args.clang_prefix, "bin", "llvm-ar"
         )

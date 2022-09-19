@@ -157,14 +157,11 @@ def RunSteps(
             step_test_data=lambda: api.raw_io.test_api.stream_output_text("abc123"),
         )
         change_id = "I%s" % hash_step.stdout.strip()
-        message = (
-            COMMIT_MESSAGE.format(
-                project=cluster_project,
-                cluster=cluster,
-                tag=tag,
-            )
-            + ("\nChange-Id: %s\n" % change_id)
-        )
+        message = COMMIT_MESSAGE.format(
+            project=cluster_project,
+            cluster=cluster,
+            tag=tag,
+        ) + ("\nChange-Id: %s\n" % change_id)
         api.git.commit(
             message=message,
             all_files=True,
