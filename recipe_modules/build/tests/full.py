@@ -375,6 +375,18 @@ def GenTests(api):
     )
 
     yield (
+        api.buildbucket_util.test("no_fint_set_artifacts", status="failure")
+        + api.step_data("build.gn gen", retcode=1)
+        + api.step_data("build.read fint set artifacts", api.file.errno("ENOENT"))
+    )
+
+    yield (
+        api.buildbucket_util.test("no_fint_build_artifacts", status="failure")
+        + api.step_data("build.ninja", retcode=1)
+        + api.step_data("build.read fint build artifacts", api.file.errno("ENOENT"))
+    )
+
+    yield (
         api.buildbucket_util.test("custom_toolchains")
         + api.properties(
             **{

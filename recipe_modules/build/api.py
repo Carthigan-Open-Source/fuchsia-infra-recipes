@@ -737,26 +737,32 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
             # Artifacts should be produced even if some `fint set` steps
             # failed, as the artifacts may contain useful logs.
-            artifacts = self.m.file.read_proto(
-                "read fint set artifacts",
-                self.m.path.join(context.artifact_dir, FINT_SET_ARTIFACTS),
-                fint_set_artifacts_pb2.SetArtifacts,
-                "JSONPB",
-                test_proto=fint_set_artifacts_pb2.SetArtifacts(
-                    gn_trace_path=self.m.path.join(
-                        context.artifact_dir, "mock-gn-trace.json"
+            try:
+                artifacts = self.m.file.read_proto(
+                    "read fint set artifacts",
+                    self.m.path.join(context.artifact_dir, FINT_SET_ARTIFACTS),
+                    fint_set_artifacts_pb2.SetArtifacts,
+                    "JSONPB",
+                    test_proto=fint_set_artifacts_pb2.SetArtifacts(
+                        gn_trace_path=self.m.path.join(
+                            context.artifact_dir, "mock-gn-trace.json"
+                        ),
+                        use_goma=True,
+                        enable_rbe=True,
+                        metadata=dict(
+                            board="boards/x64.gni",
+                            optimize="debug",
+                            product="products/core.gni",
+                            target_arch="x64",
+                            variants=["asan"],
+                        ),
                     ),
-                    use_goma=True,
-                    enable_rbe=True,
-                    metadata=dict(
-                        board="boards/x64.gni",
-                        optimize="debug",
-                        product="products/core.gni",
-                        target_arch="x64",
-                        variants=["asan"],
-                    ),
-                ),
-            )
+                )
+            except self.m.file.Error:
+                if step.retcode == 0:  # pragma: no cover
+                    # If fint passed then we must be able to read the artifacts.
+                    raise
+                artifacts = fint_set_artifacts_pb2.SetArtifacts()
 
             # Log the full failure summary so the entire text is visible even if
             # it's truncated in the summary markdown.
@@ -849,20 +855,28 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # Artifacts should be produced even if some `fint build` steps failed,
         # as the artifacts may contain useful logs that will help understand
         # the cause of failure.
-        fint_build_artifacts = self.m.file.read_proto(
-            "read fint build artifacts",
-            self.m.path.join(context.artifact_dir, FINT_BUILD_ARTIFACTS),
-            fint_build_artifacts_pb2.BuildArtifacts,
-            "JSONPB",
-            test_proto=self.test_api.fint_build_artifacts_proto(
-                # This isn't super realistic because tests sometimes aren't
-                # included in the build graph, in which case there would never
-                # be any affected tests even in CQ with changed files. But it's
-                # simplest if we just configure the mock affected tests here.
-                affected_tests=["test1", "test2"] if checkout.changed_files() else [],
-                built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
-            ),
-        )
+        try:
+            fint_build_artifacts = self.m.file.read_proto(
+                "read fint build artifacts",
+                self.m.path.join(context.artifact_dir, FINT_BUILD_ARTIFACTS),
+                fint_build_artifacts_pb2.BuildArtifacts,
+                "JSONPB",
+                test_proto=self.test_api.fint_build_artifacts_proto(
+                    # This isn't super realistic because tests sometimes aren't
+                    # included in the build graph, in which case there would never
+                    # be any affected tests even in CQ with changed files. But it's
+                    # simplest if we just configure the mock affected tests here.
+                    affected_tests=["test1", "test2"]
+                    if checkout.changed_files()
+                    else [],
+                    built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
+                ),
+            )
+        except self.m.file.Error:
+            if fint_build_step.retcode == 0:  # pragma: no cover
+                # If fint passed then we must be able to read the artifacts.
+                raise
+            fint_build_artifacts = fint_build_artifacts_pb2.BuildArtifacts()
 
         # Log the full failure summary so the entire text is visible even if
         # it's truncated in the summary markdown.
