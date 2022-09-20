@@ -61,7 +61,7 @@ sysconfdir = "etc"
 optimize = true
 codegen-units-std = 1
 channel = "nightly"
-lld = true
+lld = false
 llvm-libunwind = "in-tree"
 jemalloc = true
 
@@ -119,6 +119,10 @@ def generate_config_toml(args):
         if "fuchsia" not in target:
             config_toml += 'linker = "%s"\n' % path.join(
                 args.clang_prefix, "bin", "clang++"
+            )
+        else:
+            config_toml += 'linker = "%s"\n' % path.join(
+                args.clang_prefix, "bin", "ld.lld"
             )
     print(config_toml)
 
