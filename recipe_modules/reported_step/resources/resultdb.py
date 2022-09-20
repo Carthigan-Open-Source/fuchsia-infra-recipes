@@ -33,7 +33,7 @@ import sys
 import requests
 
 
-def upload_results(test_results, url, auth_token):
+def upload_results(test_result, url, auth_token):
     res = requests.post(
         url,
         headers={
@@ -41,21 +41,49 @@ def upload_results(test_results, url, auth_token):
             "Accept": "application/json",
             "Authorization": "ResultSink %s" % auth_token,
         },
-        data=test_results,
+        data=json.dumps({"test_results": [test_result]}),
     )
     res.raise_for_status()
 
 
+def add_artifacts_to_test_result(test_result, artifacts):
+    """
+    Args:
+        test_result (dict(str, str)): A dictionary containing the json test_results.
+
+        artifacts (list(list(str, str))): a list containing tuples of size 2 where
+            the first element of the tuple is the name of the artifact, and the
+            second is the file path to the artifact.
+    """
+    if not test_result.get("artifacts") and artifacts:
+        test_result["artifacts"] = {}
+
+    for name, path in artifacts:
+        test_result["artifacts"][name] = {"filePath": path}
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description="Uploads the input to resultdb. The input is expected to be \
-        a json conforming to a ReportTestResultsRequest"
+        description="Uploads the test result to resultdb. The input is expected to be \
+        a json conforming to a TestResult proto message"
     )
 
     parser.add_argument(
-        "test_results",
+        "test_result",
         action="store",
         help="json string to upload to ResultDB",
+    )
+
+    parser.add_argument(
+        "--artifact",
+        dest="artifacts",
+        nargs=2,
+        action="append",
+        default=[],
+        help="artifact to upload as part of the test result, the first arg \
+        is the name of the artifact and the second is the path to the artifact, \
+        it can be repeated, \
+        e.g. --artifact foo path/to/foo --artifact bar path/to/bar",
     )
 
     args = parser.parse_args()
@@ -68,7 +96,7 @@ def main():
         print("result_sink not defined in LUCI_CONTEXT")
         return 1
 
-    if not args.test_results:
+    if not args.test_result:
         print("Empty test results: skipping")
         return 0
 
@@ -78,7 +106,11 @@ def main():
         "ReportTestResults",
     )
 
-    upload_results(args.test_results, url, sink["auth_token"])
+    test_result = json.loads(args.test_result)
+    add_artifacts_to_test_result(test_result, args.artifacts)
+
+    print(f"Uploading test_result: {test_result}")
+    upload_results(test_result, url, sink["auth_token"])
     return 0
 
 
