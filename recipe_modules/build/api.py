@@ -731,7 +731,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 fint_path,
                 checkout.root_dir.join(fint_params_path),
                 context,
-                use_sandboxing=not self.m.platform.is_mac,
             )
 
             prepared_step = self.m.reported_step.prepare_step("gn_gen", step)
@@ -851,16 +850,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 static_path=gn_results._fint_params_path,
                 context=context,
                 timeout=timeout_secs,
-                use_sandboxing=(
-                    # We don't use sandboxing when goma is enabled because:
-                    # 1. The location of the goma socket is dependent on the
-                    #    current user, which by design is not known inside the
-                    #    sandbox.
-                    # 2. Only the GCC builders utilize goma - everything else
-                    #    uses RBE directly, which we do run inside a sandbox.
-                    not gn_results.fint_set_artifacts.use_goma
-                    and not self.m.platform.is_mac
-                ),
             )
 
             prepared_step = self.m.reported_step.prepare_step("ninja", fint_build_step)
@@ -1074,12 +1063,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         static_path,
         context,
         timeout=None,
-        use_sandboxing=False,
         **kwargs,
     ):
         context_textproto = self.m.proto.encode(context, "TEXTPB")
-        context_path = self.m.path.mkstemp()
-        self.m.file.write_raw("write fint context", context_path, context_textproto)
         # TODO(fxbug.dev/101594): These should be configured higher in the
         # stack in one of {swarming_bot, bbagent, recipe_bootstrap}. Set them
         # here for now to unblock isolation work (b/234060366).
@@ -1092,97 +1078,39 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "XDG_STATE_HOME",
         ]
         env = self.m.context.env
-        fint_cmd = [
-            fint_path,
-            command,
-            "-static",
-            static_path,
-            "-context",
-            context_path,
-        ]
-        if use_sandboxing:
-            self.m.file.ensure_directory(
-                "ensure build directory exists", context.build_dir
-            )
-            for env_var in xdg_env_vars:
-                env[env_var] = "$tmpdir"
-            step = self.m.nsjail.sandboxed_step(
+        for env_var in xdg_env_vars:
+            env[env_var] = env.get("TMPDIR", str(self.m.path["cleanup"]))
+        with self.m.context(env=env):
+            step = self.m.step(
                 step_name,
-                fint_cmd,
-                env=env,
-                symlinks={
-                    # Ninja requires that it be able to run /bin/sh.
-                    "/bin/bash": "/bin/sh",
-                    # Symlinking /dev/fd to /proc/self/fd allows for shell redirection.
-                    "/proc/self/fd": "/dev/fd",
-                    # Makes writing to /dev/stdout work.
-                    "/proc/self/fd/1": "/dev/stdout",
-                },
-                ro_mounts=filter(
-                    # Filter out empty strings.
-                    lambda s: s,
-                    [
-                        context.clang_toolchain_dir,
-                        context.gcc_toolchain_dir,
-                        context.rust_toolchain_dir,
-                        str(context_path),
-                        str(fint_path),
-                        "/dev/zero",
-                        # TODO(rudymathu): The Android avbtool invokes openssl. It
-                        # would be nice if we could have it invoke a vendored
-                        # version instead, at which point we can remove this mount.
-                        "/usr/bin/openssl",
-                    ],
-                ),
-                rw_mounts=filter(
-                    # Filter out empty strings.
-                    lambda s: s,
-                    [
-                        # TODO(rudymathu): Move the checkout dir to readonly
-                        # mounts once we account for affected test analysis.
-                        context.checkout_dir,
-                        str(self.m.path["cache"]),
-                        context.artifact_dir,
-                        context.build_dir,
-                        "/dev/null",
-                        "/dev/urandom",
-                        env.get("RBE_socket_path"),
-                    ],
-                ),
-                use_linux_tools=True,
-                use_luci_git=True,
+                [
+                    fint_path,
+                    command,
+                    "-static",
+                    static_path,
+                    "-context",
+                    self.m.raw_io.input(context_textproto),
+                ],
                 ok_ret="any",
                 timeout=timeout,
                 **kwargs,
             )
-        else:
-            for env_var in xdg_env_vars:
-                env[env_var] = env.get("TMPDIR", str(self.m.path["cleanup"]))
-            with self.m.context(env=env):
-                step = self.m.step(
-                    step_name,
-                    fint_cmd,
-                    ok_ret="any",
-                    timeout=timeout,
-                    **kwargs,
+            if step.retcode or step.exc_result.had_timeout:
+                step.presentation.status = self.m.step.FAILURE
+                step.presentation.properties[BUILD_FAILED_PROPERTY] = True
+            step.presentation.step_text = "run by `fint %s`" % command
+            step.presentation.logs["context.textproto"] = context_textproto
+            if step.exc_result.had_timeout:
+                timeout_string = "%d seconds" % timeout
+                if timeout > 60:
+                    timeout_string = "%d minutes" % (timeout / 60)
+
+                self.m.reported_step.upload(step_name, step)
+
+                raise self.m.step.StepFailure(
+                    "`%s` timed out after %s." % (step_name, timeout_string)
                 )
-
-        if step.retcode or step.exc_result.had_timeout:
-            step.presentation.status = self.m.step.FAILURE
-            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
-        step.presentation.step_text = "run by `fint %s`" % command
-        step.presentation.logs["context.textproto"] = context_textproto
-        if step.exc_result.had_timeout:
-            timeout_string = "%d seconds" % timeout
-            if timeout > 60:
-                timeout_string = "%d minutes" % (timeout / 60)
-
-            self.m.reported_step.upload(step_name, step)
-
-            raise self.m.step.StepFailure(
-                "`%s` timed out after %s." % (step_name, timeout_string)
-            )
-        return step
+            return step
 
     def _upload_buildstats_output(
         self, gn_results, gcs_bucket, build_id, fint_build_artifacts
