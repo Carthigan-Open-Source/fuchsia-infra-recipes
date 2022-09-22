@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/properties",
+    "recipe_engine/url",
 ]
 
 PROPERTIES = InputProperties
@@ -22,21 +23,26 @@ def RunSteps(api, props):
         repo=props.remote,
         revision=props.revision,
     )
+    container_tag = api.url.join(props.registry_url, "ml-compiler-opt")
     with api.context(cwd=ml_dir):
-        api.docker.build(
-            dockerfile=ml_dir.join("Dockerfile"),
-            tags=[
-                "ml-compiler-opt",
-                "ml-compiler-opt:%s",
-                revision,
-            ],
-        )
+        try:
+            api.docker.build(
+                dockerfile=ml_dir.join("Dockerfile"),
+                tags=[
+                    container_tag,
+                    container_tag + ":" + revision,
+                ],
+            )
+            api.docker("push", container_tag)
+            api.docker("push", container_tag + ":" + revision)
+        finally:
+            api.docker.cleanup()
 
 
 def GenTests(api):
     default_properties = api.properties(
         dry_run=False,
-        registry_url="https://registry",
+        registry_url="us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo",
         revision="main",
         remote="https://fuchsia.googlesource.com/example",
     )

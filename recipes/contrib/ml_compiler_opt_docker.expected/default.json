@@ -365,13 +365,41 @@
       "docker",
       "build",
       "--file=[START_DIR]/fuchsia-example/Dockerfile",
-      "--tag=ml-compiler-opt",
-      "--tag=ml-compiler-opt:%s",
-      "--tag=deadbeef",
+      "--tag=us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt",
+      "--tag=us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:deadbeef",
       "[START_DIR]/fuchsia-example"
     ],
     "cwd": "[START_DIR]/fuchsia-example",
-    "name": "docker build ml-compiler-opt"
+    "name": "docker build us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt"
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt"
+    ],
+    "cwd": "[START_DIR]/fuchsia-example",
+    "name": "docker push"
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:deadbeef"
+    ],
+    "cwd": "[START_DIR]/fuchsia-example",
+    "name": "docker push (2)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "system",
+      "prune",
+      "-f",
+      "-a"
+    ],
+    "cwd": "[START_DIR]/fuchsia-example",
+    "name": "docker cleanup"
   },
   {
     "name": "$result"
