@@ -162,6 +162,340 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "find tool paths"
+  },
+  {
+    "cmd": [
+      "which",
+      "awk"
+    ],
+    "name": "find tool paths.find absolute path of awk",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "basename"
+    ],
+    "name": "find tool paths.find absolute path of basename",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "cat"
+    ],
+    "name": "find tool paths.find absolute path of cat",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "chmod"
+    ],
+    "name": "find tool paths.find absolute path of chmod",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "cmp"
+    ],
+    "name": "find tool paths.find absolute path of cmp",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "comm"
+    ],
+    "name": "find tool paths.find absolute path of comm",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "cp"
+    ],
+    "name": "find tool paths.find absolute path of cp",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "cut"
+    ],
+    "name": "find tool paths.find absolute path of cut",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "diff"
+    ],
+    "name": "find tool paths.find absolute path of diff",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "dirname"
+    ],
+    "name": "find tool paths.find absolute path of dirname",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "egrep"
+    ],
+    "name": "find tool paths.find absolute path of egrep",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "env"
+    ],
+    "name": "find tool paths.find absolute path of env",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "expr"
+    ],
+    "name": "find tool paths.find absolute path of expr",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "find"
+    ],
+    "name": "find tool paths.find absolute path of find",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "grep"
+    ],
+    "name": "find tool paths.find absolute path of grep",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "gzip"
+    ],
+    "name": "find tool paths.find absolute path of gzip",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "head"
+    ],
+    "name": "find tool paths.find absolute path of head",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "ldd"
+    ],
+    "name": "find tool paths.find absolute path of ldd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "ls"
+    ],
+    "name": "find tool paths.find absolute path of ls",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "mkdir"
+    ],
+    "name": "find tool paths.find absolute path of mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "mktemp"
+    ],
+    "name": "find tool paths.find absolute path of mktemp",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "readlink"
+    ],
+    "name": "find tool paths.find absolute path of readlink",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "rm"
+    ],
+    "name": "find tool paths.find absolute path of rm",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "sed"
+    ],
+    "name": "find tool paths.find absolute path of sed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "sort"
+    ],
+    "name": "find tool paths.find absolute path of sort",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "tail"
+    ],
+    "name": "find tool paths.find absolute path of tail",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "tar"
+    ],
+    "name": "find tool paths.find absolute path of tar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "tee"
+    ],
+    "name": "find tool paths.find absolute path of tee",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "touch"
+    ],
+    "name": "find tool paths.find absolute path of touch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "tr"
+    ],
+    "name": "find tool paths.find absolute path of tr",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "uname"
+    ],
+    "name": "find tool paths.find absolute path of uname",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "wc"
+    ],
+    "name": "find tool paths.find absolute path of wc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "which"
+    ],
+    "name": "find tool paths.find absolute path of which",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "which",
       "-a",

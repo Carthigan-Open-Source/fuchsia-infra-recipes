@@ -11,7 +11,7 @@ class NsjailCmdBuilder:
     def __init__(self, api, bin_path, dumb_init_path):
         self._api = api
 
-        self._path = None
+        self._path = ""
         self._bin_path = bin_path
         self._dumb_init_path = str(dumb_init_path)
         self._ro_mounts = [self._dumb_init_path]
@@ -151,49 +151,73 @@ class NsjailCmdBuilder:
         Adds a set of linux tools we expect most programs in infra to use.
         """
         tools = [
+            "awk",
+            "basename",
+            "cat",
+            "chmod",
+            "cmp",
+            "comm",
+            "cp",
+            "cut",
+            "diff",
+            "dirname",
+            "egrep",
+            "env",
+            "expr",
+            "find",
+            "grep",
+            "gzip",
+            "head",
+            "ldd",
+            "ls",
+            "mkdir",
+            "mktemp",
+            "readlink",
+            "rm",
+            "sed",
+            "sort",
+            "tail",
+            "tar",
+            "tee",
+            "touch",
+            "tr",
+            "uname",
+            "wc",
+            "which",
+        ]
+        mounts = [
+            # We special case bash here because the fuchsia build often hardcodes
+            # /bin/bash in shebangs.
             "/bin/bash",
-            "/usr/bin/awk",
-            "/usr/bin/basename",
-            "/usr/bin/cat",
-            "/usr/bin/chmod",
-            "/usr/bin/cmp",
-            "/usr/bin/comm",
-            "/usr/bin/cp",
-            "/usr/bin/cut",
-            "/usr/bin/diff",
-            "/usr/bin/dirname",
-            "/usr/bin/egrep",
-            "/usr/bin/env",
-            "/usr/bin/expr",
-            "/usr/bin/find",
-            "/usr/bin/grep",
-            "/usr/bin/gzip",
-            "/usr/bin/head",
-            "/usr/bin/ldd",
-            "/usr/bin/ls",
-            "/usr/bin/mkdir",
-            "/usr/bin/mktemp",
-            "/usr/bin/readlink",
-            "/usr/bin/rm",
-            "/usr/bin/sed",
-            "/usr/bin/sort",
-            "/usr/bin/tail",
-            "/usr/bin/tar",
-            "/usr/bin/tee",
-            "/usr/bin/touch",
-            "/usr/bin/tr",
-            "/usr/bin/uname",
-            "/usr/bin/wc",
-            "/usr/bin/which",
             # These are required for bash to work.
             "/lib",
             "/lib64",
         ]
-        self.add_ro_mounts(tools)
+        # The set of directories to add to PATH.
+        path_additions = {"/bin": True}
+        with self._api.step.nest("find tool paths"):
+            for tool in tools:
+                tool_path = self._find_abs_path(tool)
+                if tool_path:
+                    mounts.append(tool_path)
+                    path_additions[self._api.path.dirname(tool_path)] = True
 
-        # Add these tools to PATH.
-        self._prepend_to_path("/bin")
-        self._prepend_to_path("/usr/bin")
+        self.add_ro_mounts(mounts)
+
+        # Sort and add all path additions.
+        paths = sorted(path_additions.keys())
+        for p in paths:
+            self._prepend_to_path(p)
+
+    def _find_abs_path(self, tool):
+        return self._api.step(
+            "find absolute path of %s" % tool,
+            ["which", tool],
+            stdout=self._api.raw_io.output_text(),
+            step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
+                "/usr/bin/%s" % tool
+            ),
+        ).stdout.strip()
 
 
 class NsjailApi(recipe_api.RecipeApi):
