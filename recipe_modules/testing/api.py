@@ -499,7 +499,7 @@ class Task(swarming_retry_api.TriggeredTask):
             (self._api.testing_requests.SERIAL_LOG_DIR, "-serial-log"),
         ):
             for log_name, log_path in result.outputs.items():
-                if not log_name.startswith(log_dir):
+                if self._api.path.isdir(log_path) or not log_name.startswith(log_dir):
                     continue
                 self._api.path.mock_add_paths(log_path)
                 log_basename = self._api.path.basename(log_path)
