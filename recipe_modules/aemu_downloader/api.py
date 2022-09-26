@@ -37,7 +37,7 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
         - emulator-linux_x64_nolocationui
         - emulator-mac_x64
         - emulator-linux_aarch64
-        - emulator-mac_aarch64
+        - emulator-mac_arm_x64
 
         Args:
             step_name (str): Name of the step.

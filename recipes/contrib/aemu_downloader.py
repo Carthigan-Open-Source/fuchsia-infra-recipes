@@ -25,7 +25,7 @@ ANDROID_TARGET_TO_CIPD_PLATFORM = {
     "emulator-linux_x64_nolocationui": "linux-amd64",
     "emulator-mac_x64": "mac-amd64",
     "emulator-linux_aarch64": "linux-arm64",
-    "emulator-mac_aarch64": "mac-arm64",
+    "emulator-mac_arm_x64": "mac-arm64",
 }
 
 
@@ -47,7 +47,7 @@ def RunSteps(api):
     emulator-linux_aarch64/sdk-repo-linux_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-arm64
 
-    emulator-mac_aarch64/sdk-repo-darwin_aarch64-emulator-<bid>.zip
+    emulator-mac_arm_x64/sdk-repo-darwin_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-arm64
     """
     with api.step.nest("check latest versions"):
