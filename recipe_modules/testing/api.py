@@ -36,8 +36,6 @@ class FuchsiaTestResults:
       api (RecipeApi): The api to use for accessing recipe modules from this
         object.
       summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
-      is_multiplied (bool): Whether the test results are for a multiplier
-        shard.
     """
 
     from_fuchsia = attr.ib(type=bool)
@@ -50,7 +48,6 @@ class FuchsiaTestResults:
     shard_name = attr.ib(type=str)
     _api = attr.ib(type=recipe_api.RecipeApi)
     _summary_bytes = attr.ib(type=bytes)
-    _is_multiplied = attr.ib(type=bool)
     # A list of files to upload to resultdb as invocation-level artifacts.
     # These should be relative paths to the results_dir.
     _resultdb_artifacts = attr.ib(type=list)
@@ -65,6 +62,7 @@ class FuchsiaTestResults:
     # Set lazily by `_separate_tests_by_result()`, not a parameter to __init__.
     _pass_name_to_tests = attr.ib(factory=dict, init=False)
     _fail_name_to_tests = attr.ib(factory=dict, init=False)
+    _all_name_to_tests = attr.ib(factory=dict, init=False)
 
     # Constants representing the result of running a test. These enumerate the
     # values of the 'results' field of the entries in the summary.json file
@@ -100,7 +98,6 @@ class FuchsiaTestResults:
             api=api,
             skipped=True,
             summary_bytes=api.json.dumps(shard.summary),
-            is_multiplied=False,  # A skipped shard is never multiplied.
             resultdb_artifacts=[],
         )
 
@@ -133,7 +130,9 @@ class FuchsiaTestResults:
         self._separate_tests_by_result()
         failed_tests = []
         for name, tests in self._fail_name_to_tests.items():
-            if self._is_multiplied or name not in self._pass_name_to_tests:
+            # If the last run of the test did not pass, consider this a failed
+            # test.
+            if self._all_name_to_tests[name][-1]["result"] != self._TEST_RESULT_PASS:
                 failed_tests.extend(tests)
         return failed_tests
 
@@ -143,7 +142,8 @@ class FuchsiaTestResults:
         self._separate_tests_by_result()
         flaked_tests = []
         for name, tests in self._fail_name_to_tests.items():
-            if not self._is_multiplied and name in self._pass_name_to_tests:
+            # If the last run passed, consider this a flake.
+            if self._all_name_to_tests[name][-1]["result"] == self._TEST_RESULT_PASS:
                 flaked_tests.extend(tests)
         return flaked_tests
 
@@ -167,21 +167,15 @@ class FuchsiaTestResults:
         tests will be stored in self._fail_name_to_tests.
         """
         if not self._pass_name_to_tests or not self._fail_name_to_tests:
-            # Using OrderedDict() will keep the tests in the same order as they
-            # ran in. This doesn't really matter for displaying results, but it
-            # keeps the expectation files from changing by maintaining the same
-            # order of tests.
-            self._pass_name_to_tests = collections.OrderedDict()
-            self._fail_name_to_tests = collections.OrderedDict()
+            self._pass_name_to_tests = collections.defaultdict(list)
+            self._fail_name_to_tests = collections.defaultdict(list)
+            self._all_name_to_tests = collections.defaultdict(list)
             for test in self.summary.get("tests") or ():
+                self._all_name_to_tests[test["name"]].append(test)
                 if test["result"] == self._TEST_RESULT_PASS:
-                    tests = self._pass_name_to_tests.get(test["name"], [])
-                    tests.append(test)
-                    self._pass_name_to_tests[test["name"]] = tests
+                    self._pass_name_to_tests[test["name"]].append(test)
                 else:
-                    tests = self._fail_name_to_tests.get(test["name"], [])
-                    tests.append(test)
-                    self._fail_name_to_tests[test["name"]] = tests
+                    self._fail_name_to_tests[test["name"]].append(test)
 
     def present_tests(self, show_failures_in_red, show_passed):
         def show_failed_tests(tests):
@@ -424,6 +418,9 @@ class Task(swarming_retry_api.TriggeredTask):
         self._orchestration_inputs = orchestration_inputs
         self._debug_symbol_url = debug_symbol_url
         self._retry_task_on_test_failure = retry_task_on_test_failure
+        # Abort on test failures that are likely due to the change being tested
+        # to decrease true rejection time.
+        self.abort_early_if_failed = abort_early_if_failed
         # Test shards with the 'multiplied:' prefix come from
         # tools/integration/testsharder/shard.go in fuchsia.git. They were
         # specifically created to run a test or set of tests many times to look
@@ -431,12 +428,7 @@ class Task(swarming_retry_api.TriggeredTask):
         # goal is to see if they fail not to get them to pass.
         if self.name.startswith("multiplied:"):
             self.max_attempts = 1
-            self._is_multiplied = True
-        else:
-            self._is_multiplied = False
-        # Abort on test failures that are likely due to the change being tested
-        # to decrease true rejection time.
-        self.abort_early_if_failed = abort_early_if_failed or self._is_multiplied
+            self.abort_early_if_failed = True
 
     def launch(self, priority_boost_amount):
         """Launches a swarming task attempt.
@@ -580,7 +572,6 @@ class Task(swarming_retry_api.TriggeredTask):
             api=self._api,
             task_output_dir=result.output_dir,
             summary_bytes=summary_bytes,
-            is_multiplied=self._is_multiplied,
             resultdb_artifacts=[log.name for log in to_process],
         )
         attempt.test_results = test_results
