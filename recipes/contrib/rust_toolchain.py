@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/python3",
     "fuchsia/status_check",
     "fuchsia/toolchain",
+    "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -137,7 +138,7 @@ def RunSteps(
     pkg_dir = staging_dir.join("rust")
     api.file.ensure_directory("create pkg_dir", pkg_dir)
 
-    with api.macos_sdk(), goma_context:
+    with api.macos_sdk(), api.windows_sdk(), goma_context:
         if api.platform.name == "linux":
             host_sysroot = cipd_dir.join("linux")
         elif api.platform.name == "mac":
@@ -151,6 +152,8 @@ def RunSteps(
                 ),
             )
             host_sysroot = step_result.stdout.strip()
+        elif api.platform.is_win:
+            host_sysroot = api.windows_sdk.sdk_dir
         else:  # pragma: no cover
             assert False, "unsupported platform"
 
@@ -199,7 +202,8 @@ def RunSteps(
                 "--linux-arm64-sysroot",
                 cipd_dir.join("linux"),
             ]
-            + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else []),
+            + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else [])
+            + (["--win-sysroot", host_sysroot] if api.platform.is_win else []),
             stdout=api.raw_io.output_text(name="environment", add_output_log=True),
             step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                 "\n".join(
@@ -333,9 +337,8 @@ def upload_host(api, pkg_dir, repository, revision, version):
     """
     host_platform = api.cipd_util.platform_name
 
-    # TODO: Restore once windows builder is introduced.
-    # if api.platform.is_win:
-    #     return
+    if api.platform.is_win:
+        return
 
     host_manifests = [
         "manifest-cargo",
@@ -382,8 +385,8 @@ def upload_targets(api, pkg_dir, repository, revision, version):
             "mac-amd64": [
                 "x86_64-apple-darwin",
             ],
-            "win-amd64": [
-                "x86_64-pc-windows-gnu",
+            "windows-amd64": [
+                "x86_64-pc-windows-msvc",
             ],
         }[host_platform]
     )
@@ -605,12 +608,12 @@ def GenTests(api):
         "arm": "arm64",
     }
 
-    for platform in ("linux", "mac"):
+    for platform in ("linux", "mac", "win"):
         for package in ("rust",):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
                 for branch in ("main", "upstream/beta"):
-                    yield (
-                        # pylint: disable=use-maxsplit-arg
+                    # pylint: disable=use-maxsplit-arg
+                    test = (
                         api.buildbucket_util.test(
                             "%s_%s_%s_%s"
                             % (package, arch, platform, branch.split("/")[-1]),
@@ -626,13 +629,15 @@ def GenTests(api):
                         + api.step_data(
                             "generate runtime spec", stdout=api.json.output([])
                         )
-                        + api.step_data(
+                    )
+                    if platform != "win":
+                        test += api.step_data(
                             "generate host manifest file paths for {}-{}".format(
                                 platform, recipe_arch_to_cipd_arch[arch]
                             ),
                             stdout=api.raw_io.output_text("relative/file/path"),
                         )
-                    )
+                    yield (test)
     yield (
         api.buildbucket_util.test("rust_intel_linux_full", repo="third_party/rust")
         + api.platform.name("linux")

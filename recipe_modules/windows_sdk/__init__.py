@@ -27,6 +27,6 @@ PROPERTIES = {
     "windows_sdk.cipd_version": Property(
         param_name="cipd_version",
         kind=Single(str),
-        default="updated:2022-08-09T18:19:54.4477521Z",
+        default="lock_hash:5f87cd88e717a1711c1362f0f30aff3d1d7c39f95f526df9805d8f803fc790a9",
     ),
 }

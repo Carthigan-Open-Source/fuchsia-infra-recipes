@@ -28,6 +28,13 @@ FUCHSIA_TRIPLE_TO_ARCH = {
 FUCHSIA_TRIPLES = list(FUCHSIA_TRIPLE_TO_ARCH.keys())
 FUCHSIA_RUNTIME_ARCHES = ["aarch64", "x86_64"]
 
+
+CMAKE_SETTINGS = """
+cflags = "{cflags}"
+cxxflags = "{cxxflags}"
+ldflags = "{ldflags}"
+"""
+
 BUILD_CONFIG = """
 changelog-seen = 2
 
@@ -37,9 +44,7 @@ thin-lto = {thinlto}
 ccache = {gomacc_quote}
 ninja = true
 targets = "X86;AArch64;WebAssembly"
-cflags = "{cflags}"
-cxxflags = "{cxxflags}"
-ldflags = "{ldflags}"
+{cmake_settings}
 use-libcxx = true
 # TODO(https://github.com/rust-lang/rust/issues/94983)
 # We shouldn't have to set this to false to enable statically linking libc++
@@ -47,6 +52,7 @@ static-libstdcpp = false
 
 [build]
 target = [{target}]
+{host_triple}
 build-dir = "fuchsia-build"
 docs = false
 extended = true
@@ -63,7 +69,7 @@ codegen-units-std = 1
 channel = "nightly"
 lld = false
 llvm-libunwind = "in-tree"
-jemalloc = true
+jemalloc = {jemalloc}
 
 # Enable full debuginfo for libstd.
 debuginfo-level-std = 2
@@ -77,8 +83,13 @@ cc = "{cc}"
 cxx = "{cxx}"
 ar = "{ar}"
 ranlib = "{ranlib}"
+linker = "{linker}"
 profiler = {profiler}
 """
+
+
+def clang_tool(args, tool):
+    return path.join(args.clang_prefix, "bin", tool) + (".exe" if args.is_win else "")
 
 
 def generate_config_toml(args):
@@ -88,43 +99,58 @@ def generate_config_toml(args):
     def string_list(items):
         return ", ".join('"%s"' % item for item in items)
 
+    cmake_fragment = (
+        'build-config = { CMAKE_SYSROOT="%s" }' % args.host_sysroot
+        if args.is_win
+        else CMAKE_SETTINGS.format(
+            cflags="--sysroot=%s" % args.host_sysroot,
+            cxxflags="--sysroot=%s -stdlib=libc++" % args.host_sysroot,
+            ldflags="--sysroot=%s" % args.host_sysroot
+            + (
+                " -L%s" % path.join(args.clang_prefix, "lib")
+                if args.is_mac
+                else " -static-libstdc++"
+            ),
+        )
+    )
+
     config_toml = BUILD_CONFIG.format(
         prefix=args.prefix,
+        jemalloc=str(not args.is_win).lower(),
         gomacc_quote=('"%s"' % path.join(args.goma_dir, "gomacc"))
         if args.goma_dir
         else "false",
+        cmake_settings=cmake_fragment,
         thinlto=str(args.thinlto).lower(),
-        cflags="--sysroot=%s" % args.host_sysroot,
-        cxxflags="--sysroot=%s -stdlib=libc++" % args.host_sysroot,
-        ldflags="--sysroot=%s" % args.host_sysroot
-        + (
-            " -L%s" % path.join(args.clang_prefix, "lib")
-            if args.is_mac
-            else " -static-libstdc++"
-        ),
         target=string_list(targets),
         tools=string_list(tools),
+        # For windows specify that host is msvc not mingw
+        host_triple='build = "x86_64-pc-windows-msvc"' if args.is_win else "",
     )
     for target in targets:
+        cc = clang_tool(args, "clang")
+        cxx = clang_tool(args, "clang++")
+        linker = clang_tool(args, "clang++")
+        ar = clang_tool(args, "llvm-ar")
+        if "fuchsia" in target:
+            linker = clang_tool(args, "ld.lld")
+        elif "windows" in target:
+            cc = cxx = clang_tool(args, "clang-cl")
+            linker = clang_tool(args, "lld-link")
+            ar = clang_tool(args, "llvm-lib")
+
         config_toml += TARGET_CONFIG.format(
             triple=target,
-            cc=path.join(args.clang_prefix, "bin", "clang"),
-            cxx=path.join(args.clang_prefix, "bin", "clang++"),
-            ar=path.join(args.clang_prefix, "bin", "llvm-ar"),
-            ranlib=path.join(args.clang_prefix, "bin", "llvm-ranlib"),
+            cc=cc,
+            cxx=cxx,
+            ar=ar,
+            ranlib=clang_tool(args, "llvm-ranlib"),
+            linker=linker,
             # Enabling the profiler for wasm caused the build to fail, so we
             # disable it for now.
             profiler="false" if "wasm" in target else "true",
         )
-        if "fuchsia" not in target:
-            config_toml += 'linker = "%s"\n' % path.join(
-                args.clang_prefix, "bin", "clang++"
-            )
-        else:
-            config_toml += 'linker = "%s"\n' % path.join(
-                args.clang_prefix, "bin", "ld.lld"
-            )
-    print(config_toml)
+    print(config_toml.replace("\\", "/"))
 
 
 def generate_env(args):
@@ -144,8 +170,8 @@ def generate_env(args):
     for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
-        env["CC_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang")
-        env["CXX_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang++")
+        env["CC_%s" % triple_lower] = clang_tool(args, "clang")
+        env["CXX_%s" % triple_lower] = clang_tool(args, "clang++")
         env["CFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s -I%s" % (
             target,
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
@@ -161,9 +187,7 @@ def generate_env(args):
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
             path.join(args.sdk_dir, "arch", gn_arch, "lib"),
         )
-        env["CARGO_TARGET_%s_AR" % triple_upper] = path.join(
-            args.clang_prefix, "bin", "llvm-ar"
-        )
+        env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
             common_rustflags
             + [
@@ -182,17 +206,19 @@ def generate_env(args):
     }
     if args.darwin_sysroot:
         target_sysroots.update({"x86_64-apple-darwin": args.darwin_sysroot})
+    if args.win_sysroot:
+        target_sysroots.update({"x86_64-pc-windows-msvc": args.win_sysroot})
 
     # Configure non-Fuchsia targets.
     for target in args.targets.split(","):
-        if "wasm32" in target:
-            # Skip setting sysroots for wasm32.
+        if "wasm32" in target or "windows" in target:
+            # Skip setting sysroots for wasm32 and windows.
             continue
         sysroot = target_sysroots[target]
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
-        env["CC_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang")
-        env["CXX_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang++")
+        env["CC_%s" % triple_lower] = clang_tool(args, "clang")
+        env["CXX_%s" % triple_lower] = clang_tool(args, "clang++")
         env["CFLAGS_%s" % triple_lower] = " ".join(
             ["--target=" + target, "--sysroot=" + sysroot]
             # TODO(https://fxbug.dev/69260): Find a longer-term solution.
@@ -206,9 +232,7 @@ def generate_env(args):
             target,
             sysroot,
         ) + (" -fuse-ld=lld" if "apple" not in target else "")
-        env["CARGO_TARGET_%s_AR" % triple_upper] = path.join(
-            args.clang_prefix, "bin", "llvm-ar"
-        )
+        env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
             common_rustflags
             + ["-C link-arg=--target=%s" % target, "-C link-arg=--sysroot=%s" % sysroot]
@@ -219,12 +243,12 @@ def generate_env(args):
 
     for key, val in list(env.items()):
         if args.eval:
-            print('export %s="%s"' % (key, val))
+            print('export {}="{}"'.format(key, val).replace("\\", "/"))
         else:
-            print("%s=%s" % (key, val))
+            print("{}={}".format(key, val).replace("\\", "/"))
 
 
-def generate_runtimes_spec(args):
+def generate_runtimes_spec():
     runtimes = []
     for arch in FUCHSIA_RUNTIME_ARCHES:
         for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
@@ -251,6 +275,7 @@ def generate_runtimes_spec(args):
 
 def main():
     is_mac = platform.system() == "Darwin"
+    is_win = platform.system() == "Windows"
     default_targets = [
         "x86_64-unknown-linux-gnu",
         "aarch64-unknown-linux-gnu",
@@ -258,8 +283,13 @@ def main():
     ]
     if is_mac:
         default_targets.append("x86_64-apple-darwin")
+    if is_win:
+        default_targets.append("x86_64-pc-windows-msvc")
 
     parser = argparse.ArgumentParser()
+    parser.set_defaults(is_mac=is_mac)
+    parser.set_defaults(is_win=is_win)
+
     subparsers = parser.add_subparsers()
     parser_config = subparsers.add_parser("config_toml")
     parser_env = subparsers.add_parser("environment")
@@ -281,7 +311,10 @@ def main():
     )
     parser_config.add_argument("--goma-dir", help="path to goma", required=False)
     parser_config.add_argument(
-        "--thinlto", default=not is_mac, action="store_true", help="enable thinlto"
+        "--thinlto",
+        default=not (is_mac or is_win),
+        action="store_true",
+        help="enable thinlto",
     )
     parser_config.add_argument(
         "--tools",
@@ -289,7 +322,6 @@ def main():
         default=",".join(DEFAULT_TOOLS),
     )
     parser_config.set_defaults(func=generate_config_toml)
-    parser_config.set_defaults(is_mac=is_mac)
 
     parser_env.add_argument("--source", help="rust source path", default=getcwd())
     parser_env.add_argument("--sdk-dir", help="path to Fuchsia SDK", required=True)
@@ -297,6 +329,9 @@ def main():
     parser_env.add_argument("--linux-arm64-sysroot", help="path to Linux arm64 sysroot")
     parser_env.add_argument(
         "--darwin-sysroot", help="path to Darwin sysroot, if building on Mac"
+    )
+    parser_env.add_argument(
+        "--win-sysroot", help="path to Windows sysroot, if building on Windows"
     )
     parser_env.add_argument("--revision", help="git commit of Rust repository")
     parser_env.add_argument(
