@@ -120,6 +120,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         cache=True,
         depth=None,
         filters=None,
+        use_packfiles=True,
         **kwargs,
     ):
         """Clone a repo and return the checked out directory and revision.
@@ -138,6 +139,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 full checkout.
             filters (bool or str or seq[str]): Use git's --filter option. If
                 True, uses "blob:none".
+            use_packfiles (bool): Enable downloading precomputed packfiles from
+                a CDN.
         """
         if path is None:
             path = self.m.path["start_dir"].join(self.m.git.remote_alias(url))
@@ -152,7 +155,10 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             else:
                 self.m.git.init(**kwargs)
             self.m.git.remote_add(remote or "origin", url)
-            self._enable_packfiles(**kwargs)
+
+            if use_packfiles:
+                self._enable_packfiles(**kwargs)
+
             if cache:
                 with self.m.step.nest("cache"), self.m.cache.guard("git"):
                     o = urlparse(url)
@@ -178,7 +184,10 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                             step_name="remote set-url",
                             **kwargs,
                         )
-                        self._enable_packfiles(**kwargs)
+
+                        if use_packfiles:
+                            self._enable_packfiles(**kwargs)
+
                         # Make sure to fetch all refs into the cache, not just
                         # the current HEAD.
                         self.m.git.config_replace_all(
