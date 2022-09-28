@@ -17,6 +17,11 @@ BQ_ROWS_BATCH_SIZE = 1000
 
 RECLIENT_CXX_WRAPPER = "reclient-cxx-wrapper.sh"
 
+# For builds using the goma input processor, sometimes the deps cache file is
+# too big for the default setting.  So just set the max file size permitted to
+# be large enough.
+_DEPS_CACHE_MAX_MB = "512"
+
 # Helper function to serialize protos to dictionary expected by BQ.
 #
 # json_format.MessageToDict converts proto maps to dicts, which are
@@ -193,7 +198,8 @@ exec {wrapper} "$@"
 
     def _environment(self, working_dir):
         cache_dir = self.m.path["cache"].join("rbe")
-
+        deps_cache_dir = cache_dir.join("deps")
+        self.m.file.ensure_directory("create rbe cache dir", deps_cache_dir)
         # Environment. The source of truth for remote execution configuration
         # is the Fuchsia tree (see $FUCHSIA_OUT_DIR/rbe_config.json). These
         # values are used to modify the configuration in Infrastructure when
@@ -207,7 +213,8 @@ exec {wrapper} "$@"
             # backends for different environments.
             "RBE_instance": self._instance,
             # Set deps cache path.
-            "RBE_deps_cache_dir": cache_dir.join("deps"),
+            "RBE_deps_cache_dir": deps_cache_dir,
+            "RBE_deps_cache_max_mb": _DEPS_CACHE_MAX_MB,
             # Set preferred log format for reproxy.
             "RBE_log_format": self._log_format,
             # Set log paths within the task working directory.

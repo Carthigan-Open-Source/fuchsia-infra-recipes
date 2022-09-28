@@ -765,6 +765,33 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/rbe/deps"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create rbe cache dir"
+  },
+  {
     "cmd": [],
     "name": "setup remote execution"
   },
@@ -775,6 +802,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -818,6 +846,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -863,6 +892,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -912,6 +942,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -968,6 +999,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1011,6 +1043,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1058,6 +1091,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1104,6 +1138,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1161,6 +1196,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1211,6 +1247,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1255,6 +1292,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1301,6 +1339,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1347,6 +1386,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1395,6 +1435,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1442,6 +1483,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1493,6 +1535,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1542,6 +1585,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1592,6 +1636,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1638,6 +1683,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1684,6 +1730,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1729,6 +1776,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1776,6 +1824,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1828,6 +1877,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1876,6 +1926,7 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1926,6 +1977,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -1993,6 +2045,7 @@
     "cwd": "[START_DIR]/zlib/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2035,6 +2088,7 @@
     "cwd": "[START_DIR]/zlib/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2078,6 +2132,7 @@
     "env": {
       "DESTDIR": "[START_DIR]/staging/zlib_install",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2130,6 +2185,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2186,6 +2242,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2229,6 +2286,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2276,6 +2334,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2322,6 +2381,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2379,6 +2439,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2429,6 +2490,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2473,6 +2535,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2519,6 +2582,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2565,6 +2629,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2613,6 +2678,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2660,6 +2726,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2711,6 +2778,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2760,6 +2828,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2810,6 +2879,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2856,6 +2926,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2902,6 +2973,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2947,6 +3019,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -2994,6 +3067,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3046,6 +3120,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3094,6 +3169,7 @@
     "cwd": "[START_DIR]/zstd/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3144,6 +3220,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3212,6 +3289,7 @@
     "cwd": "[START_DIR]/zstd/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3254,6 +3332,7 @@
     "cwd": "[START_DIR]/zstd/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3296,6 +3375,7 @@
     "cwd": "[START_DIR]/zstd/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3348,6 +3428,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3404,6 +3485,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3447,6 +3529,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3494,6 +3577,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3540,6 +3624,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3597,6 +3682,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3647,6 +3733,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3691,6 +3778,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3737,6 +3825,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3783,6 +3872,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3831,6 +3921,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3878,6 +3969,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3929,6 +4021,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -3978,6 +4071,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4028,6 +4122,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4074,6 +4169,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4120,6 +4216,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4165,6 +4262,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4212,6 +4310,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4264,6 +4363,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4312,6 +4412,7 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4362,6 +4463,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4438,6 +4540,7 @@
     "cwd": "[START_DIR]/libxml2/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4480,6 +4583,7 @@
     "cwd": "[START_DIR]/libxml2/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4522,6 +4626,7 @@
     "cwd": "[START_DIR]/libxml2/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4574,6 +4679,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4631,6 +4737,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4698,6 +4805,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4741,6 +4849,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4788,6 +4897,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4834,6 +4944,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4891,6 +5002,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4941,6 +5053,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -4985,6 +5098,7 @@
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5031,6 +5145,7 @@
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5077,6 +5192,7 @@
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5125,6 +5241,7 @@
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5172,6 +5289,7 @@
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5223,6 +5341,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5272,6 +5391,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5322,6 +5442,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5367,6 +5488,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5413,6 +5535,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5458,6 +5581,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5505,6 +5629,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5557,6 +5682,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5605,6 +5731,7 @@
     "cwd": "[START_DIR]/boringssl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5655,6 +5782,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5722,6 +5850,7 @@
     "cwd": "[START_DIR]/boringssl/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5764,6 +5893,7 @@
     "cwd": "[START_DIR]/boringssl/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5807,6 +5937,7 @@
     "env": {
       "DESTDIR": "[START_DIR]/staging/boringssl_install",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5859,6 +5990,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5915,6 +6047,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -5958,6 +6091,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6005,6 +6139,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6051,6 +6186,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6108,6 +6244,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6158,6 +6295,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6202,6 +6340,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6248,6 +6387,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6294,6 +6434,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6342,6 +6483,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6389,6 +6531,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6440,6 +6583,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6489,6 +6633,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6539,6 +6684,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6585,6 +6731,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6631,6 +6778,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6676,6 +6824,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6723,6 +6872,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6775,6 +6925,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6823,6 +6974,7 @@
     "cwd": "[START_DIR]/curl/src",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6873,6 +7025,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6945,6 +7098,7 @@
     "cwd": "[START_DIR]/curl/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -6987,6 +7141,7 @@
     "cwd": "[START_DIR]/curl/build",
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7030,6 +7185,7 @@
     "env": {
       "DESTDIR": "[START_DIR]/staging/curl_install",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7077,6 +7233,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7220,6 +7377,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7261,6 +7419,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7356,6 +7515,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7406,6 +7566,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7453,6 +7614,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7517,6 +7679,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7581,6 +7744,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7634,6 +7798,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7694,6 +7859,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7751,6 +7917,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7798,6 +7965,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7862,6 +8030,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7926,6 +8095,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -7979,6 +8149,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8045,6 +8216,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8102,6 +8274,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8150,6 +8323,7 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/staging/llvm_install",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8199,6 +8373,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8255,6 +8430,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8330,6 +8506,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8387,6 +8564,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8447,6 +8625,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8499,6 +8678,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8562,6 +8742,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8614,6 +8795,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8662,6 +8844,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8722,6 +8905,7 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8767,6 +8951,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8810,6 +8995,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8855,6 +9041,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8900,6 +9087,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8945,6 +9133,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -8990,6 +9179,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9035,6 +9225,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9080,6 +9271,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9125,6 +9317,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9170,6 +9363,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9229,6 +9423,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9285,6 +9480,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9330,6 +9526,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9379,6 +9576,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9432,6 +9630,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -9475,6 +9674,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",

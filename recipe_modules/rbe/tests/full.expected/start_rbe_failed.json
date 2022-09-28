@@ -29,6 +29,21 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/rbe/deps"
+    ],
+    "infra_step": true,
+    "name": "create rbe cache dir"
+  },
+  {
     "cmd": [],
     "name": "setup remote execution",
     "~followup_annotations": [
@@ -42,6 +57,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -72,6 +88,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -103,6 +120,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -136,6 +154,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -169,6 +188,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -202,6 +222,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -235,6 +256,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -268,6 +290,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -301,6 +324,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -334,6 +358,7 @@
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
