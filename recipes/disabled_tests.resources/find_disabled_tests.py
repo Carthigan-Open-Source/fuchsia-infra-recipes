@@ -41,7 +41,7 @@ DISABLED_FLAG_MAP = {
 # Additionally, tests can be disabled by being commented out. This regex searches files for comments
 # that reference disabling or enabling tests or flakes. This is a hacky approach, but catches many
 # disabled tests.
-TODO_ENABLE = re.compile(r"^(\/\/|\#).*(TODO).*(enable|disable)+.*")
+TODO_ENABLE = re.compile(r"^(\/\/|\#).*(TODO).*(enable|disable).*(flake|test).*")
 
 # This regex intends to capture a bug, if one is present in a comment caught by the TODO_ENABLE regex.
 FXB_REGEX = re.compile(r"fxb.*\/(\d+)")
