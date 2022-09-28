@@ -136,6 +136,9 @@ message Fuchsia {
     // configured to true for existing size builders, which all already enforce
     // size budgets.
     bool check_size_budgets = 14;
+
+    // Whether to run builds in a sandbox.
+    bool enable_sandboxing = 15;
   }
 
   // Describes how to test Fuchsia.
