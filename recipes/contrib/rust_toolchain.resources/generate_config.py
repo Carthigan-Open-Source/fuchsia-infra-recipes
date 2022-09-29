@@ -248,7 +248,18 @@ def generate_env(args):
             print("{}={}".format(key, val).replace("\\", "/"))
 
 
-def generate_runtimes_spec():
+# pylint: disable=unused-argument
+def generate_runtimes_spec(args):
+    """
+    Unused argument `args` required to preserve usage pattern:
+    ```
+    parser_env.set_defaults(func=generate_env)
+    parser_runtime.set_defaults(func=generate_runtimes_spec)
+
+    args = parser.parse_args()
+    args.func(args)
+    ```
+    """
     runtimes = []
     for arch in FUCHSIA_RUNTIME_ARCHES:
         for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
@@ -340,8 +351,8 @@ def main():
         action="store_true",
         help="format output for evaluating in a terminal",
     )
-    parser_env.set_defaults(func=generate_env)
 
+    parser_env.set_defaults(func=generate_env)
     parser_runtime.set_defaults(func=generate_runtimes_spec)
 
     args = parser.parse_args()
