@@ -791,8 +791,8 @@
     },
     "name": "generate environment",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort@@@",
       "@@@STEP_LOG_END@raw_io.output_text[environment]@@@"
     ]
   },
@@ -813,8 +813,8 @@
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {
@@ -867,8 +867,8 @@
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {
@@ -910,8 +910,8 @@
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {
@@ -959,8 +959,8 @@
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {
@@ -988,19 +988,19 @@
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
+      "src/test/ui",
       "--config",
       "config.toml",
       "--stage=2",
       "--target=aarch64-fuchsia",
-      "src/test/ui",
       "--run=never",
       "--test-args",
-      "--target-rustcflags -Lnative=sdk/arch/arm64/sysroot/lib --target-rustcflags -C --target-rustcflags panic=abort --target-rustcflags -Zpanic-abort-tests --target-panic=abort"
+      "--target-rustcflags -Lnative=sdk/arch/arm64/sysroot/lib --target-rustcflags -Cpanic=abort --target-rustcflags -Cpanic=abort --target-rustcflags -Zpanic-abort-tests --target-rustcflags -L --target-rustcflags [START_DIR]/cipd/sdk/arch/arm64/sysroot/lib --target-rustcflags -L --target-rustcflags [START_DIR]/cipd/sdk/arch/arm64/lib"
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {
@@ -1028,19 +1028,19 @@
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "[START_DIR]/fuchsia-third_party-rust/x.py",
       "test",
+      "src/test/ui",
       "--config",
       "config.toml",
       "--stage=2",
       "--target=x86_64-fuchsia",
-      "src/test/ui",
       "--run=never",
       "--test-args",
-      "--target-rustcflags -Lnative=sdk/arch/x64/sysroot/lib --target-rustcflags -C --target-rustcflags panic=abort --target-rustcflags -Zpanic-abort-tests --target-panic=abort"
+      "--target-rustcflags -Lnative=sdk/arch/x64/sysroot/lib --target-rustcflags -Cpanic=abort --target-rustcflags -Cpanic=abort --target-rustcflags -Zpanic-abort-tests --target-rustcflags -L --target-rustcflags [START_DIR]/cipd/sdk/arch/arm64/sysroot/lib --target-rustcflags -L --target-rustcflags [START_DIR]/cipd/sdk/arch/arm64/lib"
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
     },
     "env_prefixes": {

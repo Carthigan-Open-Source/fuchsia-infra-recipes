@@ -208,8 +208,8 @@ def RunSteps(
             step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                 "\n".join(
                     [
-                        "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
-                        "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
+                        "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+                        "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
                     ]
                 )
             ),
@@ -530,15 +530,33 @@ def run_tests(
             target.upper().replace("-", "_")
         )
         target_flags = env[target_env].split(" ")
-        target_flags.append("-Zpanic-abort-tests")
+
+        ARCH_TO_SDK_ARCH = {
+            "intel": "x64",
+            "arm": "arm64",
+        }
+        sdk_arch = ARCH_TO_SDK_ARCH[api.platform.arch]
+        sdk_arch_path = sdk_dir.join("arch", sdk_arch)
+        sysroot_lib_path = sdk_arch_path.join("sysroot", "lib")
+        sdk_lib_path = sdk_arch_path.join("lib")
+
+        target_flags += [
+            "-Cpanic=abort",
+            "-Zpanic-abort-tests",
+            "-L",
+            str(sysroot_lib_path),
+            "-L",
+            str(sdk_lib_path),
+        ]
+
         test_args = [
             arg for flag in target_flags for arg in ["--target-rustcflags", flag]
         ]
-        test_args.append("--target-panic=abort")
 
         cmd = [
             rust_dir.join("x.py"),
             "test",
+            " ".join(test_suites),
             "--config",
             config_file,
             "--stage=2",
@@ -546,23 +564,9 @@ def run_tests(
         ]
 
         if run_target_test_suite:
-            ARCH_TO_SDK_ARCH = {
-                "intel": "x64",
-                "arm": "arm64",
-            }
-            sdk_arch = ARCH_TO_SDK_ARCH[api.platform.arch]
-            sdk_arch_path = sdk_dir.join("arch", sdk_arch)
-            sysroot_lib_path = sdk_arch_path.join("sysroot", "lib")
-            sdk_lib_path = sdk_arch_path.join("lib")
-
-            cmd += test_suites
             cmd += [
                 "--run=always",
                 "--jobs=1",
-                "--rustc-args",
-                "-C panic=abort -Zpanic_abort_tests -L {} -L {}".format(
-                    sysroot_lib_path, sdk_lib_path
-                ),
             ]
 
             test_args += [
@@ -570,13 +574,9 @@ def run_tests(
                 str(api.resource("test_toolchain.py")),
             ]
         else:
-            cmd += test_suites
             cmd += ["--run=never"]
 
-        cmd += [
-            "--test-args",
-            " ".join(test_args),
-        ]
+        cmd += ["--test-args", " ".join(test_args)]
 
         try:
             api.python3(

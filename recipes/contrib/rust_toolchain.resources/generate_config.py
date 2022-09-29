@@ -160,12 +160,6 @@ def generate_env(args):
     if args.revision:
         env["CFG_VERSION"] = args.revision
 
-    common_rustflags = [
-        # Remap std paths to where they end up in the prebuilt.
-        "--remap-path-prefix %s=rustlib/src/rust"
-        % args.source
-    ]
-
     # Configure Fuchsia targets.
     for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
         triple_lower = target.replace("-", "_").lower()
@@ -189,14 +183,13 @@ def generate_env(args):
         )
         env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
-            common_rustflags
-            + [
-                "-C link-arg=--sysroot=%s"
+            [
+                "-Clink-arg=--sysroot=%s"
                 % path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
                 "-Lnative=%s/lib" % path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
                 "-Lnative=%s" % path.join(args.sdk_dir, "arch", gn_arch, "lib"),
-                "-C panic=abort",
-                "-C force-unwind-tables=yes",
+                "-Cpanic=abort",
+                "-Cforce-unwind-tables=yes",
             ]
         )
 
@@ -234,9 +227,8 @@ def generate_env(args):
         ) + (" -fuse-ld=lld" if "apple" not in target else "")
         env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
-            common_rustflags
-            + ["-C link-arg=--target=%s" % target, "-C link-arg=--sysroot=%s" % sysroot]
-            + (["-C link-arg=-fuse-ld=lld"] if "apple" not in target else [])
+            ["-Clink-arg=--target=%s" % target, "-Clink-arg=--sysroot=%s" % sysroot]
+            + (["-Clink-arg=-fuse-ld=lld"] if "apple" not in target else [])
         )
         # This flag is unstable; see https://fxbug.dev/108610 for details.
         env["CARGOFLAGS"] = "-Ztarget-applies-to-host"
