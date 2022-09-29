@@ -602,6 +602,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         sdk_id=None,
         clean_check=True,
         run_all_tests=False,
+        use_sandboxing=True,
         **kwargs,
     ):
         """Builds Fuchsia from a Jiri checkout.
@@ -620,6 +621,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             sdk_id (str): If specified, set sdk_id in GN.
             run_all_tests (bool): Whether to run all tests. If true, the build will NOT
                 be skipped even if it is determined to be unaffected.
+            use_sandboxing (bool): Whether to run the build in a sandbox.
             **kwargs (dict): Passed through to _build().
 
         Returns:
@@ -650,6 +652,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 sdk_id=sdk_id,
                 collect_coverage=collect_coverage,
                 presentation=presentation,
+                use_sandboxing=use_sandboxing,
             )
 
             # Upload tests.json to Logdog so it's available to aid in debugging.
@@ -668,6 +671,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 checkout=checkout,
                 gn_results=gn_results,
                 presentation=presentation,
+                use_sandboxing=use_sandboxing,
                 **kwargs,
             )
 
@@ -685,6 +689,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         sdk_id=None,
         collect_coverage=False,
         presentation=None,
+        use_sandboxing=False,
     ):
         """Sets up and calls `gn gen`.
 
@@ -698,6 +703,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             sdk_id (str): The current SDK ID
             collect_coverage (bool): Whether to build for collecting coverage.
             presentation (StepPresentation): Step to attach logs to.
+            use_sandboxing (bool): Whether to run the gen in a sandbox.
 
         Returns:
             A _GNResults object.
@@ -731,7 +737,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 fint_path,
                 checkout.root_dir.join(fint_params_path),
                 context,
-                use_sandboxing=not self.m.platform.is_mac,
+                use_sandboxing=(use_sandboxing and not self.m.platform.is_mac),
             )
 
             prepared_step = self.m.reported_step.prepare_step("gn_gen", step)
@@ -806,6 +812,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         artifact_gcs_bucket=None,
         upload_namespace=None,
         timeout_secs=90 * 60,
+        use_sandboxing=False,
     ):
         """Runs `fint build`.
 
@@ -823,6 +830,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             timeout_secs (str): The timeout for running `fint build`.
             upload_namespace (str): The namespace within the build stats GCS
                 bucket to upload to.
+            use_sandboxing (bool): Whether to run the gen in a sandbox.
 
         Returns:
             A FuchsiaBuildResults, representing the build.
@@ -858,7 +866,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     #    sandbox.
                     # 2. Only the GCC builders utilize goma - everything else
                     #    uses RBE directly, which we do run inside a sandbox.
-                    not gn_results.fint_set_artifacts.use_goma
+                    use_sandboxing
+                    and not gn_results.fint_set_artifacts.use_goma
                     and not self.m.platform.is_mac
                 ),
             )

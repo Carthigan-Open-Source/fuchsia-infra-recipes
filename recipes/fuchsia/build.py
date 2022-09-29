@@ -168,6 +168,7 @@ def run_build_steps(
         timeout_secs=spec.build.timeout_secs or 90 * 60,
         upload_namespace=upload_namespace,
         run_all_tests=not spec.test.skip_unaffected_tests,
+        use_sandboxing=spec.build.enable_sandboxing,
     )
 
     had_input_multipliers = bool(modifiers)
@@ -598,6 +599,7 @@ def GenTests(api):
                     size_diff_ci_bucket=size_diff_ci_bucket,
                     size_creep_label=size_creep_label,
                     assembly_artifacts_cipd_package="fuchsia/assembly-inputs/core.x64",
+                    enable_sandboxing=True,
                 ),
                 test=test_spec,
                 gcs_bucket=gcs_bucket,
