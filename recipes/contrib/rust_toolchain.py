@@ -245,24 +245,26 @@ def RunSteps(
                     run_on_target,
                 )
 
-    runtime_result = api.step(
-        "generate runtime spec",
-        cmd=["python", api.resource("generate_config.py"), "runtime"],
-        stdout=api.json.output(),
-    )
-    api.toolchain.strip_runtimes(
-        "generate runtime.json",
-        spec=runtime_result.stdout,
-        path=pkg_dir.join("lib"),
-        build_id_subpath="debug/.build-id",
-        readelf=cipd_dir.join("bin", "llvm-readelf"),
-        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
-        dump_syms=(
-            cipd_dir.join("breakpad", "dump_syms", "dump_syms")
-            if use_breakpad
-            else None
-        ),
-    )
+    # We don't build the fuchsia runtime on windows
+    if not api.platform.is_win:
+        runtime_result = api.step(
+            "generate runtime spec",
+            cmd=["python", api.resource("generate_config.py"), "runtime"],
+            stdout=api.json.output(),
+        )
+        api.toolchain.strip_runtimes(
+            "generate runtime.json",
+            spec=runtime_result.stdout,
+            path=pkg_dir.join("lib"),
+            build_id_subpath="debug/.build-id",
+            readelf=cipd_dir.join("bin", "llvm-readelf"),
+            objcopy=cipd_dir.join("bin", "llvm-objcopy"),
+            dump_syms=(
+                cipd_dir.join("breakpad", "dump_syms", "dump_syms")
+                if use_breakpad
+                else None
+            ),
+        )
 
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
     api.file.copy(
@@ -626,11 +628,11 @@ def GenTests(api):
                             package=package,
                             builders=builders,
                         )
-                        + api.step_data(
-                            "generate runtime spec", stdout=api.json.output([])
-                        )
                     )
                     if platform != "win":
+                        test += api.step_data(
+                            "generate runtime spec", stdout=api.json.output([])
+                        )
                         test += api.step_data(
                             "generate host manifest file paths for {}-{}".format(
                                 platform, recipe_arch_to_cipd_arch[arch]

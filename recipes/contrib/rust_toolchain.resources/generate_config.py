@@ -93,7 +93,9 @@ def clang_tool(args, tool):
 
 
 def generate_config_toml(args):
-    targets = FUCHSIA_TRIPLES + args.targets.split(",")
+    targets = args.targets.split(",")
+    if not args.is_win:
+        targets += FUCHSIA_TRIPLES
     tools = args.tools.split(",")
 
     def string_list(items):
@@ -287,7 +289,7 @@ def main():
     if is_mac:
         default_targets.append("x86_64-apple-darwin")
     if is_win:
-        default_targets.append("x86_64-pc-windows-msvc")
+        default_targets = ["x86_64-pc-windows-msvc"]
 
     parser = argparse.ArgumentParser()
     parser.set_defaults(is_mac=is_mac)

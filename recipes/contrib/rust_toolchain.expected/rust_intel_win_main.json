@@ -1204,63 +1204,6 @@
   },
   {
     "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources\\generate_config.py",
-      "runtime"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate runtime spec",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "RECIPE_MODULE[fuchsia::toolchain]\\resources\\runtimes.py",
-      "--dir",
-      "[START_DIR]\\staging\\rust\\lib",
-      "--build-id-repo",
-      "debug/.build-id",
-      "--readelf",
-      "[START_DIR]\\cipd\\bin\\llvm-readelf",
-      "--objcopy",
-      "[START_DIR]\\cipd\\bin\\llvm-objcopy"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate runtime.json",
-    "stdin": "[]",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [START_DIR]\\staging\\rust\\lib\\runtime.json@@@",
-      "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
