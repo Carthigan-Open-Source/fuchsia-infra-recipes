@@ -95,6 +95,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check budgets - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "Binary size checks failed: componentA size exceeds budget by 8 bytes\n\nFor next steps, please refer:http://go/tq-resilience-home/size-stats/size-check-failure-steps\nContact http://go/fuchsia-size-rotation if help is needed to adjust the size budgets."

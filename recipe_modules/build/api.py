@@ -5,6 +5,7 @@
 import contextlib
 import copy
 import functools
+import json
 
 import attr
 from google.protobuf import json_format as jsonpb
@@ -16,6 +17,7 @@ from .orchestration_inputs import _TestOrchestrationInputs
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
+from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestStatus
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     context as context_pb2,
     set_artifacts as fint_set_artifacts_pb2,
@@ -304,8 +306,16 @@ class _FuchsiaBuildResults:
         Raises:
             StepFailure: One or more size creep budgets were exceeded.
         """
+
+        def get_exceeded_components(diff):
+            return [
+                component_diff
+                for component_diff in diff["component_diffs"]
+                if component_diff["creep_budget_exceeded"]
+            ]
+
         with self._api.step.nest("check size creep") as presentation:
-            diff = self._api.binary_size.diff_ci(
+            diff_step, diff = self._api.binary_size.diff_ci(
                 "diff ci",
                 gitiles_remote,
                 base_commit,
@@ -316,34 +326,49 @@ class _FuchsiaBuildResults:
                 ),
                 self._api.json.input(self.binary_sizes),
             )
-            if (
-                diff
-                and diff["creep_budget_exceeded"]
-                and gerrit_changes
-                and size_creep_label
-            ):
-                change_details = self._api.gerrit.change_details(
-                    name="get change details",
-                    change_id=str(gerrit_changes[0].change),
-                ).json.output
-                if (
-                    change_details.get("labels", {})
-                    .get(size_creep_label, {})
-                    .get("approved")
-                ):
-                    return
 
-                presentation.status = self._api.step.FAILURE
-                raise self._api.step.StepFailure(
-                    "One or more binary size creep budgets were exceeded. See "
-                    "the binary size table in Gerrit for more details.\n\n If "
-                    "this change cannot be reworked to fit under the creep "
-                    "budgets, request a %s+1 by adding "
-                    "fuchsia-size-reviews@google.com as a reviewer on your CL, "
-                    "and a size reviewer will be automatically assigned. Once "
-                    "you have %s+1, retry the build / CQ attempt."
-                    % (size_creep_label, size_creep_label)
-                )
+            prepared_step = self._api.reported_step.prepare_step(
+                "check_size_creep", diff_step
+            )
+
+            try:
+                if (
+                    diff
+                    and diff["creep_budget_exceeded"]
+                    and gerrit_changes
+                    and size_creep_label
+                ):
+                    change_details = self._api.gerrit.change_details(
+                        name="get change details",
+                        change_id=str(gerrit_changes[0].change),
+                    ).json.output
+                    if (
+                        change_details.get("labels", {})
+                        .get(size_creep_label, {})
+                        .get("approved")
+                    ):
+                        return
+
+                    prepared_step.add_artifact(
+                        "exceeded size creep budgets",
+                        json.dumps(get_exceeded_components(diff)),
+                    )
+
+                    prepared_step.set_test_status(TestStatus.FAIL)
+
+                    presentation.status = self._api.step.FAILURE
+                    raise self._api.step.StepFailure(
+                        "One or more binary size creep budgets were exceeded. See "
+                        "the binary size table in Gerrit for more details.\n\n If "
+                        "this change cannot be reworked to fit under the creep "
+                        "budgets, request a %s+1 by adding "
+                        "fuchsia-size-reviews@google.com as a reviewer on your CL, "
+                        "and a size reviewer will be automatically assigned. Once "
+                        "you have %s+1, retry the build / CQ attempt."
+                        % (size_creep_label, size_creep_label)
+                    )
+            finally:
+                prepared_step.upload()
 
     def upload(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.

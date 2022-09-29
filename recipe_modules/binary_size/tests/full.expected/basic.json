@@ -91,6 +91,14 @@
   },
   {
     "cmd": [],
+    "name": "check budgets - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "ensure size_diff"
   },
   {

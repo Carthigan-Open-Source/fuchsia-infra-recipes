@@ -5,6 +5,7 @@
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/ensure_tool",
+    "fuchsia/reported_step",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/raw_io",

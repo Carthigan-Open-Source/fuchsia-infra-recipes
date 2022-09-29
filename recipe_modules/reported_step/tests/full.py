@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 from PB.go.chromium.org.luci.lucictx import sections as sections_pb2
-
+from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestStatus
 
 DEPS = [
     "fuchsia/reported_step",
@@ -32,11 +32,14 @@ def RunSteps(api):
 
     step = api.step("preparing step", ["echo", "reported_step_test"])
     prepared_step = api.reported_step.prepare_step("prepared_step", step)
-
     prepared_step.add_log("specific_log")
     prepared_step.add_artifact("string_artifact", "this is the content")
     prepared_step.add_artifact("list_artifact", ["this", "is", "a", "list", "artifact"])
+    prepared_step.upload()
 
+    step = api.step("changing test status step", ["echo", "reported_step_test"])
+    prepared_step = api.reported_step.prepare_step("changing_test_status", step)
+    prepared_step.set_test_status(TestStatus.FAIL)
     prepared_step.upload()
 
 

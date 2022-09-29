@@ -33,15 +33,24 @@ class BinarySizeApi(recipe_api.RecipeApi):
         step = self._run_size_check(
             step_name, args, stderr=self.m.raw_io.output_text(), ok_ret="any"
         )
-        if step.retcode:
-            step.presentation.status = self.m.step.FAILURE
-            step.presentation.logs["stderr"] = step.stderr
-            raise self.m.step.StepFailure(
-                "Binary size checks failed: %s\n\nFor next steps, please refer:"
-                "http://go/tq-resilience-home/size-stats/size-check-failure-steps\n"
-                "Contact http://go/fuchsia-size-rotation if help is needed to "
-                "adjust the size budgets." % step.stderr,
-            )
+
+        # test_ids should use underscore instead of spaces
+        prepared_step = self.m.reported_step.prepare_step(
+            test_id=step_name.replace(" ", "_"), step=step
+        )
+        try:
+            if step.retcode:
+                step.presentation.status = self.m.step.FAILURE
+                step.presentation.logs["stderr"] = step.stderr
+                prepared_step.add_artifact("stderr", step.stderr)
+                raise self.m.step.StepFailure(
+                    "Binary size checks failed: %s\n\nFor next steps, please refer:"
+                    "http://go/tq-resilience-home/size-stats/size-check-failure-steps\n"
+                    "Contact http://go/fuchsia-size-rotation if help is needed to "
+                    "adjust the size budgets." % step.stderr,
+                )
+        finally:
+            prepared_step.upload()
 
     def diff_ci(
         self,
@@ -63,6 +72,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
               as JSON.
 
         Returns:
+            StepData: Step data of the size diff tool.
             dict: Binary size diff with keys:
               component_diffs (seq(dict)): Per-component diffs, each with keys:
                 name (str): Name of the component.
@@ -100,7 +110,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
         # best-effort as of now.
         step.presentation.properties["size_ci_build_not_successful"] = step.retcode == 2
         if step.retcode:
-            return None
+            return (step, None)
         diff = step.json.output
         step.presentation.properties["size_creep_budget_exceeded"] = diff[
             "creep_budget_exceeded"
@@ -108,7 +118,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
         step.presentation.links["ci_build"] = self.m.buildbucket.build_url(
             build_id=diff["baseline_build_id"]
         )
-        return diff
+        return (step, diff)
 
     @property
     def _size_check_tool(self):

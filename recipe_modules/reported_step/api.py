@@ -37,6 +37,7 @@ class PreparedStep:
         self._api = api
         self._test_id = test_id
         self._step = step
+        self._test_status = None
         self._resultdb_resource = resultdb_resource
         logs = list(x for x in step.presentation.logs.keys())
 
@@ -45,6 +46,16 @@ class PreparedStep:
         logs.append("stdout")
         self._logs = logs
         self._artifacts = {}
+
+    def set_test_status(self, new_status):
+        """
+        Sets the test result status to the provided argument.
+        If test status is set it will take priority over the step status.
+
+        Args:
+            new_status (TestStatus): Status for the test result.
+        """
+        self._test_status = new_status
 
     def add_log(self, log_name):
         """
@@ -89,7 +100,11 @@ class PreparedStep:
             )
             return
 
-        status = self._status_to_test_result(self._step.presentation.status)
+        status = (
+            self._test_status
+            if self._test_status is not None
+            else self._status_to_test_result(self._step.presentation.status)
+        )
         expected = status == TestStatus.PASS
 
         test_result = {
