@@ -325,12 +325,17 @@
     "cmd": [
       "[START_DIR]/cipd/source/make/configure",
       "--prefix=[START_DIR]/pkgconfig",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/make",
     "env": {
@@ -456,12 +461,17 @@
     "cmd": [
       "[START_DIR]/cipd/source/m4/configure",
       "--prefix=[START_DIR]/pkgconfig",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/m4",
     "env": {
@@ -587,12 +597,17 @@
     "cmd": [
       "[START_DIR]/cipd/source/autoconf/configure",
       "--prefix=[START_DIR]/pkgconfig",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/autoconf",
     "env": {
@@ -718,12 +733,17 @@
     "cmd": [
       "[START_DIR]/cipd/source/automake/configure",
       "--prefix=[START_DIR]/pkgconfig",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/automake",
     "env": {
@@ -849,12 +869,17 @@
     "cmd": [
       "[START_DIR]/cipd/source/libtool/configure",
       "--prefix=[START_DIR]/pkgconfig",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/libtool",
     "env": {
@@ -983,12 +1008,17 @@
       "--with-internal-glib",
       "--disable-host-tool",
       "--disable-debug",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-int-conversion",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-int-conversion",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3 -framework CoreFoundation -framework CoreServices"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3 -framework CoreFoundation -framework CoreServices",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/pkg-config",
     "env": {
@@ -1117,16 +1147,21 @@
     ],
     "cwd": "[START_DIR]/zlib",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CPPFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -1145,16 +1180,21 @@
     ],
     "cwd": "[START_DIR]/zlib",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CPPFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -1174,16 +1214,21 @@
     ],
     "cwd": "[START_DIR]/zlib",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CPPFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -1264,12 +1309,17 @@
       "--enable-static",
       "--prefix=",
       "--with-pic",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
@@ -1430,12 +1480,17 @@
       "--prefix=",
       "--target=x86_64-apple-darwin",
       "--with-pic",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
@@ -1580,12 +1635,17 @@
       "--without-git",
       "--without-cvs",
       "--without-xz",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3 -lm"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3 -lm",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
@@ -1726,12 +1786,17 @@
       "--without-git",
       "--without-cvs",
       "--without-xz",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3 -lm"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3 -lm",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/gettext/gettext-runtime",
     "env": {
@@ -1889,12 +1954,17 @@
       "--prefix=",
       "--with-pic",
       "--with-pcre=internal",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
       "CFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement -Wno-int-conversion",
       "CPPFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement -Wno-int-conversion",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS=--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
@@ -2674,13 +2744,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2707,13 +2782,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2739,13 +2819,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2828,13 +2913,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2859,13 +2949,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2894,13 +2989,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2924,13 +3024,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2949,13 +3054,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -2976,13 +3086,18 @@
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC_LD": "/some/xcode/path/usr/bin/ld",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
+      "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
-      "QEMU_PKG_CONFIG_FLAGS": "--static"
+      "QEMU_PKG_CONFIG_FLAGS": "--static",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
@@ -3175,7 +3290,7 @@
     "name": "qemu.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef,1\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/qemu/mac-amd64\"@@@"
     ]
@@ -3186,7 +3301,7 @@
       "search",
       "fuchsia/third_party/qemu/mac-amd64",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revision:deadbeef,1",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3201,7 +3316,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cipd.cipd search fuchsia/third_party/qemu/mac-amd64 git_revision:deadbeef",
+    "name": "qemu.cipd.cipd search fuchsia/third_party/qemu/mac-amd64 git_revision:deadbeef,1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3221,7 +3336,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revision:deadbeef,1",
       "-metadata",
       "bbid:0",
       "-metadata",

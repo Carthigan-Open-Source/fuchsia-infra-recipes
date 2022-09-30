@@ -2940,7 +2940,7 @@
     "name": "qemu.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef,1\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/qemu/linux-arm64\"@@@"
     ]
@@ -2951,7 +2951,7 @@
       "search",
       "fuchsia/third_party/qemu/linux-arm64",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revision:deadbeef,1",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2966,7 +2966,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cipd.cipd search fuchsia/third_party/qemu/linux-arm64 git_revision:deadbeef",
+    "name": "qemu.cipd.cipd search fuchsia/third_party/qemu/linux-arm64 git_revision:deadbeef,1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2986,7 +2986,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:deadbeef",
+      "git_revision:deadbeef,1",
       "-metadata",
       "bbid:0",
       "-metadata",

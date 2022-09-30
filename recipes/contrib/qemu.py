@@ -47,7 +47,7 @@ PROPERTIES = {
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = ""
+RECIPE_SALT = "1"
 
 
 def RunSteps(api, repository, ref, revision, platform, prod):
@@ -223,17 +223,12 @@ def environment(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=(
         "CPPFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CXXFLAGS": " ".join(sysroot + target + opt + list(cxxflags)),
         "LDFLAGS": " ".join(sysroot + target + opt + list(ldflags)),
+        "AR": cipd_dir.join("bin", "llvm-ar"),
+        "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
+        "NM": cipd_dir.join("bin", "llvm-nm"),
+        "STRIP": cipd_dir.join("bin", "llvm-strip"),
+        "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
     }
-    if platform.startswith("linux"):
-        variables.update(
-            {
-                "AR": cipd_dir.join("bin", "llvm-ar"),
-                "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-                "NM": cipd_dir.join("bin", "llvm-nm"),
-                "STRIP": cipd_dir.join("bin", "llvm-strip"),
-                "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
-            }
-        )
 
     return variables
 
@@ -277,17 +272,16 @@ def configure(
 
 def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
     options = options or []
-    if platform.startswith("linux"):
-        options.extend(
-            [
-                "-DCMAKE_LINKER=%s" % cipd_dir.join("bin", "ld.lld"),
-                "-DCMAKE_NM=%s" % cipd_dir.join("bin", "llvm-nm"),
-                "-DCMAKE_OBJCOPY=%s" % cipd_dir.join("bin", "llvm-objcopy"),
-                "-DCMAKE_OBJDUMP=%s" % cipd_dir.join("bin", "llvm-objdump"),
-                "-DCMAKE_RANLIB=%s" % cipd_dir.join("bin", "llvm-ranlib"),
-                "-DCMAKE_STRIP=%s" % cipd_dir.join("bin", "llvm-strip"),
-            ]
-        )
+    options.extend(
+        [
+            "-DCMAKE_LINKER=%s" % cipd_dir.join("bin", "ld.lld"),
+            "-DCMAKE_NM=%s" % cipd_dir.join("bin", "llvm-nm"),
+            "-DCMAKE_OBJCOPY=%s" % cipd_dir.join("bin", "llvm-objcopy"),
+            "-DCMAKE_OBJDUMP=%s" % cipd_dir.join("bin", "llvm-objdump"),
+            "-DCMAKE_RANLIB=%s" % cipd_dir.join("bin", "llvm-ranlib"),
+            "-DCMAKE_STRIP=%s" % cipd_dir.join("bin", "llvm-strip"),
+        ]
+    )
 
     target = PLATFORM_TO_TRIPLE[platform]
     return api.step(
@@ -656,18 +650,14 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
 
     # NOTE: We don't want to pass --static to configure since we still link libc
     # as a shared library, but we want everything else to use static linking.
-    variables = {"QEMU_PKG_CONFIG_FLAGS": "--static"}
-
-    if platform.startswith("linux"):
-        variables.update(
-            {
-                "AR": cipd_dir.join("bin", "llvm-ar"),
-                "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-                "NM": cipd_dir.join("bin", "llvm-nm"),
-                "STRIP": cipd_dir.join("bin", "llvm-strip"),
-                "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
-            }
-        )
+    variables = {
+        "AR": cipd_dir.join("bin", "llvm-ar"),
+        "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
+        "NM": cipd_dir.join("bin", "llvm-nm"),
+        "STRIP": cipd_dir.join("bin", "llvm-strip"),
+        "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
+        "QEMU_PKG_CONFIG_FLAGS": "--static",
+    }
 
     if platform.startswith("mac"):
         variables.update(
