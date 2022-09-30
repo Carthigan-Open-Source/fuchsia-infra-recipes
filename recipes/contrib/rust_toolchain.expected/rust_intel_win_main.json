@@ -1203,32 +1203,6 @@
     "name": "taskkill mspdbsrv"
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]\\staging\\build\\fuchsia-build\\x86_64-pc-windows-msvc\\llvm\\bin\\llvm-profdata",
-      "[START_DIR]\\staging\\rust\\bin"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "distribute llvm-profdata"
-  },
-  {
     "cmd": [],
     "name": "cas",
     "~followup_annotations": [

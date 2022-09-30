@@ -266,14 +266,14 @@ def RunSteps(
             ),
         )
 
-    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
-    api.file.copy(
-        "distribute llvm-profdata",
-        source=build_dir.join(
-            "fuchsia-build", host_triple, "llvm", "bin", "llvm-profdata"
-        ),
-        dest=pkg_dir.join("bin"),
-    )
+        host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+        api.file.copy(
+            "distribute llvm-profdata",
+            source=build_dir.join(
+                "fuchsia-build", host_triple, "llvm", "bin", "llvm-profdata"
+            ),
+            dest=pkg_dir.join("bin"),
+        )
 
     if not local:
         digest = api.cas_util.upload(pkg_dir, output_property="isolated")
