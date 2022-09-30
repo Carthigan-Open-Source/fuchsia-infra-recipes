@@ -9,7 +9,7 @@ from recipe_engine import recipe_test_api
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
-    CQ_MESSAGE_TAGS,
+    CQ_SERVICE_ACCOUNT_DOMAIN,
     FAILED_DRY_RUN_MESSAGES,
     PASSED_DRY_RUN_MESSAGES,
 )
@@ -61,7 +61,9 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
-                    "tag": CQ_MESSAGE_TAGS[0],
+                    "real_author": {
+                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                    },
                 },
             ],
         }
@@ -75,13 +77,23 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
-                    "tag": CQ_MESSAGE_TAGS[0],
+                    "real_author": {
+                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                    },
                 },
-                {"message": FAILED_DRY_RUN_MESSAGES[0], "tag": CQ_MESSAGE_TAGS[0]},
+                {
+                    "message": FAILED_DRY_RUN_MESSAGES[0],
+                    "real_author": {
+                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                    },
+                },
                 {
                     # This is to test that the roller ignores comments that aren't
                     # from CQ.
                     "message": "blah",
+                    "real_author": {
+                        "email": "foo@google.com",
+                    },
                 },
             ],
         }
@@ -95,9 +107,16 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
-                    "tag": CQ_MESSAGE_TAGS[0],
+                    "real_author": {
+                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                    },
                 },
-                {"message": PASSED_DRY_RUN_MESSAGES[0], "tag": CQ_MESSAGE_TAGS[0]},
+                {
+                    "message": PASSED_DRY_RUN_MESSAGES[0],
+                    "real_author": {
+                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                    },
+                },
             ],
         }
         return self._check_done_step_data(output, *args, **kwargs)
