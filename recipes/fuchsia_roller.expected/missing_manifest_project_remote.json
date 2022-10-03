@@ -8,7 +8,71 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": []}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia-integration"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "main"
+    ],
+    "cwd": "[START_DIR]/fuchsia-integration",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.resolve head of 'main' branch",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [],
@@ -28,6 +92,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -70,6 +135,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -101,6 +167,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -141,8 +208,11 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-fetch-optional="
+      "-fetch-optional=",
+      "-enable-lockfile=true",
+      "[START_DIR]/fuchsia-integration"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -170,9 +240,12 @@
       "-j=8",
       "-name",
       "integration",
+      "-revision",
+      "h3ll0",
       "minimal",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -203,6 +276,7 @@
       "0777",
       "[CACHE]/git"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -232,6 +306,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -259,8 +334,11 @@
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
-      "-run-hooks=false"
+      "-gc=true",
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -289,6 +367,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -305,6 +384,40 @@
     "name": "checkout.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json",
+      "integration"
+    ],
+    "cwd": "[START_DIR]/fuchsia-integration",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "jiri project",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-integration/integration\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -327,8 +440,7 @@
       "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
       "stem"
     ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
+    "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

@@ -6,11 +6,14 @@
 from urllib.parse import urlparse
 
 import re
+
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
+    "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
@@ -204,13 +207,27 @@ def RunSteps(api, props):
                 "owners", step_text=", ".join(props.roll_options.roller_owners)
             )
 
-        with api.step.nest("checkout"):
-            api.jiri.init(use_lock_file=props.enforce_locks)
-            api.jiri.import_manifest(props.manifest, props.remote, name=props.project)
-            api.jiri.update(run_hooks=False)
+    checkout_dir = api.checkout.with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+        # Ignore the build input; we should always check out the manifest
+        # repository at HEAD before updating the manifest to reduce the
+        # likelihood of merge conflicts.
+        build_input=build_pb2.Build.Input(),
+        fetch_packages=False,
+        use_lock_file=True,
+    )
 
-        project_dir = api.path["start_dir"].join(*props.project.split("/"))
-        with api.step.nest("edit manifest"), api.context(cwd=project_dir):
+    with api.context(cwd=checkout_dir):
+        project_json = api.jiri.project(
+            projects=[props.project],
+            test_data=[{"path": str(checkout_dir.join(props.project))}],
+        ).json.output[0]
+        project_dir = api.path.abs_to_path(project_json["path"])
+
+    with api.context(cwd=project_dir):
+        with api.step.nest("edit manifest"):
             # Read the remote URL of the repo we're rolling from.
             origin_manifest_element = api.jiri.read_manifest_element(
                 manifest=props.import_in,
