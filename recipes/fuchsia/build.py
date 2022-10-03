@@ -257,34 +257,14 @@ def run_build_steps(
             for dest, source in build_results.cipd_assembly_artifacts.items():
                 tree.register_link(source, tree.root.join(dest))
             tree.create_links("create links")
-            # Upload to CIPD for releases, otherwise upload to CAS such that it
-            # may be used by downstream presubmits.
-            if spec.checkout.is_release_version:
-                integration_repo = checkout.root_dir.join("integration")
-                assert checkout.release_version, "failed to resolve release version"
-                cipd_ref = resolve_cipd_ref_to_update(
-                    api,
-                    spec.checkout.remote,
-                    integration_repo,
-                    checkout.release_version,
-                )
-                api.cipd_util.upload_package(
-                    pkg_name=spec.build.assembly_artifacts_cipd_package,
-                    pkg_root=tree.root,
-                    refs=[cipd_ref] if cipd_ref else None,
-                    metadata=[("version", str(checkout.release_version))],
-                    search_tag={"git_revision": checkout.integration_revision},
-                )
-            else:
-                cas_digest = api.cas_util.upload(tree.root)
-                # This is named generically since we may upload more artifacts
-                # to CAS in the future.
-                # TODO(atyfto): Currently this property is only realistically
-                # set once, but theoretically it can be overwritten. Find a more
-                # robust way to handle this.
-                presentation.properties["cas_digests"] = {
-                    spec.build.assembly_artifacts_cipd_package: cas_digest,
-                }
+            publish_tree(
+                api,
+                presentation,
+                checkout,
+                spec,
+                spec.build.assembly_artifacts_cipd_package,
+                tree,
+            )
 
     if spec.build.report_binary_sizes:
         build_results.report_binary_sizes()
@@ -453,6 +433,37 @@ def run_build_steps(
             gerrit_changes=bb_input.gerrit_changes,
             size_creep_label=spec.build.size_creep_label,
         )
+
+
+def publish_tree(api, presentation, checkout, spec, pkg_name, tree):
+    # Upload to CIPD for releases, otherwise upload to CAS such that it
+    # may be used by downstream presubmits.
+    if spec.checkout.is_release_version:
+        integration_repo = checkout.root_dir.join("integration")
+        assert checkout.release_version, "failed to resolve release version"
+        cipd_ref = resolve_cipd_ref_to_update(
+            api,
+            spec.checkout.remote,
+            integration_repo,
+            checkout.release_version,
+        )
+        api.cipd_util.upload_package(
+            pkg_name=pkg_name,
+            pkg_root=tree.root,
+            refs=[cipd_ref] if cipd_ref else None,
+            metadata=[("version", str(checkout.release_version))],
+            search_tag={"git_revision": checkout.integration_revision},
+        )
+    else:
+        cas_digest = api.cas_util.upload(tree.root)
+        # This is named generically since we may upload more artifacts
+        # to CAS in the future.
+        # TODO(atyfto): Currently this property is only realistically
+        # set once, but theoretically it can be overwritten. Find a more
+        # robust way to handle this.
+        presentation.properties["cas_digests"] = {
+            pkg_name: cas_digest,
+        }
 
 
 def parent_build_url(api, parent_id):
