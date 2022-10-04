@@ -121,17 +121,17 @@ class _FuchsiaBuildResults:
     @functools.cached_property
     def bazel_sdk_path(self):
         """The Bazel SDK path relative to the build output directory."""
-        bazel_sdk_paths = self._api.file.read_json(
+        bazel_sdk_info = self._api.file.read_json(
             "read %s" % BAZEL_SDK_INFO_JSON,
             self.build_dir.join(BAZEL_SDK_INFO_JSON),
-            test_data=["gen/bazel_sdk"],
+            test_data=[{"location": "gen/bazel_sdk"}],
         )
-        if len(bazel_sdk_paths) != 1:  # pragma: no cover
+        if len(bazel_sdk_info) != 1:  # pragma: no cover
             raise self._api.step.StepFailure(
-                "expected exactly 1 Bazel SDK path, got %d" % len(bazel_sdk_paths)
+                "expected exactly 1 Bazel SDK entry, got %d" % len(bazel_sdk_info)
             )
         return self._api.path.abs_to_path(
-            self._api.path.realpath(self.build_dir.join(bazel_sdk_paths[0]))
+            self._api.path.realpath(self.build_dir.join(bazel_sdk_info[0]["location"]))
         )
 
     @functools.cached_property

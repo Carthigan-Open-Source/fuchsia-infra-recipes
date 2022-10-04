@@ -4967,7 +4967,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@bazel_sdk_info.json@[@@@",
-      "@@@STEP_LOG_LINE@bazel_sdk_info.json@  \"gen/bazel_sdk\"@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@  {@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@    \"location\": \"gen/bazel_sdk\"@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@  }@@@",
       "@@@STEP_LOG_LINE@bazel_sdk_info.json@]@@@",
       "@@@STEP_LOG_END@bazel_sdk_info.json@@@"
     ]
