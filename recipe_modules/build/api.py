@@ -30,6 +30,7 @@ FINT_SET_ARTIFACTS = "set_artifacts.json"
 FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 
 # Manifests produced by the build.
+BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
 CIPD_ASSEMBLY_ARTIFACTS_JSON = "cipd_assembly_artifacts.json"
 CTF_ARTIFACTS_JSON = "ctf_artifacts.json"
 GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
@@ -116,6 +117,22 @@ class _FuchsiaBuildResults:
     @property
     def private_key(self):
         return self.checkout.root_dir.join(CHECKOUT_PRIVATE_KEY)
+
+    @functools.cached_property
+    def bazel_sdk_path(self):
+        """The Bazel SDK path relative to the build output directory."""
+        bazel_sdk_paths = self._api.file.read_json(
+            "read %s" % BAZEL_SDK_INFO_JSON,
+            self.build_dir.join(BAZEL_SDK_INFO_JSON),
+            test_data=["gen/bazel_sdk"],
+        )
+        if len(bazel_sdk_paths) != 1:  # pragma: no cover
+            raise self._api.step.StepFailure(
+                "expected exactly 1 Bazel SDK path, got %d" % len(bazel_sdk_paths)
+            )
+        return self._api.path.abs_to_path(
+            self._api.path.realpath(self.build_dir.join(bazel_sdk_paths[0]))
+        )
 
     @functools.cached_property
     def binary_sizes(self):

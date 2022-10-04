@@ -249,6 +249,7 @@ def run_build_steps(
             namespace=upload_namespace,
         )
 
+    cas_digests = {}
     if spec.build.assembly_artifacts_cipd_package:
         with api.step.nest("publish assembly artifacts") as presentation:
             # TODO(fxbug.dev/87010): Use a generic hardlinking solution
@@ -261,12 +262,31 @@ def run_build_steps(
             tree.create_links("create links")
             publish_tree(
                 api,
-                presentation,
                 checkout,
                 spec,
                 spec.build.assembly_artifacts_cipd_package,
                 tree,
+                cas_digests,
             )
+
+    if spec.build.bazel_sdk_cipd_package:
+        with api.step.nest("publish bazel sdk") as presentation:
+            # TODO(fxbug.dev/111162): Migrate to artifactory CIPD/CAS upload
+            # manifests.
+            tree = api.cas_util.hardlink_tree(build_results.bazel_sdk_path)
+            tree.create_links("create links")
+            publish_tree(
+                api,
+                checkout,
+                spec,
+                spec.build.bazel_sdk_cipd_package,
+                tree,
+                cas_digests,
+            )
+
+    if cas_digests:
+        with api.step.nest("set cas_digests output property") as presentation:
+            presentation.properties["cas_digests"] = cas_digests
 
     if spec.build.report_binary_sizes:
         build_results.report_binary_sizes()
@@ -437,7 +457,7 @@ def run_build_steps(
         )
 
 
-def publish_tree(api, presentation, checkout, spec, pkg_name, tree):
+def publish_tree(api, checkout, spec, pkg_name, tree, cas_digests):
     # Upload to CIPD for releases, otherwise upload to CAS such that it
     # may be used by downstream presubmits.
     if spec.checkout.is_release_version:
@@ -458,14 +478,7 @@ def publish_tree(api, presentation, checkout, spec, pkg_name, tree):
         )
     else:
         cas_digest = api.cas_util.upload(tree.root)
-        # This is named generically since we may upload more artifacts
-        # to CAS in the future.
-        # TODO(atyfto): Currently this property is only realistically
-        # set once, but theoretically it can be overwritten. Find a more
-        # robust way to handle this.
-        presentation.properties["cas_digests"] = {
-            pkg_name: cas_digest,
-        }
+        cas_digests[pkg_name] = cas_digest
 
 
 def parent_build_url(api, parent_id):
@@ -612,6 +625,7 @@ def GenTests(api):
                     size_diff_ci_bucket=size_diff_ci_bucket,
                     size_creep_label=size_creep_label,
                     assembly_artifacts_cipd_package="fuchsia/assembly-inputs/core.x64",
+                    bazel_sdk_cipd_package="fuchsia/bazel-rules",
                     enable_sandboxing=True,
                 ),
                 test=test_spec,

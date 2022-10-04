@@ -3163,6 +3163,38 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/out/not-default/bazel_sdk_info.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read bazel_sdk_info.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@[@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@  \"gen/bazel_sdk\"@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@]@@@",
+      "@@@STEP_LOG_END@bazel_sdk_info.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/ctf_artifacts.json",
       "/path/to/tmp/"
     ],

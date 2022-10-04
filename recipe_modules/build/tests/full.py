@@ -100,6 +100,7 @@ def RunSteps(
     build_results.private_key
     build_results.affected_tests
     build_results.no_work
+    build_results.bazel_sdk_path
     build_results.cts_artifacts
     build_results.cipd_assembly_artifacts
     try:
