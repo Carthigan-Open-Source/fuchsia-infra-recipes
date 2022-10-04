@@ -58,6 +58,7 @@ docs = false
 extended = true
 cargo-native-static = true
 tools = [{tools}]
+optimized-compiler-builtins = true
 
 [install]
 prefix = "{prefix}"
