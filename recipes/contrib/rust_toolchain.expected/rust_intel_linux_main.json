@@ -983,7 +983,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "config_toml",
       "--clang-prefix",
@@ -1015,7 +1015,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "environment",
       "--source",
@@ -1534,7 +1534,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "runtime"
     ],
@@ -1787,7 +1787,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -1903,7 +1903,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2019,7 +2019,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2135,7 +2135,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
@@ -2251,7 +2251,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",

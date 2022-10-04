@@ -734,69 +734,6 @@
     "name": "create pkg_dir"
   },
   {
-    "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
-      "config_toml",
-      "--clang-prefix",
-      "[START_DIR]/cipd",
-      "--prefix",
-      "[START_DIR]/staging/rust",
-      "--host-sysroot",
-      "[START_DIR]/cipd/linux"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate config.toml"
-  },
-  {
-    "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
-      "environment",
-      "--source",
-      "[START_DIR]/fuchsia-third_party-rust",
-      "--clang-prefix",
-      "[START_DIR]/cipd",
-      "--sdk-dir",
-      "[START_DIR]/cipd/sdk",
-      "--revision",
-      "deadbeef",
-      "--linux-amd64-sysroot",
-      "[START_DIR]/cipd/linux",
-      "--linux-arm64-sysroot",
-      "[START_DIR]/cipd/linux"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate environment",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[environment]@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "ensure cpython3"
   },
@@ -811,18 +748,6 @@
       "RECIPE_MODULE[fuchsia::python3]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/staging/build",
-    "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin"
-      ]
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -865,18 +790,6 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/staging/build",
-    "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin"
-      ]
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -908,18 +821,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/staging/build",
-    "env": {
-      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_1"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin"
-      ]
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -947,6 +848,69 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
+      "config_toml",
+      "--clang-prefix",
+      "[START_DIR]/cipd",
+      "--prefix",
+      "[START_DIR]/staging/rust",
+      "--host-sysroot",
+      "[START_DIR]/cipd/linux"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate config.toml"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
+      "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
+      "environment",
+      "--source",
+      "[START_DIR]/fuchsia-third_party-rust",
+      "--clang-prefix",
+      "[START_DIR]/cipd",
+      "--sdk-dir",
+      "[START_DIR]/cipd/sdk",
+      "--revision",
+      "deadbeef",
+      "--linux-amd64-sysroot",
+      "[START_DIR]/cipd/linux",
+      "--linux-arm64-sysroot",
+      "[START_DIR]/cipd/linux"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate environment",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[environment]@@@"
     ]
   },
   {
@@ -1065,7 +1029,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "runtime"
     ],
@@ -1316,7 +1280,7 @@
   },
   {
     "cmd": [
-      "python",
+      "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",

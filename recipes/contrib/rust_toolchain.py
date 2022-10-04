@@ -164,10 +164,9 @@ def RunSteps(
         # for Fuchsia targets). But each target std only adds about 90s-120s to
         # the build, depending on the machine, so it's not that expensive.
         config_file = "config.toml"
-        api.step(
+        api.python3(
             "generate config.toml",
-            cmd=[
-                "python",
+            [
                 api.resource("generate_config.py"),
                 "config_toml",
                 "--clang-prefix",
@@ -183,10 +182,9 @@ def RunSteps(
             ),
         )
 
-        env_data = api.step(
+        env_data = api.python3(
             "generate environment",
-            cmd=[
-                "python",
+            [
                 api.resource("generate_config.py"),
                 "environment",
                 "--source",
@@ -247,9 +245,9 @@ def RunSteps(
 
     # We don't build the fuchsia runtime on windows
     if not api.platform.is_win:
-        runtime_result = api.step(
+        runtime_result = api.python3(
             "generate runtime spec",
-            cmd=["python", api.resource("generate_config.py"), "runtime"],
+            [api.resource("generate_config.py"), "runtime"],
             stdout=api.json.output(),
         )
         api.toolchain.strip_runtimes(
@@ -430,10 +428,9 @@ def upload_package_from_toolchain_manifests(
     pkg_name,
     version_name,
 ):
-    manifest_file_step = api.step(
+    manifest_file_step = api.python3(
         step_name,
-        cmd=[
-            "python",
+        [
             api.resource("generate_manifest_file_paths.py"),
             "read_manifests",
             "--manifests",
