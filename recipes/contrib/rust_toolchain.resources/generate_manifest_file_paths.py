@@ -14,7 +14,7 @@ def get_relative_file_paths(manifest_path, pkg_dir):
     file_set = set()
 
     with open(manifest_path, encoding="utf8") as f:
-        for abs_path in f:
+        for abs_path in map(str.strip, f):
             assert abs_path.startswith(
                 prefix
             ), f"unexpected manifest entry: {abs_path}\nshould start with: {prefix}"

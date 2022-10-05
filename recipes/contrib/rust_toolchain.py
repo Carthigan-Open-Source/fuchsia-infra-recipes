@@ -438,7 +438,7 @@ def upload_package_from_toolchain_manifests(
             "--pkg-dir",
             pkg_dir,
         ],
-        stdout=api.raw_io.output_text(),
+        stdout=api.raw_io.output_text(name="package-manifest", add_output_log=True),
     )
 
     pkg_file_paths = []

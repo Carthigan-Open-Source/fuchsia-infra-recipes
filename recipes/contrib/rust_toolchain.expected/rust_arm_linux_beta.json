@@ -1300,7 +1300,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate host manifest file paths for linux-arm64"
+    "name": "generate host manifest file paths for linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text[package-manifest]@relative/file/path@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
   },
   {
     "cmd": [],

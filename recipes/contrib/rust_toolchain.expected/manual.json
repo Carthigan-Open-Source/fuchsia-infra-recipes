@@ -1063,7 +1063,10 @@
       "--pkg-dir",
       "[START_DIR]/staging/rust"
     ],
-    "name": "generate target manifest file paths for fuchsia"
+    "name": "generate target manifest file paths for fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1137,7 +1140,10 @@
       "--pkg-dir",
       "[START_DIR]/staging/rust"
     ],
-    "name": "generate target manifest file paths for aarch64-unknown-linux-gnu"
+    "name": "generate target manifest file paths for aarch64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1211,7 +1217,10 @@
       "--pkg-dir",
       "[START_DIR]/staging/rust"
     ],
-    "name": "generate target manifest file paths for x86_64-unknown-linux-gnu"
+    "name": "generate target manifest file paths for x86_64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1285,7 +1294,10 @@
       "--pkg-dir",
       "[START_DIR]/staging/rust"
     ],
-    "name": "generate target manifest file paths for wasm32-unknown-unknown"
+    "name": "generate target manifest file paths for wasm32-unknown-unknown",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1359,7 +1371,10 @@
       "--pkg-dir",
       "[START_DIR]/staging/rust"
     ],
-    "name": "generate host manifest file paths for linux-amd64"
+    "name": "generate host manifest file paths for linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
   },
   {
     "cmd": [],

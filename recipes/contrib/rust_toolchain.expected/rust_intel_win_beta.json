@@ -1374,7 +1374,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate target manifest file paths for x86_64-pc-windows-msvc"
+    "name": "generate target manifest file paths for x86_64-pc-windows-msvc",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
   },
   {
     "cmd": [],
