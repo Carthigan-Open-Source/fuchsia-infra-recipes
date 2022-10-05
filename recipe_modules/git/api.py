@@ -393,6 +393,7 @@ class GitApi(recipe_api.RecipeApi):
         paths=None,
         remote=False,
         filters=False,
+        fetch=True,
         **kwargs,
     ):
         """Update submodule.
@@ -406,6 +407,7 @@ class GitApi(recipe_api.RecipeApi):
           remote (bool): Update to remote tracking branch.
           filters (bool or str or seq[str]): Use git's --filter option. If
             True, uses "blob:none".
+          fetch (bool): Whether to fetch when doing the submodule update.
         """
         args = ["submodule", "update"]
         if init:
@@ -416,6 +418,8 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--force")
         if remote:
             args.append("--remote")
+        if not fetch:
+            args.append("--no-fetch")
         args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
         if filters:
             if filters is True:

@@ -407,6 +407,7 @@
       "submodule",
       "update",
       "--init",
+      "--no-fetch",
       "--jobs",
       "4",
       "--filter=blob:limit=1k",
