@@ -2181,6 +2181,7 @@
     "name": "upload artifacts from manifest",
     "timeout": 1800,
     "~followup_annotations": [
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/0@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },

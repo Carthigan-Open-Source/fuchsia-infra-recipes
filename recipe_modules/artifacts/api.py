@@ -110,25 +110,28 @@ class ArtifactsApi(recipe_api.RecipeApi):
         if sign_artifacts:
             cmd.extend(["-pkey", RELEASE_PKEY_PATH])
 
+        step = None
         try:
             step = self.m.step(step_name, cmd, timeout=timeout_secs)
         except self.m.step.StepFailure as e:
+            step = self.m.step.active_result
             if e.exc_result.was_cancelled:
                 raise
             if e.exc_result.had_timeout:
-                self.m.step.active_result.presentation.status = self.m.step.EXCEPTION
+                step.presentation.status = self.m.step.EXCEPTION
                 raise self.m.step.InfraFailure(
                     "Artifact upload timed out after %d minutes." % (timeout_secs / 60)
                 )
             if e.exc_result.retcode == TRANSIENT_ERROR_RETCODE:
-                self.m.step.active_result.presentation.status = self.m.step.EXCEPTION
+                step.presentation.status = self.m.step.EXCEPTION
                 raise self.m.step.InfraFailure(
                     "Transient GCS error during artifact upload. See '%s' stdout for details."
                     % step_name
                 )
             raise
-
-        step.presentation.links["build_artifacts"] = self.cloud_storage_url()
+        finally:
+            if step:
+                step.presentation.links["build_artifacts"] = self.cloud_storage_url()
 
     def download(self, step_name, src, dest, from_root=False):
         """Downloads the specified artifact.
