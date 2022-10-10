@@ -194,10 +194,6 @@ def run_build_steps(
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = build_results.no_work
         if build_results.no_work:
-            build_results.upload_tracing_data(
-                gcs_bucket=spec.artifact_gcs_bucket,
-                namespace=upload_namespace,
-            )
             if spec.build.upload_results:
                 assert spec.gcs_bucket
                 build_results.upload(
@@ -237,10 +233,6 @@ def run_build_steps(
                 )
             )
 
-    build_results.upload_tracing_data(
-        gcs_bucket=spec.artifact_gcs_bucket,
-        namespace=upload_namespace,
-    )
     if spec.build.upload_results:
         assert spec.gcs_bucket
         build_results.upload(

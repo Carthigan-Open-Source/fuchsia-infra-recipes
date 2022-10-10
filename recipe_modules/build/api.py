@@ -402,17 +402,6 @@ class _FuchsiaBuildResults:
                 self, gcs_bucket, is_release_version, namespace
             )
 
-    def upload_tracing_data(self, gcs_bucket, namespace):
-        """Uploads GN and ninja tracing results for this build to GCS.
-
-        Args:
-            gcs_bucket (str): GCS bucket name to upload build results to.
-            namespace (str|None): A unique namespace for the GCS upload
-                location; if None, the current build's ID is used.
-        """
-        assert gcs_bucket
-        self._api.build._upload_tracing_data(self, gcs_bucket, namespace)
-
 
 @attr.s(frozen=True)
 class _GNResults:
@@ -1012,6 +1001,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self.m.step.empty("upload buildstats failure").presentation.logs[
                     "exception"
                 ] = str(e).splitlines()
+            self._upload_tracing_data(
+                gn_results, artifact_gcs_bucket, upload_namespace, fint_build_artifacts
+            )
 
         if fint_build_step.retcode:
             if fint_build_artifacts.failure_summary:
@@ -1366,16 +1358,34 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(),
         ).stdout
 
-    def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
+    def _upload_tracing_data(
+        self, gn_results, artifact_gcs_bucket, upload_namespace, fint_build_artifacts
+    ):
         """Uploads GN and ninja tracing results for this build to GCS."""
         paths_to_upload = []
-        if build_results.gn_results.gn_trace_path:
+        if gn_results.gn_trace_path:
             paths_to_upload += [
-                ("fuchsia_gn_trace.json", build_results.gn_results.gn_trace_path),
+                ("fuchsia_gn_trace.json", gn_results.gn_trace_path),
             ]
 
+        ninja_trace = self.m.path.mkstemp("fuchsia_ninja_trace.json")
         try:
-            ninja_trace = self._extract_ninja_tracing_data(build_results)
+            self.m.step(
+                "ninjatrace",
+                [
+                    gn_results.tool("ninjatrace"),
+                    "-ninjalog",
+                    fint_build_artifacts.ninja_log_path,
+                    "-compdb",
+                    fint_build_artifacts.ninja_compdb_path,
+                    "-graph",
+                    fint_build_artifacts.ninja_graph_path,
+                    "-critical-path",
+                    "-trace-json",
+                    ninja_trace,
+                ],
+                stdout=self.m.raw_io.output_text(leak_to=ninja_trace),
+            )
         except self.m.step.StepFailure:
             pass
         else:
@@ -1385,9 +1395,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             for filename, path in paths_to_upload:
                 step = self.m.gsutil.upload_namespaced_file(
                     source=path,
-                    bucket=gcs_bucket,
+                    bucket=artifact_gcs_bucket,
                     subpath=filename,
-                    namespace=build_id,
+                    namespace=upload_namespace,
                 )
                 # Perfetto needs an unauthenticated URL.
                 # TODO(fxbug.dev/66249): Perfetto cannot load non-public traces.
@@ -1402,28 +1412,3 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 presentation.links[
                     "fuchsia.dev guide"
                 ] = "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
-
-    def _extract_ninja_tracing_data(self, build_results):
-        """Extracts the tracing data by combining .ninjalog, compdb and graph.
-
-        Args:
-            build_results (_FuchsiaBuildResults): The results of the build.
-        """
-        trace = self.m.path.mkdtemp("ninja-trace").join("fuchsia_ninja_trace.json")
-        self.m.step(
-            "ninjatrace",
-            [
-                build_results.tool("ninjatrace"),
-                "-ninjalog",
-                build_results.fint_build_artifacts.ninja_log_path,
-                "-compdb",
-                build_results.fint_build_artifacts.ninja_compdb_path,
-                "-graph",
-                build_results.fint_build_artifacts.ninja_graph_path,
-                "-critical-path",
-                "-trace-json",
-                trace,
-            ],
-            stdout=self.m.raw_io.output_text(leak_to=trace),
-        )
-        return trace

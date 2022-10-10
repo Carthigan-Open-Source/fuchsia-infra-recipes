@@ -4088,40 +4088,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "check-clean",
-      "-vv",
-      "-time",
-      "-j=8"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.jiri check-clean",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "check if build skipped",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@",
-      "@@@SET_BUILD_PROPERTY@target_arch@\"x64\"@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
       "-ninjalog",
       "/tmp/ninja_log.txt",
@@ -4131,7 +4097,7 @@
       "/tmp/ninja_graph.dot",
       "-critical-path",
       "-trace-json",
-      "[CLEANUP]/ninja-trace_tmp_1/fuchsia_ninja_trace.json"
+      "[CLEANUP]/fuchsia_ninja_trace.json_tmp_1"
     ],
     "luci_context": {
       "realm": {
@@ -4145,12 +4111,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ninjatrace"
+    "name": "build.ninjatrace",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "upload traces",
+    "name": "build.upload traces",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia.dev guide@https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace@@@"
     ]
   },
@@ -4182,9 +4152,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload traces.upload fuchsia_gn_trace.json to fuchsia-infra-artifacts",
+    "name": "build.upload traces.upload fuchsia_gn_trace.json to fuchsia-infra-artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@fuchsia_gn_trace.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_gn_trace.json@@@",
       "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_gn_trace.json@@@"
     ]
@@ -4201,7 +4171,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/ninja-trace_tmp_1/fuchsia_ninja_trace.json",
+      "[CLEANUP]/fuchsia_ninja_trace.json_tmp_1",
       "gs://fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_ninja_trace.json"
     ],
     "infra_step": true,
@@ -4217,11 +4187,45 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload traces.upload fuchsia_ninja_trace.json to fuchsia-infra-artifacts",
+    "name": "build.upload traces.upload fuchsia_ninja_trace.json to fuchsia-infra-artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@fuchsia_ninja_trace.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_ninja_trace.json@@@",
       "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_ninja_trace.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "check-clean",
+      "-vv",
+      "-time",
+      "-j=8"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.jiri check-clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check if build skipped",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@",
+      "@@@SET_BUILD_PROPERTY@target_arch@\"x64\"@@@"
     ]
   },
   {

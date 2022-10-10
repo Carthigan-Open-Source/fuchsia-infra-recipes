@@ -120,10 +120,6 @@ def RunSteps(
             size_creep_label="Size-Review",
         )
 
-    build_results.upload_tracing_data(
-        gcs_bucket=artifact_gcs_bucket,
-        namespace="namespace",
-    )
     build_results.upload(
         gcs_bucket=gcs_bucket,
         is_release_version=bool(release_version),
@@ -371,7 +367,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("ninjatrace_fails")
-        + api.step_data("ninjatrace", retcode=1)
+        + api.step_data("build.ninjatrace", retcode=1)
         + api.build.create_shards()
     )
 
