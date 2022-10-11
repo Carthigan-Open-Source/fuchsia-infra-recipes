@@ -13,8 +13,6 @@ from datetime import datetime, timedelta
 from PB.recipe_engine import result
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-from PB.recipes.fuchsia.sapling import InputProperties
-
 DEPS = [
     "fuchsia/bigquery",
     "fuchsia/buildbucket_util",
@@ -27,8 +25,6 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
 ]
-
-PROPERTIES = InputProperties
 
 # The datetime string format to pass around queries and properties.
 DATETIME_FMT = "%Y-%m-%d %H:%M:%S"
@@ -168,7 +164,7 @@ More context: http://go/tq-sapling
 """
 
 
-def RunSteps(api, props):
+def RunSteps(api):
     # Determine start and end times to pass into Sapling query.
     query_start_time = get_query_start_time(api)
     query_end_time = api.time.utcnow().strftime(DATETIME_FMT)

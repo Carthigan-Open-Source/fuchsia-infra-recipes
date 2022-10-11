@@ -8,7 +8,6 @@ import re
 import textwrap
 
 import attr
-from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_api
 

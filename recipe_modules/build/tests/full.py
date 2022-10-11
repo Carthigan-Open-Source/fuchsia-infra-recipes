@@ -31,11 +31,6 @@ PROPERTIES = {
         help="GCS bucket for uploading checkout, build, and test results",
         default="###fuchsia-build###",
     ),
-    "artifact_gcs_bucket": Property(
-        kind=str,
-        help="Artifacts GCS bucket for uploading build results",
-        default="artifact_gcs_bucket",
-    ),
     "release_branch": Property(
         kind=List(str),
         help="The release branch corresponding to the checkout.",
@@ -62,7 +57,6 @@ PROPERTIES = {
 def RunSteps(
     api,
     gcs_bucket,
-    artifact_gcs_bucket,
     release_branch,
     release_version,
     extract_artifacts,

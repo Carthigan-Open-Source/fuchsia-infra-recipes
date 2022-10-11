@@ -6,7 +6,6 @@
 import argparse
 import concurrent.futures
 import csv
-import functools
 import json
 import logging
 import os
@@ -32,7 +31,7 @@ class StepInfo:
     _TABLE_ROW_PAT = re.compile(r"([^|]+) \| ([^|]+) \| ([^|]+)$")
     _UNIT_TO_MULTIPLE = {"B": 1, "KB": 1 << 10, "MB": 1 << 20, "GB": 1 << 30}
 
-    def __init__(self, index: int, src_path: str):
+    def __init__(self, src_path: str):
         self.src_path = src_path.lstrip("/")
         self.step_name = os.path.dirname(src_path.split("/+/u/")[1])
         self.debug_log = None
@@ -129,9 +128,7 @@ def main():
     for step_d in build_dict["steps"]:
         for log_d in step_d.get("logs", ()):
             if log_d["name"] == "$debug":
-                step_infos.append(
-                    StepInfo(len(step_infos), parse.urlparse(log_d["url"]).path)
-                )
+                step_infos.append(StepInfo(parse.urlparse(log_d["url"]).path))
                 break
 
     logging.info("Downloading debug logs")

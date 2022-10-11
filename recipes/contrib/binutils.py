@@ -452,7 +452,7 @@ exec %s --embed "$@"
         cipd_git_repository += ",<salt>"
         cipd_git_revision += ",%s" % RECIPE_SALT
 
-    digest = api.cas_util.upload(pkg_dir, output_property="isolated")
+    api.cas_util.upload(pkg_dir, output_property="isolated")
 
     # The prod builders actually publish to CIPD.
     if prod:

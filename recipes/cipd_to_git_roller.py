@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_resolver",
-    "fuchsia/gerrit",
     "fuchsia/git_checkout",
     "recipe_engine/cipd",
     "recipe_engine/file",
@@ -31,7 +30,6 @@ def RunSteps(api, props):
     # for binary Git repositories.
     checkout_dir = api.path.mkdtemp("checkout")
     api.git_checkout(props.remote, path=checkout_dir)
-    gerrit_project = api.gerrit.project_from_remote_url(props.remote)
 
     with api.step.nest("fetch packages"):
         candidate_versions = api.cipd_resolver.resolve_common_tags(

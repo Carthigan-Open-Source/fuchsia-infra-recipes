@@ -25,7 +25,7 @@ def RunSteps(api):
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/manifest",
     )
-    build_results = api.build.with_options(
+    api.build.with_options(
         checkout=checkout,
         fint_params_path="fint_params/builder.textproto",
     )

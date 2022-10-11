@@ -30,7 +30,7 @@ def RunSteps(api, props):
         api.jiri.update(run_hooks=False)
 
     project_dir = api.path["start_dir"].join(*props.project.split("/"))
-    with api.step.nest("resolve target milestone") as presentation:
+    with api.step.nest("resolve target milestone"):
         branches = api.release.get_branches(repo_path=project_dir, remotes=True)
         if not branches:
             return RawResult(

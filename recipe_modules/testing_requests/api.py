@@ -140,7 +140,6 @@ class TaskRequester:
             task_input_tools.append("llvm-symbolizer")
 
         is_linux = not shard.os or shard.os.lower() == "linux"
-        is_gce_type = shard.device_type == "GCE"
         # TODO(rudymathu): Eventually we may want to distribute nsjail to ARM64
         # bots, but we don't have an nsjail build on ARM set up yet.
         # We also may want to eventually support doing this on device shards,

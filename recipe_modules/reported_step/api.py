@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import base64
 import json
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestStatus

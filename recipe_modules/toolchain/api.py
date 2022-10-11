@@ -130,8 +130,6 @@ class ToolchainApi(recipe_api.RecipeApi):
         if git_revision_info is None:
             git_revision_info = gitiles_revision
 
-        current_project = self.m.buildbucket.build.builder.project
-
         builders_by_project = collections.defaultdict(list)
         for project_builder in builders:
             project, builder = project_builder.split("/")

@@ -357,9 +357,7 @@ def RunSteps(api, props):
                 ],
             )
 
-            default_trace_cas_digest = api.cas.archive(
-                "archive default trace", default_trace_dir
-            )
+            api.cas.archive("archive default trace", default_trace_dir)
 
             api.step(
                 "generate default vocab",

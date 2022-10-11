@@ -78,15 +78,6 @@ def RunSteps(api, repo, dry_run):
     )
     api.step("regen starlark", [salt_path.join("gen.sh")])
 
-    env = {
-        # Disable update checks.
-        "CHECKPOINT_DISABLE": "1",
-        # Enable verbose logging.
-        "PACKER_LOG": "1",
-        # Disable color in logging.
-        "PACKER_NO_COLOR": "1",
-    }
-
     api.auto_roller.attempt_roll(
         api.auto_roller.Options(
             remote=repo,

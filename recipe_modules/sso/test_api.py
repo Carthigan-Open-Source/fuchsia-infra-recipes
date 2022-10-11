@@ -9,7 +9,7 @@ from recipe_engine import recipe_test_api
 class SsoTestApi(recipe_test_api.RecipeTestApi):
     """Test API for sso."""
 
-    def properties(self, hosts=None, auto=False):
+    def properties(self, hosts=None):
         if hosts is None:
             hosts = ["fuchsia"]
         return {

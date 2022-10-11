@@ -77,7 +77,7 @@ class Task(swarming_retry_api.Task):
         self._next_task_id = int(initial_task_id)
         self.abort_early_if_failed = abort_early
 
-    def launch(self, priority_boost_amount):
+    def launch(self, _):
         kwargs = {
             "task_id": str(self._next_task_id),
         }

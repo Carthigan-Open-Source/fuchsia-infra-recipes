@@ -551,7 +551,7 @@ class JiriApi(recipe_api.RecipeApi):
         cmd.append(self.m.raw_io.output_text(name="snapshot", leak_to=snapshot_file))
         if test_data is None:
             test_data = self.test_api.example_snapshot
-        step = self._run(
+        self._run(
             *cmd, step_test_data=lambda: self.test_api.snapshot(test_data), **kwargs
         )
         snapshot_files = {"snapshot": snapshot_file}
