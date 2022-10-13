@@ -72,7 +72,7 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       gerrit: {
         url: "https://fuchsia-review.googlesource.com"
         projects: {
-          name: "experiences"
+          name: "fuchsia"
           ref_regexp: "refs/heads/.+"
         }
       }
@@ -146,7 +146,7 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       gerrit: {
         url: "https://fuchsia-review.googlesource.com"
         projects: {
-          name: "experiences"
+          name: "fuchsia"
           ref_regexp: "refs/heads/.+"
         }
       }
@@ -188,7 +188,7 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       gerrit: {
         url: "https:xx//fuchsia-review.googlesource.com"
         projects: {
-          name: "experiences"
+          name: "fuchsia"
           ref_regexp: "refs/heads/.+"
         }
       }
@@ -234,7 +234,7 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       gerrit: {
         url: "https://fuchsia-review.googlesource.com"
         projects: {
-          name: "experiences"
+          name: "fuchsia"
           ref_regexp: "refs/heads/.+"
         }
       }
