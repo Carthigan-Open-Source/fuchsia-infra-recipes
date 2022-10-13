@@ -88,20 +88,19 @@ def RunSteps(api, props):
         remote=props.remote,
     )
 
-    with api.step.nest("gen") as presentation:
-        # Run GN to get access to tool_paths.json for looking up paths to
-        # prebuilt tools.
-        gn_results = api.build.gen(
-            checkout=checkout,
-            fint_params_path=props.fint_params_path,
-            presentation=presentation,
-        )
+    # Build Fuchsia to generate the golden files for API level N.
+    build_results = api.build.with_options(
+        checkout=checkout, fint_params_path=props.fint_params_path
+    )
 
+    # Run update_platform_version.py which bumps the platform version and updates the golden
+    # files used for compatibility testing
+    # TODO Drop the explict call to update_platform_version.py once single GN target is implemented.
     with api.context(cwd=checkout.root_dir):
         api.step(
             "update platform version",
             [
-                gn_results.tool("python3"),
+                build_results.gn_results.tool("python3"),
                 checkout.root_dir.join(
                     "scripts",
                     "versioning",
