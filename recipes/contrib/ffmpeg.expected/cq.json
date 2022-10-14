@@ -1558,6 +1558,29 @@
   {
     "cmd": [
       "which",
+      "date"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "arm64.build.find tool paths.find absolute path of date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
       "diff"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -1949,6 +1972,29 @@
   {
     "cmd": [
       "which",
+      "stat"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "arm64.build.find tool paths.find absolute path of stat",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
       "tail"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -2194,6 +2240,8 @@
       "--bindmount_ro",
       "/usr/bin/cut",
       "--bindmount_ro",
+      "/usr/bin/date",
+      "--bindmount_ro",
       "/usr/bin/diff",
       "--bindmount_ro",
       "/usr/bin/dirname",
@@ -2229,6 +2277,8 @@
       "/usr/bin/sed",
       "--bindmount_ro",
       "/usr/bin/sort",
+      "--bindmount_ro",
+      "/usr/bin/stat",
       "--bindmount_ro",
       "/usr/bin/tail",
       "--bindmount_ro",
@@ -5078,6 +5128,29 @@
   {
     "cmd": [
       "which",
+      "date"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x64.build.find tool paths.find absolute path of date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
       "diff"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -5469,6 +5542,29 @@
   {
     "cmd": [
       "which",
+      "stat"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x64.build.find tool paths.find absolute path of stat",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
       "tail"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -5714,6 +5810,8 @@
       "--bindmount_ro",
       "/usr/bin/cut",
       "--bindmount_ro",
+      "/usr/bin/date",
+      "--bindmount_ro",
       "/usr/bin/diff",
       "--bindmount_ro",
       "/usr/bin/dirname",
@@ -5749,6 +5847,8 @@
       "/usr/bin/sed",
       "--bindmount_ro",
       "/usr/bin/sort",
+      "--bindmount_ro",
+      "/usr/bin/stat",
       "--bindmount_ro",
       "/usr/bin/tail",
       "--bindmount_ro",

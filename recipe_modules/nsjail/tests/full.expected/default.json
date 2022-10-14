@@ -248,6 +248,16 @@
   {
     "cmd": [
       "which",
+      "date"
+    ],
+    "name": "find tool paths.find absolute path of date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
       "diff"
     ],
     "name": "find tool paths.find absolute path of diff",
@@ -418,6 +428,16 @@
   {
     "cmd": [
       "which",
+      "stat"
+    ],
+    "name": "find tool paths.find absolute path of stat",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
       "tail"
     ],
     "name": "find tool paths.find absolute path of tail",
@@ -545,6 +565,8 @@
       "--bindmount_ro",
       "/usr/bin/cut",
       "--bindmount_ro",
+      "/usr/bin/date",
+      "--bindmount_ro",
       "/usr/bin/diff",
       "--bindmount_ro",
       "/usr/bin/dirname",
@@ -580,6 +602,8 @@
       "/usr/bin/sed",
       "--bindmount_ro",
       "/usr/bin/sort",
+      "--bindmount_ro",
+      "/usr/bin/stat",
       "--bindmount_ro",
       "/usr/bin/tail",
       "--bindmount_ro",
