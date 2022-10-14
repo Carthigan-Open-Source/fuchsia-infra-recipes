@@ -750,13 +750,8 @@ class TestEnvironment:
                 with open(run_summary_path, encoding="utf-8") as f:
                     run_summary = json.loads(f.read())
 
-                suite = run_summary["suites"][0]
-                suite_summary_path = os.path.join(test_output_dir, suite["summary"])
-
-                with open(suite_summary_path, encoding="utf-8") as f:
-                    suite_summary = json.loads(f.read())
-
-                case = suite_summary["cases"][0]
+                suite = run_summary["data"]["suites"][0]
+                case = suite["cases"][0]
 
                 return_code = 0 if case["outcome"] == "PASSED" else 1
 

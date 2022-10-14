@@ -525,31 +525,41 @@ def run_tests(
                 ],
             )
 
+        # Getting target rustc flags...
         target_env = "CARGO_TARGET_{}_RUSTFLAGS".format(
             target.upper().replace("-", "_")
         )
-        target_flags = env[target_env].split(" ")
+        env_target_flags = env[target_env].split(" ")
 
+        target_flags = ["-Zpanic-abort-tests"]
+        for env_target_flag in env_target_flags:
+            if env_target_flag.startswith("-Lnative=") or env_target_flag.startswith(
+                "-L="
+            ):
+                # `-Lnative=` does not work for compiletest... nor does `-L=`
+                l_prefix = (
+                    len("-Lnative=")
+                    if env_target_flag.startswith("-Lnative=")
+                    else len("-L=")
+                )
+                target_flags += ["-L", env_target_flag[l_prefix:]]
+            else:
+                target_flags += [env_target_flag]
+
+        # Getting host rustc flags...
         ARCH_TO_SDK_ARCH = {
             "intel": "x64",
             "arm": "arm64",
         }
         sdk_arch = ARCH_TO_SDK_ARCH[api.platform.arch]
         sdk_arch_path = sdk_dir.join("arch", sdk_arch)
-        sysroot_lib_path = sdk_arch_path.join("sysroot", "lib")
-        sdk_lib_path = sdk_arch_path.join("lib")
-
-        target_flags += [
-            "-Cpanic=abort",
-            "-Zpanic-abort-tests",
+        host_sysroot_lib_path = sdk_arch_path.join("sysroot", "lib")
+        host_sdk_lib_path = sdk_arch_path.join("lib")
+        host_flags = [
             "-L",
-            str(sysroot_lib_path),
+            str(host_sysroot_lib_path),
             "-L",
-            str(sdk_lib_path),
-        ]
-
-        test_args = [
-            arg for flag in target_flags for arg in ["--target-rustcflags", flag]
+            str(host_sdk_lib_path),
         ]
 
         cmd = [
@@ -562,20 +572,33 @@ def run_tests(
             "--target={}".format(target),
         ]
 
+        extra_test_flags = []
         if run_target_test_suite:
             cmd += [
                 "--run=always",
                 "--jobs=1",
             ]
 
-            test_args += [
+            extra_test_flags += [
                 "--remote-test-client",
                 str(api.resource("test_toolchain.py")),
             ]
         else:
             cmd += ["--run=never"]
 
-        cmd += ["--test-args", " ".join(test_args)]
+        test_args = [
+            arg
+            for flag in host_flags
+            for arg in ["--test-args", "--host-rustcflags", "--test-args", flag]
+        ]
+        test_args += [
+            arg
+            for flag in target_flags
+            for arg in ["--test-args", "--target-rustcflags", "--test-args", flag]
+        ]
+        test_args += [arg for flag in extra_test_flags for arg in ["--test-args", flag]]
+
+        cmd += test_args
 
         try:
             api.python3(
