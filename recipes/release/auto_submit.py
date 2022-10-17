@@ -33,7 +33,6 @@ def RunSteps(api, props):
     # parallelized across branches in the future.
     for change in changes:
         with api.step.nest("submit change %s" % change["_number"]):
-            project, bucket, builder = props.submission_builder.split("/")
             cherry_pick_properties = CherryPickProperties(
                 changes=[
                     CherryPickProperties.ChangeInfo(
@@ -58,9 +57,7 @@ def RunSteps(api, props):
                 bug="105915",
             )
             request = api.buildbucket.schedule_request(
-                builder,
-                project=project,
-                bucket=bucket,
+                props.submission_builder,
                 properties=json_format.MessageToDict(cherry_pick_properties),
             )
             api.buildbucket.run([request])
@@ -74,6 +71,6 @@ def GenTests(api):
         + api.gerrit_auto_submit.mergeable_test_data()
         + api.properties(
             gerrit_host="https://fuchsia-review.googlesource.com",
-            submission_builder="fuchsia/release/cherry-pick",
+            submission_builder="auto-submit-cherry-pick",
         )
     )
