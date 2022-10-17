@@ -25,11 +25,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "project": Property(
-        kind=str,
-        help="The name of that jiri should assign to the project",
-        default="integration",
-    ),
     "remote": Property(
         kind=str,
         help="The remote URL of the manifest repo",
@@ -68,7 +63,6 @@ PROPERTIES = {
 
 def RunSteps(
     api,
-    project,
     remote,
     manifest,
     is_release_version,
@@ -78,7 +72,6 @@ def RunSteps(
     allow_skipping_patch,
 ):
     checkout_spec = Fuchsia.Checkout(
-        project=project,
         remote=remote,
         manifest=manifest,
         is_release_version=is_release_version,

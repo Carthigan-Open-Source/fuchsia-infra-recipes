@@ -37,8 +37,7 @@ message Fuchsia {
   Test test = 3;
 
   // The GCS bucket to upload results to.
-  // TODO(fxbug.dev/37264): consider eventually deprecating in favour of
-  // artifact_gcs_bucket.
+  // TODO(fxbug.dev/65086): Delete in favor of artifact_gcs_bucket.
   string gcs_bucket = 4;
 
   // The GCS bucket to upload build artifacts to.
@@ -54,31 +53,22 @@ message Fuchsia {
     // The name of the manifest to import from the integration repository.
     string manifest = 2;
 
-    // Jiri remote manifest project,
-    //
-    // TODO(fxbug.dev/9896): This should always be "integration" and is
-    // redundant because we can select the proper integration repo using the
-    // build input. Delete this in favor of a hard-coded constant since this
-    // value will only ever change if we completely restructure our CI/CD model
-    // or rename the integration repo, and thus this recipe.
-    string project = 3;
-
     // The remote integration manifest repository.
-    string remote = 4;
+    string remote = 3;
 
     // Whether or not checkout is a release version.
-    bool is_release_version = 5;
+    bool is_release_version = 4;
 
     // The minimum distance between HEAD and a cached checkout revision
     // at which we enforce a rebase to HEAD.
-    int32 min_rebase_distance = 6;
+    int32 min_rebase_distance = 5;
 
     // Whether to ignore patch failures resulting from the affected project not
     // existing in the checkout. This is generally not desirable since such a
     // failure often indicates a configuration bug that should be fixed, but if
     // such a failure it happens in a subbuild that's using a different checkout
     // from the parent, it may be safe to ignore.
-    bool allow_skipping_patch = 7;
+    bool allow_skipping_patch = 6;
   }
 
   // Describes how to build Fuchsia.
@@ -132,9 +122,6 @@ message Fuchsia {
     bool report_binary_sizes = 13;
 
     // Whether to enforce size budgets.
-    // TODO(fxbug.dev/100640): Make this flag not a no-op once this is
-    // configured to true for existing size builders, which all already enforce
-    // size budgets.
     bool check_size_budgets = 14;
 
     // Whether to run builds in a sandbox.

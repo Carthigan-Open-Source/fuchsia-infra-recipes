@@ -602,7 +602,6 @@ def GenTests(api):
             spec=Fuchsia(
                 checkout=Fuchsia.Checkout(
                     manifest="minimal",
-                    project="integration",
                     remote="https://fuchsia.googlesource.com/manifest",
                     is_release_version=is_release_version,
                 ),
