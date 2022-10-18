@@ -3,6 +3,9 @@
 # found in the LICENSE file.
 """Generic continuous integration recipe for projects in the Fuchsia ecosystem.
 
+TODO(fxbug.dev/112403): Complete the transition to bazel_build_test_upload.py.
+As of now, we do not have plans to support repositories which do not use Bazel.
+
 This recipe supports projects that need the following steps in their CI jobs:
 
 1. Checkout code.
