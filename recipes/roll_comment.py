@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import re
 from urllib.parse import urlparse
 
 from recipe_engine import post_process
@@ -116,6 +117,21 @@ def RunSteps(api, props):
                 # skip it. This applies to repos that are mirrors of other
                 # Gerrit-managed repos, such as Go.
                 skip_reason = "reviewed on different gerrit host"
+            else:
+                m = re.search(r"/c/(.*)/[+]/", reviewed_on)
+                if m:
+                    reviewed_on_project = m.group(1)
+                    rolled_repo_project = urlparse(source_repo).path.strip("/")
+                    if rolled_repo_project != reviewed_on_project:
+                        # This may happen if one project's git history is merged
+                        # into another's, and we shouldn't comment on all CLs in
+                        # the history of the merged project.
+                        skip_reason = "reviewed on different gerrit project"
+                else:
+                    skip_reason = "invalid %s footer: %r" % (
+                        REVIEWED_ON_FOOTER,
+                        reviewed_on,
+                    )
 
             if skip_reason:
                 step = api.step("skipping %s" % revision, None).get_result()
@@ -201,7 +217,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("different_gerrit_host")
+        api.buildbucket_util.test("wrong_reviewed_on")
         + properties()
         + api.gitiles.log(
             "get commit message",
@@ -212,15 +228,50 @@ def GenTests(api):
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
         )
-        + api.gitiles.log(
+        + api.step_data(
             "log source repo",
-            "B",
-            n=1,
-            add_change_id=True,
-            extra_footers={
-                REVIEWED_ON_FOOTER: "https://go-review.googlesource.com/go",
-            },
+            api.json.output(
+                [
+                    {
+                        "id": "100000a",
+                        "message": "\n".join(
+                            [
+                                "%s: Iabc" % CHANGE_ID_FOOTER,
+                                # Malformed Reviewed-on footer (missing "/c/"
+                                # before project name).
+                                "%s: https://foo-review.googlesource.com/foo/+/12345"
+                                % REVIEWED_ON_FOOTER,
+                            ]
+                        ),
+                    },
+                    {
+                        "id": "100000b",
+                        "message": "\n".join(
+                            [
+                                "%s: Ixyz" % CHANGE_ID_FOOTER,
+                                # Project name matches `Rolled-Repo`, but Gerrit
+                                # host does not.
+                                "%s: https://wrong-review.googlesource.com/c/bar-project/+/456"
+                                % REVIEWED_ON_FOOTER,
+                            ]
+                        ),
+                    },
+                    {
+                        "id": "100000c",
+                        "message": "\n".join(
+                            [
+                                "%s: Ilmn" % CHANGE_ID_FOOTER,
+                                # Gerrit host matches `Rolled-Repo`, but project
+                                # name does not.
+                                "%s: https://foo-review.googlesource.com/c/wrong-project/+/789"
+                                % REVIEWED_ON_FOOTER,
+                            ]
+                        ),
+                    },
+                ]
+            ),
         )
+        + api.post_process(post_process.DoesNotRunRE, r"comment on")
     )
 
     yield (

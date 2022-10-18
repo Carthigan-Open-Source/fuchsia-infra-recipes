@@ -203,32 +203,16 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_B@fake_0.email.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake B\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"committer\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_B@fake_0.email.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake B\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake B msg 0\\nChange-Id: IfakeBhash0\\nReviewed-on: https://go-review.googlesource.com/go\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"b1ee024dbfc9bcd28d50d3be3bc73998fe458b89\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree\": \"57ca8ee46ee26892ee973e8f5a521d0963ec838b\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree_diff\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_id\": \"fc99080254b81f69e924e94eb161e50dd8921a8c\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_mode\": 33188, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_path\": \"a.py\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_id\": \"0000000000000000000000000000000000000000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_mode\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"type\": \"add\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000a\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Iabc\\nReviewed-on: https://foo-review.googlesource.com/foo/+/12345\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000b\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Ixyz\\nReviewed-on: https://wrong-review.googlesource.com/c/bar-project/+/456\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000c\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Ilmn\\nReviewed-on: https://foo-review.googlesource.com/c/wrong-project/+/789\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -240,10 +224,26 @@
   },
   {
     "cmd": [],
-    "name": "comment successful roll.skipping 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6",
+    "name": "comment successful roll.skipping 100000a",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@invalid Reviewed-on footer: 'https://foo-review.googlesource.com/foo/+/12345'@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "comment successful roll.skipping 100000b",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@reviewed on different gerrit host@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "comment successful roll.skipping 100000c",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@reviewed on different gerrit project@@@"
     ]
   },
   {
