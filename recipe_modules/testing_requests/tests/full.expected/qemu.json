@@ -25,17 +25,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/zbi",
-      "--output",
-      "[START_DIR]/out/not-default/fuchsia.zbi",
-      "[START_DIR]/out/not-default/fuchsia.zbi",
-      "--entry",
-      "data/ssh/authorized_keys=[START_DIR]/.ssh/authorized_keys"
-    ],
-    "name": "embed authorized key"
-  },
-  {
     "cmd": [],
     "name": "shard NAME"
   },

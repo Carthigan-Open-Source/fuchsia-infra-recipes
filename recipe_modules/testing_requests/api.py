@@ -9,8 +9,6 @@ import attr
 from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.gce import api as gce_api
 
-# System path at which authorized SSH keys are stored.
-AUTHORIZED_KEY_PATH = "data/ssh/authorized_keys"
 # The path to the botanist config on the host.
 BOTANIST_DEVICE_CONFIG = "/etc/botanist/config.json"
 # The log level to use for botanist invocations in test tasks. Can be one of
@@ -421,9 +419,8 @@ class TaskRequester:
                     }
                 ]
 
-                if shard.image_overrides and need_ssh:
-                    # Used to embed the ssh key into the zbi for zbi test
-                    # shards.
+                if need_ssh:
+                    # Used to embed the ssh key into the zbi.
                     qemu_config[0]["zbi_tool"] = "zbi"
                     task_input_tools.append("zbi")
 
@@ -598,26 +595,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           use_cas (bool): Whether to deliver images and blobs via CAS.
           enable_sandboxing (bool): Whether to enable sandboxing for host tests.
         """
-        # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
-        # into QEMU, in which case we are unable to supply the key at pave-time (as
-        # QEMU instances are not paved.)
-        has_emu_shard = any(
-            self.m.emu.is_emulator_type(shard.device_type) for shard in shards
-        )
-        if pave and has_emu_shard:
-            zbi_path = build_results.build_dir.join(self._zbi_path(build_results))
-            self.m.step(
-                "embed authorized key",
-                [
-                    build_results.tool("zbi"),
-                    "--output",
-                    self.m.raw_io.output_text(leak_to=zbi_path),
-                    zbi_path,
-                    "--entry",
-                    "%s=%s" % (AUTHORIZED_KEY_PATH, build_results.authorized_key),
-                ],
-            )
-
         task_requester = self.get_task_requester(
             buildbucket_build=buildbucket_build,
             pave=pave,
@@ -822,19 +799,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # linked, so remove the tree after uploading it to save disk space.
         self.m.file.rmtree("remove isolate tree", artifact_tree.root)
         return digest
-
-    def _zbi_path(self, build_results, pave=True):
-        zbi = None
-        bootserver_type = "bootserver_%s" % ("pave" if pave else "netboot")
-        for image in build_results.images:
-            if image["type"] == "zbi":
-                if "--boot" in image.get(bootserver_type, []):
-                    zbi = image
-                    break
-                elif image["name"] == "zircon-a":  # pragma: no cover
-                    zbi = image
-        assert zbi, "No ZBI image found in image manifest"
-        return zbi["path"]
 
     def create_swarming_tags(self, tags):
         """Creates a properly formatted tags dict to pass to a swarming task.

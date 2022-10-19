@@ -25,17 +25,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/zbi",
-      "--output",
-      "[START_DIR]/out/not-default/fuchsia.zbi",
-      "[START_DIR]/out/not-default/fuchsia.zbi",
-      "--entry",
-      "data/ssh/authorized_keys=[START_DIR]/.ssh/authorized_keys"
-    ],
-    "name": "embed authorized key"
-  },
-  {
     "cmd": [],
     "name": "shard NAME"
   },
@@ -200,7 +189,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"cpu\": 4, \n    \"fvm_tool\": \"fvm\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_logs/serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"target\": \"x64\", \n    \"type\": \"qemu\"\n  }\n]",
+      "[\n  {\n    \"cpu\": 4, \n    \"fvm_tool\": \"fvm\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_logs/serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"target\": \"x64\", \n    \"type\": \"qemu\", \n    \"zbi_tool\": \"zbi\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_1/out/not-default/qemu.json"
     ],
     "infra_step": true,
@@ -217,7 +206,8 @@
       "@@@STEP_LOG_LINE@qemu.json@    \"path\": \"./qemu/bin\", @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"serial\": false, @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"target\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"type\": \"qemu\"@@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"type\": \"qemu\", @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"zbi_tool\": \"zbi\"@@@",
       "@@@STEP_LOG_LINE@qemu.json@  }@@@",
       "@@@STEP_LOG_LINE@qemu.json@]@@@",
       "@@@STEP_LOG_END@qemu.json@@@"
@@ -229,7 +219,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/fvm\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/testrunner\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/path/to/a/dep\"]}"
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/fvm\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/testrunner\"], \"[START_DIR]/out/not-default/linux_x64/zbi\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/path/to/a/dep\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
