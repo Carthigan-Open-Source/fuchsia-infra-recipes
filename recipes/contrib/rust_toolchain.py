@@ -606,8 +606,9 @@ def run_tests(
                 cmd,
             )
         except api.step.StepFailure:
-            # Don't fail the entire build if tests fail, for now.
-            pass
+            # Only fail entire build if `rust_test` builders fail
+            if run_target_test_suite:
+                raise
         finally:
             if run_target_test_suite:
                 api.python3(
@@ -672,13 +673,34 @@ def GenTests(api):
         )
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
+    # "compiling test" failures will still pass the build (see `run_on_target=False`)
     yield (
-        api.buildbucket_util.test("failing_tests", repo="third_party/rust")
+        api.buildbucket_util.test("failing_compile_tests", repo="third_party/rust")
         + api.platform.name("linux")
         + api.platform.arch("intel")
-        + api.properties(package="rust", builders=builders)
+        + api.properties(
+            package="rust",
+            builders=builders,
+            test_suites=["src/test/ui"],
+            run_on_target=False,
+        )
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
+        + api.step_data("rust test x86_64-fuchsia", retcode=1)
+    )
+    # "emulator test" failures will fail the whole build (see `run_on_target=True`)
+    yield (
+        api.buildbucket_util.test(
+            "failing_emulator_tests", repo="third_party/rust", status="failure"
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.properties(
+            package="rust",
+            builders=builders,
+            test_suites=["src/test/ui"],
+            run_on_target=True,
+        )
         + api.step_data("rust test x86_64-fuchsia", retcode=1)
     )
     yield (
