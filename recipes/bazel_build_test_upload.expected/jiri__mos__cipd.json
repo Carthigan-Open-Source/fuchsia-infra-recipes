@@ -518,7 +518,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/checkout_tmp_1/scripts/download_deps.sh"
+      "[CLEANUP]/checkout_tmp_1/scripts/bootstrap.sh"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
@@ -541,15 +541,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "download extra dependencies"
+    "name": "bootstrap bazel"
   },
   {
     "cmd": [
-      "[CLEANUP]/checkout_tmp_1/scripts/build.sh",
-      "--build-dir",
+      "[CLEANUP]/checkout_tmp_1/tools/bazel",
+      "build",
+      "--output_base",
       "[CLEANUP]/build_tmp_1",
-      "--version",
-      "0.0.0.1"
+      "--output_user_root",
+      "[CLEANUP]/build_tmp_1/user_root",
+      "--config=fuchsia_x64",
+      "//src:foo"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
@@ -572,7 +575,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build"
+    "name": "bazel build"
   },
   {
     "cmd": [],
@@ -580,7 +583,9 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/checkout_tmp_1/scripts/emit_foo_cipd_manifest.sh"
+      "[CLEANUP]/checkout_tmp_1/scripts/emit_foo_cipd_manifest.sh",
+      "-o",
+      "[CLEANUP]/build_tmp_1"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {

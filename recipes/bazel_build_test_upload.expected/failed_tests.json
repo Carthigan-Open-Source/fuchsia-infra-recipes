@@ -636,11 +636,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/checkout_tmp_1/scripts/build.sh",
-      "--build-dir",
-      "[CLEANUP]/build_tmp_1",
-      "--version",
-      "0.0.0.1"
+      "[CLEANUP]/checkout_tmp_1/scripts/bootstrap.sh"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
@@ -663,7 +659,41 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build"
+    "name": "bootstrap bazel"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/checkout_tmp_1/tools/bazel",
+      "build",
+      "--output_base",
+      "[CLEANUP]/build_tmp_1",
+      "--output_user_root",
+      "[CLEANUP]/build_tmp_1/user_root",
+      "--config=fuchsia_x64",
+      "//src:foo"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "bazel build"
   },
   {
     "cmd": [

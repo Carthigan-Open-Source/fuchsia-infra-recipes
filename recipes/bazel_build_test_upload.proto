@@ -20,18 +20,14 @@ message InputProperties {
   // The Jiri project name for repo containing the manifest.
   string jiri_project = 3;
 
-  // Command that downloads any dependencies not included in regular version
-  // control. Optional.
-  Command download_command = 4;
-
-  // Command that builds the code.
-  Command build_command = 5;
+  // Arguments to pass to `bazel build`.
+  repeated string build_args = 4;
 
   // Name of the Swarming pool in which to schedule testing tasks.
-  string testing_pool = 6;
+  string testing_pool = 5;
 
   // Command that lists tests to run.
-  Command test_manifest_command = 7;
+  Command test_manifest_command = 6;
 
   message CIPDManifestCommand {
     // Command that emits JSON stdout corresponding to the `CIPDUploadManifest`
@@ -47,25 +43,25 @@ message InputProperties {
   }
 
   // List of commands that declare CIPD packages to upload.
-  repeated CIPDManifestCommand cipd_manifest_commands = 8;
+  repeated CIPDManifestCommand cipd_manifest_commands = 7;
 
   // Command that declares files and/or directories to upload to cloud storage.
   // Command must emit JSON stdout corresponding to the GCS upload manifest
   // format.
   // TODO(fxbug.dev/92697): Make proto message.
-  Command gcs_manifest_command = 9;
+  Command gcs_manifest_command = 8;
 
   // GCS bucket to which artifacts should be uploaded.
-  string gcs_bucket = 10;
+  string gcs_bucket = 9;
 
   // Whether to sign artifacts.
-  bool sign_artifacts = 11;
+  bool sign_artifacts = 10;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 12;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 11;
 
   // The Options for MOS-TUF upload.
-  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 13;
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 12;
 }
 
 // Represents a command that the recipe should run from the repo under test.

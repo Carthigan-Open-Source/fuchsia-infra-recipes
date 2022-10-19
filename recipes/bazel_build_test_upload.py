@@ -33,10 +33,10 @@ project only via these entrypoints has several benefits:
   reasonable process that's consistent with Fuchsia's CI guidelines:
   https://fuchsia.dev/fuchsia-src/contribute/governance/rfcs/0148_ci_guidelines
 
-Some entrypoint commands run actions themselves (e.g. `build_command`). Other
-commands generate output that instructs the recipe what actions to take, for
-infrastructure-specific steps that are needed across many projects (e.g.
-`gcs_manifest_command` generates a list of files to upload to GCS).
+Some entrypoint commands run actions themselves. Other commands generate output
+that instructs the recipe what actions to take, for infrastructure-specific
+steps that are needed across many projects (e.g. `gcs_manifest_command`
+generates a list of files to upload to GCS).
 
 ### Variable substitution
 
@@ -48,10 +48,10 @@ directory as an argument so it knows where to place build outputs.
 For any input parameters that must come from the recipe, the recipe supports
 substitution of a small predefined set of variables used in the entrypoint
 configuration properties. For example, a builder for a given project might set
-its `build_command` property to something like ["scripts/build.sh",
-"--build-dir", "{build_dir}"], where "{build_dir}" is a magic string that will
-be replaced with the actual path to the build directory when the recipe runs the
-command.
+its `gcs_manifest_command` property to something like
+["scripts/emit_gcs_manifest.sh", "--build-dir", "{build_dir}"], where
+"{build_dir}" is a magic string that will be replaced with the actual path to
+the build directory when the recipe runs the command.
 
 An alternative to variable substitution would be to require each entrypoint
 executable to implement a certain set of flags. However, this would make each
@@ -63,7 +63,7 @@ assume that any entrypoint commands support any specific flags or flag formats.
 
 from google.protobuf import json_format as jsonpb
 
-from PB.recipes.fuchsia.build_test_upload import InputProperties
+from PB.recipes.fuchsia.bazel_build_test_upload import InputProperties
 from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest
 from PB.infra.build_test_upload.test_manifest import TestManifest
 
@@ -131,6 +131,7 @@ def RunSteps(api, props):
     # example, "--build-dir={build_dir}" in a command's args will be
     # replaced with "--build-dir=/actual/path/to/build/dir".
     build_dir = api.path.mkdtemp("build")
+    output_user_root_dir = build_dir.join("user_root")
     variables = {
         "build_dir": build_dir,
         "upload_namespace": upload_namespace,
@@ -138,10 +139,6 @@ def RunSteps(api, props):
     }
 
     def run_command(step_name, command_pb, **kwargs):
-        # Not all projects need all possible commands, so skip any un-configured
-        # commands.
-        if not command_pb.path:
-            return None
         cmd = [checkout_dir.join(*command_pb.path.split("/"))]
         for arg in command_pb.args:
             # Perform variable substitutions.
@@ -163,9 +160,28 @@ def RunSteps(api, props):
     for env_var in xdg_env_vars:
         env[env_var] = env.get("TMPDIR", str(api.path["cleanup"]))
     with api.context(cwd=checkout_dir, env=env):
-        run_command("download extra dependencies", props.download_command)
-
-        run_command("build", props.build_command)
+        # Invoke well-known bootstrapping script which should install a pinned
+        # version of Bazel from CIPD at tools/bazel.
+        api.step(
+            "bootstrap bazel",
+            [checkout_dir.join("scripts", "bootstrap.sh")],
+        )
+        bazel_path = checkout_dir.join("tools", "bazel")
+        # TODO(fxbug.dev/112403): Explicitly fetch dependencies first rather
+        # than implicitly depending on `bazel build` to fetch dependencies.
+        # Then, run `bazel build` in a sandbox.
+        api.step(
+            "bazel build",
+            [
+                bazel_path,
+                "build",
+                "--output_base",
+                build_dir,
+                "--output_user_root",
+                output_user_root_dir,
+                *props.build_args,
+            ],
+        )
 
         if props.test_manifest_command.path:
             assert (
@@ -347,15 +363,7 @@ def GenTests(api):
     def properties(**kwargs):
         props = {
             "remote": default_remote,
-            "build_command": {
-                "path": "scripts/build.sh",
-                "args": [
-                    "--build-dir",
-                    "{build_dir}",
-                    "--version",
-                    "{placeholder_version}",
-                ],
-            },
+            "build_args": ["--config=fuchsia_x64", "//src:foo"],
         }
         props.update(kwargs)
         return api.properties(jsonpb.ParseDict(props, InputProperties()))
@@ -391,7 +399,6 @@ def GenTests(api):
         api.buildbucket_util.test("jiri__mos__cipd", git_repo=default_remote)
         + properties(
             jiri_manifest="path/to/manifest",
-            download_command={"path": "scripts/download_deps.sh"},
             mos_upload_options={
                 "repo_hostname": "test.fuchsia-update.googleusercontent.com",
                 "gcs_bucket": "discover-cloud.appspot.com",
@@ -399,7 +406,10 @@ def GenTests(api):
             },
             cipd_manifest_commands=[
                 {
-                    "command": {"path": "scripts/emit_foo_cipd_manifest.sh"},
+                    "command": {
+                        "path": "scripts/emit_foo_cipd_manifest.sh",
+                        "args": ["-o", "{build_dir}"],
+                    },
                     "package": "fuchsia/tools/foo",
                 }
             ],
