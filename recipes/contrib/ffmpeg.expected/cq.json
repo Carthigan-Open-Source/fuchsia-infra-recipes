@@ -4594,7 +4594,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/arch/arm64/lib"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4623,7 +4623,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/out/not-default/arm64-novariant-shared/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/arch/arm64/lib"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4650,10 +4650,41 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/arm64-novariant-shared/libffmpeg.so.build-id.stamp",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "arm64.read stamp file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@libffmpeg.so.build-id.stamp@f01cc36fed7d1a4f@@@",
+      "@@@STEP_LOG_END@libffmpeg.so.build-id.stamp@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug"
+      "[CLEANUP]/ffmpeg_tmp_1/debug/f0"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4682,7 +4713,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/out/not-default/arm64-novariant-shared/lib.unstripped/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug"
+      "[CLEANUP]/ffmpeg_tmp_1/debug/f0/1cc36fed7d1a4f.debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4719,7 +4750,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/asan"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/arch/arm64/lib/asan"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4748,7 +4779,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/out/not-default/arm64-asan-shared/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/asan"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/arch/arm64/lib/asan"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4775,10 +4806,41 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/arm64-asan-shared/libffmpeg.so.build-id.stamp",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "arm64.asan.read stamp file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@libffmpeg.so.build-id.stamp@f01cc36fed7d1a4f@@@",
+      "@@@STEP_LOG_END@libffmpeg.so.build-id.stamp@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/asan"
+      "[CLEANUP]/ffmpeg_tmp_1/debug/f0"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4807,7 +4869,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/out/not-default/arm64-asan-shared/lib.unstripped/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/asan"
+      "[CLEANUP]/ffmpeg_tmp_1/debug/f0/1cc36fed7d1a4f.debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7597,7 +7659,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/arch/x64/lib"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7626,7 +7688,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/out/not-default/x64-novariant-shared/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/arch/x64/lib"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7653,10 +7715,41 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/x64-novariant-shared/libffmpeg.so.build-id.stamp",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x64.read stamp file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@libffmpeg.so.build-id.stamp@f01cc36fed7d1a4f@@@",
+      "@@@STEP_LOG_END@libffmpeg.so.build-id.stamp@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug"
+      "[CLEANUP]/ffmpeg_tmp_1/debug/f0"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7685,7 +7778,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/out/not-default/x64-novariant-shared/lib.unstripped/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug"
+      "[CLEANUP]/ffmpeg_tmp_1/debug/f0/1cc36fed7d1a4f.debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7722,7 +7815,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/asan"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/arch/x64/lib/asan"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7751,7 +7844,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/out/not-default/x64-asan-shared/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/asan"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/arch/x64/lib/asan"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7778,10 +7871,41 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/x64-asan-shared/libffmpeg.so.build-id.stamp",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "x64.asan.read stamp file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@libffmpeg.so.build-id.stamp@f01cc36fed7d1a4f@@@",
+      "@@@STEP_LOG_END@libffmpeg.so.build-id.stamp@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/asan"
+      "[CLEANUP]/ffmpeg_tmp_1/debug/f0"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7810,7 +7934,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/out/not-default/x64-asan-shared/lib.unstripped/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/asan"
+      "[CLEANUP]/ffmpeg_tmp_1/debug/f0/1cc36fed7d1a4f.debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7835,7 +7959,7 @@
       "python",
       "RECIPE[fuchsia::contrib/ffmpeg].resources/copy_files.py",
       "[START_DIR]/fuchsia/third_party/ffmpeg",
-      "[CLEANUP]/ffmpeg_tmp_1/root/pkg/ffmpeg/include",
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include",
       "fuchsia/config/**/*",
       "lib*/*.h"
     ],
@@ -7863,7 +7987,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/pkg/ffmpeg/docs"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/docs"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7889,7 +8013,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia/third_party/ffmpeg/LICENSE.md",
-      "[CLEANUP]/ffmpeg_tmp_1/root/pkg/ffmpeg/docs/LICENSE.md"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/docs/LICENSE.md"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7915,7 +8039,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"prebuilt_variants\": [\"asan\"]}",
-      "[CLEANUP]/ffmpeg_tmp_1/root/prebuilt_variants.json"
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/prebuilt_variants.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7934,6 +8058,174 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@prebuilt_variants.json@{\"prebuilt_variants\": [\"asan\"]}@@@",
       "@@@STEP_LOG_END@prebuilt_variants.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "install infra/tools/luci/cas"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install infra/tools/luci/cas.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "-ensure-file",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install infra/tools/luci/cas.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-log-level",
+      "debug",
+      "-paths",
+      "[CLEANUP]/ffmpeg_tmp_1/pkg:."
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "archive pkg",
+    "~followup_annotations": [
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-log-level",
+      "debug",
+      "-paths",
+      "[CLEANUP]/ffmpeg_tmp_1/debug:."
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "archive debug",
+    "~followup_annotations": [
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {

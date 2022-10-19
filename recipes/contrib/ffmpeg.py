@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "recipe_engine/context",
@@ -32,7 +33,8 @@ def RunSteps(api, props):
     )
 
     staging_dir = api.path.mkdtemp("ffmpeg")
-    pkg_dir = staging_dir.join("root")
+    pkg_dir = staging_dir.join("pkg")
+    debug_dir = staging_dir.join("debug")
     prebuilt_variants = set()
 
     # Build and archive for all targets before uploading any to avoid an
@@ -61,12 +63,17 @@ def RunSteps(api, props):
                 api.file.copy(
                     "copy libffmpeg.so", shared_build_dir.join("libffmpeg.so"), lib_dir
                 )
-                debug_dir = pkg_dir.join("arch", build.target, "debug")
-                api.file.ensure_directory("create debug dir", debug_dir)
+                build_id = api.file.read_text(
+                    "read stamp file",
+                    shared_build_dir.join("libffmpeg.so.build-id.stamp"),
+                    test_data="f01cc36fed7d1a4f",
+                )
+                build_id_dir = debug_dir.join(build_id[:2])
+                api.file.ensure_directory("create debug dir", build_id_dir)
                 api.file.copy(
                     "copy libffmpeg.so (debug)",
                     shared_build_dir.join("lib.unstripped", "libffmpeg.so"),
-                    debug_dir,
+                    build_id_dir.join(build_id[2:] + ".debug"),
                 )
 
                 for variant in build_results.set_metadata.variants:
@@ -82,14 +89,21 @@ def RunSteps(api, props):
                             shared_variant_build_dir.join("libffmpeg.so"),
                             lib_variant_dir,
                         )
-                        debug_variant_dir = debug_dir.join(variant)
-                        api.file.ensure_directory("create debug dir", debug_variant_dir)
+                        build_id = api.file.read_text(
+                            "read stamp file",
+                            shared_variant_build_dir.join(
+                                "libffmpeg.so.build-id.stamp"
+                            ),
+                            test_data="f01cc36fed7d1a4f",
+                        )
+                        build_id_dir = debug_dir.join(build_id[:2])
+                        api.file.ensure_directory("create debug dir", build_id_dir)
                         api.file.copy(
                             "copy libffmpeg.so (debug)",
                             shared_variant_build_dir.join(
                                 "lib.unstripped", "libffmpeg.so"
                             ),
-                            debug_variant_dir,
+                            build_id_dir.join(build_id[2:] + ".debug"),
                         )
 
     ffmpeg_dir = checkout.root_dir.join("third_party", "ffmpeg")
@@ -117,15 +131,26 @@ def RunSteps(api, props):
         {"prebuilt_variants": sorted(prebuilt_variants)},
     )
 
+    # Upload files to CAS for debugging.
+    api.cas_util.upload(pkg_dir, step_name="archive pkg")
+    api.cas_util.upload(debug_dir, step_name="archive debug")
+
     if api.buildbucket_util.is_tryjob:
         return
 
     with api.context(infra_steps=True):
         project = checkout.project("integration")
 
+    # Upload files to CIPD.
     api.cipd_util.upload_package(
         "fuchsia/lib/ffmpeg/fuchsia",
         pkg_dir,
+        search_tag={"git_revision": project["revision"]},
+        repository=project["remote"],
+    )
+    api.cipd_util.upload_package(
+        "fuchsia/lib/ffmpeg/fuchsia-debug-symbols",
+        debug_dir,
         search_tag={"git_revision": project["revision"]},
         repository=project["remote"],
     )
