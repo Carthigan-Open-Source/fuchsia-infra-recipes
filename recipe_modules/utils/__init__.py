@@ -33,7 +33,7 @@ def pluralize(singular, items_or_count, plural=None):
         irregular nouns whose plural form isn't as simple as appending an 's'
         to the singular form.
     """
-    if isinstance(items_or_count, collections.Sized):
+    if isinstance(items_or_count, collections.abc.Sized):
         count = len(items_or_count)
     else:
         count = items_or_count

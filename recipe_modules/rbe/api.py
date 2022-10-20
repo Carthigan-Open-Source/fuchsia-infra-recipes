@@ -12,8 +12,7 @@ from PB.recipe_modules.fuchsia.rbe import rbe_metrics
 from PB.go.fuchsia.dev.foundry_x.re_client.api.stats import stats as stats_pb2
 from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
 
-# Empirically chosen to avoid "request too large" errors.
-BQ_ROWS_BATCH_SIZE = 1000
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 RECLIENT_CXX_WRAPPER = "reclient-cxx-wrapper.sh"
 
@@ -432,6 +431,8 @@ exec {wrapper} "$@"
             include_log=False,
             test_proto=log_pb2.LogDump(),
         )
+        if not log_dump.records:
+            return
 
         rows = [
             {
@@ -440,15 +441,10 @@ exec {wrapper} "$@"
             }
             for record in log_dump.records
         ]
-        batches = (
-            rows[i : i + BQ_ROWS_BATCH_SIZE]
-            for i in range(0, len(rows), BQ_ROWS_BATCH_SIZE)
-        )
-        for i, batch in enumerate(batches):
-            self.m.bqupload.insert(
-                step_name="upload logs batch {} ({} rows)".format(i, len(batch)),
-                project="fuchsia-engprod-metrics-prod",
-                dataset="metrics",
-                table="rbe_client_command_logs_v2",
-                rows=batch,
-            )
+        self.m.bqupload.insert(
+            step_name="upload logs",
+            project="fuchsia-engprod-metrics-prod",
+            dataset="metrics",
+            table="rbe_client_command_logs_v2",
+            rows=rows,
+        ).presentation.step_text = pluralize("row", rows)

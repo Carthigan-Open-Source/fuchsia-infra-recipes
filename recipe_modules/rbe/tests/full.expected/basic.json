@@ -1057,9 +1057,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "teardown remote execution.upload logs batch 0 (1 rows)",
+    "name": "teardown remote execution.upload logs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@1 row@@@"
     ]
   },
   {
