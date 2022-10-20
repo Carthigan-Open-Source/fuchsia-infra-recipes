@@ -228,12 +228,6 @@ exec {wrapper} "$@"
             "RBE_use_gce_credentials": "True",
         }
 
-    def _log_format_to_ext(self, format):  # pragma: no cover
-        if format == "text":
-            return "rpl"
-        elif format == "reducedtext":
-            return "rrpl"
-
     @property
     def _reproxy_path(self):
         assert self._rbe_path
@@ -313,15 +307,19 @@ exec {wrapper} "$@"
                     self.m.path.mock_add_paths(path)
                     if self.m.path.exists(path):
                         self.m.file.read_text(
-                            "read {}".format(output.replace(".", "_")),
+                            "read {}".format(output),
                             path,
                             test_data="test log",
+                            include_log=False,
                         )
 
                 # reproxy also produces a log file of all the actions which
                 # it handles including more detailed debugging information
                 # useful for debugging.
-                rpl_ext = self._log_format_to_ext(self._log_format)
+                rpl_ext = {
+                    "text": "rpl",
+                    "reducedtext": "rrpl",
+                }[self._log_format]
                 rpl_file_glob = "*.{}".format(rpl_ext)
                 rpl_paths = self.m.file.glob_paths(
                     name="find {} files".format(rpl_ext),
@@ -339,9 +337,10 @@ exec {wrapper} "$@"
                     # Not all builds use rbe, so it might not exist.
                     if self.m.path.exists(p):
                         self.m.file.read_text(
-                            "read {}".format(self.m.path.basename(p).replace(".", "_")),
+                            "read {}".format(self.m.path.basename(p)),
                             p,
                             test_data="test log",
+                            include_log=False,
                         )
 
                 self._upload_metrics(working_dir=working_dir)
@@ -374,6 +373,7 @@ exec {wrapper} "$@"
             path,
             stats_pb2.Stats,
             codec="BINARY",
+            include_log=False,
             test_proto=stats_pb2.Stats(
                 environment=dict(
                     foo="false",
@@ -424,7 +424,7 @@ exec {wrapper} "$@"
 
         logs_bin_proto = self.m.path.join(working_dir, "reproxy_log.pb")
         log_dump = self.m.file.read_proto(
-            "read {}".format(self.m.path.basename(logs_bin_proto).replace(".", "_")),
+            "read {}".format(self.m.path.basename(logs_bin_proto)),
             logs_bin_proto,
             log_pb2.LogDump,
             codec="BINARY",

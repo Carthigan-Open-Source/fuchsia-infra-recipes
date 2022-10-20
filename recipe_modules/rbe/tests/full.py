@@ -54,7 +54,7 @@ def GenTests(api):
     yield (
         api.status_check.test("basic")
         + api.step_data(
-            "teardown remote execution.read reproxy_log_pb",
+            "teardown remote execution.read reproxy_log.pb",
             api.file.read_proto(
                 log_pb2.LogDump(
                     records=[
@@ -130,6 +130,6 @@ def GenTests(api):
 
     yield (
         api.status_check.test("read_log_proto_failure_does_not_block")
-        + api.step_data("teardown remote execution.read reproxy_log_pb", retcode=1)
+        + api.step_data("teardown remote execution.read reproxy_log.pb", retcode=1)
         + rbe_properties()
     )

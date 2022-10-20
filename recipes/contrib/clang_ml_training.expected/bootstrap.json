@@ -4352,11 +4352,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read bootstrap_WARNING",
+    "name": "corpus.arm64.build.teardown remote execution.read bootstrap.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@bootstrap.WARNING@test log@@@",
-      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4400,11 +4398,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read rbe_metrics_txt",
+    "name": "corpus.arm64.build.teardown remote execution.read rbe_metrics.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.txt@test log@@@",
-      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4448,11 +4444,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read reproxy_WARNING",
+    "name": "corpus.arm64.build.teardown remote execution.read reproxy.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
-      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4496,11 +4490,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read reproxy-gomaip_WARNING",
+    "name": "corpus.arm64.build.teardown remote execution.read reproxy-gomaip.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@reproxy-gomaip.WARNING@test log@@@",
-      "@@@STEP_LOG_END@reproxy-gomaip.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4544,11 +4536,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read reproxy_outerr_log",
+    "name": "corpus.arm64.build.teardown remote execution.read reproxy_outerr.log",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@reproxy_outerr.log@test log@@@",
-      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4592,11 +4582,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read rewrapper_WARNING",
+    "name": "corpus.arm64.build.teardown remote execution.read rewrapper.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@rewrapper.WARNING@test log@@@",
-      "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4688,11 +4676,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23_rrpl",
+    "name": "corpus.arm64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23.rrpl",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@reproxy_2021-10-16_22_52_23.rrpl@test log@@@",
-      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4738,16 +4724,7 @@
     },
     "name": "corpus.arm64.build.teardown remote execution.read rbe_metrics.pb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@environment {@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@  key: \"bar\"@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@  value: \"42\"@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@}@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@environment {@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@  key: \"foo\"@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@  value: \"false\"@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@}@@@",
-      "@@@STEP_LOG_END@rbe_metrics.pb@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -5059,7 +5036,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.arm64.build.teardown remote execution.read reproxy_log_pb",
+    "name": "corpus.arm64.build.teardown remote execution.read reproxy_log.pb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -7186,11 +7163,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read bootstrap_WARNING",
+    "name": "corpus.x64.build.teardown remote execution.read bootstrap.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@bootstrap.WARNING@test log@@@",
-      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7234,11 +7209,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read rbe_metrics_txt",
+    "name": "corpus.x64.build.teardown remote execution.read rbe_metrics.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.txt@test log@@@",
-      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7282,11 +7255,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read reproxy_WARNING",
+    "name": "corpus.x64.build.teardown remote execution.read reproxy.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
-      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7330,11 +7301,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read reproxy-gomaip_WARNING",
+    "name": "corpus.x64.build.teardown remote execution.read reproxy-gomaip.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@reproxy-gomaip.WARNING@test log@@@",
-      "@@@STEP_LOG_END@reproxy-gomaip.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7378,11 +7347,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read reproxy_outerr_log",
+    "name": "corpus.x64.build.teardown remote execution.read reproxy_outerr.log",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@reproxy_outerr.log@test log@@@",
-      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7426,11 +7393,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read rewrapper_WARNING",
+    "name": "corpus.x64.build.teardown remote execution.read rewrapper.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@rewrapper.WARNING@test log@@@",
-      "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7522,11 +7487,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23_rrpl",
+    "name": "corpus.x64.build.teardown remote execution.read reproxy_2021-10-16_22_52_23.rrpl",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@reproxy_2021-10-16_22_52_23.rrpl@test log@@@",
-      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7572,16 +7535,7 @@
     },
     "name": "corpus.x64.build.teardown remote execution.read rbe_metrics.pb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@environment {@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@  key: \"bar\"@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@  value: \"42\"@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@}@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@environment {@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@  key: \"foo\"@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@  value: \"false\"@@@",
-      "@@@STEP_LOG_LINE@rbe_metrics.pb@}@@@",
-      "@@@STEP_LOG_END@rbe_metrics.pb@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -7722,7 +7676,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "corpus.x64.build.teardown remote execution.read reproxy_log_pb",
+    "name": "corpus.x64.build.teardown remote execution.read reproxy_log.pb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
