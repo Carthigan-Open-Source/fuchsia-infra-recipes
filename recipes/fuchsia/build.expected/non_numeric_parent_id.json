@@ -5683,6 +5683,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "set assembly_manifest_url property",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@assembly_manifest_url@\"gs://fuchsia-infra-artifacts/builds/not-a-number/assembly_manifests/fuchsia.json\"@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

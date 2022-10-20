@@ -80,6 +80,13 @@ class ArtifactsApi(recipe_api.RecipeApi):
     def cloud_storage_url(self):
         return self.build_url(host="console.cloud.google.com/storage/browser")
 
+    def assembly_manifest_url(self):
+        """Returns the URL (str) of the assembly manifest from the GCS build artifacts."""
+        return "%s/%s/assembly_manifests/fuchsia.json" % (
+            self._base_url(),
+            self.build_path(),
+        )
+
     def upload_from_manifest(
         self,
         step_name,

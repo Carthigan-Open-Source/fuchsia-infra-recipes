@@ -48,6 +48,7 @@ def RunSteps(api):
     api.artifacts.package_blob_url(host="127.0.0.1")
     api.artifacts.image_url()
     api.artifacts.image_url(host="127.0.0.1")
+    api.artifacts.assembly_manifest_url()
 
 
 def GenTests(api):

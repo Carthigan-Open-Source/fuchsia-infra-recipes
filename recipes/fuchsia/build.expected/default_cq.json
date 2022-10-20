@@ -6197,6 +6197,13 @@
   },
   {
     "cmd": [],
+    "name": "set assembly_manifest_url property",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@assembly_manifest_url@\"gs://fuchsia-infra-artifacts/builds/8945511751514863184/assembly_manifests/fuchsia.json\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "check size creep"
   },
   {

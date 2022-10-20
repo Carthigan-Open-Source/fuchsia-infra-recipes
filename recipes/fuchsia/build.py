@@ -437,6 +437,15 @@ def run_build_steps(
                 upload_namespace,
             )
 
+    # This property refers to the location of assembly manifest file of this
+    # build stored in GCS. It is used by size checker in future builds to
+    # compute size diff between the two builds.
+    if spec.build.report_binary_sizes:
+        with api.step.nest("set assembly_manifest_url property") as presentation:
+            presentation.properties[
+                "assembly_manifest_url"
+            ] = api.artifacts.assembly_manifest_url()
+
     if spec.build.report_binary_sizes and spec.build.size_diff_ci_bucket:
         # Run this check as late as possible to increase the odds that a
         # baseline CI build is found.
