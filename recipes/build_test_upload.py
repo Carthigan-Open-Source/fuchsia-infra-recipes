@@ -87,7 +87,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/proto",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
@@ -108,11 +107,7 @@ def RunSteps(api, props):
             project=props.jiri_project,
         )
         with api.context(cwd=checkout_dir):
-            git_revision = api.git.rev_parse(
-                "HEAD",
-                step_name="resolve HEAD",
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text("abc123"),
-            )
+            git_revision = api.git.rev_parse("HEAD", step_name="resolve HEAD")
     else:
         _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
 
@@ -332,6 +327,13 @@ def cipd_upload_from_manifest(
 
     if tree:
         tree.create_links("create hardlinks")
+
+    # Tryjobs should never upload to CIPD. We don't want to completely skip
+    # reading the manifest in case of a tryjob because it's useful to check that
+    # the manifest is valid in CQ.
+    if api.buildbucket_util.is_tryjob:
+        api.step.empty("dry run, skipping upload")
+        return
 
     api.cipd_util.upload_package(
         cipd_package,

@@ -48,11 +48,16 @@ def RunSteps(api, props):
     )
     assert build_results.cts_artifacts
 
+    if api.buildbucket_util.is_tryjob or not props.cipd_package:
+        return
+
+    revision = str(api.buildbucket.build.input.gitiles_commit.id)
+    assert revision
     api.cipd_util.upload_package(
         props.cipd_package,
         build_results.build_dir,
         pkg_paths=build_results.cts_artifacts,
-        search_tag={"git_revision": api.buildbucket.build.input.gitiles_commit.id},
+        search_tag={"git_revision": revision},
         refs=cipd_package_refs,
         repository=props.remote,
         step_name="upload cts artifacts to cipd",

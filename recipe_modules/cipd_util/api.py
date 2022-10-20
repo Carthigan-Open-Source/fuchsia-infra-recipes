@@ -237,10 +237,6 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             ), "search_tag must contain one (key: value) pair to search for."
             search_tag_key = list(search_tag.keys())[0]
             search_tag_value = search_tag[search_tag_key]
-            assert search_tag_value, "value for search tag %r is unset: %r" % (
-                search_tag_key,
-                search_tag_value,
-            )
             cipd_pins = self.m.cipd.search(
                 pkg_name,
                 "%s:%s" % (search_tag_key, search_tag_value),
