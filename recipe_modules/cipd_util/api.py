@@ -205,9 +205,11 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         pkg_paths = pkg_paths or [pkg_root]
 
         with self.m.step.nest(step_name) as presentation:
-            if self.m.buildbucket_util.is_tryjob:
+            dry_run = self.m.buildbucket_util.is_tryjob or not pkg_name
+            if dry_run:
                 presentation.step_text = "dry run"
                 pkg_name = pkg_name or "experimental/fuchsia/cipd-util-test/${platform}"
+
             pkg_def = self.m.cipd.PackageDefinition(
                 package_name=pkg_name, package_root=pkg_root, install_mode=install_mode
             )
@@ -229,7 +231,8 @@ class CIPDUtilApi(recipe_api.RecipeApi):
 
             pkg_path = self.m.path.mkdtemp("cipd-util-build").join("%s.pkg" % name)
             cipd_pin = self.m.cipd.build_from_pkg(pkg_def, pkg_path)
-            if self.m.buildbucket_util.is_tryjob:
+
+            if dry_run:
                 return cipd_pin.instance_id
 
             assert (
@@ -237,6 +240,10 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             ), "search_tag must contain one (key: value) pair to search for."
             search_tag_key = list(search_tag.keys())[0]
             search_tag_value = search_tag[search_tag_key]
+            assert search_tag_value, "value for search tag %r is unset: %r" % (
+                search_tag_key,
+                search_tag_value,
+            )
             cipd_pins = self.m.cipd.search(
                 pkg_name,
                 "%s:%s" % (search_tag_key, search_tag_value),

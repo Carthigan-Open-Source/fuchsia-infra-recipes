@@ -627,7 +627,7 @@
     "name": "cipd upload fuchsia/tools/foo.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"abc123\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/tools/foo\"@@@"
     ]
@@ -684,7 +684,7 @@
       "search",
       "fuchsia/tools/foo",
       "-tag",
-      "git_revision:",
+      "git_revision:abc123",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -709,7 +709,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd upload fuchsia/tools/foo.cipd.cipd search fuchsia/tools/foo git_revision:",
+    "name": "cipd upload fuchsia/tools/foo.cipd.cipd search fuchsia/tools/foo git_revision:abc123",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -726,7 +726,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:",
+      "git_revision:abc123",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",

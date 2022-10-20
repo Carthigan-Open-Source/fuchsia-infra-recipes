@@ -85,6 +85,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/proto",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
@@ -105,7 +106,11 @@ def RunSteps(api, props):
             project=props.jiri_project,
         )
         with api.context(cwd=checkout_dir):
-            git_revision = api.git.rev_parse("HEAD", step_name="resolve HEAD")
+            git_revision = api.git.rev_parse(
+                "HEAD",
+                step_name="resolve HEAD",
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text("abc123"),
+            )
     else:
         _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
 
