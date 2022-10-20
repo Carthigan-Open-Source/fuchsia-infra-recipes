@@ -52,6 +52,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         affected_tests_multiply_threshold=1,
         affected_tests_max_attempts=1,
         affected_only=True,
+        ffx_deps=True,
         image_deps=True,
         hermetic_deps=True,
         pave=True,

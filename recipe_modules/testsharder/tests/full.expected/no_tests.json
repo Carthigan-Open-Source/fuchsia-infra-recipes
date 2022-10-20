@@ -30,6 +30,7 @@
       "1",
       "-affected-only",
       "-skip-unaffected",
+      "-ffx-deps",
       "-image-deps",
       "-hermetic-deps",
       "-per-shard-package-repos",
