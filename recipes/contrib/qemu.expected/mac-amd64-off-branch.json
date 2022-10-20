@@ -3302,6 +3302,42 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/qemu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/qemu/mac-amd64\", \"root\": \"[START_DIR]/qemu/install\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/qemu.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "qemu.cipd.build fuchsia/third_party/qemu/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/qemu/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/qemu/mac-amd64",
       "-tag",
@@ -3332,11 +3368,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/qemu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/qemu/mac-amd64\", \"root\": \"[START_DIR]/qemu/install\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/qemu.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -3359,7 +3392,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cipd.create fuchsia/third_party/qemu/mac-amd64",
+    "name": "qemu.cipd.register fuchsia/third_party/qemu/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3369,7 +3402,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/qemu/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/qemu/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/qemu/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

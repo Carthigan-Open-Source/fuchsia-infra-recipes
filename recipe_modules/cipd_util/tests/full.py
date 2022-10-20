@@ -52,8 +52,9 @@ def GenTests(api):
             platforms=[],
         )
     )
-    # Uploading a package from a tryjob should not be allowed.
-    yield (api.buildbucket_util.test("tryjob", tryjob=True, status="failure"))
+
+    yield api.buildbucket_util.test("tryjob", tryjob=True)
+
     yield (
         api.buildbucket_util.test("existing_package")
         + api.step_data(

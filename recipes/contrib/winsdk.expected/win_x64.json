@@ -178,6 +178,31 @@
   {
     "cmd": [
       "cipd.bat",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/test.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/test/winsdk\", \"root\": \"[CLEANUP]\\\\windsdk_docker_tmp_1\\\\winsdk\"}",
+      "-out",
+      "[CLEANUP]\\cipd-util-build_tmp_1\\test.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.build fuchsia/test/winsdk",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/test/winsdk\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd.bat",
       "search",
       "fuchsia/test/winsdk",
       "-tag",
@@ -197,11 +222,8 @@
   {
     "cmd": [
       "cipd.bat",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/test.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/test/winsdk\", \"root\": \"[CLEANUP]\\\\windsdk_docker_tmp_1\\\\winsdk\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]\\cipd-util-build_tmp_1\\test.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -215,7 +237,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.create fuchsia/test/winsdk",
+    "name": "cipd.register fuchsia/test/winsdk",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -225,7 +247,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/test/winsdk/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/test/winsdk@https://chrome-infra-packages.appspot.com/p/fuchsia/test/winsdk/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

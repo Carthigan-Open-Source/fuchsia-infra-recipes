@@ -1140,6 +1140,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"lib/debug/.build-id\"}, {\"file\": \"lib/runtime.json\"}, {\"version_file\": \".versions/target_fuchsia.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/fuchsia\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/target_fuchsia.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.build fuchsia/third_party/rust/target/fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/rust/target/fuchsia",
       "-tag",
@@ -1159,11 +1184,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"lib/debug/.build-id\"}, {\"file\": \"lib/runtime.json\"}, {\"version_file\": \".versions/target_fuchsia.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/fuchsia\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/target_fuchsia.pkg",
       "-tag",
       "git_revision:deadbeef",
       "-tag",
@@ -1177,7 +1199,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.create fuchsia/third_party/rust/target/fuchsia",
+    "name": "cipd.register fuchsia/third_party/rust/target/fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1187,7 +1209,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/fuchsia/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/rust/target/fuchsia@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/fuchsia/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1217,6 +1239,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_aarch64-unknown-linux-gnu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_2/target_aarch64-unknown-linux-gnu.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd (2).build fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
       "-tag",
@@ -1236,11 +1283,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_aarch64-unknown-linux-gnu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_2/target_aarch64-unknown-linux-gnu.pkg",
       "-tag",
       "git_revision:deadbeef",
       "-tag",
@@ -1254,7 +1298,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd (2).create fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
+    "name": "cipd (2).register fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1264,7 +1308,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1294,6 +1338,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_x86_64-unknown-linux-gnu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_3/target_x86_64-unknown-linux-gnu.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd (3).build fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
       "-tag",
@@ -1313,11 +1382,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_x86_64-unknown-linux-gnu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_3/target_x86_64-unknown-linux-gnu.pkg",
       "-tag",
       "git_revision:deadbeef",
       "-tag",
@@ -1331,7 +1397,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd (3).create fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
+    "name": "cipd (3).register fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1341,7 +1407,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1371,6 +1437,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_wasm32-unknown-unknown.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/wasm32-unknown-unknown\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_4/target_wasm32-unknown-unknown.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd (4).build fuchsia/third_party/rust/target/wasm32-unknown-unknown",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/wasm32-unknown-unknown\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/rust/target/wasm32-unknown-unknown",
       "-tag",
@@ -1390,11 +1481,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_wasm32-unknown-unknown.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/wasm32-unknown-unknown\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_4/target_wasm32-unknown-unknown.pkg",
       "-tag",
       "git_revision:deadbeef",
       "-tag",
@@ -1408,7 +1496,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd (4).create fuchsia/third_party/rust/target/wasm32-unknown-unknown",
+    "name": "cipd (4).register fuchsia/third_party/rust/target/wasm32-unknown-unknown",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1418,7 +1506,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/wasm32-unknown-unknown/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/rust/target/wasm32-unknown-unknown@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/wasm32-unknown-unknown/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1448,6 +1536,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"bin/llvm-profdata\"}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/host/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_5/rust.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd (5).build fuchsia/third_party/rust/host/linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/host/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/rust/host/linux-amd64",
       "-tag",
@@ -1467,11 +1580,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"bin/llvm-profdata\"}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/host/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_5/rust.pkg",
       "-tag",
       "git_revision:deadbeef",
       "-tag",
@@ -1485,7 +1595,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd (5).create fuchsia/third_party/rust/host/linux-amd64",
+    "name": "cipd (5).register fuchsia/third_party/rust/host/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1495,7 +1605,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/host/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/rust/host/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/host/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1505,6 +1615,31 @@
       "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/linux-amd64\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_6/rust.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd (6).build fuchsia/third_party/rust/linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -1529,11 +1664,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_6/rust.pkg",
       "-tag",
       "git_revision:deadbeef",
       "-tag",
@@ -1547,7 +1679,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd (6).create fuchsia/third_party/rust/linux-amd64",
+    "name": "cipd (6).register fuchsia/third_party/rust/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1557,7 +1689,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/rust/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

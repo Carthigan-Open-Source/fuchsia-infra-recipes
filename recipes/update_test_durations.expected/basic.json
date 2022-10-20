@@ -143,6 +143,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/test_durations\", \"root\": \"[CLEANUP]/fuchsia_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/fuchsia.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "fuchsia.cipd.build fuchsia/test_durations",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/test_durations\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/test_durations",
       "-tag",
@@ -162,11 +187,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/test_durations\", \"root\": \"[CLEANUP]/fuchsia_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/fuchsia.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -176,7 +198,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "fuchsia.cipd.create fuchsia/test_durations",
+    "name": "fuchsia.cipd.register fuchsia/test_durations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -186,7 +208,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/test_durations/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/test_durations@https://chrome-infra-packages.appspot.com/p/fuchsia/test_durations/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -249,6 +271,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia-internal.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia-internal/test_durations\", \"root\": \"[CLEANUP]/fuchsia-internal_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_2/fuchsia-internal.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "fuchsia-internal.cipd.build fuchsia-internal/test_durations",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia-internal/test_durations\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia-internal/test_durations",
       "-tag",
@@ -268,11 +315,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia-internal.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia-internal/test_durations\", \"root\": \"[CLEANUP]/fuchsia-internal_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_2/fuchsia-internal.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -282,7 +326,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "fuchsia-internal.cipd.create fuchsia-internal/test_durations",
+    "name": "fuchsia-internal.cipd.register fuchsia-internal/test_durations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -292,7 +336,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia-internal/test_durations/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia-internal/test_durations@https://chrome-infra-packages.appspot.com/p/fuchsia-internal/test_durations/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

@@ -579,6 +579,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust_bindgen.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_bindgen/${platform}\", \"root\": \"[START_DIR]/install\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/rust_bindgen.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.build fuchsia/third_party/rust_bindgen/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_bindgen/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/rust_bindgen/${platform}",
       "-tag",
@@ -598,11 +623,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust_bindgen.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_bindgen/${platform}\", \"root\": \"[START_DIR]/install\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/rust_bindgen.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -612,7 +634,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.create fuchsia/third_party/rust_bindgen/${platform}",
+    "name": "cipd.register fuchsia/third_party/rust_bindgen/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -622,7 +644,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust_bindgen/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/rust_bindgen/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust_bindgen/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

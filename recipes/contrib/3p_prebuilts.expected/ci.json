@@ -691,6 +691,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/third_party.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/foo\", \"root\": \"[CLEANUP]/3p_prebuilts.output_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/third_party.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fuchsia/third_party/foo.cipd.build fuchsia/third_party/foo",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/foo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/foo",
       "-tag",
@@ -722,11 +759,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/third_party.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/foo\", \"root\": \"[CLEANUP]/3p_prebuilts.output_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/third_party.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -748,7 +782,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fuchsia/third_party/foo.cipd.create fuchsia/third_party/foo",
+    "name": "fuchsia/third_party/foo.cipd.register fuchsia/third_party/foo",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -758,7 +792,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/foo/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/foo@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/foo/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

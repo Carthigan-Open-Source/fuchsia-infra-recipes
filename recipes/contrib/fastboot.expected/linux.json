@@ -227,6 +227,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"fastboot\"}, {\"version_file\": \".versions/fastboot.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/fastboot/${platform}\", \"root\": \"[CLEANUP]/fastboot_tmp_1/out/host/linux-x86/bin\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/fastboot.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "android:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd.build fuchsia/third_party/fastboot/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/fastboot/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/fastboot/${platform}",
       "-tag",
@@ -258,11 +295,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"fastboot\"}, {\"version_file\": \".versions/fastboot.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/fastboot/${platform}\", \"root\": \"[CLEANUP]/fastboot_tmp_1/out/host/linux-x86/bin\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/fastboot.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -290,7 +324,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.create fuchsia/third_party/fastboot/${platform}",
+    "name": "cipd.register fuchsia/third_party/fastboot/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -300,7 +334,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/fastboot/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/fastboot/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/fastboot/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

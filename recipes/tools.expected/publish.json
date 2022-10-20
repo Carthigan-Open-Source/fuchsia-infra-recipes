@@ -699,6 +699,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/linux-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/gndoc.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "linux"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cipd.build fuchsia/tools/gndoc/linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/gndoc/linux-amd64",
       "-tag",
@@ -735,11 +777,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/linux-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/gndoc.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -768,7 +807,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cipd.create fuchsia/tools/gndoc/linux-amd64",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cipd.register fuchsia/tools/gndoc/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -778,7 +817,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/gndoc/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -836,6 +875,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/linux-arm64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_2/gndoc.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "linux"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.cipd.build fuchsia/tools/gndoc/linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/gndoc/linux-arm64",
       "-tag",
@@ -872,11 +953,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/linux-arm64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_2/gndoc.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -905,7 +983,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.cipd.create fuchsia/tools/gndoc/linux-arm64",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.cipd.register fuchsia/tools/gndoc/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -915,7 +993,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/gndoc/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -973,6 +1051,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/mac-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_3/gndoc.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.cipd.build fuchsia/tools/gndoc/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/gndoc/mac-amd64",
       "-tag",
@@ -1009,11 +1129,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/mac-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_3/gndoc.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1042,7 +1159,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.cipd.create fuchsia/tools/gndoc/mac-amd64",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.cipd.register fuchsia/tools/gndoc/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1052,7 +1169,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/gndoc/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1110,6 +1227,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/mac-arm64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_4/gndoc.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "darwin"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-arm64.cipd.build fuchsia/tools/gndoc/mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/mac-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/gndoc/mac-arm64",
       "-tag",
@@ -1146,11 +1305,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/mac-arm64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_4/gndoc.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1179,7 +1335,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-arm64.cipd.create fuchsia/tools/gndoc/mac-arm64",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-arm64.cipd.register fuchsia/tools/gndoc/mac-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1189,7 +1345,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/gndoc/mac-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1247,6 +1403,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"renamed_gndoc.exe\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/windows-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_5/gndoc.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "windows"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.cipd.build fuchsia/tools/gndoc/windows-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/windows-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/gndoc/windows-amd64",
       "-tag",
@@ -1283,11 +1481,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"renamed_gndoc.exe\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/windows-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_5/gndoc.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1316,7 +1511,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.cipd.create fuchsia/tools/gndoc/windows-amd64",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.windows-amd64.cipd.register fuchsia/tools/gndoc/windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1326,7 +1521,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/windows-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/gndoc/windows-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/windows-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1388,6 +1583,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/linux-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_6/symbolizer.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "linux"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.cipd.build fuchsia/tools/symbolizer/linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/symbolizer/linux-amd64",
       "-tag",
@@ -1424,11 +1661,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/linux-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_6/symbolizer.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1457,7 +1691,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.cipd.create fuchsia/tools/symbolizer/linux-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.cipd.register fuchsia/tools/symbolizer/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1467,7 +1701,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/symbolizer/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1525,6 +1759,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/linux-arm64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_7/symbolizer.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "linux"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.cipd.build fuchsia/tools/symbolizer/linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/symbolizer/linux-arm64",
       "-tag",
@@ -1561,11 +1837,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/linux-arm64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_7/symbolizer.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1594,7 +1867,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.cipd.create fuchsia/tools/symbolizer/linux-arm64",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.cipd.register fuchsia/tools/symbolizer/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1604,7 +1877,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/symbolizer/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1662,6 +1935,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/mac-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_8/symbolizer.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cipd.build fuchsia/tools/symbolizer/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/symbolizer/mac-amd64",
       "-tag",
@@ -1698,11 +2013,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/mac-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_8/symbolizer.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1731,7 +2043,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cipd.create fuchsia/tools/symbolizer/mac-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cipd.register fuchsia/tools/symbolizer/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1741,7 +2053,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/symbolizer/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1799,6 +2111,48 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/mac-arm64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_9/symbolizer.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "darwin"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-arm64.cipd.build fuchsia/tools/symbolizer/mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/mac-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/symbolizer/mac-arm64",
       "-tag",
@@ -1835,11 +2189,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/mac-arm64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_9/symbolizer.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1868,7 +2219,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-arm64.cipd.create fuchsia/tools/symbolizer/mac-arm64",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-arm64.cipd.register fuchsia/tools/symbolizer/mac-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1878,7 +2229,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/tools/symbolizer/mac-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

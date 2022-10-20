@@ -4476,6 +4476,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/assembly-inputs.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/assembly-inputs/core.x64\", \"root\": \"[CLEANUP]/assembly-artifacts_tmp_1\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/assembly-inputs.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish assembly artifacts.cipd.build fuchsia/assembly-inputs/core.x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/assembly-inputs/core.x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/assembly-inputs/core.x64",
       "-tag",
@@ -4507,11 +4544,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/assembly-inputs.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/assembly-inputs/core.x64\", \"root\": \"[CLEANUP]/assembly-artifacts_tmp_1\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/assembly-inputs.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -4537,7 +4571,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish assembly artifacts.cipd.create fuchsia/assembly-inputs/core.x64",
+    "name": "publish assembly artifacts.cipd.register fuchsia/assembly-inputs/core.x64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4547,7 +4581,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/assembly-inputs/core.x64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/assembly-inputs/core.x64@https://chrome-infra-packages.appspot.com/p/fuchsia/assembly-inputs/core.x64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -4709,6 +4743,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/bazel-rules\", \"root\": \"[START_DIR]/fuchsia/out/not-default/gen/bazel_sdk\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_2/fuchsia.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "publish bazel sdk.cipd.build fuchsia/bazel-rules",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/bazel-rules\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/bazel-rules",
       "-tag",
@@ -4740,11 +4811,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/bazel-rules\", \"root\": \"[START_DIR]/fuchsia/out/not-default/gen/bazel_sdk\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_2/fuchsia.pkg",
       "-tag",
       "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
       "-tag",
@@ -4768,7 +4836,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish bazel sdk.cipd.create fuchsia/bazel-rules",
+    "name": "publish bazel sdk.cipd.register fuchsia/bazel-rules",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4778,7 +4846,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/bazel-rules/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/bazel-rules@https://chrome-infra-packages.appspot.com/p/fuchsia/bazel-rules/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

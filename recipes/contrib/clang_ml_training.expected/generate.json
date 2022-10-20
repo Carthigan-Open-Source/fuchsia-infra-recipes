@@ -884,6 +884,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/model.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining\", \"root\": \"[START_DIR]/model/saved_policy\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/model.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd.build fuchsia/model/inlining",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/model/inlining",
       "-tag",
@@ -915,11 +952,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/model.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining\", \"root\": \"[START_DIR]/model/saved_policy\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/model.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -941,7 +975,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.create fuchsia/model/inlining",
+    "name": "cipd.register fuchsia/model/inlining",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -951,7 +985,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/model/inlining@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1120,6 +1154,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/linux-amd64\", \"root\": \"[START_DIR]/inliner_model/linux-amd64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_2/inlining.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-amd64.cipd.build fuchsia/model/inlining/linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/model/inlining/linux-amd64",
       "-tag",
@@ -1151,11 +1222,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/linux-amd64\", \"root\": \"[START_DIR]/inliner_model/linux-amd64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_2/inlining.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1177,7 +1245,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-amd64.cipd.create fuchsia/model/inlining/linux-amd64",
+    "name": "generate.linux-amd64.cipd.register fuchsia/model/inlining/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1187,7 +1255,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/model/inlining/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1327,6 +1395,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/linux-arm64\", \"root\": \"[START_DIR]/inliner_model/linux-arm64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_3/inlining.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-arm64.cipd.build fuchsia/model/inlining/linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/model/inlining/linux-arm64",
       "-tag",
@@ -1358,11 +1463,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/linux-arm64\", \"root\": \"[START_DIR]/inliner_model/linux-arm64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_3/inlining.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1384,7 +1486,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-arm64.cipd.create fuchsia/model/inlining/linux-arm64",
+    "name": "generate.linux-arm64.cipd.register fuchsia/model/inlining/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1394,7 +1496,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/model/inlining/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1534,6 +1636,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/mac-amd64\", \"root\": \"[START_DIR]/inliner_model/mac-amd64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_4/inlining.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-amd64.cipd.build fuchsia/model/inlining/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/model/inlining/mac-amd64",
       "-tag",
@@ -1565,11 +1704,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/mac-amd64\", \"root\": \"[START_DIR]/inliner_model/mac-amd64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_4/inlining.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1591,7 +1727,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-amd64.cipd.create fuchsia/model/inlining/mac-amd64",
+    "name": "generate.mac-amd64.cipd.register fuchsia/model/inlining/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1601,7 +1737,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/model/inlining/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1741,6 +1877,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/mac-arm64\", \"root\": \"[START_DIR]/inliner_model/mac-arm64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_5/inlining.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-arm64.cipd.build fuchsia/model/inlining/mac-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining/mac-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/model/inlining/mac-arm64",
       "-tag",
@@ -1772,11 +1945,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/mac-arm64\", \"root\": \"[START_DIR]/inliner_model/mac-arm64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_5/inlining.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -1798,7 +1968,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-arm64.cipd.create fuchsia/model/inlining/mac-arm64",
+    "name": "generate.mac-arm64.cipd.register fuchsia/model/inlining/mac-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1808,7 +1978,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/model/inlining/mac-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/mac-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1948,6 +2118,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/windows-amd64\", \"root\": \"[START_DIR]/inliner_model/windows-amd64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_6/inlining.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-amd64.cipd.build fuchsia/model/inlining/windows-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining/windows-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/model/inlining/windows-amd64",
       "-tag",
@@ -1979,11 +2186,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/windows-amd64\", \"root\": \"[START_DIR]/inliner_model/windows-amd64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_6/inlining.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -2005,7 +2209,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-amd64.cipd.create fuchsia/model/inlining/windows-amd64",
+    "name": "generate.windows-amd64.cipd.register fuchsia/model/inlining/windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2015,7 +2219,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/windows-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/model/inlining/windows-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/windows-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -2155,6 +2359,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/windows-arm64\", \"root\": \"[START_DIR]/inliner_model/windows-arm64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_7/inlining.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-arm64.cipd.build fuchsia/model/inlining/windows-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/model/inlining/windows-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/model/inlining/windows-arm64",
       "-tag",
@@ -2186,11 +2427,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/inlining.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/model/inlining/windows-arm64\", \"root\": \"[START_DIR]/inliner_model/windows-arm64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_7/inlining.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -2212,7 +2450,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-arm64.cipd.create fuchsia/model/inlining/windows-arm64",
+    "name": "generate.windows-arm64.cipd.register fuchsia/model/inlining/windows-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2222,7 +2460,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/windows-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/model/inlining/windows-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/model/inlining/windows-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

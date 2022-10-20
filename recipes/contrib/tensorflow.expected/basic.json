@@ -56,6 +56,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/libtensorflow.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/libtensorflow/linux-amd64\", \"root\": \"[START_DIR]/libtensorflow-linux-amd64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/libtensorflow.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "linux-amd64.cipd.build fuchsia/third_party/libtensorflow/linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/libtensorflow/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/libtensorflow/linux-amd64",
       "-tag",
@@ -75,11 +100,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/libtensorflow.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/libtensorflow/linux-amd64\", \"root\": \"[START_DIR]/libtensorflow-linux-amd64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/libtensorflow.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -89,7 +111,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "linux-amd64.cipd.create fuchsia/third_party/libtensorflow/linux-amd64",
+    "name": "linux-amd64.cipd.register fuchsia/third_party/libtensorflow/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -99,7 +121,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/libtensorflow/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/libtensorflow/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/libtensorflow/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -159,6 +181,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/libtensorflow.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/libtensorflow/mac-amd64\", \"root\": \"[START_DIR]/libtensorflow-mac-amd64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_2/libtensorflow.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "mac-amd64.cipd.build fuchsia/third_party/libtensorflow/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/libtensorflow/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/libtensorflow/mac-amd64",
       "-tag",
@@ -178,11 +225,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/libtensorflow.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/libtensorflow/mac-amd64\", \"root\": \"[START_DIR]/libtensorflow-mac-amd64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_2/libtensorflow.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -192,7 +236,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "mac-amd64.cipd.create fuchsia/third_party/libtensorflow/mac-amd64",
+    "name": "mac-amd64.cipd.register fuchsia/third_party/libtensorflow/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -202,7 +246,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/libtensorflow/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/libtensorflow/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/libtensorflow/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -262,6 +306,31 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/libtensorflow.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/libtensorflow/windows-amd64\", \"root\": \"[START_DIR]/libtensorflow-windows-amd64\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_3/libtensorflow.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "windows-amd64.cipd.build fuchsia/third_party/libtensorflow/windows-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/libtensorflow/windows-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/third_party/libtensorflow/windows-amd64",
       "-tag",
@@ -281,11 +350,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/libtensorflow.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/libtensorflow/windows-amd64\", \"root\": \"[START_DIR]/libtensorflow-windows-amd64\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_3/libtensorflow.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -295,7 +361,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "windows-amd64.cipd.create fuchsia/third_party/libtensorflow/windows-amd64",
+    "name": "windows-amd64.cipd.register fuchsia/third_party/libtensorflow/windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -305,7 +371,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/libtensorflow/windows-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/libtensorflow/windows-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/libtensorflow/windows-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

@@ -3768,6 +3768,43 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"foo.far\"}, {\"file\": \"bar.far\"}, {\"version_file\": \".versions/cts.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/cts/{platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_1/cts.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload cts artifacts to cipd.build fuchsia/cts/{platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/cts/{platform}\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/cts/{platform}",
       "-tag",
@@ -3799,11 +3836,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"foo.far\"}, {\"file\": \"bar.far\"}, {\"version_file\": \".versions/cts.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/cts/{platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_1/cts.pkg",
       "-ref",
       "canary",
       "-ref",
@@ -3829,7 +3863,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload cts artifacts to cipd.create fuchsia/cts/{platform}",
+    "name": "upload cts artifacts to cipd.register fuchsia/cts/{platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3839,7 +3873,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia/cts/{platform}/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/cts/{platform}@https://chrome-infra-packages.appspot.com/p/fuchsia/cts/{platform}/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

@@ -204,11 +204,10 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         """
         pkg_paths = pkg_paths or [pkg_root]
 
-        with self.m.step.nest(step_name) as step:
+        with self.m.step.nest(step_name) as presentation:
             if self.m.buildbucket_util.is_tryjob:
-                raise self.m.step.StepFailure(
-                    "Tryjobs are not allowed to upload to CIPD"
-                )
+                presentation.step_text = "dry run"
+                pkg_name = pkg_name or "experimental/fuchsia/cipd-util-test/${platform}"
             pkg_def = self.m.cipd.PackageDefinition(
                 package_name=pkg_name, package_root=pkg_root, install_mode=install_mode
             )
@@ -227,6 +226,11 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 name = str(pkg_name.split("/")[-2])
             if add_version_file:
                 pkg_def.add_version_file(".versions/%s.cipd_version" % name)
+
+            pkg_path = self.m.path.mkdtemp("cipd-util-build").join("%s.pkg" % name)
+            cipd_pin = self.m.cipd.build_from_pkg(pkg_def, pkg_path)
+            if self.m.buildbucket_util.is_tryjob:
+                return cipd_pin.instance_id
 
             assert (
                 len(search_tag) == 1
@@ -264,16 +268,17 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                         # TODO(fxbug.dev/85982) Remove metadata from tags.
                         tags[key] = value
 
-            cipd_pin = self.m.cipd.create_from_pkg(
-                pkg_def=pkg_def,
+            cipd_pin = self.m.cipd.register(
+                package_name=pkg_name,
+                package_path=pkg_path,
                 refs=refs,
                 tags=tags,
                 metadata=final_metadata,
             )
-            step.presentation.properties.update(cipd_pin._asdict())
+            presentation.properties.update(cipd_pin._asdict())
             if search_tag:
                 # Return search_tag to output properties so it can be
                 # used by builders like goma_toolchain.
-                step.presentation.properties.update(search_tag)
+                presentation.properties.update(search_tag)
 
             return cipd_pin.instance_id
