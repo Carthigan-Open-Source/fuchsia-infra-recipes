@@ -81,15 +81,15 @@ def RunSteps(api, props):
                     # Build the package.
                     api.go(*args)
 
-                    if not api.buildbucket_util.is_tryjob:
-                        api.cipd_util.upload_package(
-                            "fuchsia/tools/jiri/%s" % platform,
-                            staging_dir,
-                            pkg_paths=[staging_dir.join("jiri")],
-                            search_tag={"git_revision": revision},
-                            repository=props.remote,
-                        )
+                    api.cipd_util.upload_package(
+                        "fuchsia/tools/jiri/%s" % platform,
+                        staging_dir,
+                        pkg_paths=[staging_dir.join("jiri")],
+                        search_tag={"git_revision": revision},
+                        repository=props.remote,
+                    )
 
+                    if not api.buildbucket_util.is_tryjob:
                         api.gsutil.upload(
                             "fuchsia-build",
                             staging_dir.join("jiri"),
