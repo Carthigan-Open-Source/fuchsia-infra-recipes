@@ -347,13 +347,6 @@ def cipd_upload_from_manifest(
     if tree:
         tree.create_links("create hardlinks")
 
-    # Tryjobs should never upload to CIPD. We don't want to completely skip
-    # reading the manifest in case of a tryjob because it's useful to check that
-    # the manifest is valid in CQ.
-    if api.buildbucket_util.is_tryjob:
-        api.step.empty("dry run, skipping upload")
-        return
-
     api.cipd_util.upload_package(
         cipd_package,
         staging_dir,
