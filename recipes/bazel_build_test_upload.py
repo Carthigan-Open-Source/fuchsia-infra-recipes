@@ -179,11 +179,11 @@ def RunSteps(api, props):
             "bazel build",
             [
                 bazel_path,
-                "build",
                 "--output_base",
                 build_dir,
                 "--output_user_root",
                 output_user_root_dir,
+                "build",
                 *props.build_args,
             ],
         )

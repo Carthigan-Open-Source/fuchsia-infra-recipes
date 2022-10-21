@@ -1437,11 +1437,11 @@
   {
     "cmd": [
       "[CLEANUP]/checkout_tmp_1/tools/bazel",
-      "build",
       "--output_base",
       "[CLEANUP]/build_tmp_1",
       "--output_user_root",
       "[CLEANUP]/build_tmp_1/user_root",
+      "build",
       "--config=fuchsia_x64",
       "//src:foo"
     ],
