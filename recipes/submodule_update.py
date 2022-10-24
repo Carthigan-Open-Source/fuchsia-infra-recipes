@@ -108,6 +108,8 @@ def RunSteps(api, props):
             api.auto_roller.Options(
                 remote=props.superproject,
                 dry_run=props.dry_run,
+                # Rolling a manifest change that is already tested, no need to CQ.
+                force_submit=True,
                 # TODO(yupingz): Add roller owners.
                 roller_owners=None,
                 # TODO(yupingz): Add upstream_ref to support other branches.
@@ -144,11 +146,6 @@ def GenTests(api):
         + api.post_process(post_process.MustRun, "print commit id")
         + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
         + message_data
-        + api.auto_roller.success()
     )
 
-    yield (
-        api.buildbucket_util.test("dry_run")
-        + properties(dry_run=True)
-        + api.auto_roller.dry_run_success()
-    )
+    yield (api.buildbucket_util.test("dry_run") + properties(dry_run=True))
