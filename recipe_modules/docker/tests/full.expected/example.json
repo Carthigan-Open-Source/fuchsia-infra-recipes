@@ -24,6 +24,8 @@
       "var1=1",
       "--env",
       "var2=2",
+      "-w",
+      "/external",
       "--volume",
       "<LUCI_CONTEXT>:/tmp/luci_context:ro",
       "--env",

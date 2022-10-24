@@ -1,9 +1,5 @@
 [
   {
-    "cmd": [],
-    "name": "checkout"
-  },
-  {
     "cmd": [
       "vpython3",
       "-u",
@@ -13,7 +9,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/github-google-ml-compiler-opt"
+      "[START_DIR]/vocab"
     ],
     "infra_step": true,
     "luci_context": {
@@ -28,613 +24,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git init",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://github.com/google/ml-compiler-opt"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git remote",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.ensure git cache dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.write git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git/github.com-google-ml--compiler--opt"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init",
-      "--bare"
-    ],
-    "cwd": "[CACHE]/git/github.com-google-ml--compiler--opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.git init",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "remote.origin.url",
-      "https://github.com/google/ml-compiler-opt"
-    ],
-    "cwd": "[CACHE]/git/github.com-google-ml--compiler--opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.remote set-url",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[CACHE]/git/github.com-google-ml--compiler--opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "--replace-all",
-      "remote.origin.fetch",
-      "+refs/heads/*:refs/heads/*",
-      "\\+refs/heads/\\*:.*"
-    ],
-    "cwd": "[CACHE]/git/github.com-google-ml--compiler--opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.replace fetch configs",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--prune",
-      "--tags",
-      "origin"
-    ],
-    "cwd": "[CACHE]/git/github.com-google-ml--compiler--opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/github-google-ml-compiler-opt/.git/objects/info"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.makedirs object/info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/git/github.com-google-ml--compiler--opt/objects\n",
-      "[START_DIR]/github-google-ml-compiler-opt/.git/objects/info/alternates"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.alternates",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/github.com-google-ml--compiler--opt/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.cache.remove git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--tags",
-      "origin"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "e025c6dae7e97f2200cb0ff0d1a3199a1e85293d"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git checkout",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git rev-parse",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.git clean",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.submodule.git submodule sync",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.submodule.git submodule update",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmcontents",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/vocab"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "remove default vocab"
+    "name": "ensure vocab directory"
   },
   {
     "cmd": [
@@ -665,7 +55,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout (2)",
+    "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
       "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"fuchsia\", \"manifest_remote\": \"https://fuchsia.googlesource.com/fuchsia\", \"patches\": []}@@@"
@@ -696,14 +86,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).ensure checkout dir",
+    "name": "checkout.ensure checkout dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout (2).ensure jiri",
+    "name": "checkout.ensure jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -733,7 +123,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).ensure jiri.read manifest",
+    "name": "checkout.ensure jiri.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -745,7 +135,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout (2).ensure jiri.install path/to/jiri",
+    "name": "checkout.ensure jiri.install path/to/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -776,7 +166,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).ensure jiri.install path/to/jiri.ensure package directory",
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -808,7 +198,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).ensure jiri.install path/to/jiri.ensure_installed",
+    "name": "checkout.ensure jiri.install path/to/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -852,7 +242,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).jiri init",
+    "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -883,7 +273,38 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).jiri import",
+    "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.ensure git cache dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -913,7 +334,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).write git cache guard file",
+    "name": "checkout.write git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -945,7 +366,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).jiri update",
+    "name": "checkout.jiri update",
     "timeout": 2700,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -975,7 +396,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).remove git cache guard file",
+    "name": "checkout.remove git cache guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1005,7 +426,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).read package overrides",
+    "name": "checkout.read package overrides",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@package_overrides.json@\"\"@@@",
@@ -1040,7 +461,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).jiri run-hooks",
+    "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1069,7 +490,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).source-info",
+    "name": "checkout.source-info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",
@@ -1099,7 +520,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).jiri snapshot",
+    "name": "checkout.jiri snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1129,7 +550,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).read snapshot",
+    "name": "checkout.read snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
@@ -1156,7 +577,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout (2).jiri check-clean",
+    "name": "checkout.jiri check-clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1669,8 +1090,7 @@
       "git",
       "fetch",
       "--tags",
-      "origin",
-      "main"
+      "origin"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
@@ -1697,7 +1117,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "f52666985d7011b539f26f54e09a5c89b62dad56"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
     "infra_step": true,
@@ -5464,10 +4884,19 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-vpython-spec",
-      "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/extract_ir.py",
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "[START_DIR]",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:91fbd44341435c9c1de1b9afb443d86ba2a8800d",
+      "python",
+      "/ml-compiler-opt/compiler_opt/tools/extract_ir.py",
       "--cmd_filter=^-O2|-Os|-Oz$",
       "--input=[START_DIR]/fuchsia/out/arm64/compile_commands.json",
       "--input_type=json",
@@ -8104,10 +7533,19 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-vpython-spec",
-      "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/extract_ir.py",
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "[START_DIR]",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:91fbd44341435c9c1de1b9afb443d86ba2a8800d",
+      "python",
+      "/ml-compiler-opt/compiler_opt/tools/extract_ir.py",
       "--cmd_filter=^-O2|-Os|-Oz$",
       "--input=[START_DIR]/fuchsia/out/x64/compile_commands.json",
       "--input_type=json",
@@ -8133,10 +7571,19 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-vpython-spec",
-      "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/combine_training_corpus.py",
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "[START_DIR]",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:91fbd44341435c9c1de1b9afb443d86ba2a8800d",
+      "python",
+      "/ml-compiler-opt/compiler_opt/tools/combine_training_corpus.py",
       "--root_dir=[START_DIR]/corpus"
     ],
     "luci_context": {
@@ -8192,23 +7639,26 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-vpython-spec",
-      "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "[START_DIR]",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:91fbd44341435c9c1de1b9afb443d86ba2a8800d",
+      "python",
+      "/ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
       "--data_path=[START_DIR]/corpus",
       "--output_path=[START_DIR]/default_trace",
-      "--gin_files=[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
+      "--gin_files=/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
       "--gin_bindings=clang_path='[START_DIR]/clang/bin/clang'",
       "--gin_bindings=llvm_size_path='[START_DIR]/clang/bin/llvm-size'",
       "--sampling_rate=0.2"
     ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "env_prefixes": {
-      "PYTHONPATH": [
-        "[START_DIR]/github-google-ml-compiler-opt"
-      ]
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -8237,12 +7687,6 @@
       "-paths",
       "[START_DIR]/default_trace:."
     ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "env_prefixes": {
-      "PYTHONPATH": [
-        "[START_DIR]/github-google-ml-compiler-opt"
-      ]
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -8264,19 +7708,22 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-vpython-spec",
-      "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/tools/sparse_bucket_generator.py",
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "[START_DIR]",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:91fbd44341435c9c1de1b9afb443d86ba2a8800d",
+      "python",
+      "/ml-compiler-opt/compiler_opt/tools/sparse_bucket_generator.py",
       "--input=[START_DIR]/default_trace",
-      "--output_dir=[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/vocab"
+      "--output_dir=[START_DIR]/vocab"
     ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "env_prefixes": {
-      "PYTHONPATH": [
-        "[START_DIR]/github-google-ml-compiler-opt"
-      ]
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -8303,14 +7750,8 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/vocab:."
+      "[START_DIR]/vocab:."
     ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "env_prefixes": {
-      "PYTHONPATH": [
-        "[START_DIR]/github-google-ml-compiler-opt"
-      ]
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -8332,20 +7773,23 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-vpython-spec",
-      "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
-      "[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/train_bc.py",
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "[START_DIR]",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:91fbd44341435c9c1de1b9afb443d86ba2a8800d",
+      "python",
+      "/ml-compiler-opt/compiler_opt/rl/train_bc.py",
       "--root_dir=[START_DIR]/warmstart",
       "--data_path=[START_DIR]/default_trace",
-      "--gin_files=[START_DIR]/github-google-ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/behavioral_cloning_nn_agent.gin"
+      "--gin_files=/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/behavioral_cloning_nn_agent.gin"
     ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "env_prefixes": {
-      "PYTHONPATH": [
-        "[START_DIR]/github-google-ml-compiler-opt"
-      ]
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -8374,12 +7818,6 @@
       "-paths",
       "[START_DIR]/warmstart:."
     ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "env_prefixes": {
-      "PYTHONPATH": [
-        "[START_DIR]/github-google-ml-compiler-opt"
-      ]
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -8407,12 +7845,6 @@
       "luci-scheduler.appspot.com",
       "scheduler.Scheduler.EmitTriggers"
     ],
-    "cwd": "[START_DIR]/github-google-ml-compiler-opt",
-    "env_prefixes": {
-      "PYTHONPATH": [
-        "[START_DIR]/github-google-ml-compiler-opt"
-      ]
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {

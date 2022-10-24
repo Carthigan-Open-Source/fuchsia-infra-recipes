@@ -15,6 +15,7 @@ def RunSteps(api):
         "gcr.io/fuchsia-container-registry/testimage",
         cmd_args=["test", "cmd"],
         dir_mapping=[("/foo", "/bar")],
+        cwd="/external",
         env={"var1": "1", "var2": "2"},
         inherit_luci_context=True,
     )

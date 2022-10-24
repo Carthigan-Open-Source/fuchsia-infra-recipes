@@ -132,6 +132,7 @@ class DockerApi(recipe_api.RecipeApi):
         cmd_args=(),
         dir_mapping=None,
         env=None,
+        cwd=None,
         inherit_luci_context=False,
         **kwargs,
     ):
@@ -146,6 +147,7 @@ class DockerApi(recipe_api.RecipeApi):
               directories to directories in a Docker container. Directories are
               mapped as read-write.
           env (dict[str]str) : dict of env variables.
+          cwd (str): Path to the working directory for the container.
           inherit_luci_context (bool): Inherit current LUCI Context (including auth).
               CAUTION: removes network isolation between the container and the
               docker host. Read more https://docs.docker.com/network/host/.
@@ -168,7 +170,13 @@ class DockerApi(recipe_api.RecipeApi):
         if env:
             for k, v in sorted((env or {}).items()):
                 args.extend(["--env", "%s=%s" % (k, v)])
-
+        if cwd:
+            args.extend(
+                [
+                    "-w",
+                    cwd,
+                ]
+            )
         if inherit_luci_context:
             assert self.m.platform.is_linux, "supported only on Linux"
 

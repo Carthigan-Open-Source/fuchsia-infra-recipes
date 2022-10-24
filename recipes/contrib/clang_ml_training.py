@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/docker",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
@@ -42,19 +43,43 @@ PLATFORM_TO_TARGET = {
     "windows-arm64": "aarch64-pc-windows-msvc",
 }
 
+ML_COMPILER_OPT_TAG = "91fbd44341435c9c1de1b9afb443d86ba2a8800d"
+
+REGISTRY_URL = "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo"
+
+IMAGE_NAME = "ml-compiler-opt"
+
+
+def docker_run(api, pyscript, step_name=None, args=None, **kwargs):
+    cmd = [
+        "python",
+        "/ml-compiler-opt/" + pyscript,
+    ]
+    if not args:
+        args = []  # pragma: no cover
+    cmd.extend(args)
+    api.docker.run(
+        step_name=step_name,
+        image=REGISTRY_URL + "/" + IMAGE_NAME + ":" + ML_COMPILER_OPT_TAG,
+        cmd_args=cmd,
+        dir_mapping=[
+            (api.path["start_dir"], api.path["start_dir"]),
+            (
+                api.path["start_dir"].join("vocab"),
+                "/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+            ),
+        ],
+        cwd=api.path["start_dir"],
+        env={"PYTHONPATH": "/ml-compiler-opt"},
+        **kwargs,
+    )
+
 
 def RunSteps(api, props):
     props.step_iterations = props.step_iterations or 1000
     props.total_iterations = props.total_iterations or 5000
-
-    ml_compiler_opt_dir, _ = api.git_checkout(
-        "https://github.com/google/ml-compiler-opt",
-        revision="e025c6dae7e97f2200cb0ff0d1a3199a1e85293d",
-    )
-    compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
-
-    vocab_dir = compiler_opt_dir.join("rl", "inlining", "vocab")
-    api.file.rmcontents("remove default vocab", vocab_dir)
+    vocab_dir = api.path["start_dir"].join("vocab")
+    api.file.ensure_directory("ensure vocab directory", vocab_dir)
 
     if (
         props.clang_cas_digest
@@ -76,6 +101,8 @@ def RunSteps(api, props):
             api.sso.sso_to_https(props.remote),
             "refs/heads/releases/canary",
         )
+        # Incremental cache is not used, checkout.root_dir will be located
+        # under api.path["start_dir"]
         checkout = api.checkout.fuchsia_with_options(
             build_input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(
@@ -122,8 +149,7 @@ def RunSteps(api, props):
         with api.step.nest("llvm"):
             llvm_project_dir, _ = api.git_checkout(
                 "https://llvm.googlesource.com/llvm-project",
-                fallback_ref=clang_version,
-                ignore_build_input=True,
+                revision=clang_version,
             )
 
             cipd_dir = api.path["start_dir"].join("cipd")
@@ -296,13 +322,11 @@ def RunSteps(api, props):
                         )
 
                     # ...and extract IR from the generated object files.
-                    api.step(
-                        "extract ir",
-                        cmd=[
-                            "vpython3",
-                            "-vpython-spec",
-                            api.resource("tensorflow.vpython"),
-                            compiler_opt_dir.join("tools", "extract_ir.py"),
+                    docker_run(
+                        api,
+                        pyscript="compiler_opt/tools/extract_ir.py",
+                        step_name="extract ir",
+                        args=[
                             "--cmd_filter=^-O2|-Os|-Oz$",
                             "--input=%s" % build_result.compdb_path,
                             "--input_type=json",
@@ -313,43 +337,29 @@ def RunSteps(api, props):
                     )
 
             # Combine IR from both builds into a single training corpus.
-            api.step(
-                "combine training corpus",
-                cmd=[
-                    "vpython3",
-                    "-vpython-spec",
-                    api.resource("tensorflow.vpython"),
-                    compiler_opt_dir.join("tools", "combine_training_corpus.py"),
+            docker_run(
+                api,
+                pyscript="compiler_opt/tools/combine_training_corpus.py",
+                step_name="combine training corpus",
+                args=[
                     "--root_dir=%s" % corpus_dir,
                 ],
             )
-
             # Upload the corpus to CAS.
             props.corpus_cas_digest = api.cas.archive("archive corpus", corpus_dir)
 
-        with api.step.nest("train"), api.context(
-            cwd=ml_compiler_opt_dir, env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
-        ):
+        with api.step.nest("train"):
             default_trace_dir = api.path["start_dir"].join("default_trace")
 
-            # Collect traces from the default heuristic, to kick off the training
-            # process.
-            api.step(
-                "generate default trace",
-                cmd=[
-                    "vpython3",
-                    "-vpython-spec",
-                    api.resource("tensorflow.vpython"),
-                    compiler_opt_dir.join("tools", "generate_default_trace.py"),
+            docker_run(
+                api,
+                pyscript="compiler_opt/tools/generate_default_trace.py",
+                step_name="generate default trace",
+                args=[
                     "--data_path=%s" % corpus_dir,
                     "--output_path=%s" % default_trace_dir,
                     "--gin_files=%s"
-                    % compiler_opt_dir.join(
-                        "rl",
-                        "inlining",
-                        "gin_configs",
-                        "common.gin",
-                    ),
+                    % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
                     "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
                     "--gin_bindings=llvm_size_path='%s'"
                     % clang_dir.join("bin", "llvm-size"),
@@ -359,13 +369,11 @@ def RunSteps(api, props):
 
             api.cas.archive("archive default trace", default_trace_dir)
 
-            api.step(
-                "generate default vocab",
-                cmd=[
-                    "vpython3",
-                    "-vpython-spec",
-                    api.resource("tensorflow.vpython"),
-                    compiler_opt_dir.join("tools", "sparse_bucket_generator.py"),
+            docker_run(
+                api,
+                pyscript="compiler_opt/tools/sparse_bucket_generator.py",
+                step_name="generate default vocab",
+                args=[
                     "--input=%s" % default_trace_dir,
                     "--output_dir=%s" % vocab_dir,
                 ],
@@ -377,22 +385,15 @@ def RunSteps(api, props):
 
             # Train a behavioral cloning model based on the above trace, that mimics
             # default inlining behavior. This is the 'warmstart' model.
-            api.step(
-                "train bc",
-                cmd=[
-                    "vpython3",
-                    "-vpython-spec",
-                    api.resource("tensorflow.vpython"),
-                    compiler_opt_dir.join("rl", "train_bc.py"),
+            docker_run(
+                api,
+                pyscript="compiler_opt/rl/train_bc.py",
+                step_name="train bc",
+                args=[
                     "--root_dir=%s" % warmstart_dir,
                     "--data_path=%s" % default_trace_dir,
                     "--gin_files=%s"
-                    % compiler_opt_dir.join(
-                        "rl",
-                        "inlining",
-                        "gin_configs",
-                        "behavioral_cloning_nn_agent.gin",
-                    ),
+                    % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/behavioral_cloning_nn_agent.gin",
                 ],
             )
 
@@ -423,20 +424,16 @@ def RunSteps(api, props):
 
     if props.iterations < props.total_iterations:
         with api.step.nest("train"), api.context(
-            cwd=ml_compiler_opt_dir,
             env={"TF_CPP_MIN_LOG_LEVEL": 2},
-            env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]},
         ):
             props.iterations += props.step_iterations
 
             # Starting from the 'warmstart' model, train the optimized model.
-            api.step(
-                "train locally",
-                cmd=[
-                    "vpython3",
-                    "-vpython-spec",
-                    api.resource("tensorflow.vpython"),
-                    compiler_opt_dir.join("rl", "train_locally.py"),
+            docker_run(
+                api,
+                pyscript="compiler_opt/rl/train_locally.py",
+                step_name="train locally",
+                args=[
                     "--root_dir=%s" % model_dir,
                     "--data_path=%s" % corpus_dir,
                     "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
@@ -444,9 +441,7 @@ def RunSteps(api, props):
                     % clang_dir.join("bin", "llvm-size"),
                     "--num_modules=100",
                     "--gin_files=%s"
-                    % compiler_opt_dir.join(
-                        "rl", "inlining", "gin_configs", "ppo_nn_agent.gin"
-                    ),
+                    % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin",
                     "--gin_bindings=train_eval.warmstart_policy_dir='%s'"
                     % warmstart_dir.join("saved_policy"),
                     "--gin_bindings=train_eval.num_policy_iterations=%d"
@@ -548,30 +543,20 @@ def RunSteps(api, props):
     with api.step.nest("evaluate"):
         # Evaluate trained policy on a corpus.
         with api.context(
-            cwd=ml_compiler_opt_dir,
             env={"TF_CPP_MIN_LOG_LEVEL": 2},
-            env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]},
         ):
             output_dir = api.path["start_dir"].join("performance")
             report_path = output_dir.join("performance_report")
-            api.step(
-                "evaluate trained policy",
-                cmd=[
-                    "vpython3",
-                    "-vpython-spec",
-                    api.resource("tensorflow.vpython"),
-                    "-u",
-                    compiler_opt_dir.join("tools", "generate_default_trace.py"),
+            docker_run(
+                api,
+                pyscript="compiler_opt/tools/generate_default_trace.py",
+                step_name="evalucate trained policy",
+                args=[
                     "--data_path=%s" % corpus_dir,
                     "--policy_path=%s" % model_dir.join("saved_policy"),
                     "--output_performance_path=%s" % report_path,
                     "--gin_files=%s"
-                    % compiler_opt_dir.join(
-                        "rl",
-                        "inlining",
-                        "gin_configs",
-                        "common.gin",
-                    ),
+                    % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
                     "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
                     "--gin_bindings=llvm_size_path='%s'"
                     % clang_dir.join("bin", "llvm-size"),
@@ -630,8 +615,7 @@ def RunSteps(api, props):
         with api.step.nest("llvm"):
             llvm_project_dir, _ = api.git_checkout(
                 "https://llvm.googlesource.com/llvm-project",
-                fallback_ref=clang_version,
-                ignore_build_input=True,
+                revision=clang_version,
             )
 
             cipd_dir = api.path["start_dir"].join("cipd")
