@@ -532,6 +532,8 @@
       "--disable_rlimits",
       "--time_limit",
       "43200",
+      "--log",
+      "/path/to/tmp/",
       "--bindmount",
       "[CLEANUP]/tmp_tmp_1:/tmp",
       "--bindmount_ro",
@@ -639,7 +641,10 @@
       "/bin/bash"
     ],
     "name": "sandboxed step",
-    "timeout": 60
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@"
+    ]
   },
   {
     "name": "$result"

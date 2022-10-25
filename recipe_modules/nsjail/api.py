@@ -46,6 +46,10 @@ class NsjailCmdBuilder:
             # Increase the time limit to 12 hours.
             "--time_limit",
             "43200",
+            "--log",
+            # Direct nsjail output to a separate log to avoid mixing it in with
+            # output of the underlying command.
+            self._api.raw_io.output_text(name="nsjail_log", add_output_log=True),
         ]
 
         # Initialize the PATH variable.
