@@ -93,6 +93,7 @@
       "[CACHE]/git",
       "-fetch-optional=a,b",
       "-enable-lockfile=true",
+      "-enable-submodules=true",
       "dir"
     ],
     "name": "jiri init"

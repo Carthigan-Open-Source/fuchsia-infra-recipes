@@ -40,10 +40,18 @@ class JiriApi(recipe_api.RecipeApi):
     def jiri(self):
         return self.m.ensure_tool("jiri", self.resource("tool_manifest.json"))
 
-    def init(self, directory=None, use_lock_file=False, attributes=(), **kwargs):
+    def init(
+        self,
+        directory=None,
+        enable_submodules=False,
+        use_lock_file=False,
+        attributes=(),
+        **kwargs,
+    ):
         """
         Args:
           directory (str): The directory to init a .jiri_root/ in.
+          enable_submodules (bool): Whether to enable submodules.
           use_lock_file (bool): Whether to enforce lock files in the jiri root.
           attributes (seq(str)): A list of attributes used to identify optional
             projects to be added to the checkout.
@@ -61,6 +69,8 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if use_lock_file:
             cmd.append("-enable-lockfile=true")
+        if enable_submodules:
+            cmd.append("-enable-submodules=true")
         if directory:
             cmd.append(directory)
 

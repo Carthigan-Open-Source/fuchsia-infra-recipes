@@ -298,6 +298,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             is_release_version=checkout_spec.is_release_version,
             min_rebase_distance=checkout_spec.min_rebase_distance,
             allow_skipping_patch=checkout_spec.allow_skipping_patch,
+            enable_submodules=checkout_spec.enable_submodules,
             **kwargs,
         )
 
@@ -311,6 +312,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         is_release_version=False,
         timeout_secs=45 * 60,
         use_incremental_cache=False,
+        enable_submodules=False,
         **kwargs,
     ):
         """Uses Jiri to check out a Fuchsia project.
@@ -329,6 +331,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             use_incremental_cache (bool): Whether to reuse a checkout from the
                 local checkout cache, necessary when the checkout will be used
                 for an incremental build.
+            enable_submodules (bool): Whether to enable submodules.
             **kwargs (dict): Passed through to with_options().
 
         Returns:
@@ -359,6 +362,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 project=project,
                 timeout_secs=timeout_secs,
                 use_incremental_cache=use_incremental_cache,
+                enable_submodules=enable_submodules,
                 **kwargs,
             )
 
@@ -416,6 +420,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         attributes=(),
         build_input=None,
         fetch_packages=True,
+        enable_submodules=False,
         use_lock_file=False,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
@@ -446,6 +451,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 packages without running hooks. And when we want to disable
                 both, we generally care more about disabling fetching packages
                 since it normally takes the longest time.
+            enable_submodules (bool): Whether to enable submodules in jiri config.
             use_lock_file (bool): Whether to enforce lock files in the jiri
                 root.
             skip_patch_projects (seq(str)): Do not attempt to patch these
@@ -592,6 +598,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.jiri.init(
                 directory=path,
                 attributes=attributes,
+                enable_submodules=enable_submodules,
                 use_lock_file=use_lock_file,
             )
             self.m.jiri.import_manifest(

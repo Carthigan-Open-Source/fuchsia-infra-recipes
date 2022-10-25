@@ -69,6 +69,9 @@ message Fuchsia {
     // such a failure it happens in a subbuild that's using a different checkout
     // from the parent, it may be safe to ignore.
     bool allow_skipping_patch = 6;
+
+    // Whether to enable submodules in jiri checkout.
+    bool enable_submodules = 7;
   }
 
   // Describes how to build Fuchsia.
