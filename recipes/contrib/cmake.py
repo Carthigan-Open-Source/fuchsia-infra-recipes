@@ -4,15 +4,17 @@
 """Recipe for building CMake."""
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
+from PB.recipes.fuchsia.contrib.cmake import InputProperties
 
 import re
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
-    "fuchsia/status_check",
+    "fuchsia/platform_util",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -20,12 +22,20 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
+    "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
+PROPERTIES = InputProperties
+
 GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
+
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
+
+
+def relpath(api, path):
+    return str(api.path.relpath(path, api.path["start_dir"]))
 
 
 def slashes(api, path):
@@ -34,19 +44,19 @@ def slashes(api, path):
     return path.replace("\\", "/") if api.platform.is_win else path
 
 
-def read_revision(api, source):
-    regex = re.compile(r"CMake\_VERSION (\"[a-z0-9.-]+\")")
-    match = regex.search(source)
-    if match:
-        return match.group(1).strip(' "')
-    raise api.step.StepFailure("revision string not found")  # pragma no cover
+def RunSteps(api, props):
+    host_platform = api.platform_util.host
+    target_platform = (
+        api.platform_util.platform(props.platform) if props.platform else host_platform
+    )
 
-
-def RunSteps(api):
     manifest = Manifest()
 
-    src_dir, revision = api.git_checkout(GIT_URL)
-    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    src_dir = api.path["start_dir"].join("src", "cmake")
+    _, revision = api.git_checkout(
+        GIT_URL, path=src_dir, fallback_ref="refs/heads/master"
+    )
+    git_checkout = manifest.directories[relpath(api, src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
     git_checkout.revision = revision
 
@@ -70,57 +80,37 @@ def RunSteps(api):
         )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
-            directory = manifest.directories[str(cipd_dir.join(subdir))]
+            directory = manifest.directories[relpath(api, cipd_dir.join(subdir))]
             directory.cipd_server_host = CIPD_SERVER_HOST
             for pin in pins:
                 directory.cipd_package[pin.package].instance_id = pin.instance_id
 
-    staging_dir = api.path.mkdtemp("cmake")
-    build_dir = staging_dir.join("cmake_build_dir")
-    api.file.ensure_directory("create build dir", build_dir)
-    pkg_dir = staging_dir.join("cmake")
-    api.file.ensure_directory("create pkg dir", pkg_dir)
-
-    api.file.write_proto(
-        "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
-    )
-
-    arguments = {}
-
-    with api.macos_sdk(), api.windows_sdk(), api.context(cwd=build_dir):
-        if api.platform.is_win:
-            arguments.update(
-                {
-                    "cc": cipd_dir.join("bin", "clang-cl.exe"),
-                    "cxx": cipd_dir.join("bin", "clang-cl.exe"),
-                    "ninja": cipd_dir.join("ninja.exe"),
-                }
+    with api.macos_sdk(), api.windows_sdk():
+        options = []
+        if target_platform.is_win:
+            options.extend(
+                [
+                    "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
+                    "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
+                    "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
+                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja.exe"),
+                    "-DCMAKE_SYSROOT=%s" % api.windows_sdk.sdk_dir,
+                    "-DCMAKE_MT=mt.exe",
+                    "-DCMAKE_RC=rc.exe",
+                ]
             )
         else:
-            arguments.update(
-                {
-                    "cc": cipd_dir.join("bin", "clang"),
-                    "cxx": cipd_dir.join("bin", "clang++"),
-                    "ninja": cipd_dir.join("ninja"),
-                }
+            options.extend(
+                [
+                    "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang"),
+                    "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
+                    "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
+                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+                ]
             )
-
-        options = [
-            "-GNinja",
-            "-DCMAKE_C_COMPILER={cc}",
-            "-DCMAKE_CXX_COMPILER={cxx}",
-            "-DCMAKE_ASM_COMPILER={cc}",
-            "-DCMAKE_MAKE_PROGRAM={ninja}",
-            "-DCMAKE_BUILD_TYPE=Release",
-            "-DCMAKE_INSTALL_PREFIX=",
-            "-DCMAKE_USE_OPENSSL=OFF",
-            "-DCMake_BUILD_LTO=ON",
-            # TODO(phosek): build ncurses?
-            "-DBUILD_CursesDialog=OFF",
-        ]
-        if api.platform.is_linux:
+        if target_platform.is_linux:
             options.extend(["-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot")])
-        elif api.platform.is_mac:
+        if target_platform.is_mac:
             options.extend(
                 [
                     "-DCMAKE_SYSROOT=%s"
@@ -141,46 +131,76 @@ def RunSteps(api):
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
-        elif api.platform.is_win:
+        if target_platform != host_platform:
             options.extend(
                 [
-                    "-DCMAKE_SYSROOT=%s" % api.windows_sdk.sdk_dir,
-                    "-DCMAKE_MT=mt.exe",
-                    "-DCMAKE_RC=rc.exe",
+                    "-DCMAKE_C_COMPILER_TARGET=%s" % target_platform.triple,
+                    "-DCMAKE_CXX_COMPILER_TARGET=%s" % target_platform.triple,
+                    "-DCMAKE_ASM_COMPILER_TARGET=%s" % target_platform.triple,
+                    "-DCMAKE_SYSTEM_NAME=%s"
+                    % target_platform.os.replace("mac", "darwin").title(),
                 ]
             )
 
+        build_dir = api.path["start_dir"].join("src", "cmake-build")
         api.step(
             "configure",
-            [cipd_dir.join("bin", "cmake")]
-            + [slashes(api, option.format(**arguments)) for option in options]
-            + [src_dir],
+            [
+                cipd_dir.join("bin", "cmake"),
+                "-S",
+                src_dir,
+                "-B",
+                build_dir,
+                "-G",
+                "Ninja",
+                "-DCMAKE_INSTALL_PREFIX=",
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DCMAKE_USE_OPENSSL=OFF",
+                "-DCMake_BUILD_LTO=ON",
+                # TODO(phosek): build ncurses?
+                "-DBUILD_CursesDialog=OFF",
+            ]
+            + [slashes(api, option) for option in options],
         )
         version_data = api.file.read_text(
             "read cmake revision",
             build_dir.join("Source", "cmVersionConfig.h"),
             test_data='\n#define CMake_VERSION "3.22.20211015-gc5ae200"\n',
         )
-        cmake_version = read_revision(api, version_data)
+        regex = re.compile(r"CMake\_VERSION (\"[a-z0-9.-]+\")")
+        match = regex.search(version_data)
+        if not match:
+            raise api.step.StepFailure("revision string not found")  # pragma no cover
+        cmake_version = match.group(1).strip(' "')
         api.step.empty("cmake version", step_text=cmake_version)
-        api.step("build", [cipd_dir.join("ninja")])
+        api.step("build", [cipd_dir.join("ninja"), "-C", build_dir])
         # TODO: CMake tests are failing, disable them until we figure out why.
         # api.step('test', [cipd_dir.join('ninja'), 'test'])
-        with api.context(env={"DESTDIR": pkg_dir}):
+        install_dir = api.path["start_dir"].join("cmake")
+        with api.context(env={"DESTDIR": install_dir}):
             # CMake does not have "install/strip" target on Windows.
             if api.platform.is_win:
-                api.step("install", [cipd_dir.join("ninja"), "install"])
+                api.step(
+                    "install", [cipd_dir.join("ninja"), "-C", build_dir, "install"]
+                )
             else:
-                api.step("install", [cipd_dir.join("ninja"), "install/strip"])
+                api.step(
+                    "install",
+                    [cipd_dir.join("ninja"), "-C", build_dir, "install/strip"],
+                )
+
+    api.file.write_proto(
+        "source manifest", install_dir.join("source_manifest.json"), manifest, "JSONPB"
+    )
 
     # Upload the installation to CAS.
-    api.cas_util.upload(pkg_dir, output_property="isolated")
+    api.cas_util.upload(install_dir, output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
-            "fuchsia/third_party/cmake/${platform}",
-            pkg_dir,
+            "fuchsia/third_party/cmake/%s" % target_platform,
+            install_dir,
             search_tag={"git_revision": revision},
             repository=GIT_URL,
             metadata=[("version", cmake_version)],
@@ -190,12 +210,16 @@ def RunSteps(api):
 def GenTests(api):
     for platform in ("linux", "mac", "win"):
         yield (
-            api.status_check.test(platform)
-            + api.platform.name(platform)
-            + api.buildbucket.ci_build(
-                project="fuchsia",
-                bucket="prod",
-                git_repo=GIT_URL,
-                revision="a" * 40,
+            api.buildbucket_util.test(
+                platform, bucket="prod", git_repo=GIT_URL, revision="a" * 40
             )
+            + api.platform.name(platform)
         )
+
+    yield (
+        api.buildbucket_util.test(
+            "cross", bucket="prod", git_repo=GIT_URL, revision="a" * 40
+        )
+        + api.platform.name("mac")
+        + api.properties(platform="mac-arm64")
+    )

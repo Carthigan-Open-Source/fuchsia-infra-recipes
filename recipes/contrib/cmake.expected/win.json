@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake"
+      "[START_DIR]\\src\\cmake"
     ],
     "infra_step": true,
     "luci_context": {
@@ -38,7 +38,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -66,7 +66,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -93,7 +93,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -132,7 +132,7 @@
       "0777",
       "[CACHE]\\git"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -162,7 +162,7 @@
       "",
       "[CACHE]\\git\\.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -193,7 +193,7 @@
       "0777",
       "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -359,9 +359,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake\\.git\\objects\\info"
+      "[START_DIR]\\src\\cmake\\.git\\objects\\info"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -389,9 +389,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake\\objects\n",
-      "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake\\.git\\objects\\info\\alternates"
+      "[START_DIR]\\src\\cmake\\.git\\objects\\info\\alternates"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -422,7 +422,7 @@
       "remove",
       "[CACHE]\\git\\.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -448,7 +448,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -475,7 +475,7 @@
       "-f",
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -501,7 +501,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -529,7 +529,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -562,7 +562,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -591,7 +591,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake",
+    "cwd": "[START_DIR]\\src\\cmake",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -663,113 +663,6 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "create build dir"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]\\cmake_tmp_1\\cmake"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "create pkg dir"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]\\\\fuchsia-third_party-github.com-Kitware-CMake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
-      "[CLEANUP]\\cmake_tmp_1\\cmake\\source_manifest.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "source manifest",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@source_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@  \"directories\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]\\\\cipd\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/cmake/resolved-platform\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/ninja/resolved-platform\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]\\\\fuchsia-third_party-github.com-Kitware-CMake\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@    }@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@  }@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@}@@@",
-      "@@@STEP_LOG_END@source_manifest.json@@@"
     ]
   },
   {
@@ -862,22 +755,25 @@
   {
     "cmd": [
       "[START_DIR]\\cipd\\bin\\cmake",
-      "-GNinja",
-      "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja.exe",
-      "-DCMAKE_BUILD_TYPE=Release",
+      "-S",
+      "[START_DIR]\\src\\cmake",
+      "-B",
+      "[START_DIR]\\src\\cmake-build",
+      "-G",
+      "Ninja",
       "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_BUILD_TYPE=Release",
       "-DCMAKE_USE_OPENSSL=OFF",
       "-DCMake_BUILD_LTO=ON",
       "-DBUILD_CursesDialog=OFF",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja.exe",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_MT=mt.exe",
-      "-DCMAKE_RC=rc.exe",
-      "[START_DIR]\\fuchsia-third_party-github.com-Kitware-CMake"
+      "-DCMAKE_RC=rc.exe"
     ],
-    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
@@ -908,10 +804,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir\\Source\\cmVersionConfig.h",
+      "[START_DIR]\\src\\cmake-build\\Source\\cmVersionConfig.h",
       "/path/to/tmp/"
     ],
-    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
@@ -949,9 +844,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd\\ninja"
+      "[START_DIR]\\cipd\\ninja",
+      "-C",
+      "[START_DIR]\\src\\cmake-build"
     ],
-    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
@@ -977,11 +873,12 @@
   {
     "cmd": [
       "[START_DIR]\\cipd\\ninja",
+      "-C",
+      "[START_DIR]\\src\\cmake-build",
       "install"
     ],
-    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
     "env": {
-      "DESTDIR": "[CLEANUP]\\cmake_tmp_1\\cmake",
+      "DESTDIR": "[START_DIR]\\cmake",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -1024,6 +921,59 @@
       }
     },
     "name": "taskkill mspdbsrv"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\n  \"directories\": {\n    \"cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"src\\\\cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "[START_DIR]\\cmake\\source_manifest.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "source manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@source_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@  \"directories\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"cipd\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/cmake/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/ninja/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"src\\\\cmake\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@  }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@}@@@",
+      "@@@STEP_LOG_END@source_manifest.json@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1153,7 +1103,7 @@
       "-log-level",
       "debug",
       "-paths",
-      "[CLEANUP]\\cmake_tmp_1\\cmake:."
+      "[START_DIR]\\cmake:."
     ],
     "infra_step": true,
     "luci_context": {
@@ -1180,7 +1130,7 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/cmake/resolved-platform\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/cmake/windows-amd64\"@@@"
     ]
   },
   {
@@ -1188,7 +1138,7 @@
       "cipd.bat",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/cmake.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/cmake/${platform}\", \"root\": \"[CLEANUP]\\\\cmake_tmp_1\\\\cmake\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/cmake.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/cmake/windows-amd64\", \"root\": \"[START_DIR]\\\\cmake\"}",
       "-out",
       "[CLEANUP]\\cipd-util-build_tmp_1\\cmake.pkg",
       "-hash-algo",
@@ -1208,13 +1158,13 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.build fuchsia/third_party/cmake/${platform}",
+    "name": "cipd.build fuchsia/third_party/cmake/windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/cmake/windows-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1224,7 +1174,7 @@
     "cmd": [
       "cipd.bat",
       "search",
-      "fuchsia/third_party/cmake/${platform}",
+      "fuchsia/third_party/cmake/windows-amd64",
       "-tag",
       "git_revision:deadbeef",
       "-json-output",
@@ -1242,7 +1192,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/third_party/cmake/${platform} git_revision:deadbeef",
+    "name": "cipd.cipd search fuchsia/third_party/cmake/windows-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1283,17 +1233,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.register fuchsia/third_party/cmake/${platform}",
+    "name": "cipd.register fuchsia/third_party/cmake/windows-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/cmake/windows-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/third_party/cmake/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/cmake/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/cmake/windows-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/cmake/windows-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
