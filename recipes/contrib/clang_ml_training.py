@@ -87,7 +87,7 @@ FFT_REPOSITORY = (
 )
 FFT_TAG = "c6fd2dd6d21397baa6653139d31d84540d5449a2"
 
-FARMHASH_REPOSITORY = "github.com/google/farmhash"
+FARMHASH_REPOSITORY = "https://github.com/google/farmhash"
 FARMHASH_TAG = "0d859a811870d10f53a594927d0d0b97573ad06d"
 
 
