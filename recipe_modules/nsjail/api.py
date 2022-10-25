@@ -134,18 +134,13 @@ class NsjailCmdBuilder:
         Adds the paths containing the git wrapper and git binary provisioned
         by LUCI environments to the sandbox.
         """
-        s = self._api.step(
+        paths = self._api.nsjail._which(
             "find all git binaries",
-            ["which", "-a", "git"],
-            stdout=self._api.raw_io.output_text(),
+            "git",
+            include_all=True,
         )
-        paths = s.stdout.strip().split("\n")
         # Only mount if this is not system git.
-        paths = [
-            p
-            for p in paths
-            if p and not p.startswith("/usr/bin") and not p.startswith("/bin")
-        ]
+        paths = [p for p in paths if not p.startswith(("/usr/bin", "/bin"))]
         self.add_ro_mounts(paths)
         for p in paths:
             self._prepend_to_path(self._api.path.dirname(p))
@@ -201,12 +196,15 @@ class NsjailCmdBuilder:
         ]
         # The set of directories to add to PATH.
         path_additions = {"/bin": True}
-        with self._api.step.nest("find tool paths"):
-            for tool in tools:
-                tool_path = self._find_abs_path(tool)
-                if tool_path:
-                    mounts.append(tool_path)
-                    path_additions[self._api.path.dirname(tool_path)] = True
+
+        tool_paths = self._api.nsjail._which(
+            "find tool paths",
+            *tools,
+            test_output_lines=["/usr/bin/%s" % tool for tool in tools],
+        )
+        for tool_path in tool_paths:
+            mounts.append(tool_path)
+            path_additions[self._api.path.dirname(tool_path)] = True
 
         self.add_ro_mounts(mounts)
 
@@ -215,19 +213,14 @@ class NsjailCmdBuilder:
         for p in paths:
             self._prepend_to_path(p)
 
-    def _find_abs_path(self, tool):
-        return self._api.step(
-            "find absolute path of %s" % tool,
-            ["which", tool],
-            stdout=self._api.raw_io.output_text(),
-            step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
-                "/usr/bin/%s" % tool
-            ),
-        ).stdout.strip()
-
 
 class NsjailApi(recipe_api.RecipeApi):
     """NsjailApi allows callers to run steps in lightweight sandboxes."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Cache repeated calls to `_which()`.
+        self._which_cache = {}
 
     @property
     def _nsjail_tool(self):
@@ -268,8 +261,6 @@ class NsjailApi(recipe_api.RecipeApi):
                 system tools.
             use_luci_git (bool): Whether to mount the git wrapper provisioned
                 by LUCI.
-            ok_ret (str): Allowed return codes from the step.
-            timeout (int): The timeout for the step.
             **kwargs (dict): Passed through as kwargs to step.
 
         Returns: A step that runs the given cmd inside an Nsjail sandbox.
@@ -293,3 +284,25 @@ class NsjailApi(recipe_api.RecipeApi):
             sandboxed_cmd,
             **kwargs,
         )
+
+    def _which(self, name, *tools, include_all=False, test_output_lines=()):
+        """Look up the absolute paths to executables on $PATH."""
+        cmd = ["which"]
+        if include_all:
+            cmd.append("-a")
+        cmd.extend(tools)
+
+        cache_key = tuple(cmd)
+        if cache_key not in self._which_cache:
+            output = self.m.step(
+                name,
+                cmd,
+                stdout=self.m.raw_io.output_text(),
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                    "\n".join(test_output_lines) + "\n"
+                ),
+            ).stdout.strip()
+            self._which_cache[cache_key] = [
+                l for l in output.splitlines() if l  # Filter empty lines.
+            ]
+        return self._which_cache[cache_key]
