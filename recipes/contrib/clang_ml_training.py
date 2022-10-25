@@ -49,6 +49,47 @@ REGISTRY_URL = "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo"
 
 IMAGE_NAME = "ml-compiler-opt"
 
+CPUINFO_REPOSITORY = (
+    "https://fuchsia.googlesource.com/third_party/github.com/pytorch/cpuinfo/"
+)
+CPUINFO_TAG = "e77879a708ba3cb7e6966a93fbbc0ec044300038"
+
+RUY_REPOSITORY = "https://fuchsia.googlesource.com/third_party/github.com/google/ruy"
+RUY_TAG = "3286a34cc8de6149ac6844107dfdffac91531e72"
+
+ABSEIL_REPOSITORY = "https://fuchsia.googlesource.com/third_party/abseil-cpp"
+ABSEIL_TAG = "273292d1cfc0a94a65082ee350509af1d113344d"
+
+EIGEN_REPOSITORY = "https://third-party-mirror.googlesource.com/eigen"
+EIGEN_TAG = "cefe4a0684b2d4165e775e1a4e8f0eaee8311cfe"
+
+NEON_2_SSE_REPOSITORY = (
+    "https://fuchsia.googlesource.com/third_party/github.com/intel/ARM_NEON_2_x86_SSE"
+)
+NEON_2_SSE_TAG = "a15b489e1222b2087007546b4912e21293ea86ff"
+
+FLATBUFFERS_REPOSITORY = "https://fuchsia.googlesource.com/third_party/flatbuffers"
+FLATBUFFERS_TAG = "615616cb5549a34bdf288c04bc1b94bd7a65c396"
+
+PROTOBUF_REPOSITORY = "https://fuchsia.googlesource.com/third_party/protobuf"
+PROTOBUF_TAG = "c9869dc7803eb0a21d7e589c40ff4f9288cd34ae"
+
+# TODO: switch to our mirrors
+
+TENSORFLOW_REPOSITORY = "https://github.com/tensorflow/tensorflow"
+TENSORFLOW_TAG = "d74d591e8f9e42be640dd93cfa0584914e25e98e"
+
+GEMMLOWP_REPOSITORY = "https://github.com/google/gemmlowp"
+GEMMLOWP_TAG = "08e4bb339e34017a0835269d4a37c4ea04d15a69"
+
+FFT_REPOSITORY = (
+    "https://fuchsia.googlesource.com/third_party/github.com/petewarden/OouraFFT"
+)
+FFT_TAG = "c6fd2dd6d21397baa6653139d31d84540d5449a2"
+
+FARMHASH_REPOSITORY = "github.com/google/farmhash"
+FARMHASH_TAG = "0d859a811870d10f53a594927d0d0b97573ad06d"
+
 
 def docker_run(api, pyscript, step_name=None, args=None, **kwargs):
     cmd = [
@@ -146,12 +187,7 @@ def RunSteps(api, props):
             assert len(package_data) == 1
             clang_version = package_data[0]["version"].split(":", 1)[1]
 
-        with api.step.nest("llvm"):
-            llvm_project_dir, _ = api.git_checkout(
-                "https://llvm.googlesource.com/llvm-project",
-                revision=clang_version,
-            )
-
+        with api.step.nest("prerequisites"):
             cipd_dir = api.path["start_dir"].join("cipd")
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
@@ -159,11 +195,6 @@ def RunSteps(api, props):
                 "fuchsia/third_party/sysroot/linux",
                 "vHxe_R1lXUJSZIw_71GEfm0b6DgPj6mr9zhFHucO2o0C",
                 "linux",
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/libtensorflow/${platform}",
-                "version:1.15.0",
-                "libtensorflow",
             )
             pkgs.add_package(
                 "fuchsia/third_party/cmake/${platform}",
@@ -177,31 +208,357 @@ def RunSteps(api, props):
             sdk_dir = cipd_dir.join("sdk")
             sysroot_dir = cipd_dir.join("linux")
 
-            venv_dir = api.path["start_dir"].join("tensorflow-venv")
-            tensorflow_path = api.step(
-                "get tensorflow",
-                cmd=[
-                    "python",
-                    api.resource("get_tensorflow.py"),
-                    "-vpython-root",
-                    venv_dir,
-                ],
-                stdout=api.raw_io.output_text(
-                    name="tensorflow-path", add_output_log=True
-                ),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    str(
-                        venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
-                    )
-                ),
-            ).stdout.strip()
-
-            # Run CMake to configure Clang build.
-            build_dir = api.path["start_dir"].join("llvm_build")
+        # cpuinfo
+        with api.step.nest("cpuinfo"):
+            cpuinfo_src_dir, _ = api.git_checkout(
+                CPUINFO_REPOSITORY,
+                revision=CPUINFO_TAG,
+            )
+            cpuinfo_build_dir = api.path["start_dir"].join("cpuinfo_build")
+            cpuinfo_install_dir = api.path["start_dir"].join("cpuinfo_install")
             api.step(
                 "configure",
                 [
                     cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    cpuinfo_src_dir,
+                    "-B",
+                    cpuinfo_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                    "-DCMAKE_INSTALL_PREFIX:PATH=%s" % cpuinfo_install_dir,
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-DCPUINFO_BUILD_UNIT_TESTS:BOOL=OFF",
+                    "-DCPUINFO_BUILD_MOCK_TESTS:BOOL=OFF",
+                    "-DCPUINFO_BUILD_BENCHMARKS:BOOL=OFF",
+                ],
+            )
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    cpuinfo_build_dir,
+                    "install",
+                ],
+            )
+
+        # ruy
+        with api.step.nest("ruy"):
+            ruy_src_dir, _ = api.git_checkout(
+                RUY_REPOSITORY,
+                revision=RUY_TAG,
+            )
+            ruy_build_dir = api.path["start_dir"].join("ruy_build")
+            ruy_install_dir = api.path["start_dir"].join("ruy_install")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    ruy_src_dir,
+                    "-B",
+                    ruy_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                    "-DCMAKE_INSTALL_PREFIX:PATH=%s" % ruy_install_dir,
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-Dcpuinfo_DIR:PATH=%s"
+                    % cpuinfo_install_dir.join("share", "cpuinfo"),
+                    "-DRUY_MINIMAL_BUILD:BOOL=ON",
+                    "-DRUY_ENABLE_INSTALL:BOOL=ON",
+                    "-DRUY_FIND_CPUINFO:BOOL=ON",
+                ],
+            )
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    ruy_build_dir,
+                    "install",
+                ],
+            )
+
+        # absl
+        with api.step.nest("absl"):
+            absl_src_dir, _ = api.git_checkout(
+                ABSEIL_REPOSITORY,
+                revision=ABSEIL_TAG,
+            )
+            absl_build_dir = api.path["start_dir"].join("absl_build")
+            absl_install_dir = api.path["start_dir"].join("absl_install")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    absl_src_dir,
+                    "-B",
+                    absl_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                    "-DCMAKE_INSTALL_PREFIX:PATH=%s" % absl_install_dir,
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-DABSL_BUILD_TESTING:BOOL=OFF",
+                    "-DABSL_ENABLE_INSTALL:BOOL=ON",
+                ],
+            )
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    absl_build_dir,
+                    "install",
+                ],
+            )
+
+        # eigen
+        with api.step.nest("eigen"):
+            eigen_src_dir, _ = api.git_checkout(
+                EIGEN_REPOSITORY,
+                revision=EIGEN_TAG,
+            )
+            eigen_build_dir = api.path["start_dir"].join("eigen_build")
+            eigen_install_dir = api.path["start_dir"].join("eigen_install")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    eigen_src_dir,
+                    "-B",
+                    eigen_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                    "-DCMAKE_INSTALL_PREFIX:PATH=%s" % eigen_install_dir,
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-DEIGEN_BUILD_DOC:BOOL=OFF",
+                    "-DEIGEN_BUILD_TESTING:BOOL=OFF",
+                ],
+            )
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    eigen_build_dir,
+                    "install",
+                ],
+            )
+
+        # ARM_NEON_2_x86_SSE
+        with api.step.nest("neon2sse"):
+            neon2sse_src_dir, _ = api.git_checkout(
+                NEON_2_SSE_REPOSITORY,
+                revision=NEON_2_SSE_TAG,
+            )
+            neon2sse_build_dir = api.path["start_dir"].join("neon2sse_build")
+            neon2sse_install_dir = api.path["start_dir"].join("neon2sse_install")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    neon2sse_src_dir,
+                    "-B",
+                    neon2sse_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                    "-DCMAKE_INSTALL_PREFIX:PATH=%s" % neon2sse_install_dir,
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                ],
+            )
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    neon2sse_build_dir,
+                    "install",
+                ],
+            )
+
+        # flatbuffers
+        with api.step.nest("flatbuffers"):
+            flatbuffers_src_dir, _ = api.git_checkout(
+                FLATBUFFERS_REPOSITORY,
+                revision=FLATBUFFERS_TAG,
+            )
+            flatbuffers_build_dir = api.path["start_dir"].join("flatbuffers_build")
+            flatbuffers_install_dir = api.path["start_dir"].join("flatbuffers_install")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    flatbuffers_src_dir,
+                    "-B",
+                    flatbuffers_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                    "-DCMAKE_INSTALL_PREFIX:PATH=%s" % flatbuffers_install_dir,
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-DFLATBUFFERS_BUILD_TESTS:BOOL=OFF",
+                ],
+            )
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    flatbuffers_build_dir,
+                    "install",
+                ],
+            )
+
+        # tensorflow
+        with api.step.nest("tensorflow"):
+            # TODO: extend tensorflow to allow using our own checkouts
+            # gemmlowp_src_dir, _ = api.git_checkout(
+            #     GEMMLOWP_REPOSITORY,
+            #     revision=GEMMLOWP_TAG,
+            # )
+            # fft_src_dir, _ = api.git_checkout(
+            #     FFT_REPOSITORY,
+            #     revision=FFT_TAG,
+            # )
+            # farmhash_src_dir, _ = api.git_checkout(
+            #     FARMHASH_REPOSITORY,
+            #     revision=FARMHASH_TAG,
+            # )
+
+            tensorflow_src_dir, _ = api.git_checkout(
+                TENSORFLOW_REPOSITORY,
+                revision=TENSORFLOW_TAG,
+            )
+            tensorflow_build_dir = api.path["start_dir"].join("tensorflow_build")
+            tensorflow_install_dir = api.path["start_dir"].join("tensorflow_install")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    tensorflow_src_dir.join("tensorflow", "lite"),
+                    "-B",
+                    tensorflow_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                    "-DCMAKE_INSTALL_PREFIX:PATH=%s" % tensorflow_install_dir,
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-DTFLITE_ENABLE_INSTALL:BOOL=ON",
+                    "-DTFLITE_ENABLE_XNNPACK:BOOL=OFF",
+                    "-Dcpuinfo_DIR:PATH=%s"
+                    % cpuinfo_install_dir.join("share", "cpuinfo"),
+                    "-Druy_DIR:PATH=%s" % ruy_install_dir.join("lib", "cmake", "ruy"),
+                    "-Dabsl_DIR:PATH=%s"
+                    % absl_install_dir.join("lib", "cmake", "absl"),
+                    "-DEigen3_DIR:PATH=%s"
+                    % eigen_install_dir.join("share", "eigen3", "cmake"),
+                    "-DNEON_2_SSE_DIR:PATH=%s"
+                    % neon2sse_install_dir.join("lib", "cmake", "NEON_2_SSE"),
+                    "-DFlatbuffers_DIR:PATH=%s"
+                    % flatbuffers_install_dir.join("lib", "cmake", "flatbuffers"),
+                    "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_REPOSITORY=%s"
+                    % FFT_REPOSITORY,
+                    "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_TAG=%s" % FFT_TAG,
+                    "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY=%s"
+                    % FARMHASH_REPOSITORY,
+                    "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_TAG=%s" % FARMHASH_TAG,
+                    "-DOVERRIDABLE_FETCH_CONTENT_USE_GIT=ON",
+                ],
+            )
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    tensorflow_build_dir,
+                    "install",
+                ],
+            )
+
+        # protobuf
+        with api.step.nest("protobuf"):
+            protobuf_src_dir, _ = api.git_checkout(
+                PROTOBUF_REPOSITORY,
+                revision=PROTOBUF_TAG,
+            )
+            protobuf_build_dir = api.path["start_dir"].join("protobuf_build")
+            protobuf_install_dir = api.path["start_dir"].join("protobuf_install")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    protobuf_src_dir.join("cmake"),
+                    "-B",
+                    protobuf_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+                    "-DCMAKE_INSTALL_PREFIX:PATH=%s" % protobuf_install_dir,
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-Dprotobuf_BUILD_TESTS:BOOL=OFF",
+                ],
+            )
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    protobuf_build_dir,
+                    "install",
+                ],
+            )
+
+        # llvm
+        with api.step.nest("llvm"):
+            llvm_src_dir, _ = api.git_checkout(
+                "https://llvm.googlesource.com/llvm-project",
+                revision=clang_version,
+            )
+            llvm_build_dir = api.path["start_dir"].join("llvm_build")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    llvm_src_dir.join("llvm"),
+                    "-B",
+                    llvm_build_dir,
                     "-G",
                     "Ninja",
                     "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
@@ -212,29 +569,30 @@ def RunSteps(api, props):
                     "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
                     "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
                     "-DFUCHSIA_SDK=%s" % cipd_dir.join("sdk"),
-                    "-DTENSORFLOW_C_LIB_PATH=%s" % cipd_dir.join("libtensorflow"),
-                    "-DTF_PROTO_HEADERS=%s" % (tensorflow_path + "/include"),
-                    "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
-                    "-DCMAKE_FIND_ROOT_PATH=%s" % cipd_dir.join("libtensorflow"),
-                    "-DLLVM_STATIC_LINK_CXX_STDLIB=OFF",
-                    "-DLLVM_ENABLE_LIBCXX=OFF",
-                    # TODO: Remove this once we switch to TFLite.
-                    "-DCMAKE_CXX_FLAGS=-stdlib=libstdc++",
-                    "-DCMAKE_SHARED_LINKER_FLAGS=-stdlib=libstdc++",
-                    "-DCMAKE_MODULE_LINKER_FLAGS=-stdlib=libstdc++",
-                    "-DCMAKE_EXE_LINKER_FLAGS=-stdlib=libstdc++",
-                    "-DCMAKE_SYSROOT=%s" % sysroot_dir,
+                    "-Dcpuinfo_DIR:PATH=%s"
+                    % cpuinfo_install_dir.join("share", "cpuinfo"),
+                    "-Druy_DIR:PATH=%s" % ruy_install_dir.join("lib", "cmake", "ruy"),
+                    "-Dabsl_DIR:PATH=%s"
+                    % absl_install_dir.join("lib", "cmake", "absl"),
+                    "-DEigen3_DIR:PATH=%s"
+                    % eigen_install_dir.join("share", "eigen3", "cmake"),
+                    "-DNEON_2_SSE_DIR:PATH=%s"
+                    % neon2sse_install_dir.join("lib", "cmake", "NEON_2_SSE"),
+                    "-DFlatbuffers_DIR:PATH=%s"
+                    % flatbuffers_install_dir.join("lib", "cmake", "flatbuffers"),
+                    "-Dprotobuf_DIR:PATH=%s"
+                    % protobuf_install_dir.join("lib", "cmake", "protobuf"),
+                    "-Dtensorflow-lite_DIR:PATH=%s"
+                    % tensorflow_install_dir.join("lib", "cmake", "tensorflow-lite"),
+                    "-DTENSORFLOW_SRC_DIR:PATH=%s" % tensorflow_src_dir,
+                    "-DLLVM_HAVE_TFLITE:BOOL=ON",
                     "-C",
-                    llvm_project_dir.join(
+                    llvm_src_dir.join(
                         "clang",
                         "cmake",
                         "caches",
                         "Fuchsia-stage2.cmake",
                     ),
-                    "-S",
-                    llvm_project_dir.join("llvm"),
-                    "-B",
-                    build_dir,
                 ],
             )
 
@@ -244,7 +602,7 @@ def RunSteps(api, props):
                 [
                     cipd_dir.join("ninja"),
                     "-C",
-                    build_dir,
+                    llvm_build_dir,
                     "distribution",
                 ],
             )
@@ -257,7 +615,7 @@ def RunSteps(api, props):
                     [
                         cipd_dir.join("ninja"),
                         "-C",
-                        build_dir,
+                        llvm_build_dir,
                         "install-distribution",
                     ],
                 )
@@ -265,8 +623,6 @@ def RunSteps(api, props):
                 "generate runtimes.json",
                 cmd=[
                     "vpython3",
-                    "-vpython-spec",
-                    api.resource("tensorflow.vpython"),
                     checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
                     "--clang-prefix=%s" % clang_dir,
                     "--sdk-dir=%s" % sdk_dir,
@@ -276,18 +632,12 @@ def RunSteps(api, props):
                     leak_to=clang_dir.join("lib", "runtime.json"), add_output_log=True
                 ),
             )
-            for f in api.file.listdir(
-                "tensorflow libraries",
-                cipd_dir.join("libtensorflow", "lib"),
-                test_data=["libtensorflow.so"],
-            ):
-                api.file.copy("copy %s" % f, f, clang_dir.join("lib"))
-
-            # Use the just built Clang toolchain to build Fuchsia.
-            api.build.clang_toolchain_dir = clang_dir
 
             # Upload the Clang binaries to CAS.
             props.clang_cas_digest = api.cas.archive("archive clang", clang_dir)
+
+            # Use the just built Clang toolchain to build Fuchsia.
+            api.build.clang_toolchain_dir = clang_dir
 
         with api.step.nest("corpus"):
             corpus_dir = api.path["start_dir"].join("corpus")
