@@ -300,6 +300,7 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "[START_DIR]/turquoise-internal-integration/internal/third_party/chromium/nest_sd_canary"
     ],
+    "cwd": "[START_DIR]/turquoise-internal-integration",
     "name": "read manifest for chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -367,7 +368,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia  ICU commit ID",
+    "name": "fuchsia ICU commit ID",
     "~followup_annotations": [
       "@@@STEP_TEXT@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@@@"
     ]
@@ -412,7 +413,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "name": "check for no-op commit",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -426,7 +427,7 @@
       "add",
       "--update"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "git add",
     "timeout": 60.0
@@ -437,7 +438,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "git rev-parse",
     "timeout": 60.0
@@ -456,7 +457,7 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
     "timeout": 60.0,
@@ -484,7 +485,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n############"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
     "timeout": 60.0,
@@ -507,7 +508,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "ensure gerrit.read manifest",
     "~followup_annotations": [
@@ -538,7 +539,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "ensure gerrit.install path/to/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -558,7 +559,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "ensure gerrit.install path/to/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -587,7 +588,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "check for identical roll",
     "timeout": 600,
@@ -615,7 +616,7 @@
       "[roll] Update chromium/deps/icu@test from aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa to bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nBased on: 100.0.0.42\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
       "-a"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "git commit",
     "timeout": 600.0
@@ -629,7 +630,7 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
-    "cwd": "[START_DIR]/turquoise-internal-integration",
+    "cwd": "[START_DIR]/turquoise-internal-integration/integration",
     "infra_step": true,
     "name": "git push",
     "timeout": 180.0,

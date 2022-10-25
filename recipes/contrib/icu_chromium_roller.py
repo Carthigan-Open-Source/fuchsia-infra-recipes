@@ -59,11 +59,12 @@ def RunSteps(api, props):
 
     # The version tag you get is of the form 'version:100.1222.33.4'. So
     # we need to parse the Chromium tag out.
-    chromium_branch = api.jiri.read_manifest_element(
-        manifest=manifest_path,
-        element_type="package",
-        element_name=props.web_engine_element_name,
-    )["version"][len("version:") :]
+    with api.context(cwd=manifest_repo):
+        chromium_branch = api.jiri.read_manifest_element(
+            manifest=manifest_path,
+            element_type="package",
+            element_name=props.web_engine_element_name,
+        )["version"][len("version:") :]
 
     with api.step.nest("find ICU commit ID in chromium"):
         deps_contents = api.gitiles.fetch(
@@ -83,7 +84,7 @@ def RunSteps(api, props):
         )["revision"]
 
     api.step.empty("chromium ICU commit ID", step_text=chromium_icu_commit_id)
-    api.step.empty("fuchsia  ICU commit ID", step_text=fuchsia_icu_commit_id)
+    api.step.empty("fuchsia ICU commit ID", step_text=fuchsia_icu_commit_id)
 
     if fuchsia_icu_commit_id == chromium_icu_commit_id:
         api.step.empty("ICU commit IDs are identical: nothing to roll")
@@ -105,7 +106,7 @@ def RunSteps(api, props):
     )
     change = api.auto_roller.attempt_roll(
         props.roll_options,
-        repo_dir=manifest_repo,
+        repo_dir=manifest_repo.join(props.project),
         commit_message=commit_message,
     )
 

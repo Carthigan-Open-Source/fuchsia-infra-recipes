@@ -22,8 +22,8 @@ message InputProperties {
   // resolving ICU dependencies.
   //
   // Example values:
-  // - "internal/third_party/chromium/nest_sd_canary"
-  // - "internal/third_party/chromium/nest_sd"
+  // - "integration/internal/third_party/chromium/nest_sd_canary"
+  // - "integration/internal/third_party/chromium/nest_sd"
   string web_engine_manifest_path = 2;
 
   // The project name for the integration repo.
@@ -41,7 +41,7 @@ message InputProperties {
   string web_engine_element_name = 5;
 
   // The path within `project` with the ICU manifest.
-  // Example: "fuchsia/third_party/icu".
+  // Example: "integration/fuchsia/third_party/icu".
   string icu_manifest = 6;
 
   // General options for creating the roll CL.
