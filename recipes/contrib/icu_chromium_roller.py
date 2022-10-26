@@ -43,6 +43,9 @@ COMMIT_MESSAGE = """\
 [roll] Update {element} from {old} to {new}
 
 Based on: {chromium_branch}
+
+**NOTE**: If this change breaks your roll, to fix your roll
+just revert this change.
 """
 
 

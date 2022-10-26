@@ -613,7 +613,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update chromium/deps/icu@test from aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa to bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nBased on: 100.0.0.42\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
+      "[roll] Update chromium/deps/icu@test from aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa to bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nBased on: 100.0.0.42\n\n**NOTE**: If this change breaks your roll, to fix your roll\njust revert this change.\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
       "-a"
     ],
     "cwd": "[START_DIR]/turquoise-internal-integration/integration",
