@@ -250,6 +250,8 @@
       "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
       "--env",
       "PYTHONPATH=/ml-compiler-opt",
+      "--env",
+      "TF_CPP_MIN_LOG_LEVEL=2",
       "-w",
       "/ml-compiler-opt",
       "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
@@ -257,17 +259,13 @@
       "/ml-compiler-opt/compiler_opt/rl/train_locally.py",
       "--root_dir=[START_DIR]/model",
       "--data_path=[START_DIR]/corpus",
+      "--gin_files=/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin",
       "--gin_bindings=clang_path='[START_DIR]/clang/bin/clang'",
       "--gin_bindings=llvm_size_path='[START_DIR]/clang/bin/llvm-size'",
-      "--num_modules=100",
-      "--gin_files=/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin",
       "--gin_bindings=train_eval.warmstart_policy_dir='[START_DIR]/warmstart/saved_policy'",
       "--gin_bindings=train_eval.num_policy_iterations=100",
       "--gin_bindings=train_eval.use_random_network_distillation=False"
     ],
-    "env": {
-      "TF_CPP_MIN_LOG_LEVEL": "2"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -296,9 +294,6 @@
       "-paths",
       "[START_DIR]/model:."
     ],
-    "env": {
-      "TF_CPP_MIN_LOG_LEVEL": "2"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -326,9 +321,6 @@
       "luci-scheduler.appspot.com",
       "scheduler.Scheduler.EmitTriggers"
     ],
-    "env": {
-      "TF_CPP_MIN_LOG_LEVEL": "2"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {

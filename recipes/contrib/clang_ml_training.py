@@ -91,16 +91,17 @@ FARMHASH_REPOSITORY = "https://github.com/google/farmhash"
 FARMHASH_TAG = "0d859a811870d10f53a594927d0d0b97573ad06d"
 
 
-def docker_run(api, pyscript, step_name=None, args=None, **kwargs):
+def docker_run(api, pyscript, args=None, env=None, **kwargs):
     cmd = [
         "python",
         "/ml-compiler-opt/" + pyscript,
     ]
-    if not args:
-        args = []  # pragma: no cover
-    cmd.extend(args)
+    if args:
+        cmd.extend(args)
+    updated_env = {"PYTHONPATH": "/ml-compiler-opt"}
+    if env:
+        updated_env.update(env)
     api.docker.run(
-        step_name=step_name,
         image=REGISTRY_URL + "/" + IMAGE_NAME + ":" + ML_COMPILER_OPT_TAG,
         cmd_args=cmd,
         dir_mapping=[
@@ -111,7 +112,7 @@ def docker_run(api, pyscript, step_name=None, args=None, **kwargs):
             ),
         ],
         cwd="/ml-compiler-opt",
-        env={"PYTHONPATH": "/ml-compiler-opt"},
+        env=updated_env,
         **kwargs,
     )
 
@@ -775,9 +776,7 @@ def RunSteps(api, props):
         api.cas.download("download model", props.model_cas_digest, model_dir)
 
     if props.iterations < props.total_iterations:
-        with api.step.nest("train"), api.context(
-            env={"TF_CPP_MIN_LOG_LEVEL": 2},
-        ):
+        with api.step.nest("train"):
             props.iterations += props.step_iterations
 
             # Starting from the 'warmstart' model, train the optimized model.
@@ -788,12 +787,11 @@ def RunSteps(api, props):
                 args=[
                     "--root_dir=%s" % model_dir,
                     "--data_path=%s" % corpus_dir,
+                    "--gin_files=%s"
+                    % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin",
                     "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
                     "--gin_bindings=llvm_size_path='%s'"
                     % clang_dir.join("bin", "llvm-size"),
-                    "--num_modules=100",
-                    "--gin_files=%s"
-                    % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin",
                     "--gin_bindings=train_eval.warmstart_policy_dir='%s'"
                     % warmstart_dir.join("saved_policy"),
                     "--gin_bindings=train_eval.num_policy_iterations=%d"
@@ -801,6 +799,7 @@ def RunSteps(api, props):
                     # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
                     "--gin_bindings=train_eval.use_random_network_distillation=False",
                 ],
+                env={"TF_CPP_MIN_LOG_LEVEL": 2},
             )
 
             # Upload the model into CAS...
