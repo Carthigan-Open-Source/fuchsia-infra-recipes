@@ -251,7 +251,7 @@
       "--env",
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
-      "[START_DIR]",
+      "/ml-compiler-opt",
       "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
       "python",
       "/ml-compiler-opt/compiler_opt/rl/train_locally.py",

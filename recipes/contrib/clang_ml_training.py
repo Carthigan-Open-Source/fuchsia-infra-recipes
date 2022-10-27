@@ -110,7 +110,7 @@ def docker_run(api, pyscript, step_name=None, args=None, **kwargs):
                 "/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
             ),
         ],
-        cwd=api.path["start_dir"],
+        cwd="/ml-compiler-opt",
         env={"PYTHONPATH": "/ml-compiler-opt"},
         **kwargs,
     )
@@ -724,6 +724,8 @@ def RunSteps(api, props):
                 pyscript="compiler_opt/tools/sparse_bucket_generator.py",
                 step_name="generate default vocab",
                 args=[
+                    "--gin_files=%s"
+                    % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
                     "--input=%s" % default_trace_dir,
                     "--output_dir=%s" % vocab_dir,
                 ],
