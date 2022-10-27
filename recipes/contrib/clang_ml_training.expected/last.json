@@ -278,7 +278,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "[START_DIR]",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:91fbd44341435c9c1de1b9afb443d86ba2a8800d",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
       "python",
       "/ml-compiler-opt/compiler_opt/rl/train_locally.py",
       "--root_dir=[START_DIR]/model",

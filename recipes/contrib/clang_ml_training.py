@@ -43,7 +43,7 @@ PLATFORM_TO_TARGET = {
     "windows-arm64": "aarch64-pc-windows-msvc",
 }
 
-ML_COMPILER_OPT_TAG = "91fbd44341435c9c1de1b9afb443d86ba2a8800d"
+ML_COMPILER_OPT_TAG = "4120b973b3843a2b604533a40a0febcfba8e85ee"
 
 REGISTRY_URL = "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo"
 
