@@ -2071,14 +2071,114 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "zlib.install fuchsia/third_party/ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
-      "-j80"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration"
     ],
     "cwd": "[START_DIR]/zlib/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zlib.install fuchsia/third_party/ninja.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration",
+      "-ensure-file",
+      "fuchsia/third_party/ninja/${platform} integration",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/zlib/build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zlib.install fuchsia/third_party/ninja.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
+      "-j80"
+    ],
+    "cwd": "[START_DIR]/zlib/build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -2104,14 +2204,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "install"
     ],
     "cwd": "[START_DIR]/zlib/build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/zlib_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -3041,13 +3142,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-j80"
     ],
     "cwd": "[START_DIR]/zstd/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -3073,13 +3175,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "install"
     ],
     "cwd": "[START_DIR]/zstd/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -4017,13 +4120,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-j80"
     ],
     "cwd": "[START_DIR]/libxml2/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -4049,13 +4153,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "install"
     ],
     "cwd": "[START_DIR]/libxml2/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -5041,13 +5146,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-j80"
     ],
     "cwd": "[START_DIR]/boringssl/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -5073,14 +5179,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "install"
     ],
     "cwd": "[START_DIR]/boringssl/build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/boringssl_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -6014,13 +6121,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-j80"
     ],
     "cwd": "[START_DIR]/curl/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -6046,14 +6154,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "install"
     ],
     "cwd": "[START_DIR]/curl/build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/curl_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -6359,7 +6468,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-j80",
       "stage2-distribution"
     ],
@@ -6368,7 +6477,8 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
@@ -6780,7 +6890,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "stage2-install-distribution"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
@@ -6789,7 +6899,8 @@
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]/staging/llvm_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
       "PATH": [
