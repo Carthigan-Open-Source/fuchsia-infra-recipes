@@ -896,16 +896,17 @@ def RunSteps(api, props):
         with api.context(
             env={"TF_CPP_MIN_LOG_LEVEL": 2},
         ):
-            output_dir = api.path["start_dir"].join("performance")
-            report_path = output_dir.join("performance_report")
+            output_dir = api.path["start_dir"].join("out")
+            api.file.ensure_directory("ensure out directory", output_dir)
             docker_run(
                 api,
                 pyscript="compiler_opt/tools/generate_default_trace.py",
-                step_name="evalucate trained policy",
+                step_name="evaluate trained policy",
                 args=[
                     "--data_path=%s" % corpus_dir,
                     "--policy_path=%s" % model_dir.join("saved_policy"),
-                    "--output_performance_path=%s" % report_path,
+                    "--output_performance_path=%s"
+                    % output_dir.join("performance_report"),
                     "--gin_files=%s"
                     % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
                     "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
