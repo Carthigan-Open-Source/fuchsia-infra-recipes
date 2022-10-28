@@ -264,8 +264,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_aarch64@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_x64_nolocationui@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_arm_x64@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_x64_internal@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_aarch64@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_x64@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
@@ -347,13 +347,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/1234567/emulator-linux_x64_nolocationui"
+      "[CLEANUP]/1234567/emulator-linux_x64_internal"
     ],
     "infra_step": true,
-    "name": "download AEMU artifacts and upload to CIPD.list target in emulator-linux_x64_nolocationui",
+    "name": "download AEMU artifacts and upload to CIPD.list target in emulator-linux_x64_internal",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_x64_internal/sdk-repo-linux-emulator-1234567.zip@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -363,7 +363,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/1234567/emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[CLEANUP]/1234567/emulator-linux_x64_internal/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/emulator-linux_x64_internal/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
@@ -385,7 +385,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/android/aemu/release/linux-amd64\", \"root\": \"[CLEANUP]/1234567/emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-1234567/emulator\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/android/aemu/release/linux-amd64\", \"root\": \"[CLEANUP]/1234567/emulator-linux_x64_internal/sdk-repo-linux-emulator-1234567/emulator\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -416,13 +416,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/1234567/emulator-mac_arm_x64"
+      "[CLEANUP]/1234567/emulator-mac_aarch64"
     ],
     "infra_step": true,
-    "name": "download AEMU artifacts and upload to CIPD.list target in emulator-mac_arm_x64",
+    "name": "download AEMU artifacts and upload to CIPD.list target in emulator-mac_aarch64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_arm_x64/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_aarch64/sdk-repo-linux-emulator-1234567.zip@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -432,7 +432,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/1234567/emulator-mac_arm_x64/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/emulator-mac_arm_x64/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[CLEANUP]/1234567/emulator-mac_aarch64/sdk-repo-linux-emulator-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/emulator-mac_aarch64/sdk-repo-linux-emulator-1234567\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
@@ -454,7 +454,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/android/aemu/release/mac-arm64\", \"root\": \"[CLEANUP]/1234567/emulator-mac_arm_x64/sdk-repo-linux-emulator-1234567/emulator\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/android/aemu/release/mac-arm64\", \"root\": \"[CLEANUP]/1234567/emulator-mac_aarch64/sdk-repo-linux-emulator-1234567/emulator\"}",
       "-hash-algo",
       "sha256",
       "-ref",

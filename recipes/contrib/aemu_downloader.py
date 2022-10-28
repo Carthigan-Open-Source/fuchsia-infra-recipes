@@ -22,10 +22,10 @@ CIPD_PKG_ROOT = "fuchsia/third_party/android/aemu"
 DEFAULT_PKG_TO_SEARCH = "%s/release/linux-amd64" % CIPD_PKG_ROOT
 
 ANDROID_TARGET_TO_CIPD_PLATFORM = {
-    "emulator-linux_x64_nolocationui": "linux-amd64",
+    "emulator-linux_x64_internal": "linux-amd64",
     "emulator-mac_x64": "mac-amd64",
     "emulator-linux_aarch64": "linux-arm64",
-    "emulator-mac_arm_x64": "mac-arm64",
+    "emulator-mac_aarch64": "mac-arm64",
 }
 
 
@@ -38,7 +38,7 @@ def RunSteps(api):
     3. If CIPD search returns empty, download all artifacts from go/ab, and upload to CIPD using
     the mapping:
 
-    emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-<bid>.zip
+    emulator-linux_x64_internal/sdk-repo-linux-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-amd64
 
     emulator-mac_x64/sdk-repo-darwin-emulator-<bid>.zip
@@ -47,7 +47,7 @@ def RunSteps(api):
     emulator-linux_aarch64/sdk-repo-linux_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/linux-arm64
 
-    emulator-mac_arm_x64/sdk-repo-darwin_aarch64-emulator-<bid>.zip
+    emulator-mac_aarch64/sdk-repo-darwin_aarch64-emulator-<bid>.zip
       -> /fuchsia/third_party/android/aemu/release/mac-arm64
     """
     with api.step.nest("check latest versions"):
@@ -84,8 +84,8 @@ def RunSteps(api):
             )
             # The downloaded artifacts follow the file directory pattern
             # [download_root]/target/artifact. An example would be
-            # [download_root]/emulator-linux_x64_nolocationui/sdk-repo-linux-emulator-1234567.zip where
-            # emulator-linux_x64_nolocationui is the target and sdk-repo-linux-emulator-1234567.zip is the artifact
+            # [download_root]/emulator-linux_x64_internal/sdk-repo-linux-emulator-1234567.zip where
+            # emulator-linux_x64_internal is the target and sdk-repo-linux-emulator-1234567.zip is the artifact
             for target in api.file.listdir(
                 "list downloaded targets",
                 download_root,

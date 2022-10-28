@@ -267,8 +267,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_aarch64@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_x64_nolocationui@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_arm_x64@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_x64_internal@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_aarch64@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_x64@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
