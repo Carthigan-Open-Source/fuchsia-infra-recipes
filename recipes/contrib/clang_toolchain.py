@@ -23,6 +23,7 @@ DEPS = [
     "fuchsia/goma",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
+    "fuchsia/ninja",
     "fuchsia/python3",
     "fuchsia/rbe",
     "fuchsia/status_check",
@@ -130,14 +131,14 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             + [slashes(api, option.format(**arguments)) for option in options]
             + [src_dir],
         )
-        api.step(
+        api.ninja(
             "build",
-            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+            ["-j%d" % ninja_jobs],
         )
         with api.context(env={"DESTDIR": destdir}):
-            api.step(
+            api.ninja(
                 "install",
-                [cipd_dir.join("ninja"), "install"],
+                ["install"],
             )
 
 
@@ -165,13 +166,13 @@ def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             ]
             + [src_dir.join("build", "cmake")],
         )
-        api.step(
+        api.ninja(
             "build",
-            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+            ["-j%d" % ninja_jobs],
         )
-        api.step(
+        api.ninja(
             "install",
-            [cipd_dir.join("ninja"), "install"],
+            ["install"],
         )
 
 
@@ -254,13 +255,13 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
             ]
             + [src_dir],
         )
-        api.step(
+        api.ninja(
             "build",
-            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+            ["-j%d" % ninja_jobs],
         )
-        api.step(
+        api.ninja(
             "install",
-            [cipd_dir.join("ninja"), "install"],
+            ["install"],
         )
 
     return destdir.join("lib", "cmake", "libxml2-2.9.10")
@@ -287,14 +288,14 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
             + [slashes(api, option.format(**arguments)) for option in options]
             + [src_dir],
         )
-        api.step(
+        api.ninja(
             "build",
-            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+            ["-j%d" % ninja_jobs],
         )
         with api.context(env={"DESTDIR": destdir}):
-            api.step(
+            api.ninja(
                 "install",
-                [cipd_dir.join("ninja"), "install"],
+                ["install"],
             )
         return destdir.join("lib", "cmake", "OpenSSL")
 
@@ -318,14 +319,14 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             ]
             + [src_dir],
         )
-        api.step(
+        api.ninja(
             "build",
-            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+            ["-j%d" % ninja_jobs],
         )
         with api.context(env={"DESTDIR": destdir}):
-            api.step(
+            api.ninja(
                 "install",
-                [cipd_dir.join("ninja"), "install"],
+                ["install"],
             )
     return destdir.join("lib", "cmake", "CURL")
 
@@ -345,14 +346,14 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             + [slashes(api, option.format(**arguments)) for option in options]
             + [src_dir],
         )
-        api.step(
+        api.ninja(
             "build",
-            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+            ["-j%d" % ninja_jobs],
         )
         with api.context(env={"DESTDIR": destdir}):
-            api.step(
+            api.ninja(
                 "install",
-                [cipd_dir.join("ninja"), "install"],
+                ["install"],
             )
 
 
@@ -1308,10 +1309,9 @@ def RunSteps(
 
             try:
                 # Build the full (two-stage) distribution.
-                api.step(
+                api.ninja(
                     "build",
                     [
-                        cipd_dir.join("ninja"),
                         # This only applies to the first stage, second stage is invoked by
                         # CMake as a subprocess and will use Ninja's default.
                         "-j%d" % ninja_jobs,
@@ -1337,10 +1337,9 @@ def RunSteps(
             )
 
             with api.context(env={"DESTDIR": pkg_dir}):
-                api.step(
+                api.ninja(
                     "install",
                     [
-                        cipd_dir.join("ninja"),
                         "{stage2_}install-distribution".format(**arguments),
                     ],
                 )
@@ -1370,9 +1369,9 @@ def RunSteps(
                 projects += ["runtimes-" + host_triple]
             if host_platform == target_platform:
                 with resultdb_context(api, build_dir):
-                    api.step(
+                    api.ninja(
                         "test",
-                        [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs, "-k0"]
+                        ["-j%d" % api.goma.jobs, "-k0"]
                         + [
                             ("{stage2_}check-" + project).format(**arguments)
                             for project in projects
