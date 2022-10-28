@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
+    "fuchsia/go",
     "fuchsia/macos_sdk",
     "fuchsia/platform_util",
     "fuchsia/windows_sdk",
@@ -28,6 +29,8 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
+
+BORINGSSL_GIT_URL = "https://boringssl.googlesource.com/boringssl"
 
 GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
 
@@ -52,23 +55,20 @@ def RunSteps(api, props):
 
     manifest = Manifest()
 
-    src_dir = api.path["start_dir"].join("src", "cmake")
-    _, revision = api.git_checkout(
-        GIT_URL, path=src_dir, fallback_ref="refs/heads/master"
-    )
-    git_checkout = manifest.directories[relpath(api, src_dir)].git_checkout
-    git_checkout.repo_url = GIT_URL
-    git_checkout.revision = revision
-
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-        if api.platform.is_linux:
+        if target_platform.is_linux:
             pkgs.add_package(
                 "fuchsia/sysroot/${platform}",
                 "git_revision:a28dfa20af063e5ca00634024c85732e20220419",
                 "sysroot",
+            )
+        if target_platform.is_win:
+            pkgs.add_package(
+                "fuchsia/third_party/yasm/${platform}",
+                "git_revision:51af4082cc898b122b88f11fd34033fc00fad81e",
             )
         pkgs.add_package(
             "fuchsia/third_party/cmake/${platform}",
@@ -139,8 +139,70 @@ def RunSteps(api, props):
                     "-DCMAKE_ASM_COMPILER_TARGET=%s" % target_platform.triple,
                     "-DCMAKE_SYSTEM_NAME=%s"
                     % target_platform.os.replace("mac", "darwin").title(),
+                    "-DCMAKE_SYSTEM_PROCESSOR=%s"
+                    % target_platform.arch.replace("amd64", "x86_64").replace(
+                        "arm64", "aarch64"
+                    ),
                 ]
             )
+
+        with api.step.nest("boringssl"):
+            boringssl_src_dir = api.path["start_dir"].join("src", "boringssl")
+            _, revision = api.git_checkout(
+                BORINGSSL_GIT_URL,
+                path=boringssl_src_dir,
+                fallback_ref="refs/heads/master",
+            )
+            git_checkout = manifest.directories[
+                relpath(api, boringssl_src_dir)
+            ].git_checkout
+            git_checkout.repo_url = BORINGSSL_GIT_URL
+            git_checkout.revision = revision
+
+            boringssl_build_dir = api.path["start_dir"].join("src", "boringssl-build")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-S",
+                    boringssl_src_dir,
+                    "-B",
+                    boringssl_build_dir,
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_INSTALL_PREFIX=",
+                    "-DCMAKE_BUILD_TYPE=Release",
+                    slashes(
+                        api, "-DGO_EXECUTABLE=%s" % api.go.go_root.join("bin", "go")
+                    ),
+                ]
+                + (
+                    [
+                        slashes(
+                            api,
+                            "-DCMAKE_ASM_NASM_COMPILER=%s"
+                            % cipd_dir.join("bin", "yasm.exe"),
+                        )
+                    ]
+                    if target_platform.is_win
+                    else []
+                )
+                + [slashes(api, option) for option in options],
+            )
+            boringssl_install_dir = api.path["start_dir"].join("boringssl")
+            with api.context(env={"DESTDIR": boringssl_install_dir}):
+                api.step(
+                    "install",
+                    [cipd_dir.join("ninja"), "-C", boringssl_build_dir, "install"],
+                )
+
+        src_dir = api.path["start_dir"].join("src", "cmake")
+        _, revision = api.git_checkout(
+            GIT_URL, path=src_dir, fallback_ref="refs/heads/master"
+        )
+        git_checkout = manifest.directories[relpath(api, src_dir)].git_checkout
+        git_checkout.repo_url = GIT_URL
+        git_checkout.revision = revision
 
         build_dir = api.path["start_dir"].join("src", "cmake-build")
         api.step(
@@ -155,7 +217,13 @@ def RunSteps(api, props):
                 "Ninja",
                 "-DCMAKE_INSTALL_PREFIX=",
                 "-DCMAKE_BUILD_TYPE=Release",
-                "-DCMAKE_USE_OPENSSL=OFF",
+                "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+                "-DCMAKE_USE_OPENSSL=ON",
+                slashes(
+                    api,
+                    "-DOpenSSL_DIR=%s"
+                    % boringssl_install_dir.join("lib", "cmake", "OpenSSL"),
+                ),
                 "-DCMake_BUILD_LTO=ON",
                 # TODO(phosek): build ncurses?
                 "-DBUILD_CursesDialog=OFF",
