@@ -1728,114 +1728,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "zlib.install infra/ninja",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0"
-    ],
-    "cwd": "[START_DIR]\\zlib\\build",
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]\\cipd\\usr\\bin",
-        "[START_DIR]\\cipd\\bin",
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "zlib.install infra/ninja.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd.bat",
-      "ensure",
-      "-root",
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0",
-      "-ensure-file",
-      "infra/ninja/${platform} version:1.12.0",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]\\zlib\\build",
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]\\cipd\\usr\\bin",
-        "[START_DIR]\\cipd\\bin",
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "zlib.install infra/ninja.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.12.0--\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "-j8"
     ],
     "cwd": "[START_DIR]\\zlib\\build",
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -1864,13 +1762,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "install"
     ],
     "cwd": "[START_DIR]\\zlib\\build",
     "env": {
       "DESTDIR": "[START_DIR]\\staging\\zlib_install",
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -2825,12 +2722,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "-j8"
     ],
     "cwd": "[START_DIR]\\zstd\\build",
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -2859,12 +2755,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "install"
     ],
     "cwd": "[START_DIR]\\zstd\\build",
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -3827,12 +3722,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "-j8"
     ],
     "cwd": "[START_DIR]\\libxml2\\build",
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -3861,12 +3755,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "install"
     ],
     "cwd": "[START_DIR]\\libxml2\\build",
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -4819,12 +4712,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "-j8"
     ],
     "cwd": "[START_DIR]\\yasm\\build",
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -4853,13 +4745,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "install"
     ],
     "cwd": "[START_DIR]\\yasm\\build",
     "env": {
       "DESTDIR": "[START_DIR]\\staging\\yasm_install",
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -5872,12 +5763,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "-j8"
     ],
     "cwd": "[START_DIR]\\boringssl\\build",
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -5906,13 +5796,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "install"
     ],
     "cwd": "[START_DIR]\\boringssl\\build",
     "env": {
       "DESTDIR": "[START_DIR]\\staging\\boringssl_install",
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -6871,12 +6760,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "-j8"
     ],
     "cwd": "[START_DIR]\\curl\\build",
     "env": {
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -6905,13 +6793,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "install"
     ],
     "cwd": "[START_DIR]\\curl\\build",
     "env": {
       "DESTDIR": "[START_DIR]\\staging\\curl_install",
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -7260,7 +7147,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "-j8",
       "distribution"
     ],
@@ -7268,7 +7155,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\staging\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -7765,7 +7651,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "install-distribution"
     ],
     "cwd": "[START_DIR]\\staging\\llvm_build",
@@ -7773,7 +7659,6 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\staging\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "DESTDIR": "[START_DIR]\\staging\\llvm_install",
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -8151,7 +8036,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\infra\\ninja\\version%3A1.12.0\\ninja",
+      "[START_DIR]\\cipd\\ninja",
       "-j80",
       "-k0",
       "check-clang",
@@ -8163,7 +8048,6 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]\\staging\\llvm_build\\clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
