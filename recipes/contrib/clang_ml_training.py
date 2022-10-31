@@ -650,7 +650,6 @@ def RunSteps(api, props):
                         checkout.root_dir.join(fint_params_path),
                         test_data='field: "value"',
                     )
-                    fint_params += "include_default_ninja_target: true\n"
                     fint_params += 'gn_args: "clang_embed_bitcode = true"\n'
                     fint_params += 'gn_args: "clang_ml_inliner = false"\n'
                     api.file.write_text(

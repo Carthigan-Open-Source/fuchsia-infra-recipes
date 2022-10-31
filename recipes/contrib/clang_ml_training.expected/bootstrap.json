@@ -6806,7 +6806,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "field: \"value\"include_default_ninja_target: true\ngn_args: \"clang_embed_bitcode = true\"\ngn_args: \"clang_ml_inliner = false\"\n",
+      "field: \"value\"gn_args: \"clang_embed_bitcode = true\"\ngn_args: \"clang_ml_inliner = false\"\n",
       "[START_DIR]/fuchsia/specs/clang-ml-training-arm64.fint.textproto"
     ],
     "infra_step": true,
@@ -6825,8 +6825,7 @@
     "name": "corpus.arm64.write fint params",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@field: \"value\"include_default_ninja_target: true@@@",
-      "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@gn_args: \"clang_embed_bitcode = true\"@@@",
+      "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@field: \"value\"gn_args: \"clang_embed_bitcode = true\"@@@",
       "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@gn_args: \"clang_ml_inliner = false\"@@@",
       "@@@STEP_LOG_END@clang-ml-training-arm64.fint.textproto@@@"
     ]
@@ -9302,7 +9301,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "field: \"value\"include_default_ninja_target: true\ngn_args: \"clang_embed_bitcode = true\"\ngn_args: \"clang_ml_inliner = false\"\n",
+      "field: \"value\"gn_args: \"clang_embed_bitcode = true\"\ngn_args: \"clang_ml_inliner = false\"\n",
       "[START_DIR]/fuchsia/specs/clang-ml-training-x64.fint.textproto"
     ],
     "infra_step": true,
@@ -9321,8 +9320,7 @@
     "name": "corpus.x64.write fint params",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@field: \"value\"include_default_ninja_target: true@@@",
-      "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@gn_args: \"clang_embed_bitcode = true\"@@@",
+      "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@field: \"value\"gn_args: \"clang_embed_bitcode = true\"@@@",
       "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@gn_args: \"clang_ml_inliner = false\"@@@",
       "@@@STEP_LOG_END@clang-ml-training-x64.fint.textproto@@@"
     ]
