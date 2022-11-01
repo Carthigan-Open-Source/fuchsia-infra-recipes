@@ -7,8 +7,8 @@ syntax = "proto3";
 package recipes.fuchsia.release.auto_submit;
 
 message InputProperties {
-  // Gerrit host to run against.
-  string gerrit_host = 1;
+  // Gerrit hosts to run against.
+  repeated string gerrit_hosts = 1;
 
   // The builder used to offload submission.
   string submission_builder = 2;

@@ -23,9 +23,19 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    for gerrit_host in props.gerrit_hosts:
+        submit_eligible(
+            api,
+            gerrit_host,
+            props.dry_run,
+            props.submission_builder,
+        )
+
+
+def submit_eligible(api, gerrit_host, dry_run, submission_builder):
     with api.step.nest("get eligible"):
         changes = api.gerrit_auto_submit.get_eligible_changes(
-            props.gerrit_host,
+            gerrit_host,
             "Release-Approval",
             max_attempts=1,
         )
@@ -40,24 +50,24 @@ def RunSteps(api, props):
                         change_id=str(change["_number"]),
                         change_url="https://%s/c/%s/+/%s"
                         % (
-                            props.gerrit_host,
+                            gerrit_host,
                             change["project"],
                             change["_number"],
                         ),
                     ),
                 ],
                 target_project=change["project"],
-                target_remote=props.gerrit_host.replace("-review", ""),
+                target_remote=gerrit_host.replace("-review", ""),
                 target_branch=change["branch"],
                 # TODO(fxbug.dev/105915): Rename cherry_pick.proto dryrun
                 # property to dry_run for consistency.
-                dryrun=props.dry_run,
+                dryrun=dry_run,
                 # TODO(fxbug.dev/105915): Forward along the bug number from
                 # the commit message.
                 bug="105915",
             )
             request = api.buildbucket.schedule_request(
-                props.submission_builder,
+                submission_builder,
                 properties=json_format.MessageToDict(cherry_pick_properties),
             )
             api.buildbucket.run([request])
@@ -70,7 +80,7 @@ def GenTests(api):
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data()
         + api.properties(
-            gerrit_host="https://fuchsia-review.googlesource.com",
+            gerrit_hosts=["https://fuchsia-review.googlesource.com"],
             submission_builder="auto-submit-cherry-pick",
         )
     )
