@@ -331,7 +331,7 @@ def GenTests(api):
         return api.post_process(DoesNotRunRE, r".*commit.*")
 
     def resolved_tags(tags):
-        return api.step_data("resolve common tags", api.json.output_stream(tags))
+        return api.step_data("resolve common tags", api.json.output(tags))
 
     yield (
         api.buildbucket_util.test("default_with_multipliers", builder="chromium-roller")

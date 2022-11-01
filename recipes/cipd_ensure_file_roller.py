@@ -84,7 +84,7 @@ def GenTests(api):
     )
 
     def resolved_tags(tags):
-        return api.step_data("resolve common tags", api.json.output_stream(tags))
+        return api.step_data("resolve common tags", api.json.output(tags))
 
     yield (
         api.buildbucket_util.test("roll", builder="cipd-roller")

@@ -22,7 +22,16 @@ class CipdResolverApi(recipe_api.RecipeApi):
         packages should be rolled, where the packages come from the same source
         repo and need to stay in sync to ensure mutual compatibility.
         """
-        args = ["resolve", "-ref", ref, "-tag", tag_name]
+        args = [
+            "resolve",
+            "-json-output",
+            self.m.json.output(),
+            "-verbose",
+            "-ref",
+            ref,
+            "-tag",
+            tag_name,
+        ]
 
         flexible_packages = [p for p in packages if p not in packages_requiring_ref]
         for p in flexible_packages:
@@ -32,7 +41,7 @@ class CipdResolverApi(recipe_api.RecipeApi):
 
         # TODO(olivernewman): Bubble an error message up to the build's
         # summary_markdown.
-        return self._run(step_name, args, stdout=self.m.json.output()).stdout or []
+        return self._run(step_name, args).json.output or []
 
     @property
     def _cipd_resolver_tool(self):

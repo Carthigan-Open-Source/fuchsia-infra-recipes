@@ -77,7 +77,7 @@ def GenTests(api):
     def resolved_tags(tags):
         return api.step_data(
             "fetch packages.resolve common tags",
-            api.json.output_stream(tags),
+            api.json.output(tags),
         )
 
     default_props = api.properties(

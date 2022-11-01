@@ -645,6 +645,9 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cipd-resolver/version%3Apinned-version/cipd-resolver",
       "resolve",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-verbose",
       "-ref",
       "latest",
       "-tag",
