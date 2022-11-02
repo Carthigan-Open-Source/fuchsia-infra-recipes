@@ -30,8 +30,6 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
         tryjob: {
           builders: {
             name: "fuchsia/try/cobalt-x64-linux"
-            location_regexp: ".*"
-            location_regexp_exclude: ".+/[+]/.*\\.md"
           }
         }
       }
@@ -55,13 +53,9 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
           builders: {
             name: "fuchsia/try/doc-checker"
             experiment_percentage: 100
-            location_regexp: ".*"
-            location_regexp_exclude: ".+/[+]/.*\\.md"
           }
           builders: {
             name: "fuchsia/try/secret-tryjob"
-            location_regexp: ".*"
-            location_regexp_exclude: ".+/[+]/.*\\.md"
             result_visibility: COMMENT_LEVEL_RESTRICTED
           }
         }
@@ -88,15 +82,9 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
         tryjob: {
           builders: {
             name: "fuchsia/try/core.arm64-debug"
-            location_regexp: ".*"
-            location_regexp_exclude: ".+/[+]/.*\\.md"
-            location_regexp_exclude: ".+/[+].*/docs/.+"
           }
           builders: {
             name: "fuchsia/try/core.x64-debug"
-            location_regexp: ".*"
-            location_regexp_exclude: ".+/[+]/.*\\.md"
-            location_regexp_exclude: ".+/[+].*/docs/.+"
           }
         }
       }
@@ -127,8 +115,6 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
         tryjob: {
           builders: {
             name: "fuchsia/try/recipes"
-            location_regexp: ".*"
-            location_regexp_exclude: ".+/[+]/.*\\.md"
           }
         }
       }
@@ -162,15 +148,9 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
         tryjob: {
           builders: {
             name: "fuchsia/try/core.arm64-debug"
-            location_regexp: ".*"
-            location_regexp_exclude: ".+/[+]/.*\\.md"
-            location_regexp_exclude: ".+/[+].*/docs/.+"
           }
           builders: {
             name: "fuchsia/try/core.x64-debug"
-            location_regexp: ".*"
-            location_regexp_exclude: ".+/[+]/.*\\.md"
-            location_regexp_exclude: ".+/[+].*/docs/.+"
           }
         }
       }
