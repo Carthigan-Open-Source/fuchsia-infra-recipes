@@ -65,7 +65,7 @@ CODE_COVERAGE_BUCKET = "code-coverage-data"
 CODE_COVERAGE_PATH = "{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata"
 COVERAGE_REPORT_NAME = "index.html"
 COVERAGE_DATA_JSON = "coverage.json"
-CTS_COVERAGE_BUILDER = "fuchsia-cts-coverage"
+CTF_COVERAGE_BUILDER = "fuchsia-ctf-coverage"
 SDK_SOURCE_LIST = "sdk_source_set_list.json"
 FIDL_API_MAPPING_LIST = "fidl_mangled_to_api_mapping.json"
 PLASA_LIST = "test_coverage_report.plasa.json"
@@ -141,8 +141,8 @@ def _collect_builds(api, build_ids, launched_by_led):
         return [build.build_proto for build in builds.values()]
 
 
-def _is_cts_coverage(api):
-    return api.buildbucket.build.builder.builder == CTS_COVERAGE_BUILDER
+def _is_ctf_coverage(api):
+    return api.buildbucket.build.builder.builder == CTF_COVERAGE_BUILDER
 
 
 def upload_incremental(api, test_coverage, build_dir):
@@ -280,7 +280,7 @@ def process_coverage(
     for instrumentation_file in instrumentation_files:
         cmd.extend(["-src-file", instrumentation_file])
 
-    if _is_cts_coverage(api):
+    if _is_ctf_coverage(api):
         cmd.append("-skip-functions=false")
 
     try:
@@ -290,7 +290,7 @@ def process_coverage(
 
     # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
-    if not _is_cts_coverage(api):
+    if not _is_ctf_coverage(api):
         if (
             not api.buildbucket.build.input.gerrit_changes
             and gitiles_commit.host
@@ -337,7 +337,7 @@ def process_coverage(
         upload_incremental(api, test_coverage, build_dir)
     elif (
         absolute_coverage_args
-        and not _is_cts_coverage(api)
+        and not _is_ctf_coverage(api)
         and not use_authenticated_url
     ):
         # TODO(fxbug.dev/90510): Remove when issue is fixed.
@@ -392,11 +392,11 @@ def process_coverage(
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
     dst = "builds/%s/coverage" % api.buildbucket_util.id
     try:
-        # For CTS coverage, upload the test coverage.json to our GCS bucket to
+        # For CTF coverage, upload the test coverage.json to our GCS bucket to
         # be available for postprocessing. Also upload the source list to see
         # which files are missing tests completely and are thus not included in
         # the coverage report.
-        if _is_cts_coverage(api):
+        if _is_ctf_coverage(api):
             api.file.move("move test coverage to output dir", test_coverage, output_dir)
             api.file.move(
                 "move source list to output dir",
@@ -526,9 +526,9 @@ def RunSteps(api, props):
 
     if not props.child_build_ids:
         with api.step.nest("get builders to launch") as pres:
-            # For CTS coverage, we don't care about the changed files and always
+            # For CTF coverage, we don't care about the changed files and always
             # want to launch the coverage builders.
-            launch_all = props.collect_absolute or _is_cts_coverage(api)
+            launch_all = props.collect_absolute or _is_ctf_coverage(api)
             builder_names = builders_by_filetype(
                 api, props.coverage_builders, launch_all
             )
@@ -554,14 +554,14 @@ def RunSteps(api, props):
     )
 
     # Need to run api.build.gen() to generate the tool_paths.json to access the
-    # llvm tools and to generate the profile source list for cts coverage.
+    # llvm tools and to generate the profile source list for ctf coverage.
     gn_results = api.build.gen(
         checkout=checkout,
         fint_params_path=props.fint_params_path,
     )
 
     instrumentation_files = [] if props.collect_absolute else checkout.changed_files()
-    if _is_cts_coverage(api):
+    if _is_ctf_coverage(api):
         profile_source_list = api.file.read_json(
             "read profile source list",
             gn_results.build_dir.join(SDK_SOURCE_LIST),
@@ -586,9 +586,9 @@ def RunSteps(api, props):
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
-    # Collect fidl_mangled_to_api_mapping.json for CTS coverage.
+    # Collect fidl_mangled_to_api_mapping.json for CTF coverage.
     fidl_api_mapping_list = None
-    # Collect test_coverage_report.plasa.json for CTS coverage.
+    # Collect test_coverage_report.plasa.json for CTF coverage.
     plasa_list = None
     exception_type = api.step.InfraFailure
     testing_skipped = True
@@ -656,8 +656,8 @@ def RunSteps(api, props):
         )
         build_ids_to_labels.update(build_ids_json)
 
-        # Collect FIDL mapping and PlaSA definition for CTS coverage.
-        if _is_cts_coverage(api):
+        # Collect FIDL mapping and PlaSA definition for CTF coverage.
+        if _is_ctf_coverage(api):
             if fidl_api_mapping_list is None:
                 fidl_api_mapping_list = _download_artifact(
                     api, FIDL_API_MAPPING_LIST, build.id, errors
@@ -891,9 +891,9 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "default_cts",
+            "default_ctf",
             tryjob=False,
-            builder="fuchsia-cts-coverage",
+            builder="fuchsia-ctf-coverage",
             status="failure",
         )
         + properties()
