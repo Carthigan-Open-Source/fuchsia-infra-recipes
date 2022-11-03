@@ -119,8 +119,16 @@ def RunSteps(api, props):
     )
     docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
     api.file.ensure_directory("create docs dir", docs_dir)
+
+    # Copy LICENSE.md from build/secondary. If the Fuchsia ffmpeg repo moves to third_party/ffmpeg,
+    # this must be changed to use ffmpeg_dir.
+    ffmpeg_secondary_dir = checkout.root_dir.join(
+        "build", "secondary", "third_party", "ffmpeg"
+    )
     api.file.copy(
-        "copy license", ffmpeg_dir.join("LICENSE.md"), docs_dir.join("LICENSE.md")
+        "copy license",
+        ffmpeg_secondary_dir.join("LICENSE.md"),
+        docs_dir.join("LICENSE.md"),
     )
 
     # Create prebuilt_variants.json that includes a list of prebuilt variants.

@@ -6381,7 +6381,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/third_party/ffmpeg/LICENSE.md",
+      "[START_DIR]/fuchsia/build/secondary/third_party/ffmpeg/LICENSE.md",
       "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/docs/LICENSE.md"
     ],
     "infra_step": true,
