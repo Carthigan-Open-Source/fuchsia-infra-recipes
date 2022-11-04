@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/go",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -117,18 +116,11 @@ def RunSteps(api, props):
 
                         # Upload the outputs.
                         if props.publish:
-                            gitiles_commit = api.buildbucket.build.input.gitiles_commit
-                            assert (
-                                gitiles_commit.host
-                            ), "we should only be uploading to CIPD in CI"
-
-                            cipd_dir = gitiles_commit.host.split(".")[0].replace(
-                                "-", "_"
-                            )
+                            assert props.cipd_root
                             api.cipd_util.upload_package(
                                 "%s/%s/%s/%s"
                                 % (
-                                    cipd_dir,
+                                    props.cipd_root,
                                     api.path.basename(props.project),
                                     name,
                                     platform,
@@ -162,5 +154,6 @@ def GenTests(api):
         + properties(
             extra_arch_map={"gndoc": [["windows", "amd64"]]},
             publish=True,
+            cipd_root="fuchsia",
         )
     )

@@ -26,4 +26,7 @@ message InputProperties {
 
   // Whether to publish the tools.
   bool publish = 6;
+
+  // CIPD prefix under which packages should be published.
+  string cipd_root = 7;
 }
