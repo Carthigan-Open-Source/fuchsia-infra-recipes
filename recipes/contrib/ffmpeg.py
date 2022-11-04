@@ -22,8 +22,12 @@ DEPS = [
 PROPERTIES = InputProperties
 
 # Patterns of source code to include in the archive that this recipe produces.
-# All relative to third_party/ffmpeg.
-SOURCE_PATTERNS = ["fuchsia/config/**/*", "lib*/*.h"]
+# All relative to third_party/ffmpeg/src.
+SRC_SOURCE_PATTERNS = ["lib*/*.h"]
+
+# Patterns of source code to include in the archive that this recipe produces.
+# All relative to build/secondary/third_party/ffmpeg.
+SECONDARY_SOURCE_PATTERNS = ["config/**/*"]
 
 
 def RunSteps(api, props):
@@ -106,25 +110,41 @@ def RunSteps(api, props):
                             build_id_dir.join(build_id[2:] + ".debug"),
                         )
 
-    ffmpeg_dir = checkout.root_dir.join("third_party", "ffmpeg")
+    # Copy include files from third_party/ffmpeg/src (Chromium ffmpeg repo).
+    ffmpeg_src_dir = checkout.root_dir.join("third_party", "ffmpeg", "src")
     api.step(
         "copy files",
         cmd=[
             "python",
             api.resource("copy_files.py"),
-            ffmpeg_dir,
+            ffmpeg_src_dir,
             pkg_dir.join("pkg", "ffmpeg", "include"),
         ]
-        + SOURCE_PATTERNS,
+        + SRC_SOURCE_PATTERNS,
     )
-    docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
-    api.file.ensure_directory("create docs dir", docs_dir)
 
-    # Copy LICENSE.md from build/secondary. If the Fuchsia ffmpeg repo moves to third_party/ffmpeg,
-    # this must be changed to use ffmpeg_dir.
+    # Copy include files from build/secondary/third_party/ffmpeg (Fuchsia ffmpeg repo).
+    # We copy to ffmpeg/include/fuchsia (rather than ffmpeg/include) to match the previous
+    # layout.
     ffmpeg_secondary_dir = checkout.root_dir.join(
         "build", "secondary", "third_party", "ffmpeg"
     )
+    api.step(
+        "copy files",
+        cmd=[
+            "python",
+            api.resource("copy_files.py"),
+            ffmpeg_secondary_dir,
+            pkg_dir.join("pkg", "ffmpeg", "include", "fuchsia"),
+        ]
+        + SECONDARY_SOURCE_PATTERNS,
+    )
+
+    docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
+    api.file.ensure_directory("create docs dir", docs_dir)
+
+    # Copy LICENSE.md from build/secondary/third_party/ffmpeg. If the Fuchsia ffmpeg repo
+    # moves to third_party/ffmpeg, this must be changed to third_party/ffmpeg.
     api.file.copy(
         "copy license",
         ffmpeg_secondary_dir.join("LICENSE.md"),

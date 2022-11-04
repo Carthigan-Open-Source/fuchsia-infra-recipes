@@ -5901,9 +5901,8 @@
     "cmd": [
       "python",
       "RECIPE[fuchsia::contrib/ffmpeg].resources/copy_files.py",
-      "[START_DIR]/fuchsia/third_party/ffmpeg",
+      "[START_DIR]/fuchsia/third_party/ffmpeg/src",
       "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include",
-      "fuchsia/config/**/*",
       "lib*/*.h"
     ],
     "luci_context": {
@@ -5919,6 +5918,28 @@
       }
     },
     "name": "copy files"
+  },
+  {
+    "cmd": [
+      "python",
+      "RECIPE[fuchsia::contrib/ffmpeg].resources/copy_files.py",
+      "[START_DIR]/fuchsia/build/secondary/third_party/ffmpeg",
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia",
+      "config/**/*"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "copy files (2)"
   },
   {
     "cmd": [
