@@ -566,6 +566,50 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout.resolve release version",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@release_version@\"5.20210102.3.1\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.resolve release version.ref to release version",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.resolve release branch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@release_branch@\"releases/f5\"@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "check-clean",
@@ -666,7 +710,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"5.20210102.3.1\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -1210,6 +1254,7 @@
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@release_version: \"5.20210102.3.1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
@@ -1679,7 +1724,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"5.20210102.3.1\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "env": {
@@ -1770,6 +1815,7 @@
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@release_version: \"5.20210102.3.1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
@@ -3605,7 +3651,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/fuchsia-reference-docs/sdk/drivers"
+      "[START_DIR]/fuchsia-reference-docs/f5/sdk/drivers"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3620,7 +3666,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "driversdoc.clear reference-docs/sdk/drivers",
+    "name": "driversdoc.clear reference-docs/f5/sdk/drivers",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3634,7 +3680,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/driversdoc_tmp_1",
-      "[START_DIR]/fuchsia-reference-docs/sdk/drivers"
+      "[START_DIR]/fuchsia-reference-docs/f5/sdk/drivers"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3649,7 +3695,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "driversdoc.move driversdoc to reference-docs/sdk/drivers",
+    "name": "driversdoc.move driversdoc to reference-docs/f5/sdk/drivers",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3710,7 +3756,7 @@
       "git",
       "commit",
       "-m",
-      "[driversdoc] Update reference docs"
+      "[driversdoc] Update reference docs for f5"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
@@ -3778,7 +3824,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc"
+      "[START_DIR]/fuchsia-reference-docs/f5/sdk/tools/clidoc"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3793,7 +3839,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clidoc.clear reference-docs/sdk/tools/clidoc",
+    "name": "clidoc.clear reference-docs/f5/sdk/tools/clidoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3807,7 +3853,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/clidoc_tmp_1/archive/clidoc",
-      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc"
+      "[START_DIR]/fuchsia-reference-docs/f5/sdk/tools/clidoc"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3822,7 +3868,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clidoc.move clidoc to reference-docs/sdk/tools/clidoc",
+    "name": "clidoc.move clidoc to reference-docs/f5/sdk/tools/clidoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3925,7 +3971,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc2"
+      "[START_DIR]/fuchsia-reference-docs/f5/sdk/tools/clidoc2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3940,7 +3986,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clidoc2.clear reference-docs/sdk/tools/clidoc2",
+    "name": "clidoc2.clear reference-docs/f5/sdk/tools/clidoc2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3954,7 +4000,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/clidoc2_tmp_1/archive",
-      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc2"
+      "[START_DIR]/fuchsia-reference-docs/f5/sdk/tools/clidoc2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3969,7 +4015,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clidoc2.move clidoc2 to reference-docs/sdk/tools/clidoc2",
+    "name": "clidoc2.move clidoc2 to reference-docs/f5/sdk/tools/clidoc2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

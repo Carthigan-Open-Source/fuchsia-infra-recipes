@@ -3605,7 +3605,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/fuchsia-reference-docs/sdk/drivers"
+      "[START_DIR]/fuchsia-reference-docs/main/sdk/drivers"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3620,7 +3620,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "driversdoc.clear reference-docs/sdk/drivers",
+    "name": "driversdoc.clear reference-docs/main/sdk/drivers",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3634,7 +3634,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/driversdoc_tmp_1",
-      "[START_DIR]/fuchsia-reference-docs/sdk/drivers"
+      "[START_DIR]/fuchsia-reference-docs/main/sdk/drivers"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3649,7 +3649,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "driversdoc.move driversdoc to reference-docs/sdk/drivers",
+    "name": "driversdoc.move driversdoc to reference-docs/main/sdk/drivers",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3710,7 +3710,7 @@
       "git",
       "commit",
       "-m",
-      "[driversdoc] Update reference docs"
+      "[driversdoc] Update reference docs for main"
     ],
     "cwd": "[START_DIR]/fuchsia-reference-docs",
     "luci_context": {
@@ -3778,7 +3778,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc"
+      "[START_DIR]/fuchsia-reference-docs/main/sdk/tools/clidoc"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3793,7 +3793,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clidoc.clear reference-docs/sdk/tools/clidoc",
+    "name": "clidoc.clear reference-docs/main/sdk/tools/clidoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3807,7 +3807,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/clidoc_tmp_1/archive/clidoc",
-      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc"
+      "[START_DIR]/fuchsia-reference-docs/main/sdk/tools/clidoc"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3822,7 +3822,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clidoc.move clidoc to reference-docs/sdk/tools/clidoc",
+    "name": "clidoc.move clidoc to reference-docs/main/sdk/tools/clidoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3925,7 +3925,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc2"
+      "[START_DIR]/fuchsia-reference-docs/main/sdk/tools/clidoc2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3940,7 +3940,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clidoc2.clear reference-docs/sdk/tools/clidoc2",
+    "name": "clidoc2.clear reference-docs/main/sdk/tools/clidoc2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3954,7 +3954,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/clidoc2_tmp_1/archive",
-      "[START_DIR]/fuchsia-reference-docs/sdk/tools/clidoc2"
+      "[START_DIR]/fuchsia-reference-docs/main/sdk/tools/clidoc2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3969,7 +3969,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clidoc2.move clidoc2 to reference-docs/sdk/tools/clidoc2",
+    "name": "clidoc2.move clidoc2 to reference-docs/main/sdk/tools/clidoc2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

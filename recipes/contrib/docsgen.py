@@ -9,7 +9,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/release",
@@ -43,36 +42,7 @@ def RunSteps(api, props):
     )
 
     with api.step.nest("checkout reference-docs"):
-        branch = "main"
-        # Even if we're on a release branch of fuchsia we should check out the
-        # main branch of the reference docs repo because the corresponding
-        # release branch might not exist, and we can't create the branch when
-        # running in dry-run mode.
-        if checkout.release_branch and not props.dry_run:
-            branch = checkout.release_branch
-            branch_exists = api.git.get_remote_branch_head(
-                step_name="check remote_branch exists",
-                url=REFERENCE_DOCS_REPOSITORY,
-                branch=branch,
-            )
-            if not branch_exists:
-                api.gerrit.create_branch(
-                    name="create %s" % branch,
-                    host=api.gerrit.host_from_remote_url(REFERENCE_DOCS_REPOSITORY),
-                    ref=branch,
-                    # HEAD may not always be a suitable base revision for
-                    # release branches, but it doesn't matter very much since we
-                    # overwrite the repo's contents anyway, and keeping the git
-                    # history clean isn't super important since the repo is
-                    # auto-generated.
-                    revision="HEAD",
-                    project=REFERENCE_DOCS_PROJECT,
-                )
-
-        reference_docs_dir, _ = api.git_checkout(
-            REFERENCE_DOCS_REPOSITORY,
-            fallback_ref=branch,
-        )
+        reference_docs_dir, _ = api.git_checkout(REFERENCE_DOCS_REPOSITORY)
 
     gen_docs_dict = api.file.read_json(
         "read generated_docs.json", build_results.build_dir.join("generated_docs.json")
@@ -84,30 +54,35 @@ def RunSteps(api, props):
                 build_results.build_dir,
                 doc_params,
                 reference_docs_dir,
+                checkout.release_branch or "main",
             )
 
     with api.context(cwd=reference_docs_dir):
         if props.dry_run:
             api.step.empty("dry run - skipping git push")
         else:
-            api.git.push(refs=["HEAD:%s" % (checkout.release_branch or "main")])
+            api.git.push(refs=["HEAD:main"])
 
 
-def gen_doc(api, build_dir, doc_params, reference_docs_dir):
+def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
     """Copy output reference documentation to reference docs repo.
 
     This is the generic function to copy output reference documentation
     to reference docs repo. Reference documentation is generated from tools/docsgen
     and may or may not be archived. This function decompresses the output if needed
-    and attempts to check in any differences via git.
+    and attempts to check in any differences via git. Reference doc also takes into
+    account the release branch of the generated doc by placing the docs
+    into the appropriate branch folder.
 
     Args:
         build_dir (Path): Path to build directory from build_with_options step.
         doc_params (dict): Dictionary of relevant paths for reference doc.
         reference_docs_dir (Path): Path to reference docs root directory.
+        branch_name (str): Name of corresponding release branch or main
     """
     doc_name = doc_params["name"]
     out_dir = api.path.mkdtemp(doc_name)
+    branch_name = branch_name.split("/")[-1]
 
     if "archive" in doc_params:
         out_dir = out_dir.join("archive")
@@ -132,14 +107,17 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir):
             )
         output_path = out_dir
 
-    reference_docs_outdir = reference_docs_dir.join(doc_params["dest_folder"])
+    reference_docs_outdir = reference_docs_dir.join(
+        branch_name, doc_params["dest_folder"]
+    )
     # Clear the prior ref docs and move results in.
     api.file.rmtree(
-        name="clear reference-docs/%s" % doc_params["dest_folder"],
+        name="clear reference-docs/%s/%s" % (branch_name, doc_params["dest_folder"]),
         source=reference_docs_outdir,
     )
     api.file.move(
-        name="move %s to reference-docs/%s" % (doc_name, doc_params["dest_folder"]),
+        name="move %s to reference-docs/%s/%s"
+        % (doc_name, branch_name, doc_params["dest_folder"]),
         source=output_path,
         dest=reference_docs_outdir,
     )
@@ -147,7 +125,7 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir):
         # Add all modified files to git cache.
         api.git.add(add_all=True)
         # Only commit and push if there's a diff, otherwise commit fails.
-        commit_message = "[%s] Update reference docs" % doc_name
+        commit_message = "[%s] Update reference docs for %s" % (doc_name, branch_name)
         if api.git.diff(
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
@@ -188,7 +166,7 @@ def GenTests(api):
     ]
 
     yield (
-        api.buildbucket_util.test("basic")
+        api.buildbucket_util.test("main")
         + properties()
         + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
         + api.step_data("driversdoc.git diff", retcode=1)
@@ -196,26 +174,11 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "existing_release_branch", repo="fuchsia", git_ref="refs/heads/releases/f5"
+            "release_branch", repo="fuchsia", git_ref="refs/heads/releases/f5"
         )
         + properties()
         + api.release.ref_to_release_version(
             "releases/5.20210102.3.1", nesting="checkout.resolve release version"
-        )
-        + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
-        + api.step_data("driversdoc.git diff", retcode=1)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "new_release_branch", repo="fuchsia", git_ref="refs/heads/releases/f5"
-        )
-        + properties()
-        + api.release.ref_to_release_version(
-            "releases/5.20210102.3.1", nesting="checkout.resolve release version"
-        )
-        + api.git.get_all_remote_branch_heads(
-            "checkout reference-docs.check remote_branch exists", {}
         )
         + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
         + api.step_data("driversdoc.git diff", retcode=1)
