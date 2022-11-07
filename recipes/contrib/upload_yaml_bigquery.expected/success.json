@@ -782,7 +782,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
       "fuchsia-infra-monitoring-dev.salt_master_monitoring.crimson",
-      "{\"data\": {\"foo\": \"bar\"}, \"revision\": \"deadbeef\", \"timestamp\": \"\"}"
+      "{\"data\": \"{\\n  \\\"foo\\\": \\\"bar\\\"\\n}\", \"revision\": \"deadbeef\", \"timestamp\": \"\"}"
     ],
     "infra_step": true,
     "luci_context": {

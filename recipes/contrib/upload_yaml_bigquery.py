@@ -8,7 +8,7 @@ Table should have this schema:
   field     type      Comment
   timestamp TIMESTAMP Commit timestamp
   revision  STRING    Commit hash
-  data      JSON      Parsed data
+  data      STRING    Parsed data
 """
 from recipe_engine.recipe_api import Property
 from PB.recipes.fuchsia.contrib.upload_yaml_bigquery import InputProperties
@@ -20,6 +20,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/yaml",
     "recipe_engine/context",
+    "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
 ]
@@ -38,10 +39,11 @@ def RunSteps(api, props):
             "--format=%cI",
             stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
-        data = api.yaml.read_file(
+        data_dict = api.yaml.read_file(
             "read " + props.yaml_path, props.yaml_path, test_data={"foo": "bar"}
         )
-    rows = [{"timestamp": timestamp, "revision": revision, "data": data}]
+    data_str = api.json.dumps(data_dict, indent=2)
+    rows = [{"timestamp": timestamp, "revision": revision, "data": data_str}]
     api.bqupload.insert(
         "upload to bigquery",
         project=props.bq_project,
