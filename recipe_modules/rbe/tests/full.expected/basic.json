@@ -898,6 +898,9 @@
       }
     },
     "name": "teardown remote execution.upload metrics",
+    "tags": {
+      "fuchsia.failure_alert_emails": "olivernewman@google.com"
+    },
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1620,6 +1623,9 @@
       }
     },
     "name": "teardown remote execution (2).upload metrics",
+    "tags": {
+      "fuchsia.failure_alert_emails": "olivernewman@google.com"
+    },
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

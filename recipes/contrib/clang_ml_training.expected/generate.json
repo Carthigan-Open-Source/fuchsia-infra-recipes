@@ -5285,6 +5285,9 @@
       }
     },
     "name": "evaluate.fuchsia.arm64.build.teardown remote execution.upload metrics",
+    "tags": {
+      "fuchsia.failure_alert_emails": "olivernewman@google.com"
+    },
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6999,6 +7002,9 @@
       }
     },
     "name": "evaluate.fuchsia.x64.build.teardown remote execution.upload metrics",
+    "tags": {
+      "fuchsia.failure_alert_emails": "olivernewman@google.com"
+    },
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

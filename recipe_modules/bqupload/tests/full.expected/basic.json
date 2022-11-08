@@ -87,7 +87,10 @@
       "{\"Name\": \"Name\", \"Value\": 1}\n{\"Name\": \"Other Name\", \"Value\": 2}"
     ],
     "infra_step": true,
-    "name": "bqupload insert"
+    "name": "bqupload insert",
+    "tags": {
+      "fuchsia.failure_alert_emails": "foo@example.com,bar@example.com"
+    }
   },
   {
     "name": "$result"

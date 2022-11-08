@@ -26,6 +26,7 @@ def RunSteps(api):
         dataset="dataset",
         table="table",
         rows=rows,
+        alert_emails=["foo@example.com", "bar@example.com"],
     )
 
 

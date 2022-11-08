@@ -12,7 +12,9 @@ class BquploadApi(recipe_api.RecipeApi):
     def _bqupload_tool(self):
         return self.m.ensure_tool("bqupload", self.resource("tool_manifest.json"))
 
-    def insert(self, step_name, project, dataset, table, rows, **kwargs):
+    def insert(
+        self, step_name, project, dataset, table, rows, alert_emails=(), **kwargs
+    ):
         """Inserts rows into a BigQuery table.
 
         Args:
@@ -28,8 +30,13 @@ class BquploadApi(recipe_api.RecipeApi):
         full_table_name = "%s.%s.%s" % (project, dataset, table)
         # bqupload accepts rows as newline-delimited JSON.
         data = "\n".join([self.m.json.dumps(row) for row in rows])
-        return self.m.step(
+        step = self.m.step(
             step_name,
             [self._bqupload_tool, full_table_name, self.m.raw_io.input(data)],
             **kwargs,
         )
+        if alert_emails:
+            step.presentation.tags["fuchsia.failure_alert_emails"] = ",".join(
+                alert_emails
+            )
+        return step

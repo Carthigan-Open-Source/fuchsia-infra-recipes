@@ -402,6 +402,8 @@ exec {wrapper} "$@"
             dataset="metrics",
             table="rbe_client_metrics_v2",
             rows=[bq_json_dict],
+            # TODO(fxbug.dev/114570): Send alerts to the build team.
+            alert_emails=["olivernewman@google.com"],
         )
 
         step_result.presentation.logs["json.output"] = self.m.json.dumps(
