@@ -98,13 +98,6 @@ DEPS = [
 # which should be uploaded with the sdk.
 PRODUCT_BUNDLES_JSON = "product_bundles.json"
 
-# The name of the output file that lists the URIs for all the product bundles
-# which should be uploaded with the sdk.
-PRODUCT_BUNDLES_TXT = "product_bundles.txt"
-# The name of a single product bundle manifest to add to the product_bundles.txt
-# file.
-PRODUCT_BUNDLE_JSON = "product_bundle.json"
-
 # This represents the location of the CAS digest for the sdk archives in the
 # output of fuchsia/build.py. Needs to be kept in sync with fuchsia/build.py.
 SDK_ARCHIVE_OUTPUT_KEY = "isolated_output_hash"
@@ -413,8 +406,6 @@ def RunSteps(api, props):
         )
         assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
         bundle_dir = api.path.mkdtemp("bundle")
-
-        # TODO: Remove bundle_fetcher onces all clients move to product_bundles.txt (below).
         api.bundle_fetcher.download(
             build_ids=[b.build_id for b in image_builds.values()],
             gcs_bucket=artifact_gcs_buckets[0],
@@ -425,30 +416,6 @@ def RunSteps(api, props):
             src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
             dst="%s/%s" % (sdk_gcs_prefix, PRODUCT_BUNDLES_JSON),
             name="upload %s" % PRODUCT_BUNDLES_JSON,
-            # Publicly available.
-            unauthenticated_url=True,
-        )
-
-        # Create a file containing a newline-separated list of product bundle manifest URIs.
-        product_bundles = []
-        for b in image_builds.values():
-            uri = "gs://%s/builds/%s/images/%s" % (
-                artifact_gcs_buckets[0],
-                b.build_id,
-                PRODUCT_BUNDLE_JSON,
-            )
-            product_bundles.append(uri)
-        product_bundles_txt = "\n".join(product_bundles) + "\n"
-        api.file.write_text(
-            text_data=product_bundles_txt,
-            dest=bundle_dir.join(PRODUCT_BUNDLES_TXT),
-            name="write %s" % PRODUCT_BUNDLES_TXT,
-        )
-        api.gsutil.upload(
-            bucket=props.gcs_bucket,
-            src=bundle_dir.join(PRODUCT_BUNDLES_TXT),
-            dst="%s/%s" % (sdk_gcs_prefix, PRODUCT_BUNDLES_TXT),
-            name="upload %s" % PRODUCT_BUNDLES_TXT,
             # Publicly available.
             unauthenticated_url=True,
         )
