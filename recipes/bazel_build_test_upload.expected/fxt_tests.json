@@ -696,6 +696,45 @@
     "name": "bazel build"
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/build_tmp_1/buildbotbuilder_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read builder manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@buildbotbuilder_manifest.json@{}@@@",
+      "@@@STEP_LOG_END@buildbotbuilder_manifest.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "gcs upload"
   },
@@ -738,10 +777,7 @@
   },
   {
     "cmd": [],
-    "name": "gcs upload.ensure gcs-util",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure gcs-util"
   },
   {
     "cmd": [
@@ -776,9 +812,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gcs upload.ensure gcs-util.read manifest",
+    "name": "ensure gcs-util.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gcs-util\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -788,9 +824,9 @@
   },
   {
     "cmd": [],
-    "name": "gcs upload.ensure gcs-util.install path/to/gcs-util",
+    "name": "ensure gcs-util.install path/to/gcs-util",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -827,9 +863,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gcs upload.ensure gcs-util.install path/to/gcs-util.ensure package directory",
+    "name": "ensure gcs-util.install path/to/gcs-util.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -867,9 +903,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gcs upload.ensure gcs-util.install path/to/gcs-util.ensure_installed",
+    "name": "ensure gcs-util.install path/to/gcs-util.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -917,10 +953,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gcs upload.upload from manifest",
+    "name": "upload from manifest",
     "timeout": 2700,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/foo-artifacts/builds/8945511751514863184@@@"
     ]
   },

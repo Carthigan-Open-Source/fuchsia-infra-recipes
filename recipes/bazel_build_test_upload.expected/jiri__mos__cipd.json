@@ -578,8 +578,43 @@
     "name": "bazel build"
   },
   {
-    "cmd": [],
-    "name": "cipd upload fuchsia/tools/foo"
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/build_tmp_1/buildbotbuilder_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read builder manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@buildbotbuilder_manifest.json@{}@@@",
+      "@@@STEP_LOG_END@buildbotbuilder_manifest.json@@@"
+    ]
   },
   {
     "cmd": [
@@ -608,9 +643,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd upload fuchsia/tools/foo.generate cipd manifest",
+    "name": "generate cipd manifest fuchsia/tools/foo",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
       "@@@STEP_LOG_LINE@proto.output@  \"files\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@    {@@@",
@@ -621,6 +655,10 @@
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd upload fuchsia/tools/foo"
   },
   {
     "cmd": [],
