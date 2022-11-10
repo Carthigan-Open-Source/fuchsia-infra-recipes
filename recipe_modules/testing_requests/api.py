@@ -23,10 +23,6 @@ _PRIVATE_KEY_PATH = "private_key"
 GCSPROXY_CIPD_REVISION = "git_revision:9f8534bc114000de0b4e3a85738bcb0e7af06109"
 NSJAIL_CIPD_REVISION = "build_id:8840659429159557552"
 
-# The ffx-experiment-level that will enable all ffx features in botanist and
-# testrunner.
-FFX_MAX_EXPERIMENT_LEVEL = 2
-
 
 @attr.s
 class TaskRequester:
@@ -333,9 +329,7 @@ class TaskRequester:
                     ["-image-overrides", self._api.json.dumps(shard.image_overrides)]
                 )
 
-            if (
-                is_emu_type and (self._use_ffx or self._ffx_experiment_level > 0)
-            ) or self._ffx_experiment_level == FFX_MAX_EXPERIMENT_LEVEL:
+            if self._use_ffx or self._ffx_experiment_level > 0:
                 cmd.extend(["-ffx", "./ffx"])
                 if self._ffx_experiment_level > 0:
                     cmd.extend(

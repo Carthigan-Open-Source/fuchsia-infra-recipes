@@ -78,7 +78,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/testrunner\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/path/to/a/dep\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/ffx\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/ffx\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/testrunner\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/path/to/a/dep\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -255,6 +255,10 @@
       "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/0/images/images.json\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-timeout\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"1800s\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-ffx\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"./ffx\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-ffx-experiment-level\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"1\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-local-repo\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"path/to/pkg/repo\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-download-manifest\", @@@",
