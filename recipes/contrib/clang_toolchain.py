@@ -560,9 +560,9 @@ def read_clang_version_from_build(api, build_dir, do_2stage):
                 + ["tools", "clang", "include", "clang", "Basic", "Version.inc"]
             )
         ),
-        test_data='#define CLANG_VERSION_STRING "8.0.0"',
+        test_data='#define CLANG_VERSION_MAJOR_STRING "8"',
     )
-    m = re.search(r'CLANG_VERSION_STRING "([a-zA-Z0-9.-]+)"', step_result)
+    m = re.search(r'CLANG_VERSION_MAJOR_STRING "([a-zA-Z0-9]+)"', step_result)
     assert m, "Cannot determine Clang version"
     return m.group(1)
 
