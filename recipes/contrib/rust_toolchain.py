@@ -231,17 +231,16 @@ def RunSteps(
                 ],
             )
 
-            if package == "rust":
-                run_tests(
-                    api,
-                    env,
-                    rust_dir,
-                    pkg_dir,
-                    sdk_dir,
-                    config_file,
-                    test_suites,
-                    run_on_target,
-                )
+            run_tests(
+                api,
+                env,
+                rust_dir,
+                pkg_dir,
+                sdk_dir,
+                config_file,
+                test_suites,
+                run_on_target,
+            )
 
     # We don't build the fuchsia runtime on windows
     if not api.platform.is_win:
@@ -290,36 +289,22 @@ def RunSteps(
     version = m.group(1)
 
     if not local and upload_to_cipd:
-        if package == "rust":
-            try:
-                upload_targets(
-                    api,
-                    pkg_dir,
-                    repository,
-                    revision,
-                    version,
-                )
-                upload_host(
-                    api,
-                    pkg_dir,
-                    repository,
-                    revision,
-                    version,
-                )
-            except api.step.StepFailure:
-                # Don't fail the entire build if host/target upload fails...
-                pass
-
-        upload_package(
+        upload_targets(
             api,
-            "fuchsia/third_party/{}/{}".format(package, host_platform),
             pkg_dir,
-            revision=revision,
-            repository=repository,
-            version=version,
+            repository,
+            revision,
+            version,
+        )
+        upload_host(
+            api,
+            pkg_dir,
+            repository,
+            revision,
+            version,
         )
 
-        if package == "rust" and host_platform in builders:
+        if host_platform in builders:
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
             api.toolchain.trigger_build(
@@ -702,16 +687,6 @@ def GenTests(api):
             run_on_target=True,
         )
         + api.step_data("rust test x86_64-fuchsia", retcode=1)
-    )
-    yield (
-        api.buildbucket_util.test("failing_target_upload", repo="third_party/rust")
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.properties(package="rust", builders=builders)
-        + api.step_data(
-            "generate target manifest file paths for x86_64-unknown-linux-gnu",
-            retcode=1,
-        )
     )
     yield (
         api.status_check.test("manual")
