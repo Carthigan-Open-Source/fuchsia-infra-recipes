@@ -62,6 +62,11 @@ message InputProperties {
 
   // The Options for MOS-TUF upload.
   recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 12;
+
+  // Whether to query for builder manifest.
+  // TODO(fxbug.dev/112403): Make this unconditionally true once every repo has
+  // migrated to fuchsia_builder_group().
+  bool query_builder_manifest = 13;
 }
 
 // Represents a command that the recipe should run from the repo under test.
