@@ -67,7 +67,7 @@ COVERAGE_REPORT_NAME = "index.html"
 COVERAGE_DATA_JSON = "coverage.json"
 CTF_COVERAGE_BUILDER = "fuchsia-ctf-coverage"
 SDK_SOURCE_LIST = "sdk_source_set_list.json"
-FIDL_API_MAPPING_LIST = "fidl_mangled_to_api_mapping.json"
+FIDL_API_MAPPING_LIST = "ctf_fidl_mangled_to_api_mapping.json"
 PLASA_LIST = "test_coverage_report.plasa.json"
 
 
@@ -586,7 +586,7 @@ def RunSteps(api, props):
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
-    # Collect fidl_mangled_to_api_mapping.json for CTF coverage.
+    # Collect ctf_fidl_mangled_to_api_mapping.json for CTF coverage.
     fidl_api_mapping_list = None
     # Collect test_coverage_report.plasa.json for CTF coverage.
     plasa_list = None

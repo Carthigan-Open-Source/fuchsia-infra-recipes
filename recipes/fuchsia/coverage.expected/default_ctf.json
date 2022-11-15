@@ -1752,7 +1752,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "gs://None/builds/8945511751514863184/fidl_mangled_to_api_mapping.json",
+      "gs://None/builds/8945511751514863184/ctf_fidl_mangled_to_api_mapping.json",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "infra_step": true,
@@ -1768,7 +1768,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get fidl_mangled_to_api_mapping.json",
+    "name": "get ctf_fidl_mangled_to_api_mapping.json",
     "~followup_annotations": [
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -1895,7 +1895,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "gs://None/builds/8945511751514863185/fidl_mangled_to_api_mapping.json",
+      "gs://None/builds/8945511751514863185/ctf_fidl_mangled_to_api_mapping.json",
       "[CLEANUP]/tmp_tmp_6"
     ],
     "infra_step": true,
@@ -1911,7 +1911,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get fidl_mangled_to_api_mapping.json (2)"
+    "name": "get ctf_fidl_mangled_to_api_mapping.json (2)"
   },
   {
     "cmd": [
@@ -2539,7 +2539,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/tmp_tmp_6",
-      "[CLEANUP]/coverage/fidl_mangled_to_api_mapping.json"
+      "[CLEANUP]/coverage/ctf_fidl_mangled_to_api_mapping.json"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -2727,7 +2727,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "fidl_mangled_to_api_mapping.json not found from build 8945511751514863184\ntest_coverage_report.plasa.json not found from build 8945511751514863184"
+      "humanReason": "ctf_fidl_mangled_to_api_mapping.json not found from build 8945511751514863184\ntest_coverage_report.plasa.json not found from build 8945511751514863184"
     },
     "name": "$result"
   }
