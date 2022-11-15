@@ -901,6 +901,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     and not gn_results.fint_set_artifacts.use_goma
                     and not self.m.platform.is_mac
                 ),
+                extra_symlinks={
+                    str(gn_results.tool("python3")): "/usr/bin/python3",
+                },
             )
 
             prepared_step = self.m.reported_step.prepare_step("ninja", fint_build_step)
@@ -1118,6 +1121,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         context,
         timeout=None,
         use_sandboxing=False,
+        extra_symlinks=None,
         **kwargs,
     ):
         context_textproto = self.m.proto.encode(context, "TEXTPB")
@@ -1143,6 +1147,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "-context",
             context_path,
         ]
+        symlinks = {
+            # Ninja requires that it be able to run /bin/sh.
+            "/bin/bash": "/bin/sh",
+            # Symlinking /dev/fd to /proc/self/fd allows for shell redirection.
+            "/proc/self/fd": "/dev/fd",
+            # Makes writing to /dev/stdout work.
+            "/proc/self/fd/1": "/dev/stdout",
+        }
+        if extra_symlinks:
+            symlinks.update(extra_symlinks)
+
         if use_sandboxing:
             self.m.file.ensure_directory(
                 "ensure build directory exists", context.build_dir
@@ -1153,14 +1168,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 step_name,
                 fint_cmd,
                 env=env,
-                symlinks={
-                    # Ninja requires that it be able to run /bin/sh.
-                    "/bin/bash": "/bin/sh",
-                    # Symlinking /dev/fd to /proc/self/fd allows for shell redirection.
-                    "/proc/self/fd": "/dev/fd",
-                    # Makes writing to /dev/stdout work.
-                    "/proc/self/fd/1": "/dev/stdout",
-                },
+                symlinks=symlinks,
                 ro_mounts=filter(
                     # Filter out empty strings.
                     lambda s: s,
