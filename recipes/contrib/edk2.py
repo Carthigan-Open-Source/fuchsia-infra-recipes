@@ -21,7 +21,7 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "1"
+RECIPE_SALT = "2"
 
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
 EDK2_REF = "refs/tags/edk2-stable202205"
@@ -75,14 +75,14 @@ def Packages(checkout_dir):
             arch="X64",
             platform=checkout_dir.join("OvmfPkg", "OvmfPkgX64.dsc"),
             build_subdir="OvmfX64",
-            staging_subdir="x64",
+            staging_subdir="qemu-x64",
         ),
         Package(
             name="ArmVirtPkg",
             arch="AARCH64",
             platform=checkout_dir.join("ArmVirtPkg", "ArmVirtQemu.dsc"),
             build_subdir="ArmVirtQemu-AARCH64",
-            staging_subdir="arm64",
+            staging_subdir="qemu-arm64",
         ),
     ]
 
@@ -116,7 +116,8 @@ def RunSteps(api):
         env={
             "CXX": "llvm",
             "CLANG_BIN": "%s/" % bin_dir,
-            "BUILD_OPTFLAGS": "--sysroot=%s" % sysroot,
+            "EXTRA_OPTFLAGS": "-Wno-register -Wno-deprecated-non-prototype",
+            "BUILD_OPTFLAGS": f"--sysroot={sysroot}",
         },
         env_prefixes={"PATH": [bin_dir]},
     ):
@@ -182,6 +183,16 @@ def RunSteps(api):
                     fv_dir,
                     staging_dir.join(pkg.staging_subdir),
                 )
+    # TODO(fxbug.dev/99325): Keep these symlinks around until checkout
+    # consumers have been migrated off the "qemu-"-less paths.
+    api.file.symlink(
+        "symlink arm64 artifacts",
+        staging_dir.join("qemu-arm64"),
+        staging_dir.join("arm64"),
+    )
+    api.file.symlink(
+        "symlink x64 artifacts", staging_dir.join("qemu-x64"), staging_dir.join("x64")
+    )
 
     api.file.copy(
         "stage License.txt",
