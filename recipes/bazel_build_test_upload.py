@@ -115,21 +115,6 @@ def RunSteps(api, props):
     else:
         _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
 
-    # Compute a semantic version that a project can use as a placeholder value
-    # for operations that require a version number, if the project does not have
-    # a formal release process.
-    #
-    # NOTE: This assumes that the repo at the checkout root is the source of
-    # truth for the entire checkout, which may not be the case for some
-    # Jiri-based checkouts where the source of truth is a nested repository.
-    with api.context(cwd=checkout_dir):
-        revision_count = api.git.rev_list_count(
-            "HEAD",
-            step_name="resolve placeholder version",
-            test_data="1",
-        )
-        placeholder_version = "0.0.0.%s" % revision_count
-
     upload_namespace = api.buildbucket_util.id
 
     # Any of these variables can be used as a format string in a command's
@@ -141,7 +126,6 @@ def RunSteps(api, props):
     variables = {
         "build_dir": build_dir,
         "upload_namespace": upload_namespace,
-        "placeholder_version": placeholder_version,
     }
 
     def run_command(step_name, command_pb, **kwargs):
