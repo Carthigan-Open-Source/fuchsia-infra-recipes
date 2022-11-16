@@ -995,6 +995,92 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "truncate",
+      "[CLEANUP]/staging_tmp_1/qemu-arm64/QEMU_EFI.fd",
+      "64"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
+      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC5_BIN": "x86_64-elf-",
+      "PYTHON_COMMAND": "vpython3",
+      "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/fuchsia-third_party-edk2/BaseTools/BinWrappers/PosixLike",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build ArmVirtPkg.resize qemu-arm64/QEMU_EFI.fd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "truncate",
+      "[CLEANUP]/staging_tmp_1/qemu-arm64/QEMU_VARS.fd",
+      "64"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-edk2",
+    "env": {
+      "EDK_TOOLS_PATH": "[START_DIR]/fuchsia-third_party-edk2/BaseTools",
+      "GCC5_AARCH64_PREFIX": "aarch64-elf-",
+      "GCC5_BIN": "x86_64-elf-",
+      "PYTHON_COMMAND": "vpython3",
+      "WORKSPACE": "[START_DIR]/fuchsia-third_party-edk2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/fuchsia-third_party-edk2/BaseTools/BinWrappers/PosixLike",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build ArmVirtPkg.resize qemu-arm64/QEMU_VARS.fd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "symlink",
       "[CLEANUP]/staging_tmp_1/qemu-arm64",
       "[CLEANUP]/staging_tmp_1/arm64"
@@ -1219,7 +1305,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef,2\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef,3\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/edk2\"@@@"
     ]
@@ -1267,7 +1353,7 @@
       "search",
       "fuchsia/third_party/edk2",
       "-tag",
-      "git_revision:deadbeef,2",
+      "git_revision:deadbeef,3",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1283,7 +1369,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/third_party/edk2 git_revision:deadbeef,2",
+    "name": "cipd.cipd search fuchsia/third_party/edk2 git_revision:deadbeef,3",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1300,7 +1386,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:deadbeef,2",
+      "git_revision:deadbeef,3",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",

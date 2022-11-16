@@ -21,7 +21,7 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "2"
+RECIPE_SALT = "3"
 
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
 EDK2_REF = "refs/tags/edk2-stable202205"
@@ -64,6 +64,21 @@ Package = namedtuple(
         # (str): The top-level directory of the final uploaded directory under
         # which the corresponding firmware images will be organized.
         "staging_subdir",
+        # (list(SizeConstraint)): List of size constraints on the associated
+        # firmware volumes.
+        "size_constraints",
+    ],
+)
+
+SizeConstraint = namedtuple(
+    "SizeConstraint",
+    [
+        # (str): The path to a firmware volume within a package artifact
+        # directory.
+        "volume",
+        # (int): The size in mebibytes that the firmware volume should be extended
+        # until.
+        "size_mb",
     ],
 )
 
@@ -76,6 +91,7 @@ def Packages(checkout_dir):
             platform=checkout_dir.join("OvmfPkg", "OvmfPkgX64.dsc"),
             build_subdir="OvmfX64",
             staging_subdir="qemu-x64",
+            size_constraints=[],
         ),
         Package(
             name="ArmVirtPkg",
@@ -83,6 +99,18 @@ def Packages(checkout_dir):
             platform=checkout_dir.join("ArmVirtPkg", "ArmVirtQemu.dsc"),
             build_subdir="ArmVirtQemu-AARCH64",
             staging_subdir="qemu-arm64",
+            # Undocumented "virt" machine restriction that these volumes should
+            # be precisely 64MiB to be stored in emulated flash.
+            size_constraints=[
+                SizeConstraint(
+                    volume="QEMU_EFI.fd",
+                    size_mb=64,
+                ),
+                SizeConstraint(
+                    volume="QEMU_VARS.fd",
+                    size_mb=64,
+                ),
+            ],
         ),
     ]
 
@@ -178,11 +206,19 @@ def RunSteps(api):
                     "%s_%s" % (BUILDTARGET, TOOLCHAIN_TAGNAME),
                     "FV",
                 )
+                dest_dir = staging_dir.join(pkg.staging_subdir)
                 api.file.copytree(
                     "stage",
                     fv_dir,
-                    staging_dir.join(pkg.staging_subdir),
+                    dest_dir,
                 )
+                for constraint in pkg.size_constraints:
+                    api.file.truncate(
+                        "resize %s/%s" % (pkg.staging_subdir, constraint.volume),
+                        path=dest_dir.join(constraint.volume),
+                        size_mb=constraint.size_mb,
+                    )
+
     # TODO(fxbug.dev/99325): Keep these symlinks around until checkout
     # consumers have been migrated off the "qemu-"-less paths.
     api.file.symlink(
