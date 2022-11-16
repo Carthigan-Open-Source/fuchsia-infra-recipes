@@ -165,9 +165,34 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "fuchsia/third_party/qemu/${platform}"
+      "fuchsia/third_party/edk2"
     ],
     "name": "shard NAME.jiri package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/edk2/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/edk2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/edk2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "package",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json",
+      "fuchsia/third_party/qemu/${platform}"
+    ],
+    "name": "shard NAME.jiri package (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -189,7 +214,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"cpu\": 4, \n    \"fvm_tool\": \"fvm\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_logs/serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"target\": \"x64\", \n    \"type\": \"qemu\", \n    \"zbi_tool\": \"zbi\"\n  }\n]",
+      "[\n  {\n    \"cpu\": 4, \n    \"edk2_dir\": \"./edk2\", \n    \"fvm_tool\": \"fvm\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_logs/serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"target\": \"x64\", \n    \"type\": \"qemu\", \n    \"zbi_tool\": \"zbi\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_1/out/not-default/qemu.json"
     ],
     "infra_step": true,
@@ -199,6 +224,7 @@
       "@@@STEP_LOG_LINE@qemu.json@[@@@",
       "@@@STEP_LOG_LINE@qemu.json@  {@@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 4, @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"edk2_dir\": \"./edk2\", @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"fvm_tool\": \"fvm\", @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"kvm\": true, @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"logfile\": \"../../serial_logs/serial_log.txt\", @@@",
@@ -379,6 +405,11 @@
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\", @@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\", @@@",
       "@@@STEP_LOG_LINE@requests@                \"version\": \"build_id:8840659429159557552\"@@@",
+      "@@@STEP_LOG_LINE@requests@              }, @@@",
+      "@@@STEP_LOG_LINE@requests@              {@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/third_party/edk2\", @@@",
+      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default/edk2\", @@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
       "@@@STEP_LOG_LINE@requests@              }, @@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/third_party/qemu/${platform}\", @@@",

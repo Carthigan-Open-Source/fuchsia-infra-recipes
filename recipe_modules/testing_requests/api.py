@@ -395,6 +395,7 @@ class TaskRequester:
                     {
                         "type": shard.device_type.lower(),
                         "path": "./%s/bin" % shard.device_type.lower(),
+                        "edk2_dir": "./edk2",
                         "target": build_results.set_metadata.target_arch,
                         "cpu": 4,
                         "memory": self._api.emu.get_memory_for_variant(build_results),
@@ -418,6 +419,12 @@ class TaskRequester:
                     qemu_config[0]["zbi_tool"] = "zbi"
                     task_input_tools.append("zbi")
 
+                # UEFI-related emulator firmware.
+                self._api.emu.add_edk2_to_ensure_file(
+                    ensure_file,
+                    checkout=build_results.checkout.root_dir,
+                    subdir=self._api.path.join(relative_cwd, "edk2"),
+                )
                 if shard.device_type == "AEMU":
                     self._api.emu.add_aemu_to_ensure_file(
                         ensure_file,

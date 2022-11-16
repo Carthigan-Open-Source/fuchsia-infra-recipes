@@ -24,6 +24,7 @@ def RunSteps(api):
 
     api.emu.add_aemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="aemu")
     api.emu.add_qemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="qemu")
+    api.emu.add_edk2_to_ensure_file(ensure_file, checkout=checkout_root, subdir="edk2")
 
     build_dir = checkout_root.join("out", "not-default")
     gn_results = api.build.gn_results(
