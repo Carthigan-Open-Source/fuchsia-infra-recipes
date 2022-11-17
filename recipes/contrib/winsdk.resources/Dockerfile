@@ -17,10 +17,10 @@ ADD ${CHANNEL_URL} C:\TEMP\VisualStudio.chman
 
 RUN `
     # Download the VS Professional bootstrapper.
-    curl -SL --output vs_professional.exe https://aka.ms/vs/17/release/vs_professional.exe `
+    curl -SL --output vs_BuildTools.exe https://aka.ms/vs/17/release/vs_BuildTools.exe `
     `
     # Install VS2022
-    && (call C:\TEMP\Install.cmd vs_professional.exe --quiet --wait --norestart --nocache install `
+    && (call C:\TEMP\Install.cmd vs_BuildTools.exe --quiet --wait --norestart --nocache install `
         --channelUri C:\TEMP\VisualStudio.chman `
         --installChannelUri C:\TEMP\VisualStudio.chman `
         --add Microsoft.VisualStudio.Component.VC.CoreBuildTools --add Microsoft.VisualStudio.Component.VC.CoreIde `
@@ -30,7 +30,7 @@ RUN `
         --add Microsoft.VisualStudio.Component.VC.ATLMFC) `
     `
     # Cleanup
-    && del /q vs_professional.exe
+    && del /q vs_BuildTools.exe
 
 # Define the entry point for the Docker container.
 # This entry point starts the developer command prompt and launches the PowerShell shell.
