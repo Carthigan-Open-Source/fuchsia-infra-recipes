@@ -1081,58 +1081,6 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "symlink",
-      "[CLEANUP]/staging_tmp_1/qemu-arm64",
-      "[CLEANUP]/staging_tmp_1/arm64"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "symlink arm64 artifacts"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "symlink",
-      "[CLEANUP]/staging_tmp_1/qemu-x64",
-      "[CLEANUP]/staging_tmp_1/x64"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "symlink x64 artifacts"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
       "copy",
       "[START_DIR]/fuchsia-third_party-edk2/License.txt",
       "[CLEANUP]/staging_tmp_1/License.txt"
@@ -1305,7 +1253,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef,3\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef,4\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/edk2\"@@@"
     ]
@@ -1353,7 +1301,7 @@
       "search",
       "fuchsia/third_party/edk2",
       "-tag",
-      "git_revision:deadbeef,3",
+      "git_revision:deadbeef,4",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1369,7 +1317,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/third_party/edk2 git_revision:deadbeef,3",
+    "name": "cipd.cipd search fuchsia/third_party/edk2 git_revision:deadbeef,4",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1386,7 +1334,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:deadbeef,3",
+      "git_revision:deadbeef,4",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",

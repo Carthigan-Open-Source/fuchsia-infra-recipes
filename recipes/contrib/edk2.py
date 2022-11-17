@@ -21,7 +21,7 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "3"
+RECIPE_SALT = "4"
 
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
 EDK2_REF = "refs/tags/edk2-stable202205"
@@ -218,17 +218,6 @@ def RunSteps(api):
                         path=dest_dir.join(constraint.volume),
                         size_mb=constraint.size_mb,
                     )
-
-    # TODO(fxbug.dev/99325): Keep these symlinks around until checkout
-    # consumers have been migrated off the "qemu-"-less paths.
-    api.file.symlink(
-        "symlink arm64 artifacts",
-        staging_dir.join("qemu-arm64"),
-        staging_dir.join("arm64"),
-    )
-    api.file.symlink(
-        "symlink x64 artifacts", staging_dir.join("qemu-x64"), staging_dir.join("x64")
-    )
 
     api.file.copy(
         "stage License.txt",
