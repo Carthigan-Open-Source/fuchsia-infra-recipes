@@ -707,7 +707,9 @@ def RunSteps(
                 "mac-arm64",
             ]:
                 pkgs.add_package(
-                    "fuchsia/model/inlining/%s" % target_platform, "latest", "model"
+                    "fuchsia/model/inlining/%s" % target_platform,
+                    "git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d",
+                    "model",
                 )
             if use_breakpad:
                 pkgs.add_package(
