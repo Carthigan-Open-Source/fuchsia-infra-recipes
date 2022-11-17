@@ -51,6 +51,7 @@ DEFAULT_FUCHSIA_GOMA_BACKEND = "rbe-prod1.endpoints.fuchsia-infra-goma-prod.clou
 DEFAULT_FUCHSIA_GOMA_PORT = "8089"
 DEFAULT_FUCHSIA_GOMA_IPC = "goma_fuchsia.ipc"
 DEFAULT_FUCHSIA_GOMA_SUFFIX = "fuchsia"
+DEFAULT_PROXY_PORT = "19081"
 
 SCRIPT_TEST_DATA = """
 ('COMPILER_PROXY_SOCKET_NAME', 'goma.ipc'),
@@ -203,6 +204,8 @@ def patch_scripts(api, goma_src_path, py_script):
             DEFAULT_FUCHSIA_GOMA_IPC,
             "--port",
             DEFAULT_FUCHSIA_GOMA_PORT,
+            "--proxy_port",
+            DEFAULT_PROXY_PORT,
         ],
     )
 

@@ -985,7 +985,9 @@
       "--ipc_socket",
       "goma_fuchsia.ipc",
       "--port",
-      "8089"
+      "8089",
+      "--proxy_port",
+      "19081"
     ],
     "luci_context": {
       "realm": {
@@ -1015,7 +1017,9 @@
       "--ipc_socket",
       "goma_fuchsia.ipc",
       "--port",
-      "8089"
+      "8089",
+      "--proxy_port",
+      "19081"
     ],
     "luci_context": {
       "realm": {

@@ -14,6 +14,7 @@ DEFAULT_GOMA_BACKEND_INTERNAL = "clients5.google.com"
 DEFAULT_GOMA_BACKEND = "goma.chromium.org"
 DEFAULT_GOMA_PORT = "8088"
 DEFAULT_GOMA_IPC = "goma.ipc"
+DEFAULT_PROXY_PORT = "19080"
 
 
 def main():
@@ -22,6 +23,7 @@ def main():
     parser.add_argument("--backend")
     parser.add_argument("--ipc_socket")
     parser.add_argument("--port")
+    parser.add_argument("--proxy_port")
     args = parser.parse_args()
 
     with open(args.file, "r+") as f:
@@ -36,6 +38,8 @@ def main():
             if "GOMA_SERVER_HOST" in line:
                 line = line.replace(DEFAULT_GOMA_BACKEND_INTERNAL, args.backend)
                 line = line.replace(DEFAULT_GOMA_BACKEND, args.backend)
+            if "_DEFAULT_PROXY_PORT" in line:
+                line = line.replace(DEFAULT_PROXY_PORT, args.proxy_port)
             newcontent.append(line)
         f.seek(0, 0)
         f.truncate()
