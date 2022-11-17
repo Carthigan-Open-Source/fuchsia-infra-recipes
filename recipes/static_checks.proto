@@ -18,4 +18,8 @@ message InputProperties {
 
   // Spec path to pass to fint.
   string fint_params_path = 4;
+
+  // Target binary name to use for doc-checker.
+  // TODO(fxbug.dev/114749): delete this after soft transition.
+  string doc_checker_binary = 5;
 }
