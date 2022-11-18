@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/python3",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -21,7 +22,7 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = "4"
+RECIPE_SALT = "5"
 
 EDK2_REPO = "https://fuchsia.googlesource.com/third_party/edk2"
 EDK2_REF = "refs/tags/edk2-stable202205"
@@ -213,10 +214,17 @@ def RunSteps(api):
                     dest_dir,
                 )
                 for constraint in pkg.size_constraints:
-                    api.file.truncate(
+                    # Sadly, we cannot just use api.file.truncate() directly,
+                    # as that overwrites the provided file with a new one.
+                    api.python3(
                         "resize %s/%s" % (pkg.staging_subdir, constraint.volume),
-                        path=dest_dir.join(constraint.volume),
-                        size_mb=constraint.size_mb,
+                        [
+                            api.resource("resize.py"),
+                            "--file",
+                            dest_dir.join(constraint.volume),
+                            "--size-mb",
+                            constraint.size_mb,
+                        ],
                     )
 
     api.file.copy(
