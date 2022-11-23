@@ -103,6 +103,90 @@
   },
   {
     "cmd": [],
+    "name": "shard NAME2"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/isolate_tmp_2/out/not-default"
+    ],
+    "infra_step": true,
+    "name": "shard NAME2.ensure relative cwd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"label\": \"//path/to/test:test(//toolchain)\", \n    \"name\": \"TEST2\", \n    \"os\": \"linux\", \n    \"path\": \"/path/to/test\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_2/out/not-default/tests.json"
+    ],
+    "infra_step": true,
+    "name": "shard NAME2.write test manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests.json@[@@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test:test(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"TEST2\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/path/to/test\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@tests.json@]@@@",
+      "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
+      "--link-json",
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/fvm\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/testrunner\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/path/to/a/dep\"]}"
+    ],
+    "env": {
+      "PRESERVE_SYMLINKS": "1"
+    },
+    "infra_step": true,
+    "name": "shard NAME2.create tree of build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "shard NAME2.read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "shard NAME.ensure jiri.install path/to/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -149,6 +233,61 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/jiri\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "shard NAME2.install infra/tools/luci/cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
+    ],
+    "infra_step": true,
+    "name": "shard NAME2.install infra/tools/luci/cas.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
+      "-ensure-file",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "shard NAME2.install infra/tools/luci/cas.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -258,80 +397,6 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "shard NAME.read infra revision",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
-      "@@@STEP_LOG_END@infra.sha1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "shard NAME.install infra/tools/luci/cas",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
-    ],
-    "infra_step": true,
-    "name": "shard NAME.install infra/tools/luci/cas.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
-      "-ensure-file",
-      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "shard NAME.install infra/tools/luci/cas.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
       "-cas-instance",
@@ -362,6 +427,42 @@
     ],
     "infra_step": true,
     "name": "shard NAME.remove isolate tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-log-level",
+      "debug",
+      "-paths",
+      "[CLEANUP]/isolate_tmp_2:."
+    ],
+    "infra_step": true,
+    "name": "shard NAME2.isolate build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/isolate_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "shard NAME2.remove isolate tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -426,7 +527,7 @@
       "@@@STEP_LOG_LINE@requests@            \"--\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"./botanist\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-level\", @@@",
-      "@@@STEP_LOG_LINE@requests@            \"trace\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"debug\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"run\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-images\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"images.json\", @@@",
@@ -446,9 +547,6 @@
       "@@@STEP_LOG_LINE@requests@            \"private_key\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-config\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"./qemu.json\", @@@",
-      "@@@STEP_LOG_LINE@requests@            \"./testrunner\", @@@",
-      "@@@STEP_LOG_LINE@requests@            \"-level\", @@@",
-      "@@@STEP_LOG_LINE@requests@            \"debug\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-out-dir\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"out\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"-snapshot-output\", @@@",
@@ -545,6 +643,150 @@
       "@@@STEP_LOG_LINE@requests@            \"blob_downloads.json\", @@@",
       "@@@STEP_LOG_LINE@requests@            \"syslogs\"@@@",
       "@@@STEP_LOG_LINE@requests@          ], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"relative_cwd\": \"out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@requests@        }, @@@",
+      "@@@STEP_LOG_LINE@requests@        \"wait_for_capacity\": false@@@",
+      "@@@STEP_LOG_LINE@requests@      }@@@",
+      "@@@STEP_LOG_LINE@requests@    ]@@@",
+      "@@@STEP_LOG_LINE@requests@  }, @@@",
+      "@@@STEP_LOG_LINE@requests@  {@@@",
+      "@@@STEP_LOG_LINE@requests@    \"name\": \"NAME2\", @@@",
+      "@@@STEP_LOG_LINE@requests@    \"priority\": \"200\", @@@",
+      "@@@STEP_LOG_LINE@requests@    \"service_account\": \"foo@bar.com\", @@@",
+      "@@@STEP_LOG_LINE@requests@    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@requests@      \"board:boards/bar.gni\", @@@",
+      "@@@STEP_LOG_LINE@requests@      \"build_type:release\", @@@",
+      "@@@STEP_LOG_LINE@requests@      \"product:products/foo.gni\", @@@",
+      "@@@STEP_LOG_LINE@requests@      \"role:tester\", @@@",
+      "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2\", @@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_environment_name:QEMU-x64\"@@@",
+      "@@@STEP_LOG_LINE@requests@    ], @@@",
+      "@@@STEP_LOG_LINE@requests@    \"task_slices\": [@@@",
+      "@@@STEP_LOG_LINE@requests@      {@@@",
+      "@@@STEP_LOG_LINE@requests@        \"expiration_secs\": \"0\", @@@",
+      "@@@STEP_LOG_LINE@requests@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@requests@          \"cas_input_root\": {@@@",
+      "@@@STEP_LOG_LINE@requests@            \"cas_instance\": \"projects/example-cas-server/instances/default_instance\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"size_bytes\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }@@@",
+      "@@@STEP_LOG_LINE@requests@          }, @@@",
+      "@@@STEP_LOG_LINE@requests@          \"cipd_input\": {@@@",
+      "@@@STEP_LOG_LINE@requests@            \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@requests@              {@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/tools/luci-auth/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\", @@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"latest\"@@@",
+      "@@@STEP_LOG_LINE@requests@              }, @@@",
+      "@@@STEP_LOG_LINE@requests@              {@@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\", @@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"build_id:8840659429159557552\"@@@",
+      "@@@STEP_LOG_LINE@requests@              }@@@",
+      "@@@STEP_LOG_LINE@requests@            ]@@@",
+      "@@@STEP_LOG_LINE@requests@          }, @@@",
+      "@@@STEP_LOG_LINE@requests@          \"command\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            \"./luci-auth\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"context\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-scopes\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"--\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"./testrunner\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-level\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"debug\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-out-dir\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"out\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-snapshot-output\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"snapshot.zip\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-prefetch-packages\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-nsjail\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"./nsjail\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"-nsjail-root\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"../..\", @@@",
+      "@@@STEP_LOG_LINE@requests@            \"tests.json\"@@@",
+      "@@@STEP_LOG_LINE@requests@          ], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"containment\": {@@@",
+      "@@@STEP_LOG_LINE@requests@            \"containment_type\": \"NONE\"@@@",
+      "@@@STEP_LOG_LINE@requests@          }, @@@",
+      "@@@STEP_LOG_LINE@requests@          \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"cores\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"8\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"cpu\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"x64\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"gce\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"kvm\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"os\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"Debian\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"pool\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"fuchsia.tests\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }@@@",
+      "@@@STEP_LOG_LINE@requests@          ], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"env\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"ASAN_SYMBOLIZER_PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"llvm-symbolizer\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"BOOTSERVER_PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"./bootserver_new\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"BUILD_CREATE_TIME\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"1337000003\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"FUCHSIA_DEVICE_TYPE\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"FUCHSIA_TEST_OUTDIR\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"${ISOLATED_OUTDIR}\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"IMAGE_MANIFEST_PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"images.json\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"LSAN_SYMBOLIZER_PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"llvm-symbolizer\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"RELEASE_VERSION\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"0.20200531.0.1\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"SWARMING_BOT_FILE\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"${SWARMING_BOT_FILE}\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"TSAN_OPTIONS\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"external_symbolizer_path=llvm-symbolizer\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }, @@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"UBSAN_SYMBOLIZER_PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"llvm-symbolizer\"@@@",
+      "@@@STEP_LOG_LINE@requests@            }@@@",
+      "@@@STEP_LOG_LINE@requests@          ], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"execution_timeout_secs\": \"1860\", @@@",
+      "@@@STEP_LOG_LINE@requests@          \"grace_period_secs\": \"30\", @@@",
+      "@@@STEP_LOG_LINE@requests@          \"idempotent\": false, @@@",
+      "@@@STEP_LOG_LINE@requests@          \"io_timeout_secs\": \"0\", @@@",
+      "@@@STEP_LOG_LINE@requests@          \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@requests@          \"relative_cwd\": \"out/not-default\"@@@",
       "@@@STEP_LOG_LINE@requests@        }, @@@",
       "@@@STEP_LOG_LINE@requests@        \"wait_for_capacity\": false@@@",

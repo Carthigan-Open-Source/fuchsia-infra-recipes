@@ -14,7 +14,7 @@ BOTANIST_DEVICE_CONFIG = "/etc/botanist/config.json"
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
 # the most verbose, and fatal is the least.
-BOTANIST_LOG_LEVEL = "trace"
+BOTANIST_LOG_LEVEL = "debug"
 # Name of image manifest produced by the build.
 IMAGES_JSON = "images.json"
 
@@ -51,12 +51,12 @@ class TaskRequester:
     _use_cas = attr.ib(type=bool, default=False)
     _enable_sandboxing = attr.ib(type=bool, default=False)
 
-    def testrunner_request(self, shard, build_results):
-        """Returns a swarming.TaskRequest that uses `testrunner` to run tests.
+    def botanist_request(self, shard, build_results):
+        """Returns a swarming.TaskRequest that uses `botanist` or `testrunner`
+        to run tests.
 
-        It constructs the appropriate testrunner command to run and passes that
-        as the subcommand to TaskRequester.request() which creates the task
-        request.
+        It constructs the appropriate flags to run botanist or testrunner
+        and passes that to TaskRequester.request() which creates the task request.
 
         Args:
           shard (testsharder.Shard): Test shard.
@@ -95,10 +95,7 @@ class TaskRequester:
             indent=2,
         )
 
-        cmd = [
-            "./testrunner",
-            "-level",
-            "debug",
+        flags = [
             "-out-dir",
             # testrunner writes the out-dir directly to the task outputs dir,
             # so no need to add it to the expected outputs. In fact, the
@@ -117,13 +114,13 @@ class TaskRequester:
         # manifest will be present in the working directory.
         if self._use_cas:
             image_manifest = IMAGES_JSON
-            cmd.append("-prefetch-packages")
+            flags.append("-prefetch-packages")
 
         if self._use_runtests:
-            cmd.append("-use-runtests")
+            flags.append("-use-runtests")
 
         if "bringup" in build_results.set_metadata.product:
-            cmd.append("-use-serial")
+            flags.append("-use-serial")
 
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
@@ -145,7 +142,7 @@ class TaskRequester:
             and test_bot_cpu == "x64"
             and is_linux
         ):
-            cmd.extend(
+            flags.extend(
                 [
                     "-nsjail",
                     "./nsjail",
@@ -157,7 +154,7 @@ class TaskRequester:
                     ),
                 ]
             )
-        cmd.append(test_manifest)
+        flags.append(test_manifest)
 
         # If targeting emu we include a private key corresponding to an authorized
         # key already in the boot image; this is needed as we do not pave emu.
@@ -172,7 +169,7 @@ class TaskRequester:
         return self.request(
             shard,
             build_results,
-            cmd,
+            flags,
             task_input_tree,
             task_input_tools,
             image_manifest,
@@ -184,7 +181,7 @@ class TaskRequester:
         self,
         shard,
         build_results,
-        subcmd,
+        flags,
         task_input_tree,
         task_input_tools,
         image_manifest,
@@ -202,7 +199,8 @@ class TaskRequester:
         Args:
           shard (testsharder.Shard): Test shard.
           build_results (FuchsiaBuildResults): The Fuchsia build results to test.
-          subcmd (list(str)): The subcommand to run botanist with on the task.
+          flags (list(str)): The flags to run botanist or testrunner with on the
+            task.
           task_input_tree (api.cas_util.ArchiveTree): The tree into which the
             inputs for the task are linked or copied.
           task_input_tools (list(str)): A list of tools to add to the task
@@ -460,7 +458,10 @@ class TaskRequester:
                 )
             cmd.extend(["-config", config])
 
-        cmd.extend(subcmd)
+        else:
+            cmd.extend(["./testrunner", "-level", log_level])
+
+        cmd.extend(flags)
 
         outputs.extend(subcmd_outputs)
 
@@ -629,7 +630,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
             def create_request(shard):
                 with self.m.step.nest("shard %s" % shard.name):
-                    return task_requester.testrunner_request(shard, build_results)
+                    return task_requester.botanist_request(shard, build_results)
 
             futures.append(self.m.futures.spawn(create_request, shard))
 

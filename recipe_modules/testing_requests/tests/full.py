@@ -185,6 +185,24 @@ def RunSteps(
             pkg_repo="path/to/pkg/repo",
             image_overrides=image_overrides,
         ),
+        api.testsharder.Shard(
+            "NAME2",
+            tests=[
+                {
+                    "name": "TEST2",
+                    "label": "//path/to/test:test(//toolchain)",
+                    "os": "linux",
+                    "path": "/path/to/test",
+                }
+            ],
+            deps=["path/to/a/dep"],
+            dimensions={"device_type": device_type, "os": "Linux"},
+            netboot=not pave,
+            service_account="foo@bar.com",
+            timeout_secs=1800,
+            pkg_repo="path/to/pkg/repo",
+            image_overrides=image_overrides,
+        ),
     )
     task_requests = api.testing_requests.task_requests(
         build_results,
