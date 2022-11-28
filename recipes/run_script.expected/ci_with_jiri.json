@@ -475,7 +475,7 @@
   },
   {
     "cmd": [
-      "run-tests.sh",
+      "[START_DIR]/checkout/run-tests.sh",
       "--cipd-yaml-manifest",
       "[CLEANUP]/cipd_manifest_tmp_1"
     ],

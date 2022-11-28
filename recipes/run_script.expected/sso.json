@@ -235,7 +235,7 @@
   },
   {
     "cmd": [
-      "run-tests.py",
+      "[START_DIR]/checkout/run-tests.py",
       "-flag",
       "val"
     ],
@@ -256,7 +256,7 @@
   },
   {
     "cmd": [
-      "run-tests2.py",
+      "[START_DIR]/checkout/run-tests2.py",
       "-flag",
       "val",
       "--cipd-yaml-manifest",

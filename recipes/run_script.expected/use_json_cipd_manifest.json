@@ -613,7 +613,7 @@
   },
   {
     "cmd": [
-      "build-pkg.sh",
+      "[START_DIR]/checkout/build-pkg.sh",
       "--cipd-yaml-manifest",
       "[CLEANUP]/cipd_manifest_tmp_1"
     ],

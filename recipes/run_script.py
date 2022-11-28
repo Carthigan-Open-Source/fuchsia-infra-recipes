@@ -70,7 +70,8 @@ def RunSteps(api, props):
 
 
 def process_script(api, script_config, props, checkout_dir):
-    cmd = [script_config.script]
+    cmd = [checkout_dir.join(script_config.script)]
+
     cmd.extend(script_config.script_args)
 
     if script_config.upload_to_cipd:

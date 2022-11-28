@@ -362,7 +362,7 @@
   },
   {
     "cmd": [
-      "run-tests.sh"
+      "[START_DIR]/checkout/run-tests.sh"
     ],
     "cwd": "[START_DIR]/checkout",
     "name": "run run-tests.sh"

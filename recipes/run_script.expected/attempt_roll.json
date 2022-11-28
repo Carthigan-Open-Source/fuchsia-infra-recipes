@@ -362,7 +362,7 @@
   },
   {
     "cmd": [
-      "update.sh"
+      "[START_DIR]/checkout/update.sh"
     ],
     "cwd": "[START_DIR]/checkout",
     "name": "run update.sh"
