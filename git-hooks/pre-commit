@@ -29,7 +29,7 @@ base_ref="$(git merge-base "$main_ref" HEAD)"
 if command -v black > /dev/null; then
     black_output_path=$(mktemp)
     changed_files="$(git diff "$base_ref" --diff-filter=d --name-only -- "*.py")"
-    if ! echo "$changed_files" | xargs black --check 2> "$black_output_path"; then
+    if [ -n "$changed_files" ] && ! echo "$changed_files" | xargs black --check 2> "$black_output_path"; then
         >&2 echo "Files not properly formatted. Run 'black .' and then 'git add'."
         # Only print Black's output in case of failure; it's confusing to show
         # the "all good" output in case of success.
