@@ -136,7 +136,8 @@
     "infra_step": true,
     "name": "teardown remote execution.read bootstrap.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
     ]
   },
   {
@@ -168,7 +169,8 @@
     "infra_step": true,
     "name": "teardown remote execution.read rbe_metrics.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
     ]
   },
   {
@@ -200,7 +202,8 @@
     "infra_step": true,
     "name": "teardown remote execution.read reproxy.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
     ]
   },
   {
@@ -232,7 +235,8 @@
     "infra_step": true,
     "name": "teardown remote execution.read reproxy-gomaip.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.WARNING@@@"
     ]
   },
   {
@@ -264,7 +268,8 @@
     "infra_step": true,
     "name": "teardown remote execution.read reproxy_outerr.log",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
     ]
   },
   {
@@ -296,7 +301,8 @@
     "infra_step": true,
     "name": "teardown remote execution.read rewrapper.WARNING",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.WARNING@@@"
     ]
   },
   {
@@ -362,7 +368,8 @@
     "infra_step": true,
     "name": "teardown remote execution.read reproxy_2021-10-16_22_52_23.rrpl",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
     ]
   },
   {

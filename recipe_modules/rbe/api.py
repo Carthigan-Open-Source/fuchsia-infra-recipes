@@ -306,12 +306,8 @@ exec {wrapper} "$@"
                     # Not all builds use rbe, so it might not exist.
                     self.m.path.mock_add_paths(path)
                     if self.m.path.exists(path):
-                        self.m.file.read_text(
-                            "read {}".format(output),
-                            path,
-                            test_data="test log",
-                            include_log=False,
-                        )
+                        # Read the log so it shows up in Milo for debugging.
+                        self.m.file.read_text("read {}".format(output), path)
 
                 # reproxy also produces a log file of all the actions which
                 # it handles including more detailed debugging information
@@ -336,12 +332,8 @@ exec {wrapper} "$@"
                     self.m.path.mock_add_paths(p)
                     # Not all builds use rbe, so it might not exist.
                     if self.m.path.exists(p):
-                        self.m.file.read_text(
-                            "read {}".format(self.m.path.basename(p)),
-                            p,
-                            test_data="test log",
-                            include_log=False,
-                        )
+                        # Read the log so it shows up in Milo for debugging.
+                        self.m.file.read_text("read %s" % self.m.path.basename(p), p)
 
                 self._upload_metrics(working_dir=working_dir)
                 try:
