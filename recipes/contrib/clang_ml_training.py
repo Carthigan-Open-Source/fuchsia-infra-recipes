@@ -12,6 +12,7 @@ from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/docker",
@@ -20,7 +21,6 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/sso",
     "recipe_engine/buildbucket",
-    "recipe_engine/cas",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -605,7 +605,7 @@ def RunSteps(api, props):
         )
 
         # Upload the Clang binaries to CAS.
-        api.cas.archive("archive clang", clang_dir)
+        api.cas_util.upload(clang_dir, step_name="archive clang")
 
         # Use the just built Clang toolchain to build Fuchsia.
         api.build.clang_toolchain_dir = clang_dir
@@ -666,7 +666,7 @@ def RunSteps(api, props):
         )
 
         # Upload the corpus to CAS.
-        api.cas.archive("archive corpus", corpus_dir)
+        api.cas_util.upload(corpus_dir, step_name="archive corpus")
 
     with api.step.nest("trace"):
         vocab_dir = api.path["start_dir"].join("vocab")
@@ -690,7 +690,7 @@ def RunSteps(api, props):
             ],
         )
 
-        api.cas.archive("archive default trace", default_trace_dir)
+        api.cas_util.upload(default_trace_dir, step_name="archive default trace")
 
         docker_run(
             api,
@@ -704,7 +704,7 @@ def RunSteps(api, props):
             ],
         )
 
-        api.cas.archive("archive default vocab", vocab_dir)
+        api.cas_util.upload(vocab_dir, step_name="archive default vocab")
 
     with api.step.nest("warmstart"):
         # Train a behavioral cloning model based on the above trace, that mimics
@@ -723,7 +723,7 @@ def RunSteps(api, props):
             ],
         )
 
-        api.cas.archive("archive warmstart", warmstart_dir)
+        api.cas_util.upload(warmstart_dir, step_name="archive warmstart")
 
     with api.step.nest("train"):
         # Starting from the 'warmstart' model, train the optimized model.
@@ -755,7 +755,7 @@ def RunSteps(api, props):
             env={"TF_CPP_MIN_LOG_LEVEL": 2},
         )
 
-        api.cas.archive("archive model", model_dir)
+        api.cas_util.upload(model_dir, step_name="archive model")
 
     if api.buildbucket.builder_id.bucket == "prod":
         saved_policy_dir = model_dir.join("saved_policy")
@@ -819,7 +819,9 @@ def RunSteps(api, props):
                     inliner_model_dir.join("tensorflow", "xla_aot_runtime_src"),
                 )
 
-                api.cas.archive("archive aot model", inliner_model_dir)
+                api.cas_util.upload(
+                    inliner_model_dir, step_name="archive inliner model"
+                )
 
                 if api.buildbucket.builder_id.bucket == "prod":
                     api.cipd_util.upload_package(
@@ -833,8 +835,7 @@ def RunSteps(api, props):
         with api.context(
             env={"TF_CPP_MIN_LOG_LEVEL": 2},
         ):
-            output_dir = api.path["start_dir"].join("out")
-            api.file.ensure_directory("ensure out directory", output_dir)
+            performance_report = api.path["start_dir"].join("performance_report")
             docker_run(
                 api,
                 pyscript="compiler_opt/tools/generate_default_trace.py",
@@ -842,8 +843,7 @@ def RunSteps(api, props):
                 args=[
                     "--data_path=%s" % corpus_dir,
                     "--policy_path=%s" % model_dir.join("saved_policy"),
-                    "--output_performance_path=%s"
-                    % output_dir.join("performance_report"),
+                    "--output_performance_path=%s" % performance_report,
                     "--gin_files=%s"
                     % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
                     "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
@@ -852,7 +852,11 @@ def RunSteps(api, props):
                     "--sampling_rate=0.2",
                 ],
             )
-            api.cas.archive("archive performance report", output_dir)
+            api.cas_util.upload(
+                api.path["start_dir"],
+                [performance_report],
+                step_name="archive performance report",
+            )
 
         # Evaluate trained policy on Fuchsia.
 
@@ -1012,7 +1016,7 @@ def RunSteps(api, props):
             api.build.clang_toolchain_dir = clang_dir
 
             # Upload the Clang binaries to CAS.
-            api.cas.archive("archive clang", clang_dir)
+            api.cas_util.upload(clang_dir, step_name="archive clang")
 
         with api.step.nest("fuchsia"):
             corpus_dir = api.path["start_dir"].join("corpus")

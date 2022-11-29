@@ -6707,6 +6707,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/clang:."
     ],
@@ -11145,6 +11147,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/corpus:."
     ],
@@ -11248,6 +11252,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/default_trace:."
     ],
@@ -11314,6 +11320,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/vocab:."
     ],
@@ -11384,6 +11392,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/warmstart:."
     ],
@@ -11461,6 +11471,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/model:."
     ],
@@ -11730,6 +11742,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/inliner_model/linux-amd64:."
     ],
@@ -11746,7 +11760,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-amd64.archive aot model",
+    "name": "generate.linux-amd64.archive inliner model",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -11971,6 +11985,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/inliner_model/linux-arm64:."
     ],
@@ -11987,7 +12003,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-arm64.archive aot model",
+    "name": "generate.linux-arm64.archive inliner model",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -12212,6 +12228,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/inliner_model/mac-amd64:."
     ],
@@ -12228,7 +12246,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-amd64.archive aot model",
+    "name": "generate.mac-amd64.archive inliner model",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -12453,6 +12471,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/inliner_model/mac-arm64:."
     ],
@@ -12469,7 +12489,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-arm64.archive aot model",
+    "name": "generate.mac-arm64.archive inliner model",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -12694,6 +12714,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/inliner_model/windows-amd64:."
     ],
@@ -12710,7 +12732,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-amd64.archive aot model",
+    "name": "generate.windows-amd64.archive inliner model",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -12935,6 +12957,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/inliner_model/windows-arm64:."
     ],
@@ -12951,7 +12975,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-arm64.archive aot model",
+    "name": "generate.windows-arm64.archive inliner model",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
@@ -13080,39 +13104,6 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out"
-    ],
-    "env": {
-      "TF_CPP_MIN_LOG_LEVEL": "2"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.ensure out directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "docker",
       "run",
       "--mount",
@@ -13128,7 +13119,7 @@
       "/ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
       "--data_path=[START_DIR]/corpus",
       "--policy_path=[START_DIR]/model/saved_policy",
-      "--output_performance_path=[START_DIR]/out/performance_report",
+      "--output_performance_path=[START_DIR]/performance_report",
       "--gin_files=/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
       "--gin_bindings=clang_path='[START_DIR]/clang/bin/clang'",
       "--gin_bindings=llvm_size_path='[START_DIR]/clang/bin/llvm-size'",
@@ -13162,8 +13153,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
-      "[START_DIR]/out:."
+      "[START_DIR]:performance_report"
     ],
     "env": {
       "TF_CPP_MIN_LOG_LEVEL": "2"
@@ -14428,6 +14421,8 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-log-level",
+      "debug",
       "-paths",
       "[START_DIR]/clang:."
     ],
