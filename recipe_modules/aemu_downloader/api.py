@@ -53,6 +53,7 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
             "--",
             self._aemu_downloader_tool,
             "-find_bid",
+            "-aemu",
         ]
         step = self._run(step_name, args, **kwargs)
         return step
@@ -79,6 +80,7 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
             android_build_id,
             "-output",
             output_root,
+            "-aemu",
         ]
         step = self._run(step_name, args, **kwargs)
         return step

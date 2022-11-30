@@ -181,7 +181,8 @@
       "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
       "--",
       "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
-      "-find_bid"
+      "-find_bid",
+      "-aemu"
     ],
     "name": "check latest versions.get latest bid from Android build",
     "~followup_annotations": [
@@ -242,7 +243,8 @@
       "-bid",
       "1234567",
       "-output",
-      "[CLEANUP]/1234567"
+      "[CLEANUP]/1234567",
+      "-aemu"
     ],
     "name": "download AEMU artifacts and upload to CIPD.download bid: 1234567",
     "~followup_annotations": [

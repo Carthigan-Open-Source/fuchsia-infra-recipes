@@ -171,7 +171,8 @@
       "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
       "--",
       "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
-      "-find_bid"
+      "-find_bid",
+      "-aemu"
     ],
     "name": "find bid"
   },
@@ -188,7 +189,8 @@
       "-bid",
       "12345",
       "-output",
-      "[TMP_BASE]"
+      "[TMP_BASE]",
+      "-aemu"
     ],
     "name": "download"
   },
