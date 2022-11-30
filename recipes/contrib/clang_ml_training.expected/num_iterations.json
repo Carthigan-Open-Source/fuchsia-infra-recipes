@@ -13112,6 +13112,8 @@
       "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
       "--env",
       "PYTHONPATH=/ml-compiler-opt",
+      "--env",
+      "TF_CPP_MIN_LOG_LEVEL=2",
       "-w",
       "/ml-compiler-opt",
       "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
@@ -13125,9 +13127,6 @@
       "--gin_bindings=llvm_size_path='[START_DIR]/clang/bin/llvm-size'",
       "--sampling_rate=0.2"
     ],
-    "env": {
-      "TF_CPP_MIN_LOG_LEVEL": "2"
-    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13158,9 +13157,6 @@
       "-paths",
       "[START_DIR]:performance_report"
     ],
-    "env": {
-      "TF_CPP_MIN_LOG_LEVEL": "2"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -13182,1115 +13178,9 @@
   },
   {
     "cmd": [],
-    "name": "evaluate.checkout",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
-      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"fuchsia\", \"manifest_remote\": \"https://fuchsia.googlesource.com/fuchsia\", \"patches\": []}@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/fuchsia"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.ensure checkout dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "init",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-analytics-opt=false",
-      "-rewrite-sso-to-https=true",
-      "-cache",
-      "[CACHE]/git",
-      "-fetch-optional=",
-      "[START_DIR]/fuchsia"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.jiri init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "import",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-revision",
-      "h3ll0",
-      "fuchsia",
-      "https://fuchsia.googlesource.com/fuchsia"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.jiri import",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.write git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "update",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-autoupdate=false",
-      "-attempts=1",
-      "-gc=true",
-      "-run-hooks=false",
-      "-fetch-packages=false"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.jiri update",
-    "timeout": 2700,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.remove git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/package_overrides.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.read package overrides",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@package_overrides.json@\"\"@@@",
-      "@@@STEP_LOG_END@package_overrides.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "run-hooks",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-attempts=3",
-      "-hook-timeout=9"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[START_DIR]/fuchsia",
-      "INFRA_RECIPES": "1"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.jiri run-hooks",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.source-info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "snapshot",
-      "-vv",
-      "-time",
-      "-j=8",
-      "[CLEANUP]/jiri_snapshot.xml"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.jiri snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/jiri_snapshot.xml",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.read snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "check-clean",
-      "-vv",
-      "-time",
-      "-j=8"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.checkout.jiri check-clean",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.jiri project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
-      "package",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia/third_party/clang/${platform}"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.jiri package",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/integration/prebuilts\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/clang/${platform}\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"platforms\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"linux-amd64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"linux-arm64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"mac-amd64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"windows-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:f52666985d7011b539f26f54e09a5c89b62dad56\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "evaluate.llvm",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "evaluate.llvm.checkout",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/llvm-llvm-project"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "--remove-section",
-      "remote.origin"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.remove section",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://llvm.googlesource.com/llvm-project"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.git remote",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.set fetch.uriprotocols",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "evaluate.llvm.checkout.cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.write git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git/llvm.googlesource.com-llvm--project"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init",
-      "--bare"
-    ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.git init",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "remote.origin.url",
-      "https://llvm.googlesource.com/llvm-project"
-    ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.remote set-url",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.set fetch.uriprotocols",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "--replace-all",
-      "remote.origin.fetch",
-      "+refs/heads/*:refs/heads/*",
-      "\\+refs/heads/\\*:.*"
-    ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.replace fetch configs",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--prune",
-      "--tags",
-      "origin"
-    ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/llvm-llvm-project/.git/objects/info"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.makedirs object/info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/git/llvm.googlesource.com-llvm--project/objects\n",
-      "[START_DIR]/llvm-llvm-project/.git/objects/info/alternates"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.alternates",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/llvm.googlesource.com-llvm--project/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.cache.remove git cache guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--tags",
-      "origin"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "f52666985d7011b539f26f54e09a5c89b62dad56"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.git checkout",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.git rev-parse",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.git clean",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "evaluate.llvm.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.submodule.git submodule sync",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init",
-      "--jobs",
-      "4"
-    ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.checkout.submodule.git submodule update",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd",
-      "-ensure-file",
-      "fuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux cRfnTYaepVtGDfQL7T9Y-ma4NvFkOY_8Sxs16dzh4_UC\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.llvm.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"linux\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-cRfnTYaepVtGDfQL\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/linux\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"sdk\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/core/linux-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -14503,37 +13393,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
-      "-o",
-      "[CLEANUP]/fint_tmp_2/fint"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "evaluate.fuchsia.arm64.build.bootstrap fint",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_3\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_7"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -14690,9 +13556,9 @@
       "--bindmount",
       "[CACHE]",
       "--bindmount",
-      "[CLEANUP]/fint_artifacts_tmp_3",
+      "[CLEANUP]/fint_artifacts_tmp_1",
       "--bindmount_ro",
-      "[CLEANUP]/fint_tmp_2/fint",
+      "[CLEANUP]/fint_tmp_1/fint",
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_7",
       "--bindmount_ro",
@@ -14727,7 +13593,7 @@
       "XDG_STATE_HOME=/tmp",
       "--",
       "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
-      "[CLEANUP]/fint_tmp_2/fint",
+      "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
       "[START_DIR]/fuchsia/specs/clang-ml-training-arm64.fint.textproto",
@@ -14754,7 +13620,7 @@
       "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/arm64\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_3\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -14769,7 +13635,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/fint_artifacts_tmp_3/set_artifacts.json",
+      "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -14791,7 +13657,7 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_3/mock-gn-trace.json\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@    \"board\": \"boards/x64.gni\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@    \"optimize\": \"debug\",@@@",
@@ -15070,7 +13936,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_3\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_9"
     ],
     "env": {
@@ -15110,7 +13976,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/fint_tmp_2/fint",
+      "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
       "[START_DIR]/fuchsia/specs/clang-ml-training-arm64.fint.textproto",
@@ -15159,7 +14025,7 @@
       "@@@STEP_TEXT@run by `fint build`@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/arm64\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_3\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -16020,7 +14886,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/fint_artifacts_tmp_3/build_artifacts.json",
+      "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -16261,7 +15127,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_4\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_10"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -16418,9 +15284,9 @@
       "--bindmount",
       "[CACHE]",
       "--bindmount",
-      "[CLEANUP]/fint_artifacts_tmp_4",
+      "[CLEANUP]/fint_artifacts_tmp_2",
       "--bindmount_ro",
-      "[CLEANUP]/fint_tmp_2/fint",
+      "[CLEANUP]/fint_tmp_1/fint",
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_10",
       "--bindmount_ro",
@@ -16455,7 +15321,7 @@
       "XDG_STATE_HOME=/tmp",
       "--",
       "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
-      "[CLEANUP]/fint_tmp_2/fint",
+      "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
       "[START_DIR]/fuchsia/specs/clang-ml-training-x64.fint.textproto",
@@ -16482,7 +15348,7 @@
       "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/x64\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_4\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -16497,7 +15363,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/fint_artifacts_tmp_4/set_artifacts.json",
+      "[CLEANUP]/fint_artifacts_tmp_2/set_artifacts.json",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -16519,7 +15385,7 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_4/mock-gn-trace.json\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_2/mock-gn-trace.json\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@    \"board\": \"boards/x64.gni\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@    \"optimize\": \"debug\",@@@",
@@ -16798,7 +15664,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_4\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\ngoma_job_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\ngoma_job_count: 80\n",
       "[CLEANUP]/tmp_tmp_12"
     ],
     "env": {
@@ -16838,7 +15704,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/fint_tmp_2/fint",
+      "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
       "[START_DIR]/fuchsia/specs/clang-ml-training-x64.fint.textproto",
@@ -16887,7 +15753,7 @@
       "@@@STEP_TEXT@run by `fint build`@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/x64\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_4\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -17748,7 +16614,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/fint_artifacts_tmp_4/build_artifacts.json",
+      "[CLEANUP]/fint_artifacts_tmp_2/build_artifacts.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,

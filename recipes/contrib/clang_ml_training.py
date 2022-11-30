@@ -832,105 +832,35 @@ def RunSteps(api, props):
 
     with api.step.nest("evaluate"):
         # Evaluate trained policy on a corpus.
-        with api.context(
+        performance_report = api.path["start_dir"].join("performance_report")
+        docker_run(
+            api,
+            pyscript="compiler_opt/tools/generate_default_trace.py",
+            step_name="evaluate trained policy",
+            args=[
+                "--data_path=%s" % corpus_dir,
+                "--policy_path=%s" % model_dir.join("saved_policy"),
+                "--output_performance_path=%s" % performance_report,
+                "--gin_files=%s"
+                % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
+                "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
+                "--gin_bindings=llvm_size_path='%s'"
+                % clang_dir.join("bin", "llvm-size"),
+                "--sampling_rate=0.2",
+            ],
             env={"TF_CPP_MIN_LOG_LEVEL": 2},
-        ):
-            performance_report = api.path["start_dir"].join("performance_report")
-            docker_run(
-                api,
-                pyscript="compiler_opt/tools/generate_default_trace.py",
-                step_name="evaluate trained policy",
-                args=[
-                    "--data_path=%s" % corpus_dir,
-                    "--policy_path=%s" % model_dir.join("saved_policy"),
-                    "--output_performance_path=%s" % performance_report,
-                    "--gin_files=%s"
-                    % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
-                    "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
-                    "--gin_bindings=llvm_size_path='%s'"
-                    % clang_dir.join("bin", "llvm-size"),
-                    "--sampling_rate=0.2",
-                ],
-            )
-            api.cas_util.upload(
-                api.path["start_dir"],
-                [performance_report],
-                step_name="archive performance report",
-            )
+        )
+        api.cas_util.upload(
+            api.path["start_dir"],
+            [performance_report],
+            step_name="archive performance report",
+        )
 
         # Evaluate trained policy on Fuchsia.
 
         # TODO(phosek): This logic is largely the same as the one during the corpus
         # extraction, we should deduplicate it by extracting the code into a subroutine.
-        checkout = api.checkout.fuchsia_with_options(
-            build_input=build_pb2.Build.Input(
-                gitiles_commit=common_pb2.GitilesCommit(
-                    id=props.revision,
-                    project=props.project,
-                ),
-            ),
-            project=props.project,
-            manifest=props.manifest,
-            remote=props.remote,
-        )
-
-        with api.context(cwd=checkout.root_dir):
-            project_data = api.jiri.project(["fuchsia"]).json.output
-            assert len(project_data) == 1
-            revision = project_data[0]["revision"]
-
-            package_data = api.jiri.package(
-                ["fuchsia/third_party/clang/${platform}"],
-                test_data=[
-                    {
-                        "name": "fuchsia/third_party/clang/${platform}",
-                        "manifest": str(
-                            checkout.root_dir.join("integration", "prebuilts")
-                        ),
-                        "path": str(
-                            checkout.root_dir.join(
-                                "prebuilt", "third_party", "clang", "linux-x64"
-                            )
-                        ),
-                        "platforms": [
-                            "linux-amd64",
-                            "linux-arm64",
-                            "mac-amd64",
-                            "windows-amd64",
-                        ],
-                        "version": "git_revision:f52666985d7011b539f26f54e09a5c89b62dad56",
-                    }
-                ],
-            ).json.output
-            assert len(package_data) == 1
-            clang_version = package_data[0]["version"].split(":", 1)[1]
-
         with api.step.nest("llvm"):
-            llvm_project_dir, _ = api.git_checkout(
-                "https://llvm.googlesource.com/llvm-project",
-                revision=clang_version,
-            )
-
-            cipd_dir = api.path["start_dir"].join("cipd")
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
-            pkgs.add_package(
-                "fuchsia/third_party/sysroot/linux",
-                "cRfnTYaepVtGDfQL7T9Y-ma4NvFkOY_8Sxs16dzh4_UC",
-                "linux",
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/cmake/${platform}",
-                "integration",
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/ninja/${platform}",
-                "integration",
-            )
-            api.cipd.ensure(cipd_dir, pkgs)
-            sdk_dir = cipd_dir.join("sdk")
-            sysroot_dir = cipd_dir.join("linux")
-
             inliner_model_dir = api.path["start_dir"].join(
                 "inliner_model", "linux-amd64"
             )
@@ -960,14 +890,14 @@ def RunSteps(api, props):
                     "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
                     "-DCMAKE_SYSROOT=%s" % sysroot_dir,
                     "-C",
-                    llvm_project_dir.join(
+                    llvm_src_dir.join(
                         "clang",
                         "cmake",
                         "caches",
                         "Fuchsia-stage2.cmake",
                     ),
                     "-S",
-                    llvm_project_dir.join("llvm"),
+                    llvm_src_dir.join("llvm"),
                     "-B",
                     build_dir,
                 ],
