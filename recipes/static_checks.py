@@ -36,8 +36,7 @@ def RunSteps(api, props):
             checkout=checkout, fint_params_path=props.fint_params_path
         )
         with api.context(cwd=checkout.root_dir):
-            doc_checker_binary = props.doc_checker_binary or "doc-checker"
-            check_docs(api, build_results.tool(doc_checker_binary))
+            check_docs(api, build_results.tool("doc-checker"))
             check_gn_formatting(api, checkout, build_results.tool("gn"))
             check_licenses(
                 api, build_results.tool("check-licenses"), props.check_licenses_configs
@@ -257,11 +256,4 @@ def GenTests(api):
             stderr=api.raw_io.output_text("Encountered prohibited license types."),
             retcode=1,
         )
-    )
-
-    # TODO(fxbug.dev/114749): delete after soft transition
-    yield (
-        api.buildbucket_util.test("doc_checker_override", tryjob=True)
-        + props(doc_checker_binary="doc-checker-new")
-        + api.checkout.source_info(source_info)
     )
