@@ -4598,7 +4598,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/github-tensorflow-tensorflow"
+      "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4623,7 +4623,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4649,9 +4649,9 @@
       "remote",
       "add",
       "origin",
-      "https://github.com/tensorflow/tensorflow"
+      "https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4678,7 +4678,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4716,7 +4716,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4745,9 +4745,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/github.com-tensorflow-tensorflow"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4772,7 +4772,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4797,9 +4797,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://github.com/tensorflow/tensorflow"
+      "https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow"
     ],
-    "cwd": "[CACHE]/git/github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4826,7 +4826,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4855,7 +4855,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4883,7 +4883,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/github.com-tensorflow-tensorflow",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4913,9 +4913,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/github-tensorflow-tensorflow/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4942,10 +4942,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/github.com-tensorflow-tensorflow/objects\n",
-      "[START_DIR]/github-tensorflow-tensorflow/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow/objects\n",
+      "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4962,7 +4962,7 @@
     "name": "tensorflow.checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/github.com-tensorflow-tensorflow/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-tensorflow-tensorflow/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -4976,7 +4976,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -5002,7 +5002,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -5029,7 +5029,7 @@
       "-f",
       "d74d591e8f9e42be640dd93cfa0584914e25e98e"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -5055,7 +5055,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -5083,7 +5083,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -5116,7 +5116,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -5145,7 +5145,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/github-tensorflow-tensorflow",
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -5169,7 +5169,7 @@
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
       "-S",
-      "[START_DIR]/github-tensorflow-tensorflow/tensorflow/lite",
+      "[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow/tensorflow/lite",
       "-B",
       "[START_DIR]/tensorflow_build",
       "-G",
@@ -5189,8 +5189,8 @@
       "-DFlatbuffers_DIR:PATH=[START_DIR]/flatbuffers_install/lib/cmake/flatbuffers",
       "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_REPOSITORY=https://fuchsia.googlesource.com/third_party/github.com/petewarden/OouraFFT",
       "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_TAG=c6fd2dd6d21397baa6653139d31d84540d5449a2",
-      "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY=https://github.com/google/farmhash",
-      "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_TAG=0d859a811870d10f53a594927d0d0b97573ad06d",
+      "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY=https://fuchsia.googlesource.com/third_party/github.com/google/farmhash",
+      "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_TAG=f5996d61e7d7352c06cc0598b7ae98b6e1adc75a",
       "-DOVERRIDABLE_FETCH_CONTENT_USE_GIT=ON"
     ],
     "luci_context": {
@@ -6491,7 +6491,7 @@
       "-DFlatbuffers_DIR:PATH=[START_DIR]/flatbuffers_install/lib/cmake/flatbuffers",
       "-Dprotobuf_DIR:PATH=[START_DIR]/protobuf_install/lib/cmake/protobuf",
       "-Dtensorflow-lite_DIR:PATH=[START_DIR]/tensorflow_install/lib/cmake/tensorflow-lite",
-      "-DTENSORFLOW_SRC_DIR:PATH=[START_DIR]/github-tensorflow-tensorflow",
+      "-DTENSORFLOW_SRC_DIR:PATH=[START_DIR]/fuchsia-third_party-github.com-tensorflow-tensorflow",
       "-DLLVM_HAVE_TFLITE:BOOL=ON",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake"

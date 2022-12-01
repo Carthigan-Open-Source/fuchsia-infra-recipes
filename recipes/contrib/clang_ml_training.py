@@ -75,7 +75,7 @@ PROTOBUF_TAG = "c9869dc7803eb0a21d7e589c40ff4f9288cd34ae"
 
 # TODO: switch to our mirrors
 
-TENSORFLOW_REPOSITORY = "https://github.com/tensorflow/tensorflow"
+TENSORFLOW_REPOSITORY = "https://fuchsia.googlesource.com/third_party/github.com/tensorflow/tensorflow"
 TENSORFLOW_TAG = "d74d591e8f9e42be640dd93cfa0584914e25e98e"
 
 GEMMLOWP_REPOSITORY = "https://github.com/google/gemmlowp"
@@ -86,8 +86,8 @@ FFT_REPOSITORY = (
 )
 FFT_TAG = "c6fd2dd6d21397baa6653139d31d84540d5449a2"
 
-FARMHASH_REPOSITORY = "https://github.com/google/farmhash"
-FARMHASH_TAG = "0d859a811870d10f53a594927d0d0b97573ad06d"
+FARMHASH_REPOSITORY = "https://fuchsia.googlesource.com/third_party/github.com/google/farmhash"
+FARMHASH_TAG = "f5996d61e7d7352c06cc0598b7ae98b6e1adc75a"
 
 
 def docker_run(api, pyscript, args=None, env=None, **kwargs):
