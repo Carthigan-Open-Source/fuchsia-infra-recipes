@@ -4277,11 +4277,14 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython3",
       "-u",
-      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
-      "--link-json",
-      "{}"
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/fuchsia/out/not-default/gen/bazel_sdk",
+      "[CLEANUP]/bazel-sdk_tmp_1/sdk"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4296,7 +4299,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish bazel sdk.create links",
+    "name": "publish bazel sdk.materialize symlinks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4312,7 +4315,7 @@
       "-log-level",
       "debug",
       "-paths",
-      "[START_DIR]/fuchsia/out/not-default/gen/bazel_sdk:."
+      "[CLEANUP]/bazel-sdk_tmp_1/sdk:."
     ],
     "infra_step": true,
     "luci_context": {

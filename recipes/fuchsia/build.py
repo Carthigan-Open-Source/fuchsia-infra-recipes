@@ -35,6 +35,7 @@ DEPS = [
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -257,7 +258,7 @@ def run_build_steps(
                 checkout,
                 spec,
                 spec.build.assembly_artifacts_cipd_package,
-                tree,
+                tree.root,
                 cas_digests,
             )
 
@@ -265,14 +266,23 @@ def run_build_steps(
         with api.step.nest("publish bazel sdk") as presentation:
             # TODO(fxbug.dev/111162): Migrate to artifactory CIPD/CAS upload
             # manifests.
-            tree = api.cas_util.hardlink_tree(build_results.bazel_sdk_path)
-            tree.create_links("create links")
+            upload_dir = api.path.mkdtemp("bazel-sdk").join("sdk")
+            # TODO(crbug.com/1216363): The cas CLI breaks when it encounters
+            # symlinks that point outside the directory being uploaded.
+            api.file.copytree(
+                "materialize symlinks",
+                build_results.bazel_sdk_path,
+                upload_dir,
+                # Don't preserve symlinks, replace them with copies of their
+                # target files.
+                symlinks=False,
+            )
             publish_tree(
                 api,
                 checkout,
                 spec,
                 spec.build.bazel_sdk_cipd_package,
-                tree,
+                upload_dir,
                 cas_digests,
             )
 
@@ -459,7 +469,7 @@ def run_build_steps(
         )
 
 
-def publish_tree(api, checkout, spec, pkg_name, tree, cas_digests):
+def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests):
     # Upload to CIPD for releases, otherwise upload to CAS such that it
     # may be used by downstream presubmits.
     if spec.checkout.is_release_version:
@@ -473,13 +483,13 @@ def publish_tree(api, checkout, spec, pkg_name, tree, cas_digests):
         )
         api.cipd_util.upload_package(
             pkg_name=pkg_name,
-            pkg_root=tree.root,
+            pkg_root=root_dir,
             refs=[cipd_ref] if cipd_ref else None,
             metadata=[("version", str(checkout.release_version))],
             search_tag={"git_revision": checkout.integration_revision},
         )
     else:
-        cas_digest = api.cas_util.upload(tree.root)
+        cas_digest = api.cas_util.upload(root_dir)
         cas_digests[pkg_name] = cas_digest
 
 
