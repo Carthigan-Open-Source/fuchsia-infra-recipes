@@ -53,8 +53,6 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         cl_cached=False,
         skip=False,
         num_log_entries=1,
-        project="fuchsia",
-        bucket="try",
         # used for both buildbucket build id and swarming task id.
         fake_id=100,
         using_led=True,
@@ -63,6 +61,9 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         # of getting it programmatically.
         curr_time = 1337000000
         end_time = curr_time - age_seconds
+
+        full_name = name
+        project, bucket, name = full_name.split("/")
 
         orig_build = build_pb2.Build(id=fake_id, status=common_pb2.SUCCESS)
         orig_build.end_time.seconds = end_time
@@ -75,7 +76,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         cl.project = project
 
         result = self.m.buildbucket.simulated_search_results(
-            [orig_build], "get builders.{}.buildbucket.search".format(name)
+            [orig_build], "get builders.{}.buildbucket.search".format(full_name)
         )
 
         if skip or age_seconds > MAX_BUILD_AGE_SECONDS:
@@ -107,7 +108,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
         if recipe != "recipes" and not cl_cached:
             result += self.m.gitiles.log(
-                "get builders.{}.log {}".format(name, cl.project),
+                "get builders.{}.log {}".format(full_name, cl.project),
                 "A",
                 n=num_log_entries,
             )
