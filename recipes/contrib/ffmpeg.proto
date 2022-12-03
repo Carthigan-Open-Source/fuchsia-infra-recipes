@@ -26,6 +26,9 @@ message InputProperties {
     // TODO(olivernewman): Refactor the recipe to not use this field before
     // starting the build, so we can just retrieve it from fint params.
     string target = 2;
+
+    // The ffmpeg profile used for the build.
+    string profile = 3;
   }
 
   repeated Build builds = 3;

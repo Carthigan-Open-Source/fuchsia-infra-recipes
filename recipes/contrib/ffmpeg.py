@@ -62,7 +62,7 @@ def RunSteps(api, props):
                 shared_build_dir = build_results.build_dir.join(
                     "%s-novariant-shared" % build.target
                 )
-                lib_dir = pkg_dir.join("arch", build.target, "lib")
+                lib_dir = pkg_dir.join(build.profile, build.target, "lib")
                 api.file.ensure_directory("create lib dir", lib_dir)
                 api.file.copy(
                     "copy libffmpeg.so", shared_build_dir.join("libffmpeg.so"), lib_dir
@@ -191,10 +191,12 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/integration",
             builds=[
                 {
+                    "profile": "arch",
                     "target": "arm64",
                     "fint_params_path": "fint_params/ffmpeg-arm64.textproto",
                 },
                 {
+                    "profile": "arch",
                     "target": "x64",
                     "fint_params_path": "fint_params/ffmpeg-x64.textproto",
                 },
