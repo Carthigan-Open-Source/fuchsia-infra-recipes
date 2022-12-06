@@ -343,6 +343,10 @@ class TaskRequester:
                 )
                 cmd.extend(
                     [
+                        "-repo",
+                        self._api.artifacts.package_repo_url(),
+                        "-blobs",
+                        self._api.artifacts.package_blob_url(),
                         "-local-repo",
                         shard.pkg_repo,
                         "-download-manifest",
@@ -366,16 +370,6 @@ class TaskRequester:
                         ),
                     ]
                 )
-                # Testing on GCE does not yet support ephemerality.
-                if not is_gce_type:
-                    cmd.extend(
-                        [
-                            "-repo",
-                            self._api.artifacts.package_repo_url(),
-                            "-blobs",
-                            self._api.artifacts.package_blob_url(),
-                        ]
-                    )
                 outputs.append(self._api.testing_requests.SYSLOG_DIR)
 
                 if is_emu_type:
