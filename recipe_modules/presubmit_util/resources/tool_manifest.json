@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/cl-util/${platform}",
-  "version": "git_revision:31057bad835bbd84b0f35df8ccca602bb92e8ff2"
+  "version": "git_revision:50fc8be15de47310c830a47cc725566b648b5ee2"
 }
