@@ -26,10 +26,10 @@ _scopes = [
 
 
 class AEMUDownloaderAPI(recipe_api.RecipeApi):
-    """APIs for running aemu_downloader."""
+    """APIs for running android_downloader."""
 
-    def get_latest_build_id(self, step_name, **kwargs):
-        """Runs aemu_downloader tool to get the latest Android build ID
+    def get_latest_build_id(self, starnix, step_name, **kwargs):
+        """Runs android_downloader tool to get the latest Android build ID
         where all targets we use has been built successfully.
 
         We currently check for Android build targets:
@@ -51,15 +51,19 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
             "-act-as-service-account",
             _service_account,
             "--",
-            self._aemu_downloader_tool,
+            self._android_downloader_tool,
             "-find_bid",
-            "-aemu",
         ]
+        if starnix:
+            args += ["-starnix"]
+        else:
+            args += ["-aemu"]
+
         step = self._run(step_name, args, **kwargs)
         return step
 
-    def download(self, step_name, android_build_id, output_root, **kwargs):
-        """Runs aemu_downloader to download artifacts from a specified Android build ID.
+    def download(self, starnix, step_name, android_build_id, output_root, **kwargs):
+        """Runs android_downloader to download artifacts from a specified Android build ID.
 
         Args:
             step_name (str): Name of the step.
@@ -75,20 +79,24 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
             "-act-as-service-account",
             _service_account,
             "--",
-            self._aemu_downloader_tool,
+            self._android_downloader_tool,
             "-bid",
             android_build_id,
             "-output",
             output_root,
-            "-aemu",
         ]
+        if starnix:
+            args += ["-starnix"]
+        else:
+            args += ["-aemu"]
+
         step = self._run(step_name, args, **kwargs)
         return step
 
     @property
-    def _aemu_downloader_tool(self):
+    def _android_downloader_tool(self):
         return self.m.ensure_tool(
-            "aemu", self.resource("aemu_downloader/tool_manifest.json")
+            "aemu", self.resource("android_downloader/tool_manifest.json")
         )
 
     @property

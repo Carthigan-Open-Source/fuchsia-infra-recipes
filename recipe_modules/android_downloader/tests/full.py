@@ -3,16 +3,28 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/aemu_downloader",
+    "fuchsia/android_downloader",
     "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-    api.aemu_downloader.get_latest_build_id(
+    api.android_downloader.get_latest_build_id(
+        False,
         "find bid",
     )
-    api.aemu_downloader.download(
+    api.android_downloader.download(
+        False,
+        "download",
+        "12345",
+        api.path["tmp_base"],
+    )
+    api.android_downloader.get_latest_build_id(
+        True,
+        "find bid",
+    )
+    api.android_downloader.download(
+        True,
         "download",
         "12345",
         api.path["tmp_base"],

@@ -4,5 +4,6 @@
 
 DEPS = [
     "fuchsia/ensure_tool",
+    "recipe_engine/path",
     "recipe_engine/step",
 ]

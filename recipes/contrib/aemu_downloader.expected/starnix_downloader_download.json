@@ -1,11 +1,11 @@
 [
   {
     "cmd": [],
-    "name": "check latest versions"
+    "name": "check latest versions AEMU"
   },
   {
     "cmd": [],
-    "name": "check latest versions.ensure luci-auth",
+    "name": "check latest versions AEMU.ensure luci-auth",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -18,11 +18,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::aemu_downloader]/resources/luci_auth/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::android_downloader]/resources/luci_auth/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check latest versions.ensure luci-auth.read manifest",
+    "name": "check latest versions AEMU.ensure luci-auth.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -34,7 +34,7 @@
   },
   {
     "cmd": [],
-    "name": "check latest versions.ensure luci-auth.install path/to/luci-auth",
+    "name": "check latest versions AEMU.ensure luci-auth.install path/to/luci-auth",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -52,7 +52,7 @@
       "[START_DIR]/cipd_tool/path/to/luci-auth/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "check latest versions.ensure luci-auth.install path/to/luci-auth.ensure package directory",
+    "name": "check latest versions AEMU.ensure luci-auth.install path/to/luci-auth.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -71,7 +71,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check latest versions.ensure luci-auth.install path/to/luci-auth.ensure_installed",
+    "name": "check latest versions AEMU.ensure luci-auth.install path/to/luci-auth.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -89,7 +89,7 @@
   },
   {
     "cmd": [],
-    "name": "check latest versions.ensure aemu",
+    "name": "check latest versions AEMU.ensure aemu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -102,11 +102,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::aemu_downloader]/resources/aemu_downloader/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::android_downloader]/resources/android_downloader/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check latest versions.ensure aemu.read manifest",
+    "name": "check latest versions AEMU.ensure aemu.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
@@ -118,7 +118,7 @@
   },
   {
     "cmd": [],
-    "name": "check latest versions.ensure aemu.install path/to/aemu",
+    "name": "check latest versions AEMU.ensure aemu.install path/to/aemu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -136,7 +136,7 @@
       "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version"
     ],
     "infra_step": true,
-    "name": "check latest versions.ensure aemu.install path/to/aemu.ensure package directory",
+    "name": "check latest versions AEMU.ensure aemu.install path/to/aemu.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -155,7 +155,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check latest versions.ensure aemu.install path/to/aemu.ensure_installed",
+    "name": "check latest versions AEMU.ensure aemu.install path/to/aemu.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -184,7 +184,7 @@
       "-find_bid",
       "-aemu"
     ],
-    "name": "check latest versions.get latest bid from Android build",
+    "name": "check latest versions AEMU.get latest bid from Android build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -199,9 +199,53 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "check latest versions.cipd search fuchsia/third_party/android/aemu/release/linux-amd64 bid:1234567",
+    "name": "cipd search fuchsia/third_party/android/aemu/release/linux-amd64 bid:1234567",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/android/aemu/release/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check latest versions starnix"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/luci-auth/version%3Apinned-version/luci-auth",
+      "context",
+      "-scopes",
+      "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/androidbuild.internal",
+      "-act-as-service-account",
+      "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
+      "--",
+      "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
+      "-find_bid",
+      "-starnix"
+    ],
+    "name": "check latest versions starnix.get latest bid from Android build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia_internal/starnix/android-image-amd64",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd search fuchsia_internal/starnix/android-image-amd64 bid:1234567",
+    "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -210,10 +254,7 @@
   },
   {
     "cmd": [],
-    "name": "download AEMU artifacts and upload to CIPD",
-    "~followup_annotations": [
-      "@@@STEP_EXCEPTION@@@"
-    ]
+    "name": "download Starnix artifacts and upload to CIPD"
   },
   {
     "cmd": [
@@ -228,7 +269,7 @@
       "[CLEANUP]/1234567"
     ],
     "infra_step": true,
-    "name": "download AEMU artifacts and upload to CIPD.ensure download dir",
+    "name": "download Starnix artifacts and upload to CIPD.ensure download dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -247,9 +288,9 @@
       "1234567",
       "-output",
       "[CLEANUP]/1234567",
-      "-aemu"
+      "-starnix"
     ],
-    "name": "download AEMU artifacts and upload to CIPD.download bid: 1234567",
+    "name": "download Starnix artifacts and upload to CIPD.download starnix bid: 1234567",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -265,14 +306,50 @@
       "[CLEANUP]/1234567"
     ],
     "infra_step": true,
-    "name": "download AEMU artifacts and upload to CIPD.list downloaded targets",
+    "name": "download Starnix artifacts and upload to CIPD.list downloaded targets",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_aarch64@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_x64_internal@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_aarch64@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-mac_x64@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/starnix_x86_64-eng@@@",
       "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/starnix_x86_64-eng/starnix_x86_64-img-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/starnix_x86_64-eng\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download Starnix artifacts and upload to CIPD.unzip starnix_x86_64-img-1234567.zip",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/1234567/starnix_x86_64-eng/starnix_x86_64-img-1234567.zip"
+    ],
+    "infra_step": true,
+    "name": "download Starnix artifacts and upload to CIPD.remove image zip file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -283,21 +360,56 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/1234567/emulator-linux_aarch64"
+      "[CLEANUP]/1234567/starnix_x86_64-eng/bin"
     ],
     "infra_step": true,
-    "name": "download AEMU artifacts and upload to CIPD.list target in emulator-linux_aarch64",
+    "name": "download Starnix artifacts and upload to CIPD.list binaries",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_aarch64/invalid_file.json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/emulator-linux_aarch64/sdk-repo-linux-emulator-1234567.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/1234567/starnix_x86_64-eng/bin/adb@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
-    "failure": {
-      "humanReason": "Invalid file invalid_file.json. Expected a .zip file"
-    },
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/1234567/starnix_x86_64-eng/bin/adb"
+    ],
+    "name": "download Starnix artifacts and upload to CIPD.make adb executable",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia_internal/starnix/android-image-amd64\", \"root\": \"[CLEANUP]/1234567/starnix_x86_64-eng\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download Starnix artifacts and upload to CIPD.create fuchsia_internal/starnix/android-image-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia_internal/starnix/android-image-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia_internal/starnix/android-image-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]
