@@ -2727,37 +2727,6 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "0.20191018.0.1",
-      "[CLEANUP]/sdk_id"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload core.write sdk_id",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@sdk_id@0.20191018.0.1@@@",
-      "@@@STEP_LOG_END@sdk_id@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
@@ -2767,7 +2736,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/sdk_id",
+      "0.20191018.0.1",
       "gs://fuchsia/development/LATEST_LINUX"
     ],
     "infra_step": true,

@@ -636,16 +636,13 @@ def upload_core(
             name="upload jiri.snapshot",
         )
 
-        if update_refs:
-            # Record the sdk_id of the most recently uploaded archive for downstream
-            # autorollers.
-            sdk_id_path = api.path["cleanup"].join("sdk_id")
-            api.file.write_text("write sdk_id", sdk_id_path, sdk_id)
+        # Record the sdk_id of the most recently uploaded archive for downstream
+        # autorollers.
         for update_ref in update_refs:
             upper_update_ref = update_ref.upper()
             api.gsutil.upload(
                 bucket=gcs_archive_bucket,
-                src=sdk_id_path,
+                src=api.raw_io.input(sdk_id),
                 dst="development/%s_%s" % (upper_update_ref, api.platform.name.upper()),
                 link_name=upper_update_ref,
                 name="upload %s sdk_id" % update_ref,
