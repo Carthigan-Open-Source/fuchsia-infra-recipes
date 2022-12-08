@@ -69,6 +69,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         extra_properties=None,
         set_swarming_parent_run_id=True,
         hide_in_gerrit=True,
+        include_sub_invs=True,
     ):
         """Launches builds with buildbucket or led.
 
@@ -84,6 +85,8 @@ class SubbuildApi(recipe_api.RecipeApi):
           set_swarming_parent_run_id (bool): Whether to set swarming parent run
             ID on buildbucket builds.
           hide_in_gerrit (bool): Hide buildbucket subbuilds in the Gerrit UI.
+          include_sub_invs (bool): Whether the parent should inherit ResultDB
+            test results from the child builds.
 
         Returns:
           launched_builds (dict): The launched_builds is a map from builder name
@@ -111,6 +114,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 properties,
                 set_swarming_parent_run_id=set_swarming_parent_run_id,
                 hide_in_gerrit=hide_in_gerrit,
+                include_sub_invs=include_sub_invs,
             )
         for builder, build in builds.items():
             presentation.links[builder] = build.url
@@ -160,8 +164,9 @@ class SubbuildApi(recipe_api.RecipeApi):
         self,
         builder_names,
         properties,
-        set_swarming_parent_run_id=True,
-        hide_in_gerrit=True,
+        set_swarming_parent_run_id,
+        hide_in_gerrit,
+        include_sub_invs,
     ):
         reqs = []
         swarming_parent_run_id = (
@@ -182,7 +187,9 @@ class SubbuildApi(recipe_api.RecipeApi):
             )
 
         def schedule():
-            return self.m.buildbucket.schedule(reqs, step_name="schedule")
+            return self.m.buildbucket.schedule(
+                reqs, step_name="schedule", include_sub_invs=include_sub_invs
+            )
 
         # TODO(crbug.com/1254455): Stop retrying when the bb tool does its own
         # internal retries for all transient failures.

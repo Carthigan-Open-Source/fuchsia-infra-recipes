@@ -457,6 +457,10 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 # Present tryjobs in Gerrit since they are effectively
                 # top-level builds.
                 hide_in_gerrit=False,
+                # Recipe testing launches a large number of builds and they all
+                # show up in Gerrit, so it's not necessary to aggregate all
+                # their test results into the parent build.
+                include_sub_invs=False,
             )
         with self.m.step.nest("collect builds"):
             results = self.m.subbuild.collect(
