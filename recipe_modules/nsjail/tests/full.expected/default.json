@@ -215,6 +215,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version/nsjail",
+      "--forward_signals",
       "--disable_clone_newipc",
       "--disable_clone_newuts",
       "--disable_clone_newcgroup",

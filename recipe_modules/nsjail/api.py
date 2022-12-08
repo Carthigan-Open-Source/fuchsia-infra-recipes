@@ -36,6 +36,9 @@ class NsjailCmdBuilder:
         """
         cmd = [
             self._bin_path,
+            # nsjail should forward signals sent by the recipe to the subprocess
+            # so the subprocess can clean up gracefully when the step times out.
+            "--forward_signals",
             # Disable some of the lesser used namespaces.
             "--disable_clone_newipc",
             "--disable_clone_newuts",
