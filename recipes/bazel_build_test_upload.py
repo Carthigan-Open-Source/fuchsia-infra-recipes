@@ -80,6 +80,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/swarming_retry",
+    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -87,6 +88,7 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/proto",
     "recipe_engine/raw_io",
+    "recipe_engine/resultdb",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
@@ -345,13 +347,40 @@ def create_task_requests(api, test_manifest, testing_pool):
             step_name="upload files for %s" % test_group.name,
         )
 
-        request = api.swarming.task_request().with_name(test_group.name)
+        # TODO(fxbug.dev/106189): Pass `include=True` to `wrap()` so it creates
+        # a sub-invocation for each task. This will require granting the task
+        # service account permission to create new ResultDB invocations.
+        cmd = api.resultdb.wrap(list(test_group.command))
+
+        request = (
+            api.swarming.task_request()
+            .with_name(test_group.name)
+            # TODO(fxbug.dev/106189): Set service account using a property
+            # instead of hardcoding.
+            .with_service_account(
+                "artifact-readers@fuchsia-infra.iam.gserviceaccount.com"
+            )
+            .with_resultdb()
+        )
         request = request.with_slice(
             0,
             request[0]
-            .with_command(list(test_group.command))
+            .with_command(cmd)
             .with_relative_cwd(test_group.exec_dir)
             .with_cas_input_root(cas_digest)
+            .with_cipd_ensure_file(
+                api.cipd.EnsureFile()
+                # TODO(fxbug.dev/106189): Pin these tools instead of using
+                # "latest".
+                .add_package(
+                    "infra/tools/rdb/${platform}", "latest", subdir="luci-tools"
+                ).add_package(
+                    "infra/tools/luci-auth/${platform}", "latest", subdir="luci-tools"
+                )
+            )
+            # The command constructed by `api.resultdb.wrap()` assumes that
+            # `rdb` is on $PATH.
+            .with_env_prefixes(PATH=["luci-tools"])
             .with_dimensions(pool=testing_pool, **test_group.scheduling_dimensions)
             .with_execution_timeout_secs(test_group.timeout_secs)
             .with_io_timeout_secs(5 * 60)
