@@ -73,6 +73,28 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "shard NAME.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/nsjail\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "shard NAME.ensure jiri",
     "~followup_annotations": [
@@ -505,9 +527,9 @@
       "@@@STEP_LOG_LINE@requests@                \"version\": \"latest\"@@@",
       "@@@STEP_LOG_LINE@requests@              }, @@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/nsjail\", @@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\", @@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"build_id:8840659429159557552\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              }, @@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/third_party/edk2\", @@@",
@@ -687,9 +709,9 @@
       "@@@STEP_LOG_LINE@requests@                \"version\": \"latest\"@@@",
       "@@@STEP_LOG_LINE@requests@              }, @@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
-      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"infra/3pp/tools/nsjail/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@requests@                \"package_name\": \"path/to/nsjail\", @@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\", @@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"build_id:8840659429159557552\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@requests@              }@@@",
       "@@@STEP_LOG_LINE@requests@            ]@@@",
       "@@@STEP_LOG_LINE@requests@          }, @@@",

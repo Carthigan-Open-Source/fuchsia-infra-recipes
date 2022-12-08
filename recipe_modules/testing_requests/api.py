@@ -21,7 +21,6 @@ IMAGES_JSON = "images.json"
 _PRIVATE_KEY_PATH = "private_key"
 
 GCSPROXY_CIPD_REVISION = "git_revision:9f8534bc114000de0b4e3a85738bcb0e7af06109"
-NSJAIL_CIPD_REVISION = "build_id:8840659429159557552"
 
 
 @attr.s
@@ -272,8 +271,8 @@ class TaskRequester:
         if is_linux and not is_gce_type and test_bot_cpu == "x64":
             if self._enable_sandboxing:
                 ensure_file.add_package(
-                    "infra/3pp/tools/nsjail/${platform}",
-                    NSJAIL_CIPD_REVISION,
+                    self._api.nsjail.tool_metadata.path,
+                    self._api.nsjail.tool_metadata.version,
                     subdir=relative_cwd,
                 )
             dimensions["kvm"] = "1"

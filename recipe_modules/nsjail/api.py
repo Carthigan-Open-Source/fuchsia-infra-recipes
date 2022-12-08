@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from functools import cached_property
+
 from recipe_engine import recipe_api
 
 
@@ -226,6 +228,12 @@ class NsjailApi(recipe_api.RecipeApi):
         super().__init__(*args, **kwargs)
         # Cache repeated calls to `_which()`.
         self._which_cache = {}
+
+    @cached_property
+    def tool_metadata(self):
+        return self.m.ensure_tool.get_tool_metadata(
+            "nsjail", self.resource("nsjail/tool_manifest.json")
+        )
 
     @property
     def _nsjail_tool(self):

@@ -1,9 +1,5 @@
 [
   {
-    "cmd": [],
-    "name": "ensure nsjail"
-  },
-  {
     "cmd": [
       "vpython3",
       "-u",
@@ -15,15 +11,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure nsjail.read manifest",
+    "name": "read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/nsjail\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
       "@@@STEP_LOG_END@tool_manifest.json@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure nsjail"
   },
   {
     "cmd": [],

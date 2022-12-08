@@ -7,6 +7,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/emu",
     "fuchsia/gce",
+    "fuchsia/nsjail",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/file",

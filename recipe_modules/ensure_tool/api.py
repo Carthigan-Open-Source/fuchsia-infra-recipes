@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import functools
+
 from recipe_engine import recipe_api
 
 from PB.infra.tool_metadata import ToolMetadata
@@ -18,14 +20,15 @@ class EnsureToolApi(recipe_api.RecipeApi):
     def initialize(self):
         self._lock = self.m.futures.make_bounded_semaphore()
 
+    @functools.lru_cache(maxsize=None)
     def get_tool_metadata(self, tool_name, manifest_path):
         """
         Read a tool manifest and return its path and version.
 
         Args:
             tool_name (str): Name of tool to pass to test data.
-            manifest (Path): Path to tool manifest jsonpb which can be parsed
-              into a ToolMetadata proto message.
+            manifest_path (Path): Path to tool manifest jsonpb which can be
+                parsed into a ToolMetadata proto message.
 
         Returns:
             ToolMetadata: Tool metadata from manifest.

@@ -11,6 +11,7 @@ DEPS = [
 
 
 def RunSteps(api):
+    assert api.nsjail.tool_metadata
     api.nsjail.sandboxed_step(
         "sandboxed step",
         ["/bin/bash"],
