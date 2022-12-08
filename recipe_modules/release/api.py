@@ -315,14 +315,15 @@ class ReleaseApi(recipe_api.RecipeApi):
         """
         with self.m.context(cwd=repo_path):
             tags = self.m.git.describe(step_name="ref to release version", commit=ref)
-            if not tags:
-                return None
-            tag = tags[0]
+        if not tags:
+            return None
+        tag = tags[0]
+
         try:
-            release_version = ReleaseVersion.from_string(tag.replace("releases/", ""))
+            return ReleaseVersion.from_string(tag.replace("releases/", ""))
         except AssertionError:
-            raise self.m.step.StepFailure("Tag %s is not a release version" % tag)
-        return release_version
+            # Tag is not a release version.
+            return None
 
     def get_branches(self, repo_path, remotes=False):
         """Get release branches.

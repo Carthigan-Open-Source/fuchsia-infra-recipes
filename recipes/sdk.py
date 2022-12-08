@@ -996,11 +996,3 @@ def GenTests(api):
         + properties()
         + ci_subbuilds_infra_failure
     )
-    yield (
-        api.buildbucket_util.test("release_ci_image_failure", status="failure")
-        + properties(
-            is_release_version=True,
-            companion_images=companion_images,
-            ref_settings=ref_settings,
-        )
-    )

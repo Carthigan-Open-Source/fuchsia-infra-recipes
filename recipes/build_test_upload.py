@@ -81,6 +81,7 @@ DEPS = [
     "fuchsia/fxt",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/release",
     "fuchsia/swarming_retry",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -169,6 +170,15 @@ def RunSteps(api, props):
     env = api.context.env
     for env_var in xdg_env_vars:
         env[env_var] = env.get("TMPDIR", str(api.path["cleanup"]))
+
+    # Make the release version available to the build process via an environment
+    # variable. Repos that use Bazel should pass the release version via a
+    # `--config` flag instead of an env var.
+    if release_version := api.release.ref_to_release_version(
+        ref="HEAD", repo_path=checkout_dir
+    ):
+        env["RELEASE_VERSION"] = release_version
+
     with api.context(cwd=checkout_dir, env=env):
         run_command("download extra dependencies", props.download_command)
 
@@ -404,6 +414,7 @@ def GenTests(api):
                 }
             ],
         )
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
         + api.step_data(
             "cipd upload fuchsia/tools/foo.generate cipd manifest",
             stdout=cipd_manifest_data(

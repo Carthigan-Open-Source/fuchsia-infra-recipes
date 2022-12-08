@@ -518,11 +518,36 @@
   },
   {
     "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ref to release version",
+    "timeout": 60.0
+  },
+  {
+    "cmd": [
       "[CLEANUP]/checkout_tmp_1/scripts/download_deps.sh"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
       "HOME": "[CLEANUP]",
+      "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
       "XDG_DATA_HOME": "[CLEANUP]",
@@ -554,6 +579,7 @@
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
       "HOME": "[CLEANUP]",
+      "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
       "XDG_DATA_HOME": "[CLEANUP]",
@@ -585,6 +611,7 @@
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
       "HOME": "[CLEANUP]",
+      "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
       "XDG_DATA_HOME": "[CLEANUP]",
@@ -643,6 +670,7 @@
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
       "HOME": "[CLEANUP]",
+      "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
       "XDG_DATA_HOME": "[CLEANUP]",
@@ -686,6 +714,7 @@
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
       "HOME": "[CLEANUP]",
+      "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
       "XDG_DATA_HOME": "[CLEANUP]",
@@ -732,6 +761,7 @@
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
       "HOME": "[CLEANUP]",
+      "RELEASE_VERSION": "0.20191018.0.1",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
       "XDG_DATA_HOME": "[CLEANUP]",

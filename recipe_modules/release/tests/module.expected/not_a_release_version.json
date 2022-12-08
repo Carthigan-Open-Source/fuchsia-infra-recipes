@@ -126,7 +126,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Tag not_a_release_version is not a release version"
+      "humanReason": "not a release version"
     },
     "name": "$result"
   }
