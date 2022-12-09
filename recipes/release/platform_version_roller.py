@@ -64,7 +64,7 @@ def RunSteps(api, props):
             "fuchsia",
             "build/config/fuchsia/platform_version.json",
         ).decode()
-        current_platform_version = json.loads(file_content)["current_fuchsia_api_level"]
+        current_platform_version = json.loads(file_content)["in_development_api_level"]
         if current_platform_version == target_platform_version:
             api.step.empty("nothing to roll", step_text="platform version up-to-date")
             return api.auto_roller.nothing_to_roll()
@@ -138,14 +138,14 @@ def GenTests(api):
         nesting="resolve target platform version",
     ) + api.auto_roller.success() + api.gitiles.fetch(
         "resolve current platform version.fetch",
-        '{"current_fuchsia_api_level": 2}',
+        '{"in_development_api_level": 2}',
     ) + default_props
 
     yield api.status_check.test("nothing_to_roll") + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
-        "resolve current platform version.fetch", '{"current_fuchsia_api_level": 2}'
+        "resolve current platform version.fetch", '{"in_development_api_level": 2}'
     ) + default_props
 
     yield api.status_check.test(
@@ -155,5 +155,5 @@ def GenTests(api):
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
         "resolve current platform version.fetch",
-        '{"current_fuchsia_api_level": 5}',
+        '{"in_development_api_level": 5}',
     ) + default_props
