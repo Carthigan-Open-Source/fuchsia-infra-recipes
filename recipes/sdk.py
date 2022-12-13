@@ -637,16 +637,24 @@ def upload_core(
         )
 
         # Record the sdk_id of the most recently uploaded archive for downstream
-        # autorollers.
-        for update_ref in update_refs:
-            upper_update_ref = update_ref.upper()
-            api.gsutil.upload(
-                bucket=gcs_archive_bucket,
-                src=api.raw_io.input(sdk_id),
-                dst="development/%s_%s" % (upper_update_ref, api.platform.name.upper()),
-                link_name=upper_update_ref,
-                name="upload %s sdk_id" % update_ref,
-            )
+        # autorollers, except for the experimental SDK.
+        # TODO(fxbug.dev/117322): Delete this check for the name when the
+        # experimental SDK is deprecated or the update ref files are split
+        # out per version. This check prevents users of the core SDK from
+        # attempting to get the wrong version if the experimental SDK builds
+        # but the core SDK does not.
+        # Experimental SDK users access it via CIPD and don't use this file.
+        if sdk_name != "experimental":
+            for update_ref in update_refs:
+                upper_update_ref = update_ref.upper()
+                api.gsutil.upload(
+                    bucket=gcs_archive_bucket,
+                    src=api.raw_io.input(sdk_id),
+                    dst="development/%s_%s"
+                    % (upper_update_ref, api.platform.name.upper()),
+                    link_name=upper_update_ref,
+                    name="upload %s sdk_id" % update_ref,
+                )
 
         # Upload to CIPD for releases, otherwise upload to CAS such that it may
         # be used by downstream presubmits.
