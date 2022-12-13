@@ -151,15 +151,3 @@ def GenTests(api):
             collect_step="collect builds",
         )
     )
-
-    yield (
-        api.buildbucket_util.test("collect_fails_on_first_attempt")
-        + properties()
-        + api.step_data("collect builds.collect.wait", retcode=1)
-        + api.subbuild.child_build_steps(
-            builds=[ci_subbuild1, ci_subbuild2],
-            launch_step="launch builds",
-            collect_step="collect builds",
-            collect_attempt=2,
-        )
-    )

@@ -186,20 +186,9 @@ class SubbuildApi(recipe_api.RecipeApi):
                 )
             )
 
-        def schedule():
-            return self.m.buildbucket.schedule(
-                reqs, step_name="schedule", include_sub_invs=include_sub_invs
-            )
-
-        # TODO(crbug.com/1254455): Stop retrying when the bb tool does its own
-        # internal retries for all transient failures.
-        #
-        # We shouldn't retry if we're scheduling multiple builds, because some
-        # of the builds might have successfully been scheduled on the first
-        # attempt even if others failed, and we don't want to launch multiple
-        # copies of each.
-        max_attempts = 1 if len(reqs) > 1 else 3
-        scheduled_builds = self.m.utils.retry(schedule, max_attempts=max_attempts)
+        scheduled_builds = self.m.buildbucket.schedule(
+            reqs, step_name="schedule", include_sub_invs=include_sub_invs
+        )
 
         builds = {}
         for build in scheduled_builds:
@@ -271,18 +260,13 @@ class SubbuildApi(recipe_api.RecipeApi):
             {"infra.swarming.task_id", "summary_markdown"}
         ).union(extra_fields)
 
-        def collect():
-            return self.m.buildbucket.collect_builds(
-                [int(build_id) for build_id in build_ids],
-                interval=20,  # Lower from default of 60 b/c we're impatient.
-                timeout=COLLECT_TIMEOUT,
-                step_name="collect",
-                fields=bb_fields,
-            )
-
-        # TODO(crbug.com/1254455): Stop retrying when the bb tool does its own
-        # internal retries for all transient failures.
-        builds = self.m.utils.retry(collect, max_attempts=3)
+        builds = self.m.buildbucket.collect_builds(
+            [int(build_id) for build_id in build_ids],
+            interval=20,  # Lower from default of 60 b/c we're impatient.
+            timeout=COLLECT_TIMEOUT,
+            step_name="collect",
+            fields=bb_fields,
+        )
 
         failed_builds = [b for b in builds.values() if b.status != common_pb2.SUCCESS]
         if failed_builds:
