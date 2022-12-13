@@ -171,6 +171,8 @@ class NsjailCmdBuilder:
             "expr",
             "file",
             "find",
+            # Some built-in Git commands are separate from the main Git binary.
+            "git-upload-pack",
             "grep",
             "gzip",
             "head",
