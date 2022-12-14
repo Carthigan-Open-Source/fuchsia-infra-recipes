@@ -42,7 +42,7 @@ def RunSteps(api, repo, dry_run):
             stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
 
-    json_path = salt_path.join("starlark", "packer-source-image.json")
+    json_path = salt_path.join("starlark", "packer", "packer-source-image.json")
 
     source_image = api.file.read_json(
         name="load packer source image json", source=json_path

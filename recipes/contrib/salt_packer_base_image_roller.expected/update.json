@@ -642,7 +642,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia-infra-salt/starlark/packer-source-image.json",
+      "[START_DIR]/fuchsia-infra-salt/starlark/packer/packer-source-image.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -826,7 +826,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\n    \"bar\": {\n        \"image\": \"new\", \n        \"project\": \"foo\"\n    }\n}",
-      "[START_DIR]/fuchsia-infra-salt/starlark/packer-source-image.json"
+      "[START_DIR]/fuchsia-infra-salt/starlark/packer/packer-source-image.json"
     ],
     "infra_step": true,
     "luci_context": {
