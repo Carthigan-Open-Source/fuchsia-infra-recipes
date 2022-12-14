@@ -483,7 +483,9 @@ def run_tests(
     # Run host tests. These are just the compile-only "ui" tests for
     # fuchsia targets.
 
-    test_toolchain = api.resource("test_toolchain.py")
+    test_toolchain_script = rust_dir.join(
+        "src", "ci", "docker", "scripts", "fuchsia-test-runner.py"
+    )
 
     for target, target_arch, host_arch in [
         ("aarch64-fuchsia", "arm64", "arm"),
@@ -498,7 +500,7 @@ def run_tests(
             api.python3(
                 "start test environment",
                 [
-                    test_toolchain,
+                    test_toolchain_script,
                     "start",
                     "--rust",
                     pkg_dir,
@@ -566,7 +568,7 @@ def run_tests(
 
             extra_test_flags += [
                 "--remote-test-client",
-                str(api.resource("test_toolchain.py")),
+                str(test_toolchain_script),
             ]
         else:
             cmd += ["--run=never"]
@@ -599,7 +601,7 @@ def run_tests(
                 api.python3(
                     "stop test environment",
                     [
-                        test_toolchain,
+                        test_toolchain_script,
                         "stop",
                     ],
                 )
