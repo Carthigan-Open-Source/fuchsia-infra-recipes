@@ -410,6 +410,34 @@
     ]
   },
   {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "{\"data\": [], \"install_mode\": \"copy\", \"package\": \"fuchsia_internal/starnix/android-image-debug-symbols-amd64\", \"root\": \"[CLEANUP]/1234567/starnix_x86_64-eng/.build-id\"}",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "bid:1234567",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download Starnix artifacts and upload to CIPD.create fuchsia_internal/starnix/android-image-debug-symbols-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia_internal/starnix/android-image-debug-symbols-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/fuchsia_internal/starnix/android-image-debug-symbols-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

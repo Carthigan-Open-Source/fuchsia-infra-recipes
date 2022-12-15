@@ -37,6 +37,7 @@ AEMU_TARGET_TO_CIPD_PLATFORM = {
 
 STARNIX_TARGET_TO_CIPD_PLATFORM = {
     "starnix_x86_64-eng": "android-image-amd64",
+    "starnix_x86_64-eng-symbols": "android-image-debug-symbols-amd64",
 }
 
 
@@ -50,6 +51,10 @@ def get_bid(api, starnix):
             step_test_data=lambda: api.raw_io.test_api.stream_output_text("1234567"),
         )
         bid = step.stdout.strip()
+
+        if starnix:
+            return bid
+
         error_msg = None
         if not bid:
             error_msg = "did not find any build id to download"
@@ -156,6 +161,15 @@ def download_starnix(api, bid):
             image_name = "starnix_x86_64-img-%s.zip" % bid
             image_zip = "%s/%s" % (target, image_name)
 
+            cipd_symbols_platform = STARNIX_TARGET_TO_CIPD_PLATFORM[
+                target_name + "-symbols"
+            ]
+            cipd_symbols_pkg_dest = "%s/%s" % (
+                STARNIX_CIPD_PKG_ROOT,
+                cipd_symbols_platform,
+            )
+            symbols = target.join(".build-id")
+
             api.archive.extract(
                 step_name="unzip %s" % image_name,
                 archive_file=image_zip,
@@ -184,9 +198,21 @@ def download_starnix(api, bid):
                     tags={"bid": bid},
                 )
 
+                symbols_pkg_def = api.cipd.PackageDefinition(
+                    package_name=cipd_symbols_pkg_dest,
+                    package_root=symbols,
+                    install_mode="copy",
+                )
+                pkg_def.add_dir(symbols)
+                api.cipd.create_from_pkg(
+                    pkg_def=symbols_pkg_def,
+                    refs=["latest"],
+                    tags={"bid": bid},
+                )
+
         return RawResult(
             status=common.SUCCESS,
-            summary_markdown="Uploaded bid:%s" % bid,
+            summary_markdown="Uploaded bid:%s for Starnix" % bid,
         )
 
 
@@ -227,6 +253,11 @@ def RunSteps(api):
         download_aemu(api, aemu_bid, AEMU_TARGET_TO_CIPD_PLATFORM)
 
     starnix_bid = get_bid(api, True)
+    if not starnix_bid:
+        return RawResult(
+            status=common.SUCCESS,
+            summary_markdown="Uploaded bid:%s for AEMU" % aemu_bid,
+        )
 
     starnix_instances = api.cipd.search(
         package_name=STARNIX_DEFAULT_PKG_TO_SEARCH,
@@ -237,6 +268,12 @@ def RunSteps(api):
 
     if do_starnix_download:
         download_starnix(api, starnix_bid)
+
+    return RawResult(
+        status=common.SUCCESS,
+        summary_markdown="Uploaded bid:%s for AEMU %s for Starnix"
+        % (aemu_bid, starnix_bid),
+    )
 
 
 def GenTests(api):
@@ -268,7 +305,7 @@ def GenTests(api):
         api.status_check.test("starnix_downloader_download")
         + api.step_data(
             "cipd search fuchsia_internal/starnix/android-image-amd64 bid:1234567",
-            api.cipd.example_search(AEMU_DEFAULT_PKG_TO_SEARCH, []),
+            api.cipd.example_search(STARNIX_DEFAULT_PKG_TO_SEARCH, []),
         )
         + api.step_data(
             "download Starnix artifacts and upload to CIPD.list downloaded targets",
@@ -302,6 +339,13 @@ def GenTests(api):
         api.status_check.test("android_downloader_empty_bid", status="infra_failure")
         + api.step_data(
             "check latest versions AEMU.get latest bid from Android build",
+            stdout=api.raw_io.output_text(""),
+        )
+    )
+    yield (
+        api.status_check.test("starnix_downloader_empty_bid")
+        + api.step_data(
+            "check latest versions starnix.get latest bid from Android build",
             stdout=api.raw_io.output_text(""),
         )
     )
