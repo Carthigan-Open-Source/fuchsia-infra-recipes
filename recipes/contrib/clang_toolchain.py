@@ -131,7 +131,7 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             # undefined symbols will be flagged as errors. Namely, gz_intmax is
             # undefined in zlib. For now, we can disable this error to replicate
             # the previous builder state.
-            + ["-DCMAKE_LINKER_FLAGS=-Wl,--undefined-version"]
+            + ["-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version"]
             + [slashes(api, option.format(**arguments)) for option in options]
             + [src_dir],
         )
