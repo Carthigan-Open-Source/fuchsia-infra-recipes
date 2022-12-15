@@ -2017,6 +2017,7 @@
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
       "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_LINKER_FLAGS=-Wl,--undefined-version",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
       "-DCMAKE_INSTALL_PREFIX=",

@@ -126,8 +126,12 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [cipd_dir.join("bin", "cmake")]
-            + ["-DCMAKE_BUILD_TYPE=Release"]
+            [cipd_dir.join("bin", "cmake")] + ["-DCMAKE_BUILD_TYPE=Release"]
+            # TODO(fxbug.dev/117101): As of https://reviews.llvm.org/D135402,
+            # undefined symbols will be flagged as errors. Namely, gz_intmax is
+            # undefined in zlib. For now, we can disable this error to replicate
+            # the previous builder state.
+            + ["-DCMAKE_LINKER_FLAGS=-Wl,--undefined-version"]
             + [slashes(api, option.format(**arguments)) for option in options]
             + [src_dir],
         )
