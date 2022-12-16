@@ -317,13 +317,31 @@
     "cmd": [
       "vpython3",
       "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/1234567-build-id"
+    ],
+    "infra_step": true,
+    "name": "download Starnix artifacts and upload to CIPD.ensure symbol dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
       "{\"archive_file\": \"[CLEANUP]/1234567/starnix_x86_64-eng/starnix_x86_64-img-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/starnix_x86_64-eng\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
-    "name": "download Starnix artifacts and upload to CIPD.unzip starnix_x86_64-img-1234567.zip",
+    "name": "download Starnix artifacts and upload to CIPD.unzip [CLEANUP]/1234567/starnix_x86_64-eng/starnix_x86_64-img-1234567.zip to [CLEANUP]/1234567/starnix_x86_64-eng",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
@@ -348,6 +366,45 @@
     ],
     "infra_step": true,
     "name": "download Starnix artifacts and upload to CIPD.remove image zip file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/1234567/starnix_x86_64-eng/build-id.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567-build-id\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "download Starnix artifacts and upload to CIPD.unzip [CLEANUP]/1234567/starnix_x86_64-eng/build-id.zip to [CLEANUP]/1234567-build-id",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/1234567/starnix_x86_64-eng/build-id.zip"
+    ],
+    "infra_step": true,
+    "name": "download Starnix artifacts and upload to CIPD.remove symbol zip file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -414,7 +471,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [], \"install_mode\": \"copy\", \"package\": \"fuchsia_internal/starnix/android-image-debug-symbols-amd64\", \"root\": \"[CLEANUP]/1234567/starnix_x86_64-eng/.build-id\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia_internal/starnix/android-image-debug-symbols-amd64\", \"root\": \"[CLEANUP]/1234567-build-id\"}",
       "-hash-algo",
       "sha256",
       "-ref",

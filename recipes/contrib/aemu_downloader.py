@@ -168,14 +168,23 @@ def download_starnix(api, bid):
                 STARNIX_CIPD_PKG_ROOT,
                 cipd_symbols_platform,
             )
-            symbols = target.join(".build-id")
+            symbol_zip = target.join("build-id.zip")
+            symbol_dir = api.path["cleanup"].join("%s-build-id" % bid)
+            api.file.ensure_directory("ensure symbol dir", symbol_dir)
 
             api.archive.extract(
-                step_name="unzip %s" % image_name,
+                step_name="unzip %s to %s" % (image_zip, target),
                 archive_file=image_zip,
                 output=target,
             )
             api.file.remove("remove image zip file", image_zip)
+
+            api.archive.extract(
+                step_name="unzip %s to %s" % (symbol_zip, symbol_dir),
+                archive_file=symbol_zip,
+                output=symbol_dir,
+            )
+            api.file.remove("remove symbol zip file", symbol_zip)
 
             bin_dir = target.join("bin")
             for bin_target in api.file.listdir(
@@ -185,6 +194,7 @@ def download_starnix(api, bid):
                     "make %s executable" % api.path.basename(bin_target),
                     ["chmod", "+x", bin_target],
                 )
+
             if not api.buildbucket_util.is_tryjob:
                 pkg_def = api.cipd.PackageDefinition(
                     package_name=cipd_pkg_dest,
@@ -200,10 +210,10 @@ def download_starnix(api, bid):
 
                 symbols_pkg_def = api.cipd.PackageDefinition(
                     package_name=cipd_symbols_pkg_dest,
-                    package_root=symbols,
+                    package_root=symbol_dir,
                     install_mode="copy",
                 )
-                pkg_def.add_dir(symbols)
+                symbols_pkg_def.add_dir(symbol_dir)
                 api.cipd.create_from_pkg(
                     pkg_def=symbols_pkg_def,
                     refs=["latest"],
@@ -211,8 +221,7 @@ def download_starnix(api, bid):
                 )
 
         return RawResult(
-            status=common.SUCCESS,
-            summary_markdown="Uploaded bid:%s for Starnix" % bid,
+            status=common.SUCCESS, summary_markdown="Uploaded bid:%s for Starnix" % bid
         )
 
 
