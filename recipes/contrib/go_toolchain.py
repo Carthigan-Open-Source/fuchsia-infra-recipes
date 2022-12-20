@@ -82,6 +82,18 @@ def RunSteps(api, platform):
         for dirname in POSTBUILD_CLEAN_DIRS:
             api.file.rmtree(dirname, go_dir.join(dirname))
 
+    # The builders cross-compile for arm64, which results in the bin/go binary
+    # being x86 with the actual arm binary at bin/linux_arm64/go.
+    # Modify the output to ensure that bin/go is the appropriate binary.
+    if cipd_os == "linux" and cipd_cpu == "arm64":
+        with api.step.nest("post-build linux-arm64 modifications"):
+            api.file.move(
+                "move bin/linux-arm64/go to bin/go",
+                go_dir.join("bin/linux_arm64/go"),
+                go_dir.join("bin/go"),
+            )
+            api.file.rmtree("remove bin/linux_arm64/", go_dir.join("bin/linux_arm64"))
+
     if api.buildbucket_util.is_tryjob:
         return
 
@@ -101,11 +113,23 @@ def RunSteps(api, platform):
 
 def GenTests(api):
     properties = {
-        "platform": "linux-amd64",
         "checkout.project": "integration",
         "checkout.manifest": "third_party/go",
         "checkout.remote": "https://fuchsia.googlesource.com/third_party/go",
     }
+    amd64 = {
+        "platform": "linux-amd64",
+    }
+    arm64 = {
+        "platform": "linux-arm64",
+    }
 
-    yield api.buildbucket_util.test("cq", tryjob=True) + api.properties(**properties)
-    yield api.buildbucket_util.test("ci", tryjob=False) + api.properties(**properties)
+    yield api.buildbucket_util.test("cq-amd64", tryjob=True) + api.properties(
+        **properties
+    ) + api.properties(**amd64)
+    yield api.buildbucket_util.test("ci-amd64", tryjob=False) + api.properties(
+        **properties
+    ) + api.properties(**amd64)
+    yield api.buildbucket_util.test("cq-arm64", tryjob=True) + api.properties(
+        **properties
+    ) + api.properties(**arm64)
