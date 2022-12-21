@@ -237,14 +237,14 @@ def generate_env(args):
             )
             + (" -fuse-ld=lld" if "apple" not in target else "")
             # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
-            + " -Wl,--undefined-version"
+            + (" -Wl,--undefined-version" if "apple" not in target else "")
         )
         env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
             ["-Clink-arg=--target=%s" % target, "-Clink-arg=--sysroot=%s" % sysroot]
             + (["-Clink-arg=-fuse-ld=lld"] if "apple" not in target else [])
             # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
-            + ["-Clink-arg=-Wl,--undefined-version"]
+            + (["-Clink-arg=-Wl,--undefined-version"] if "apple" not in target else [])
         )
         # This flag is unstable; see https://fxbug.dev/108610 for details.
         env["CARGOFLAGS"] = "-Ztarget-applies-to-host"
