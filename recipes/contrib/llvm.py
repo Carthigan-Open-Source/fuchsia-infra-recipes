@@ -68,6 +68,7 @@ DEFAULT_COMPONENTS = [
     "LLVMRemarks",
     "LLVMSupport",
     "LLVMSymbolize",
+    "LLVMTargetParser",
     "LLVMTextAPI",
     "LLVMX86Desc",
     "LLVMX86Disassembler",
