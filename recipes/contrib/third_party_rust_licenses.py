@@ -25,7 +25,6 @@ def RunSteps(api):
         "verify licenses",
         cmd=[
             api.path["start_dir"].join("scripts", "rust", "check_rust_licenses.py"),
-            "--verify",
             "--directory",
             api.path["start_dir"].join("third_party", "rust_crates", "vendor"),
         ],

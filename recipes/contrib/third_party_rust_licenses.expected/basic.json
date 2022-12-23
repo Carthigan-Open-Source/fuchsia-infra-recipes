@@ -167,7 +167,6 @@
   {
     "cmd": [
       "[START_DIR]/scripts/rust/check_rust_licenses.py",
-      "--verify",
       "--directory",
       "[START_DIR]/third_party/rust_crates/vendor"
     ],
