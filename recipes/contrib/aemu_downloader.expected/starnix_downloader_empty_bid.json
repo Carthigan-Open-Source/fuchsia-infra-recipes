@@ -184,7 +184,7 @@
       "-find_bid",
       "-aemu"
     ],
-    "name": "check latest versions AEMU.get latest bid from Android build",
+    "name": "check latest versions AEMU.get latest bid from Android build for AEMU",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -229,7 +229,7 @@
       "-find_bid",
       "-starnix"
     ],
-    "name": "check latest versions starnix.get latest bid from Android build",
+    "name": "check latest versions starnix.get latest bid from Android build for starnix",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

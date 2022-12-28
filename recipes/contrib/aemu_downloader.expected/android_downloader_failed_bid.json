@@ -187,7 +187,7 @@
       "-find_bid",
       "-aemu"
     ],
-    "name": "check latest versions AEMU.get latest bid from Android build",
+    "name": "check latest versions AEMU.get latest bid from Android build for AEMU",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_FAILURE@@@"
@@ -196,7 +196,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('check latest versions AEMU.get latest bid from Android build') (retcode: 1)"
+      "humanReason": "Step('check latest versions AEMU.get latest bid from Android build for AEMU') (retcode: 1)"
     },
     "name": "$result"
   }
