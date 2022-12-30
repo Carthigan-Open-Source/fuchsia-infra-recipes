@@ -1686,6 +1686,7 @@
       "--enable-targets=all",
       "--enable-gold",
       "--disable-sim",
+      "--disable-gprofng",
       "--enable-tui",
       "--with-libgmp-prefix=[START_DIR]/libs",
       "--with-libgmp-libtype=static",

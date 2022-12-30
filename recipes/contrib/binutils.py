@@ -314,6 +314,8 @@ exec %s --embed "$@"
                             "--enable-gold",
                             # Within reason.
                             "--disable-sim",
+                            # Not ready for prime time.
+                            "--disable-gprofng",
                             # Explicitly enable things so the build fails if
                             # autodetection doesn't find needed libraries.
                             "--enable-tui",
