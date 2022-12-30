@@ -37,6 +37,13 @@ BINUTILS_REF = "refs/heads/master"
 GCC_GIT = "https://gnu.googlesource.com/gcc"
 GCC_REF = "refs/heads/releases/gcc-12"
 
+GCC_PREREQS = {
+    "gmp": "6.2.1",
+    "mpfr": "4.1.0",
+    "mpc": "1.2.1",
+    "isl": "0.24",
+}
+
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
@@ -74,6 +81,15 @@ def RunSteps(api, props):
         repo=GCC_GIT, path=gcc_dir, step_name="gcc", fallback_ref=GCC_REF
     )
     gcc_pkgversion = "%s %s" % (GCC_GIT, gcc_revision)
+
+    with api.step.nest("ensure source prerequisites"):
+        with api.context(infra_steps=True):
+            source_pkgs = api.cipd.EnsureFile()
+            for name, version in GCC_PREREQS.items():
+                source_pkgs.add_package(
+                    f"fuchsia/third_party/source/{name}", f"version:{version}", name
+                )
+            api.cipd.ensure(gcc_dir, source_pkgs)
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
@@ -114,13 +130,6 @@ def RunSteps(api, props):
             api.step("/usr/bin/ld -v", ["/usr/bin/ld", "-v"])
         else:  # pragma: no cover
             assert False, "what platform?"
-
-        with api.context(cwd=gcc_dir):
-            # download GCC dependencies: GMP, ISL, MPC and MPFR libraries
-            api.step(
-                "download prerequisites",
-                [gcc_dir.join("contrib", "download_prerequisites")],
-            )
 
         staging_dir = api.path["start_dir"].join("staging")
         pkg_name = "gcc-%s" % api.platform.name.replace("mac", "darwin")
