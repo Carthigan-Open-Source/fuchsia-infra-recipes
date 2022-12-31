@@ -44,6 +44,10 @@ GCC_PREREQS = {
     "isl": "0.24",
 }
 
+BINUTILS_PREREQS = {
+    pkg: version for pkg, version in GCC_PREREQS.items() if pkg in ["gmp", "mpfr"]
+}
+
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
@@ -84,12 +88,16 @@ def RunSteps(api, props):
 
     with api.step.nest("ensure source prerequisites"):
         with api.context(infra_steps=True):
-            source_pkgs = api.cipd.EnsureFile()
-            for name, version in GCC_PREREQS.items():
-                source_pkgs.add_package(
-                    f"fuchsia/third_party/source/{name}", f"version:{version}", name
-                )
-            api.cipd.ensure(gcc_dir, source_pkgs)
+            for source_dir, prereqs in [
+                (gcc_dir, GCC_PREREQS),
+                (binutils_dir, BINUTILS_PREREQS),
+            ]:
+                source_pkgs = api.cipd.EnsureFile()
+                for name, version in prereqs.items():
+                    source_pkgs.add_package(
+                        f"fuchsia/third_party/source/{name}", f"version:{version}", name
+                    )
+                    api.cipd.ensure(source_dir, source_pkgs)
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
@@ -232,6 +240,9 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                     "--target=%s-elf" % target,
                     # Fuchsia uses .init/.fini arrays
                     "--enable-initfini-array",
+                    # Good defaults for the tools.
+                    "--enable-deterministic-archives",
+                    "--enable-textrel-check=error",
                     # Zircon uses gold for userspace build
                     "--enable-gold",
                     # Enable plugins and threading for Gold.  This also happens
