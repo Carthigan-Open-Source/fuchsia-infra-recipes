@@ -319,11 +319,8 @@ exec %s --embed "$@"
                             # Explicitly enable things so the build fails if
                             # autodetection doesn't find needed libraries.
                             "--enable-tui",
-                            "--with-libgmp-prefix=%s" % lib_install_dir,
-                            "--with-libgmp-libtype=static",
-                            "--with-mpfr",
-                            "--with-libmpfr-prefix=%s" % lib_install_dir,
-                            "--with-libmpfr-libtype=static",
+                            "--with-gmp=%s" % lib_install_dir,
+                            "--with-mpfr=%s" % lib_install_dir,
                             "--with-expat",
                             "--with-libexpat-prefix=%s" % lib_install_dir,
                             "--with-libexpat-type=static",
