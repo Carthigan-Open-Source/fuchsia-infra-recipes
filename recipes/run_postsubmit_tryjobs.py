@@ -30,6 +30,7 @@ def RunSteps(api, props):
         rpt_builds = api.subbuild.launch(
             builder_names=rpt_builder_names,
             presentation=presentation,
+            hide_in_gerrit=False,
             set_swarming_parent_run_id=False,
         )
 
