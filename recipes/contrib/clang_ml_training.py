@@ -80,7 +80,7 @@ TENSORFLOW_REPOSITORY = (
 )
 TENSORFLOW_TAG = "d74d591e8f9e42be640dd93cfa0584914e25e98e"
 
-GEMMLOWP_REPOSITORY = "https://github.com/google/gemmlowp"
+GEMMLOWP_REPOSITORY = "https://fuchsia.googlesource.com/third_party/github.com/google/gemmlowp"
 GEMMLOWP_TAG = "08e4bb339e34017a0835269d4a37c4ea04d15a69"
 
 FFT_REPOSITORY = (
@@ -466,6 +466,8 @@ def RunSteps(api, props):
                 % neon2sse_install_dir.join("lib", "cmake", "NEON_2_SSE"),
                 "-DFlatbuffers_DIR:PATH=%s"
                 % flatbuffers_install_dir.join("lib", "cmake", "flatbuffers"),
+                "-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_REPOSITORY=%s" % GEMMLOWP_REPOSITORY,
+                "-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_TAG=%s" % GEMMLOWP_TAG,
                 "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_REPOSITORY=%s" % FFT_REPOSITORY,
                 "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_TAG=%s" % FFT_TAG,
                 "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY=%s"

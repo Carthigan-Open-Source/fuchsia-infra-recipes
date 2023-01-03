@@ -5187,6 +5187,8 @@
       "-DEigen3_DIR:PATH=[START_DIR]/eigen_install/share/eigen3/cmake",
       "-DNEON_2_SSE_DIR:PATH=[START_DIR]/neon2sse_install/lib/cmake/NEON_2_SSE",
       "-DFlatbuffers_DIR:PATH=[START_DIR]/flatbuffers_install/lib/cmake/flatbuffers",
+      "-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_REPOSITORY=https://fuchsia.googlesource.com/third_party/github.com/google/gemmlowp",
+      "-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_TAG=08e4bb339e34017a0835269d4a37c4ea04d15a69",
       "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_REPOSITORY=https://fuchsia.googlesource.com/third_party/github.com/petewarden/OouraFFT",
       "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_TAG=c6fd2dd6d21397baa6653139d31d84540d5449a2",
       "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY=https://fuchsia.googlesource.com/third_party/github.com/google/farmhash",
