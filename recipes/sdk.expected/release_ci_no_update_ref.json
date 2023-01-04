@@ -2820,6 +2820,8 @@
       "jiri_snapshot:0.20191018.0.1",
       "-metadata",
       "version:0.20191018.0.1",
+      "-verification-timeout",
+      "10m",
       "-json-output",
       "/path/to/tmp/json"
     ],

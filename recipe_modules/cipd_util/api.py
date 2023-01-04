@@ -173,6 +173,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         add_version_file=True,
         name=None,
         step_name="cipd",
+        verification_timeout=None,
     ):
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
@@ -198,6 +199,8 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             name (str or None): Logical name of the package. Defaults to
                 second-to-last part of pkg_name.
             step_name (str): Name of the step.
+            verification_timeout(str or None): Passed through to
+                self.m.cipd.register().
 
         Returns:
             The CIPDApi.Pin instance_id.
@@ -281,6 +284,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 refs=refs,
                 tags=tags,
                 metadata=final_metadata,
+                verification_timeout=verification_timeout,
             )
             presentation.properties.update(cipd_pin._asdict())
             if search_tag:

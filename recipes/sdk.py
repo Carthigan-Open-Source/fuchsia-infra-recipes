@@ -666,6 +666,9 @@ def upload_core(
                 repository=None,
                 refs=update_refs,
                 metadata=cipd_metadata,
+                # The default timeout (5 mins) is sometime not sufficient. See
+                # crbug.com/1404130 for more details.
+                verification_timeout="10m",
             )
             return None
         return api.cas_util.upload(sdk_dir)
