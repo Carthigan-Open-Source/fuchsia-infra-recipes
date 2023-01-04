@@ -107,6 +107,7 @@ def RunSteps(api, props):
             manifest=props.jiri_manifest,
             remote=props.remote,
             project=props.jiri_project,
+            attributes=props.jiri_attributes,
         )
         with api.context(cwd=checkout_dir):
             git_revision = api.git.rev_parse(

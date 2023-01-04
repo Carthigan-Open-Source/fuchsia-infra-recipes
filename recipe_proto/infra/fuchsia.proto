@@ -45,7 +45,7 @@ message Fuchsia {
 
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
-    // Jiri <package> atttribute values indicating additional packages to fetch
+    // Jiri <package> attribute values indicating additional packages to fetch
     // from the input manifest. By default, packages with attribute tags are
     // skipped unless one or more of the attribute values are specified here.
     repeated string attributes = 1;
