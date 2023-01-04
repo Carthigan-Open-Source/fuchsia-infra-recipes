@@ -3132,8 +3132,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/check-licenses",
-      "-output_license_file=false",
-      "-config_file=config1.json,config2.json"
+      "-output_license_file=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {

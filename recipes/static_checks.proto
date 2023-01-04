@@ -13,9 +13,6 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 2;
 
-  // Config file paths to pass to check-licenses, relative to checkout root.
-  repeated string check_licenses_configs = 3;
-
   // Spec path to pass to fint.
   string fint_params_path = 4;
 }

@@ -38,9 +38,7 @@ def RunSteps(api, props):
         with api.context(cwd=checkout.root_dir):
             check_docs(api, build_results.tool("doc-checker"))
             check_gn_formatting(api, checkout, build_results.tool("gn"))
-            check_licenses(
-                api, build_results.tool("check-licenses"), props.check_licenses_configs
-            )
+            check_licenses(api, build_results.tool("check-licenses"))
 
 
 def check_docs(api, doc_checker_tool):
@@ -138,13 +136,11 @@ def check_gn_formatting(api, checkout, gn_tool):
                 api.reported_step.upload("gn_format_dry_run", format_step)
 
 
-def check_licenses(api, check_licenses_tool, check_licenses_configs):
+def check_licenses(api, check_licenses_tool):
     """Check the validity of licenses.
 
     Args:
         check_licenses_tool (Path): Path to gn tool.
-        check_licenses_configs (seq(str)): See corresponding recipe property
-          docstring.
 
     Raises:
         StepFailure: One or more errors found in licenses.
@@ -153,10 +149,6 @@ def check_licenses(api, check_licenses_tool, check_licenses_configs):
         check_licenses_tool,
         "-output_license_file=false",
     ]
-    if check_licenses_configs:
-        check_licenses_command.append(
-            "-config_file=%s" % ",".join(check_licenses_configs)
-        )
 
     step = api.step(
         "check licenses",
@@ -206,7 +198,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("default_ci", tryjob=False)
-        + props(check_licenses_configs=["config1.json", "config2.json"])
+        + props()
         + api.checkout.source_info(source_info)
     )
 
