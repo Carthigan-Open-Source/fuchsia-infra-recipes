@@ -167,8 +167,12 @@ def RunSteps(api, props):
             found_packages = []
             for package in package_info:
                 # Only record latest or non-latest packages depending on
-                # `latest_packages`.
-                is_latest_manifest = package["manifest"].endswith("_latest")
+                # `latest_packages`. This is a hacky but probably-safe heuristic
+                # based on the inclusion of certain keywords in the manifest
+                # filename.
+                is_latest_manifest = package["manifest"].endswith("_latest") or package[
+                    "manifest"
+                ].endswith("_canary")
                 if (props.latest_packages and is_latest_manifest) or (
                     not props.latest_packages and not is_latest_manifest
                 ):
