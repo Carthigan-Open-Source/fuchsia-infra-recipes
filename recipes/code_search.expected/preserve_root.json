@@ -904,6 +904,129 @@
     "timeout": 600.0
   },
   {
+    "cmd": [],
+    "name": "dedupe gitmodules entries"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--name-only",
+      "--null",
+      "--file",
+      ".gitmodules",
+      "--get-regexp",
+      "submodule.*path"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "dedupe gitmodules entries.get submodule configs",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--null",
+      "--file",
+      ".gitmodules",
+      "--get-regexp",
+      "submodule.a.*"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "dedupe gitmodules entries.get section config for submodule.a",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--file",
+      ".gitmodules",
+      "--remove-section",
+      "submodule.a"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "dedupe gitmodules entries.remove section submodule.a",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--file",
+      ".gitmodules",
+      "--add",
+      "submodule.a.path",
+      "path"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "dedupe gitmodules entries.adding variable submodule.a.path path",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--file",
+      ".gitmodules",
+      "--add",
+      "submodule.a.url",
+      "url"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "dedupe gitmodules entries.adding variable submodule.a.url url",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--file",
+      ".gitmodules",
+      "--add",
+      "submodule.a.name",
+      "name"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "dedupe gitmodules entries.adding variable submodule.a.name name",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--file",
+      ".gitmodules",
+      "--add",
+      "submodule.a.ignore",
+      "all"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "dedupe gitmodules entries.adding variable submodule.a.ignore all",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "diff",
