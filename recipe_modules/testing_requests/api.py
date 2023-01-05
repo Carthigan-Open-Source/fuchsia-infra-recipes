@@ -474,7 +474,7 @@ class TaskRequester:
             env_name="%s-%s"
             % (shard.device_type or shard.os, build_results.set_metadata.target_arch),
             task_name=shard.name,
-            tests=attr.asdict(shard),
+            shard=shard,
         )
 
         request = (
@@ -712,7 +712,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         return {k: v for k, v in env_vars.items() if v}
 
     def test_task_tags(
-        self, buildbucket_build, build_results, env_name, task_name, tests
+        self, buildbucket_build, build_results, env_name, task_name, shard
     ):
         return {
             "board": (
@@ -725,10 +725,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             "product": build_results.set_metadata.product,
             "role": "tester",
             "task_name": task_name,
+            # Create unique hash for every test shard within the same build.
             "test_shard_hash": hashlib.sha256(
-                (str(buildbucket_build.id) + self.m.json.dumps(tests)).encode("utf-8")
+                (
+                    str(buildbucket_build.id) + self.m.json.dumps(attr.asdict(shard))
+                ).encode("utf-8")
             ).hexdigest(),
-            # "test_shard_hash": str(hash((buildbucket_build.id, self.m.json.dumps(tests)))),
             # Consumed by google3 results uploader, and by the orchestrator
             # when uploading to resultdb.
             self.TEST_ENVIRONMENT_TAG_NAME: env_name,
