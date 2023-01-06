@@ -30,8 +30,3 @@ class FuchsiaApi(recipe_api.RecipeApi):
             # The following tools depend on this property:
             # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
             presentation.properties["gcs_bucket"] = spec.gcs_bucket
-
-            # The following tools depend on this property:
-            # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
-            # * bisect-tool
-            presentation.properties["artifact_gcs_bucket"] = spec.artifact_gcs_bucket

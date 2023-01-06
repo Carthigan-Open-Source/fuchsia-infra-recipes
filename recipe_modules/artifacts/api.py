@@ -16,6 +16,8 @@ TRANSIENT_ERROR_RETCODE = 3
 class ArtifactsApi(recipe_api.RecipeApi):
     """API for interacting with build and test artifacts."""
 
+    GCS_BUCKET_PROPERTY = "artifact_gcs_bucket"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # A GCS bucket (str) to which a package repository may be uploaded.
@@ -139,6 +141,10 @@ class ArtifactsApi(recipe_api.RecipeApi):
         finally:
             if step:
                 step.presentation.links["build_artifacts"] = self.cloud_storage_url()
+                # The following tools depend on this property:
+                # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
+                # * bisect-tool
+                step.presentation.properties[self.GCS_BUCKET_PROPERTY] = self.gcs_bucket
 
     def download(self, step_name, src, dest, from_root=False):
         """Downloads the specified artifact.

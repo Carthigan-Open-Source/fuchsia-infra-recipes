@@ -3467,7 +3467,8 @@
     "name": "upload artifacts",
     "timeout": 2700,
     "~followup_annotations": [
-      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/namespace@@@"
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/namespace@@@",
+      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"###fuchsia-build###\"@@@"
     ]
   },
   {

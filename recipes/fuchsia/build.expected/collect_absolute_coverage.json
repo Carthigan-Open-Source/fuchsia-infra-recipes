@@ -85,7 +85,6 @@
       "@@@STEP_LOG_LINE@properties@  }@@@",
       "@@@STEP_LOG_LINE@properties@}@@@",
       "@@@STEP_LOG_END@properties@@@",
-      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-infra-artifacts\"@@@",
       "@@@SET_BUILD_PROPERTY@gcs_bucket@\"fuchsia-infra\"@@@"
     ]
   },
@@ -5445,7 +5444,8 @@
     "name": "upload artifacts",
     "timeout": 2700,
     "~followup_annotations": [
-      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-infra-artifacts/builds/8945511751514863184@@@"
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-infra-artifacts/builds/8945511751514863184@@@",
+      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-infra-artifacts\"@@@"
     ]
   },
   {

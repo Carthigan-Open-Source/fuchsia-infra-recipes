@@ -243,6 +243,7 @@ def run_build_steps(
     for prop in (
         # Emitted by fuchsia/build.py, and used by ManagedOS.
         "target_arch",
+        api.artifacts.GCS_BUCKET_PROPERTY,
         api.build.FINT_PARAMS_PATH_PROPERTY,
         api.checkout.CHECKOUT_INFO_PROPERTY,
         api.checkout.GOT_REVISION_PROPERTY,

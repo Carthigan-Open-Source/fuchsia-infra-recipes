@@ -3826,7 +3826,8 @@
     "timeout": 2700,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_0@@@"
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_0@@@",
+      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-artifacts\"@@@"
     ]
   },
   {
@@ -6052,7 +6053,8 @@
     "timeout": 2700,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_1@@@"
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_1@@@",
+      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-artifacts\"@@@"
     ]
   },
   {

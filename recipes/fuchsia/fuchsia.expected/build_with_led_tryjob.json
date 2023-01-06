@@ -63,7 +63,6 @@
       "@@@STEP_LOG_LINE@properties@  }@@@",
       "@@@STEP_LOG_LINE@properties@}@@@",
       "@@@STEP_LOG_END@properties@@@",
-      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"\"@@@",
       "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
     ]
   },
