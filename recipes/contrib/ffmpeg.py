@@ -143,8 +143,13 @@ def RunSteps(api, props):
     docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
     api.file.ensure_directory("create docs dir", docs_dir)
 
-    # Copy LICENSE.md from build/secondary/third_party/ffmpeg. If the Fuchsia ffmpeg repo
-    # moves to third_party/ffmpeg, this must be changed to third_party/ffmpeg.
+    # Copy CREDITS.fuchsia and LICENSE.md from build/secondary/third_party/ffmpeg. If the Fuchsia
+    # ffmpeg repo moves to third_party/ffmpeg, this must be changed to third_party/ffmpeg.
+    api.file.copy(
+        "copy credits",
+        ffmpeg_secondary_dir.join("CREDITS.fuchsia"),
+        docs_dir.join("CREDITS.fuchsia"),
+    )
     api.file.copy(
         "copy license",
         ffmpeg_secondary_dir.join("LICENSE.md"),
