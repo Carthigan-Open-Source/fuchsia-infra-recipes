@@ -277,7 +277,7 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
     checkout_source(
         api,
         BORINGSSL_GIT,
-        "48f794765b0df3310649e6a6c6f71c5cd845f445",
+        "01d195bd03bfff54dc99c0df0858197c71d35417",
         src_dir,
         manifest,
     )
