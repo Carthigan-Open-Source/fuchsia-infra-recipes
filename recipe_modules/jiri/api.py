@@ -43,6 +43,7 @@ class JiriApi(recipe_api.RecipeApi):
     def init(
         self,
         directory=None,
+        dissociate=False,
         enable_submodules=False,
         use_lock_file=False,
         attributes=(),
@@ -67,6 +68,8 @@ class JiriApi(recipe_api.RecipeApi):
             self.m.path["cache"].join("git"),
             "-fetch-optional=%s" % ",".join(attributes),
         ]
+        if dissociate:
+            cmd.append("-dissociate=true")
         if use_lock_file:
             cmd.append("-enable-lockfile=true")
         if enable_submodules:

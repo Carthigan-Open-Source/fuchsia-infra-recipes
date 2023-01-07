@@ -597,6 +597,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         if cache_distance > min_rebase_distance:
             self.m.jiri.init(
                 directory=path,
+                dissociate=use_incremental_cache,
                 attributes=attributes,
                 enable_submodules=enable_submodules,
                 use_lock_file=use_lock_file,

@@ -92,6 +92,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=a,b",
+      "-dissociate=true",
       "-enable-lockfile=true",
       "-enable-submodules=true",
       "dir"

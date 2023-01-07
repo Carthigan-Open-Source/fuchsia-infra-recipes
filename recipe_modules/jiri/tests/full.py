@@ -26,7 +26,11 @@ PROPERTIES = {
 def RunSteps(api, override):
     # Setup a new jiri root.
     api.jiri.init(
-        "dir", enable_submodules=True, use_lock_file=True, attributes=["a", "b"]
+        "dir",
+        enable_submodules=True,
+        use_lock_file=True,
+        attributes=["a", "b"],
+        dissociate=True,
     )
 
     # Get jiri executable.
