@@ -338,7 +338,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/testrunner\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/llvm-symbolizer\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -675,7 +675,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_/fvm\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_/testrunner\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/testrunner\"], \"[START_DIR]/out/not-default/linux_/zbi\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi\"]}"
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_/fvm\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_/zbi\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"

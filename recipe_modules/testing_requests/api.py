@@ -52,11 +52,10 @@ class TaskRequester:
     _enable_sandboxing = attr.ib(type=bool, default=False)
 
     def botanist_request(self, shard, build_results):
-        """Returns a swarming.TaskRequest that uses `botanist` or `testrunner`
-        to run tests.
+        """Returns a swarming.TaskRequest that uses `botanist` to run tests.
 
-        It constructs the appropriate flags to run botanist or testrunner
-        and passes that to TaskRequester.request() which creates the task request.
+        It constructs the appropriate flags to run botanist and passes that to
+        TaskRequester.request() which creates the task request.
 
         Args:
           shard (testsharder.Shard): Test shard.
@@ -86,7 +85,7 @@ class TaskRequester:
             "ensure relative cwd", task_input_tree.root.join(relative_cwd)
         )
 
-        task_input_tools = ["testrunner"]
+        task_input_tools = []
         test_manifest = "tests.json"
         self._api.file.write_json(
             "write test manifest",
@@ -199,7 +198,7 @@ class TaskRequester:
         Args:
           shard (testsharder.Shard): Test shard.
           build_results (FuchsiaBuildResults): The Fuchsia build results to test.
-          flags (list(str)): The flags to run botanist or testrunner with on the
+          flags (list(str)): The flags to run botanist with on the
             task.
           task_input_tree (api.cas_util.ArchiveTree): The tree into which the
             inputs for the task are linked or copied.
@@ -292,6 +291,15 @@ class TaskRequester:
         if self._timeout_secs:
             shard_timeout_secs = self._timeout_secs
 
+        cmd.extend(
+            [
+                "./botanist",
+                "-level",
+                log_level,
+                "run",
+            ]
+        )
+
         if shard.targets_fuchsia:
             # EMU and non-EMU tasks all use the same serial log name and directory
             # so add it to the expected outputs for all tasks that target Fuchsia.
@@ -311,10 +319,6 @@ class TaskRequester:
 
             cmd.extend(
                 [
-                    "./botanist",
-                    "-level",
-                    log_level,
-                    "run",
                     "-images",
                     image_manifest,
                     "-timeout",
@@ -453,7 +457,7 @@ class TaskRequester:
             cmd.extend(["-config", config])
 
         else:
-            cmd.extend(["./testrunner", "-level", log_level])
+            cmd.append("-skip-setup")
 
         cmd.extend(flags)
 
