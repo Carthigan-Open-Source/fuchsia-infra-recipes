@@ -4,15 +4,18 @@
 
 """Ensure the MILESTONE file in integration.git is up-to-date."""
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.milestone_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/checkout",
     "fuchsia/jiri",
     "fuchsia/release",
     "fuchsia/status_check",
+    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -24,12 +27,25 @@ COMMIT_MESSAGE = """[roll] Roll MILESTONE from {current} to {target}"""
 
 
 def RunSteps(api, props):
-    with api.step.nest("checkout"):
-        api.jiri.init()
-        api.jiri.import_manifest(props.manifest, props.remote, name=props.project)
-        api.jiri.update(run_hooks=False)
+    checkout_dir = api.checkout.with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+        # Ignore the build input; we should always check out the manifest
+        # repository at HEAD before updating the manifest to reduce the
+        # likelihood of merge conflicts.
+        build_input=build_pb2.Build.Input(),
+        fetch_packages=False,
+        use_lock_file=True,
+    )
 
-    project_dir = api.path["start_dir"].join(*props.project.split("/"))
+    with api.context(cwd=checkout_dir):
+        project_json = api.jiri.project(
+            projects=[props.project],
+            test_data=[{"path": str(checkout_dir.join(props.project))}],
+        ).json.output[0]
+        project_dir = api.path.abs_to_path(project_json["path"])
+
     with api.step.nest("resolve target milestone"):
         branches = api.release.get_branches(repo_path=project_dir, remotes=True)
         if not branches:
