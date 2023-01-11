@@ -1029,6 +1029,18 @@
   {
     "cmd": [
       "git",
+      "commit",
+      "--no-edit",
+      "--amend",
+      "-a"
+    ],
+    "cwd": "[START_DIR]/fuchsia/super",
+    "name": "git commit",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
       "diff",
       "deadbeef",
       "--cached",

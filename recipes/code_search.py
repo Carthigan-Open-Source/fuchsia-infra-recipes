@@ -25,8 +25,9 @@ GENERATE_SCRIPT = "setup.sh"
 LOCAL_BRANCH_NAME = "latest"
 
 
-def dedupeGitmodules(api):
+def dedupe_gitmodules(api):
     seen = {}
+    deduped_something = False
     submodule_configs = (
         api.git.config(
             "--name-only",
@@ -53,6 +54,7 @@ def dedupeGitmodules(api):
     )
     for submodule_config in submodule_configs:
         if seen.get(submodule_config, False):
+            deduped_something = True
             # We can't just remove the submodule config because the remove-section
             # command removes _all_ copies of the section. Therefore, we need to
             # store one copy of the variables here, delete all copies, then add a
@@ -108,6 +110,8 @@ def dedupeGitmodules(api):
                     step_name="adding variable %s %s" % (k, v),
                 )
         seen[submodule_config] = True
+
+    return deduped_something
 
 
 def RunSteps(api, props):
@@ -228,7 +232,12 @@ def RunSteps(api, props):
             # .gitmodules file when the submodule updater has updated the same
             # lines. This cleans up the merge by removing the duplicates.
             with api.step.nest("dedupe gitmodules entries"):
-                dedupeGitmodules(api)
+                deduped = dedupe_gitmodules(api)
+
+            # Once the deduplication is done, we have to add the .gitmodules
+            # file changes to the merge commit.
+            if deduped:
+                api.git.commit(no_edit=True, amend=True, all_tracked=True)
 
         # Only push if we have a diff.
         if api.git.diff(
