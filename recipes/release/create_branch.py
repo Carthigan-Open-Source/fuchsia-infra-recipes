@@ -172,7 +172,7 @@ def RunSteps(api, props):
             dryrun=props.dryrun,
         )
         api.release.set_output_properties(
-            presentation, release_revision, release_version
+            presentation, release_revision, release_version, https_remote
         )
 
     if props.projects_to_initialize:

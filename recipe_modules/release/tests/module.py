@@ -34,6 +34,7 @@ def RunSteps(api, ref, date):
             presentation,
             ref,
             api.release.ReleaseVersion.from_string("0.20191019.1.2"),
+            "https://fuchsia.googlesource.com/integration",
         )
     api.release.get_initial_release_version(date=date, repo_path=repo_path)
     api.release.get_next_release_version(ref=ref, date=date, repo_path=repo_path)

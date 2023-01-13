@@ -277,7 +277,7 @@ class ReleaseApi(recipe_api.RecipeApi):
         Args:
           builders (seq(str)): A sequence of fully-qualified builder names.
           revision (str): The desired revision of the builds.
-          remote (str): Remote integration URL.
+          remote (str): Remote repository URL.
         """
         with self.m.step.nest("lookup builds") as presentation:
             buildset = self._BUILDSET_TEMPLATE.format(
@@ -362,7 +362,7 @@ class ReleaseApi(recipe_api.RecipeApi):
         """
         return bool(re.compile(r"^releases/[^/]+$").match(branch))
 
-    def get_milestone_from_branch(self, branch):
+    def get_milestone_from_branch(self, branch, prefix="f"):
         """Get the milestone number from a milestone branch, if it is a
         milestone branch.
 
@@ -372,21 +372,31 @@ class ReleaseApi(recipe_api.RecipeApi):
         Returns:
           int: Milestone number, or -1 if the branch is not a milestone branch.
         """
-        m = re.match(r"^releases/f([0-9]+)$", branch)
+        m = re.match(r"^releases/{prefix}([0-9]+)$".format(prefix=prefix), branch)
         return int(m.group(1)) if m else -1
 
-    def set_output_properties(self, presentation, release_revision, release_version):
+    def set_output_properties(
+        self,
+        presentation,
+        release_revision,
+        release_version,
+        remote,
+    ):
         """
-        Set output properties for a release. This may be used for UI purposes
-        following a successful release operation, e.g. snap, cherry-pick.
+        Set output properties for a release. This may be used for presentation
+        purposes following a successful release operation, e.g. snap or
+        cherry-pick.
 
         Args:
           presentation (Step): Step to attach properties and links to.
           release_revision (str): Git revision corresponding to a release version.
           release_version (ReleaseVersion): Release version.
+          remote (str): Remote repository URL.
         """
         presentation.properties["release_version"] = release_version.tag_name
         presentation.properties["release_revision"] = release_revision
         presentation.links[
             "release_version"
-        ] = "http://go/fuchsia-release-version/%s" % str(release_version)
+        ] = "{remote}/+log/{release_version}".format(
+            remote=remote, release_version=str(release_version)
+        )

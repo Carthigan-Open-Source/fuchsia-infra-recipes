@@ -142,7 +142,7 @@
     "cmd": [],
     "name": "parent step",
     "~followup_annotations": [
-      "@@@STEP_LINK@release_version@http://go/fuchsia-release-version/0.20191019.1.2@@@",
+      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/0.20191019.1.2@@@",
       "@@@SET_BUILD_PROPERTY@release_branches@[\"releases/foo\", \"releases/bar\"]@@@",
       "@@@SET_BUILD_PROPERTY@release_revision@\"foo\"@@@",
       "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20191019.1.2\"@@@"

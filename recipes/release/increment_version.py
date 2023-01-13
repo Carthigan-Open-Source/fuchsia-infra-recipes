@@ -120,6 +120,7 @@ def RunSteps(api, props):
             presentation,
             release_revision,
             release_version,
+            https_remote,
         )
 
     if not props.dryrun and props.downstream_builders:

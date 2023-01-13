@@ -515,7 +515,7 @@
     "cmd": [],
     "name": "update integration",
     "~followup_annotations": [
-      "@@@STEP_LINK@release_version@http://go/fuchsia-release-version/0.20200101.0.2@@@",
+      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/0.20200101.0.2@@@",
       "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20200101.0.2\"@@@"
     ]
