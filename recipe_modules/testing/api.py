@@ -374,8 +374,8 @@ class FuchsiaTestResults:
             return
         with self._api.step.nest("run triage"):
             snapshot_dir = self._api.path.mkdtemp("snapshot")
-            self._api.tar.extract(
-                "extract snapshot", path=snapshot_zip, directory=snapshot_dir
+            self._api.archive.extract(
+                "extract snapshot", archive_file=snapshot_zip, output=snapshot_dir
             )
             cmd = (
                 [triage_tool]

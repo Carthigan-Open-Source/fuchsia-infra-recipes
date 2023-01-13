@@ -27,9 +27,9 @@ DEPS = [
     "fuchsia/python3",
     "fuchsia/rbe",
     "fuchsia/status_check",
-    "fuchsia/tar",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
+    "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -461,12 +461,13 @@ def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
                     crashreports_dir.join("foo.cpp"),
                 ),
             )
+
             tgz_basename = "%s.tar.gz" % base
             tgz_path = temp.join(tgz_basename)
-            archive = api.tar.create(tgz_path, compression="gzip")
+            package = api.archive.package(crashreports_dir)
             for f in files:
-                archive.add(f, crashreports_dir)
-            archive.tar("create %s" % tgz_basename)
+                package.with_file(f)
+            package.archive("create %s" % tgz_basename, tgz_path)
             api.gsutil.upload_namespaced_file(
                 source=tgz_path,
                 bucket=gcs_bucket,

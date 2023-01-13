@@ -82,7 +82,7 @@ DEPS = [
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/subbuild",
-    "fuchsia/tar",
+    "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -605,10 +605,10 @@ def upload_core(
     # Extract the archive to a directory for CIPD processing.
     with api.step.nest("extract " + sdk_name):
         api.file.ensure_directory("create sdk dir", sdk_dir)
-        api.tar.extract(
+        api.archive.extract(
             step_name="unpack sdk archive",
-            path=archive_path,
-            directory=sdk_dir,
+            archive_file=archive_path,
+            output=sdk_dir,
         )
     with api.step.nest("upload " + sdk_name):
         api.gsutil.upload(
