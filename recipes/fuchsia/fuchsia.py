@@ -117,8 +117,11 @@ def RunSteps(api, props):
                 or affected_tests_no_work
                 and not api.recipe_testing.enabled
             ):
+                # TODO(fxbug.dev/119485): Point to fuchsia.dev instead.
                 message = (
-                    "Testing skipped because the change did not affect the build graph."
+                    "Testing skipped because the change did not affect the build graph. "
+                    "To run all tests in spite of affected test analysis, see "
+                    "http://go/fxi-faq#how-do-i-skip-unaffected-test-analysis."
                 )
                 presentation.step_text = message
                 presentation.properties[

@@ -59,7 +59,7 @@
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Testing skipped because the change did not affect the build graph.@@@",
+      "@@@STEP_TEXT@Testing skipped because the change did not affect the build graph. To run all tests in spite of affected test analysis, see http://go/fxi-faq#how-do-i-skip-unaffected-test-analysis.@@@",
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@",
       "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@",
       "@@@SET_BUILD_PROPERTY@child_build_id@\"8945511751514863184\"@@@",
