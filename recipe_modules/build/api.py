@@ -471,6 +471,23 @@ class _GNResults:
             for archive in archives
         ]
 
+    @functools.cached_property
+    def bazel_sdk_dirs(self):
+        """Returns a list of absolute paths to the Bazel SDK ."""
+        items = self._api.file.read_json(
+            "read bazel_sdk_info.json",
+            self.build_dir.join("bazel_sdk_info.json"),
+            test_data=[{"location": "bazel_sdk_location/fuchsia_sdk"}],
+        )
+        return [
+            self._api.path.abs_to_path(
+                self._api.path.realpath(
+                    self.build_dir.join(item["location"].lstrip("/"))
+                )
+            )
+            for item in items
+        ]
+
     def tool(self, name, cpu="x64", os=None, mock_for_tests=True):
         """Returns the path to the specified tool provided from the tool_paths
         manifest.

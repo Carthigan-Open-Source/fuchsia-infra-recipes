@@ -4504,6 +4504,72 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/bazel_sdk_info.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read bazel_sdk_info.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@[@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@  {@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@    \"location\": \"bazel_sdk_location/fuchsia_sdk\"@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@  }@@@",
+      "@@@STEP_LOG_LINE@bazel_sdk_info.json@]@@@",
+      "@@@STEP_LOG_END@bazel_sdk_info.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-log-level",
+      "debug",
+      "-paths",
+      "[START_DIR]/fuchsia/out/not-default/bazel_sdk_location:fuchsia_sdk"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "isolate artifacts bazel SDK",
+    "~followup_annotations": [
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@",
+      "@@@SET_BUILD_PROPERTY@isolated_bazel_sdk_output_hash@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
       "up",
       "-namespace",

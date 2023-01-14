@@ -15,6 +15,8 @@ from PB.recipes.fuchsia.fuchsia.build import InputProperties
 SDK_ARCHIVE_STEP_NAME = "isolate artifacts"
 SDK_ARCHIVE_OUTPUT_KEY = "isolated_output_hash"
 
+BAZEL_SDK_ARCHIVE_STEP_NAME = "isolate artifacts bazel SDK"
+BAZEL_SDK_ARCHIVE_OUTPUT_KEY = "isolated_bazel_sdk_output_hash"
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
@@ -315,6 +317,22 @@ def run_build_steps(
             api.step.active_result.presentation.properties[
                 SDK_ARCHIVE_OUTPUT_KEY
             ] = sdk_archive_digest
+
+        upload_paths = []
+        for archive in build_results.gn_results.bazel_sdk_dirs:
+            api.path.mock_add_paths(archive)
+            if api.path.exists(archive):
+                upload_paths.append(archive)
+        if upload_paths:
+            bazel_sdk_digest = api.cas_util.upload(
+                # Assumes all Bazel SDK artifacts are in the same directory.
+                api.path.dirname(upload_paths[0]),
+                upload_paths,
+                step_name=BAZEL_SDK_ARCHIVE_STEP_NAME,
+            )
+            api.step.active_result.presentation.properties[
+                BAZEL_SDK_ARCHIVE_OUTPUT_KEY
+            ] = bazel_sdk_digest
 
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket

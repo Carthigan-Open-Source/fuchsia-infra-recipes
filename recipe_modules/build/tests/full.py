@@ -90,6 +90,7 @@ def RunSteps(
     build_results.compdb_path
     build_results.generated_sources
     build_results.gn_results.sdk_archives
+    build_results.gn_results.bazel_sdk_dirs
     build_results.authorized_key
     build_results.private_key
     build_results.affected_tests
