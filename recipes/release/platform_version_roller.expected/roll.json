@@ -2175,16 +2175,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/python3",
-      "[START_DIR]/fuchsia/scripts/versioning/update_platform_version.py",
-      "--fuchsia-api-level",
-      "3"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "update platform version"
-  },
-  {
-    "cmd": [
       "git",
       "ls-files",
       "--modified",

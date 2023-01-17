@@ -93,24 +93,6 @@ def RunSteps(api, props):
         checkout=checkout, fint_params_path=props.fint_params_path
     )
 
-    # Run update_platform_version.py which bumps the platform version and updates the golden
-    # files used for compatibility testing
-    # TODO Drop the explict call to update_platform_version.py once single GN target is implemented.
-    with api.context(cwd=checkout.root_dir):
-        api.step(
-            "update platform version",
-            [
-                build_results.gn_results.tool("python3"),
-                checkout.root_dir.join(
-                    "scripts",
-                    "versioning",
-                    "update_platform_version.py",
-                ),
-                "--fuchsia-api-level",
-                target_platform_version,
-            ],
-        )
-
     change = api.auto_roller.attempt_roll(
         props.roll_options,
         repo_dir=checkout.root_dir,
