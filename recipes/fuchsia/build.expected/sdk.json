@@ -26,8 +26,7 @@
       "@@@STEP_LOG_LINE@properties@      \"assembly_artifacts_cipd_package\": \"fuchsia/assembly-inputs/core.x64\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"report_binary_sizes\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"check_size_budgets\": true, @@@",
-      "@@@STEP_LOG_LINE@properties@      \"enable_sandboxing\": true, @@@",
-      "@@@STEP_LOG_LINE@properties@      \"bazel_sdk_cipd_package\": \"fuchsia/bazel-rules\"@@@",
+      "@@@STEP_LOG_LINE@properties@      \"enable_sandboxing\": true@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\"@@@",
       "@@@STEP_LOG_LINE@properties@  }, @@@",
@@ -3830,274 +3829,6 @@
   },
   {
     "cmd": [],
-    "name": "publish bazel sdk"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/not-default/bazel_sdk_info.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "publish bazel sdk.read bazel_sdk_info.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@bazel_sdk_info.json@[@@@",
-      "@@@STEP_LOG_LINE@bazel_sdk_info.json@  {@@@",
-      "@@@STEP_LOG_LINE@bazel_sdk_info.json@    \"location\": \"gen/bazel_sdk\"@@@",
-      "@@@STEP_LOG_LINE@bazel_sdk_info.json@  }@@@",
-      "@@@STEP_LOG_LINE@bazel_sdk_info.json@]@@@",
-      "@@@STEP_LOG_END@bazel_sdk_info.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[START_DIR]/fuchsia/out/not-default/gen/bazel_sdk",
-      "[CLEANUP]/bazel-sdk_tmp_1/sdk"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "publish bazel sdk.materialize symlinks",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "ls-remote",
-      "--heads",
-      "https://fuchsia.googlesource.com/manifest",
-      "refs/heads/releases/canary"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "publish bazel sdk.git ls-remote",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "origin",
-      "h3ll0"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "publish bazel sdk.git fetch",
-    "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "--no-pager",
-      "tag",
-      "--merged",
-      "h3ll0"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "publish bazel sdk.get release versions on h3ll0",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "publish bazel sdk.cipd",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@",
-      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/bazel-rules\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/bazel-rules\", \"root\": \"[CLEANUP]/bazel-sdk_tmp_1/sdk\"}",
-      "-out",
-      "[CLEANUP]/cipd-util-build_tmp_2/fuchsia.pkg",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "publish bazel sdk.cipd.build fuchsia/bazel-rules",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/bazel-rules\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/bazel-rules",
-      "-tag",
-      "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "publish bazel sdk.cipd.cipd search fuchsia/bazel-rules git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_2/fuchsia.pkg",
-      "-tag",
-      "git_revision:a491082dc1b632bbcd60ba3618d20b503c2de738",
-      "-tag",
-      "version:0.20191018.0.1",
-      "-metadata",
-      "bbid:8945511751514863184",
-      "-metadata",
-      "version:0.20191018.0.1",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "publish bazel sdk.cipd.register fuchsia/bazel-rules",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/bazel-rules\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/bazel-rules@https://chrome-infra-packages.appspot.com/p/fuchsia/bazel-rules/+/40-chars-fake-of-the-package-instance_id@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "report binary sizes",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"component\": 1}@@@"
@@ -4503,6 +4234,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload bazel sdk to cas"
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -4526,8 +4261,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read bazel_sdk_info.json",
+    "name": "upload bazel sdk to cas.read bazel_sdk_info.json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@bazel_sdk_info.json@[@@@",
       "@@@STEP_LOG_LINE@bazel_sdk_info.json@  {@@@",
       "@@@STEP_LOG_LINE@bazel_sdk_info.json@    \"location\": \"bazel_sdk_location/fuchsia_sdk\"@@@",
@@ -4538,16 +4274,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
-      "archive",
-      "-cas-instance",
-      "projects/example-cas-server/instances/default_instance",
-      "-dump-digest",
-      "/path/to/tmp/",
-      "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/fuchsia/out/not-default/bazel_sdk_location:fuchsia_sdk"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/fuchsia/out/not-default/bazel_sdk_location/fuchsia_sdk",
+      "[CLEANUP]/bazel-sdk_tmp_1"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4562,8 +4296,40 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate artifacts bazel SDK",
+    "name": "upload bazel sdk to cas.materialize symlinks for [START_DIR]/fuchsia/out/not-default/bazel_sdk_location/fuchsia_sdk",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-log-level",
+      "debug",
+      "-paths",
+      "[CLEANUP]/bazel-sdk_tmp_1:."
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload bazel sdk to cas.isolate artifacts bazel SDK",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@",
       "@@@SET_BUILD_PROPERTY@isolated_bazel_sdk_output_hash@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
     ]

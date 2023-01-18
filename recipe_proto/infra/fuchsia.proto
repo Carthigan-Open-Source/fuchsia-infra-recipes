@@ -129,10 +129,6 @@ message Fuchsia {
 
     // Whether to run builds in a sandbox.
     bool enable_sandboxing = 15;
-
-    // The CIPD package to which the Bazel SDK should be uploaded. No upload
-    // will happen if this is empty.
-    string bazel_sdk_cipd_package = 16;
   }
 
   // Describes how to test Fuchsia.

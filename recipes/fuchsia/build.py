@@ -264,30 +264,6 @@ def run_build_steps(
                 cas_digests,
             )
 
-    if spec.build.bazel_sdk_cipd_package:
-        with api.step.nest("publish bazel sdk") as presentation:
-            # TODO(fxbug.dev/111162): Migrate to artifactory CIPD/CAS upload
-            # manifests.
-            upload_dir = api.path.mkdtemp("bazel-sdk").join("sdk")
-            # TODO(crbug.com/1216363): The cas CLI breaks when it encounters
-            # symlinks that point outside the directory being uploaded.
-            api.file.copytree(
-                "materialize symlinks",
-                build_results.bazel_sdk_path,
-                upload_dir,
-                # Don't preserve symlinks, replace them with copies of their
-                # target files.
-                symlinks=False,
-            )
-            publish_tree(
-                api,
-                checkout,
-                spec,
-                spec.build.bazel_sdk_cipd_package,
-                upload_dir,
-                cas_digests,
-            )
-
     if cas_digests:
         with api.step.nest("set cas_digests output property") as presentation:
             presentation.properties["cas_digests"] = cas_digests
@@ -318,21 +294,32 @@ def run_build_steps(
                 SDK_ARCHIVE_OUTPUT_KEY
             ] = sdk_archive_digest
 
-        upload_paths = []
-        for archive in build_results.gn_results.bazel_sdk_dirs:
-            api.path.mock_add_paths(archive)
-            if api.path.exists(archive):
-                upload_paths.append(archive)
-        if upload_paths:
-            bazel_sdk_digest = api.cas_util.upload(
-                # Assumes all Bazel SDK artifacts are in the same directory.
-                api.path.dirname(upload_paths[0]),
-                upload_paths,
-                step_name=BAZEL_SDK_ARCHIVE_STEP_NAME,
-            )
-            api.step.active_result.presentation.properties[
-                BAZEL_SDK_ARCHIVE_OUTPUT_KEY
-            ] = bazel_sdk_digest
+        with api.step.nest("upload bazel sdk to cas"):
+            upload_dir = api.path.mkdtemp("bazel-sdk")
+            upload_paths = []
+            for directory in build_results.gn_results.bazel_sdk_dirs:
+                api.path.mock_add_paths(directory)
+                if api.path.exists(directory):
+                    upload_paths.append(directory)
+                    # TODO(crbug.com/1216363): The cas CLI breaks when it encounters
+                    # symlinks that point outside the directory being uploaded.
+                    api.file.copytree(
+                        "materialize symlinks for %s" % directory,
+                        directory,
+                        upload_dir,
+                        # Don't preserve symlinks, replace them with copies of their
+                        # target files.
+                        symlinks=False,
+                    )
+
+            if upload_paths:
+                bazel_sdk_digest = api.cas_util.upload(
+                    upload_dir,
+                    step_name=BAZEL_SDK_ARCHIVE_STEP_NAME,
+                )
+                api.step.active_result.presentation.properties[
+                    BAZEL_SDK_ARCHIVE_OUTPUT_KEY
+                ] = bazel_sdk_digest
 
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
@@ -654,7 +641,6 @@ def GenTests(api):
                     size_diff_ci_bucket=size_diff_ci_bucket,
                     size_creep_label=size_creep_label,
                     assembly_artifacts_cipd_package="fuchsia/assembly-inputs/core.x64",
-                    bazel_sdk_cipd_package="fuchsia/bazel-rules",
                     enable_sandboxing=True,
                 ),
                 test=test_spec,
