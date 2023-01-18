@@ -295,24 +295,20 @@ def run_build_steps(
             ] = sdk_archive_digest
 
         with api.step.nest("upload bazel sdk to cas"):
-            upload_dir = api.path.mkdtemp("bazel-sdk")
-            upload_paths = []
-            for directory in build_results.gn_results.bazel_sdk_dirs:
-                api.path.mock_add_paths(directory)
-                if api.path.exists(directory):
-                    upload_paths.append(directory)
-                    # TODO(crbug.com/1216363): The cas CLI breaks when it encounters
-                    # symlinks that point outside the directory being uploaded.
-                    api.file.copytree(
-                        "materialize symlinks for %s" % directory,
-                        directory,
-                        upload_dir,
-                        # Don't preserve symlinks, replace them with copies of their
-                        # target files.
-                        symlinks=False,
-                    )
+            upload_dir = api.path.mkdtemp("bazel-sdk").join("upload-sdk")
+            api.path.mock_add_paths(build_results.bazel_sdk_path)
+            if api.path.exists(build_results.bazel_sdk_path):
+                # TODO(crbug.com/1216363): The cas CLI breaks when it encounters
+                # symlinks that point outside the directory being uploaded.
+                api.file.copytree(
+                    "materialize symlinks for %s" % build_results.bazel_sdk_path,
+                    build_results.bazel_sdk_path,
+                    upload_dir,
+                    # Don't preserve symlinks, replace them with copies of their
+                    # target files.
+                    symlinks=False,
+                )
 
-            if upload_paths:
                 bazel_sdk_digest = api.cas_util.upload(
                     upload_dir,
                     step_name=BAZEL_SDK_ARCHIVE_STEP_NAME,
