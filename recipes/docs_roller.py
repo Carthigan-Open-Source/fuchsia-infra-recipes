@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/jiri",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -83,17 +82,12 @@ def gn_args_json(step_name, api, gn_results, build_dir):
 
 
 def gndoc(api, gndoc_path, args_files, out_file):
-    # Get the project list for linkifying (need all projects).
-    jiri_projects = api.jiri.project().json.output
-
     gndoc_cmd = [
         gndoc_path,
         "-key",
         "target_cpu",
         "-out",
         out_file,
-        "-s",
-        api.json.input(jiri_projects),
     ]
     for path in args_files:
         gndoc_cmd.extend(["-in", path])
