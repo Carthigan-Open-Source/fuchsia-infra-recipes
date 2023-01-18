@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import copy
-
 import attr
 import hashlib
 
@@ -90,9 +88,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 going to orchestrate testing.
             test_spec (fuchsia_pb2.Fuchsia.Test): Testing configuration.
         """
-        # Copy since we modify it for each shard.
-        build_results = copy.deepcopy(build_results)
-
         # To freely archive files from the build directory, the source, and those we
         # dynamically create, we create a tree of files in a fresh directory and
         # upload that. This solves the problems of (a) finding a root directory

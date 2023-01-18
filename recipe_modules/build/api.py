@@ -85,13 +85,6 @@ class _FuchsiaBuildResults:
         type=fint_build_artifacts_pb2.BuildArtifacts, default=None
     )
 
-    def __deepcopy__(self, memodict):
-        # Shallow copy first.
-        new = copy.copy(self)
-        # Only images needs to be a real deep copy.
-        new.images = copy.deepcopy(new.images, memodict)
-        return new
-
     @property
     def set_metadata(self):
         return self.gn_results.fint_set_artifacts.metadata
