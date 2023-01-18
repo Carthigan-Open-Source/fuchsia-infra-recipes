@@ -140,7 +140,7 @@ def RunSteps(
             shards,
             build_results,
             api.buildbucket.build,
-            Fuchsia.Test(pool="DUMMY.POOL", pave=True, use_runtests=True),
+            Fuchsia.Test(pool="DUMMY.POOL", pave=True),
         )
         test_orchestration_inputs = (
             api.build.test_orchestration_inputs_from_build_results(

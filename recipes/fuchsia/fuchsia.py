@@ -513,7 +513,6 @@ def GenTests(api):
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,
                 upload_results=bool(artifact_gcs_bucket),
-                use_runtests=True,
                 max_attempts=max_attempts,
                 retry_task_on_test_failure=retry_task_on_test_failure,
             )

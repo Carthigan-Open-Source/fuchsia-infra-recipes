@@ -137,9 +137,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             image_manifest = IMAGES_JSON
             flags.append("-prefetch-packages")
 
-        if test_spec.use_runtests:
-            flags.append("-use-runtests")
-
         if "bringup" in build_results.set_metadata.product:
             flags.append("-use-serial")
 

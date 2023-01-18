@@ -56,7 +56,6 @@ PROPERTIES = {
         default=0,
     ),
     "test_on_gce": Property(kind=bool, help="Whether to run GCE shards", default=False),
-    "use_runtests": Property(kind=bool, help="Whether to use runtests", default=False),
     "variants": Property(kind=list, help="GN variants", default=[]),
     "zircon_args": Property(
         kind=list, help="kernel command-line arguments", default=[]
@@ -83,7 +82,6 @@ def RunSteps(
     target_arch,
     task_timeout_secs,
     test_on_gce,
-    use_runtests,
     variants,
     zircon_args,
     pool,
@@ -144,7 +142,6 @@ def RunSteps(
         pave=pave,
         pool=pool,
         timeout_secs=task_timeout_secs,
-        use_runtests=use_runtests,
         default_service_account="default_service_account",
         targets_serial=True,
         zircon_args=zircon_args,
@@ -280,7 +277,6 @@ def GenTests(api):
 
     yield api.status_check.test("not_emu_pave") + api.properties(
         device_type="DEVICE TYPE",
-        use_runtests=True,
         task_timeout_secs=50,  # Should override testsharder's computed shard timeout.
         variants=["host-asan", "asan"],
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
@@ -290,7 +286,6 @@ def GenTests(api):
         device_type="DEVICE TYPE",
         product="products/bringup.gni",
         pave=False,
-        use_runtests=True,
         variants=["host-asan", "asan"],
     )
 
@@ -298,7 +293,6 @@ def GenTests(api):
         product="products/bringup.gni",
         pave=False,
         use_image_overrides=True,
-        use_runtests=True,
         variants=["host-asan", "asan"],
     )
 

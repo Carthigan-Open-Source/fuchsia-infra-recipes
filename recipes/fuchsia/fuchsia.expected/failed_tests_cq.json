@@ -20,7 +20,6 @@
       "@@@STEP_LOG_LINE@properties@      \"swarming_io_timeout_secs\": 300, @@@",
       "@@@STEP_LOG_LINE@properties@      \"timeout_secs\": 1800, @@@",
       "@@@STEP_LOG_LINE@properties@      \"max_attempts\": 1, @@@",
-      "@@@STEP_LOG_LINE@properties@      \"use_runtests\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"upload_results\": true@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"artifact_gcs_bucket\": \"gcs-bucket\"@@@",

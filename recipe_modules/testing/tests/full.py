@@ -39,7 +39,6 @@ PROPERTIES = {
         help="Passed through to spec field Fuchsia.Test.rerun_budget_secs",
         default=0,
     ),
-    "use_runtests": Property(kind=bool, help="Whether to use runtests", default=False),
     "max_attempts": Property(
         kind=int,
         help="Passed through to spec field Fuchsia.test.max_attempts",
@@ -54,7 +53,6 @@ def RunSteps(
     pave,
     upload_to_catapult,
     rerun_budget_secs,
-    use_runtests,
     max_attempts,
 ):
     upload_results = bool(gcs_bucket)
@@ -86,7 +84,6 @@ def RunSteps(
     test_spec = Fuchsia.Test(
         pave=pave,
         pool="fuchsia.tests",
-        use_runtests=use_runtests,
         default_service_account="default_service_account",
         rerun_budget_secs=rerun_budget_secs,
     )
