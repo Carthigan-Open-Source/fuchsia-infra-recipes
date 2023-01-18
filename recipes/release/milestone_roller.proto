@@ -26,4 +26,7 @@ message InputProperties {
 
   // Path to script which generates configurations.
   string config_generator_path = 6;
+
+  // Prefix for branches e.g. "f" which precedes the milestone number.
+  string branch_prefix = 7;
 }

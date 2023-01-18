@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-"""Ensure the MILESTONE file in integration.git is up-to-date."""
+"""Ensure the MILESTONE file in an integration-like repository is up-to-date."""
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -55,7 +55,10 @@ def RunSteps(api, props):
             )
         # The target milestone is always 1 ahead of the latest milestone branch.
         target_milestone = 1 + (
-            max(api.release.get_milestone_from_branch(b) for b in branches)
+            max(
+                api.release.get_milestone_from_branch(b, prefix=props.branch_prefix)
+                for b in branches
+            )
         )
 
         current_milestone = api.release.get_major_number(repo_path=project_dir)
@@ -80,16 +83,19 @@ def RunSteps(api, props):
         configured_branches = api.file.read_json(
             "read milestone branch config",
             project_dir.join(props.milestone_branches_path),
-            test_data=["f1"],
+            test_data=["{prefix}1".format(prefix=props.branch_prefix)],
         )
         # If the milestone branch config file doesn't already contain the
         # current milestone branch, append it to the file.
-        current_milestone_branch = "f%d" % current_milestone
+        current_milestone_branch = "{prefix}{milestone}".format(
+            prefix=props.branch_prefix,
+            milestone=current_milestone,
+        )
         if current_milestone_branch not in configured_branches:
             api.file.write_json(
                 "write milestone branch config",
                 project_dir.join(props.milestone_branches_path),
-                configured_branches + ["f%d" % current_milestone],
+                configured_branches + [current_milestone_branch],
             )
             api.step(
                 "generate configs",
@@ -111,6 +117,7 @@ def GenTests(api):
         project="integration",
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/integration",
+        branch_prefix="f",
         milestone_branches_path="config/milestone_branches.json",
         config_generator_path="config/generator.sh",
         roll_options=api.auto_roller.Options(

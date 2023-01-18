@@ -362,7 +362,7 @@ class ReleaseApi(recipe_api.RecipeApi):
         """
         return bool(re.compile(r"^releases/[^/]+$").match(branch))
 
-    def get_milestone_from_branch(self, branch, prefix="f"):
+    def get_milestone_from_branch(self, branch, prefix):
         """Get the milestone number from a milestone branch, if it is a
         milestone branch.
 

@@ -24,4 +24,7 @@ message InputProperties {
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
   string fint_params_path = 5;
+
+  // Prefix for branches e.g. "f" which precedes the milestone number.
+  string branch_prefix = 6;
 }

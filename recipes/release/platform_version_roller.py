@@ -52,7 +52,10 @@ def RunSteps(api, props):
         # The target API level is always 1 ahead of the latest milestone
         # branch's milestone number.
         target_platform_version = 1 + (
-            max(api.release.get_milestone_from_branch(b) for b in branches)
+            max(
+                api.release.get_milestone_from_branch(b, props.branch_prefix)
+                for b in branches
+            )
         )
 
     with api.step.nest("resolve current platform version"):
@@ -108,6 +111,7 @@ def GenTests(api):
         project="integration",
         manifest="flower",
         remote="https://fuchsia.googlesource.com/integration",
+        branch_prefix="f",
         fint_params_path="fint_params/platform-version-roller.textproto",
         roll_options=api.auto_roller.Options(
             remote="https://fuchsia.googlesource.com/fuchsia",

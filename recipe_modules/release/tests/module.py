@@ -51,7 +51,7 @@ def RunSteps(api, ref, date):
     api.release.shorten_revision(revision=ref)
     assert api.release.validate_branch("releases/abc")
     assert not api.release.validate_branch("releases/abc/def")
-    assert api.release.get_milestone_from_branch("releases/f12") == 12
+    assert api.release.get_milestone_from_branch("releases/f12", "f") == 12
 
 
 def GenTests(api):
