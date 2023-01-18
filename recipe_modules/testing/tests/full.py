@@ -99,15 +99,7 @@ def RunSteps(
     shards = api.testsharder.execute("load test shards", "testsharder", build_dir)
     shards_to_run = [s for s in shards if not s.should_skip]
     task_requests = api.testing_requests.task_requests(
-        build_results,
-        api.buildbucket.build,
-        spec.test.pool,
-        shards_to_run,
-        spec.test.swarming_expiration_timeout_secs,
-        spec.test.swarming_io_timeout_secs,
-        spec.test.use_runtests,
-        timeout_secs=spec.test.timeout_secs,
-        default_service_account=test_spec.default_service_account,
+        shards_to_run, build_results, api.buildbucket.build, spec.test
     )
 
     orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(

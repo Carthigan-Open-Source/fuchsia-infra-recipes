@@ -15,10 +15,10 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/release",
     "fuchsia/status_check",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
+    "recipe_engine/assertions",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -101,7 +101,7 @@ def RunSteps(
         checkout_root,
         snapshot_file=api.path["start_dir"].join("snapshot"),
         release_branch=None,
-        release_version=None,
+        release_version="0.20200531.0.1",
         source_info={},
     )
     build_dir = checkout_root.join("out", "not-default")
@@ -155,6 +155,7 @@ def RunSteps(
         ),
         use_ffx=use_ffx,
         ffx_experiment_level=ffx_experiment_level,
+        test_on_gce=test_on_gce,
         use_cas=use_cas,
         enable_sandboxing=True,
     )
@@ -205,27 +206,7 @@ def RunSteps(
         ),
     )
     task_requests = api.testing_requests.task_requests(
-        build_results,
-        api.buildbucket.build,
-        test_spec.pool,
-        shards,
-        test_spec.swarming_expiration_timeout_secs,
-        test_spec.swarming_io_timeout_secs,
-        test_spec.use_runtests,
-        test_spec.timeout_secs,
-        test_spec.default_service_account,
-        test_spec.pave,
-        test_spec.targets_serial,
-        release_version=api.release.ReleaseVersion.from_string("0.20200531.0.1"),
-        test_on_gce=test_on_gce,
-        zircon_args=test_spec.zircon_args,
-        gcem_host=test_spec.gce_mediator.endpoint,
-        gcem_cloud_project=test_spec.gce_mediator.cloud_project,
-        gcem_machine_shape=test_spec.gce_mediator.machine_shape,
-        use_ffx=test_spec.use_ffx,
-        ffx_experiment_level=test_spec.ffx_experiment_level,
-        use_cas=test_spec.use_cas,
-        enable_sandboxing=test_spec.enable_sandboxing,
+        shards, build_results, api.buildbucket.build, test_spec
     )
 
     task_requests_data = [r.to_jsonish() for r in task_requests]
@@ -234,24 +215,15 @@ def RunSteps(
     )
 
 
-def assert_raises(expected_exception, func):
-    try:
-        func()
-    except expected_exception:
-        pass
-    else:
-        raise AssertionError("Expected exception was not raised")
-
-
 def unit_tests(api):
-    assert api.testing_requests.get_catapult_dashboard_env_vars(
+    assert api.testing_requests._get_catapult_dashboard_env_vars(
         "example.fuchsia.global.ci", "example-core.x64-nuc", "refs/heads/main"
     ) == {
         "CATAPULT_DASHBOARD_MASTER": "example.fuchsia.global.ci",
         "CATAPULT_DASHBOARD_BOT": "example-core.x64-nuc",
     }
 
-    assert api.testing_requests.get_catapult_dashboard_env_vars(
+    assert api.testing_requests._get_catapult_dashboard_env_vars(
         "example.fuchsia.global.ci",
         "example-core.x64-nuc",
         "refs/heads/releases/releasefoo",
@@ -261,7 +233,7 @@ def unit_tests(api):
     }
 
     assert (
-        api.testing_requests.get_catapult_dashboard_env_vars(
+        api.testing_requests._get_catapult_dashboard_env_vars(
             "example.fuchsia.global.ci",
             "example-core.x64-nuc",
             "refs/heads/otherbranch",
@@ -272,17 +244,17 @@ def unit_tests(api):
     # If Catapult upload names are not specified in the infra spec, the env
     # vars should not get set.
     assert (
-        api.testing_requests.get_catapult_dashboard_env_vars("", "", "refs/heads/main")
+        api.testing_requests._get_catapult_dashboard_env_vars("", "", "refs/heads/main")
         == {}
     )
     assert (
-        api.testing_requests.get_catapult_dashboard_env_vars(
+        api.testing_requests._get_catapult_dashboard_env_vars(
             "", "", "refs/heads/releases/releasefoo"
         )
         == {}
     )
     assert (
-        api.testing_requests.get_catapult_dashboard_env_vars(
+        api.testing_requests._get_catapult_dashboard_env_vars(
             "", "", "refs/heads/otherbranch"
         )
         == {}
@@ -290,21 +262,14 @@ def unit_tests(api):
 
     # Test that the function raises an exception if only one of the two
     # parameters is provided.
-    assert_raises(
-        ValueError,
-        lambda: api.testing_requests.get_catapult_dashboard_env_vars(
+    with api.assertions.assertRaises(ValueError):
+        api.testing_requests._get_catapult_dashboard_env_vars(
             "global.ci", "", "refs/heads/main"
-        ),
-    )
-    assert_raises(
-        ValueError,
-        lambda: api.testing_requests.get_catapult_dashboard_env_vars(
+        )
+    with api.assertions.assertRaises(ValueError):
+        api.testing_requests._get_catapult_dashboard_env_vars(
             "", "core.x64-nuc", "refs/heads/main"
-        ),
-    )
-
-    # Test assert_raises() to fulfill code coverage requirements.
-    assert_raises(AssertionError, lambda: assert_raises(ValueError, lambda: None))
+        )
 
 
 def GenTests(api):
@@ -313,10 +278,7 @@ def GenTests(api):
         [api.swarming.example_task_request_jsonish()], ""
     )
 
-    def test(name):
-        return api.status_check.test(name)
-
-    yield test("not_emu_pave") + api.properties(
+    yield api.status_check.test("not_emu_pave") + api.properties(
         device_type="DEVICE TYPE",
         use_runtests=True,
         task_timeout_secs=50,  # Should override testsharder's computed shard timeout.
@@ -324,7 +286,7 @@ def GenTests(api):
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )
 
-    yield test("not_emu_netboot") + api.properties(
+    yield api.status_check.test("not_emu_netboot") + api.properties(
         device_type="DEVICE TYPE",
         product="products/bringup.gni",
         pave=False,
@@ -332,7 +294,7 @@ def GenTests(api):
         variants=["host-asan", "asan"],
     )
 
-    yield test("emu_bringup") + api.properties(
+    yield api.status_check.test("emu_bringup") + api.properties(
         product="products/bringup.gni",
         pave=False,
         use_image_overrides=True,
@@ -340,29 +302,31 @@ def GenTests(api):
         variants=["host-asan", "asan"],
     )
 
-    yield test("qemu") + api.properties(
+    yield api.status_check.test("qemu") + api.properties(
         target_arch="x64",
         use_image_overrides=True,
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )
 
-    yield test("qemu_variants") + api.properties(
+    yield api.status_check.test("qemu_variants") + api.properties(
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
         variants=["host-asan", "asan"],
     )
 
-    yield test("aemu_ffx") + api.properties(**{"device_type": "AEMU", "use_ffx": True})
-    yield test("device_ffx") + api.properties(
-        **{"device_type": "DEVICE TYPE", "use_ffx": True}
+    yield api.status_check.test("aemu_ffx") + api.properties(
+        device_type="AEMU", use_ffx=True
     )
-    yield test("device_ffx_max_level") + api.properties(
-        **{"device_type": "DEVICE TYPE", "use_ffx_max": True}
+    yield api.status_check.test("device_ffx") + api.properties(
+        device_type="DEVICE TYPE", use_ffx=True
+    )
+    yield api.status_check.test("device_ffx_max_level") + api.properties(
+        device_type="DEVICE TYPE", use_ffx_max=True
     )
 
-    yield test("gce_not_enabled") + api.properties(
-        **{"device_type": "GCE", "pool": "fuchsia.dev.tests"}
+    yield api.status_check.test("gce_not_enabled") + api.properties(
+        device_type="GCE", pool="fuchsia.dev.tests"
     )
-    yield test("gce_dev") + api.properties(
+    yield api.status_check.test("gce_dev") + api.properties(
         test_on_gce=True,
         device_type="GCE",
         pool="fuchsia.dev.tests",
@@ -376,7 +340,7 @@ def GenTests(api):
             )
         )
     )
-    yield test("gce_prod") + api.properties(
+    yield api.status_check.test("gce_prod") + api.properties(
         test_on_gce=True,
         device_type="GCE",
         pool="fuchsia.tests",
@@ -390,4 +354,4 @@ def GenTests(api):
             )
         )
     )
-    yield test("cas_delivery_enabled") + api.properties(**{"use_cas": True})
+    yield api.status_check.test("cas_delivery_enabled") + api.properties(use_cas=True)

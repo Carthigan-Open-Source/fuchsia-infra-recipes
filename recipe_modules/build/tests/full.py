@@ -6,6 +6,8 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+from PB.infra.fuchsia import Fuchsia
+
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
@@ -135,14 +137,10 @@ def RunSteps(
         api.artifacts.namespace = "namespace"
         build_results.upload_artifacts(sign_artifacts=True)
         task_requests = api.testing_requests.task_requests(
+            shards,
             build_results,
             api.buildbucket.build,
-            "DUMMY.POOL",
-            shards,
-            0,
-            0,
-            True,
-            timeout_secs=0,
+            Fuchsia.Test(pool="DUMMY.POOL", pave=True, use_runtests=True),
         )
         test_orchestration_inputs = (
             api.build.test_orchestration_inputs_from_build_results(
