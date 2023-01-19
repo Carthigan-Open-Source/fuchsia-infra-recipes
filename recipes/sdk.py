@@ -98,28 +98,27 @@ DEPS = [
 # which should be uploaded with the sdk.
 PRODUCT_BUNDLES_JSON = "product_bundles.json"
 
-# This represents the location of the CAS digest for the sdk archives in the
-# output of fuchsia/build.py. Needs to be kept in sync with fuchsia/build.py.
+# These represent the locations of the CAS digest for the sdk archives and
+# bazel_sdk archives in the output of fuchsia/build.py. Needs to be kept in sync
+# with fuchsia/build.py.
 SDK_ARCHIVE_OUTPUT_KEY = "isolated_output_hash"
+BAZEL_SDK_ARCHIVE_OUTPUT_KEY = "isolated_bazel_sdk_output_hash"
 
 TARGETS = ["arm64", "x64"]
 
 PROPERTIES = InputProperties
 
 
-def fetch_sdk_artifacts(api, checkout_root, builds):
-    with api.step.nest("fetch sdk artifacts"):
-        output_path = checkout_root.join("archives")
+def fetch_sdk_artifacts(api, output_path, builds, output_key, artifact_type):
+    with api.step.nest("fetch %s artifacts" % artifact_type):
         for build_id, build in builds.items():
             build_id = str(build_id)
             with api.step.nest(build_id):
-                digest = api.subbuild.get_property(
-                    build.build_proto, SDK_ARCHIVE_OUTPUT_KEY
-                )
+                digest = api.subbuild.get_property(build.build_proto, output_key)
                 output_dir = output_path.join(build_id)
                 api.file.ensure_directory("makedirs", dest=output_dir)
                 api.cas_util.download(
-                    step_name="download %s archive" % build_id,
+                    step_name="download %s artifacts" % build_id,
                     digest=digest,
                     output_dir=output_dir,
                 )
@@ -306,7 +305,13 @@ def RunSteps(api, props):
     )
 
     # Download the individual SDK archives
-    fetch_sdk_artifacts(api, checkout.root_dir, sdk_builds)
+    fetch_sdk_artifacts(
+        api,
+        checkout.root_dir.join("archives"),
+        sdk_builds,
+        SDK_ARCHIVE_OUTPUT_KEY,
+        "sdk",
+    )
 
     with api.step.nest("gen") as presentation:
         # Run GN to get access to tool_paths.json for looking up paths to
@@ -505,6 +510,32 @@ def RunSteps(api, props):
                     metadata=cipd_metadata,
                 )
 
+    # Download the Bazel SDK from CAS.
+    bazel_sdk_dir = checkout.root_dir.join("bazel_artifacts")
+    try:
+        fetch_sdk_artifacts(
+            api, bazel_sdk_dir, sdk_builds, BAZEL_SDK_ARCHIVE_OUTPUT_KEY, "bazel sdk"
+        )
+        merge_subdirs(api, bazel_sdk_dir)
+    except api.step.InfraFailure:
+        bazel_sdk_dir = None
+
+    # Publish bazel SDK to CIPD.
+    if bazel_sdk_dir is not None:
+        with api.step.nest("publish bazel sdk"):
+            cipd_pkg_name = "%s/sdk/fuchsia-bazel-rules/${platform}" % props.cipd_root
+            if props.is_release_version:
+                api.cipd_util.upload_package(
+                    cipd_pkg_name,
+                    bazel_sdk_dir,
+                    search_tag={"git_revision": revision},
+                    repository=None,
+                    refs=update_refs,
+                    metadata=cipd_metadata,
+                )
+            else:
+                package_overrides[cipd_pkg_name] = api.cas_util.upload(bazel_sdk_dir)
+
     if (
         props.external_testing.gerrit_host
         or props.sdk_override_configs.use_gclient_variables
@@ -584,6 +615,19 @@ def merge_archives(api, checkout_dir, sdk_builds, run_python):
     )
 
     return full_archive_path
+
+
+def merge_subdirs(api, bazel_sdk_dir):
+    """Merge the Bazel SDK subdirs for each target into one directory."""
+    api.step(
+        "copy subdirs of bazel sdk to upload directory",
+        cmd=[
+            "python",
+            api.resource("copy_dir.py"),
+            "--source_dir",
+            bazel_sdk_dir,
+        ],
+    )
 
 
 def upload_core(
@@ -675,8 +719,10 @@ def upload_core(
 
 
 def GenTests(api):
-    def add_hash_property(build):
+    def add_hash_property(build, with_bazel_sdk=True):
         build.output.properties[SDK_ARCHIVE_OUTPUT_KEY] = "###HASH###"
+        if with_bazel_sdk:
+            build.output.properties[BAZEL_SDK_ARCHIVE_OUTPUT_KEY] = "###HASH###"
         return build
 
     def properties(**kwargs):
@@ -709,6 +755,28 @@ def GenTests(api):
                     builder="sdk-core-linux-x64-build_only",
                     status="SUCCESS",
                 )
+            ),
+        ],
+        launch_step="launch SDK subbuilds",
+        collect_step="collect SDK subbuilds",
+    )
+    ci_subbuilds_no_bazel_sdk = api.subbuild.child_build_steps(
+        builds=[
+            add_hash_property(
+                api.subbuild.ci_build_message(
+                    build_id=123,
+                    builder="sdk-core-linux-arm64-build_only",
+                    status="SUCCESS",
+                ),
+                False,
+            ),
+            add_hash_property(
+                api.subbuild.ci_build_message(
+                    build_id=456,
+                    builder="sdk-core-linux-x64-build_only",
+                    status="SUCCESS",
+                ),
+                False,
             ),
         ],
         launch_step="launch SDK subbuilds",
@@ -748,7 +816,7 @@ def GenTests(api):
                     build_id=456,
                     builder="sdk-core-linux-x64-build_only",
                     status="FAILURE",
-                )
+                ),
             ),
         ],
         launch_step="launch SDK subbuilds",
@@ -841,7 +909,7 @@ def GenTests(api):
                 timeout_secs=60 * 60,
             ),
         )
-        + ci_subbuilds
+        + ci_subbuilds_no_bazel_sdk
         + api.fxt.orchestrate_fxt_tests()
     )
     yield (

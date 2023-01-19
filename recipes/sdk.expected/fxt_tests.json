@@ -1103,7 +1103,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch sdk artifacts.123.download 123 archive",
+    "name": "fetch sdk artifacts.123.download 123 artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1169,7 +1169,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch sdk artifacts.456.download 456 archive",
+    "name": "fetch sdk artifacts.456.download 456 artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1939,6 +1939,21 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/linux-amd64/gn.tar.gz@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fetch bazel sdk artifacts",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fetch bazel sdk artifacts.123",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
