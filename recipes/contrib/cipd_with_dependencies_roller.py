@@ -50,9 +50,11 @@ CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
     ref = props.ref or "latest"
     with api.context(infra_steps=True):
-        if props.owners:
+        if props.roll_options.roller_owners:
             with api.step.nest("owners") as owners_presentation:
-                owners_presentation.step_summary_text = ", ".join(props.owners)
+                owners_presentation.step_summary_text = ", ".join(
+                    props.roll_options.roller_owners
+                )
 
         api.jiri.init(use_lock_file=True)
         for manifest_config in props.manifests:
@@ -125,18 +127,14 @@ def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
             old_version=old_version,
             version=version,
             build_id=api.buildbucket_util.id,
-            dry_run=props.dry_run,
+            dry_run=props.roll_options.dry_run,
         )
 
         # Land the changes.
         project_dir = api.path["start_dir"].join(*props.project.split("/"))
         with api.context(cwd=project_dir):
             change = api.auto_roller.attempt_roll(
-                api.auto_roller.Options(
-                    remote=props.manifests[0]["remote"],
-                    dry_run=props.dry_run,
-                    roller_owners=list(props.owners),
-                ),
+                props.roll_options,
                 repo_dir=project_dir,
                 commit_message=message,
             )
@@ -223,8 +221,11 @@ def GenTests(api):
             "version_file": "flutter/versions.json",
             "package_dependencies": ["flutter/fuchsia=engine_version"],
             "project_dependencies": ["dart/sdk=dart_version"],
-            "owners": ["abc@google.com"],
-            "dry_run": False,
+            "roll_options": api.auto_roller.Options(
+                remote="sso://fuchsia/integration",
+                dry_run=False,
+                roller_owners=["abc@google.com"],
+            ),
         }
         props.update(kwargs)
         return api.properties(**props)
@@ -255,7 +256,13 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("nothing_to_roll_dryrun")
-        + properties(dry_run=True)
+        + properties(
+            roll_options=api.auto_roller.Options(
+                remote="sso://fuchsia/integration",
+                dry_run=True,
+                roller_owners=["abc@google.com"],
+            )
+        )
         + flutter_dependent_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )
@@ -295,7 +302,13 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("package_dependencies_not_satisfied_dryrun")
-        + properties(dry_run=True)
+        + properties(
+            roll_options=api.auto_roller.Options(
+                remote="sso://fuchsia/integration",
+                dry_run=True,
+                roller_owners=["abc@google.com"],
+            )
+        )
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -353,7 +366,13 @@ def GenTests(api):
         api.buildbucket_util.test(
             "dependencies_satisfied", builder="flutter-dependent-roller"
         )
-        + properties(dry_run=True)
+        + properties(
+            roll_options=api.auto_roller.Options(
+                remote="sso://fuchsia/integration",
+                dry_run=True,
+                roller_owners=["abc@google.com"],
+            )
+        )
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -374,7 +393,13 @@ def GenTests(api):
         api.buildbucket_util.test(
             "dependencies_satisfied_dryrun", builder="flutter-dependent-roller"
         )
-        + properties(dry_run=True)
+        + properties(
+            roll_options=api.auto_roller.Options(
+                remote="sso://fuchsia/integration",
+                dry_run=True,
+                roller_owners=["abc@google.com"],
+            )
+        )
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -417,7 +442,13 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("project_dependencies_not_satisfied_dryrun")
-        + properties(dry_run=True)
+        + properties(
+            roll_options=api.auto_roller.Options(
+                remote="sso://fuchsia/integration",
+                dry_run=True,
+                roller_owners=["abc@google.com"],
+            )
+        )
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(

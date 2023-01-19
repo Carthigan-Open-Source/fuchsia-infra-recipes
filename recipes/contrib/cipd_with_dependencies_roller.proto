@@ -7,6 +7,7 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.cipd_with_dependencies_roller;
 
 import "google/protobuf/struct.proto";
+import "recipe_modules/fuchsia/auto_roller/options.proto";
 
 message InputProperties {
   // Jiri remote manifest project.
@@ -24,23 +25,20 @@ message InputProperties {
   // The list of lockfiles to update in "${manifest}=${lockfile}" format.
   repeated string lockfiles = 5;
 
-  // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
-  bool dry_run = 6;
-
   // A common CIPD ref to resolve when rolling a set of packages.
-  string ref = 7;
-
-  // The owners responsible for watching this roller (example: "username@google.com").
-  repeated string owners = 8;
+  string ref = 6;
 
   // List of package dependencies in the form of package_name=package_key where
   // package_name is the cipd package name and package_key is the key in versions
   // file with the expected version for the dependency cipd package.
-  repeated string package_dependencies = 9;
+  repeated string package_dependencies = 7;
 
   // List of project dependencies in the form of project_name=package_key.
-  repeated string project_dependencies = 10;
+  repeated string project_dependencies = 8;
 
   // A string with the path to the versions file inside the CIPD package.
-  string version_file = 11;
+  string version_file = 9;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 10;
 }
