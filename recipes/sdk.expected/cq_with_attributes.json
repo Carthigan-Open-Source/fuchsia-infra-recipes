@@ -2310,10 +2310,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/core\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/core:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2540,10 +2540,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/fuchsia/bazel_artifacts\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/fuchsia/bazel_artifacts:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

@@ -552,10 +552,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/make/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/make/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -990,10 +990,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/m4/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/m4/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1493,10 +1493,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/autoconf/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/autoconf/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -2007,10 +2007,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/automake/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/automake/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -2490,10 +2490,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/help2man/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/help2man/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -3030,10 +3030,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/libtool/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/libtool/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -3541,10 +3541,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/pkg-config/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/pkg-config/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -4058,10 +4058,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/bison/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/bison/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -4586,10 +4586,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/flex/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/flex/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -5171,10 +5171,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/texinfo/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/texinfo/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",

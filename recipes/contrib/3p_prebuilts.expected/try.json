@@ -1112,10 +1112,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/3p_prebuilts.output_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/3p_prebuilts.output_tmp_1:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

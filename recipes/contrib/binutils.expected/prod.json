@@ -2085,10 +2085,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/staging/binutils-gdb-linux\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/staging/binutils-gdb-linux:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

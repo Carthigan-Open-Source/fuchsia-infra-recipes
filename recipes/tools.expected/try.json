@@ -1143,10 +1143,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/staging_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/staging_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
     "env": {
@@ -1230,10 +1230,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/staging_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/staging_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
     "env": {
@@ -1317,10 +1317,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/staging_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/staging_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
     "env": {
@@ -1404,10 +1404,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/staging_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/staging_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
     "env": {
@@ -1495,10 +1495,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/staging_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/staging_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
     "env": {
@@ -1582,10 +1582,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/staging_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/staging_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
     "env": {
@@ -1669,10 +1669,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/staging_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/staging_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
     "env": {
@@ -1756,10 +1756,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/staging_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/staging_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
     "env": {

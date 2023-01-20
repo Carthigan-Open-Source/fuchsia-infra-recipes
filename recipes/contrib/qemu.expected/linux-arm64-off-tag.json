@@ -2908,10 +2908,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/qemu/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/qemu/install:."
+      "debug"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",

@@ -2577,10 +2577,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/covargs_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/covargs_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -2717,10 +2717,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/covargs_inputs_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/covargs_inputs_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,

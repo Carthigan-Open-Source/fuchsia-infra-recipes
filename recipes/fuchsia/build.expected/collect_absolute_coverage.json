@@ -4203,10 +4203,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/assembly-artifacts_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/assembly-artifacts_tmp_1:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4705,10 +4705,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/isolate_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/isolate_tmp_1:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5112,10 +5112,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/test_orchestration_inputs_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/test_orchestration_inputs_tmp_1:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

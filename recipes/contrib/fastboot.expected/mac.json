@@ -568,10 +568,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/fastboot_tmp_1/out/host/darwin-x86/bin\", \"fastboot\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/fastboot_tmp_1/out/host/darwin-x86/bin:fastboot"
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

@@ -871,10 +871,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/isolate_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/isolate_tmp_1:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -931,10 +931,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/isolate_tmp_2\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/isolate_tmp_2:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -991,10 +991,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/isolate_tmp_4\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/isolate_tmp_4:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1199,10 +1199,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/isolate_tmp_3\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/isolate_tmp_3:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

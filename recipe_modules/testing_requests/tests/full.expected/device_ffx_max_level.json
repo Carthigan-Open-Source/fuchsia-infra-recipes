@@ -258,10 +258,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/isolate_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/isolate_tmp_1:."
+      "debug"
     ],
     "infra_step": true,
     "name": "shard NAME.isolate build artifacts",
@@ -294,10 +294,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/isolate_tmp_2\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/isolate_tmp_2:."
+      "debug"
     ],
     "infra_step": true,
     "name": "shard NAME2.isolate build artifacts",

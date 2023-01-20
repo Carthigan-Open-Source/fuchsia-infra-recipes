@@ -1624,10 +1624,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/staging/root\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/staging/root:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

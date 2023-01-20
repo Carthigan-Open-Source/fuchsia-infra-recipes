@@ -913,10 +913,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/yasm\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/yasm:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

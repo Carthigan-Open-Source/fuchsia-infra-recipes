@@ -6709,10 +6709,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/clang\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/clang:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -11156,10 +11156,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/corpus\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/corpus:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -11261,10 +11261,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/default_trace\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/default_trace:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -11329,10 +11329,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/vocab\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/vocab:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -11401,10 +11401,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/warmstart\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/warmstart:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -11479,10 +11479,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/model\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/model:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -11750,10 +11750,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/inliner_model/linux-amd64\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/inliner_model/linux-amd64:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -11993,10 +11993,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/inliner_model/linux-arm64\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/inliner_model/linux-arm64:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12236,10 +12236,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/inliner_model/mac-amd64\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/inliner_model/mac-amd64:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12479,10 +12479,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/inliner_model/mac-arm64\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/inliner_model/mac-arm64:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12722,10 +12722,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/inliner_model/windows-amd64\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/inliner_model/windows-amd64:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -12965,10 +12965,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/inliner_model/windows-arm64\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/inliner_model/windows-arm64:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -13160,10 +13160,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]\", \"performance_report\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]:performance_report"
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -13319,10 +13319,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/clang\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/clang:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

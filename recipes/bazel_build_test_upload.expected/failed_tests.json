@@ -981,10 +981,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/cas-inputs_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/cas-inputs_tmp_1:."
+      "debug"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {

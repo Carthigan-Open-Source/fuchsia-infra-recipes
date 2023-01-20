@@ -2847,10 +2847,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/staging/gcc-darwin\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/staging/gcc-darwin:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

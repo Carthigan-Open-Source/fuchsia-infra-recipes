@@ -2103,12 +2103,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/ninja_tmp_1/ninja\", \"bin/ninja\"], [\"[CLEANUP]/ninja_tmp_1/ninja\", \"ninja\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/ninja_tmp_1/ninja:bin/ninja",
-      "-paths",
-      "[CLEANUP]/ninja_tmp_1/ninja:ninja"
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

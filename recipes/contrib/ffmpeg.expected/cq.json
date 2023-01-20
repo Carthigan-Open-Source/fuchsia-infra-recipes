@@ -6629,10 +6629,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/ffmpeg_tmp_1/pkg\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/ffmpeg_tmp_1/pkg:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6660,10 +6660,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/ffmpeg_tmp_1/debug\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/ffmpeg_tmp_1/debug:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

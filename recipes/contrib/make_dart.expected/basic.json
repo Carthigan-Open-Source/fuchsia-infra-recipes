@@ -435,10 +435,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/test-outdir_tmp_1\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/test-outdir_tmp_1:."
+      "debug"
     ],
     "cwd": "[START_DIR]/fuchsia-remote/path/to/build/dir",
     "env": {

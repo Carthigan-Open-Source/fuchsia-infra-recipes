@@ -608,10 +608,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/install:."
+      "debug"
     ],
     "infra_step": true,
     "name": "cas.archive",

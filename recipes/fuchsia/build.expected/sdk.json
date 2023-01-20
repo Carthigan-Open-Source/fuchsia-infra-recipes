@@ -4209,10 +4209,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/fuchsia/out/not-default/sdk_archives\", \"foo_sdk.tar.gz\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/fuchsia/out/not-default/sdk_archives:foo_sdk.tar.gz"
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4309,10 +4309,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/bazel-sdk_tmp_1/upload-sdk\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/bazel-sdk_tmp_1/upload-sdk:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

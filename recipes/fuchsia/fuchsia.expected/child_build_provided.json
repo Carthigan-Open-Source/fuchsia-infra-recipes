@@ -1644,10 +1644,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/perf_dataset/with_cl\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/perf_dataset/with_cl:."
+      "debug"
     ],
     "infra_step": true,
     "luci_context": {

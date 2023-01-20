@@ -91,10 +91,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/dir-to-upload\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/dir-to-upload:."
+      "debug"
     ],
     "infra_step": true,
     "name": "archive",
@@ -117,12 +117,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/dir-to-upload\", \".\"], [\"[CLEANUP]/dir-to-upload\", \"my_file\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[CLEANUP]/dir-to-upload:.",
-      "-paths",
-      "[CLEANUP]/dir-to-upload:my_file"
+      "debug"
     ],
     "infra_step": true,
     "name": "cas.archive",

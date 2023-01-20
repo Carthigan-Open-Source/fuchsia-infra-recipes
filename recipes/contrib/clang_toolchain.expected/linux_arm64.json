@@ -6278,10 +6278,10 @@
       "projects/example-cas-server/instances/default_instance",
       "-dump-digest",
       "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/staging/llvm_install\", \".\"]]",
       "-log-level",
-      "debug",
-      "-paths",
-      "[START_DIR]/staging/llvm_install:."
+      "debug"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
