@@ -6281,7 +6281,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/llvm_build/CMakeFiles/CMakeError.log",
+      "[START_DIR]/staging/llvm_build/CMakeFiles/CMakeConfigureLog.yaml",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
@@ -6309,10 +6309,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "clang.read CMakeError.log",
+    "name": "clang.read CMakeConfigureLog.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@CMakeError.log@@@"
+      "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
   {

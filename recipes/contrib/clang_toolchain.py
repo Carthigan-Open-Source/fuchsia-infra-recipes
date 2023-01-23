@@ -1308,7 +1308,8 @@ def RunSteps(
                 ],
             )
             api.file.read_text(
-                "read CMakeError.log", build_dir.join("CMakeFiles", "CMakeError.log")
+                "read CMakeConfigureLog.yaml",
+                build_dir.join("CMakeFiles", "CMakeConfigureLog.yaml"),
             )
 
             try:
