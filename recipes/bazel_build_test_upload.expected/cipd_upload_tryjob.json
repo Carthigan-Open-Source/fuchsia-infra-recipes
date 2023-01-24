@@ -1386,6 +1386,30 @@
   },
   {
     "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ref to release version",
+    "timeout": 60.0
+  },
+  {
+    "cmd": [
       "[CLEANUP]/checkout_tmp_1/scripts/bootstrap.sh"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",

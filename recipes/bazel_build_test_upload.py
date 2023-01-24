@@ -79,6 +79,7 @@ DEPS = [
     "fuchsia/fxt",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/release",
     "fuchsia/swarming_retry",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -152,6 +153,14 @@ def RunSteps(api, props):
     env = api.context.env
     for env_var in xdg_env_vars:
         env[env_var] = env.get("TMPDIR", str(api.path["cleanup"]))
+
+    # TODO(fxbug.dev/112403): Repos that use Bazel should pass the release
+    # version via a `--config` flag instead of an env var.
+    if release_version := api.release.ref_to_release_version(
+        ref="HEAD", repo_path=checkout_dir
+    ):
+        env["RELEASE_VERSION"] = release_version
+
     with api.context(cwd=checkout_dir, env=env):
         # Invoke well-known bootstrapping script which should install a pinned
         # version of Bazel from CIPD at tools/bazel.
@@ -505,6 +514,7 @@ def GenTests(api):
                 }
             ],
         )
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
         + api.step_data(
             "generate cipd manifest fuchsia/tools/foo",
             stdout=cipd_manifest_data(
