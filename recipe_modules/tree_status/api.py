@@ -99,7 +99,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
             )
             if current_status.key != last_status.key:
                 raise self.m.step.StepFailure(
-                    "mid-air collision detected between tree status changes"
+                    "collision detected between tree status changes"
                 )
         return self.m.step(
             step_name,

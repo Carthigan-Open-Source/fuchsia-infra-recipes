@@ -40,7 +40,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "mid-air collision detected between tree status changes"
+      "humanReason": "collision detected between tree status changes"
     },
     "name": "$result"
   }
