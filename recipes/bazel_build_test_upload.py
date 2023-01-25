@@ -244,7 +244,10 @@ def RunSteps(api, props):
         for test_manifest in test_manifests:
             with api.step.nest("upload test dependencies"):
                 task_requests = create_task_requests(
-                    api, test_manifest, testing_pool=props.testing_pool
+                    api,
+                    test_manifest,
+                    testing_pool=props.testing_pool,
+                    default_service_account=props.default_service_account,
                 )
             run_tests(api, task_requests)
 
@@ -333,7 +336,12 @@ def dirnames(api, path):
     yield from dirnames(api, dirname)
 
 
-def create_task_requests(api, test_manifest, testing_pool):
+def create_task_requests(
+    api,
+    test_manifest,
+    testing_pool,
+    default_service_account,
+):
     root_dir = api.path.abs_to_path(test_manifest.root_dir)
 
     task_requests = []
@@ -365,11 +373,7 @@ def create_task_requests(api, test_manifest, testing_pool):
         request = (
             api.swarming.task_request()
             .with_name(test_group.name)
-            # TODO(fxbug.dev/106189): Set service account using a property
-            # instead of hardcoding.
-            .with_service_account(
-                "artifact-readers@fuchsia-infra.iam.gserviceaccount.com"
-            )
+            .with_service_account(default_service_account)
             .with_resultdb()
         )
         request = request.with_slice(
@@ -464,6 +468,7 @@ def GenTests(api):
             "remote": default_remote,
             "build_args": ["//src:buildbot"],
             "query_builder_manifest": True,
+            "default_service_account": "artifact-readers@fuchsia-infra.iam.gserviceaccount.com",
         }
         props.update(kwargs)
         return api.properties(jsonpb.ParseDict(props, InputProperties()))

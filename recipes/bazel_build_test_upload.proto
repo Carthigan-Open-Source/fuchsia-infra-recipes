@@ -74,6 +74,10 @@ message InputProperties {
   // TODO(fxbug.dev/112403): Make this unconditionally true once every repo has
   // migrated to fuchsia_builder_group().
   bool query_builder_manifest = 14;
+
+  // A default service account to attach to test tasks; used for shards that
+  // do not specify one themselves.
+  string default_service_account = 15;
 }
 
 // Represents a command that the recipe should run from the repo under test.
