@@ -19,6 +19,7 @@ DEFAULT_TOOLS = [
     "rust-demangler",
     "llvm-tools",
     "rust-analyzer",
+    "rustdoc",
 ]
 
 FUCHSIA_TRIPLE_TO_ARCH = {
