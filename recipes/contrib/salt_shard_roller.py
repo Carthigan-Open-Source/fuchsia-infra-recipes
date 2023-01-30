@@ -35,7 +35,7 @@ def RunSteps(api, props):
     if commit_message.startswith(COMMIT_MSG_PREFIX):
         return
     with api.context(cwd=salt_path):
-        commit_date = int(
+        commit_date = (
             api.git.log(
                 "git log for date",
                 depth=1,

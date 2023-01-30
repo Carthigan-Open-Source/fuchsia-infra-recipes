@@ -702,7 +702,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n    \"dev\": {\n        \"date\": 20010101, \n        \"revision\": \"deadbeef\"\n    }\n}",
+      "{\n    \"dev\": {\n        \"date\": \"20010101\", \n        \"revision\": \"deadbeef\"\n    }\n}",
       "[START_DIR]/fuchsia-infra-salt/starlark/shard-versions.json"
     ],
     "infra_step": true,
@@ -722,7 +722,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@shard-versions.json@{@@@",
       "@@@STEP_LOG_LINE@shard-versions.json@    \"dev\": {@@@",
-      "@@@STEP_LOG_LINE@shard-versions.json@        \"date\": 20010101, @@@",
+      "@@@STEP_LOG_LINE@shard-versions.json@        \"date\": \"20010101\", @@@",
       "@@@STEP_LOG_LINE@shard-versions.json@        \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@shard-versions.json@    }@@@",
       "@@@STEP_LOG_LINE@shard-versions.json@}@@@",
