@@ -2762,7 +2762,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-file-edit",
-      "package_overrides.json:{\n  \"fuchsia/sdk/core/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/sdk/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/tools/foo\": \"abc123/50\"\n}"
+      "package_overrides.json:{\n  \"fuchsia/sdk/core/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\",\n  \"fuchsia/tools/foo\": \"abc123/50\"\n}"
     ],
     "infra_step": true,
     "luci_context": {

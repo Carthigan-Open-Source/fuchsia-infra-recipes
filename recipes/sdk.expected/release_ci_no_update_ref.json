@@ -3044,7 +3044,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@git_revision@\"2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/sdk/fuchsia-bazel-rules/resolved-platform\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/sdk/core/fuchsia-bazel-rules/resolved-platform\"@@@"
     ]
   },
   {
@@ -3052,7 +3052,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia-bazel-rules.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/sdk/fuchsia-bazel-rules/${platform}\", \"root\": \"[START_DIR]/fuchsia/bazel_artifacts\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia-bazel-rules.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/sdk/core/fuchsia-bazel-rules/${platform}\", \"root\": \"[START_DIR]/fuchsia/bazel_artifacts\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_3/fuchsia-bazel-rules.pkg",
       "-hash-algo",
@@ -3072,13 +3072,13 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish bazel sdk.cipd.build fuchsia/sdk/fuchsia-bazel-rules/${platform}",
+    "name": "publish bazel sdk.cipd.build fuchsia/sdk/core/fuchsia-bazel-rules/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/sdk/fuchsia-bazel-rules/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/sdk/core/fuchsia-bazel-rules/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -3088,7 +3088,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/sdk/fuchsia-bazel-rules/${platform}",
+      "fuchsia/sdk/core/fuchsia-bazel-rules/${platform}",
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-json-output",
@@ -3106,7 +3106,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish bazel sdk.cipd.cipd search fuchsia/sdk/fuchsia-bazel-rules/${platform} git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
+    "name": "publish bazel sdk.cipd.cipd search fuchsia/sdk/core/fuchsia-bazel-rules/${platform} git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3147,17 +3147,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "publish bazel sdk.cipd.register fuchsia/sdk/fuchsia-bazel-rules/${platform}",
+    "name": "publish bazel sdk.cipd.register fuchsia/sdk/core/fuchsia-bazel-rules/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/sdk/fuchsia-bazel-rules/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/sdk/core/fuchsia-bazel-rules/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/sdk/fuchsia-bazel-rules/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/sdk/fuchsia-bazel-rules/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/sdk/core/fuchsia-bazel-rules/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/sdk/core/fuchsia-bazel-rules/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

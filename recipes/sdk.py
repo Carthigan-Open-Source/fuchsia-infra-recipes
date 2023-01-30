@@ -523,7 +523,10 @@ def RunSteps(api, props):
     # Publish bazel SDK to CIPD.
     if bazel_sdk_dir is not None:
         with api.step.nest("publish bazel sdk"):
-            cipd_pkg_name = "%s/sdk/fuchsia-bazel-rules/${platform}" % props.cipd_root
+            cipd_pkg_name = "%s/sdk/%s/fuchsia-bazel-rules/${platform}" % (
+                props.cipd_root,
+                props.sdk_name,
+            )
             if props.is_release_version:
                 api.cipd_util.upload_package(
                     cipd_pkg_name,
