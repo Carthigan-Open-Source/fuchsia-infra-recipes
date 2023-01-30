@@ -54,7 +54,7 @@ PROPERTIES = {
     "test_suites": Property(
         kind=list,
         help="The Rust test suites to run",
-        default=["src/test/ui"],
+        default=["tests/ui"],
     ),
     "run_on_target": Property(
         kind=bool,
@@ -655,7 +655,7 @@ def GenTests(api):
         + api.properties(
             package="rust",
             builders=builders,
-            test_suites=["src/test/ui"],
+            test_suites=["tests/ui"],
             run_on_target=True,
         )
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
