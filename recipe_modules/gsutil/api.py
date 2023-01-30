@@ -268,12 +268,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         assert self._gsutil_tool
         name = kwargs.pop("name", "gsutil " + args[0])
         infra_step = kwargs.pop("infra_step", True)
-        cmd_prefix = [
-            "vpython",
-            "-vpython-spec",
-            self.resource("gsutil.vpython"),
-            self._gsutil_tool,
-        ]
+        cmd_prefix = [self._gsutil_tool]
         # Note that metadata arguments have to be passed before the command.
         metadata = kwargs.pop("metadata", [])
         if metadata:

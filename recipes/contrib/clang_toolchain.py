@@ -217,7 +217,7 @@ def upload_to_resultdb(api, build_dir):
         "bucket": api.buildbucket.build.builder.bucket,
         "builder": api.buildbucket.build.builder.builder,
     }
-    cmd = ["vpython", api.resource("resultdb.py")]
+    cmd = ["vpython3", api.resource("resultdb.py")]
     cmd.extend("--json=%s" % p for p in results_paths)
     api.step(
         "resultdb",

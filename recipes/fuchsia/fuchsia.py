@@ -451,6 +451,7 @@ def display_performance_results(
             # Use vpython for running perfcompare.py, so that perfcompare's
             # .vpython file gets used for specifying Python and library
             # versions.
+            # TODO(fxbug.dev/89307): Switch to vpython3.
             "vpython",
             perfcompare_tool_dir.join("perfcompare.py"),
             "compare_perf",

@@ -27,7 +27,7 @@
       "rdb",
       "stream",
       "--",
-      "vpython",
+      "vpython3",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"echo_test_id\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/echo?log=test\\\" target=\\\"_blank\\\">test</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/echo?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
@@ -72,7 +72,7 @@
       "rdb",
       "stream",
       "--",
-      "vpython",
+      "vpython3",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"raising_step_id\", \"expected\": false, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/raising step?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"FAIL\"}"
     ],

@@ -622,7 +622,7 @@ def merge_subdirs(api, bazel_sdk_dir):
     api.step(
         "copy subdirs of bazel sdk to upload directory",
         cmd=[
-            "python",
+            "python3",
             api.resource("copy_dir.py"),
             "--source_dir",
             bazel_sdk_dir,

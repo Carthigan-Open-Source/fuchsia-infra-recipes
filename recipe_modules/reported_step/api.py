@@ -114,7 +114,7 @@ class PreparedStep:
         }
 
         cmd = [
-            "vpython",
+            "vpython3",
             self._resultdb_resource,
             json.dumps(test_result),
         ]

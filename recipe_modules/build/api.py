@@ -1342,6 +1342,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return self.m.step(
             "run signing script",
             cmd=[
+                # TODO(fxbug.dev/89307): Switch to vpython3.
                 "vpython",
                 "-vpython-spec",
                 self.resource("sign.py.vpython"),
