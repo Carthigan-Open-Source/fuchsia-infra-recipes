@@ -668,7 +668,7 @@ def GenTests(api):
         + api.properties(
             package="rust",
             builders=builders,
-            test_suites=["src/test/ui"],
+            test_suites=["tests/ui"],
             run_on_target=False,
         )
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
@@ -685,7 +685,7 @@ def GenTests(api):
         + api.properties(
             package="rust",
             builders=builders,
-            test_suites=["src/test/ui"],
+            test_suites=["tests/ui"],
             run_on_target=True,
         )
         + api.step_data("rust test x86_64-fuchsia", retcode=1)
