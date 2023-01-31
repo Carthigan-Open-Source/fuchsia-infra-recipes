@@ -7672,7 +7672,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\path\\to\\gsutil\\version%3Apinned-version\\gsutil",
+      "[START_DIR]\\cipd_tool\\path\\to\\gsutil\\version%3Apinned-version\\gsutil.exe",
       "-h",
       "Custom-Time:2012-05-14T12:53:21.500000Z",
       "-o",
@@ -7716,7 +7716,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd_tool\\path\\to\\gsutil\\version%3Apinned-version\\gsutil",
+      "[START_DIR]\\cipd_tool\\path\\to\\gsutil\\version%3Apinned-version\\gsutil.exe",
       "-h",
       "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",

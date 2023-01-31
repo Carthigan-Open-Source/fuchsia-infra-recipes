@@ -261,7 +261,11 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     @property
     def _gsutil_tool(self):
-        return self.m.ensure_tool("gsutil", self.resource("tool_manifest.json"))
+        return self.m.ensure_tool(
+            "gsutil",
+            self.resource("tool_manifest.json"),
+            executable_path="gsutil" + (".exe" if self.m.platform.is_win else ""),
+        )
 
     def _run(self, *args, **kwargs):
         """Return a step to run arbitrary gsutil command."""
