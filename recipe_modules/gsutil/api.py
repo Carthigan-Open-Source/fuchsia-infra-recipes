@@ -261,11 +261,7 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     @property
     def _gsutil_tool(self):
-        return self.m.ensure_tool(
-            "gsutil",
-            self.resource("tool_manifest.json"),
-            executable_path="gsutil" + (".exe" if self.m.platform.is_win else ""),
-        )
+        return self.m.ensure_tool("gsutil", self.resource("tool_manifest.json"))
 
     def _run(self, *args, **kwargs):
         """Return a step to run arbitrary gsutil command."""
@@ -287,6 +283,8 @@ class GSUtilApi(recipe_api.RecipeApi):
                 cmd_prefix.extend(["-o", "GSUtil:%s=%s" % (k, v)])
         if kwargs.pop("multithreaded", False):
             cmd_prefix.extend(["-m"])
-        return self.m.step(
-            name, cmd_prefix + list(args), infra_step=infra_step, **kwargs
-        )
+
+        # The `gsutil` executable is a Python script with a shebang, and Windows
+        # doesn't support shebangs so we have to run it via Python.
+        step_func = self.m.python3 if self.m.platform.is_win else self.m.step
+        return step_func(name, cmd_prefix + list(args), infra_step=infra_step, **kwargs)

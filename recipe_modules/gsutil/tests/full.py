@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gsutil",
     "recipe_engine/path",
+    "recipe_engine/platform",
 ]
 
 BUCKET = "example"
@@ -54,5 +55,7 @@ def GenTests(api):
     yield api.buildbucket_util.test("basic")
     yield (
         api.buildbucket_util.test("retry_on_failure")
+        # Cover the windows-specific codepath.
+        + api.platform.name("win")
         + api.step_data("upload cp_subpath to %s" % BUCKET, retcode=1)
     )
