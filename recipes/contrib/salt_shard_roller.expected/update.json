@@ -750,6 +750,27 @@
   {
     "cmd": [
       "git",
+      "add",
+      "[START_DIR]/fuchsia-infra-salt"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git add",
+    "timeout": 60.0
+  },
+  {
+    "cmd": [
+      "git",
       "ls-files",
       "--modified",
       "--deleted",
@@ -795,7 +816,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "git add",
+    "name": "git add (2)",
     "timeout": 60.0
   },
   {
