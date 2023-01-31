@@ -1,4 +1,4 @@
 {
-  "path": "infra/gcloud/${platform}",
-  "version": "version:273.0.0.chromium0"
+  "path": "infra/3pp/tools/gcloud/${platform}",
+  "version": "version:2@415.0.0.chromium.3"
 }

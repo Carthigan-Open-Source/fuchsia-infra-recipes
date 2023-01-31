@@ -17,14 +17,14 @@ class GCloudApi(recipe_api.RecipeApi):
         gcloud_path = self.m.ensure_tool(
             "gcloud",
             self.resource("tool_manifest.json"),
-            executable_path="lib/gcloud.py",
+            executable_path="bin/gcloud",
         )
         return gcloud_path
 
     def __call__(self, *args, **kwargs):
         """Executes specified gcloud command."""
         step_name = kwargs.pop("step_name", "gcloud %s" % args[0])
-        cmd = ["python", self._gcloud_executable] + list(args)
+        cmd = [self._gcloud_executable] + list(args)
         return self.m.step(step_name, cmd, **kwargs)
 
     def container_image_exists(self, image):
