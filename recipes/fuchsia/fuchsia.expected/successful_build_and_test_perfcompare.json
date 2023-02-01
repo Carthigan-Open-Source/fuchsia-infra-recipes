@@ -4436,7 +4436,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/perfcompare/perfcompare.py",
       "compare_perf",
       "[CLEANUP]/perf_dataset/without_cl",
