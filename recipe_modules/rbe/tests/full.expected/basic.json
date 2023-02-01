@@ -151,7 +151,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --canonicalize_working_dir=true --exec_strategy=remote_local_fallback --exec_root= \"$@\"\n",
+      "#!/bin/sh\nexec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
       "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
     ],
     "env": {
@@ -185,7 +185,7 @@
     "name": "write reclient-cxx-wrapper.sh script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --canonicalize_working_dir=true --exec_strategy=remote_local_fallback --exec_root= \"$@\"@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
       "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
     ]
   },
@@ -1084,8 +1084,7 @@
   {
     "cmd": [
       "[CLEANUP]/rbe/bootstrap",
-      "--re_proxy=[CLEANUP]/rbe/reproxy",
-      "--cfg=[CLEANUP]/configs"
+      "--re_proxy=[CLEANUP]/rbe/reproxy"
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
@@ -1122,8 +1121,55 @@
   },
   {
     "cmd": [
-      "echo",
-      "Misison Accomplished!"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write reclient-cxx-wrapper.sh script (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh"
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
@@ -1152,7 +1198,41 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build (2)"
+    "name": "make reclient-cxx-wrapper.sh executable (2)"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cmake (2)"
   },
   {
     "cmd": [],
@@ -1161,8 +1241,7 @@
   {
     "cmd": [
       "[CLEANUP]/rbe/bootstrap",
-      "--shutdown",
-      "--cfg=[CLEANUP]/configs"
+      "--shutdown"
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
@@ -1738,6 +1817,2240 @@
       }
     },
     "name": "teardown remote execution (2).read reproxy_log.pb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/rbe/deps"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create rbe cache dir (3)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (3)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--re_proxy=[CLEANUP]/rbe/reproxy"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "setup remote execution (3).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write reclient-cxx-wrapper.sh script (3)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "make reclient-cxx-wrapper.sh executable (3)"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cmake (3)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (3)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--shutdown"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/bootstrap.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read bootstrap.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read reproxy.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/reproxy-gomaip.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read reproxy-gomaip.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/rewrapper.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read rewrapper.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_3",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_3/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/reproxy_2021-10-16_22_52_23.rrpl",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read reproxy_2021-10-16_22_52_23.rrpl",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/rbe_metrics.pb",
+      "/path/to/tmp/pb"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read rbe_metrics.pb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
+      "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
+      "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:24.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).upload metrics",
+    "tags": {
+      "fuchsia.failure_alert_emails": "olivernewman@google.com"
+    },
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"environment\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"bar\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"42\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }, @@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"false\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/logdump",
+      "--proxy_log_dir",
+      "[CLEANUP]/rbe_tmp_3",
+      "--output_dir",
+      "[CLEANUP]/rbe_tmp_3"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).convert reproxy command log to binary proto",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/reproxy_log.pb",
+      "/path/to/tmp/pb"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (3).read reproxy_log.pb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/rbe/deps"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create rbe cache dir (4)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (4)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--re_proxy=[CLEANUP]/rbe/reproxy"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "setup remote execution (4).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write reclient-cxx-wrapper.sh script (4)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "make reclient-cxx-wrapper.sh executable (4)"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cmake (4)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (4)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--shutdown"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/bootstrap.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read bootstrap.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read reproxy.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/reproxy-gomaip.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read reproxy-gomaip.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/rewrapper.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read rewrapper.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_4",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_4/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/reproxy_2021-10-16_22_52_23.rrpl",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read reproxy_2021-10-16_22_52_23.rrpl",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/rbe_metrics.pb",
+      "/path/to/tmp/pb"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read rbe_metrics.pb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
+      "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
+      "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:26Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).upload metrics",
+    "tags": {
+      "fuchsia.failure_alert_emails": "olivernewman@google.com"
+    },
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"environment\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"bar\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"42\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }, @@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"false\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/logdump",
+      "--proxy_log_dir",
+      "[CLEANUP]/rbe_tmp_4",
+      "--output_dir",
+      "[CLEANUP]/rbe_tmp_4"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).convert reproxy command log to binary proto",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/reproxy_log.pb",
+      "/path/to/tmp/pb"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (4).read reproxy_log.pb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/rbe/deps"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create rbe cache dir (5)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (5)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--re_proxy=[CLEANUP]/rbe/reproxy",
+      "--cfg=[CLEANUP]/configs"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "setup remote execution (5).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "echo",
+      "Misison Accomplished!"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build (2)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (5)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--shutdown",
+      "--cfg=[CLEANUP]/configs"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/bootstrap.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read bootstrap.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read reproxy.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/reproxy-gomaip.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read reproxy-gomaip.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/rewrapper.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read rewrapper.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_5",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_5/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/reproxy_2021-10-16_22_52_23.rrpl",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read reproxy_2021-10-16_22_52_23.rrpl",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_2021-10-16_22_52_23.rrpl@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/rbe_metrics.pb",
+      "/path/to/tmp/pb"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read rbe_metrics.pb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version/bqupload",
+      "fuchsia-engprod-metrics-prod.metrics.rbe_client_metrics_v2",
+      "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:27.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).upload metrics",
+    "tags": {
+      "fuchsia.failure_alert_emails": "olivernewman@google.com"
+    },
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"environment\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"bar\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"42\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }, @@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"false\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/logdump",
+      "--proxy_log_dir",
+      "[CLEANUP]/rbe_tmp_5",
+      "--output_dir",
+      "[CLEANUP]/rbe_tmp_5"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).convert reproxy command log to binary proto",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/reproxy_log.pb",
+      "/path/to/tmp/pb"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_instance": "projects/fuchsia-infra/instance/default",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "teardown remote execution (5).read reproxy_log.pb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

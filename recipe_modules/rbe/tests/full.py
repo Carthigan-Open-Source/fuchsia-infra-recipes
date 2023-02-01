@@ -26,11 +26,28 @@ def RunSteps(api):
         api.step(
             "cmake",
             [
-                "cmake -DCMAKE_CXX_COMPILER_LAUNCHER="
-                + str(api.rbe.cxx_compiler_wrapper),
+                "cmake -DCMAKE_CXX_COMPILER_LAUNCHER={}".format(
+                    api.rbe.cxx_compiler_wrapper()
+                ),
                 "C++ compiler wrapped!",
             ],
         )
+
+    for p in (
+        api.rbe.AbsolutePathPolicy.RELATIVIZE,
+        api.rbe.AbsolutePathPolicy.REJECT,
+        api.rbe.AbsolutePathPolicy.ALLOW,
+    ):
+        with api.rbe(absolute_path_policy=p):
+            api.step(
+                "cmake",
+                [
+                    "cmake -DCMAKE_CXX_COMPILER_LAUNCHER={}".format(
+                        api.rbe.cxx_compiler_wrapper()
+                    ),
+                    "C++ compiler wrapped!",
+                ],
+            )
 
     api.rbe.set_config_path(api.path["cleanup"].join("configs"))
     with api.rbe():

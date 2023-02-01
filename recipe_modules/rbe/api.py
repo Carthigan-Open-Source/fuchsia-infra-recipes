@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import functools
+from enum import Enum
 import os
 from contextlib import contextmanager
 
@@ -89,6 +89,38 @@ class RbeApi(recipe_api.RecipeApi):
     """RemoteExecutionApi contains helper functions for using remote execution
     services via re-client/re-proxy."""
 
+    class AbsolutePathPolicy(Enum):
+        """This controls how absolute paths are to be treated.
+
+        The choice impacts how reproxy and rewrapper are invoked.
+
+        Choices:
+          REJECT: remote commands using local absolute paths will fail.
+            rewrapper --canonicalize_working_dir=true.
+              This allows cache sharing between different build output
+              directories (under exec_root) at the same depth.
+            reproxy: no InputPathAbsoluteRoot
+
+          RELATIVIZE: rewrite commands using relative paths, using a wrapper.
+            Relative paths are remote-execution friendly, while absolute paths
+            will likely fail.  cmake builds are known to use absolute paths.
+            Relativized commands are better for caching across build
+            environments, but the wrapper script incurs some overhead.
+            rewrapper --canonicalize_working_dir=true.
+            reproxy: no InputPathAbsoluteRoot
+
+          ALLOW: Force the remote environment to mimic local paths.
+            This allows commands with absolute paths to work,
+            at the expense of being able to cache across build environments.
+            This option can help cmake builds work remotely.
+            rewrapper --canonicalize_working_dir=false.
+            reproxy: --platform InputPathAbsoluteRoot=exec_root
+        """
+
+        REJECT = 1
+        RELATIVIZE = 2
+        ALLOW = 3
+
     def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -98,6 +130,11 @@ class RbeApi(recipe_api.RecipeApi):
         self._instance = props.instance
         self._reclient_version = props.reclient_version
 
+        # Default: let commands that use absolute paths fail remote execution.
+        # For best caching performance, restrict remote execution commands
+        # to use only relative paths.
+        self._absolute_path_policy = self.AbsolutePathPolicy.REJECT
+
         if not self._platform and self._test_data.enabled:
             self._platform = "fake_rbe_platform"
         if not self._instance and self._test_data.enabled:
@@ -106,13 +143,15 @@ class RbeApi(recipe_api.RecipeApi):
         self._started = False
 
     @contextmanager
-    def __call__(self):
+    def __call__(self, absolute_path_policy=AbsolutePathPolicy.REJECT):
         """Make context wrapping reproxy start/stop.
+
+        Args:
+          absolute_path_policy: See AbsolutePathPolicy.
 
         Raises:
             StepFailure or InfraFailure if it fails to start/stop.
         """
-
         # If we do not override this value, then it user-controlled and a
         # malicious user could manipulate the value in the fuchsia.git
         # config file to send requests to a compromised backend (leak).
@@ -126,6 +165,9 @@ class RbeApi(recipe_api.RecipeApi):
         # conflicts between log/metric files.
         working_dir = self.m.path.mkdtemp(prefix="rbe")
 
+        saved_absolute_path_policy = self._absolute_path_policy
+        self._absolute_path_policy = absolute_path_policy
+
         with self.m.context(env=self._environment(working_dir), infra_steps=True):
             try:
                 self._start()
@@ -134,6 +176,7 @@ class RbeApi(recipe_api.RecipeApi):
             finally:
                 if not self.m.runtime.in_global_shutdown:
                     self._stop(working_dir)
+                self._absolute_path_policy = saved_absolute_path_policy
 
     def ensure(self):
         with self.m.context(infra_steps=True):
@@ -142,6 +185,16 @@ class RbeApi(recipe_api.RecipeApi):
             self._rbe_path = self.m.path["cache"].join("reclient")
             self.m.cipd.ensure(self._rbe_path, pkgs)
             return self._rbe_path
+
+    @property
+    def _exec_root(self):
+        """Path that contains all files needed for remote execution."""
+        return os.path.commonpath(
+            [
+                str(self.m.path["start_dir"]),
+                str(self.m.path["cache"]),
+            ]
+        )
 
     @property
     def _bootstrap_path(self):
@@ -153,31 +206,45 @@ class RbeApi(recipe_api.RecipeApi):
         assert self._rbe_path
         return self._rbe_path.join("rewrapper")
 
-    @property
     def cxx_compiler_wrapper_command(self):
-        start_dir = self.m.path["start_dir"]
+        command = []
+
+        # Path-relativization is done with a wrapper script.
+        # Once reclient supports internal path relativization
+        # (b/232261587) we can drop the python wrapper.
+        if self._absolute_path_policy == self.AbsolutePathPolicy.RELATIVIZE:
+            command += [
+                "vpython3",
+                "-u",  # unbuffered stdout/stderr
+                str(self.resource("relativize_args.py")),
+                "--",
+            ]
+
         # Note: the flags here should closely track those used in
         # the Fuchsia project's cxx-remote-wrapper.sh.
-        # cmake generates commands with absolute paths, which can be a problem
-        # for reclient.  Once reclient supports internal path relativization
-        # (b/232261587) we can drop the python wrapper.
-        return [
-            "vpython3",
-            "-u",  # unbuffered stdout/stderr
-            str(self.resource("relativize_args.py")),
-            "--",
+        command += [
             str(self._rewrapper_path),
             "--labels=type=compile,compiler=clang,lang=cpp",
-            "--canonicalize_working_dir=true",
             "--exec_strategy=remote_local_fallback",  # better diagnostics
-            "--exec_root="
-            + os.path.commonpath([str(start_dir), str(self.m.path["cache"])]),
+            "--exec_root={}".format(self._exec_root),
         ]
 
-    @functools.cached_property
+        # Setting remote mounting paths with the ALLOW option is
+        # incompatible with --canonicalize_working_dir.
+        if self._absolute_path_policy in {
+            self.AbsolutePathPolicy.REJECT,
+            self.AbsolutePathPolicy.RELATIVIZE,
+        }:
+            command += ["--canonicalize_working_dir=true"]
+
+        return command + ["--"]
+
     def cxx_compiler_wrapper(self):
+        # TODO(http://fxbug.dev/107610): cmake has an issue with handling
+        # a multi-token command prefix with semicolons.  To workaround this,
+        # we stuff a multi-token command prefix into a single shell script.
         generated_script_dir = self.m.path.mkdtemp("cxx-rbe")
-        wrapped_command = " ".join(self.cxx_compiler_wrapper_command)
+        wrapped_command = " ".join(self.cxx_compiler_wrapper_command())
         cxx_wrapper_script_path = generated_script_dir.join(RECLIENT_CXX_WRAPPER)
         wrapper_script_text = """#!/bin/sh
 exec {wrapper} "$@"
@@ -195,6 +262,12 @@ exec {wrapper} "$@"
         )
         return cxx_wrapper_script_path
 
+    @property
+    def _policy_platform(self):
+        if self._absolute_path_policy == self.AbsolutePathPolicy.ALLOW:
+            return "{},InputRootAbsolutePath={}".format(self._platform, self._exec_root)
+        return self._platform
+
     def _environment(self, working_dir):
         cache_dir = self.m.path["cache"].join("rbe")
         deps_cache_dir = cache_dir.join("deps")
@@ -207,7 +280,7 @@ exec {wrapper} "$@"
         return {
             "RBE_service": "remotebuildexecution.googleapis.com:443",
             # TODO(fangism): sync docker image with that used in Fuchsia
-            "RBE_platform": self._platform,
+            "RBE_platform": self._policy_platform,
             # Override default instance. Infrastructure uses different RBE
             # backends for different environments.
             "RBE_instance": self._instance,

@@ -653,7 +653,9 @@ def RunSteps(
     if use_rbe:
         api.rbe.ensure()
         ninja_jobs = api.goma.jobs  # doesn't really use Goma
-        remote_build_context = api.rbe()
+        remote_build_context = api.rbe(
+            absolute_path_policy=api.rbe.AbsolutePathPolicy.RELATIVIZE
+        )
     elif use_goma:
         api.goma.ensure()
         ninja_jobs = api.goma.jobs
@@ -831,10 +833,10 @@ def RunSteps(
 
         if use_rbe:
             arguments.update(
-                {"compiler_wrapper": str(api.rbe.cxx_compiler_wrapper)}
+                {"compiler_wrapper": api.rbe.cxx_compiler_wrapper()}
                 # TODO(https://fxbug.dev/107610): prefer pass a multi-token
                 # wrapper directly, joining with ';'.
-                # {"compiler_wrapper": ";".join(api.rbe.cxx_compiler_wrapper_command)}
+                # {"compiler_wrapper": ";".join(api.rbe.cxx_compiler_wrapper_command())}
             )
         elif use_goma:
             arguments.update({"compiler_wrapper": api.goma.goma_dir.join("gomacc")})
