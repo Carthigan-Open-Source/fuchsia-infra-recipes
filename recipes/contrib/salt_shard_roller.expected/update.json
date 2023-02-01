@@ -1063,7 +1063,7 @@
       "git",
       "commit",
       "-m",
-      "[salt-shard-roller] Roll dev shard from foo to deadbeef\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "[salt-shard-roller] Roll dev shard from foo to deadbee\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",

@@ -59,7 +59,7 @@ def RunSteps(api, props):
         indent=4,
     )
     api.step("regen starlark", [salt_path.join("gen.sh")])
-    commit_message = f"{COMMIT_MSG_PREFIX} Roll {props.shard} shard from {old_revision} to {revision}"
+    commit_message = f"{COMMIT_MSG_PREFIX} Roll {props.shard} shard from {old_revision[:7]} to {revision[:7]}"
     api.auto_roller.attempt_roll(
         props.roll_options,
         repo_dir=salt_path,
