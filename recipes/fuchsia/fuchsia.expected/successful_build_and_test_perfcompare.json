@@ -2067,7 +2067,6 @@
     "cmd": [],
     "name": "upload test results",
     "~followup_annotations": [
-      "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@",
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"9900100\", \"9900101\"]@@@"
     ]
   },
@@ -3732,7 +3731,6 @@
     "name": "test without CL.upload test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@",
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"9900200\", \"9900201\"]@@@"
     ]
   },

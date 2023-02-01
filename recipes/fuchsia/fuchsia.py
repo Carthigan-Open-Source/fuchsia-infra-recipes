@@ -336,8 +336,6 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
             spec.artifact_gcs_bucket
         ), "artifact_gcs_bucket must be set if test.upload_results is"
         with api.step.nest("upload test results") as presentation:
-            link = "go/fuchsia-result-store/bid:%s" % api.buildbucket_util.id
-            presentation.links[link] = link.replace("go/", "https://goto.google.com/")
             swarming_task_ids = []
             resultdb_base_variant = {
                 "board": orchestration_inputs.fint_set_metadata.board,
