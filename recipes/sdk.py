@@ -515,7 +515,7 @@ def RunSteps(api, props):
     fetch_sdk_artifacts(
         api, bazel_sdk_dir, sdk_builds, BAZEL_SDK_ARCHIVE_OUTPUT_KEY, "bazel sdk"
     )
-    merge_subdirs(api, bazel_sdk_dir)
+    merged_bazel_sdk = merge_bazel_sdk(api, bazel_sdk_dir)
     with api.step.nest("publish bazel sdk"):
         cipd_pkg_name = "%s/sdk/%s/fuchsia-bazel-rules/${platform}" % (
             props.cipd_root,
@@ -524,14 +524,14 @@ def RunSteps(api, props):
         if props.is_release_version:
             api.cipd_util.upload_package(
                 cipd_pkg_name,
-                bazel_sdk_dir,
+                merged_bazel_sdk,
                 search_tag={"git_revision": revision},
                 repository=None,
                 refs=update_refs,
                 metadata=cipd_metadata,
             )
         else:
-            package_overrides[cipd_pkg_name] = api.cas_util.upload(bazel_sdk_dir)
+            package_overrides[cipd_pkg_name] = api.cas_util.upload(merged_bazel_sdk)
 
     if (
         props.external_testing.gerrit_host
@@ -614,17 +614,22 @@ def merge_archives(api, checkout_dir, sdk_builds, run_python):
     return full_archive_path
 
 
-def merge_subdirs(api, bazel_sdk_dir):
+def merge_bazel_sdk(api, bazel_sdk_dir):
     """Merge the Bazel SDK subdirs for each target into one directory."""
+
+    merged_bazel_sdk = bazel_sdk_dir.join("bazel_sdk")
     api.step(
-        "copy subdirs of bazel sdk to upload directory",
+        "collect architecture-specific variants of bazel sdk to merged directory",
         cmd=[
             "python3",
-            api.resource("copy_dir.py"),
-            "--source_dir",
+            api.resource("merge_subdirs.py"),
+            "--source-dir",
             bazel_sdk_dir,
+            "--dest-dir",
+            merged_bazel_sdk,
         ],
     )
+    return merged_bazel_sdk
 
 
 def upload_core(

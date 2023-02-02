@@ -9,9 +9,9 @@ import shutil
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source_dir")
+    parser.add_argument("--source-dir")
+    parser.add_argument("--dest-dir")
     args = parser.parse_args()
-    dest_dir = os.path.join(args.source_dir, "fuchsia_sdk")
 
     for directory in os.listdir(args.source_dir):
         directory = os.path.join(args.source_dir, directory)
@@ -19,13 +19,12 @@ def main():
             for f in files:
                 source_file = os.path.join(root, f)
                 relpath = os.path.relpath(source_file, directory)
-                dest_file = os.path.join(dest_dir, relpath)
+                dest_file = os.path.join(args.dest_dir, relpath)
                 if os.path.exists(dest_file):
                     continue
                 if not os.path.exists(os.path.dirname(dest_file)):
                     os.makedirs(os.path.dirname(dest_file))
                 shutil.copy(source_file, dest_file)
-        shutil.rmtree(directory)
 
 
 if __name__ == "__main__":

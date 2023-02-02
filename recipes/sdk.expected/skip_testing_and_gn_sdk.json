@@ -1966,9 +1966,11 @@
   {
     "cmd": [
       "python3",
-      "RECIPE[fuchsia::sdk].resources/copy_dir.py",
-      "--source_dir",
-      "[START_DIR]/fuchsia/bazel_artifacts"
+      "RECIPE[fuchsia::sdk].resources/merge_subdirs.py",
+      "--source-dir",
+      "[START_DIR]/fuchsia/bazel_artifacts",
+      "--dest-dir",
+      "[START_DIR]/fuchsia/bazel_artifacts/bazel_sdk"
     ],
     "luci_context": {
       "realm": {
@@ -1982,7 +1984,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "copy subdirs of bazel sdk to upload directory"
+    "name": "collect architecture-specific variants of bazel sdk to merged directory"
   },
   {
     "cmd": [],
@@ -1997,7 +1999,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/fuchsia/bazel_artifacts\", \".\"]]",
+      "[[\"[START_DIR]/fuchsia/bazel_artifacts/bazel_sdk\", \".\"]]",
       "-log-level",
       "debug"
     ],
