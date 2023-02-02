@@ -165,7 +165,7 @@ class RbeApi(recipe_api.RecipeApi):
         if reclient_path:
             self._reclient_path = reclient_path
         else:
-            self._ensure()
+            self._reclient_path = self._ensure_reclient_path
 
         assert self._reclient_path
 
@@ -195,13 +195,11 @@ class RbeApi(recipe_api.RecipeApi):
                     self._stop(working_dir=working_dir, config_path=config_path)
                 self._absolute_path_policy = saved_absolute_path_policy
 
-    def _ensure(self):
-        with self.m.context(infra_steps=True):
-            pkgs = self.m.cipd.EnsureFile()
-            pkgs.add_package("infra/rbe/client/${platform}", self._reclient_version)
-            self._reclient_path = self.m.path["cache"].join("reclient")
-            self.m.cipd.ensure(self._reclient_path, pkgs)
-            return self._reclient_path
+    @property
+    def _ensure_reclient_path(self):
+        return self.m.ensure_tool(
+            "reclient", self.resource("tool_manifest.json"), executable_path=""
+        )
 
     @property
     def _exec_root(self):

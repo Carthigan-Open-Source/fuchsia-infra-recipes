@@ -985,13 +985,88 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure reclient"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::rbe]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure reclient.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/reclient\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure reclient.install path/to/reclient",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure reclient.install path/to/reclient.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/reclient",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version",
       "-ensure-file",
-      "infra/rbe/client/${platform} re_client_version:0.76.1.a2cdb59-gomaip",
+      "path/to/reclient version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -1010,14 +1085,15 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure_installed",
+    "name": "ensure reclient.install path/to/reclient.ensure_installed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-re_client_versio\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/rbe/client/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/reclient\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1058,8 +1134,8 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/bootstrap",
-      "--re_proxy=[CACHE]/reclient/reproxy"
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/reproxy"
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
@@ -1102,7 +1178,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CACHE]/reclient/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
       "[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh"
     ],
     "env": {
@@ -1136,7 +1212,7 @@
     "name": "write reclient-cxx-wrapper.sh script (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [CACHE]/reclient/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
       "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
     ]
   },
@@ -1215,7 +1291,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/bootstrap",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/bootstrap",
       "--shutdown"
     ],
     "env": {
@@ -1713,7 +1789,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/logdump",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_2",
       "--output_dir",
@@ -1798,47 +1874,6 @@
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/reclient",
-      "-ensure-file",
-      "infra/rbe/client/${platform} re_client_version:0.76.1.a2cdb59-gomaip",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "test:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure_installed (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-re_client_versio\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/rbe/client/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -1870,8 +1905,8 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/bootstrap",
-      "--re_proxy=[CACHE]/reclient/reproxy"
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/reproxy"
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
@@ -1914,7 +1949,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec [CACHE]/reclient/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "#!/bin/sh\nexec [START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
       "[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh"
     ],
     "env": {
@@ -1948,7 +1983,7 @@
     "name": "write reclient-cxx-wrapper.sh script (3)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [CACHE]/reclient/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
       "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
     ]
   },
@@ -2027,7 +2062,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/bootstrap",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/bootstrap",
       "--shutdown"
     ],
     "env": {
@@ -2525,7 +2560,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/logdump",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_3",
       "--output_dir",
@@ -2610,47 +2645,6 @@
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/reclient",
-      "-ensure-file",
-      "infra/rbe/client/${platform} re_client_version:0.76.1.a2cdb59-gomaip",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "test:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure_installed (3)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-re_client_versio\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/rbe/client/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -2682,8 +2676,8 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/bootstrap",
-      "--re_proxy=[CACHE]/reclient/reproxy"
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/reproxy"
     ],
     "env": {
       "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
@@ -2726,7 +2720,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec [CACHE]/reclient/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"\n",
+      "#!/bin/sh\nexec [START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"\n",
       "[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh"
     ],
     "env": {
@@ -2760,7 +2754,7 @@
     "name": "write reclient-cxx-wrapper.sh script (4)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [CACHE]/reclient/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"@@@",
       "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
     ]
   },
@@ -2839,7 +2833,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/bootstrap",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/bootstrap",
       "--shutdown"
     ],
     "env": {
@@ -3337,7 +3331,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/logdump",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_4",
       "--output_dir",
@@ -3422,47 +3416,6 @@
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/reclient",
-      "-ensure-file",
-      "infra/rbe/client/${platform} re_client_version:0.76.1.a2cdb59-gomaip",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "test:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure_installed (4)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-re_client_versio\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/rbe/client/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -3494,8 +3447,8 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/bootstrap",
-      "--re_proxy=[CACHE]/reclient/reproxy",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/reproxy",
       "--cfg=[CLEANUP]/configs"
     ],
     "env": {
@@ -3571,7 +3524,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/bootstrap",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/bootstrap",
       "--shutdown",
       "--cfg=[CLEANUP]/configs"
     ],
@@ -4070,7 +4023,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/reclient/logdump",
+      "[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_5",
       "--output_dir",
