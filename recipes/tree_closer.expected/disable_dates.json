@@ -58,6 +58,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "disabled today (2021-12-01)"
   }
 ]

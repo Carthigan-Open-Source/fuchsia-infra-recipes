@@ -645,6 +645,7 @@
     "name": "no changes to roll"
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Nothing to roll."
   }
 ]

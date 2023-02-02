@@ -1249,6 +1249,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I973142edc6d8bb0ab2a19141f17811c53571330a)"
   }
 ]

@@ -378,6 +378,7 @@
     "name": "ICU commit IDs are identical: nothing to roll"
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Nothing to roll."
   }
 ]

@@ -360,6 +360,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "No new Sapling bugs to file"
   }
 ]

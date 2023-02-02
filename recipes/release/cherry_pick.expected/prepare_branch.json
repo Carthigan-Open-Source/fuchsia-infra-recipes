@@ -593,6 +593,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "test-project branch releases/targetbranch ready to accept changes"
   }
 ]

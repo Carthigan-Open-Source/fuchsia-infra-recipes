@@ -593,6 +593,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Uploaded bid:1234567 for AEMU. "
   }
 ]

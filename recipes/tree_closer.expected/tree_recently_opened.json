@@ -58,6 +58,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "tree is recently opened"
   }
 ]

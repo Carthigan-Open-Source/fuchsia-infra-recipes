@@ -231,6 +231,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "console is healthy"
   }
 ]

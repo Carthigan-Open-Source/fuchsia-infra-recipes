@@ -2451,6 +2451,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/fuchsia~main~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad)"
   }
 ]

@@ -321,6 +321,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "fuchsia-review.googlesource.com\n  https://fuchsia-review.googlesource.com/c/myProject/+/3965\n"
   }
 ]

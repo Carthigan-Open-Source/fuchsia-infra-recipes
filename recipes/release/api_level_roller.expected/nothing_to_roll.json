@@ -324,6 +324,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Nothing to roll."
   }
 ]

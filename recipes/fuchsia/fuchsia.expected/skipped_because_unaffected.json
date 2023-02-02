@@ -284,6 +284,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Testing skipped because the change did not affect the build graph. To run all tests in spite of affected test analysis, see http://go/fxi-faq#how-do-i-skip-unaffected-test-analysis."
   }
 ]

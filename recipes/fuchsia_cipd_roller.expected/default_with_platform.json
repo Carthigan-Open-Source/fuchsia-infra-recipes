@@ -1262,6 +1262,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Rolled to git_revision:a. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I464f38a6b900c626b90b200809bd909de7e2eb08)"
   }
 ]

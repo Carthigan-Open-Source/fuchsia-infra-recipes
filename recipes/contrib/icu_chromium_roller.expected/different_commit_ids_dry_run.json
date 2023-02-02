@@ -724,6 +724,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://foo-review/q/~main~Idcafe3609bd1c8c808cc0005865453850afdf06e)"
   }
 ]

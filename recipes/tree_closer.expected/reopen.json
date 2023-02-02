@@ -253,6 +253,7 @@
     "name": "open tree"
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "console is healthy"
   }
 ]

@@ -1225,6 +1225,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Rolled to version:2. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I0a287a25cea4ce65cfe74dcd8b95122ffeead079)"
   }
 ]

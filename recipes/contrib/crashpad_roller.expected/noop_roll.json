@@ -222,6 +222,7 @@
     "name": "manifest up-to-date; nothing to roll"
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "Nothing to roll."
   }
 ]

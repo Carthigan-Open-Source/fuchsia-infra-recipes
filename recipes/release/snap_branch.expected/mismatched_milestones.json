@@ -726,6 +726,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "skipping snap: milestone numbers do not match"
   }
 ]

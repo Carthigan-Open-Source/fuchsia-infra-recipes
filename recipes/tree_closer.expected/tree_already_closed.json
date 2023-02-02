@@ -168,6 +168,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "core.x64-asan failed 2 times in a row (tree is already closed)"
   }
 ]
