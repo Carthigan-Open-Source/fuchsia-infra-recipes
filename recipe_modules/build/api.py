@@ -866,11 +866,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             goma_context = contextlib.nullcontext()
 
         if gn_results.fint_set_artifacts.enable_rbe:
-            self.m.rbe.set_path(self.m.path.dirname(gn_results.tool("rewrapper")))
-            self.m.rbe.set_config_path(gn_results.rbe_config_path)
-            # ninja builds should not expose absolute paths in remote actions
             rbe_context = self.m.rbe(
-                absolute_path_policy=self.m.rbe.AbsolutePathPolicy.REJECT
+                config_path=gn_results.rbe_config_path,
+                reclient_path=self.m.path.dirname(gn_results.tool("rewrapper")),
+                # ninja builds should not expose absolute paths in remote actions
+                absolute_path_policy=self.m.rbe.AbsolutePathPolicy.REJECT,
             )
         else:
             rbe_context = contextlib.nullcontext()

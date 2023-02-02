@@ -651,7 +651,6 @@ def RunSteps(
     ) and not api.platform.is_win
 
     if use_rbe:
-        api.rbe.ensure()
         ninja_jobs = api.goma.jobs  # doesn't really use Goma
         remote_build_context = api.rbe(
             absolute_path_policy=api.rbe.AbsolutePathPolicy.RELATIVIZE

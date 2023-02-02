@@ -124,8 +124,7 @@ class RbeApi(recipe_api.RecipeApi):
     def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self._rbe_path = None
-        self._config_path = None
+        self._reclient_path = None
         self._platform = props.platform
         self._instance = props.instance
         self._reclient_version = props.reclient_version
@@ -143,15 +142,33 @@ class RbeApi(recipe_api.RecipeApi):
         self._started = False
 
     @contextmanager
-    def __call__(self, absolute_path_policy=AbsolutePathPolicy.REJECT):
+    def __call__(
+        self,
+        reclient_path=None,
+        config_path=None,
+        absolute_path_policy=AbsolutePathPolicy.REJECT,
+    ):
         """Make context wrapping reproxy start/stop.
 
         Args:
-          absolute_path_policy: See AbsolutePathPolicy.
+          reclient_path (Path): if set, use this Path to reclient tools,
+            otherwise, automatically use the Path to a loaded CIPD package.
+          config_path (Path): The config file within the checkout.
+            In the case of a Fuchsia checkout, this should be set to the path
+            referenced by $FUCHSIA_OUT_DIR/rbe_config.json as reported by
+            `gn gen`.
+          absolute_path_policy (AbsolutePathPolicy): See enum definition.
 
         Raises:
             StepFailure or InfraFailure if it fails to start/stop.
         """
+        if reclient_path:
+            self._reclient_path = reclient_path
+        else:
+            self._ensure()
+
+        assert self._reclient_path
+
         # If we do not override this value, then it user-controlled and a
         # malicious user could manipulate the value in the fuchsia.git
         # config file to send requests to a compromised backend (leak).
@@ -170,21 +187,21 @@ class RbeApi(recipe_api.RecipeApi):
 
         with self.m.context(env=self._environment(working_dir), infra_steps=True):
             try:
-                self._start()
+                self._start(config_path=config_path)
                 with self.m.context(infra_steps=is_infra_step):
                     yield
             finally:
                 if not self.m.runtime.in_global_shutdown:
-                    self._stop(working_dir)
+                    self._stop(working_dir=working_dir, config_path=config_path)
                 self._absolute_path_policy = saved_absolute_path_policy
 
-    def ensure(self):
+    def _ensure(self):
         with self.m.context(infra_steps=True):
             pkgs = self.m.cipd.EnsureFile()
             pkgs.add_package("infra/rbe/client/${platform}", self._reclient_version)
-            self._rbe_path = self.m.path["cache"].join("reclient")
-            self.m.cipd.ensure(self._rbe_path, pkgs)
-            return self._rbe_path
+            self._reclient_path = self.m.path["cache"].join("reclient")
+            self.m.cipd.ensure(self._reclient_path, pkgs)
+            return self._reclient_path
 
     @property
     def _exec_root(self):
@@ -198,13 +215,13 @@ class RbeApi(recipe_api.RecipeApi):
 
     @property
     def _bootstrap_path(self):
-        assert self._rbe_path
-        return self._rbe_path.join("bootstrap")
+        assert self._reclient_path
+        return self._reclient_path.join("bootstrap")
 
     @property
     def _rewrapper_path(self):
-        assert self._rbe_path
-        return self._rbe_path.join("rewrapper")
+        assert self._reclient_path
+        return self._reclient_path.join("rewrapper")
 
     def cxx_compiler_wrapper_command(self):
         command = []
@@ -303,38 +320,26 @@ exec {wrapper} "$@"
 
     @property
     def _reproxy_path(self):
-        assert self._rbe_path
-        return self._rbe_path.join("reproxy")
+        assert self._reclient_path
+        return self._reclient_path.join("reproxy")
 
-    def set_path(self, path):
-        """Path to the reproxy/bootstrap binary directory."""
-        self._rbe_path = path
-
-    def set_config_path(self, config_path):
-        """Path to the config file for the repository being built.
-
-        In the case of Fuchsia, this should be set to the path referenced by
-        $FUCHSIA_OUT_DIR/rbe_config.json as reported by `gn gen`.
-        """
-        self._config_path = config_path
-
-    def _start(self):
+    def _start(self, config_path):
         """Start reproxy."""
         assert not self._started
 
         with self.m.step.nest("setup remote execution"):
             cmd = [self._bootstrap_path, "--re_proxy={}".format(self._reproxy_path)]
-            if self._config_path:
-                cmd += ["--cfg={}".format(self._config_path)]
+            if config_path:
+                cmd += ["--cfg={}".format(config_path)]
             self.m.step("start reproxy", cmd)
             self._started = True
 
-    def _stop(self, working_dir):
+    def _stop(self, working_dir, config_path):
         """Stop reproxy."""
         with self.m.step.nest("teardown remote execution"):
             cmd = [self._bootstrap_path, "--shutdown"]
-            if self._config_path:
-                cmd += ["--cfg={}".format(self._config_path)]
+            if config_path:
+                cmd += ["--cfg={}".format(config_path)]
             try:
                 self.m.step("stop reproxy", cmd)
                 self._started = False
@@ -481,7 +486,7 @@ exec {wrapper} "$@"
             return
 
         cmd = [
-            self._rbe_path.join("logdump"),
+            self._reclient_path.join("logdump"),
             "--proxy_log_dir",
             working_dir,
             "--output_dir",
