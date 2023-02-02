@@ -127,7 +127,6 @@ class RbeApi(recipe_api.RecipeApi):
         self._reclient_path = None
         self._platform = props.platform
         self._instance = props.instance
-        self._reclient_version = props.reclient_version
 
         # Default: let commands that use absolute paths fail remote execution.
         # For best caching performance, restrict remote execution commands

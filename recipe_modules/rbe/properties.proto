@@ -19,7 +19,4 @@ message InputProperties {
 
   // Platform specification, including docker image.
   string platform = 3;
-
-  // reclient package version in CIPD
-  string reclient_version = 4;
 }

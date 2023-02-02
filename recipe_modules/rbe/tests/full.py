@@ -59,7 +59,6 @@ def GenTests(api):
             "platform",
             "container-image=docker://gcr.io/cloud-marketplace/google/debian11@sha256:69e2789c9f3d28c6a0f13b25062c240ee7772be1f5e6d41bb4680b63eae6b304",
         )
-        kwargs.setdefault("reclient_version", "re_client_version:0.76.1.a2cdb59-gomaip")
         props = api.properties(
             **{"$fuchsia/rbe": InputProperties(**kwargs)}
         ) + api.buildbucket.try_build(project="test", builder="test")
