@@ -1405,7 +1405,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ref to release version",
+    "name": "map ref to release version",
     "timeout": 60.0
   },
   {

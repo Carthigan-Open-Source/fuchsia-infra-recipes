@@ -120,7 +120,7 @@
       "foo"
     ],
     "cwd": "[START_DIR]/project",
-    "name": "ref to release version",
+    "name": "map ref to release version",
     "timeout": 60.0
   },
   {
@@ -142,7 +142,7 @@
     "cmd": [],
     "name": "parent step",
     "~followup_annotations": [
-      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/0.20191019.1.2@@@",
+      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/releases/0.20191019.1.2@@@",
       "@@@SET_BUILD_PROPERTY@release_branches@[\"releases/foo\", \"releases/bar\"]@@@",
       "@@@SET_BUILD_PROPERTY@release_revision@\"foo\"@@@",
       "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20191019.1.2\"@@@"
@@ -195,7 +195,7 @@
       "foo"
     ],
     "cwd": "[START_DIR]/project",
-    "name": "parent step.ref to release version",
+    "name": "parent step.map ref to release version",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -274,7 +274,7 @@
       "foo"
     ],
     "cwd": "[START_DIR]/project",
-    "name": "ref to release version (2)",
+    "name": "map ref to release version (2)",
     "timeout": 60.0
   },
   {
@@ -286,7 +286,7 @@
       "foo"
     ],
     "cwd": "[START_DIR]/project",
-    "name": "ref to release version (3)",
+    "name": "map ref to release version (3)",
     "timeout": 60.0
   },
   {
@@ -310,7 +310,7 @@
       "not_a_tag"
     ],
     "cwd": "[START_DIR]/project",
-    "name": "ref to release version (4)",
+    "name": "map ref to release version (4)",
     "timeout": 60.0
   },
   {
@@ -322,7 +322,7 @@
       ""
     ],
     "cwd": "[START_DIR]/project",
-    "name": "ref to release version (5)",
+    "name": "map ref to release version (5)",
     "timeout": 60.0
   },
   {

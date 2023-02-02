@@ -595,7 +595,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "checkout.resolve release version.ref to release version",
+    "name": "checkout.resolve release version.map ref to release version",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

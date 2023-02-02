@@ -7,7 +7,7 @@ from recipe_engine import recipe_test_api
 
 class ReleaseTestApi(recipe_test_api.RecipeTestApi):
     def ref_to_release_version(self, test_data, nesting=None, rep=None, retcode=None):
-        step_name = "ref to release version"
+        step_name = "map ref to release version"
         if nesting:
             step_name = "%s.%s" % (nesting, step_name)
         if rep:

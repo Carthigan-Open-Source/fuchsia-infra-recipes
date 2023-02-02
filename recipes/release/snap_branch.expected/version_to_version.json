@@ -379,7 +379,7 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "resolve release version.ref to release version",
+    "name": "resolve release version.map ref to release version",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -447,7 +447,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "snap integration.ref to release version",
+    "name": "snap integration.map ref to release version",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -911,7 +911,7 @@
     "cmd": [],
     "name": "push integration",
     "~followup_annotations": [
-      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/0.20120514.0.1@@@",
+      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/releases/0.20120514.0.1@@@",
       "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20120514.0.1\"@@@"
     ]

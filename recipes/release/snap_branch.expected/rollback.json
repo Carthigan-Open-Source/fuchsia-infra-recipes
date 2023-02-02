@@ -387,7 +387,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "resolve release version.check rollback inputs.ref to release version",
+    "name": "resolve release version.check rollback inputs.map ref to release version",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -403,7 +403,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "resolve release version.check rollback inputs.ref to release version (2)",
+    "name": "resolve release version.check rollback inputs.map ref to release version (2)",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -418,7 +418,7 @@
       "origin/releases/targetbranch"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "resolve release version.check rollback inputs.ref to release version (3)",
+    "name": "resolve release version.check rollback inputs.map ref to release version (3)",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -452,7 +452,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "snap integration.ref to release version",
+    "name": "snap integration.map ref to release version",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -916,7 +916,7 @@
     "cmd": [],
     "name": "push integration",
     "~followup_annotations": [
-      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/0.20200101.0.4@@@",
+      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/releases/0.20200101.0.4@@@",
       "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20200101.0.4\"@@@"
     ]
