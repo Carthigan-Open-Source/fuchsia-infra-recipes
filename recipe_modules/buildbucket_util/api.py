@@ -233,7 +233,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         self,
         raw_text,
         truncation_message,
-        max_line_length=200,
+        max_line_length=400,
         truncate_length=None,
         escape_markdown=True,
     ):
