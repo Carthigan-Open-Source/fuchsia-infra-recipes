@@ -71,7 +71,7 @@ def daemonize(cmd, pidfile):
         try:
             with open(pidfile, "w") as pid_file:
                 pid_file.write("%d" % proc.pid)
-        except (IOError):
+        except IOError:
             logging.exception("Unable to write pid to file")
 
     proc.communicate()

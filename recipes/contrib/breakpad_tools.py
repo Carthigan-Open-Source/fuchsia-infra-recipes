@@ -40,7 +40,6 @@ def RunSteps(api, props):
     with api.context(
         infra_steps=True, cwd=tree_root_dir, env_prefixes={"PATH": [depot_tools_path]}
     ):
-
         # The gclient root is breakpad/.
         api.step(
             "gclient config",

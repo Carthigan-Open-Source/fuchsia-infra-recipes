@@ -154,7 +154,6 @@ def RunSteps(
     run_count,
     abort_early,
 ):
-
     task_types = {
         "test": Task,
         "flake_task": FlakeTask,

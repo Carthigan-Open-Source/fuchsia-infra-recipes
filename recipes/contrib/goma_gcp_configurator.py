@@ -444,7 +444,6 @@ def generate_k8s_yaml_from_template_on_directory(
                 api.file.copy(f"copy {item}", item, output_file)
                 continue
             with api.step.nest(f"generate yaml {item} from template {output_file}"):
-
                 generate_k8s_yaml_from_template(
                     api,
                     item,

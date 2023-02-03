@@ -93,7 +93,6 @@ def RunSteps(api):
     # needs any xcode bits.  Doing it multiple times separately seems to
     # produce anomalous results.
     with api.macos_sdk():
-
         if api.platform.name == "linux":
             host_sysroot = cipd_dir
         elif api.platform.name == "mac":
@@ -240,7 +239,6 @@ exec %s --embed "$@"
         )
 
         with goma_context, api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
-
             lib_install_dir = api.path["start_dir"].join("libs")
             api.file.ensure_directory("create libs dir", lib_install_dir)
 

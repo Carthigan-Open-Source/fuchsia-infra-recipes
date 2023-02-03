@@ -118,7 +118,6 @@ def RunSteps(api, props):
     # needs any xcode bits.  Doing it multiple times separately seems to
     # produce anomalous results.
     with api.macos_sdk():
-
         if api.platform.name == "linux":
             host_sysroot = cipd_dir
         elif api.platform.name == "mac":

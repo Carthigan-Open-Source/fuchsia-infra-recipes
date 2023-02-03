@@ -40,7 +40,6 @@ def RunSteps(api, props):  # pylint: disable=invalid-name
 
 
 def GenTests(api):  # pylint: disable=invalid-name
-
     test = api.recipe_testing
 
     project = "fuchsia"

@@ -68,7 +68,6 @@ def GenTests(api):
         keep_cl=KeepCLOptions.NEVER,
         **kwargs,
     ):
-
         remote = "https://fuchsia.googlesource.com/integration"
         props = {
             "remote": remote,

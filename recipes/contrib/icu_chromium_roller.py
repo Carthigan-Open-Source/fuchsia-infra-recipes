@@ -50,7 +50,6 @@ just revert this change.
 
 
 def RunSteps(api, props):
-
     manifest_repo = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.roll_options.remote,
