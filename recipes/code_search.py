@@ -68,8 +68,8 @@ def dedupe_gitmodules(api):
                     "--file",
                     ".gitmodules",
                     "--get-regexp",
-                    "%s.*" % submodule_section_name,
-                    step_name=("get section config for %s" % submodule_section_name),
+                    f"{submodule_section_name}.*",
+                    step_name=f"get section config for {submodule_section_name}",
                     stdout=api.raw_io.output_text(),
                     step_test_data=lambda: api.raw_io.test_api.stream_output_text(
                         "\x00".join(
@@ -96,7 +96,7 @@ def dedupe_gitmodules(api):
                 ".gitmodules",
                 "--remove-section",
                 submodule_section_name,
-                step_name="remove section %s" % submodule_section_name,
+                step_name=f"remove section {submodule_section_name}",
             )
 
             # Add a single copy of the variables back.
@@ -107,7 +107,7 @@ def dedupe_gitmodules(api):
                     "--add",
                     k,
                     v,
-                    step_name="adding variable %s %s" % (k, v),
+                    step_name=f"adding variable {k} {v}",
                 )
         seen[submodule_config] = True
 
@@ -149,12 +149,7 @@ def RunSteps(api, props):
                     step_name="get submodule configs",
                     stdout=api.raw_io.output_text(),
                     step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                        "\x00".join(
-                            [
-                                "submodule.a.path",
-                                "submodule.b.path",
-                            ]
-                        )
+                        "submodule.a.path\x00submodule.b.path"
                     ),
                 )
                 .stdout.rstrip("\x00")
@@ -174,7 +169,7 @@ def RunSteps(api, props):
                     ),
                 ).stdout.rstrip("\x00")
                 api.git(
-                    "rm %s" % submodule_path,
+                    f"rm {submodule_path}",
                     "rm",
                     "--cached",
                     "--",
@@ -187,7 +182,7 @@ def RunSteps(api, props):
                     ".gitmodules",
                     "--remove-section",
                     submodule_section_name,
-                    step_name="remove section %s" % submodule_section_name,
+                    step_name=f"remove section {submodule_section_name}",
                 )
                 api.git.add(add_all=True, force=True)
 
@@ -200,8 +195,8 @@ def RunSteps(api, props):
             redirect_root=not props.preserve_root,
         )
 
-        api.step("run %s" % GENERATE_SCRIPT, [generate_script_path])
-        api.file.remove("remove %s" % GENERATE_SCRIPT, generate_script_path)
+        api.step(f"run {GENERATE_SCRIPT}", [generate_script_path])
+        api.file.remove(f"remove {GENERATE_SCRIPT}", generate_script_path)
 
         api.git.add(add_all=True, force=True)
         # Only commit if we have a diff, otherwise commit fails.
@@ -209,7 +204,7 @@ def RunSteps(api, props):
             ref_base=base_revision, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(
-                message="Update submodules to %s" % checkout.integration_revision
+                message=f"Update submodules to {checkout.integration_revision}"
             )
 
         if props.preserve_root:
@@ -226,7 +221,7 @@ def RunSteps(api, props):
                 "-X",
                 "theirs",
                 "--allow-unrelated-histories",
-                "%s/%s" % (source_remote, LOCAL_BRANCH_NAME),
+                f"{source_remote}/{LOCAL_BRANCH_NAME}",
             )
             # The preceding merge can lead to duplicate entries in the
             # .gitmodules file when the submodule updater has updated the same

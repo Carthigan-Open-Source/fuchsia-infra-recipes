@@ -206,8 +206,8 @@ def platform_sysroot(api, cipd_dir, platform):
 
 
 def environment(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=()):
-    sysroot = ["--sysroot=%s" % platform_sysroot(api, cipd_dir, platform)]
-    target = ["--target=%s" % PLATFORM_TO_TRIPLE[platform]] if platform != host else []
+    sysroot = [f"--sysroot={platform_sysroot(api, cipd_dir, platform)}"]
+    target = [f"--target={PLATFORM_TO_TRIPLE[platform]}"] if platform != host else []
     opt = ["-O3"]
     # TODO: Enable LTO for Mac targets.
     #
@@ -252,21 +252,15 @@ def configure(
                 # config.sub used by QEMU doesn't yet recognize arm64-apple-darwin which
                 # is used by Clang, so replace it with aarch64-apple-darwin to make the
                 # script not fail.
-                "--build=%s"
-                % PLATFORM_TO_TRIPLE[host].replace(
-                    "arm64-apple-darwin", "aarch64-apple-darwin"
-                ),
-                "--host=%s"
-                % PLATFORM_TO_TRIPLE[platform].replace(
-                    "arm64-apple-darwin", "aarch64-apple-darwin"
-                ),
+                f"--build={PLATFORM_TO_TRIPLE[host].replace('arm64-apple-darwin', 'aarch64-apple-darwin')}",
+                f"--host={PLATFORM_TO_TRIPLE[platform].replace('arm64-apple-darwin', 'aarch64-apple-darwin')}",
             ]
         )
     return api.step(
         step_name,
         [src_dir.join("configure")]
         + flags
-        + sorted("%s=%s" % (k, v) for k, v in variables.items()),
+        + sorted(f"{k}={v}" for k, v in variables.items()),
     )
 
 
@@ -274,12 +268,12 @@ def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
     options = options or []
     options.extend(
         [
-            "-DCMAKE_LINKER=%s" % cipd_dir.join("bin", "ld.lld"),
-            "-DCMAKE_NM=%s" % cipd_dir.join("bin", "llvm-nm"),
-            "-DCMAKE_OBJCOPY=%s" % cipd_dir.join("bin", "llvm-objcopy"),
-            "-DCMAKE_OBJDUMP=%s" % cipd_dir.join("bin", "llvm-objdump"),
-            "-DCMAKE_RANLIB=%s" % cipd_dir.join("bin", "llvm-ranlib"),
-            "-DCMAKE_STRIP=%s" % cipd_dir.join("bin", "llvm-strip"),
+            f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
+            f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
+            f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
+            f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
+            f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
+            f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
         ]
     )
 
@@ -289,12 +283,12 @@ def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
         [
             cipd_dir.join("bin", "cmake"),
             "-GNinja",
-            "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
-            "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-            "-DCMAKE_C_COMPILER_TARGET=%s" % target,
-            "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
-            "-DCMAKE_CXX_COMPILER_TARGET=%s" % target,
-            "-DCMAKE_SYSROOT=%s" % platform_sysroot(api, cipd_dir, platform),
+            f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
+            f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+            f"-DCMAKE_C_COMPILER_TARGET={target}",
+            f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+            f"-DCMAKE_CXX_COMPILER_TARGET={target}",
+            f"-DCMAKE_SYSROOT={platform_sysroot(api, cipd_dir, platform)}",
         ]
         + options
         + [src_dir],
@@ -313,10 +307,10 @@ def automake(api, name, cipd_dir, pkg_dir, platform, host, cflags=()):
             src_dir,
             platform,
             host,
-            ["--prefix=%s" % pkg_dir],
+            [f"--prefix={pkg_dir}"],
             cflags,
         )
-        api.step("build", ["make", "-j%d" % api.goma.jobs])
+        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
         api.step("install", ["make", "install"])
 
 
@@ -365,7 +359,7 @@ def build_pkg_config(api, cipd_dir, pkg_dir, platform, host):
             platform,
             host,
             [
-                "--prefix=%s" % pkg_dir,
+                f"--prefix={pkg_dir}",
                 "--with-internal-glib",
                 "--disable-host-tool",
                 "--disable-debug",
@@ -376,7 +370,7 @@ def build_pkg_config(api, cipd_dir, pkg_dir, platform, host):
                 "-Wno-int-conversion",
             ],
         )
-        api.step("build", ["make", "-j%d" % api.goma.jobs])
+        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
         api.step("install", ["make", "install"])
 
 
@@ -388,8 +382,8 @@ def build_zlib(api, cipd_dir, pkg_dir, platform, host):
     variables = environment(api, cipd_dir, platform, host, cflags=("-fPIC",))
     with api.context(cwd=build_dir, env=variables):
         api.step("configure", [src_dir.join("configure"), "--prefix=", "--static"])
-        api.step("build", ["make", "-j%d" % api.goma.jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
+        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
+        api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
 
 
 def build_pixman(api, cipd_dir, pkg_dir, platform, host):
@@ -433,11 +427,11 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
         #
         # Adding `--rtlib=compiler-rt` to LDFLAGS didn't seem to help, maybe I
         # misunderstand where that symbol is supposed to come from.
-        api.step("build", ["make", "-C", "pixman", "-j%d" % api.goma.jobs])
-        api.step("install", ["make", "install", "-C", "pixman", "DESTDIR=%s" % pkg_dir])
+        api.step("build", ["make", "-C", "pixman", f"-j{int(api.goma.jobs)}"])
+        api.step("install", ["make", "install", "-C", "pixman", f"DESTDIR={pkg_dir}"])
         api.step(
             "install pixman-1.pc",
-            ["make", "install-pkgconfigDATA", "DESTDIR=%s" % pkg_dir],
+            ["make", "install-pkgconfigDATA", f"DESTDIR={pkg_dir}"],
         )
 
 
@@ -497,8 +491,8 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
                 "--with-pic",
             ],
         )
-        api.step("build", ["make", "-j%d" % api.goma.jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
+        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
+        api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
 
 
 def build_gettext(api, cipd_dir, pkg_dir, platform, host):
@@ -543,8 +537,8 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host):
                 ],
                 ldflags=["-lm"],
             )
-            api.step("build", ["make", "-j%d" % api.goma.jobs])
-            api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
+            api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
+            api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
 
 
 def build_glib(api, cipd_dir, pkg_dir, platform, host):
@@ -556,14 +550,14 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host):
     if platform != host:
         api.file.write_text(
             "cache",
-            build_dir.join("%s.cache" % platform),
+            build_dir.join(f"{platform}.cache"),
             """
 glib_cv_long_long_format=ll
 glib_cv_stack_grows=no
 glib_cv_uscore=no
 """,
         )
-        extra_args.append("--cache-file=%s.cache" % platform)
+        extra_args.append(f"--cache-file={platform}.cache")
 
     with api.context(cwd=src_dir, env={"NOCONFIGURE": "1"}):
         api.step("autogen", [src_dir.join("autogen.sh")])
@@ -588,15 +582,15 @@ glib_cv_uscore=no
             ]
             + extra_args,
             cflags=[
-                "-I%s" % pkg_dir.join("include"),
+                f"-I{pkg_dir.join('include')}",
                 "-Wno-declaration-after-statement",
                 "-Wno-int-conversion",
             ],
-            cxxflags=["-I%s" % pkg_dir.join("include")],
-            ldflags=["-L%s" % pkg_dir.join("lib")],
+            cxxflags=[f"-I{pkg_dir.join('include')}"],
+            ldflags=[f"-L{pkg_dir.join('lib')}"],
         )
-        api.step("build", ["make", "-j%d" % api.goma.jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
+        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
+        api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
 
 
 def build_qemu(api, cipd_dir, platform, host, revision, prod):
@@ -609,34 +603,31 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
 
     target = PLATFORM_TO_TRIPLE[platform]
 
-    sysroot = ["--sysroot=%s" % platform_sysroot(api, cipd_dir, platform)]
-    target = ["--target=%s" % PLATFORM_TO_TRIPLE[platform]] if platform != host else []
+    sysroot = [f"--sysroot={platform_sysroot(api, cipd_dir, platform)}"]
+    target = [f"--target={PLATFORM_TO_TRIPLE[platform]}"] if platform != host else []
     opt = ["-O3"]
     # TODO: Enable LTO for Mac targets.
     if platform.startswith("linux"):
         opt.extend(["-flto", "-fwhole-program-vtables"])
     extra_options = {
         "linux": [
-            "--build=%s" % PLATFORM_TO_TRIPLE[host],
-            "--host=%s" % target,
-            "--extra-cflags=%s" % " ".join(sysroot + opt + target),
-            "--extra-cxxflags=%s" % " ".join(sysroot + opt + target),
+            f"--build={PLATFORM_TO_TRIPLE[host]}",
+            f"--host={target}",
+            f"--extra-cflags={' '.join(sysroot + opt + target)}",
+            f"--extra-cxxflags={' '.join(sysroot + opt + target)}",
             # Suppress warning about the unused arguments because QEMU ignores
             # --disable-werror at configure time which triggers an error because
             # -static-libstdc++ is unused when linking C code.
-            "--extra-ldflags=%s"
-            % " ".join(
-                sysroot + target + opt + ["-static-libstdc++ -Qunused-arguments"]
-            ),
+            f"--extra-ldflags={' '.join(sysroot + target + opt + ['-static-libstdc++ -Qunused-arguments'])}",
             "--disable-gtk",
             "--enable-sdl",
             "--enable-kvm",
         ],
         "mac": [
-            "--objcc=%s" % cipd_dir.join("bin", "clang"),
+            f"--objcc={cipd_dir.join('bin', 'clang')}",
             "--enable-cocoa",
-            "--extra-cflags=%s" % " ".join(sysroot + target),
-            "--extra-cxxflags=%s" % " ".join(sysroot + target),
+            f"--extra-cflags={' '.join(sysroot + target)}",
+            f"--extra-cxxflags={' '.join(sysroot + target)}",
             "--extra-ldflags=%s"
             % " ".join(
                 sysroot + target + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
@@ -679,10 +670,9 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 "configure qemu",
                 [
                     src_dir.join("configure"),
-                    "--cc=%s" % cipd_dir.join("bin", "clang"),
+                    f"--cc={cipd_dir.join('bin', 'clang')}",
                     # See function docstring for justification and associated bug.
-                    "--cxx=%s"
-                    % wrap_clang(api, platform, cipd_dir.join("bin", "clang++")),
+                    f"--cxx={wrap_clang(api, platform, cipd_dir.join('bin', 'clang++'))}",
                     "--disable-attr",
                     "--disable-auth-pam",
                     "--disable-bochs",
@@ -737,8 +727,8 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                     "--enable-slirp=git",  # Use slirp built from source, not system one
                     "--enable-vvfat",  # For EFI support.
                     "--meson=git",  # Build meson from scratch.
-                    "--ninja=%s" % cipd_dir.join("ninja"),
-                    "--prefix=%s" % install_dir,
+                    f"--ninja={cipd_dir.join('ninja')}",
+                    f"--prefix={install_dir}",
                     "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
                 ]
                 + extra_options,
@@ -761,7 +751,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             test_data="#pragma once\n#define CONFIG_FOO\n#undef CONFIG_BAR",
         )
 
-        api.step("build", ["make", "-j%d" % api.platform.cpu_count])
+        api.step("build", ["make", f"-j{int(api.platform.cpu_count)}"])
         api.step("install", ["make", "install"])
 
         # TODO(fxbug.dev/106763): Re-enable on Linux when passing again.
@@ -784,7 +774,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             "fuchsia/third_party/qemu/" + platform,
             install_dir,
             search_tag={
-                "git_revision": revision + (",%s" % RECIPE_SALT if RECIPE_SALT else "")
+                "git_revision": revision + (f",{RECIPE_SALT}" if RECIPE_SALT else "")
             },
             repository=repository,
             refs=("latest",),
@@ -814,7 +804,7 @@ def ld_path(api):
 def wrap_clang(api, platform, clang):
     default_args = []
     if platform.startswith("mac"):
-        default_args.append("--ld-path=%s" % ld_path(api))
+        default_args.append(f"--ld-path={ld_path(api)}")
 
     contents = """#!/bin/sh
 args=("$@")
@@ -826,9 +816,9 @@ exec %s %s "${args[@]}"
     )
 
     wrapper = api.path["tmp_base"].join("clang-wrapper.sh")
-    api.file.write_text("write %s" % api.path.basename(wrapper), wrapper, contents)
+    api.file.write_text(f"write {api.path.basename(wrapper)}", wrapper, contents)
     api.step(
-        "make %s executable" % api.path.basename(wrapper),
+        f"make {api.path.basename(wrapper)} executable",
         ["chmod", "+x", wrapper],
     )
     return wrapper
@@ -838,7 +828,7 @@ def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
     for name, ref in {"tag": "refs/tags/v6.2.0", "branch": "refs/heads/main"}.items():
-        suffix = "-off-%s" % name
+        suffix = f"-off-{name}"
         for platform in ["linux", "mac"]:
             yield (
                 api.status_check.test(platform + "-amd64" + suffix)

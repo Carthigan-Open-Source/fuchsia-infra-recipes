@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
@@ -8,13 +8,10 @@ notice and adds a copyright, modifying the files in-place."""
 import datetime
 import os
 
-COPYRIGHT = (
-    """# Copyright %s The Fuchsia Authors. All rights reserved.
+COPYRIGHT = f"""# Copyright {datetime.datetime.now().year} The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 """
-    % datetime.datetime.now().year
-)
 
 
 def main():

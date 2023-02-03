@@ -123,7 +123,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         # would be shared with/generated from fuchsia.star directly.
 
         fuchsia_rev = self.m.git.get_remote_branch_head(
-            "https://%s/%s" % (fuchsia_host, fuchsia_project), fuchsia_ref
+            f"https://{fuchsia_host}/{fuchsia_project}", fuchsia_ref
         )
 
         if git_repository_info is None:
@@ -160,8 +160,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                         },
                     },
                     tags={
-                        "buildset": "commit/gitiles/%s/+/%s"
-                        % (gitiles_repository.split("://")[1], gitiles_revision),
+                        "buildset": f"commit/gitiles/{gitiles_repository.split('://')[1]}/+/{gitiles_revision}",
                         "gitiles_ref": gitiles_ref,
                     },
                 ),

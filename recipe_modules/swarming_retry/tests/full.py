@@ -89,10 +89,10 @@ class Task(swarming_retry_api.Task):
         if self._next_task_id % 2 == 0:
             kwargs["host"] = "testhost"
         else:
-            kwargs["task_ui_link"] = "https://testhost/task?id=%s" % kwargs["task_id"]
+            kwargs["task_ui_link"] = f"https://testhost/task?id={kwargs['task_id']}"
 
         attempt = self._api.swarming_retry.Attempt(**kwargs)
-        self._api.step.empty("launch %s" % self.name, step_text=attempt.task_id)
+        self._api.step.empty(f"launch {self.name}", step_text=attempt.task_id)
         return attempt
 
 

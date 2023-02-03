@@ -92,10 +92,7 @@ class GCEApi(recipe_api.RecipeApi):
                 # The filename here must match the canonical GCE image name used
                 # in artifactory here:
                 # https://cs.opensource.google/fuchsia/fuchsia/+/main:tools/artifactory/images.go;l=22
-                gcs_path = (
-                    "https://storage.googleapis.com/%s/builds/%s/images/%s/disk.tar.gz"
-                    % (gcs_bucket, namespace, self.m.path.dirname(image["path"]))
-                )
+                gcs_path = f"https://storage.googleapis.com/{gcs_bucket}/builds/{namespace}/images/{self.m.path.dirname(image['path'])}/disk.tar.gz"
                 break
 
         cmd = [

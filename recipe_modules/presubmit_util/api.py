@@ -139,17 +139,15 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             self.m.json.output(),
         ]
         for filepath, contents in file_edits:
-            args += ["-file-edit", "%s:%s" % (filepath, contents)]
+            args += ["-file-edit", f"{filepath}:{contents}"]
         if options.ref:
             args += ["-ref", options.ref]
         step = self._run(step_name, options, "create-cl", args, infra_step=True)
         change_info = step.json.output
         presentation = presentation or step.presentation
-        presentation.links["gerrit_link"] = "https://%s/c/%s/+/%d" % (
-            options.gerrit_host,
-            options.gerrit_project,
-            change_info["number"],
-        )
+        presentation.links[
+            "gerrit_link"
+        ] = f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{int(change_info['number'])}"
         return change_info
 
     def _trigger_cq(
@@ -189,22 +187,18 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             "-change-num",
             change_num,
             "-timeout",
-            "%ds" % options.timeout_secs,
+            f"{int(options.timeout_secs)}s",
             "-json-output",
             self.m.json.output(),
         ]
         step = self._run(step_name, options, "wait-for-cq", args)
         passed = step.json.output
         if not passed:
-            gerrit_link = "https://%s/c/%s/+/%d" % (
-                options.gerrit_host,
-                options.gerrit_project,
-                change_num,
-            )
+            gerrit_link = f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{change_num}"
             self.m.step.empty(
                 "CQ attempt failed",
                 status="FAILURE",
-                step_text="CQ attempt failed. See [gerrit UI](%s)" % gerrit_link,
+                step_text=f"CQ attempt failed. See [gerrit UI]({gerrit_link})",
             )
 
     def _abandon_cl(self, step_name, options, change_num):
@@ -338,10 +332,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 if len(build_ids) < len(tryjobs):
                     presentation.status = self.m.step.EXCEPTION
                     raise self.m.step.InfraFailure(
-                        "expected search results to contain %d builds, got %d; "
-                        "builds may have failed to have been scheduled, or the "
-                        "queried builders may not exist"
-                        % (len(tryjobs), len(build_ids)),
+                        f"expected search results to contain {len(tryjobs)} builds, got {len(build_ids)}; builds may have failed to have been scheduled, or the queried builders may not exist",
                     )
             builds = self.m.buildbucket.collect_builds(
                 step_name="collect",
@@ -362,17 +353,13 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 ]
                 gerrit_link = None
                 if change_num:
-                    gerrit_link = "https://%s/c/%s/+/%d" % (
-                        options.gerrit_host,
-                        options.gerrit_project,
-                        change_num,
-                    )
+                    gerrit_link = f"https://{options.gerrit_host}/c/{options.gerrit_project}/+/{change_num}"
                 raise self.m.step.StepFailure(
                     "%s failed:%s\n\n%s"
                     % (
                         pluralize("external tryjob", len(failed_tryjobs)),
-                        " see [gerrit UI](%s):" % gerrit_link if gerrit_link else "",
-                        "\n".join(["- %s" % t for t in failed_tryjobs]),
+                        f" see [gerrit UI]({gerrit_link}):" if gerrit_link else "",
+                        "\n".join([f"- {t}" for t in failed_tryjobs]),
                     )
                 )
             return builds

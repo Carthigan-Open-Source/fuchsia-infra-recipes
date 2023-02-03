@@ -335,7 +335,7 @@ def upload_host(api, pkg_dir, repository, revision, version):
         "manifest-rust-src",
     ]
     version_name = "rust"
-    step_name = "generate host manifest file paths for {}".format(host_platform)
+    step_name = f"generate host manifest file paths for {host_platform}"
     pkg_name = "fuchsia/third_party/rust/host/" + host_platform
 
     upload_package_from_toolchain_manifests(
@@ -377,16 +377,14 @@ def upload_targets(api, pkg_dir, repository, revision, version):
     )
 
     for target_triple_group in target_triple_groups:
-        manifests = [
-            "manifest-rust-std-{}".format(x) for x in target_triple_group.split(",")
-        ]
+        manifests = [f"manifest-rust-std-{x}" for x in target_triple_group.split(",")]
         # Fuchsia targets are bundled in one... just call triple "fuchsia"
         target_name = (
             target_triple_group if "fuchsia" not in target_triple_group else "fuchsia"
         )
 
-        version_name = "target_{}".format(target_name)
-        step_name = "generate target manifest file paths for {}".format(target_name)
+        version_name = f"target_{target_name}"
+        step_name = f"generate target manifest file paths for {target_name}"
         pkg_name = "fuchsia/third_party/rust/target/" + target_name
 
         upload_package_from_toolchain_manifests(
@@ -513,9 +511,7 @@ def run_tests(
             )
 
         # Getting target rustc flags...
-        target_env = "CARGO_TARGET_{}_RUSTFLAGS".format(
-            target.upper().replace("-", "_")
-        )
+        target_env = f"CARGO_TARGET_{target.upper().replace('-', '_')}_RUSTFLAGS"
         env_target_flags = env[target_env].split(" ")
 
         target_flags = ["-Zpanic-abort-tests"]
@@ -556,7 +552,7 @@ def run_tests(
             "--config",
             config_file,
             "--stage=2",
-            "--target={}".format(target),
+            f"--target={target}",
         ]
 
         extra_test_flags = []
@@ -589,7 +585,7 @@ def run_tests(
 
         try:
             api.python3(
-                "rust test {}".format(target),
+                f"rust test {target}",
                 cmd,
             )
         except api.step.StepFailure:
@@ -625,10 +621,9 @@ def GenTests(api):
                     # pylint: disable=use-maxsplit-arg
                     test = (
                         api.buildbucket_util.test(
-                            "%s_%s_%s_%s"
-                            % (package, arch, platform, branch.split("/")[-1]),
+                            f"{package}_{arch}_{platform}_{branch.split('/')[-1]}",
                             repo="third_party/rust",
-                            git_ref="refs/heads/%s" % (branch),
+                            git_ref=f"refs/heads/{branch}",
                         )
                         + api.platform.name(platform)
                         + api.platform.arch(arch)
@@ -642,9 +637,7 @@ def GenTests(api):
                             "generate runtime spec", stdout=api.json.output([])
                         )
                         test += api.step_data(
-                            "generate host manifest file paths for {}-{}".format(
-                                platform, recipe_arch_to_cipd_arch[arch]
-                            ),
+                            f"generate host manifest file paths for {platform}-{recipe_arch_to_cipd_arch[arch]}",
                             stdout=api.raw_io.output_text("relative/file/path"),
                         )
                     yield (test)

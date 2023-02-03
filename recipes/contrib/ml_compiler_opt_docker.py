@@ -28,7 +28,7 @@ def RunSteps(api, props):
         and gitiles_commit.project
         and gitiles_commit.id
     ):
-        props.remote = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
+        props.remote = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
         props.revision = gitiles_commit.id
     ml_dir, revision = api.git_checkout(
         repo=props.remote,

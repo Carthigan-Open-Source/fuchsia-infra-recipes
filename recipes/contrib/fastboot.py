@@ -51,7 +51,7 @@ def RunSteps(api):
         )
         api.step(
             "repo sync",
-            [repo_path, "sync", "-j%d" % api.platform.cpu_count],
+            [repo_path, "sync", f"-j{int(api.platform.cpu_count)}"],
         )
 
     if api.platform.is_mac:
@@ -60,13 +60,13 @@ def RunSteps(api):
             case_checking_file = src_dir.join(*FILE_WITH_CASE_SENSITIVITY_CHECK)
             relpath = api.path.join(*FILE_WITH_CASE_SENSITIVITY_CHECK)
             contents = api.file.read_text(
-                "read in %s" % relpath,
+                f"read in {relpath}",
                 case_checking_file,
-                test_data="blah\n%s\nblah" % CASE_SENSITIVITY_CHECK_PATTERN,
+                test_data=f"blah\n{CASE_SENSITIVITY_CHECK_PATTERN}\nblah",
             )
             contents = contents.replace(CASE_SENSITIVITY_CHECK_PATTERN, "")
             api.file.write_text(
-                "write back to %s" % relpath, case_checking_file, contents
+                f"write back to {relpath}", case_checking_file, contents
             )
 
     fastboot_dir = src_dir.join("system", "core", "fastboot")
@@ -84,7 +84,7 @@ def RunSteps(api):
         soong_ui_script = src_dir.join("build", "soong", "soong_ui.bash")
         android_host_os = {"linux": "linux", "mac": "darwin"}[api.platform.name]
         android_host_arch = {"intel": {64: "x86"}}[api.platform.arch][api.platform.bits]
-        android_host_platform = "%s-%s" % (android_host_os, android_host_arch)
+        android_host_platform = f"{android_host_os}-{android_host_arch}"
         out_bin_dir = out_dir.join("host", android_host_platform, "bin")
         fastboot = out_bin_dir.join("fastboot")
         api.step("build fastboot", [soong_ui_script, "--make-mode", fastboot])

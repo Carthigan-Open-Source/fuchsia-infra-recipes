@@ -36,7 +36,7 @@ class MonorailApi(recipe_api.RecipeApi):
             stdout=self.m.json.output(),
             step_test_data=lambda: self.m.json.test_api.output_stream({"id": 605}),
         )
-        link = "https://fxbug.dev/%d" % step.stdout["id"]
+        link = f"https://fxbug.dev/{int(step.stdout['id'])}"
         step.presentation.links["monorail link"] = link
         return link
 

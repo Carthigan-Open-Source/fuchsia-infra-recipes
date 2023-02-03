@@ -20,13 +20,13 @@ class GerritApi(recipe_api.RecipeApi):
             host = host[0 : -len(".googlesource.com")]
         if host.endswith("-review"):
             host = host[0 : -len("-review")]
-        return "{}-review.googlesource.com".format(host)
+        return f"{host}-review.googlesource.com"
 
     def host_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit host."""
         # urlparse doesn't work as expected on scheme-less URLs.
         if "://" not in remote:
-            remote = "https://%s" % remote
+            remote = f"https://{remote}"
         parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
         host = parsed_remote.netloc
         host_parts = host.split(".")
@@ -37,13 +37,13 @@ class GerritApi(recipe_api.RecipeApi):
         """Given a git remote URL, returns the Gerrit project."""
         # urlparse doesn't work as expected on scheme-less URLs.
         if "://" not in remote:
-            remote = "https://%s" % remote
+            remote = f"https://{remote}"
         parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
         return parsed_remote.path.strip("/")
 
     def resolve_change(self, change):
         """Resolve a GerritChange to a URL and ref."""
-        url = "https://%s/%s" % (change.host.replace("-review", ""), change.project)
+        url = f"https://{change.host.replace('-review', '')}/{change.project}"
         ref = "refs/changes/%02d/%d/%d" % (
             change.change % 100,
             change.change,
@@ -477,4 +477,4 @@ class GerritApi(recipe_api.RecipeApi):
                 if "change_id" in input_json:
                     self.m.step.active_result.presentation.links[
                         "gerrit link"
-                    ] = "https://{}/q/{}".format(host, input_json["change_id"])
+                    ] = f"https://{host}/q/{input_json['change_id']}"

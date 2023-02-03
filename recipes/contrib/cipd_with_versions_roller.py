@@ -215,11 +215,7 @@ def RunSteps(
     # Is there a new version to roll?
     orchestrator_expected_version = cipd_description.tags[0].tag
     if orchestrator_expected_version == orchestrator_current_version:
-        msg = "%s in tree version is [%s] and latest from cipd is [%s]" % (
-            orchestrator_package,
-            orchestrator_current_version,
-            orchestrator_expected_version,
-        )
+        msg = f"{orchestrator_package} in tree version is [{orchestrator_current_version}] and latest from cipd is [{orchestrator_expected_version}]"
         api.step.empty("manifest up-to-date; nothing to roll", step_text=msg)
         return api.auto_roller.nothing_to_roll()
 
@@ -235,15 +231,9 @@ def RunSteps(
     # not.
     validation_info = api.jiri.package([validate_against_package["package"]])
     local_version = validation_info.json.output[0]["version"]
-    expected_version = (
-        "git_revision:%s"
-        % orchestrator_version_dict[validate_against_package["version_tag"]]
-    )
+    expected_version = f"git_revision:{orchestrator_version_dict[validate_against_package['version_tag']]}"
     if local_version == expected_version:
-        msg = "Expected version [%s] == local fuchsia tree version [%s]" % (
-            expected_version,
-            local_version,
-        )
+        msg = f"Expected version [{expected_version}] == local fuchsia tree version [{local_version}]"
         api.step.empty("validation summary", step_text=msg)
         return api.auto_roller.nothing_to_roll()
     # Start rolling orchestrator
@@ -270,10 +260,7 @@ def RunSteps(
                 ):
                     expected_version = orchestrator_version_dict[orchestrator_package]
                 else:
-                    expected_version = (
-                        "git_revision:%s"
-                        % orchestrator_version_dict[package_project["version_tag"]]
-                    )
+                    expected_version = f"git_revision:{orchestrator_version_dict[package_project['version_tag']]}"
                 # Save flutter/fuchsia version, as it is the coordinating version
                 # for debug symbol uploads.
                 if package_project["name"] == "flutter/fuchsia":
@@ -347,7 +334,7 @@ def RunSteps(
 
     multiply = ""
     if test_multipliers:
-        multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(test_multipliers, indent=2)
+        multiply = f"\nMULTIPLY: `{api.json.dumps(test_multipliers, indent=2)}`\n"
 
     message = COMMIT_MESSAGE.format(
         roller=roller_name,

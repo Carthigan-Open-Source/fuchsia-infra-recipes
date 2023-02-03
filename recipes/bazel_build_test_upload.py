@@ -222,7 +222,7 @@ def RunSteps(api, props):
 
         test_manifests = [
             api.file.read_proto(
-                "read test manifest %s" % test_manifest_path,
+                f"read test manifest {test_manifest_path}",
                 checkout_dir.join(test_manifest_path),
                 TestManifest,
                 codec="JSONPB",
@@ -253,7 +253,7 @@ def RunSteps(api, props):
 
         gcs_manifests = [
             api.file.read_json(
-                "read gcs manifest %s" % gcs_manifest_path,
+                f"read gcs manifest {gcs_manifest_path}",
                 checkout_dir.join(gcs_manifest_path),
             )
             for gcs_manifest_path in builder_manifest.gcs_manifests
@@ -280,7 +280,7 @@ def RunSteps(api, props):
 
         cipd_manifests = [
             api.file.read_proto(
-                "read cipd manifest %s" % cipd_manifest_path,
+                f"read cipd manifest {cipd_manifest_path}",
                 checkout_dir.join(cipd_manifest_path),
                 CIPDUploadManifest,
                 codec="JSONPB",
@@ -291,7 +291,7 @@ def RunSteps(api, props):
         # happen once the CIPD manifests include the `pkg_name` field.
         for cipd_cmd in props.cipd_manifest_commands:
             cipd_manifest = run_command(
-                "generate cipd manifest %s" % cipd_cmd.package,
+                f"generate cipd manifest {cipd_cmd.package}",
                 cipd_cmd.command,
                 stdout=api.proto.output(CIPDUploadManifest, codec="JSONPB"),
             ).stdout
@@ -301,7 +301,7 @@ def RunSteps(api, props):
             cipd_manifests.append(cipd_manifest)
 
         for cipd_manifest in cipd_manifests:
-            with api.step.nest("cipd upload %s" % cipd_manifest.pkg_name):
+            with api.step.nest(f"cipd upload {cipd_manifest.pkg_name}"):
                 cipd_upload_from_manifest(
                     api,
                     cipd_manifest.pkg_name,
@@ -339,7 +339,7 @@ def create_task_requests(
         cas_digest = api.cas_util.upload(
             staging_dir=root_dir,
             upload_paths=[root_dir.join(f) for f in test_group.runfiles],
-            step_name="upload files for %s" % test_group.name,
+            step_name=f"upload files for {test_group.name}",
         )
 
         # TODO(fxbug.dev/106189): Pass `include=True` to `wrap()` so it creates
@@ -406,7 +406,7 @@ def cipd_upload_from_manifest(
         # Links to files outside the build directory are still allowed.
         if ".." in f.source.split("/"):
             raise api.step.StepFailure(
-                "CIPD upload file source must within the build directory: %s" % f.source
+                f"CIPD upload file source must within the build directory: {f.source}"
             )
         abs_source = build_dir.join(*f.source.split("/"))
 

@@ -64,7 +64,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 continue
 
             def create_request(shard):
-                with self.m.step.nest("shard %s" % shard.name):
+                with self.m.step.nest(f"shard {shard.name}"):
                     return self._create_request(
                         shard, build_results, buildbucket_build, test_spec
                     )
@@ -130,7 +130,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             self.SNAPSHOT_NAME,
         ]
 
-        image_manifest = "%s/%s" % (self.m.artifacts.image_url(), IMAGES_JSON)
+        image_manifest = f"{self.m.artifacts.image_url()}/{IMAGES_JSON}"
         # If we're using CAS for delivery, then the testsharder will have
         # provisioned the images as part of the CAS inputs, so the image
         # manifest will be present in the working directory.
@@ -276,7 +276,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     "-images",
                     image_manifest,
                     "-timeout",
-                    "%ds" % shard_timeout_secs,
+                    f"{int(shard_timeout_secs)}s",
                 ]
             )
 
@@ -351,7 +351,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 qemu_config = [
                     {
                         "type": shard.device_type.lower(),
-                        "path": "./%s/bin" % shard.device_type.lower(),
+                        "path": f"./{shard.device_type.lower()}/bin",
                         "edk2_dir": "./edk2",
                         "target": build_results.set_metadata.target_arch,
                         "cpu": 4,
@@ -439,7 +439,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 self.m.path.mock_add_paths(dep_abspath)
                 if not self.m.path.exists(dep_abspath):  # pragma: no cover
                     raise self.m.step.StepFailure(
-                        "Dependency for shard %s was not built: %s" % (shard.name, dep)
+                        f"Dependency for shard {shard.name} was not built: {dep}"
                     )
                 upload_paths.append(dep_abspath)
 
@@ -471,7 +471,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
         # Clean up to avoid leaving temporary files in the build directory.
         for path in cleanup_upload_paths:
-            self.m.file.remove("remove %s" % self.m.path.basename(path), path)
+            self.m.file.remove(f"remove {self.m.path.basename(path)}", path)
         # These variables are no longer usable now that the task inputs have
         # been uploaded.
         del upload_paths, cleanup_upload_paths, register_tool
@@ -568,9 +568,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         return {k: v for k, v in env_vars.items() if v}
 
     def _test_task_tags(self, buildbucket_build, build_results, shard):
-        env_name = "%s-%s" % (
-            shard.device_type or shard.os,
-            build_results.set_metadata.target_arch,
+        env_name = (
+            f"{shard.device_type or shard.os}-{build_results.set_metadata.target_arch}"
         )
         tags = {
             "board": (
@@ -610,8 +609,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             return {}
         if not (master_name and bot_name):
             raise ValueError(
-                "Catapult master and bot names not set consistently: %r, %r"
-                % (master_name, bot_name)
+                f"Catapult master and bot names not set consistently: {master_name!r}, {bot_name!r}"
             )
 
         prefix = "refs/heads/releases/"

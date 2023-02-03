@@ -65,7 +65,7 @@ def make_request(url, path, method="GET", params=None):
         response = conn.getresponse()
         if response.status >= 300:
             raise Exception(
-                "bad response status %d: %s" % (response.status, response.reason)
+                f"bad response status {int(response.status)}: {response.reason}"
             )
         return response.read().decode()
     # pylint: enable=no-member

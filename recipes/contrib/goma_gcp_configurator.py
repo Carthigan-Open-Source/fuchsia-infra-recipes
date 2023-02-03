@@ -156,12 +156,15 @@ def RunSteps(
             diff_step.stdout,
             step_test_data=lambda: api.raw_io.test_api.stream_output_text("abc123"),
         )
-        change_id = "I%s" % hash_step.stdout.strip()
-        message = COMMIT_MESSAGE.format(
-            project=cluster_project,
-            cluster=cluster,
-            tag=tag,
-        ) + ("\nChange-Id: %s\n" % change_id)
+        change_id = f"I{hash_step.stdout.strip()}"
+        message = (
+            COMMIT_MESSAGE.format(
+                project=cluster_project,
+                cluster=cluster,
+                tag=tag,
+            )
+            + f"\nChange-Id: {change_id}\n"
+        )
         api.git.commit(
             message=message,
             all_files=True,
@@ -190,15 +193,13 @@ def RunSteps(
 
 
 def generate_time_stamp(api):
-    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
+    return f"{api.time.utcnow():%Y%m%d_%H%M%S}"
 
 
 def get_region_for_cluster(api, goma_config_dir, cluster):
     storage_yaml = goma_config_dir.join("gke-res", cluster, "storage.yaml")
     if not api.path.exists(storage_yaml):
-        raise api.step.StepFailure(
-            "unknown cluster name %s" % cluster
-        )  # pragma no cover
+        raise api.step.StepFailure(f"unknown cluster name {cluster}")  # pragma no cover
     data = api.yaml.read_file(
         "read storage.yaml", storage_yaml, test_data={"region": "us-central"}
     )
@@ -224,7 +225,7 @@ def gen_configmap_memorystore(api, config_dir, cluster_project, cluster):
         "redis",
         "instances",
         "describe",
-        "%s-memorystore" % cluster,
+        f"{cluster}-memorystore",
         "--project",
         cluster_project,
         "--region",
@@ -238,7 +239,7 @@ def gen_configmap_memorystore(api, config_dir, cluster_project, cluster):
         "redis",
         "instances",
         "describe",
-        "%s-memorystore" % cluster,
+        f"{cluster}-memorystore",
         "--project",
         cluster_project,
         "--region",
@@ -248,16 +249,14 @@ def gen_configmap_memorystore(api, config_dir, cluster_project, cluster):
         step_name="retrieve port info",
         stdout=api.raw_io.output_text(),
     ).stdout.strip()
-    return """apiVersion: v1
+    return f"""apiVersion: v1
 kind: ConfigMap
 metadata:
   name: memorystore
 data:
-  REDISHOST: "{}"
-  REDISPORT: "{}"
-""".format(
-        host, port
-    )
+  REDISHOST: "{host}"
+  REDISPORT: "{port}\"
+"""
 
 
 def patch_yaml(api, input_yaml, patch_file, test_data=""):
@@ -273,22 +272,22 @@ def patch_yaml(api, input_yaml, patch_file, test_data=""):
     """
     ptype = str(patch_file)[str(patch_file).rfind(".") + 1 :]
     patch_data = api.file.read_text(
-        "read patch %s" % patch_file, patch_file, test_data=test_data
+        f"read patch {patch_file}", patch_file, test_data=test_data
     )
     patched_yaml = api.kubectl(
         "patch",
         "-f",
         input_yaml,
         "--local=true",
-        "--type=%s" % ptype,
+        f"--type={ptype}",
         "--patch",
         patch_data,
         "-o",
         "yaml",
-        step_name="patch %s" % input_yaml,
+        step_name=f"patch {input_yaml}",
         stdout=api.raw_io.output_text(),
     ).stdout
-    api.file.write_text("write patched yaml %s" % input_yaml, input_yaml, patched_yaml)
+    api.file.write_text(f"write patched yaml {input_yaml}", input_yaml, patched_yaml)
 
 
 def template_to_output(api, template_file, templates_root, yaml_root):
@@ -360,7 +359,7 @@ def generate_k8s_yaml_from_template(
         # Not currently used by Fuchsia goma.
         replace_dict["OPT_PRE_SHARED_CERT"] = opt_pre_shared_cert  # pragma no cover
     infile = api.file.read_text(
-        "read input template %s" % input_yaml, input_yaml, test_data=test_data
+        f"read input template {input_yaml}", input_yaml, test_data=test_data
     )
     outfile = ""
     # First pass, looking for image url and retrieve image digest.
@@ -378,11 +377,11 @@ def generate_k8s_yaml_from_template(
                 "list-tags",
                 image_url,
                 "--filter",
-                "tags: %s" % imagetag,
+                f"tags: {imagetag}",
                 "--limit",
                 "1",
                 "--format=get(digest)",
-                step_name="retrieve digest for %s" % image_url,
+                step_name=f"retrieve digest for {image_url}",
                 stdout=api.raw_io.output_text(),
             ).stdout.strip()
             break
@@ -394,7 +393,7 @@ def generate_k8s_yaml_from_template(
         curline_temp = Template(curline)
         curline = curline_temp.substitute(replace_dict)
         outfile += curline
-    api.file.write_text("write gke yaml %s" % output_yaml, output_yaml, outfile)
+    api.file.write_text(f"write gke yaml {output_yaml}", output_yaml, outfile)
 
 
 def generate_k8s_yaml_from_template_on_directory(
@@ -428,9 +427,9 @@ def generate_k8s_yaml_from_template_on_directory(
       * cache_bucket_prefix (str) - The GCS bucket name for toolchain caches.
       * tag (str) - The time stamp tag.
     """
-    with api.step.nest("generate yaml from template directory %s" % templates_root):
+    with api.step.nest(f"generate yaml from template directory {templates_root}"):
         for item in api.file.glob_paths(
-            "glob template dir %s" % str(templates_root),
+            f"glob template dir {str(templates_root)}",
             templates_root,
             "*/*yaml*",
             test_data=[
@@ -441,12 +440,10 @@ def generate_k8s_yaml_from_template_on_directory(
             output_file = template_to_output(api, item, templates_root, k8s_config_root)
             api.file.ensure_directory("ensure directory", api.path.dirname(output_file))
             if str(item).endswith(".yaml") or str(item).endswith(".yaml.custom"):
-                api.file.remove("remove %s" % output_file, output_file)
-                api.file.copy("copy %s" % item, item, output_file)
+                api.file.remove(f"remove {output_file}", output_file)
+                api.file.copy(f"copy {item}", item, output_file)
                 continue
-            with api.step.nest(
-                "generate yaml {} from template {}".format(item, output_file)
-            ):
+            with api.step.nest(f"generate yaml {item} from template {output_file}"):
 
                 generate_k8s_yaml_from_template(
                     api,
@@ -483,10 +480,10 @@ def config_cluster(
       * imagetag (str) - The container tag name for Goma GCP images.
       * timestamp (str) - The timestamp tag.
     """
-    rbe_instance_prefix = "projects/%s/instances" % cluster_project
-    cmd_files_bucket = "%s-files" % toolchain_project
-    toolchain_config_bucket = "%s-toolchain-config" % toolchain_project
-    cache_bucket_prefix = "{}-{}".format(cluster_project, cluster)
+    rbe_instance_prefix = f"projects/{cluster_project}/instances"
+    cmd_files_bucket = f"{toolchain_project}-files"
+    toolchain_config_bucket = f"{toolchain_project}-toolchain-config"
+    cache_bucket_prefix = f"{cluster_project}-{cluster}"
     # We only support RBE
     cluster_template = "rbe"
 
@@ -503,12 +500,12 @@ def config_cluster(
                 )
             ],
         ):
-            api.file.remove("remove %s" % item, item)
+            api.file.remove(f"remove {item}", item)
 
-    templates_root = config_dir.join("k8s").join("templates-%s" % cluster_template)
+    templates_root = config_dir.join("k8s").join(f"templates-{cluster_template}")
     cluster_templates_root = config_dir.join("k8s").join(cluster, "templates")
     project_templates_root = config_dir.join("k8s").join(
-        cluster, "templates-%s" % cluster_project
+        cluster, f"templates-{cluster_project}"
     )
     with api.step.nest("process yamls"):
         # Process yaml from ${templates}"/*/*yaml*
@@ -562,14 +559,14 @@ def config_cluster(
         # Patch yaml files
         with api.step.nest("patch yaml files"):
             for item in api.file.glob_paths(
-                "glob yaml dir %s" % str(k8s_config_root),
+                f"glob yaml dir {str(k8s_config_root)}",
                 k8s_config_root,
                 "*/*.yaml",
                 test_data=[k8s_config_root.join("goma", "deploy_exec-server.yaml")],
             ):
                 item_rel = api.path.relpath(item, k8s_config_root)
                 for patch_file in api.file.glob_paths(
-                    "glob patch dir %s" % str(k8s_config_root.join("patches")),
+                    f"glob patch dir {str(k8s_config_root.join('patches'))}",
                     k8s_config_root.join("patches"),
                     item_rel + ".*",
                     test_data=[

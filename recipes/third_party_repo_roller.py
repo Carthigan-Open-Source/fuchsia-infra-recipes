@@ -93,7 +93,7 @@ def RunSteps(api, props):
                 {
                     "name": props.import_from,
                     "path": str(api.path["start_dir"].join(props.import_from)),
-                    "remote": "https://fuchsia.googlesource.com/%s" % props.import_from,
+                    "remote": f"https://fuchsia.googlesource.com/{props.import_from}",
                     "revision": TEST_DATA_OLD_REV,
                 },
             ),
@@ -112,13 +112,12 @@ def RunSteps(api, props):
                 return api.auto_roller.nothing_to_roll()
 
             log = api.gitiles.log(
-                roll_from_repo, "%s..%s" % (old_rev, new_rev), step_name="log"
+                roll_from_repo, f"{old_rev}..{new_rev}", step_name="log"
             )
             if not log:
                 api.step.empty(
                     "detected backwards roll",
-                    step_text="expected %s to precede %s in git history"
-                    % (old_rev[:7], new_rev[:7]),
+                    step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
                     status=api.step.INFRA_FAILURE,
                 )
 
@@ -147,7 +146,7 @@ def RunSteps(api, props):
         import_from_dir = api.path.abs_to_path(import_from_project["path"])
         with api.context(cwd=import_from_dir):
             api.git.push(
-                "%s:main" % new_rev,
+                f"{new_rev}:main",
                 step_name="fast forward main",
                 dryrun=props.dry_run,
             )
@@ -164,12 +163,7 @@ def write_commit_message(
     commit_lines = []
     for commit in log:
         commit_label = commit["id"][:7]
-        commit_lines.append(
-            "{commit} {subject}".format(
-                commit=commit_label,
-                subject=commit["message"].splitlines()[0],
-            )
-        )
+        commit_lines.append(f"{commit_label} {commit['message'].splitlines()[0]}")
 
     header = COMMIT_HEADER.format(
         project=import_from,
@@ -245,7 +239,7 @@ def GenTests(api):
                 "\n".join(
                     [
                         "a21bf2e6466095c7a2cdb991017da9639cf496e5        refs/tags/v2.6.0",
-                        "%s        refs/tags/v2.10.1" % greatest_release_revision,
+                        f"{greatest_release_revision}        refs/tags/v2.10.1",
                         "419c94b6e07f93610e5124a0be0a7ee7140006ed        refs/tags/v2.6.1rc1",
                         "e8ae137c96444ea313485ed1118c5e43b2099cf1        foo/bar/baz",
                         "e8ae137c96444ea313485ed1118c5e43b2099cf2        refs/tags/v1.2.3.4",

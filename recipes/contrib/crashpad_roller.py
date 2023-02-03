@@ -121,16 +121,16 @@ def extract_revision_from_deps(api, deps_path, dep_name):
     Returns:
       A String containing the revision.
     """
-    dep_id = "crashpad/third_party/%s/%s" % (dep_name, dep_name)
+    dep_id = f"crashpad/third_party/{dep_name}/{dep_name}"
     contents = api.file.read_text(
-        name="read DEPS file for %s" % dep_name,
+        name=f"read DEPS file for {dep_name}",
         source=deps_path,
         test_data=TEST_DEPS_DATA_TEMPLATE % dep_id,
     )
     m = re.search(r"\'%s\':[\s\S]*?\'(?P<revision>[0-9a-f]{40})\'," % dep_id, contents)
     if m:
         return m.group("revision")
-    raise api.step.InfraFailure("failed to find %s in DEPS" % dep_id)
+    raise api.step.InfraFailure(f"failed to find {dep_id} in DEPS")
 
 
 def update_crashpad_deps(api, crashpad_revision, manifest):
@@ -204,7 +204,7 @@ def update_manifest_project(api, manifest, project_name, revision, updated_deps)
         manifest=manifest,
         projects=[(project_name, revision)],
         test_data={"projects": [{"old_revision": "abc123", "new_revision": "def456"}]},
-        name="jiri edit %s" % project_name,
+        name=f"jiri edit {project_name}",
     )
     if not changes["projects"]:
         api.step.active_result.presentation.step_text = (
@@ -215,7 +215,7 @@ def update_manifest_project(api, manifest, project_name, revision, updated_deps)
     old_rev = changes["projects"][0]["old_revision"]
     new_rev = changes["projects"][0]["new_revision"]
     log = api.gitiles.log(
-        remote, "%s..%s" % (old_rev, new_rev), step_name="log %s" % project_name
+        remote, f"{old_rev}..{new_rev}", step_name=f"log {project_name}"
     )
     formatted_log = PROJECT_LOG_FORMAT.format(
         project=project_name,
@@ -224,10 +224,7 @@ def update_manifest_project(api, manifest, project_name, revision, updated_deps)
         count=len(log),
         commits="\n".join(
             [
-                "{commit} {subject}".format(
-                    commit=commit["id"][:7],
-                    subject=commit["message"].splitlines()[0],
-                )
+                f"{commit['id'][:7]} {commit['message'].splitlines()[0]}"
                 for commit in log
             ]
         ),
@@ -256,12 +253,12 @@ def GenTests(api):
 
     def noop_edit(name):
         return api.step_data(
-            "%s.jiri edit %s" % (name, project_names[name]),
+            f"{name}.jiri edit {project_names[name]}",
             api.json.output({"projects": []}),
         )
 
     def log_data(name):
-        return api.gitiles.log("%s.log %s" % (name, project_names[name]), "A")
+        return api.gitiles.log(f"{name}.log {project_names[name]}", "A")
 
     crashpad_check_data = api.jiri.read_manifest_element(
         element_name=project_names["crashpad"],

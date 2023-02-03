@@ -25,11 +25,7 @@ CQ_MESSAGE_TAGS = (
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def _get_change_url(self, gerrit_host, change):
-        return "https://%s/c/%s/+/%s" % (
-            gerrit_host,
-            change["project"],
-            change["_number"],
-        )
+        return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
 
     def _is_auto_submit_service_account(self, email):
         try:
@@ -84,7 +80,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             change_id = self.m.url.unquote(change["id"])
 
             with self.m.step.nest(
-                "get messages for %s" % change["_number"]
+                f"get messages for {change['_number']}"
             ) as presentation:
                 presentation.links["change"] = self._get_change_url(gerrit_host, change)
                 messages = self.m.gerrit.change_details(
@@ -117,7 +113,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     continue
 
             with self.m.step.nest(
-                "get details for %s" % change["_number"]
+                f"get details for {change['_number']}"
             ) as presentation:
                 presentation.links["change"] = self._get_change_url(gerrit_host, change)
                 other_changes_info = self.m.gerrit.changes_submitted_together(
@@ -166,7 +162,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     def set_commit_queue(self, gerrit_host, change):
         step = self.m.gerrit.set_review(
-            name="%s" % change["_number"],
+            name=f"{change['_number']}",
             change_id=self.m.url.unquote(change["id"]),
             labels={"Commit-Queue": 2},
             host=gerrit_host,

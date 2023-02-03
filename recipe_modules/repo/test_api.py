@@ -8,14 +8,14 @@ from recipe_engine import recipe_test_api
 class RepoTestApi(recipe_test_api.RecipeTestApi):
     def snapshot(self, step_name, projects):
         ret = self.step_data(
-            "%s.repo list" % step_name,
+            f"{step_name}.repo list",
             stdout=self.m.raw_io.output_text(
-                "\n".join(["%s : %s" % (p, p) for p in projects])
+                "\n".join([f"{p} : {p}" for p in projects])
             ),
         )
         for p in projects:
             ret += self.step_data(
-                "%s.get %s HEAD" % (step_name, p),
+                f"{step_name}.get {p} HEAD",
                 stdout=self.m.raw_io.output_text("foo"),
             )
         return ret

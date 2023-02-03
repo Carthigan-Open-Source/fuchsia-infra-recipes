@@ -54,13 +54,13 @@ class GitApi(recipe_api.RecipeApi):
                 "GIT_SSH_COMMAND"
             ] = "ssh -o SendEnv=GIT_DAPPER_TRACE -o SendEnv=GIT_BACKENDINFO"
             for var in variables:
-                log = trace_dir.join("{}.log".format(var))
+                log = trace_dir.join(f"{var}.log")
                 env[var] = log
                 logs.append(log)
 
         cmd = ["git"]
         for k, v in sorted(kwargs.pop("config", {}).items()):
-            cmd.extend(["-c", "%s=%s" % (k, v)])
+            cmd.extend(["-c", f"{k}={v}"])
         cmd += list(args)
         # Default timeout for generic git operations.
         kwargs.setdefault("timeout", datetime.timedelta(minutes=10))
@@ -224,7 +224,7 @@ class GitApi(recipe_api.RecipeApi):
             else:
                 if isinstance(filters, str):
                     filters = (filters,)  # pragma: no cover
-                args.extend("--filter={}".format(x) for x in filters)
+                args.extend(f"--filter={x}" for x in filters)
 
         # The default value for recurse-submodules is usually "on-demand"
         # (unless set otherwise in git config). If not specified by the caller
@@ -290,7 +290,7 @@ class GitApi(recipe_api.RecipeApi):
         if rev2 is None:
             rev_string = rev1
         else:
-            rev_string = "{rev1}..{rev2}".format(rev1=rev1, rev2=rev2)
+            rev_string = f"{rev1}..{rev2}"
 
         num_revisions = self(
             step_name,
@@ -442,7 +442,7 @@ class GitApi(recipe_api.RecipeApi):
             else:
                 if isinstance(filters, str):
                     filters = (filters,)  # pragma: no cover
-                args.extend("--filter={}".format(x) for x in filters)
+                args.extend(f"--filter={x}" for x in filters)
 
         if paths:
             args.extend(paths)
@@ -501,7 +501,7 @@ class GitApi(recipe_api.RecipeApi):
         if author_override:
             cmd += [
                 "--author",
-                "%s <%s>" % (author_override["name"], author_override["email"]),
+                f"{author_override['name']} <{author_override['email']}>",
             ]
         return self(step_name, *cmd, **kwargs)
 
@@ -653,7 +653,7 @@ class GitApi(recipe_api.RecipeApi):
         if ref:
             args.append(ref)
         if unified is not None:
-            args.append("--unified=%d" % unified)
+            args.append(f"--unified={int(unified)}")
         if cached:
             args.append("--cached")
         if exit_code:
@@ -681,7 +681,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         args = ["log", "-n", depth]
         if fmt:
-            args += ["--pretty=%s" % fmt]
+            args += [f"--pretty={fmt}"]
         # Raise the timeout if it takes more time, very long log requests could
         # take a while.
         return self(
@@ -837,11 +837,7 @@ class GitApi(recipe_api.RecipeApi):
         tags = [] if step.retcode else step.stdout.strip().split("\n")
         if expected_num is not None and len(tags) != expected_num:
             raise self.m.step.StepFailure(
-                "Expected number of matching tags ({expected_num}) does not match "
-                "actual ({actual_num}).".format(
-                    expected_num=expected_num,
-                    actual_num=len(tags),
-                )
+                f"Expected number of matching tags ({expected_num}) does not match actual ({len(tags)})."
             )
         return tags
 
@@ -852,7 +848,7 @@ class GitApi(recipe_api.RecipeApi):
                 "https://fuchsia.googlesource.com/fuchsia"
             )
         return self.config(
-            "remote.%s.url" % name,
+            f"remote.{name}.url",
             stdout=self.m.raw_io.output_text(),
             step_test_data=step_test_data,
             **kwargs,
@@ -1017,7 +1013,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name,
             *args,
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "".join("{}\0".format(f) for f in test_data)
+                "".join(f"{f}\x00" for f in test_data)
             ),
             stdout=self.m.raw_io.output_text(),
             trace=False,
@@ -1057,7 +1053,7 @@ class GitApi(recipe_api.RecipeApi):
             if self.get_hash() == snap_ref:
                 return
 
-            remote_branch = "origin/{branch}".format(branch=branch)
+            remote_branch = f"origin/{branch}"
             # Create temporary branch off target branch.
             self.raw_checkout(ref=remote_branch, branch=tmp_branch)
             # Reset temporary branch to snap ref, preserving history.
@@ -1065,12 +1061,7 @@ class GitApi(recipe_api.RecipeApi):
             self.merge(remote_branch, strategy="ours", message=message)
             if push:
                 # Push snapped temporary branch to target branch.
-                self.push(
-                    "{tmp_branch}:refs/heads/{branch}".format(
-                        tmp_branch=tmp_branch,
-                        branch=branch,
-                    )
-                )
+                self.push(f"{tmp_branch}:refs/heads/{branch}")
 
     def merge(self, ref, step_name="git merge", strategy=None, message=None):
         """Merge ref into current branch.
@@ -1167,9 +1158,7 @@ class GitApi(recipe_api.RecipeApi):
             line = line.strip()
             if line.startswith("ref:"):
                 return line.split()[1]
-        raise ValueError(  # pragma: no cover
-            "expected 'ref:' line in {!r}".format(step.stdout)
-        )
+        raise ValueError(f"expected 'ref:' line in {step.stdout!r}")  # pragma: no cover
 
     def get_all_remote_branch_heads(
         self, url, branch=None, step_name="git ls-remote", step_test_data=None
@@ -1189,7 +1178,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         if not step_test_data:
             step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
-                "h3ll0\trefs/heads/{branch}".format(branch=branch)
+                f"h3ll0\trefs/heads/{branch}"
                 if branch
                 else "h3ll0\trefs/heads/main\nh3ll01\trefs/heads/custom_branch"
             )
@@ -1247,7 +1236,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         if not step_test_data:
             step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
-                "tagcommit  {tag}".format(tag=tag)
+                f"tagcommit  {tag}"
             )
         tag_output = self(
             step_name,

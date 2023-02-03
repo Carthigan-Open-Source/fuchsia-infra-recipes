@@ -260,8 +260,8 @@ def file_monorail_bug(api, row):
           query schema.
     """
     api.monorail.file_bug(
-        "file bug for %s" % row["patchset"],
-        "[sapling] Internal-only failures found in %s" % row["patchset"],
+        f"file bug for {row['patchset']}",
+        f"[sapling] Internal-only failures found in {row['patchset']}",
         BUG_DESCRIPTION.format(
             patchset=row["patchset"],
             build_info=build_info(row),
@@ -275,28 +275,28 @@ def file_monorail_bug(api, row):
             "sapling-untriaged",
             # Attach a label with the change number to aid bug deduplication
             # across patchsets.
-            "sapling-%d" % row["change"],
+            f"sapling-{int(row['change'])}",
         ],
     )
 
 
 def build_info(row):
     """Return build info for a Sapling query row."""
-    build_info = [
-        "%s: %s" % (builder, link)
+    info = [
+        f"{builder}: {link}"
         for builder, link in zip(row["failed_builders"], row["build_links"])
     ]
-    return "\n".join(build_info)
+    return "\n".join(info)
 
 
 def patchset_info(row):
     """Return available patchset link(s) for a Sapling query row."""
-    patchset_info = ["Patchset: %s" % row["patchset"]]
+    info = [f"Patchset: {row['patchset']}"]
     if row["prev_patchset"]:
-        patchset_info.append("Previous patchset: %s" % row["prev_patchset"])
+        info.append(f"Previous patchset: {row['prev_patchset']}")
     if row["next_patchset"]:
-        patchset_info.append("Next patchset: %s" % row["next_patchset"])
-    return "\n".join(patchset_info)
+        info.append(f"Next patchset: {row['next_patchset']}")
+    return "\n".join(info)
 
 
 def GenTests(api):

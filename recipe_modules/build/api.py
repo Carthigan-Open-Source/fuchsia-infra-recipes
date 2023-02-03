@@ -65,8 +65,7 @@ BUILD_FAILED_PROPERTY = "build_failed"
 class NoSuchTool(Exception):
     def __init__(self, name, cpu, os):
         super().__init__(
-            "no such tool in %s: (name=%r, cpu=%r, os=%r)"
-            % (TOOL_PATHS_JSON, name, cpu, os)
+            f"no such tool in {TOOL_PATHS_JSON}: (name={name!r}, cpu={cpu!r}, os={os!r})"
         )
 
 
@@ -115,13 +114,13 @@ class _FuchsiaBuildResults:
     def bazel_sdk_path(self):
         """The Bazel SDK path relative to the build output directory."""
         bazel_sdk_info = self._api.file.read_json(
-            "read %s" % BAZEL_SDK_INFO_JSON,
+            f"read {BAZEL_SDK_INFO_JSON}",
             self.build_dir.join(BAZEL_SDK_INFO_JSON),
             test_data=[{"location": "gen/bazel_sdk"}],
         )
         if len(bazel_sdk_info) != 1:  # pragma: no cover
             raise self._api.step.StepFailure(
-                "expected exactly 1 Bazel SDK entry, got %d" % len(bazel_sdk_info)
+                f"expected exactly 1 Bazel SDK entry, got {len(bazel_sdk_info)}"
             )
         return self._api.path.abs_to_path(
             self._api.path.realpath(self.build_dir.join(bazel_sdk_info[0]["location"]))
@@ -135,16 +134,16 @@ class _FuchsiaBuildResults:
             dict: Binary size report.
         """
         size_report_paths = self._api.file.read_json(
-            "read %s" % GERRIT_SIZE_REPORT_JSON,
+            f"read {GERRIT_SIZE_REPORT_JSON}",
             self.build_dir.join(GERRIT_SIZE_REPORT_JSON),
             test_data=["size_report.json"],
         )
         if len(size_report_paths) != 1:  # pragma: no cover
             raise self._api.step.StepFailure(
-                "expected exactly 1 size report, got %d" % len(size_report_paths)
+                f"expected exactly 1 size report, got {len(size_report_paths)}"
             )
         return self._api.file.read_json(
-            "read %s" % size_report_paths[0],
+            f"read {size_report_paths[0]}",
             self.build_dir.join(size_report_paths[0]),
             test_data={"component": 1},
         )
@@ -186,7 +185,7 @@ class _FuchsiaBuildResults:
         assembly_manifests = [
             m["path"]
             for m in self._api.file.read_json(
-                "read %s" % CIPD_ASSEMBLY_ARTIFACTS_JSON,
+                f"read {CIPD_ASSEMBLY_ARTIFACTS_JSON}",
                 abspath(CIPD_ASSEMBLY_ARTIFACTS_JSON),
                 test_data=[{"path": "obj/assembly_inputs.json"}],
             )
@@ -194,7 +193,7 @@ class _FuchsiaBuildResults:
         copy_mapping = {}
         for manifest in assembly_manifests:
             inputs = self._api.file.read_json(
-                "read %s" % manifest,
+                f"read {manifest}",
                 abspath(manifest),
                 test_data=[
                     {
@@ -211,8 +210,7 @@ class _FuchsiaBuildResults:
                 source, dest = abspath(inp["source"]), inp["destination"]
                 if dest in copy_mapping:  # pragma: no cover
                     raise self._api.step.StepFailure(
-                        "Multiple files have the same destination %s: %s, %s"
-                        % (dest, copy_mapping[dest], source)
+                        f"Multiple files have the same destination {dest}: {copy_mapping[dest]}, {source}"
                     )
                 copy_mapping[dest] = source
         return copy_mapping
@@ -228,7 +226,7 @@ class _FuchsiaBuildResults:
                 )
             except ValueError:  # pragma: no cover
                 raise self._api.step.StepFailure(
-                    "Invalid path in generated_sources.json: %s" % path
+                    f"Invalid path in generated_sources.json: {path}"
                 )
             self._api.path.mock_add_paths(abspath)
             if self._api.path.exists(abspath):
@@ -490,7 +488,7 @@ class _GNResults:
             # requires modifying the mock tool_paths.json. It would also
             # create much more noise in expectation files.
             if self._api.build._test_data.enabled and mock_for_tests:
-                tool_relpath = "%s_%s/%s" % (os, cpu, name)
+                tool_relpath = f"{os}_{cpu}/{name}"
             else:
                 raise NoSuchTool(name, cpu, os)
 
@@ -500,7 +498,7 @@ class _GNResults:
             )
         except ValueError:  # pragma: no cover
             raise self._api.step.StepFailure(
-                "Invalid path in tool_paths.json: %s" % tool_relpath
+                f"Invalid path in tool_paths.json: {tool_relpath}"
             )
 
     @functools.cached_property
@@ -517,8 +515,7 @@ class _GNResults:
             key = (tool["name"], tool["cpu"], tool["os"])
             if key in tools:
                 raise self._api.step.StepFailure(
-                    "%s contains multiple %s entries, paths are %r and %r"
-                    % (TOOL_PATHS_JSON, key, tools[key], tool["path"])
+                    f"{TOOL_PATHS_JSON} contains multiple {key} entries, paths are {tools[key]!r} and {tool['path']!r}"
                 )
             tools[key] = tool["path"]
         return tools
@@ -808,8 +805,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 if artifacts.failure_summary:
                     msg = self.m.buildbucket_util.summary_message(
                         artifacts.failure_summary,
-                        "(failure summary truncated, see the '%s' log for "
-                        "full failure details)" % FAILURE_SUMMARY_LOG,
+                        f"(failure summary truncated, see the '{FAILURE_SUMMARY_LOG}' log for full failure details)",
                     )
                 else:
                     msg = "Unrecognized fint set failure, see stdout for details"
@@ -940,7 +936,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             with self.m.step.nest("read fint log files"):
                 for name, path in fint_build_artifacts.log_files.items():
                     presentation.logs[name] = self.m.file.read_text(
-                        "read %s" % self.m.path.basename(path), path, include_log=False
+                        f"read {self.m.path.basename(path)}", path, include_log=False
                     ).splitlines()
 
         # Only emit the ninja duration once even if we build multiple times.
@@ -1005,8 +1001,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             if fint_build_artifacts.failure_summary:
                 msg = self.m.buildbucket_util.summary_message(
                     fint_build_artifacts.failure_summary,
-                    "(failure summary truncated, see the '%s' log for "
-                    "full failure details)" % FAILURE_SUMMARY_LOG,
+                    f"(failure summary truncated, see the '{FAILURE_SUMMARY_LOG}' log for full failure details)",
                 )
             else:
                 msg = "Unrecognized fint build failure, see stdout for details"
@@ -1209,17 +1204,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if step.retcode or step.exc_result.had_timeout:
             step.presentation.status = self.m.step.FAILURE
             step.presentation.properties[BUILD_FAILED_PROPERTY] = True
-        step.presentation.step_text = "run by `fint %s`" % command
+        step.presentation.step_text = f"run by `fint {command}`"
         step.presentation.logs["context.textproto"] = context_textproto
         if step.exc_result.had_timeout:
-            timeout_string = "%d seconds" % timeout
+            timeout_string = f"{int(timeout)} seconds"
             if timeout > 60:
-                timeout_string = "%d minutes" % (timeout / 60)
+                timeout_string = f"{int(timeout / 60)} minutes"
 
             self.m.reported_step.upload(step_name, step)
 
             raise self.m.step.StepFailure(
-                "`%s` timed out after %s." % (step_name, timeout_string)
+                f"`{step_name}` timed out after {timeout_string}."
             )
         return step
 
@@ -1271,7 +1266,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns: A Path to the root of a temporary directory where the
         toolchain was downloaded.
         """
-        with self.m.step.nest("%s_toolchain" % name), self.m.context(infra_steps=True):
+        with self.m.step.nest(f"{name}_toolchain"), self.m.context(infra_steps=True):
             root_dir = self.m.path.mkdtemp(name)
 
             if toolchain.source == "cipd":
@@ -1288,7 +1283,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
             else:  # pragma: no cover
                 raise KeyError(
-                    '%s_toolchain source "%s" not recognized' % (name, toolchain.source)
+                    f'{name}_toolchain source "{toolchain.source}" not recognized'
                 )
 
             return root_dir
@@ -1401,9 +1396,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 # Consider hiding this link in such cases.
                 step.presentation.links[
                     "perfetto_ui"
-                ] = "https://ui.perfetto.dev/#!?url=%s" % (
-                    self.m.gsutil.unauthenticated_url(step.presentation.links[filename])
-                )
+                ] = f"https://ui.perfetto.dev/#!?url={self.m.gsutil.unauthenticated_url(step.presentation.links[filename])}"
                 # This is shown as a workaround to hint users on how to load
                 # non-public traces.
                 presentation.links[

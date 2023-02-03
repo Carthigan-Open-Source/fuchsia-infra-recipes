@@ -8,9 +8,9 @@ from recipe_engine import recipe_test_api
 class CIPDUtilTestApi(recipe_test_api.RecipeTestApi):
     def get_platforms(self, step_name, platforms):
         return self.step_data(
-            "%s.read ensure file" % step_name,
+            f"{step_name}.read ensure file",
             self.m.file.read_text(
-                "$VerifiedPlatform %s" % " ".join(p for p in platforms)
+                f"$VerifiedPlatform {' '.join(p for p in platforms)}"
                 if platforms
                 else ""
             ),
@@ -18,6 +18,6 @@ class CIPDUtilTestApi(recipe_test_api.RecipeTestApi):
 
     def update_packages(self, step_name, packages):
         return self.step_data(
-            "%s.read ensure file" % step_name,
-            self.m.file.read_text("\n".join(["%s version:old" % p for p in packages])),
+            f"{step_name}.read ensure file",
+            self.m.file.read_text("\n".join([f"{p} version:old" for p in packages])),
         )

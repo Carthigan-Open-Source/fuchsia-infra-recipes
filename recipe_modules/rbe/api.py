@@ -240,7 +240,7 @@ class RbeApi(recipe_api.RecipeApi):
             str(self._rewrapper_path),
             "--labels=type=compile,compiler=clang,lang=cpp",
             "--exec_strategy=remote_local_fallback",  # better diagnostics
-            "--exec_root={}".format(self._exec_root),
+            f"--exec_root={self._exec_root}",
         ]
 
         # Setting remote mounting paths with the ALLOW option is
@@ -260,18 +260,16 @@ class RbeApi(recipe_api.RecipeApi):
         generated_script_dir = self.m.path.mkdtemp("cxx-rbe")
         wrapped_command = " ".join(self.cxx_compiler_wrapper_command())
         cxx_wrapper_script_path = generated_script_dir.join(RECLIENT_CXX_WRAPPER)
-        wrapper_script_text = """#!/bin/sh
-exec {wrapper} "$@"
-""".format(
-            wrapper=wrapped_command
-        )
+        wrapper_script_text = f"""#!/bin/sh
+exec {wrapped_command} "$@\"
+"""
         self.m.file.write_text(
-            "write %s script" % RECLIENT_CXX_WRAPPER,
+            f"write {RECLIENT_CXX_WRAPPER} script",
             cxx_wrapper_script_path,
             wrapper_script_text,
         )
         self.m.step(
-            "make %s executable" % RECLIENT_CXX_WRAPPER,
+            f"make {RECLIENT_CXX_WRAPPER} executable",
             ["chmod", "+x", cxx_wrapper_script_path],
         )
         return cxx_wrapper_script_path
@@ -279,7 +277,7 @@ exec {wrapper} "$@"
     @property
     def _policy_platform(self):
         if self._absolute_path_policy == self.AbsolutePathPolicy.ALLOW:
-            return "{},InputRootAbsolutePath={}".format(self._platform, self._exec_root)
+            return f"{self._platform},InputRootAbsolutePath={self._exec_root}"
         return self._platform
 
     def _environment(self, working_dir):
@@ -307,7 +305,7 @@ exec {wrapper} "$@"
             "RBE_log_dir": working_dir,
             "RBE_output_dir": working_dir,
             "RBE_proxy_log_dir": working_dir,
-            "RBE_server_address": "unix://{}".format(working_dir.join("reproxy.sock")),
+            "RBE_server_address": f"unix://{working_dir.join('reproxy.sock')}",
             "RBE_socket_path": working_dir.join("reproxy.sock"),
             # Use GCE credentials by default. Infrastructure presents an
             # emulated GCE metadata server in all environments for uniformity.
@@ -325,9 +323,9 @@ exec {wrapper} "$@"
         assert not self._started
 
         with self.m.step.nest("setup remote execution"):
-            cmd = [self._bootstrap_path, "--re_proxy={}".format(self._reproxy_path)]
+            cmd = [self._bootstrap_path, f"--re_proxy={self._reproxy_path}"]
             if config_path:
-                cmd += ["--cfg={}".format(config_path)]
+                cmd += [f"--cfg={config_path}"]
             self.m.step("start reproxy", cmd)
             self._started = True
 
@@ -336,7 +334,7 @@ exec {wrapper} "$@"
         with self.m.step.nest("teardown remote execution"):
             cmd = [self._bootstrap_path, "--shutdown"]
             if config_path:
-                cmd += ["--cfg={}".format(config_path)]
+                cmd += [f"--cfg={config_path}"]
             try:
                 self.m.step("stop reproxy", cmd)
                 self._started = False
@@ -382,7 +380,7 @@ exec {wrapper} "$@"
                     self.m.path.mock_add_paths(path)
                     if self.m.path.exists(path):
                         # Read the log so it shows up in Milo for debugging.
-                        self.m.file.read_text("read {}".format(output), path)
+                        self.m.file.read_text(f"read {output}", path)
 
                 # reproxy also produces a log file of all the actions which
                 # it handles including more detailed debugging information
@@ -391,13 +389,13 @@ exec {wrapper} "$@"
                     "text": "rpl",
                     "reducedtext": "rrpl",
                 }[self._log_format]
-                rpl_file_glob = "*.{}".format(rpl_ext)
+                rpl_file_glob = f"*.{rpl_ext}"
                 rpl_paths = self.m.file.glob_paths(
-                    name="find {} files".format(rpl_ext),
+                    name=f"find {rpl_ext} files",
                     source=working_dir,
                     pattern=rpl_file_glob,
                     test_data=[
-                        "reproxy_2021-10-16_22_52_23.{}".format(rpl_ext),
+                        f"reproxy_2021-10-16_22_52_23.{rpl_ext}",
                     ],
                 )
 
@@ -408,7 +406,7 @@ exec {wrapper} "$@"
                     # Not all builds use rbe, so it might not exist.
                     if self.m.path.exists(p):
                         # Read the log so it shows up in Milo for debugging.
-                        self.m.file.read_text("read %s" % self.m.path.basename(p), p)
+                        self.m.file.read_text(f"read {self.m.path.basename(p)}", p)
 
                 self._upload_metrics(working_dir=working_dir)
                 try:
@@ -493,7 +491,7 @@ exec {wrapper} "$@"
 
         logs_bin_proto = self.m.path.join(working_dir, "reproxy_log.pb")
         log_dump = self.m.file.read_proto(
-            "read {}".format(self.m.path.basename(logs_bin_proto)),
+            f"read {self.m.path.basename(logs_bin_proto)}",
             logs_bin_proto,
             log_pb2.LogDump,
             codec="BINARY",

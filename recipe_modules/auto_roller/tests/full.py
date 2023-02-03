@@ -200,7 +200,7 @@ def GenTests(api):
                         {
                             "message": "CQ is trying the patch",
                             "real_author": {
-                                "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                                "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                             },
                         },
                     ],
@@ -219,7 +219,7 @@ def GenTests(api):
                         {
                             "message": "CQ is trying the patch",
                             "real_author": {
-                                "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                                "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                             },
                         },
                     ],
@@ -246,7 +246,7 @@ def GenTests(api):
                         {
                             "message": "CQ is trying the patch",
                             "real_author": {
-                                "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                                "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                             },
                         },
                     ],
@@ -292,7 +292,7 @@ def GenTests(api):
                             {
                                 "message": message,
                                 "real_author": {
-                                    "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                                    "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                                 },
                             },
                             {

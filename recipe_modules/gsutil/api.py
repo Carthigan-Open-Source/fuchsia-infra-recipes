@@ -51,7 +51,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             metadata=metadata,
             no_clobber=no_clobber,
             unauthenticated_url=unauthenticated_url,
-            name="upload %s to %s" % (subpath, bucket),
+            name=f"upload {subpath} to {bucket}",
             **kwargs,
         )
 
@@ -84,14 +84,14 @@ class GSUtilApi(recipe_api.RecipeApi):
             recursive=True,
             multithreaded=True,
             no_clobber=True,
-            name="upload %s to %s" % (subpath, bucket),
+            name=f"upload {subpath} to {bucket}",
             **kwargs,
         )
 
     def namespaced_gcs_path(self, relative_path, namespace=None):
         if not namespace:
             namespace = self.m.buildbucket_util.id
-        return "builds/%s/%s" % (namespace, relative_path)
+        return f"builds/{namespace}/{relative_path}"
 
     def http_url(self, bucket, dest, unauthenticated_url=False):
         if unauthenticated_url:
@@ -102,10 +102,7 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     def _directory_listing_url(self, bucket, dest):
         """Returns the URL for a GCS bucket subdirectory listing in the GCP console."""
-        return "https://console.cloud.google.com/storage/browser/%s/%s" % (
-            bucket,
-            self.m.url.quote(dest),
-        )
+        return f"https://console.cloud.google.com/storage/browser/{bucket}/{self.m.url.quote(dest)}"
 
     def namespaced_directory_url(self, bucket, subpath="", namespace=None):
         return self._directory_listing_url(
@@ -139,7 +136,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         # Add provider prefix
         if not provider_prefix:
             provider_prefix = "x-goog-meta"
-        return "%s-%s" % (provider_prefix, name)
+        return f"{provider_prefix}-{name}"
 
     @staticmethod
     def unauthenticated_url(url):
@@ -174,7 +171,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             args.append("-n")
         if gzip_exts:
             args.extend(["-j"] + gzip_exts)
-        args.extend([src, "gs://%s/%s" % (bucket, dst)])
+        args.extend([src, f"gs://{bucket}/{dst}"])
         if not recursive or no_clobber:
             # gsutil supports resumable uploads if we run the same command
             # again, but it's only safe to resume uploading if we're only
@@ -213,7 +210,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             args.append("-u")
         if gzip_exts:
             args.extend(["-j"] + gzip_exts)
-        args.extend([src, "gs://%s/%s" % (bucket, dst)])
+        args.extend([src, f"gs://{bucket}/{dst}"])
         step = self.m.utils.retry(lambda: self._run(*args, **kwargs), max_attempts=3)
         if link_name:
             link_url = self._directory_listing_url(bucket, dst)
@@ -234,9 +231,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         args = ["cp"]
         if recursive:
             args.append("-r")
-        args.extend(
-            ["gs://%s/%s" % (src_bucket, src), "gs://%s/%s" % (dst_bucket, dst)]
-        )
+        args.extend([f"gs://{src_bucket}/{src}", f"gs://{dst_bucket}/{dst}"])
         step = self._run(*args, **kwargs)
         if link_name:
             step.presentation.links[link_name] = self.http_url(
@@ -256,7 +251,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         args = ["cp"]
         if recursive:
             args.append("-r")
-        args.extend(["gs://%s/%s" % (src_bucket, src), dest])
+        args.extend([f"gs://{src_bucket}/{src}", dest])
         return self._run(*args, **kwargs)
 
     @property
@@ -274,13 +269,13 @@ class GSUtilApi(recipe_api.RecipeApi):
         if metadata:
             for k, v in sorted(metadata.items()):
                 field = self._get_metadata_field(k)
-                param = (field) if v is None else ("%s:%s" % (field, v))
+                param = (field) if v is None else (f"{field}:{v}")
                 cmd_prefix.extend(["-h", param])
         options = kwargs.pop("options", {})
         options["software_update_check_period"] = 0
         if options:
             for k, v in sorted(options.items()):
-                cmd_prefix.extend(["-o", "GSUtil:%s=%s" % (k, v)])
+                cmd_prefix.extend(["-o", f"GSUtil:{k}={v}"])
         if kwargs.pop("multithreaded", False):
             cmd_prefix.extend(["-m"])
 

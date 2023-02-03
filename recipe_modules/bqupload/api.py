@@ -27,7 +27,7 @@ class BquploadApi(recipe_api.RecipeApi):
         """
         kwargs.setdefault("infra_step", True)
 
-        full_table_name = "%s.%s.%s" % (project, dataset, table)
+        full_table_name = f"{project}.{dataset}.{table}"
         # bqupload accepts rows as newline-delimited JSON.
         data = "\n".join([self.m.json.dumps(row) for row in rows])
         step = self.m.step(

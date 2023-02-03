@@ -88,7 +88,7 @@ def write_commit_message(
 
             if origin_host:
                 step = api.gerrit.change_details(
-                    "change details for %s" % commit_label,
+                    f"change details for {commit_label}",
                     commit["id"],
                     host=origin_host,
                     test_data=api.json.test_api.output({"_number": 12345}),
@@ -98,18 +98,8 @@ def write_commit_message(
                     change = step.json.output
                     # url.path contains a leading '/'.
                     project_repo = urlparse(roll_from_repo).path
-                    commit_label = "{label}:https://{gerrit_host}/c{project_repo}/+/{change_number}".format(
-                        label=commit_label,
-                        gerrit_host=origin_host,
-                        project_repo=project_repo,
-                        change_number=str(change["_number"]),
-                    )
-            commit_lines.append(
-                "{commit} {subject}".format(
-                    commit=commit_label,
-                    subject=commit["message"].splitlines()[0],
-                )
-            )
+                    commit_label = f"{commit_label}:https://{origin_host}/c{project_repo}/+/{str(change['_number'])}"
+            commit_lines.append(f"{commit_label} {commit['message'].splitlines()[0]}")
 
     # If we're rolling a single change, replace the roll header and body with
     # a sanitized version of the original change's commit message.
@@ -158,7 +148,7 @@ def resolve_new_revision(api, repo, default_ref):
     input_commit = api.buildbucket.build.input.gitiles_commit
     if (
         input_commit.id
-        and "https://%s/%s" % (input_commit.host, input_commit.project) == repo
+        and f"https://{input_commit.host}/{input_commit.project}" == repo
     ):
         return input_commit.id
     assert (
@@ -250,13 +240,12 @@ def RunSteps(api, props):
                 return api.auto_roller.nothing_to_roll()
 
             log = api.gitiles.log(
-                roll_from_repo, "%s..%s" % (old_rev, new_rev), step_name="log"
+                roll_from_repo, f"{old_rev}..{new_rev}", step_name="log"
             )
             if not log:
                 api.step.empty(
                     "detected backwards roll",
-                    step_text="expected %s to precede %s in git history"
-                    % (old_rev[:7], new_rev[:7]),
+                    step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
                     status=api.step.INFRA_FAILURE,
                 )
 
@@ -274,9 +263,9 @@ def RunSteps(api, props):
         origin_host = None
         if origin_url:
             origin_host = urlparse(origin_url).netloc
-            assert origin_host, "gerrithost returned by jiri is not a valid URL: %r" % (
-                origin_url
-            )
+            assert (
+                origin_host
+            ), f"gerrithost returned by jiri is not a valid URL: {origin_url!r}"
 
         commit_message = write_commit_message(
             api,
@@ -304,10 +293,7 @@ def RunSteps(api, props):
                 # well-formed.
                 author_override = None
             else:
-                author_override["email"] = "%s@fuchsia.infra.roller.%s" % (
-                    username,
-                    domain,
-                )
+                author_override["email"] = f"{username}@fuchsia.infra.roller.{domain}"
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(

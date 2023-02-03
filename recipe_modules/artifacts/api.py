@@ -28,17 +28,17 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
     def build_path(self):
         assert self.namespace
-        return "builds/%s" % self.namespace
+        return f"builds/{self.namespace}"
 
     def _base_url(self, host=None):
         assert self.gcs_bucket
         if host:
-            return "http://%s/%s" % (host, self.gcs_bucket)
-        return "gs://%s" % self.gcs_bucket
+            return f"http://{host}/{self.gcs_bucket}"
+        return f"gs://{self.gcs_bucket}"
 
     def debug_symbol_url(self):
         """Returns the URL (str) of the artifact bucket's debug symbol path."""
-        return "%s/debug" % self._base_url()
+        return f"{self._base_url()}/debug"
 
     def build_url(self, host=None):
         """Returns the URL (str) of the uploaded build subdirectory.
@@ -48,7 +48,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
             unprovided, the default GCS URL will be constructed.
         """
         assert self.namespace
-        return "%s/%s" % (self._base_url(host), self.build_path())
+        return f"{self._base_url(host)}/{self.build_path()}"
 
     def package_repo_url(self, host=None):
         """Returns the URL (str) of an uploaded package repository.
@@ -59,7 +59,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
           host (str or None): The hosting address of the package repository; if
            unprovided, the default GCS URL will be constructed.
         """
-        return "%s/packages/repository" % self.build_url(host)
+        return f"{self.build_url(host)}/packages/repository"
 
     def package_blob_url(self, host=None):
         """Returns the URL (str) of the blobs of an uploaded package repository.
@@ -68,7 +68,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
           host (str or None): The hosting address of the package repository; if
            unprovided, the default GCS URL will be constructed.
         """
-        return "%s/blobs" % self._base_url(host)
+        return f"{self._base_url(host)}/blobs"
 
     def image_url(self, host=None):
         """Returns the URL (str) of the uploaded images.
@@ -77,17 +77,14 @@ class ArtifactsApi(recipe_api.RecipeApi):
           host (str or None): The hosting address of the images; if unprovided, the
            default GCS URL will be constructed.
         """
-        return "%s/images" % self.build_url(host)
+        return f"{self.build_url(host)}/images"
 
     def cloud_storage_url(self):
         return self.build_url(host="console.cloud.google.com/storage/browser")
 
     def assembly_manifest_url(self):
         """Returns the URL (str) of the assembly manifest from the GCS build artifacts."""
-        return "%s/%s/assembly_manifests/fuchsia.json" % (
-            self._base_url(),
-            self.build_path(),
-        )
+        return f"{self._base_url()}/{self.build_path()}/assembly_manifests/fuchsia.json"
 
     def upload_from_manifest(
         self,
@@ -129,13 +126,12 @@ class ArtifactsApi(recipe_api.RecipeApi):
             if e.exc_result.had_timeout:
                 step.presentation.status = self.m.step.EXCEPTION
                 raise self.m.step.InfraFailure(
-                    "Artifact upload timed out after %d minutes." % (timeout_secs / 60)
+                    f"Artifact upload timed out after {int(timeout_secs / 60)} minutes."
                 )
             if e.exc_result.retcode == TRANSIENT_ERROR_RETCODE:
                 step.presentation.status = self.m.step.EXCEPTION
                 raise self.m.step.InfraFailure(
-                    "Transient GCS error during artifact upload. See '%s' stdout for details."
-                    % step_name
+                    f"Transient GCS error during artifact upload. See '{step_name}' stdout for details."
                 )
             raise
         finally:
@@ -159,7 +155,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """
         self.m.gsutil.download(
             self.gcs_bucket,
-            src if from_root else "%s/%s" % (self.build_path(), src),
+            src if from_root else f"{self.build_path()}/{src}",
             dest,
             name=step_name,
         )

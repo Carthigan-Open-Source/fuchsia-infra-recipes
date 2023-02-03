@@ -144,7 +144,7 @@ def RunSteps(api):
         cwd=base_tools_dir,
         env={
             "CXX": "llvm",
-            "CLANG_BIN": "%s/" % bin_dir,
+            "CLANG_BIN": f"{bin_dir}/",
             "EXTRA_OPTFLAGS": "-Wno-register -Wno-deprecated-non-prototype",
             "BUILD_OPTFLAGS": f"--sysroot={sysroot}",
         },
@@ -159,7 +159,7 @@ def RunSteps(api):
     for basename in ["build_rule", "tools_def", "target"]:
         src = base_tools_dir.join("Conf", basename + ".template")
         dest = checkout_dir.join("Conf", basename + ".txt")
-        api.file.copy("install %s" % api.path.basename(dest), src, dest)
+        api.file.copy(f"install {api.path.basename(dest)}", src, dest)
 
     with api.context(
         cwd=checkout_dir,
@@ -183,17 +183,17 @@ def RunSteps(api):
         staging_dir = api.path.mkdtemp("staging")
         build_dir = checkout_dir.join("Build")
         for pkg in Packages(checkout_dir):
-            with api.step.nest("build %s" % pkg.name):
+            with api.step.nest(f"build {pkg.name}"):
                 api.step(
                     "build",
                     [
                         "build",
                         "--verbose",
-                        "--debug=%d" % DEBUG_LEVEL,
-                        "--tagname=%s" % TOOLCHAIN_TAGNAME,
-                        "--buildtarget=%s" % BUILDTARGET,
-                        "--arch=%s" % pkg.arch,
-                        "--platform=%s" % pkg.platform,
+                        f"--debug={int(DEBUG_LEVEL)}",
+                        f"--tagname={TOOLCHAIN_TAGNAME}",
+                        f"--buildtarget={BUILDTARGET}",
+                        f"--arch={pkg.arch}",
+                        f"--platform={pkg.platform}",
                         "-n",
                         api.platform.cpu_count,
                         "--define=NETWORK_IP6_ENABLE",
@@ -204,7 +204,7 @@ def RunSteps(api):
                 # Where the corresponding firmware volume images are found.
                 fv_dir = build_dir.join(
                     pkg.build_subdir,
-                    "%s_%s" % (BUILDTARGET, TOOLCHAIN_TAGNAME),
+                    f"{BUILDTARGET}_{TOOLCHAIN_TAGNAME}",
                     "FV",
                 )
                 dest_dir = staging_dir.join(pkg.staging_subdir)
@@ -217,7 +217,7 @@ def RunSteps(api):
                     # Sadly, we cannot just use api.file.truncate() directly,
                     # as that overwrites the provided file with a new one.
                     api.python3(
-                        "resize %s/%s" % (pkg.staging_subdir, constraint.volume),
+                        f"resize {pkg.staging_subdir}/{constraint.volume}",
                         [
                             api.resource("resize.py"),
                             "--file",
@@ -242,7 +242,7 @@ def RunSteps(api):
             "fuchsia/third_party/edk2",
             staging_dir,
             search_tag={
-                "git_revision": revision + (",%s" % RECIPE_SALT if RECIPE_SALT else "")
+                "git_revision": revision + (f",{RECIPE_SALT}" if RECIPE_SALT else "")
             },
             repository=EDK2_REPO,
         )

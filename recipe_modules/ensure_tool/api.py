@@ -39,7 +39,7 @@ class EnsureToolApi(recipe_api.RecipeApi):
             ToolMetadata,
             "JSONPB",
             test_proto=ToolMetadata(
-                path="path/to/%s" % tool_name,
+                path=f"path/to/{tool_name}",
                 version="version:pinned-version",
             ),
         )
@@ -85,7 +85,7 @@ class EnsureToolApi(recipe_api.RecipeApi):
 
         with self._lock:
             if cache_key not in self._installed_tools:
-                with self.m.step.nest("ensure %s" % tool_name):
+                with self.m.step.nest(f"ensure {tool_name}"):
                     tool_metadata = self.get_tool_metadata(tool_name, manifest_path)
                     self._installed_tools[cache_key] = self.m.cipd.ensure_tool(
                         tool_metadata.path,

@@ -100,7 +100,7 @@ def _get_build_config(api, cipd_dir, platform):
             }
         )
     if platform.is_mac:
-        config["link_flags"] = "-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")
+        config["link_flags"] = f"-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
 
     return config
 
@@ -172,7 +172,7 @@ def RunSteps(api, props):
                 rpmalloc_src_dir, "build/ninja/clang.py"
             )
             build_ninja_clang_py = api.file.read_text(
-                "read %s" % build_ninja_clang_path,
+                f"read {build_ninja_clang_path}",
                 build_ninja_clang_path,
                 "CXXFLAGS = ['-Wno-disabled-macro-expansion']",
             )
@@ -181,7 +181,7 @@ def RunSteps(api, props):
                 "'-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument'",
             )
             api.file.write_text(
-                "write %s" % build_ninja_clang_path,
+                f"write {build_ninja_clang_path}",
                 build_ninja_clang_path,
                 build_ninja_clang_py,
             )
@@ -192,16 +192,16 @@ def RunSteps(api, props):
                 rpmalloc_arch = RPMALLOC_MAP.get(rpmalloc_arch, rpmalloc_arch)
 
                 config = _get_build_config(api, cipd_dir, target_platform)
-                triple = "--target=%s" % target_platform.triple
+                triple = f"--target={target_platform.triple}"
                 env = {
                     "CC": config["cc"],
                     "CXX": config["cxx"],
-                    "AR": "%s" % cipd_dir.join("bin", "llvm-ar"),
-                    "CFLAGS": "%s --sysroot=%s" % (triple, config["sysroot"]),
+                    "AR": f"{cipd_dir.join('bin', 'llvm-ar')}",
+                    "CFLAGS": f"{triple} --sysroot={config['sysroot']}",
                 }
                 env["LDFLAGS"] = triple
                 if "link_flags" in config:
-                    env["LDFLAGS"] += " %s" % config["link_flags"]
+                    env["LDFLAGS"] += f" {config['link_flags']}"
 
                 with api.step.nest("build rpmalloc-" + api.platform.name), api.context(
                     env=env, cwd=rpmalloc_src_dir
@@ -261,13 +261,12 @@ def RunSteps(api, props):
         api.file.write_text(
             "generate rpmalloc_link CMakeLists.txt",
             cmakelists_txt_file,
-            """cmake_minimum_required(VERSION 3.15)
+            f"""cmake_minimum_required(VERSION 3.15)
 project(ninja-rpmalloc)
 include(CTest)
-add_subdirectory("%s" ninja)
-target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
-"""
-            % (cmake_ninja_src_dir, cmake_rpmalloc_lib),
+add_subdirectory("{cmake_ninja_src_dir}" ninja)
+target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
+""",
         )
 
     arguments = {}
@@ -287,11 +286,10 @@ target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
         if target_platform != host_platform:
             options.extend(
                 [
-                    "-DCMAKE_C_COMPILER_TARGET=%s" % target_platform.triple,
-                    "-DCMAKE_CXX_COMPILER_TARGET=%s" % target_platform.triple,
-                    "-DCMAKE_ASM_COMPILER_TARGET=%s" % target_platform.triple,
-                    "-DCMAKE_SYSTEM_NAME=%s"
-                    % target_platform.os.replace("mac", "darwin").title(),
+                    f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
+                    f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
+                    f"-DCMAKE_ASM_COMPILER_TARGET={target_platform.triple}",
+                    f"-DCMAKE_SYSTEM_NAME={target_platform.os.replace('mac', 'darwin').title()}",
                 ]
             )
 
@@ -340,7 +338,7 @@ target_link_libraries(ninja PRIVATE "%s" -lpthread -ldl)
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
-            "fuchsia/third_party/ninja/%s" % target_platform,
+            f"fuchsia/third_party/ninja/{target_platform}",
             pkg_dir,
             pkg_paths=[ninja, copied_ninja],
             search_tag={"git_revision": revision},

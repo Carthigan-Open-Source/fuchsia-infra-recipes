@@ -32,7 +32,7 @@ class BuilderOracleApi(recipe_api.RecipeApi):
         ]
         for pair in config_pairs:
             cmd.append("-config")
-            cmd.append("%s,%s" % (pair[0], pair[1]))
+            cmd.append(f"{pair[0]},{pair[1]}")
         return self.m.step(
             "simulate proposed builder changes",
             cmd,

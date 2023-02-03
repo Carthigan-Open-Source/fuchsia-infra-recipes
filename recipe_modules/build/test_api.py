@@ -58,7 +58,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             )
         step_name = "create test shards"
         if nesting:  # pragma: no cover
-            step_name = "%s.%s" % (nesting, step_name)
+            step_name = f"{nesting}.{step_name}"
         return self.m.testsharder.execute(step_name=step_name, shards=shards)
 
     def fint_build_artifacts_proto(self, **kwargs):

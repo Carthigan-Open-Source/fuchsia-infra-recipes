@@ -32,7 +32,7 @@ def RunSteps(api, props):
         # Fetch proposed configs.
         for configdir, path in props.luci_config_directories.items():
             api.file.copytree(
-                name="store proposed config directory %s" % configdir,
+                name=f"store proposed config directory {configdir}",
                 source=checkout_dir.join(path),
                 dest=proposed_dir.join(configdir),
             )
@@ -44,7 +44,7 @@ def RunSteps(api, props):
         # Fetch baseline configs.
         for configdir, path in props.luci_config_directories.items():
             api.file.copytree(
-                name="store baseline config directory %s" % configdir,
+                name=f"store baseline config directory {configdir}",
                 source=checkout_dir.join(path),
                 dest=baseline_dir.join(configdir),
             )

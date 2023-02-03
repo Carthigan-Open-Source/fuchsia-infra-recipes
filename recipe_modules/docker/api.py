@@ -26,7 +26,7 @@ class DockerApi(recipe_api.RecipeApi):
           kwargs: arguments passed down to api.step module.
         """
         cmd = ["docker"]
-        step_name = kwargs.pop("step_name", "docker %s" % args[0])
+        step_name = kwargs.pop("step_name", f"docker {args[0]}")
         return self.m.step(step_name, cmd + list(args), **kwargs)
 
     def build(
@@ -53,18 +53,18 @@ class DockerApi(recipe_api.RecipeApi):
         """
         args = [
             "build",
-            "--file=%s" % dockerfile,
+            f"--file={dockerfile}",
         ]
         args.extend(docker_args)
         if cache_from:
-            args.append("--cache-from=%s" % cache_from)
+            args.append(f"--cache-from={cache_from}")
         for tag in tags:
-            args.append("--tag=%s" % tag)
+            args.append(f"--tag={tag}")
         for build_arg in build_args:
             args.extend(["--build-arg", build_arg])
         args.append(self.m.context.cwd)
         name = tags[0] if tags else dockerfile
-        self(*args, step_name="docker build %s" % name)
+        self(*args, step_name=f"docker build {name}")
 
     @contextmanager
     def create(self, tag, name=""):
@@ -79,7 +79,7 @@ class DockerApi(recipe_api.RecipeApi):
           * name (str) - Optional name of the created container.
         """
         try:
-            self("pull", tag, step_name="pull docker image %s" % tag)
+            self("pull", tag, step_name=f"pull docker image {tag}")
             args = ["create"]
             if name:
                 args.extend(["--name", name])
@@ -93,7 +93,7 @@ class DockerApi(recipe_api.RecipeApi):
                 "rm",
                 "-fv",
                 container_id,
-                step_name="remove %s container" % container_id,
+                step_name=f"remove {container_id} container",
             )
 
     def copy(self, name, file_list, target_dir):
@@ -111,16 +111,14 @@ class DockerApi(recipe_api.RecipeApi):
           * file_list (list(str)) - The list of files need to be copied.
           * target_dir (Path) - The target path.
         """
-        with self.m.step.nest("copy file from container %s" % name):
+        with self.m.step.nest(f"copy file from container {name}"):
             target_dir = str(target_dir)
             if not target_dir:
                 target_dir = "./"
             if target_dir[-1] != "/":
                 target_dir = target_dir + "/"
             for item in file_list:
-                self(
-                    "cp", "%s:%s" % (name, item), target_dir, step_name="copy %s" % item
-                )
+                self("cp", f"{name}:{item}", target_dir, step_name=f"copy {item}")
 
     def cleanup(self):
         """Clean up storage resources used by docker."""
@@ -163,13 +161,13 @@ class DockerApi(recipe_api.RecipeApi):
                 args.extend(
                     [
                         "--mount",
-                        "type=bind,source=%s,destination=%s" % (host_dir, docker_dir),
+                        f"type=bind,source={host_dir},destination={docker_dir}",
                     ]
                 )
 
         if env:
             for k, v in sorted((env or {}).items()):
-                args.extend(["--env", "%s=%s" % (k, v)])
+                args.extend(["--env", f"{k}={v}"])
         if cwd:
             args.extend(
                 [
@@ -187,7 +185,7 @@ class DockerApi(recipe_api.RecipeApi):
                 [
                     # Map the temp file to /tmp/luci_context inside the container.
                     "--volume",
-                    "%s:/tmp/luci_context:ro" % self._luci_context,
+                    f"{self._luci_context}:/tmp/luci_context:ro",
                     # Set LUCI_CONTEXT variable pointing to /tmp/luci_context.
                     "--env",
                     "LUCI_CONTEXT=/tmp/luci_context",

@@ -110,7 +110,7 @@ PROPERTIES = InputProperties
 
 
 def fetch_sdk_artifacts(api, output_path, builds, output_key, artifact_type):
-    with api.step.nest("fetch %s artifacts" % artifact_type):
+    with api.step.nest(f"fetch {artifact_type} artifacts"):
         for build_id, build in builds.items():
             build_id = str(build_id)
             with api.step.nest(build_id):
@@ -118,7 +118,7 @@ def fetch_sdk_artifacts(api, output_path, builds, output_key, artifact_type):
                 output_dir = output_path.join(build_id)
                 api.file.ensure_directory("makedirs", dest=output_dir)
                 api.cas_util.download(
-                    step_name="download %s artifacts" % build_id,
+                    step_name=f"download {build_id} artifacts",
                     digest=digest,
                     output_dir=output_dir,
                 )
@@ -149,16 +149,16 @@ def relocate_artifacts(api, builds, companion_images, sdk_id, gcs_bucket):
                     api=api,
                     src_bucket=build_gcs_bucket,
                     dst_bucket=gcs_bucket,
-                    src_path="builds/%s/build-archive.tgz" % build.id,
-                    dst_path="development/%s/images/%s.tgz" % (sdk_id, image_name),
+                    src_path=f"builds/{build.id}/build-archive.tgz",
+                    dst_path=f"development/{sdk_id}/images/{image_name}.tgz",
                 )
                 # packages.tar.gz
                 relocate_artifact(
                     api=api,
                     src_bucket=build_gcs_bucket,
                     dst_bucket=gcs_bucket,
-                    src_path="builds/%s/packages.tar.gz" % build.id,
-                    dst_path="development/%s/packages/%s.tar.gz" % (sdk_id, image_name),
+                    src_path=f"builds/{build.id}/packages.tar.gz",
+                    dst_path=f"development/{sdk_id}/packages/{image_name}.tar.gz",
                 )
 
 
@@ -221,17 +221,13 @@ def run_external_tests(
             file_edits.append(
                 (
                     sdk_override_configs.override_config_file,
-                    "gs://%s/%s"
-                    % (
-                        bucket,
-                        sdk_gcs_prefix,
-                    ),
+                    f"gs://{bucket}/{sdk_gcs_prefix}",
                 )
             )
 
     api.presubmit_util.orchestrate(
         options=external_testing,
-        cl_subject="[test] Dryrun SDK version %s" % sdk_id,
+        cl_subject=f"[test] Dryrun SDK version {sdk_id}",
         file_edits=file_edits,
         package_overrides=final_package_overrides,
         gclient_variables=gclient_variables,
@@ -281,8 +277,7 @@ def RunSteps(api, props):
     with api.step.nest("launch SDK subbuilds") as presentation:
         sdk_builds = api.subbuild.launch(
             builder_names=[
-                "%s-%s-build_only" % (build.builder.builder, target)
-                for target in TARGETS
+                f"{build.builder.builder}-{target}-build_only" for target in TARGETS
             ],
             presentation=presentation,
             extra_properties=jsonpb.MessageToDict(
@@ -376,7 +371,7 @@ def RunSteps(api, props):
                 timeout=datetime.timedelta(hours=1),
             )
 
-    sdk_gcs_prefix = "development/%s/sdk" % sdk_id
+    sdk_gcs_prefix = f"development/{sdk_id}/sdk"
 
     package_overrides = {}
 
@@ -398,9 +393,9 @@ def RunSteps(api, props):
             except Exception:
                 continue
             for package, digest in cas_digests.items():
-                assert package not in package_overrides, (
-                    "duplicate overridden package %s" % package
-                )
+                assert (
+                    package not in package_overrides
+                ), f"duplicate overridden package {package}"
                 package_overrides[package] = digest
 
         artifact_gcs_buckets = list(
@@ -419,8 +414,8 @@ def RunSteps(api, props):
         api.gsutil.upload(
             bucket=props.gcs_bucket,
             src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
-            dst="%s/%s" % (sdk_gcs_prefix, PRODUCT_BUNDLES_JSON),
-            name="upload %s" % PRODUCT_BUNDLES_JSON,
+            dst=f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}",
+            name=f"upload {PRODUCT_BUNDLES_JSON}",
             # Publicly available.
             unauthenticated_url=True,
         )
@@ -453,10 +448,8 @@ def RunSteps(api, props):
     #     `-- ${platform}
 
     # Publish core.
-    gcs_archive_path = "%s/%s-amd64/%s.tar.gz" % (
-        sdk_gcs_prefix,
-        api.platform.name,
-        props.sdk_name,
+    gcs_archive_path = (
+        f"{sdk_gcs_prefix}/{api.platform.name}-amd64/{props.sdk_name}.tar.gz"
     )
     cipd_pkg_name = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
     cipd_metadata = [
@@ -486,15 +479,12 @@ def RunSteps(api, props):
     if not props.skip_gn_sdk:
         with api.step.nest("publish gn sdk"):
             # Upload SDK dir to CIPD and tarball to GCS.
-            gcs_path = "%s/%s-amd64/gn.tar.gz" % (
-                sdk_gcs_prefix,
-                api.platform.name,
-            )
+            gcs_path = f"{sdk_gcs_prefix}/{api.platform.name}-amd64/gn.tar.gz"
             api.gsutil.upload(
                 bucket=props.gcs_bucket,
                 src=gn_sdk_archive,
                 dst=gcs_path,
-                name="upload gn fuchsia-sdk %s" % sdk_id,
+                name=f"upload gn fuchsia-sdk {sdk_id}",
                 # Publicly available.
                 unauthenticated_url=True,
             )
@@ -570,13 +560,13 @@ def merge_archives(api, checkout_dir, sdk_builds, run_python):
         "get sdk paths",
         sdk_archives_dir,
         "*/*.tar.gz",
-        test_data=["%s/core.tar.gz" % b for b in sdk_builds],
+        test_data=[f"{b}/core.tar.gz" for b in sdk_builds],
     )
 
     def merge_pair(first, second):
         output = api.path.mkstemp("merge")
         run_python(
-            "merge %s and %s" % (api.path.basename(first), api.path.basename(second)),
+            f"merge {api.path.basename(first)} and {api.path.basename(second)}",
             [
                 merge_path,
                 "--first-archive",
@@ -662,7 +652,7 @@ def upload_core(
             src=archive_path,
             dst=gcs_archive_path,
             link_name="archive",
-            name="upload %s fuchsia-sdk %s" % (sdk_name, sdk_id),
+            name=f"upload {sdk_name} fuchsia-sdk {sdk_id}",
             # Publicly available.
             unauthenticated_url=True,
         )
@@ -696,10 +686,9 @@ def upload_core(
                 api.gsutil.upload(
                     bucket=gcs_archive_bucket,
                     src=api.raw_io.input(sdk_id),
-                    dst="development/%s_%s"
-                    % (upper_update_ref, api.platform.name.upper()),
+                    dst=f"development/{upper_update_ref}_{api.platform.name.upper()}",
                     link_name=upper_update_ref,
-                    name="upload %s sdk_id" % update_ref,
+                    name=f"upload {update_ref} sdk_id",
                 )
 
         # Upload to CIPD for releases, otherwise upload to CAS such that it may

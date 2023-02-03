@@ -28,7 +28,7 @@ class JsonUtilApi(recipe_api.RecipeApi):
         try:
             return self.m.json.loads(text)
         except ValueError as e:
-            raise self.m.step.StepFailure("failed to load JSON: %s" % str(e))
+            raise self.m.step.StepFailure(f"failed to load JSON: {str(e)}")
 
     def retrieve_nested_field(self, json_data, field):
         """Retrieve a field from a nested dict.

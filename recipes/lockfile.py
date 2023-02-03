@@ -32,13 +32,12 @@ def RunSteps(api, props):
     lockfile_script_path = project_dir.join(lockfile_script)
     with api.context(cwd=project_dir):
         api.step(
-            "run %s" % lockfile_script, [lockfile_script_path, "--jiri", api.jiri.jiri]
+            f"run {lockfile_script}", [lockfile_script_path, "--jiri", api.jiri.jiri]
         )
         diff = api.git.diff().stdout.strip()
         if diff:
             raise api.step.StepFailure(
-                "Lockfiles are not properly updated. Please run %s and resubmit your "
-                "change. Diff:\n\n```\n%s\n```" % (lockfile_script, diff)
+                f"Lockfiles are not properly updated. Please run {lockfile_script} and resubmit your change. Diff:\n\n```\n{diff}\n```"
             )
 
 

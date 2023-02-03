@@ -65,8 +65,7 @@ def RunSteps(api, props):
             branch=props.target_branch,
         ):
             return RawResult(
-                summary_markdown="target branch %s already exists"
-                % props.target_branch,
+                summary_markdown=f"target branch {props.target_branch} already exists",
                 status=common_pb2.FAILURE,
             )
 
@@ -122,9 +121,8 @@ def RunSteps(api, props):
         "create release branch"
     ) as presentation:
         # Construct commit message.
-        create_message = "[release] Initialize branch %s to revision %s" % (
-            props.target_branch,
-            revision,
+        create_message = (
+            f"[release] Initialize branch {props.target_branch} to revision {revision}"
         )
         # If the source revision is a release version, make a note in the commit
         # message.
@@ -132,7 +130,7 @@ def RunSteps(api, props):
             ref=revision, repo_path=integration_root
         )
         if source_version:
-            create_message = "%s (equal to %s)" % (create_message, source_version)
+            create_message = f"{create_message} (equal to {source_version})"
 
         if props.incremental_settings_path:
             disable_builder_settings(
@@ -165,8 +163,8 @@ def RunSteps(api, props):
         api.git.push(
             step_name="push release",
             refs=[
-                "HEAD:refs/heads/%s" % props.target_branch,
-                "refs/tags/%s" % release_version.tag_name,
+                f"HEAD:refs/heads/{props.target_branch}",
+                f"refs/tags/{release_version.tag_name}",
             ],
             atomic=True,
             dryrun=props.dryrun,
@@ -200,12 +198,12 @@ def disable_builder_settings(api, settings_name, settings_path):
     # The settings file may not exist depending on the branch point.
     if api.path.exists(settings_path):
         settings = api.file.read_json(
-            "read %s settings" % settings_name,
+            f"read {settings_name} settings",
             settings_path,
         )
         settings["disabled"] = True
         api.file.write_json(
-            "write %s settings" % settings_name,
+            f"write {settings_name} settings",
             settings_path,
             settings,
         )

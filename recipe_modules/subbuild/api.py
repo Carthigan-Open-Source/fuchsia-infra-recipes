@@ -124,16 +124,12 @@ class SubbuildApi(recipe_api.RecipeApi):
         parent = self.m.buildbucket.build.builder
         edit_args = []
         for k, v in sorted(properties.items()):
-            edit_args.extend(["-p", "%s=%s" % (k, self.m.json.dumps(v))])
+            edit_args.extend(["-p", f"{k}={self.m.json.dumps(v)}"])
         edit_cr_cl_arg = None
         bb_input = self.m.buildbucket.build_input
         if bb_input.gerrit_changes:
             gerrit_change = bb_input.gerrit_changes[0]
-            edit_cr_cl_arg = "https://%s/c/%s/+/%d" % (
-                gerrit_change.host,
-                gerrit_change.project,
-                gerrit_change.change,
-            )
+            edit_cr_cl_arg = f"https://{gerrit_change.host}/c/{gerrit_change.project}/+/{int(gerrit_change.change)}"
 
         builds = {}
         for builder_name in builder_names:
@@ -143,7 +139,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 # values in buildbucket which we do not want.
                 "-adjust-priority",
                 "0",
-                "luci.%s.%s:%s" % (parent.project, parent.bucket, builder_name),
+                f"luci.{parent.project}.{parent.bucket}:{builder_name}",
             )
             led_data = led_data.then("edit", *edit_args)
             if edit_cr_cl_arg:
@@ -151,10 +147,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             led_data = self.m.led.inject_input_recipes(led_data)
             launch_res = led_data.then("launch", "-modernize")
             task_id = launch_res.launch_result.task_id
-            build_url = "https://ci.chromium.org/swarming/task/%s?server=%s" % (
-                task_id,
-                launch_res.launch_result.swarming_hostname,
-            )
+            build_url = f"https://ci.chromium.org/swarming/task/{task_id}?server={launch_res.launch_result.swarming_hostname}"
             builds[builder_name] = SubbuildResult(
                 builder=builder_name, build_id=task_id, url=build_url
             )
@@ -192,7 +185,7 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         builds = {}
         for build in scheduled_builds:
-            build_url = "https://ci.chromium.org/b/%s" % build.id
+            build_url = f"https://ci.chromium.org/b/{build.id}"
             builds[build.builder.builder] = SubbuildResult(
                 builder=build.builder.builder, build_id=build.id, url=build_url
             )
@@ -233,7 +226,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             return build_proto.output.properties[property_name]
         except ValueError:
             raise self.m.step.InfraFailure(
-                "Subbuild did not set the %r output property" % property_name
+                f"Subbuild did not set the {property_name!r} output property"
             )
 
     def _collect_from_led(self, task_ids):
@@ -299,7 +292,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             # subbuilds' tasks to complete asynchronously, so we don't want to
             # block here while the tasks complete.
             self.m.swarming.collect(
-                "wait for %s to complete" % pluralize("task", task_ids), task_ids
+                f"wait for {pluralize('task', task_ids)} to complete", task_ids
             )
         for build_id, build in builds.items():
             builds[build_id] = SubbuildResult(

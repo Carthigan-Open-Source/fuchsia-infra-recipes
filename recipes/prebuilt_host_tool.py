@@ -51,18 +51,18 @@ def upload_to_cipd(api, tool, path, remote, revision):
         search_tag={"git_revision": revision},
         repository=remote,
         install_mode=None,
-        step_name="upload %s to cipd" % tool.name,
+        step_name=f"upload {tool.name} to cipd",
     )
 
 
 def upload_to_gcs(api, tool, path):
-    assert tool.gcs_path, "tool %s specifies a gcs_bucket but no gcs_path" % tool.name
+    assert tool.gcs_path, f"tool {tool.name} specifies a gcs_bucket but no gcs_path"
     api.gsutil.upload(
         src=path,
         bucket=tool.gcs_bucket,
         dst=tool.gcs_path,
         link_name=tool.name,
-        name="upload %s to %s" % (tool.name, tool.gcs_bucket),
+        name=f"upload {tool.name} to {tool.gcs_bucket}",
     )
 
 

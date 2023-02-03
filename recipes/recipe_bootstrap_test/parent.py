@@ -80,15 +80,14 @@ def RunSteps(api, props):
         if subbuild and subbuild.status == common_pb2.INFRA_FAILURE:
             summary = "child build had infra failure"
             if subbuild.summary_markdown:
-                summary = "%s: %s" % (summary, subbuild.summary_markdown)
+                summary = f"{summary}: {subbuild.summary_markdown}"
             raise api.step.InfraFailure(summary)
         # If no child build was retrieved, or if the child build *didn't* have
         # an infra failure but processing the child build produced an infra
         # failure, then the version of recipe_bootstrap that we're testing is
         # probably buggy.
         raise api.step.StepFailure(
-            "recipe_bootstrap failed to produce a valid output build.proto (retcode %d)"
-            % e.retcode
+            f"recipe_bootstrap failed to produce a valid output build.proto (retcode {int(e.retcode)})"
         )
 
     # Validate that recipe_bootstrap forwarded any output properties set by the

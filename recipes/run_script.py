@@ -63,7 +63,7 @@ def RunSteps(api, props):
                 props.roll_options,
                 repo_dir=checkout_dir,
                 commit_message=(
-                    'Run "%s"' % ",".join([config.script for config in script_configs])
+                    f"Run \"{','.join([config.script for config in script_configs])}\""
                 ),
             )
             return api.auto_roller.raw_result(change)
@@ -84,7 +84,7 @@ def process_script(api, script_config, props, checkout_dir):
         cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
         cmd += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
-    api.step("run %s" % script_config.script, cmd)
+    api.step(f"run {script_config.script}", cmd)
 
     if script_config.upload_to_cipd:
         upload_to_cipd(

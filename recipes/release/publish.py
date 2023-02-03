@@ -121,12 +121,7 @@ def RunSteps(api, props):
     error_logs = []
     step_msg = "stop rollout" if props.stop_rollout else "propose release"
     for channel_info in props.channels:
-        step_name = "%s for %s %s to %s" % (
-            step_msg,
-            channel_info.product_shortname,
-            release_version,
-            channel_info.channel,
-        )
+        step_name = f"{step_msg} for {channel_info.product_shortname} {release_version} to {channel_info.channel}"
         step = api.publish.release(
             step_name,
             channel_info.product_shortname,
@@ -165,10 +160,7 @@ def RunSteps(api, props):
             )
 
     if unsuccessful_channels:
-        summary_title = "failed to %s for %s, see debug logs:" % (
-            step_msg,
-            pluralize("channel", len(unsuccessful_channels)),
-        )
+        summary_title = f"failed to {step_msg} for {pluralize('channel', len(unsuccessful_channels))}, see debug logs:"
         return RawResult(
             summary_markdown=api.buildbucket_util.summary_message(
                 raw_text="\n\n".join([summary_title] + error_logs),
@@ -185,7 +177,7 @@ def resolve_checkout_ref(api, lkg_builders, target_branch, release_version):
             builders=lkg_builders,
             test_data="lkgrevision",
         )
-    return target_branch or "refs/tags/releases/%s" % release_version
+    return target_branch or f"refs/tags/releases/{release_version}"
 
 
 def update_channel_branch(
@@ -209,8 +201,8 @@ def update_channel_branch(
         revision (str): Revision corresponding to `release_version`.
         release_version (release.ReleaseVersion): Release version.
     """
-    product_channel = "-".join((product_shortname, channel))
-    channel_branch = "releases/channels/%s" % product_channel
+    product_channel = f"{product_shortname}-{channel}"
+    channel_branch = f"releases/channels/{product_channel}"
     with api.step.nest(product_channel), api.context(
         cwd=checkout_dir, infra_steps=True
     ):
@@ -224,7 +216,7 @@ def update_channel_branch(
             api.git.snap_branch(
                 revision,
                 channel_branch,
-                "%s Snap to %s" % (api.release._COMMIT_MESSAGE_PREFIX, release_version),
+                f"{api.release._COMMIT_MESSAGE_PREFIX} Snap to {release_version}",
                 path=checkout_dir,
                 # Use a unique temporary branch name to avoid collisions between
                 # snaps.
@@ -235,11 +227,10 @@ def update_channel_branch(
         else:
             api.git.raw_checkout(ref=revision)
             api.git.commit(
-                message="%s Initialize channel branch %s to %s"
-                % (api.release._COMMIT_MESSAGE_PREFIX, channel_branch, release_version),
+                message=f"{api.release._COMMIT_MESSAGE_PREFIX} Initialize channel branch {channel_branch} to {release_version}",
                 allow_empty=True,
             )
-        api.git.push("HEAD:refs/heads/%s" % channel_branch)
+        api.git.push(f"HEAD:refs/heads/{channel_branch}")
 
 
 def GenTests(api):

@@ -46,7 +46,7 @@ def manifest_up_to_date(api, manifest, packages, candidate_versions):
     for package in packages:
         element = api.jiri.read_manifest_element(
             manifest,
-            name="current version of %s" % package,
+            name=f"current version of {package}",
             element_type="package",
             element_name=package,
             step_test_data=lambda: api.json.test_api.output_stream(
@@ -66,7 +66,7 @@ def check_packages_not_stale(api, manifest, packages, max_stale_days):
     for package in packages:
         element = api.jiri.read_manifest_element(
             manifest,
-            name="current version of %s" % package,
+            name=f"current version of {package}",
             element_type="package",
             element_name=package,
             step_test_data=lambda: api.json.test_api.output_stream(
@@ -195,13 +195,12 @@ def RunSteps(api, props):
                 ):
                     continue
                 raise api.step.StepFailure(
-                    "packages in manifest %s are stale; nothing to roll for over %d days"
-                    % (manifest, props.max_stale_days)
+                    f"packages in manifest {manifest} are stale; nothing to roll for over {props.max_stale_days} days"
                 )
             changes = api.jiri.edit_manifest(
                 manifest,
                 packages=[(package, version) for package in packages],
-                name="jiri edit %s" % manifest,
+                name=f"jiri edit {manifest}",
             )
             changed_packages.extend(changes["packages"])
 
@@ -224,13 +223,7 @@ def RunSteps(api, props):
 
     multiply = ""
     if props.test_multipliers:
-        multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(
-            [
-                jsonpb.MessageToDict(m, preserving_proto_field_name=True)
-                for m in props.test_multipliers
-            ],
-            indent=2,
-        )
+        multiply = f"\nMULTIPLY: `{api.json.dumps([jsonpb.MessageToDict(m, preserving_proto_field_name=True) for m in props.test_multipliers], indent=2)}`\n"
 
     message = api.auto_roller.generate_package_roll_message(
         packages=all_packages,
@@ -286,7 +279,7 @@ def RunSteps(api, props):
 
     return api.auto_roller.raw_result(
         change,
-        success_text=(None if props.roll_options.dry_run else "Rolled to %s" % version),
+        success_text=(None if props.roll_options.dry_run else f"Rolled to {version}"),
     )
 
 
@@ -315,14 +308,14 @@ def GenTests(api):
         return api.jiri.read_manifest_element(
             element_name=pkg,
             test_output={"version": version},
-            step_name="edit manifests.current version of %s" % pkg,
+            step_name=f"edit manifests.current version of {pkg}",
         )
 
     def get_platforms(pkg, platforms):
         return api.jiri.read_manifest_element(
             element_name=pkg,
             test_output={"name": pkg, "platforms": ",".join(platforms)},
-            step_name="resolve package platforms.read manifest for %s" % pkg,
+            step_name=f"resolve package platforms.read manifest for {pkg}",
         )
 
     # Use this to assert that no commit is made, and thus that no roll CL is

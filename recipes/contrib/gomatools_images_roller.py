@@ -53,27 +53,27 @@ def RunSteps(api, domain, project, upstream_tag):
         upstream_container_tag = api.url.join(domain, UPSTREAM_PROJECT_ID, item)
         container_tag = api.url.join(domain, project, item)
         api.docker(
-            "pull", upstream_container_tag, step_name="pull %s from upstream" % item
+            "pull", upstream_container_tag, step_name=f"pull {item} from upstream"
         )
         api.docker(
-            "tag", upstream_container_tag, container_tag, step_name="tag %s" % item
+            "tag", upstream_container_tag, container_tag, step_name=f"tag {item}"
         )
         api.docker(
             "tag",
             upstream_container_tag + ":" + upstream_tag,
             container_tag + ":" + timestamp,
-            step_name="tag %s with timestamp" % item,
+            step_name=f"tag {item} with timestamp",
         )
-        api.docker("push", container_tag, step_name="push %s" % item)
+        api.docker("push", container_tag, step_name=f"push {item}")
         api.docker(
             "push",
             container_tag + ":" + timestamp,
-            step_name="push %s with timestamp" % item,
+            step_name=f"push {item} with timestamp",
         )
 
 
 def generate_time_stamp(api):
-    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
+    return f"{api.time.utcnow():%Y%m%d_%H%M%S}"
 
 
 def GenTests(api):

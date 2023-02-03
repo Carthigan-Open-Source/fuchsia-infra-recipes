@@ -50,7 +50,7 @@ def RunSteps(api, props):
         branches = api.release.get_branches(repo_path=project_dir, remotes=True)
         if not branches:
             return RawResult(
-                summary_markdown="%s does not have any release branches" % props.remote,
+                summary_markdown=f"{props.remote} does not have any release branches",
                 status=common_pb2.FAILURE,
             )
         # The target milestone is always 1 ahead of the latest milestone branch.
@@ -72,8 +72,7 @@ def RunSteps(api, props):
         if current_milestone + 1 != target_milestone:
             return RawResult(
                 summary_markdown="invalid milestone numbers: target milestone "
-                "%d is not an increment of current milestone %d"
-                % (target_milestone, current_milestone),
+                f"{int(target_milestone)} is not an increment of current milestone {int(current_milestone)}",
                 status=common_pb2.INFRA_FAILURE,
             )
 
@@ -83,14 +82,11 @@ def RunSteps(api, props):
         configured_branches = api.file.read_json(
             "read milestone branch config",
             project_dir.join(props.milestone_branches_path),
-            test_data=["{prefix}1".format(prefix=props.branch_prefix)],
+            test_data=[f"{props.branch_prefix}1"],
         )
         # If the milestone branch config file doesn't already contain the
         # current milestone branch, append it to the file.
-        current_milestone_branch = "{prefix}{milestone}".format(
-            prefix=props.branch_prefix,
-            milestone=current_milestone,
-        )
+        current_milestone_branch = f"{props.branch_prefix}{current_milestone}"
         if current_milestone_branch not in configured_branches:
             api.file.write_json(
                 "write milestone branch config",

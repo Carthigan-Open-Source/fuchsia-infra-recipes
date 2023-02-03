@@ -90,11 +90,11 @@ def RunSteps(api, props):
         if target_platform.is_win:
             options.extend(
                 [
-                    "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
-                    "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
-                    "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
-                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja.exe"),
-                    "-DCMAKE_SYSROOT=%s" % api.windows_sdk.sdk_dir,
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja.exe')}",
+                    f"-DCMAKE_SYSROOT={api.windows_sdk.sdk_dir}",
                     "-DCMAKE_MT=mt.exe",
                     "-DCMAKE_RC=rc.exe",
                 ]
@@ -102,14 +102,14 @@ def RunSteps(api, props):
         else:
             options.extend(
                 [
-                    "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-                    "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-                    "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
-                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
                 ]
             )
         if target_platform.is_linux:
-            options.extend(["-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot")])
+            options.extend([f"-DCMAKE_SYSROOT={cipd_dir.join('sysroot')}"])
         if target_platform.is_mac:
             options.extend(
                 [
@@ -126,23 +126,18 @@ def RunSteps(api, props):
                     ).stdout.strip(),
                 ]
                 + [
-                    "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                    % (mode, cipd_dir.join("lib", "libc++.a"))
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
         if target_platform != host_platform:
             options.extend(
                 [
-                    "-DCMAKE_C_COMPILER_TARGET=%s" % target_platform.triple,
-                    "-DCMAKE_CXX_COMPILER_TARGET=%s" % target_platform.triple,
-                    "-DCMAKE_ASM_COMPILER_TARGET=%s" % target_platform.triple,
-                    "-DCMAKE_SYSTEM_NAME=%s"
-                    % target_platform.os.replace("mac", "darwin").title(),
-                    "-DCMAKE_SYSTEM_PROCESSOR=%s"
-                    % target_platform.arch.replace("amd64", "x86_64").replace(
-                        "arm64", "aarch64"
-                    ),
+                    f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
+                    f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
+                    f"-DCMAKE_ASM_COMPILER_TARGET={target_platform.triple}",
+                    f"-DCMAKE_SYSTEM_NAME={target_platform.os.replace('mac', 'darwin').title()}",
+                    f"-DCMAKE_SYSTEM_PROCESSOR={target_platform.arch.replace('amd64', 'x86_64').replace('arm64', 'aarch64')}",
                 ]
             )
 
@@ -172,16 +167,13 @@ def RunSteps(api, props):
                     "Ninja",
                     "-DCMAKE_INSTALL_PREFIX=",
                     "-DCMAKE_BUILD_TYPE=Release",
-                    slashes(
-                        api, "-DGO_EXECUTABLE=%s" % api.go.go_root.join("bin", "go")
-                    ),
+                    slashes(api, f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}"),
                 ]
                 + (
                     [
                         slashes(
                             api,
-                            "-DCMAKE_ASM_NASM_COMPILER=%s"
-                            % cipd_dir.join("bin", "yasm.exe"),
+                            f"-DCMAKE_ASM_NASM_COMPILER={cipd_dir.join('bin', 'yasm.exe')}",
                         )
                     ]
                     if target_platform.is_win
@@ -221,8 +213,7 @@ def RunSteps(api, props):
                 "-DCMAKE_USE_OPENSSL=ON",
                 slashes(
                     api,
-                    "-DOpenSSL_DIR=%s"
-                    % boringssl_install_dir.join("lib", "cmake", "OpenSSL"),
+                    f"-DOpenSSL_DIR={boringssl_install_dir.join('lib', 'cmake', 'OpenSSL')}",
                 ),
                 "-DCMake_BUILD_LTO=ON",
                 # TODO(phosek): build ncurses?
@@ -267,7 +258,7 @@ def RunSteps(api, props):
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
-            "fuchsia/third_party/cmake/%s" % target_platform,
+            f"fuchsia/third_party/cmake/{target_platform}",
             install_dir,
             search_tag={"git_revision": revision},
             repository=GIT_URL,

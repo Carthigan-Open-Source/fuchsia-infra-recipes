@@ -106,7 +106,7 @@ class _ChangeId:
     id = attr.ib(type=str)
 
     def __str__(self):
-        return "~".join((self.project, self.branch, self.id))
+        return f"{self.project}~{self.branch}~{self.id}"
 
 
 @attr.s
@@ -137,7 +137,7 @@ class GerritChange:
         that change, and this query will always return one or zero changes
         because it uses a full unique change ID.
         """
-        return "https://%s/q/%s" % (self.host, self.id)
+        return f"https://{self.host}/q/{self.id}"
 
     @property
     def last_seen_status(self):
@@ -167,17 +167,14 @@ class GerritChange:
     @property
     def retrigger_link(self):
         """Link to retrigger the roll."""
-        trigger = "{}/{}".format(
-            self._api.buildbucket.build.builder.project,
-            self._api.buildbucket.build.builder.builder,
-        )
+        trigger = f"{self._api.buildbucket.build.builder.project}/{self._api.buildbucket.build.builder.builder}"
 
         for tag in self._api.buildbucket.build.tags:
             if tag.key == "scheduler_job_id":
                 trigger = tag.value
                 break
 
-        return "https://luci-scheduler.appspot.com/jobs/{}".format(trigger)
+        return f"https://luci-scheduler.appspot.com/jobs/{trigger}"
 
     def raise_if_failed(self):
         """Raise an informative StepFailure if CQ failed."""
@@ -387,7 +384,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # Only abandon the roll on success if it was a dry-run.
                 self._ensure_abandoned(
                     change,
-                    reason="dry run %s" % ("passed" if change.success else "failed"),
+                    reason=f"dry run {'passed' if change.success else 'failed'}",
                     notify_option=opts.cl_notify_option,
                     clear_commit_queue=clear_commit_queue,
                 )
@@ -435,12 +432,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         change.raise_if_failed()
 
         if not success_text:
-            success_text = "%s succeeded" % ("Dry run" if change.dry_run else "Roll")
+            success_text = f"{'Dry run' if change.dry_run else 'Roll'} succeeded"
 
         return result.RawResult(
-            summary_markdown="{}. [{}]({})".format(
-                success_text, GERRIT_LINK_NAME, change.url
-            ),
+            summary_markdown=f"{success_text}. [{GERRIT_LINK_NAME}]({change.url})",
             status=common.SUCCESS,
         )
 
@@ -469,9 +464,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             "-dryrun", ""
         )
 
-        package_line = " ".join(
-            ["{package}", "old:{old}" if old_version else "", "new:{new}"]
-        )
+        package_line = f"{{package}} {'old:{old}' if old_version else ''} new:{{new}}"
         packages_with_urls = []
         for package in sorted(packages):
             format_kwargs = {
@@ -512,7 +505,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             divider=divider,
         )
 
-        return "".join([message_title, message_body])
+        return f"{message_title}{message_body}"
 
     def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
         """Checks whether the git repository at repo_dir has any changes.
@@ -593,22 +586,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._push(opts)
 
             extra_footers = [
-                "Roller-URL: %s" % self.m.buildbucket_util.build_url,
+                f"Roller-URL: {self.m.buildbucket_util.build_url}",
             ]
             if opts.roller_owners:
                 # Purely for informational purposes; it's useful for build
                 # gardeners to have an easily identifiable point of contact for
                 # rollers when debugging a breakage caused by a roll.
-                extra_footers.append(
-                    "Roller-Owners: %s" % ", ".join(opts.roller_owners)
-                )
+                extra_footers.append(f"Roller-Owners: {', '.join(opts.roller_owners)}")
             if opts.add_gitwatcher_ignore:
                 extra_footers.append("GitWatcher: ignore")
             extra_footers.extend(
                 [
                     "CQ-Do-Not-Cancel-Tryjobs: true",
                     # Convert from a full change ID back to a partial change ID.
-                    "Change-Id: %s" % change_id.id,
+                    f"Change-Id: {change_id.id}",
                 ]
             )
             if opts.no_tryjobs:
@@ -618,7 +609,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "Cq-Include-Trybots: "
                     + ";".join(
                         [
-                            "%s:%s" % (bucket, ",".join(builders))
+                            f"{bucket}:{','.join(builders)}"
                             for bucket, builders in opts.include_tryjobs.items()
                         ]
                     )
@@ -697,7 +688,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # abandoned (probably because it failed in CQ).
             change_query_step = self.m.gerrit.change_query(
                 "check for identical roll",
-                "change:%s" % change_id,
+                f"change:{change_id}",
                 query_params=["CURRENT_COMMIT", "CURRENT_REVISION", "MESSAGES"],
                 host=gerrit_host,
                 # The Gerrit API returns null if no changes are found.
@@ -708,16 +699,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 return change_id, None
 
             def _change_url(details):
-                return "https://%s/%s" % (gerrit_host, details["_number"])
+                return f"https://{gerrit_host}/{details['_number']}"
 
             for c in identical_changes:
-                link_name = "CL %d (%s)" % (c["_number"], c["status"].lower())
+                link_name = f"CL {int(c['_number'])} ({c['status'].lower()})"
                 change_query_step.presentation.links[link_name] = _change_url(c)
 
             # There's something weird going on if there's more than one
             # identical change (Gerrit is supposed to make this
             # impossible) so we should just exit.
-            assert len(identical_changes) == 1, "%d != 1" % len(identical_changes)
+            assert len(identical_changes) == 1, f"{len(identical_changes)} != 1"
             change_details = identical_changes[0]
 
             if change_details["status"] == "MERGED":
@@ -842,7 +833,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             "####".join(hash_inputs),
         )
 
-        return "I%s" % hash_step.stdout.strip()
+        return f"I{hash_step.stdout.strip()}"
 
     def _full_change_id(self, project, upstream_ref, change_id):
         """Returns the full (unique) change ID for a change.
@@ -865,11 +856,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # Label push options look like "l=Commit-Queue+2".
                 gerrit_options.append("l=%s%+d" % (label, score))
         if opts.cl_notify_option:
-            gerrit_options.append("notify=%s" % opts.cl_notify_option)
+            gerrit_options.append(f"notify={opts.cl_notify_option}")
         if opts.cc_emails:
-            gerrit_options.extend("cc=%s" % c for c in opts.cc_emails)
+            gerrit_options.extend(f"cc={c}" for c in opts.cc_emails)
 
-        push_ref = "HEAD:refs/for/%s" % opts.upstream_ref
+        push_ref = f"HEAD:refs/for/{opts.upstream_ref}"
         if gerrit_options:
             push_ref += "%" + ",".join(gerrit_options)
 
@@ -914,7 +905,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self, iteration, change, dry_run, labels_to_set, labels_to_wait_on
     ):
         with self.m.context(infra_steps=True):
-            details = change.get_details("check if done (%d)" % iteration)
+            details = change.get_details(f"check if done ({int(iteration)})")
 
         # If the CQ label is un-set, then that means either:
         # * CQ failed (production mode), or
@@ -944,7 +935,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # Wait on all extra non-CQ labels before checking CQ.
         for label in labels_to_wait_on or ():
-            with self.m.step.nest("check %s label (%d)" % (label, iteration)) as pres:
+            with self.m.step.nest(f"check {label} label ({int(iteration)})") as pres:
                 pres.step_summary_text = "not set"
                 if label not in details["labels"]:
                     pres.step_summary_text = "no such label"
@@ -1097,7 +1088,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # consistency with comments added by CQ and by Gerrit itself.
             message = reason[0].upper() + reason[1:].rstrip(".") + "."
             if retrigger_link:
-                message += " To retry this roll go to {}.".format(change.retrigger_link)
+                message += f" To retry this roll go to {change.retrigger_link}."
 
             step = self.m.gerrit.abandon(
                 "abandon roll",

@@ -55,7 +55,7 @@ def test_nice_duration():
     }
     for td, expected in test_cases.items():
         actual = nice_duration(td.total_seconds())
-        assert actual == expected, "%s != %s" % (actual, expected)
+        assert actual == expected, f"{actual} != {expected}"
 
 
 def test_pluralize():

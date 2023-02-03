@@ -60,7 +60,7 @@ def RunSteps(api):
             "origin",
             step_test_data=lambda: api.raw_io.test_api.stream_output_text(BINUTILS_GIT),
         )
-        binutils_pkgversion = "%s %s" % (git_url, binutils_revision)
+        binutils_pkgversion = f"{git_url} {binutils_revision}"
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
@@ -112,7 +112,7 @@ def RunSteps(api):
             assert False, "what platform?"
 
         staging_dir = api.path["start_dir"].join("staging")
-        pkg_name = "binutils-gdb-%s" % api.platform.name.replace("mac", "darwin")
+        pkg_name = f"binutils-gdb-{api.platform.name.replace('mac', 'darwin')}"
         pkg_dir = staging_dir.join(pkg_name)
         api.file.ensure_directory("create pkg dir", pkg_dir)
 
@@ -159,18 +159,14 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                     host_sysroot,
                 )
             else:
-                script_text = """#!/bin/sh
-exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
-""" % (
-                    gomacc_path,
-                    compiler_path,
-                    host_sysroot,
-                )
+                script_text = f"""#!/bin/sh
+exec {gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroot} "$@\"
+"""
             api.file.write_text(
-                "write %s script" % api.path.basename(script), script, script_text
+                f"write {api.path.basename(script)} script", script, script_text
             )
             api.step(
-                "make %s executable" % api.path.basename(script),
+                f"make {api.path.basename(script)} executable",
                 ["chmod", "+x", script],
             )
 
@@ -186,17 +182,13 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@"
         # the GDB code.
         host_cxxflags = host_cflags + " -Wno-enum-constexpr-conversion -Wno-switch"
         host_compiler_args = {
-            "CC": "%s" % cc_path,
-            "CXX": "%s" % cxx_path,
+            "CC": f"{cc_path}",
+            "CXX": f"{cxx_path}",
             "CFLAGS": host_cflags,
             "CXXFLAGS": host_cxxflags,
-            "CPPFLAGS": "-I%s -I%s"
-            % (
-                lib_install_dir.join("include"),
-                lib_install_dir.join("include", "ncursesw"),
-            ),
-            "LDFLAGS": "-L%s" % lib_install_dir.join("lib"),
-            "M4": "%s" % cipd_dir.join("bin", "m4"),
+            "CPPFLAGS": f"-I{lib_install_dir.join('include')} -I{lib_install_dir.join('include', 'ncursesw')}",
+            "LDFLAGS": f"-L{lib_install_dir.join('lib')}",
+            "M4": f"{cipd_dir.join('bin', 'm4')}",
         }
         host_compiler_env = {"CPPFLAGS": host_compiler_args["CPPFLAGS"]}
 
@@ -271,14 +263,14 @@ exec %s --embed "$@"
                             + host_compiler_args
                             + configure_args,
                         )
-                        api.step("build", ["make", "-j%d" % compile_jobs, "V=1"])
+                        api.step("build", ["make", f"-j{int(compile_jobs)}", "V=1"])
                         api.step(
                             "install",
-                            ["make", "install", "DESTDIR=%s" % lib_install_dir],
+                            ["make", "install", f"DESTDIR={lib_install_dir}"],
                         )
 
             build_lib("gmp")
-            build_lib("mpfr", ["--with-gmp=%s" % lib_install_dir])
+            build_lib("mpfr", [f"--with-gmp={lib_install_dir}"])
             build_lib("expat")
             # TODO(mcgrathr): build_lib("babeltrace2")
             build_lib(
@@ -304,7 +296,7 @@ exec %s --embed "$@"
                         "configure",
                         [
                             binutils_dir.join("configure"),
-                            "--with-pkgversion=%s" % binutils_pkgversion,
+                            f"--with-pkgversion={binutils_pkgversion}",
                             "--disable-silent-rules",
                             # We're building a relocatable package.
                             "--prefix=",
@@ -319,14 +311,14 @@ exec %s --embed "$@"
                             # Explicitly enable things so the build fails if
                             # autodetection doesn't find needed libraries.
                             "--enable-tui",
-                            "--with-gmp=%s" % lib_install_dir,
-                            "--with-mpfr=%s" % lib_install_dir,
+                            f"--with-gmp={lib_install_dir}",
+                            f"--with-mpfr={lib_install_dir}",
                             "--with-expat",
-                            "--with-libexpat-prefix=%s" % lib_install_dir,
+                            f"--with-libexpat-prefix={lib_install_dir}",
                             "--with-libexpat-type=static",
-                            "--with-python=%s" % with_python,
+                            f"--with-python={with_python}",
                             # TODO(mcgrathr): "--with-babeltrace",
-                            "--with-libbabeltrace-prefix=%s" % lib_install_dir,
+                            f"--with-libbabeltrace-prefix={lib_install_dir}",
                             "--with-libbabeltrace-type=static",
                             # Good defaults for the tools.
                             "--enable-deterministic-archives",
@@ -357,7 +349,7 @@ exec %s --embed "$@"
                     raise error
 
                 def binutils_make_step(name, jobs, *make_args):
-                    cmd = ["make", "-j%s" % jobs, "V=1"] + list(make_args)
+                    cmd = ["make", f"-j{jobs}", "V=1"] + list(make_args)
                     # As of 2.32, gold/testsuite/Makefile.am unconditionally edits
                     # in a -B.../ switch to make the compiler use the just-built
                     # gold as the linker for test suite binaries.  This is wrong
@@ -382,7 +374,7 @@ exec %s --embed "$@"
                         "gdb",
                     ]:
                         try:
-                            log_file = "/".join([subdir, "config.log"])
+                            log_file = f"{subdir}/config.log"
                             logs[log_file] = api.file.read_text(
                                 log_file,
                                 binutils_build_dir.join(subdir, "config.log"),
@@ -418,9 +410,7 @@ exec %s --embed "$@"
                             step_result.presentation.logs[name] = text
                         raise error
 
-                binutils_make_step(
-                    "install", 1, "install-strip", "DESTDIR=%s" % pkg_dir
-                )
+                binutils_make_step("install", 1, "install-strip", f"DESTDIR={pkg_dir}")
 
     binutils_version = api.file.read_text(
         "binutils version",
@@ -428,9 +418,9 @@ exec %s --embed "$@"
         test_data="m4_define([BFD_VERSION], [2.27.0])",
     )
     m = re.match(r"m4_define\(\[BFD_VERSION\], \[([^]]+)\]\)", binutils_version)
-    assert m and m.group(1), (
-        "bfd/version.m4 has unexpected format: %r" % binutils_version
-    )
+    assert m and m.group(
+        1
+    ), f"bfd/version.m4 has unexpected format: {binutils_version!r}"
     binutils_version = m.group(1)
 
     # Copy the license file to the canonical name at the root of the package.
@@ -449,7 +439,7 @@ exec %s --embed "$@"
     # infra makes that available here.
     if RECIPE_SALT:  # pragma: no cover
         cipd_git_repository += ",<salt>"
-        cipd_git_revision += ",%s" % RECIPE_SALT
+        cipd_git_revision += f",{RECIPE_SALT}"
 
     api.cas_util.upload(pkg_dir, output_property="isolated")
 
@@ -491,7 +481,7 @@ def GenTests(api):
 
     for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
         yield (
-            test("%s_%s" % (platform, arch), platform, arch)
+            test(f"{platform}_{arch}", platform, arch)
             + api.step_data(
                 "checkout.git rev-parse",
                 api.raw_io.stream_output_text(binutils_revision),

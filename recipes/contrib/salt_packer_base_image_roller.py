@@ -56,18 +56,18 @@ def RunSteps(api, repo, dry_run):
             "compute",
             "images",
             "describe-from-family",
-            "{}".format(family),
-            "--project={}".format(project),
+            f"{family}",
+            f"--project={project}",
             "--format=json",
             ok_ret="any",
             stdout=api.json.output(),
-            step_name="get latest image for {}/{}".format(project, family),
+            step_name=f"get latest image for {project}/{family}",
         )
         if result.retcode != 0 or "name" not in result.stdout:
-            raise api.step.StepFailure("Unable to find image for {}".format(family))
+            raise api.step.StepFailure(f"Unable to find image for {family}")
         new_image = result.stdout["name"]
         if old_image != new_image:
-            commit_message += "{}: {} -> {}\n".format(family, old_image, new_image)
+            commit_message += f"{family}: {old_image} -> {new_image}\n"
             source_image[family]["image"] = new_image
 
     api.file.write_json(

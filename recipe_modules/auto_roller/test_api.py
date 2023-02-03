@@ -62,7 +62,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                 {
                     "message": "Dry run: CQ is trying the patch",
                     "real_author": {
-                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                        "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                     },
                 },
             ],
@@ -78,13 +78,13 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                 {
                     "message": "Dry run: CQ is trying the patch",
                     "real_author": {
-                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                        "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                     },
                 },
                 {
                     "message": FAILED_DRY_RUN_MESSAGES[0],
                     "real_author": {
-                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                        "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                     },
                 },
                 {
@@ -108,13 +108,13 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                 {
                     "message": "Dry run: CQ is trying the patch",
                     "real_author": {
-                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                        "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                     },
                 },
                 {
                     "message": PASSED_DRY_RUN_MESSAGES[0],
                     "real_author": {
-                        "email": "foo@%s" % CQ_SERVICE_ACCOUNT_DOMAIN,
+                        "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
                     },
                 },
             ],

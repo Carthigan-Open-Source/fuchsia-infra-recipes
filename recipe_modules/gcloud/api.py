@@ -23,7 +23,7 @@ class GCloudApi(recipe_api.RecipeApi):
 
     def __call__(self, *args, **kwargs):
         """Executes specified gcloud command."""
-        step_name = kwargs.pop("step_name", "gcloud %s" % args[0])
+        step_name = kwargs.pop("step_name", f"gcloud {args[0]}")
         cmd = [self._gcloud_executable] + list(args)
         return self.m.step(step_name, cmd, **kwargs)
 
@@ -34,7 +34,7 @@ class GCloudApi(recipe_api.RecipeApi):
             "describe",
             image,
             ok_ret="any",
-            step_name="check existence of %s" % image,
+            step_name=f"check existence of {image}",
         )
         return step_result.retcode == 0
 

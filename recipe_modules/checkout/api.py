@@ -123,7 +123,7 @@ class _CheckoutResults:
                     REVISION_COUNT_PROPERTY
                 ] = self._api.git.rev_list_count(
                     "HEAD",
-                    step_name="set %s property" % REVISION_COUNT_PROPERTY,
+                    step_name=f"set {REVISION_COUNT_PROPERTY} property",
                     test_data="1",
                 )
             if not self._api.platform.is_mac:
@@ -231,10 +231,9 @@ def _nest(func):
         # call with infra_steps=True would cause each step to be an infra step
         # by default rather than a non-infra step, leading to steps being
         # incorrectly marked as infra failures.
-        assert not self.m.context.infra_step, (
-            "api.checkout.%s() must not be wrapped with api.context(infra_steps=True)"
-            % func.__name__
-        )
+        assert (
+            not self.m.context.infra_step
+        ), f"api.checkout.{func.__name__}() must not be wrapped with api.context(infra_steps=True)"
 
         with self.m.step.nest("checkout") as pres:
             self._presentation = pres
@@ -528,7 +527,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             if gerrit_change.project not in skip_patch_projects:
                 patches.append(
                     {
-                        "host": "https://%s" % gerrit_change.host,
+                        "host": f"https://{gerrit_change.host}",
                         "project": gerrit_change.project,
                         "ref": current_revision["ref"],
                     }
@@ -563,8 +562,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # When using sso we only specify the lowest subdomain, by convention.
                 if manifest_remote_url.scheme == "sso":
                     host = host.split(".")[0]
-                commit_remote = "{}://{}/{}".format(
-                    manifest_remote_url.scheme, host, commit.project
+                commit_remote = (
+                    f"{manifest_remote_url.scheme}://{host}/{commit.project}"
                 )
                 overrides.append(
                     {
@@ -731,7 +730,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
         if not output:
             raise self.m.jiri.NoSuchProjectError(
-                "project %r is not present in the checkout" % project_name
+                f"project {project_name!r} is not present in the checkout"
             )
         return output[0]
 
@@ -764,7 +763,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         return self.m.git.get_remote_branch_head(
             url=self.m.sso.sso_to_https(remote),
             branch=branch,
-            step_name="resolve head of %r branch" % branch,
+            step_name=f"resolve head of {branch!r} branch",
         )
 
     def _apply_patch(
@@ -788,7 +787,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         else:
             self.m.jiri.patch(
                 patch_ref,
-                host="https://%s" % gerrit_change.host,
+                host=f"https://{gerrit_change.host}",
                 project=patch_project,
                 rebase=True,
                 rebase_branch=target_branch,
@@ -798,7 +797,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # Resolve the revision that we patched on top of, which is the tip
             # of the target branch at this moment in time.
             patch_base_revision = self.m.git.rev_parse(
-                "origin/%s" % target_branch,
+                f"origin/{target_branch}",
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
                     "abc123"
                 ),
@@ -861,13 +860,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             # would not affect this build / test run.  Skip this patch.
             try:
                 self.project(
-                    patch_input.project, name="jiri project %s" % patch_input.project
+                    patch_input.project, name=f"jiri project {patch_input.project}"
                 )
             except self.m.jiri.NoSuchProjectError:
-                warning = (
-                    "warning: skipping patch for %s which is not in the checkout"
-                    % patch_input.project
-                )
+                warning = f"warning: skipping patch for {patch_input.project} which is not in the checkout"
                 self.m.step.empty(warning)
                 continue
 
@@ -880,7 +876,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # Patch in the change
             self.m.jiri.patch(
                 ref=patch_input.ref,
-                host="https://%s" % host,
+                host=f"https://{host}",
                 project=patch_input.project,
                 rebase=True,
                 rebase_branch=target_branch,
@@ -923,7 +919,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         """Fetches the details of a Gerrit change."""
         return self.m.gerrit.change_details(
             name="get change details",
-            change_id="%s~%s" % (gerrit_change.project, gerrit_change.change),
+            change_id=f"{gerrit_change.project}~{gerrit_change.change}",
             host=gerrit_change.host,
             query_params=["ALL_REVISIONS"],
             test_data=self.m.json.test_api.output(

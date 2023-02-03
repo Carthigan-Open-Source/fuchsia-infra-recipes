@@ -51,12 +51,11 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
         )
 
     if api.buildbucket_util.is_tryjob:
-        final_path = "testing/kythe/%s/%s" % (
-            api.buildbucket_util.id,
-            kzip_name_with_revision,
+        final_path = (
+            f"testing/kythe/{api.buildbucket_util.id}/{kzip_name_with_revision}"
         )
     else:
-        final_path = "prod/%s" % kzip_name_with_revision
+        final_path = f"prod/{kzip_name_with_revision}"
 
     api.kythe.extract_and_upload(
         checkout_dir=checkout.root_dir,

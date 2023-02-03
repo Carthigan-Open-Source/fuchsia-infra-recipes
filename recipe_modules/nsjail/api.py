@@ -23,7 +23,7 @@ class NsjailCmdBuilder:
 
     def _prepend_to_path(self, val):
         if self._path:
-            self._path = "%s:%s" % (val, self._path)
+            self._path = f"{val}:{self._path}"
         else:
             self._path = val
 
@@ -65,7 +65,7 @@ class NsjailCmdBuilder:
         # a tmpfs mount to ~16MB, and we write far more than that to the
         # directory.
         tmp = self._api.path.mkdtemp("tmp")
-        cmd.extend(["--bindmount", "%s:/tmp" % tmp])
+        cmd.extend(["--bindmount", f"{tmp}:/tmp"])
         self._env["TMPDIR"] = "/tmp"
 
         # We need to sort mounts to make sure that we mount parent directories
@@ -85,12 +85,12 @@ class NsjailCmdBuilder:
 
         # We sort the dictionaries to maintain stable ordering.
         for k in sorted(self._symlinks.keys()):
-            cmd.extend(["--symlink", "%s:%s" % (k, self._symlinks[k])])
+            cmd.extend(["--symlink", f"{k}:{self._symlinks[k]}"])
 
         for k in sorted(self._env.keys()):
             v = self._env[k]
             v = v.replace("$tmpdir", "/tmp")
-            cmd.extend(["--env", "%s=%s" % (k, v)])
+            cmd.extend(["--env", f"{k}={v}"])
 
         cmd.append("--")
         cmd.append(self._dumb_init_path)
@@ -209,7 +209,7 @@ class NsjailCmdBuilder:
         tool_paths = self._api.nsjail._which(
             "find tool paths",
             *tools,
-            test_output_lines=["/usr/bin/%s" % tool for tool in tools],
+            test_output_lines=[f"/usr/bin/{tool}" for tool in tools],
         )
         for tool_path in tool_paths:
             mounts.append(tool_path)

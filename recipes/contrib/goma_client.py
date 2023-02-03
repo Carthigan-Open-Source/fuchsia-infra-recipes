@@ -64,10 +64,7 @@ flags.update({'GOMA_SERVER_HOST': 'clients5.google.com'})
 def RunSteps(api, repository, revision, skip_test, dry_run):
     if not revision:
         gitiles_commit = api.buildbucket.build_input.gitiles_commit
-        if (
-            "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
-            == repository
-        ):
+        if f"https://{gitiles_commit.host}/{gitiles_commit.project}" == repository:
             revision = gitiles_commit.id
         else:
             revision = "main"
@@ -124,10 +121,10 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
                 'cpu_arch="x64"',
                 "enable_revision_check=true",
                 "use_link_time_optimization=true",
-                'default_server_host="%s"' % DEFAULT_FUCHSIA_GOMA_BACKEND,
-                "default_compiler_proxy_port=%s" % DEFAULT_FUCHSIA_GOMA_PORT,
-                'default_compiler_proxy_socket_name="%s"' % DEFAULT_FUCHSIA_GOMA_IPC,
-                'default_project_suffix="%s"' % DEFAULT_FUCHSIA_GOMA_SUFFIX,
+                f'default_server_host="{DEFAULT_FUCHSIA_GOMA_BACKEND}"',
+                f"default_compiler_proxy_port={DEFAULT_FUCHSIA_GOMA_PORT}",
+                f'default_compiler_proxy_socket_name="{DEFAULT_FUCHSIA_GOMA_IPC}"',
+                f'default_project_suffix="{DEFAULT_FUCHSIA_GOMA_SUFFIX}"',
             ]
 
             patch_scripts(api, goma_src_path, "goma_ctl.py")
@@ -138,10 +135,10 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
                     "gn gen",
                     [
                         gn_path,
-                        "--root=%s" % goma_src_path,
+                        f"--root={goma_src_path}",
                         "gen",
                         build_dir,
-                        "--args=%s" % " ".join(gn_args),
+                        f"--args={' '.join(gn_args)}",
                     ],
                 )
                 api.step("ninja", [ninja_path, "-C", build_dir])
@@ -178,7 +175,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
 
     # Upload to CIPD
     if not dry_run:
-        pkg_dir = build_dir.join("goma-%s" % api.platform.name)
+        pkg_dir = build_dir.join(f"goma-{api.platform.name}")
         api.cipd_util.upload_package(
             GOMA_CLIENT_CIPD_PATH,
             pkg_dir,
@@ -192,7 +189,7 @@ def patch_scripts(api, goma_src_path, py_script):
     # rewrite it with Fuchsia spec values.
     input_py = goma_src_path.join("client", py_script)
     api.step(
-        name="rewrite %s " % py_script,
+        name=f"rewrite {py_script} ",
         cmd=[
             "python",
             api.resource("patch_script.py"),

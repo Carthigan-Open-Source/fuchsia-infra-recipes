@@ -32,7 +32,7 @@ def RunSteps(api, props):
     all_packages = []
     for ensure_file, packages in props.packages_by_ensure_file.items():
         platforms = api.cipd_util.get_platforms(
-            "get platforms for %s" % ensure_file,
+            f"get platforms for {ensure_file}",
             ensure_file=checkout_dir.join(ensure_file),
         )
         all_packages += api.cipd_util.expand_packages_by_platforms(
@@ -51,7 +51,7 @@ def RunSteps(api, props):
 
     for ensure_file, packages in props.packages_by_ensure_file.items():
         api.cipd_util.update_packages(
-            "update %s" % ensure_file,
+            f"update {ensure_file}",
             ensure_file=checkout_dir.join(ensure_file),
             packages=packages,
             version=version,
@@ -90,10 +90,10 @@ def GenTests(api):
         api.buildbucket_util.test("roll", builder="cipd-roller")
         + resolved_tags(["version:newest", "version:newer"])
         + api.cipd_util.get_platforms(
-            "get platforms for %s" % ensure_file,
+            f"get platforms for {ensure_file}",
             ["linux-amd64", "linux-arm64", "mac-amd64"],
         )
-        + api.cipd_util.update_packages("update %s" % ensure_file, packages)
+        + api.cipd_util.update_packages(f"update {ensure_file}", packages)
         + api.auto_roller.success()
         + default_props
     )

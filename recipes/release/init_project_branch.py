@@ -41,7 +41,7 @@ def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         build_input=build_pb2.Build.Input(
             gitiles_commit=common_pb2.GitilesCommit(
-                ref="refs/heads/%s" % props.target_branch,
+                ref=f"refs/heads/{props.target_branch}",
                 project=props.project,
             ),
         ),
@@ -66,9 +66,9 @@ def RunSteps(api, props):
             ],
         ).json.output:
             project_name = project_info["name"]
-            step_name = "create branch %s in %s" % (props.target_branch, project_name)
+            step_name = f"create branch {props.target_branch} in {project_name}"
             if props.dryrun:
-                api.step.empty("(dry run) would %s" % step_name)
+                api.step.empty(f"(dry run) would {step_name}")
             else:
                 api.gerrit.create_branch(
                     name=step_name,

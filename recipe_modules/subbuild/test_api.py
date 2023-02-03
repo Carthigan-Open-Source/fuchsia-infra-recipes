@@ -64,13 +64,13 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
                 dict(schedule_build=dict(id=build.id, builder=build.builder))
             )
         mock_schedule_data = self.m.buildbucket.simulated_schedule_output(
-            step_name="%s.schedule" % launch_step,
+            step_name=f"{launch_step}.schedule",
             batch_response=builds_service_pb2.BatchResponse(responses=responses),
         )
 
-        index = "" if collect_attempt <= 1 else (" (%s)" % collect_attempt)
+        index = "" if collect_attempt <= 1 else (f" ({collect_attempt})")
         mock_collect_data = self.m.buildbucket.simulated_collect_output(
-            step_name="%s.collect%s" % (collect_step, index),
+            step_name=f"{collect_step}.collect{index}",
             builds=builds,
         )
         return mock_schedule_data + mock_collect_data
@@ -92,9 +92,9 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             i += 1
             suffix = ""
             if i > 1:
-                suffix = " (%d)" % i
+                suffix = f" ({int(i)})"
 
-            task_id = "fake-task-id-%d" % (i,)
+            task_id = f"fake-task-id-{int(i)}"
 
             # led launch mock will take ....infra.swarming.task_id as this
             # build's launched swarming ID.
@@ -114,12 +114,12 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             )
             step_data.append(
                 self.step_data(
-                    "%s.read build.proto.json%s" % (collect_step, suffix),
+                    f"{collect_step}.read build.proto.json{suffix}",
                     self.m.file.read_proto(build),
                 )
             )
         ret = self.step_data(
-            "%s.collect" % collect_step, self.m.swarming.collect(task_results)
+            f"{collect_step}.collect", self.m.swarming.collect(task_results)
         )
         for s in step_data:
             ret += s

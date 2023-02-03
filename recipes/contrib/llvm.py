@@ -137,15 +137,15 @@ def RunSteps(api, repository, revision, platform, version, components):
     with api.macos_sdk(), goma_context:
         targets = PLATFORM_TO_TRIPLE[platform]
         for triple in targets:
-            build_dir = staging_dir.join("llvm_%s_build_dir" % triple.replace("-", "_"))
-            api.file.ensure_directory("create %s llvm build dir" % triple, build_dir)
+            build_dir = staging_dir.join(f"llvm_{triple.replace('-', '_')}_build_dir")
+            api.file.ensure_directory(f"create {triple} llvm build dir", build_dir)
 
             if len(targets) > 1:
                 install_dir = staging_dir.join(
-                    "llvm_%s_install_dir" % triple.replace("-", "_")
+                    f"llvm_{triple.replace('-', '_')}_install_dir"
                 )
                 api.file.ensure_directory(
-                    "create %s llvm install dir" % triple, install_dir
+                    f"create {triple} llvm install dir", install_dir
                 )
             else:
                 install_dir = pkg_dir
@@ -169,34 +169,32 @@ def RunSteps(api, repository, revision, platform, version, components):
 
             if not platform.startswith("mac"):
                 extra_options = [
-                    "-DCMAKE_AR=%s" % cipd_dir.join("bin", "llvm-ar"),
-                    "-DCMAKE_LINKER=%s" % cipd_dir.join("bin", "ld.lld"),
-                    "-DCMAKE_NM=%s" % cipd_dir.join("bin", "llvm-nm"),
-                    "-DCMAKE_OBJCOPY=%s" % cipd_dir.join("bin", "llvm-objcopy"),
-                    "-DCMAKE_OBJDUMP=%s" % cipd_dir.join("bin", "llvm-objdump"),
-                    "-DCMAKE_RANLIB=%s" % cipd_dir.join("bin", "llvm-ranlib"),
-                    "-DCMAKE_STRIP=%s" % cipd_dir.join("bin", "llvm-strip"),
+                    f"-DCMAKE_AR={cipd_dir.join('bin', 'llvm-ar')}",
+                    f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
+                    f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
+                    f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
+                    f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
+                    f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
+                    f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
                     "-DLLVM_ENABLE_LLD=ON",
                 ]
             else:
                 extra_options = [
-                    "-DCMAKE_DSYMUTIL=%s" % cipd_dir.join("bin", "dsymutil"),
+                    f"-DCMAKE_DSYMUTIL={cipd_dir.join('bin', 'dsymutil')}",
                 ]
 
             # TODO: deduplicate these flags with clang_toolchain recipe.
             if platform.startswith("linux"):
                 extra_options.extend(
                     [
-                        "-DCMAKE_%s_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread"
-                        % mode
+                        f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread"
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                 )
             elif platform.startswith("mac"):
                 extra_options.extend(
                     [
-                        "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                        % (mode, cipd_dir.join("lib", "libc++.a"))
+                        f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                 )
@@ -213,35 +211,35 @@ def RunSteps(api, repository, revision, platform, version, components):
 
             if platform != host_platform:
                 system = platform.split("-")[0].replace("mac", "darwin").capitalize()
-                extra_options.append("-DCMAKE_SYSTEM_NAME=%s" % system)
+                extra_options.append(f"-DCMAKE_SYSTEM_NAME={system}")
 
             if use_goma:
                 gomacc = api.goma.goma_dir.join("gomacc")
                 extra_options.extend(
                     [
-                        "-DCMAKE_C_COMPILER_LAUNCHER=%s" % gomacc,
-                        "-DCMAKE_CXX_COMPILER_LAUNCHER=%s" % gomacc,
-                        "-DCMAKE_ASM_COMPILER_LAUNCHER=%s" % gomacc,
+                        f"-DCMAKE_C_COMPILER_LAUNCHER={gomacc}",
+                        f"-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc}",
+                        f"-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc}",
                     ]
                 )
 
             with api.context(cwd=build_dir):
                 api.step(
-                    "configure %s llvm" % triple,
+                    f"configure {triple} llvm",
                     [
                         cipd_dir.join("bin", "cmake"),
                         "-GNinja",
-                        "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+                        f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
                         "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
                         "-DCMAKE_INSTALL_PREFIX=",
-                        "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-                        "-DCMAKE_C_COMPILER_TARGET=%s" % triple,
-                        "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
-                        "-DCMAKE_CXX_COMPILER_TARGET=%s" % triple,
-                        "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-                        "-DCMAKE_ASM_COMPILER_TARGET=%s" % triple,
-                        "-DCMAKE_SYSROOT=%s" % sysroot,
-                        "-DLLVM_HOST_TRIPLE=%s" % triple,
+                        f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+                        f"-DCMAKE_C_COMPILER_TARGET={triple}",
+                        f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                        f"-DCMAKE_CXX_COMPILER_TARGET={triple}",
+                        f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+                        f"-DCMAKE_ASM_COMPILER_TARGET={triple}",
+                        f"-DCMAKE_SYSROOT={sysroot}",
+                        f"-DLLVM_HOST_TRIPLE={triple}",
                         "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
                         "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(components),
                         "-DLLVM_BUILD_LLVM_DYLIB=ON",
@@ -255,19 +253,19 @@ def RunSteps(api, repository, revision, platform, version, components):
                     + [llvm_dir.join("llvm")],
                 )
                 api.step(
-                    "build %s llvm" % triple,
-                    [cipd_dir.join("ninja"), "distribution", "-j%s" % ninja_jobs],
+                    f"build {triple} llvm",
+                    [cipd_dir.join("ninja"), "distribution", f"-j{ninja_jobs}"],
                 )
 
                 with api.context(env={"DESTDIR": install_dir}):
                     api.step(
-                        "install %s llvm" % triple,
+                        f"install {triple} llvm",
                         [cipd_dir.join("ninja"), "install-distribution"],
                     )
 
             if platform == "fuchsia":
                 api.file.copytree(
-                    "copy %s libs" % triple,
+                    f"copy {triple} libs",
                     install_dir.join("lib"),
                     pkg_dir.join("arch", target, "lib"),
                 )
@@ -307,7 +305,7 @@ def RunSteps(api, repository, revision, platform, version, components):
     api.cas_util.upload(pkg_dir)
 
     api.cipd_util.upload_package(
-        "fuchsia/third_party/llvm/%s" % platform,
+        f"fuchsia/third_party/llvm/{platform}",
         pkg_dir,
         search_tag={"git_revision": revision},
         repository=repository,

@@ -25,7 +25,7 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
         """
         pkg_dir = self.m.path.mkdtemp("cipd")
         pkgs = self.m.cipd.EnsureFile().add_package(package, instance_id)
-        self.m.cipd.ensure(pkg_dir, pkgs, "download %s" % package)
+        self.m.cipd.ensure(pkg_dir, pkgs, f"download {package}")
         return self.m.file.read_json(name, pkg_dir.join(versions_file))
 
     def validate_against_tree(
@@ -63,7 +63,7 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
         ) % dep_name
         for package_name, key in sorted(package_dependencies.items()):
             expected_version = (
-                "git_revision:{}".format(versions_dict[key])
+                f"git_revision:{versions_dict[key]}"
                 if is_package
                 else versions_dict[key]
             )

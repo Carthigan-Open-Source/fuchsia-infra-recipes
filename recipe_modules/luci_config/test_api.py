@@ -24,9 +24,9 @@ class LuciConfigTestApi(recipe_test_api.RecipeTestApi):
         if not isinstance(data, str):
             data = textpb.MessageToString(data)
         response = {"content": base64.b64encode(data.encode()).decode()}
-        step_name = "fetch %s %s.get" % (project, config_name)
+        step_name = f"fetch {project} {config_name}.get"
         if nesting:  # pragma: no cover
-            step_name = "%s.%s" % (nesting, step_name)
+            step_name = f"{nesting}.{step_name}"
         return self.m.url.json(step_name, response)
 
     def mock_local_config(self, project, config_name, data, nesting=None):
@@ -42,7 +42,7 @@ class LuciConfigTestApi(recipe_test_api.RecipeTestApi):
         """
         if not isinstance(data, str):
             data = textpb.MessageToString(data)
-        step_name = "read %s %s" % (project, config_name)
+        step_name = f"read {project} {config_name}"
         if nesting:  # pragma: no cover
-            step_name = "%s.%s" % (nesting, step_name)
+            step_name = f"{nesting}.{step_name}"
         return self.step_data(step_name, self.m.file.read_text(data))

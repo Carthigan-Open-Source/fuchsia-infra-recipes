@@ -40,7 +40,7 @@ def RunSteps(api, props):
         gitiles_commit = api.buildbucket.build_input.gitiles_commit
         git_host = gitiles_commit.host
         git_project = gitiles_commit.project
-    repo_url = "https://%s/%s" % (git_host, git_project)
+    repo_url = f"https://{git_host}/{git_project}"
     output = api.gitiles.log(
         url=repo_url,
         treeish="refs/heads/main",
@@ -48,7 +48,7 @@ def RunSteps(api, props):
         step_name="read commit history",
     )
     commit_history = [entry["id"] for entry in output]
-    api.step.empty("commit history of %s" % repo_url).presentation.logs[
+    api.step.empty(f"commit history of {repo_url}").presentation.logs[
         "stdout"
     ] = commit_history
     # Query the build results.
@@ -110,10 +110,10 @@ def RunSteps(api, props):
         b.input.gitiles_commit.id for b in prod_builds
     }
     if already_scheduled:
-        api.step.empty("candidate commit %s was already scheduled" % candidate_commit)
+        api.step.empty(f"candidate commit {candidate_commit} was already scheduled")
         return
     # Schedule the build.
-    api.step.empty("candidate commit %s" % candidate_commit)
+    api.step.empty(f"candidate commit {candidate_commit}")
     # Trigger prod builders.
     # TODO(haowei): Consider inherit fields except "id" from
     # parent after verifying the pipeline works.
@@ -135,8 +135,7 @@ def RunSteps(api, props):
                 tags=[
                     common_pb2.StringPair(
                         key="buildset",
-                        value="commit/gitiles/%s/%s/+/%s"
-                        % (git_host, git_project, candidate_commit),
+                        value=f"commit/gitiles/{git_host}/{git_project}/+/{candidate_commit}",
                     ),
                 ],
             )
@@ -165,7 +164,7 @@ def find_green_commits(api, commit_history, commit_status_map):
             if status:
                 green_commits[commit] = None
         log = "\n".join(green_commits)
-        step_result = api.step.empty("green commits from %s" % builder)
+        step_result = api.step.empty(f"green commits from {builder}")
         step_result.presentation.logs["stdout"] = log
         retmap[builder] = green_commits
     return retmap
@@ -183,7 +182,7 @@ def parse_builds(api, builds):
 
     for builder, results in retmap.items():
         log = "\n".join(results)
-        step_result = api.step.empty("commits from %s" % builder)
+        step_result = api.step.empty(f"commits from {builder}")
         step_result.presentation.logs["stdout"] = log
     return retmap
 

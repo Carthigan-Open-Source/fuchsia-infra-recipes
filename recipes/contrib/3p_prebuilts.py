@@ -74,7 +74,7 @@ def RunSteps(
 
     with api.step.nest("gather contents"):
         contents = api.file.read_json(
-            "read %s" % api.path.basename(content_manifest),
+            f"read {api.path.basename(content_manifest)}",
             checkout_root.join(content_manifest),
             test_data=CONTENTS_JSON_TEST_DATA,
         )
@@ -82,10 +82,10 @@ def RunSteps(
             rel_dest = entry["destination"]
             dest = staging_dir.join(rel_dest)
             with api.step.nest(rel_dest if rel_dest else "."):
-                api.file.ensure_directory("ensure %s" % rel_dest, dest)
+                api.file.ensure_directory(f"ensure {rel_dest}", dest)
                 for rel_src in entry["files"]:
                     src = checkout_root.join(rel_src)
-                    api.file.copy("copy %s" % rel_src, src, dest)
+                    api.file.copy(f"copy {rel_src}", src, dest)
 
     output_dir = api.path.mkdtemp("3p_prebuilts.output")
     with api.context(cwd=staging_dir):

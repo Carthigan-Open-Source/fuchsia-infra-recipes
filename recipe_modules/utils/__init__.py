@@ -42,7 +42,7 @@ def pluralize(singular, items_or_count, plural=None):
         noun = singular
     else:
         noun = plural if plural else singular + "s"
-    return "%d %s" % (count, noun)
+    return f"{int(count)} {noun}"
 
 
 def product(nums):
@@ -66,13 +66,13 @@ def nice_duration(seconds):
     for i, (unit_abbrev, unit_size) in enumerate(units):
         count, seconds = divmod(seconds, divisor)
         if count > 0:
-            result_parts.append("%d%s" % (count, unit_abbrev))
+            result_parts.append(f"{int(count)}{unit_abbrev}")
         elif i == len(units) - 1 and not result_parts:
             seconds = round(seconds, 1)
             if seconds == 0:
-                result_parts.append("0%s" % unit_abbrev)
+                result_parts.append(f"0{unit_abbrev}")
             else:
-                result_parts.append("%.1f%s" % (seconds, unit_abbrev))
+                result_parts.append(f"{seconds:.1f}{unit_abbrev}")
         divisor /= unit_size
 
     return " ".join(result_parts)

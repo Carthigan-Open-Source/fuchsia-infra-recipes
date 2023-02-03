@@ -67,7 +67,7 @@ def RunSteps(api, props):
             ["autoreconf", "--verbose", "--install", "--force"],
         )
 
-        configure_flags = ["--sysroot=%s" % sysroot(api, cipd_dir), "-O3"]
+        configure_flags = [f"--sysroot={sysroot(api, cipd_dir)}", "-O3"]
         if not api.platform.is_mac:
             # TODO: LTO is currently failing on macOS
             configure_flags.append("-flto")
@@ -100,21 +100,21 @@ def RunSteps(api, props):
                 "--disable-shared",
                 "--enable-all-static",
             ]
-            + sorted(["%s=%s" % (k, v) for k, v in configure_variables.items()]),
+            + sorted([f"{k}={v}" for k, v in configure_variables.items()]),
         )
 
-        api.step("make", ["make", "-j%d" % api.platform.cpu_count])
+        api.step("make", ["make", f"-j{int(api.platform.cpu_count)}"])
         api.step("make check", ["make", "check"])
         api.step(
             "make install",
-            ["make", "install", "DESTDIR=%s" % install_dir],
+            ["make", "install", f"DESTDIR={install_dir}"],
         )
 
     if props.dry_run:
         api.cas_util.upload(install_dir, output_property="isolated")
     else:
         api.cipd_util.upload_package(
-            "fuchsia/third_party/jq/%s" % api.cipd_util.platform_name,
+            f"fuchsia/third_party/jq/{api.cipd_util.platform_name}",
             install_dir,
             search_tag={"git_revision": revision},
         )

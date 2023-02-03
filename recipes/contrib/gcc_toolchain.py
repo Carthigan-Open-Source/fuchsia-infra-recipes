@@ -77,14 +77,11 @@ def RunSteps(api, props):
         step_name="binutils-gdb",
         fallback_ref=BINUTILS_REF,
     )
-    binutils_pkgversion = "%s %s" % (
-        BINUTILS_GIT,
-        binutils_revision,
-    )
+    binutils_pkgversion = f"{BINUTILS_GIT} {binutils_revision}"
     _, gcc_revision = api.git_checkout(
         repo=GCC_GIT, path=gcc_dir, step_name="gcc", fallback_ref=GCC_REF
     )
-    gcc_pkgversion = "%s %s" % (GCC_GIT, gcc_revision)
+    gcc_pkgversion = f"{GCC_GIT} {gcc_revision}"
 
     with api.step.nest("ensure source prerequisites"):
         with api.context(infra_steps=True):
@@ -140,7 +137,7 @@ def RunSteps(api, props):
             assert False, "what platform?"
 
         staging_dir = api.path["start_dir"].join("staging")
-        pkg_name = "gcc-%s" % api.platform.name.replace("mac", "darwin")
+        pkg_name = f"gcc-{api.platform.name.replace('mac', 'darwin')}"
         pkg_dir = staging_dir.join(pkg_name)
         api.file.ensure_directory("create pkg dir", pkg_dir)
 
@@ -182,18 +179,14 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                     host_sysroot,
                 )
             else:
-                script_text = """#!/bin/sh
-%s %s -no-canonical-prefixes --sysroot=%s "$@"
-""" % (
-                    gomacc_path,
-                    compiler_path,
-                    host_sysroot,
-                )
+                script_text = f"""#!/bin/sh
+{gomacc_path} {compiler_path} -no-canonical-prefixes --sysroot={host_sysroot} "$@\"
+"""
             api.file.write_text(
-                "write %s script" % api.path.basename(script), script, script_text
+                f"write {api.path.basename(script)} script", script, script_text
             )
             api.step(
-                "make %s executable" % api.path.basename(script),
+                f"make {api.path.basename(script)} executable",
                 ["chmod", "+x", script],
             )
 
@@ -202,11 +195,11 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             # LTO works for binutils on Linux but fails on macOS.
             host_cflags += " -flto"
         host_compiler_args = {
-            "CC": "%s" % cc_path,
-            "CXX": "%s" % cxx_path,
+            "CC": f"{cc_path}",
+            "CXX": f"{cxx_path}",
             "CFLAGS": host_cflags,
             "CXXFLAGS": host_cflags,
-            "M4": "%s" % cipd_dir.join("bin", "m4"),
+            "M4": f"{cipd_dir.join('bin', 'm4')}",
         }
 
         if api.platform.name != "mac":
@@ -237,7 +230,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                 # configure arguments that are the same for binutils and gcc.
                 common_args = host_compiler_args + [
                     "--prefix=",  # we're building a relocatable package
-                    "--target=%s-elf" % target,
+                    f"--target={target}-elf",
                     # Fuchsia uses .init/.fini arrays
                     "--enable-initfini-array",
                     # Good defaults for the tools.
@@ -256,9 +249,9 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                 ]
 
                 # build binutils
-                with api.step.nest("%s binutils" % target):
+                with api.step.nest(f"{target} binutils"):
                     binutils_build_dir = staging_dir.join(
-                        "binutils_%s_build_dir" % target
+                        f"binutils_{target}_build_dir"
                     )
                     api.file.ensure_directory("create build dir", binutils_build_dir)
 
@@ -277,10 +270,10 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             make_args.append("MAKEOVERRIDES=editcc=-eb")
                             return api.step(
                                 name,
-                                ["make", "-j%s" % jobs]
+                                ["make", f"-j{jobs}"]
                                 + make_args
                                 + [
-                                    "%s-%s" % (prefix, component)
+                                    f"{prefix}-{component}"
                                     for component in ["binutils", "gas", "ld", "gold"]
                                 ],
                             )
@@ -290,10 +283,10 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 "configure",
                                 [
                                     binutils_dir.join("configure"),
-                                    "--with-pkgversion=%s" % binutils_pkgversion,
+                                    f"--with-pkgversion={binutils_pkgversion}",
                                     "--enable-deterministic-archives",  # more deterministic builds
                                     "--enable-textrel-check=error",
-                                    "--enable-targets=%s" % enable_targets,
+                                    f"--enable-targets={enable_targets}",
                                 ]
                                 + common_args,
                             )
@@ -355,12 +348,12 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 step_result.presentation.logs[name] = text
                             raise error
                         binutils_make_step(
-                            "install", "install-strip", 1, ["DESTDIR=%s" % pkg_dir]
+                            "install", "install-strip", 1, [f"DESTDIR={pkg_dir}"]
                         )
 
                 # build gcc
-                with api.step.nest("%s gcc" % target):
-                    gcc_build_dir = staging_dir.join("gcc_%s_build_dir" % target)
+                with api.step.nest(f"{target} gcc"):
+                    gcc_build_dir = staging_dir.join(f"gcc_{target}_build_dir")
                     api.file.ensure_directory("create build dir", gcc_build_dir)
 
                     with api.context(
@@ -371,10 +364,10 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                         def gcc_make_step(name, jobs, args, **kwargs):
                             cmd = [
                                 "make",
-                                "-j%s" % jobs,
+                                f"-j{jobs}",
                                 "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
                                 # Force flags for libgcc to get <limits.h> kludge.
-                                "CPPFLAGS_FOR_TARGET=-idirafter %s" % mock_include_dir,
+                                f"CPPFLAGS_FOR_TARGET=-idirafter {mock_include_dir}",
                             ]
                             # Recipes won't let us capture stdout and stderr as
                             # a single stream, so use shell redirection to put
@@ -392,7 +385,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             "configure",
                             [
                                 gcc_dir.join("configure"),
-                                "--with-pkgversion=%s" % gcc_pkgversion,
+                                f"--with-pkgversion={gcc_pkgversion}",
                                 "--enable-languages=c,c++",
                                 # We don't need these runtime libraries.
                                 "--disable-libstdcxx",
@@ -411,9 +404,9 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                         gcc_make_step(
                             "build",
                             compile_jobs,
-                            ["all-%s" % goal for goal in gcc_goals],
+                            [f"all-{goal}" for goal in gcc_goals],
                             stdout=api.raw_io.output_text(
-                                name="%s gcc build log" % target, add_output_log=True
+                                name=f"{target} gcc build log", add_output_log=True
                             ),
                         )
                         # Skip tests on Mac because they are unreasonably slow.
@@ -425,7 +418,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             finally:
                                 logs = {
                                     l[-1]: api.file.read_text(
-                                        "gcc %s %s" % (target, "/".join(l)),
+                                        f"gcc {target} {'/'.join(l)}",
                                         gcc_build_dir.join(*l),
                                     ).splitlines()
                                     for l in [
@@ -439,8 +432,8 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                         gcc_make_step(
                             "install",
                             1,
-                            ["DESTDIR=%s" % pkg_dir]
-                            + ["install-strip-%s" % goal for goal in gcc_goals],
+                            [f"DESTDIR={pkg_dir}"]
+                            + [f"install-strip-{goal}" for goal in gcc_goals],
                         )
 
     binutils_version = api.file.read_text(
@@ -449,22 +442,22 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         test_data="m4_define([BFD_VERSION], [2.27.0])",
     )
     m = re.match(r"m4_define\(\[BFD_VERSION\], \[([^]]+)\]\)", binutils_version)
-    assert m and m.group(1), (
-        "bfd/version.m4 has unexpected format: %r" % binutils_version
-    )
+    assert m and m.group(
+        1
+    ), f"bfd/version.m4 has unexpected format: {binutils_version!r}"
     binutils_version = m.group(1)
     gcc_version = api.file.read_text(
         "gcc version", gcc_dir.join("gcc", "BASE-VER")
     ).rstrip()
-    version = ",".join([gcc_version, binutils_version])
+    version = f"{gcc_version},{binutils_version}"
 
     # Copy the license file to the canonical name at the root of the package.
     api.file.copy(
         "copy license file", gcc_dir.join("COPYING3"), pkg_dir.join("LICENSE")
     )
 
-    cipd_git_repository = ",".join([GCC_GIT, BINUTILS_GIT])
-    cipd_git_revision = ",".join([gcc_revision, binutils_revision])
+    cipd_git_repository = f"{GCC_GIT},{BINUTILS_GIT}"
+    cipd_git_revision = f"{gcc_revision},{binutils_revision}"
 
     # Add a bogus "salt" repository/revision to represent recipe changes when
     # the upstream revisions haven't changed.  Bump this number whenever
@@ -474,7 +467,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
     # infra makes that available here.
     if RECIPE_SALT:  # pragma: no cover
         cipd_git_repository += ",<salt>"
-        cipd_git_revision += ",%s" % RECIPE_SALT
+        cipd_git_revision += f",{RECIPE_SALT}"
 
     digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
@@ -537,7 +530,7 @@ def GenTests(api):
 
     for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
         yield (
-            test("%s_%s" % (platform, arch), platform, arch)
+            test(f"{platform}_{arch}", platform, arch)
             + api.step_data(
                 "binutils-gdb.git rev-parse",
                 api.raw_io.stream_output_text(binutils_revision),

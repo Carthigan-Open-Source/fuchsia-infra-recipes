@@ -68,9 +68,8 @@ def RunSteps(api):
     truncated_summary = api.buildbucket_util.summary_message(
         original_summary, truncation_message, max_line_length=(5 * char_byte_count) - 1
     )
-    assert truncated_summary == "```\n%s...\n```\n\n%s" % (
-        char * 3,
-        truncation_message,
+    assert (
+        truncated_summary == f"```\n{char * 3}...\n```\n\n{truncation_message}"
     ), truncated_summary
     api.step.empty("summary", step_text=truncated_summary)
 

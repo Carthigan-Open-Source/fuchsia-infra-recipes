@@ -46,7 +46,7 @@ def run_build(api, checkout, props):
 
     new_build_dir = api.path.mkdtemp()
     api.file.move(
-        "move outdir to %s" % new_build_dir, build_results.build_dir, new_build_dir
+        f"move outdir to {new_build_dir}", build_results.build_dir, new_build_dir
     )
     blobs_path = api.path.join(
         new_build_dir, api.path.basename(build_results.build_dir), "blobs.json"
@@ -86,7 +86,7 @@ def compare_blobs(api, b1_blobs, b2_blobs):
         diffs_path = api.path.join(api.path.mkdtemp(), "diffs.json")
         api.file.write_json("write diffs.json", diffs_path, diffs)
         raise api.step.StepFailure(
-            "blob hashes were different on %d paths, see diffs.json" % len(diffs)
+            f"blob hashes were different on {len(diffs)} paths, see diffs.json"
         )
 
 

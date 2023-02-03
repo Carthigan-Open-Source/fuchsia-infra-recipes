@@ -302,9 +302,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         for s in step.json.output:
             shard = Shard.from_jsonish(s)
             if not shard.tests:
-                raise self.m.step.StepFailure(
-                    "shard %s has no tests to run" % shard.name
-                )
+                raise self.m.step.StepFailure(f"shard {shard.name} has no tests to run")
             if disabled_device_types and shard.device_type in disabled_device_types:
                 continue
             shards.append(shard)
@@ -382,8 +380,7 @@ class TestsharderApi(recipe_api.RecipeApi):
                     multiplier = TestModifier(**raw_multiplier)
                 except (ValueError, TypeError):
                     raise self.m.step.StepFailure(
-                        "invalid test multiplier: %s"
-                        % self.m.json.dumps(raw_multiplier)
+                        f"invalid test multiplier: {self.m.json.dumps(raw_multiplier)}"
                     )
                 multipliers.append(multiplier)
             return multipliers
@@ -426,7 +423,7 @@ class TestsharderApi(recipe_api.RecipeApi):
                 match = friendly_multiplier_regex.fullmatch(raw_multiplier)
                 if not match:
                     raise self.m.step.StepFailure(
-                        "invalid multiplier %r" % raw_multiplier
+                        f"invalid multiplier {raw_multiplier!r}"
                     )
                 multipliers.append(TestModifier(**match.groupdict()))
 

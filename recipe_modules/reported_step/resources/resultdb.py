@@ -39,7 +39,7 @@ def upload_results(test_result, url, auth_token):
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "Authorization": "ResultSink %s" % auth_token,
+            "Authorization": f"ResultSink {auth_token}",
         },
         data=json.dumps({"test_results": [test_result]}),
     )

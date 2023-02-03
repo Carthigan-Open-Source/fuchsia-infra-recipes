@@ -62,7 +62,7 @@ def RunSteps(api, props):
         if not revision:
             api.step.empty(
                 "target branch does not exist",
-                step_text="target branch %s does not exist" % props.target_branch,
+                step_text=f"target branch {props.target_branch} does not exist",
                 status=api.step.FAILURE,
             )
 
@@ -82,9 +82,7 @@ def RunSteps(api, props):
             api.step.empty(
                 "release version conflict",
                 step_text=(
-                    "attempting increment would conflict with existing "
-                    "version %s, indicating source revision %s has already moved forward"
-                    % (release_version.tag_name, revision)
+                    f"attempting increment would conflict with existing version {release_version.tag_name}, indicating source revision {revision} has already moved forward"
                 ),
                 status=api.step.FAILURE,
             )
@@ -109,8 +107,8 @@ def RunSteps(api, props):
         api.git.push(
             step_name="push release",
             refs=[
-                "HEAD:refs/heads/%s" % props.target_branch,
-                "refs/tags/%s" % release_version.tag_name,
+                f"HEAD:refs/heads/{props.target_branch}",
+                f"refs/tags/{release_version.tag_name}",
             ],
             atomic=True,
             dryrun=props.dryrun,

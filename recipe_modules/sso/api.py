@@ -26,9 +26,9 @@ class SSOApi(recipe_api.RecipeApi):
             with self.m.step.nest("sso"):
                 for host in self._hosts_to_configure_insteadof:
                     if "." not in host:
-                        url = "sso://{}.googlesource.com".format(host)
+                        url = f"sso://{host}.googlesource.com"
                         self.configure_insteadof(url)
-                    url = "sso://{}".format(host)
+                    url = f"sso://{host}"
                     self.configure_insteadof(url)
 
     def configure_insteadof(self, sso_url):
@@ -50,7 +50,7 @@ class SSOApi(recipe_api.RecipeApi):
             sso_url = "sso://" + sso_url
         host = urlparse(sso_url).netloc
         if not re.search(r"^[-a-z][-a-z.]+[-a-z]$", host):
-            raise self.m.step.StepFailure('bad hostname "{}"'.format(host))
+            raise self.m.step.StepFailure(f'bad hostname "{host}"')
         # The argument might be a full path to a repository but it must be
         # trimmed to only the host for duplicate checking.
         sso = "sso://" + host
@@ -65,11 +65,11 @@ class SSOApi(recipe_api.RecipeApi):
             path = "/a" + path
         https = host + path
         self.m.git(
-            "git insteadof {}".format(sso),
+            f"git insteadof {sso}",
             "config",
             "--global",
             "--add",
-            "url.{}.insteadof".format(https),
+            f"url.{https}.insteadof",
             sso,
         )
         self._configured.add(sso)
@@ -84,7 +84,7 @@ class SSOApi(recipe_api.RecipeApi):
         if not host.endswith(".googlesource.com"):
             host += ".googlesource.com"
 
-        https_host = "https://{}".format(host)
+        https_host = f"https://{host}"
 
         return (https_host, url.path)
 

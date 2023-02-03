@@ -71,7 +71,7 @@ def RunSteps(api, multiplied_tests, disabled_device_types):
         if disabled_device_types:
             assert (
                 shard.device_type not in disabled_device_types
-            ), "shard has OS: %s and device_type: %s" % (shard.os, shard.device_type)
+            ), f"shard has OS: {shard.os} and device_type: {shard.device_type}"
     # pylint: enable=pointless-statement
 
 
@@ -127,11 +127,9 @@ def run_all_tests_unittests(api):
     }
     for commit_msg, want in cases.items():
         got = api.testsharder.should_run_all_tests(commit_msg)
-        assert got == want, "should_run_all_tests(%s) failed, got %s, want %s" % (
-            commit_msg,
-            got,
-            want,
-        )
+        assert (
+            got == want
+        ), f"should_run_all_tests({commit_msg}) failed, got {got}, want {want}"
 
 
 def multiplier_unittests(api):
@@ -238,15 +236,13 @@ def multiplier_unittests(api):
         except Exception as e:
             if not issubclass(expected_result, Exception):  # pragma: no cover
                 raise
-            assert isinstance(e, expected_result), "bad exception %s, expected %s" % (
-                type(e),
-                expected_result,
-            )
+            assert isinstance(
+                e, expected_result
+            ), f"bad exception {type(e)}, expected {expected_result}"
         else:
-            assert multipliers == expected_result, "%r != %r" % (
-                multipliers,
-                expected_result,
-            )
+            assert (
+                multipliers == expected_result
+            ), f"{multipliers!r} != {expected_result!r}"
 
 
 def GenTests(api):

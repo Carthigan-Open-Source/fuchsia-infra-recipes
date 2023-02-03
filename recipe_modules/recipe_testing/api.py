@@ -37,13 +37,13 @@ class Build(swarming_retry_api.LedTask):
     def set_properties(self, properties):
         args = []
         for k, v in properties.items():
-            args += ["-pa", "%s=%s" % (k, self._api.json.dumps(v))]
+            args += ["-pa", f"{k}={self._api.json.dumps(v)}"]
         self._led_data = self._led_data.then("edit", *args)
 
 
 def led_task_name(builder):
     """Returns the name to use for the led swarming task for the builder."""
-    return "recipes-cq:%s" % builder
+    return f"recipes-cq:{builder}"
 
 
 class RecipeTestingApi(recipe_api.RecipeApi):
@@ -196,11 +196,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
     def _create_led_build(self, orig_build, selftest_cl):
         builder = orig_build.builder
-        builder_lookup_name = "{project}/{bucket}/{builder}".format(
-            project=builder.project,
-            bucket=builder.bucket,
-            builder=builder.builder,
-        )
+        builder_lookup_name = f"{builder.project}/{builder.bucket}/{builder.builder}"
         # Using `led get-builder` instead of `led get-build` ensures that we
         # won't use an outdated version of the builder (e.g. with deprecated
         # dimensions).
@@ -224,12 +220,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             if not cl_id:
                 cl_id = orig_cl.change
                 patchset = orig_cl.patchset
-            url = "https://%s/c/%s/+/%d/%d" % (
-                orig_cl.host,
-                orig_cl.project,
-                cl_id,
-                patchset,
-            )
+            url = f"https://{orig_cl.host}/c/{orig_cl.project}/+/{int(cl_id)}/{int(patchset)}"
             build.include_cl(url)
         build.set_properties(self._tryjob_properties())
         build.use_realms()
@@ -251,14 +242,14 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           * The last patchset of that CL.
         """
         gitiles_host = gerrit_host.replace("-review", "")
-        remote = "https://%s/%s" % (gitiles_host, project)
+        remote = f"https://{gitiles_host}/{project}"
         ref = self.m.git.get_default_remote_branch(remote)
-        log = self.m.gitiles.log(remote, ref, limit=10, step_name="log %s" % project)
+        log = self.m.gitiles.log(remote, ref, limit=10, step_name=f"log {project}")
 
         for log_entry in log:
             commit_hash = log_entry["id"]
             step = self.m.gerrit.change_details(
-                "latest change details for %s" % project,
+                f"latest change details for {project}",
                 commit_hash,
                 query_params=("CURRENT_REVISION",),
                 host=gerrit_host,
@@ -363,11 +354,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 if excluded_builders:
                     project_builders -= excluded_builders
                     with self.m.step.nest(
-                        "excluding {} builders from bucket {}/{}".format(
-                            len(excluded_builders),
-                            project.name,
-                            excluded_bucket,
-                        )
+                        f"excluding {len(excluded_builders)} builders from bucket {project.name}/{excluded_bucket}"
                     ) as pres:
                         pres.step_summary_text = "\n".join(sorted(excluded_builders))
 
@@ -487,7 +474,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                         build.include_recipe_bundle()
                         builds.append(build)
 
-            nest.step_summary_text = "selected {} builds".format(len(builds))
+            nest.step_summary_text = f"selected {len(builds)} builds"
 
         if not builds:
             return

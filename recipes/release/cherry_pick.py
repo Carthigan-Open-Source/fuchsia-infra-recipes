@@ -86,8 +86,7 @@ def RunSteps(api, props):
         )
         if not branch_revision:
             return RawResult(
-                summary_markdown="target branch %s does not exist"
-                % props.target_branch,
+                summary_markdown=f"target branch {props.target_branch} does not exist",
                 status=common_pb2.FAILURE,
             )
 
@@ -137,9 +136,7 @@ def RunSteps(api, props):
                 break
         if not project_info:
             return RawResult(
-                summary_markdown="invalid project input: project %s with remote "
-                "%s is not in the checkout"
-                % (props.target_project, props.target_remote),
+                summary_markdown=f"invalid project input: project {props.target_project} with remote {props.target_remote} is not in the checkout",
                 status=common_pb2.FAILURE,
             )
         # Run integrity checks: ensure `revision` is equivalent to the current
@@ -167,10 +164,8 @@ def RunSteps(api, props):
                 ),
             ).json.output
             change_revision = change_details["current_revision"]
-            change_info.change_url = "%s/c/%s/+/%s" % (
-                gerrit_host,
-                props.target_project,
-                change_info.change_id,
+            change_info.change_url = (
+                f"{gerrit_host}/c/{props.target_project}/+/{change_info.change_id}"
             )
             # TODO(atyfto): Restrict this further by checking for whether the
             # change is submittable. We do not yet want to enforce this because
@@ -181,8 +176,7 @@ def RunSteps(api, props):
                 .get("approved")
             ):
                 return RawResult(
-                    summary_markdown="%s does not have Code-Review approval"
-                    % change_info.change_url,
+                    summary_markdown=f"{change_info.change_url} does not have Code-Review approval",
                     status=common_pb2.FAILURE,
                 )
             if change_info.revision != change_revision:
@@ -198,7 +192,7 @@ def RunSteps(api, props):
     # Apply cherry-pick or revert.
     git_subcmd = "revert" if props.revert_mode else "cherry-pick"
     with api.step.nest(
-        "apply %s" % pluralize(git_subcmd, len(props.changes))
+        f"apply {pluralize(git_subcmd, len(props.changes))}"
     ), api.context(cwd=api.path.abs_to_path(project_info["path"])):
         commit_msgs = []
         # If the project branch doesn't already exist, initialize it. This
@@ -212,7 +206,7 @@ def RunSteps(api, props):
         ):
             api.git.push(
                 step_name="initialize project branch",
-                refs=["HEAD:refs/heads/%s" % props.target_branch],
+                refs=[f"HEAD:refs/heads/{props.target_branch}"],
                 dryrun=props.dryrun,
             )
         # This option may be used to short-circuit execution when we only want
@@ -221,8 +215,7 @@ def RunSteps(api, props):
         # on.
         if props.prepare_branch:
             return RawResult(
-                summary_markdown="%s branch %s ready to accept changes"
-                % (props.target_project, props.target_branch),
+                summary_markdown=f"{props.target_project} branch {props.target_branch} ready to accept changes",
                 status=common_pb2.SUCCESS,
             )
         for change_info in props.changes:
@@ -238,15 +231,7 @@ def RunSteps(api, props):
                 # On failure, raise a helpful exception.
                 except api.step.StepFailure:
                     return RawResult(
-                        summary_markdown="cannot cleanly %s %s revision %s "
-                        "onto base revision %s on branch %s"
-                        % (
-                            git_subcmd,
-                            change_info.change_url,
-                            change_info.revision,
-                            base_revision,
-                            props.target_branch,
-                        ),
+                        summary_markdown=f"cannot cleanly {git_subcmd} {change_info.change_url} revision {change_info.revision} onto base revision {base_revision} on branch {props.target_branch}",
                         status=common_pb2.FAILURE,
                     )
                 commit_msgs.append(
@@ -255,7 +240,7 @@ def RunSteps(api, props):
                     )
                 )
         api.git.push(
-            refs=["HEAD:refs/heads/%s" % props.target_branch],
+            refs=[f"HEAD:refs/heads/{props.target_branch}"],
             dryrun=props.dryrun,
         )
         new_revision = api.git.get_hash()
@@ -290,8 +275,8 @@ def RunSteps(api, props):
             api.git.push(
                 step_name="push release",
                 refs=[
-                    "HEAD:refs/heads/%s" % props.target_branch,
-                    "refs/tags/%s" % release_version.tag_name,
+                    f"HEAD:refs/heads/{props.target_branch}",
+                    f"refs/tags/{release_version.tag_name}",
                 ],
                 atomic=True,
                 dryrun=props.dryrun,

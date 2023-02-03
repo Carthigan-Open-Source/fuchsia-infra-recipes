@@ -29,15 +29,15 @@ class CacheApi(recipe_api.RecipeApi):
         # dir. It's fine to enter the cache dir within the cache context.
         cwd = self.m.context.cwd or self.m.path["start_dir"]
         if cache_path == cwd or cache_path.is_parent_of(cwd):
-            raise ValueError("cwd is within the %s cache" % cache)
+            raise ValueError(f"cwd is within the {cache} cache")
 
         guard_file = cache_path.join(GUARD_FILE_NAME)
         if self.m.path.exists(guard_file):
             self._purge(cache, cache_path)
         if not self.m.path.exists(cache_path):
-            self.m.file.ensure_directory("ensure %s cache dir" % cache, cache_path)
+            self.m.file.ensure_directory(f"ensure {cache} cache dir", cache_path)
         self.m.file.write_raw(
-            name="write %s cache guard file" % cache, dest=guard_file, data=""
+            name=f"write {cache} cache guard file", dest=guard_file, data=""
         )
         try:
             yield
@@ -47,7 +47,7 @@ class CacheApi(recipe_api.RecipeApi):
             raise
         else:
             self.m.file.remove(
-                name="remove %s cache guard file" % cache, source=guard_file
+                name=f"remove {cache} cache guard file", source=guard_file
             )
 
     def _purge(self, cache, cache_path):
@@ -63,7 +63,7 @@ class CacheApi(recipe_api.RecipeApi):
         disk space in case this is running during the setup of a cache having
         encountered a dirty cache from the previous build.
         """
-        with self.m.step.nest("%s cache corrupted; purging" % cache):
-            new_path = self.m.path.mkdtemp("%s_cache_cleanup" % cache)
+        with self.m.step.nest(f"{cache} cache corrupted; purging"):
+            new_path = self.m.path.mkdtemp(f"{cache}_cache_cleanup")
             self.m.file.move("move cache dir to cleanup", cache_path, new_path)
             self.m.file.rmtree("delete cache dir", new_path)

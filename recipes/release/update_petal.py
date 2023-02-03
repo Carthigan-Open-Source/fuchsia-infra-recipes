@@ -93,7 +93,7 @@ def RunSteps(api, props):
         if not branch_revision:
             api.step.empty(
                 "target branch does not exist",
-                step_text="target branch %s does not exist" % props.target_branch,
+                step_text=f"target branch {props.target_branch} does not exist",
                 status=api.step.FAILURE,
             )
 
@@ -123,9 +123,7 @@ def RunSteps(api, props):
             api.step.empty(
                 "release version conflict",
                 step_text=(
-                    "attempting snap would conflict with existing tag %s, "
-                    "indicating branch %s has already moved forward"
-                    % (release_version.tag_name, props.target_branch)
+                    f"attempting snap would conflict with existing tag {release_version.tag_name}, indicating branch {props.target_branch} has already moved forward"
                 ),
                 status=api.step.FAILURE,
             )
@@ -146,8 +144,7 @@ def RunSteps(api, props):
                     api.step.empty(
                         "invalid project input",
                         step_text=(
-                            "project %s does not exist in the checkout"
-                            % props.target_project
+                            f"project {props.target_project} does not exist in the checkout"
                         ),
                         status=api.step.FAILURE,
                     )
@@ -183,8 +180,7 @@ def RunSteps(api, props):
                     api.step.empty(
                         "invalid package input",
                         step_text=(
-                            "package %s does not exist in branch %s"
-                            % (package_name, props.target_branch)
+                            f"package {package_name} does not exist in branch {props.target_branch}"
                         ),
                         status=api.step.FAILURE,
                     )
@@ -235,8 +231,8 @@ def RunSteps(api, props):
             api.git.push(
                 step_name="push release",
                 refs=[
-                    "HEAD:refs/heads/%s" % props.target_branch,
-                    "refs/tags/%s" % release_version.tag_name,
+                    f"HEAD:refs/heads/{props.target_branch}",
+                    f"refs/tags/{release_version.tag_name}",
                 ],
                 atomic=True,
                 dryrun=props.dryrun,

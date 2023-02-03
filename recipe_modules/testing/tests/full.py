@@ -294,7 +294,7 @@ def GenTests(api):
             # Test that multiplied shards (where the same test executable is
             # run many times) are handled correctly.
             shard_name="fuchsia-0000",
-            tests=["foo_test (%i)" % (i + 1) for i in range(5)],
+            tests=[f"foo_test ({int(i + 1)})" for i in range(5)],
         )
         + api.testing.test_step_data(
             shard_name="fuchsia-0001",
@@ -426,7 +426,7 @@ def GenTests(api):
         + api.time.step(99)
     )
 
-    tests = ["test%02d" % i for i in range(20)]
+    tests = [f"test{int(i):02}" for i in range(20)]
     # Ensure that we cover the presentation logic for when a single test fails
     # multiple times.
     tests.append(tests[0])

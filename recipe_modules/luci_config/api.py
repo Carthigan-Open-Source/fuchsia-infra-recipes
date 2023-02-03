@@ -38,10 +38,10 @@ class LuciConfigApi(recipe_api.RecipeApi):
 
         if local_dir:
             text = self.m.file.read_text(
-                "read %s %s" % (project, config_name), local_dir.join(config_name)
+                f"read {project} {config_name}", local_dir.join(config_name)
             )
         else:
-            with self.m.step.nest("fetch %s %s" % (project, config_name)):
+            with self.m.step.nest(f"fetch {project} {config_name}"):
                 text = self._fetch_config_textproto(project, config_name)
 
         cfg = message_type()
@@ -49,15 +49,12 @@ class LuciConfigApi(recipe_api.RecipeApi):
         return cfg
 
     def _fetch_config_textproto(self, project, config_name):
-        url = (
-            "https://luci-config.appspot.com/_ah/api/config/v1/config_sets/projects/%s/config/%s"
-            % (project, config_name)
-        )
+        url = f"https://luci-config.appspot.com/_ah/api/config/v1/config_sets/projects/{project}/config/{config_name}"
         token = self.m.service_account.default().get_access_token()
         response = self.m.url.get_json(
             url,
             step_name="get",
-            headers={"Authorization": "Bearer %s" % token},
+            headers={"Authorization": f"Bearer {token}"},
             default_test_data={"content": ""},
         )
         return base64.b64decode(response.output["content"])

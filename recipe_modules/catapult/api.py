@@ -31,7 +31,7 @@ class CatapultApi(recipe_api.RecipeApi):
             test_data=["benchmark.catapult_json"],
         ):
             basename = self.m.path.basename(filepath)
-            with self.m.step.nest("upload %s" % basename):
+            with self.m.step.nest(f"upload {basename}"):
                 self._run("upload", "-url", CATAPULT_URL, "-timeout", "60s", filepath)
 
     def _run(self, subcommand, *flags, **kwargs):

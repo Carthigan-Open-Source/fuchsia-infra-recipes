@@ -123,10 +123,10 @@ def filter_by_git_attrs(api, paths):
     for i in range(0, len(paths), chunk_size):
         chunk = paths[i : i + chunk_size]
         mock_output = "\0".join(
-            ["%s\0%s\0unspecified" % (f, TRICIUM_GIT_ATTR) for f in chunk]
+            [f"{f}\x00{TRICIUM_GIT_ATTR}\x00unspecified" for f in chunk]
         )
         step = api.git(
-            "check git attributes for files %d-%d" % (i, i + len(chunk)),
+            f"check git attributes for files {int(i)}-{int(i + len(chunk))}",
             "check-attr",
             # Separate records with nuls, to prevent ugly escaping of non-ASCII
             # filenames.
@@ -168,13 +168,13 @@ index e684c1e..a76a10e 100644
 
     def change_diff_data(filename):
         return api.step_data(
-            "analyze %s.get change diff" % filename,
+            f"analyze {filename}.get change diff",
             api.raw_io.stream_output_text(DIFF.format(filename)),
         )
 
     def formatted_diff_data(filename):
         return api.step_data(
-            "analyze %s.get formatted diff" % filename,
+            f"analyze {filename}.get formatted diff",
             api.raw_io.stream_output_text(DIFF.format(filename)),
         )
 

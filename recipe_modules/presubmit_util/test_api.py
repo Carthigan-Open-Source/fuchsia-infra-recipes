@@ -24,7 +24,7 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
         responses = [dict(schedule_build=m) for m in tryjob_msgs]
         return self.m.buildbucket.simulated_schedule_output(
             batch_response=builds_service_pb2.BatchResponse(responses=responses),
-            step_name="%s.schedule" % step_name,
+            step_name=f"{step_name}.schedule",
         )
 
     def collect_tryjobs(
@@ -44,11 +44,11 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
                 tryjob_msgs.append(msg)
             search_results = self.m.buildbucket.simulated_search_results(
                 tryjob_msgs,
-                step_name="%s.search" % step_name,
+                step_name=f"{step_name}.search",
             )
         collect_data = self.m.buildbucket.simulated_collect_output(
             tryjob_msgs,
-            step_name="%s.collect" % step_name,
+            step_name=f"{step_name}.collect",
         )
         if builders:
             return search_results + collect_data

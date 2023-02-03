@@ -34,7 +34,7 @@ class JiriApi(recipe_api.RecipeApi):
     @property
     def _common_flags(self):
         # Flags added to all jiri commands.
-        return ["-vv", "-time", "-j=%d" % self.m.platform.cpu_count]
+        return ["-vv", "-time", f"-j={int(self.m.platform.cpu_count)}"]
 
     @property
     def jiri(self):
@@ -66,7 +66,7 @@ class JiriApi(recipe_api.RecipeApi):
             "-rewrite-sso-to-https=true",
             "-cache",
             self.m.path["cache"].join("git"),
-            "-fetch-optional=%s" % ",".join(attributes),
+            f"-fetch-optional={','.join(attributes)}",
         ]
         if dissociate:
             cmd.append("-dissociate=true")
@@ -227,7 +227,7 @@ class JiriApi(recipe_api.RecipeApi):
         if not fetch_packages:
             cmd.append("-fetch-packages=false")
         else:
-            cmd.extend(["-package-to-skip=%s" % p for p in packages_to_skip])
+            cmd.extend([f"-package-to-skip={p}" for p in packages_to_skip])
         if override_optional:
             cmd.append("-override-optional=true")
         if snapshot is not None:
@@ -246,18 +246,18 @@ class JiriApi(recipe_api.RecipeApi):
     ):
         cmd = [
             "run-hooks",
-            "-attempts=%d" % attempts,
+            f"-attempts={int(attempts)}",
         ]
         # Note: when fetching packages, Jiri sets the timeout to 5x the hook
         # timeout. The flag expects a value in minutes.
         if hook_timeout_secs:
-            cmd.append("-hook-timeout=%d" % (hook_timeout_secs / 60))
+            cmd.append(f"-hook-timeout={int(hook_timeout_secs / 60)}")
         if local_manifest:
             cmd.append("-local-manifest=true")
         if not fetch_packages:
             cmd.append("-fetch-packages=false")
         else:
-            cmd.extend(["-package-to-skip=%s" % p for p in packages_to_skip])
+            cmd.extend([f"-package-to-skip={p}" for p in packages_to_skip])
         with self.m.context(env=self.runhooks_env):
             step_result = self._run(
                 *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
@@ -269,11 +269,11 @@ class JiriApi(recipe_api.RecipeApi):
     def fetch_packages(self, local_manifest=False, packages_to_skip=(), attempts=3):
         cmd = [
             "fetch-packages",
-            "-attempts=%d" % attempts,
+            f"-attempts={int(attempts)}",
         ]
         if local_manifest:
             cmd.append("-local-manifest=true")
-        cmd.extend(["-package-to-skip=%s" % p for p in packages_to_skip])
+        cmd.extend([f"-package-to-skip={p}" for p in packages_to_skip])
         step_result = self._run(
             *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
         )
@@ -485,7 +485,7 @@ class JiriApi(recipe_api.RecipeApi):
         )
         if step_result.retcode == self.NoSuchProjectError.EXIT_CODE:
             raise self.NoSuchProjectError(
-                "Project %s is not part of the checkout" % project
+                f"Project {project} is not part of the checkout"
             )
         elif step_result.retcode == self.RebaseError.EXIT_CODE:
             raise self.RebaseError("Failed to rebase")
@@ -525,9 +525,9 @@ class JiriApi(recipe_api.RecipeApi):
         """
         cmd = [
             "resolve",
-            "-local-manifest=%r" % local_manifest,
-            "-enable-project-lock=%r" % enable_project_lock,
-            "-enable-package-lock=%r" % enable_package_lock,
+            f"-local-manifest={local_manifest!r}",
+            f"-enable-project-lock={enable_project_lock!r}",
+            f"-enable-package-lock={enable_package_lock!r}",
         ]
         if output:
             cmd.extend(["-output", output])
@@ -704,7 +704,7 @@ class JiriApi(recipe_api.RecipeApi):
       """
 
         if not name:
-            name = "read manifest for %s" % element_name
+            name = f"read manifest for {element_name}"
         kwargs.setdefault(
             "step_test_data", lambda: self.m.json.test_api.output_stream({})
         )

@@ -65,7 +65,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
         )
         status = TreeStatus.from_dict(**step.stdout)
         step.presentation.step_text = status.state.value
-        step.presentation.links[hostname] = "https://%s" % hostname
+        step.presentation.links[hostname] = f"https://{hostname}"
         return status
 
     def update(

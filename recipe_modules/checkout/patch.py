@@ -63,7 +63,7 @@ class PatchFile:
 
         def create_key(project, host):
             """Produces a unique ID for a project + host combination."""
-            return "%s/%s" % (project, host)
+            return f"{project}/{host}"
 
         # Maps validated PatchInput keys to their PatchInputs.
         validated = {}

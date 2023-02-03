@@ -112,7 +112,7 @@ class FuchsiaTestResults:
         except ValueError as e:  # pragma: no cover
             # TODO(olivernewman): JSONDecodeError in python >=3.5
             raise self._api.step.StepFailure(
-                "Invalid %s: %s" % (TEST_SUMMARY_JSON, e.args[0])
+                f"Invalid {TEST_SUMMARY_JSON}: {e.args[0]}"
             )
 
     @property
@@ -158,7 +158,7 @@ class FuchsiaTestResults:
     @property
     def gcs_namespace_path(self):
         """Subpath to which test output files will be uploaded in GCS."""
-        return "%s/%s" % (self.shard_name, self.swarming_task_id)
+        return f"{self.shard_name}/{self.swarming_task_id}"
 
     def _separate_tests_by_result(self):
         """Separates entries in |self._outputs| into maps based on test result.
@@ -187,7 +187,7 @@ class FuchsiaTestResults:
                 else:
                     status = "failed"
 
-                step = self._api.step.empty("%s: %s" % (status, test["name"]))
+                step = self._api.step.empty(f"{status}: {test['name']}")
                 for output_file in test["output_files"]:
                     # Failed test output files should have been read into
                     # self._outputs by Task.process_result().
@@ -236,9 +236,9 @@ class FuchsiaTestResults:
             if i + 1 >= len(test_names) or test_names[i + 1] != test_name:
                 # Surround test names in backticks so that Milo's markdown
                 # renderer doesn't try to parse them as markdown.
-                line = "`%s`" % test_name
+                line = f"`{test_name}`"
                 if current_test_count > 1:
-                    line += " (%d runs)" % current_test_count
+                    line += f" ({int(current_test_count)} runs)"
                 lines.append(line)
                 current_test_count = 0
 
@@ -253,7 +253,7 @@ class FuchsiaTestResults:
         """
         if output_path not in self._outputs:
             self._outputs[output_path] = self._api.file.read_text(
-                "read %s" % output_path,
+                f"read {output_path}",
                 self.results_dir.join(output_path),
                 # We're returning the log contents to be attached to other
                 # steps, so no need to log them here.
@@ -272,18 +272,18 @@ class FuchsiaTestResults:
         """Upload select test results (e.g., coverage data) to a given GCS bucket."""
         assert gcs_bucket
         with self._api.context(infra_steps=True), self._api.step.nest(
-            "upload %s test results" % self.shard_name
+            f"upload {self.shard_name} test results"
         ):
             upload_dir = self.task_output_dir or self._api.path.mkdtemp(self.shard_name)
             if self.summary:
                 # Save the summary JSON to the test shard output dir so it gets
                 # uploaded to GCS for easy access by e.g. Dachsiaboard.
                 summary_path = upload_dir.join(TEST_SUMMARY_JSON)
-                assert not self._api.path.exists(summary_path), (
-                    "test output files should not be named %s" % TEST_SUMMARY_JSON
-                )
+                assert not self._api.path.exists(
+                    summary_path
+                ), f"test output files should not be named {TEST_SUMMARY_JSON}"
                 self._api.file.write_json(
-                    "write %s" % TEST_SUMMARY_JSON, summary_path, self.summary
+                    f"write {TEST_SUMMARY_JSON}", summary_path, self.summary
                 )
                 if self._api.resultdb.enabled and orchestration_inputs.resultdb:
                     self._upload_to_resultdb(
@@ -333,17 +333,14 @@ class FuchsiaTestResults:
             }
         )
         if self.results_dir:
-            cmd.append("--output=%s" % self.results_dir)
-        cmd.append("--summary=%s" % summary_path)
+            cmd.append(f"--output={self.results_dir}")
+        cmd.append(f"--summary={summary_path}")
         for k, v in tags.items():
-            assert isinstance(k, str), "tag key is not a string: %s" % repr(k)
-            assert isinstance(v, str), "value of tag %r is not a string: %s" % (
-                k,
-                repr(v),
-            )
-            cmd.append("--tag=%s:%s" % (k, v))
+            assert isinstance(k, str), f"tag key is not a string: {repr(k)}"
+            assert isinstance(v, str), f"value of tag {k!r} is not a string: {repr(v)}"
+            cmd.append(f"--tag={k}:{v}")
         for artifact in self._resultdb_artifacts:
-            cmd.append("--invocation-artifact=%s" % artifact)
+            cmd.append(f"--invocation-artifact={artifact}")
         try:
             self._api.step(
                 "resultdb",
@@ -379,7 +376,7 @@ class FuchsiaTestResults:
             )
             cmd = (
                 [triage_tool]
-                + ["--config=%s" % f for f in triage_sources]
+                + [f"--config={f}" for f in triage_sources]
                 + ["--data", snapshot_dir]
             )
             output_file = "triage_output"
@@ -501,7 +498,7 @@ class Task(swarming_retry_api.TriggeredTask):
                         name=log_basename,
                         path=log_path,
                         data=self._api.file.read_text(
-                            "read %s" % log_basename,
+                            f"read {log_basename}",
                             log_path,
                             test_data="extra log contents",
                         ),
@@ -521,7 +518,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 attempt.logs[log.name] = self._api.symbolize(
                     symbolizer_tool=self._orchestration_inputs.symbolizer_tool,
                     data=log.data,
-                    name="symbolize %s" % log.name,
+                    name=f"symbolize {log.name}",
                     debug_symbol_url=self._debug_symbol_url,
                     symbolizer_output=log.path,
                 )
@@ -530,7 +527,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 if not self._api.path.exists(log.path):
                     # Ensure it exists on file system even if we didn't symbolize
                     # so that it gets uploaded to GCS later.
-                    self._api.file.write_raw("write %s" % log.name, log.path, log.data)
+                    self._api.file.write_raw(f"write {log.name}", log.path, log.data)
             self._api.path.mock_add_paths(log.path)
 
         test_results_dir = self._api.testing.extract_test_results(
@@ -541,7 +538,7 @@ class Task(swarming_retry_api.TriggeredTask):
         # We look for artifacts from test_results_dir to upload to ResultDB.
         for log in to_process:
             self._api.file.copy(
-                "copy %s" % log.name, log.path, test_results_dir.join(log.name)
+                f"copy {log.name}", log.path, test_results_dir.join(log.name)
             )
 
         tefmocheck_cmd.extend(("-outputs-dir", test_results_dir))
@@ -589,7 +586,7 @@ class Task(swarming_retry_api.TriggeredTask):
             if flaked_tests:
                 attempt.has_flakes = True
             if failed_tests:
-                attempt.failure_reason = "%s failed" % pluralize("test", failed_tests)
+                attempt.failure_reason = f"{pluralize('test', failed_tests)} failed"
                 # Only retry if all the failures are testing_failure_mode checks.
                 # Sometimes, a problem can occur in the system that causes all tests
                 # to fail after that point, in which case we should also retry.
@@ -645,7 +642,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 attempt_status = "flake"
             else:
                 attempt_status = "pass"
-        name = "%s (%s)" % (attempt.name, attempt_status)
+        name = f"{attempt.name} ({attempt_status})"
         with self._api.step.nest(name) as presentation:
             if show_failures_in_red and (not attempt.success or attempt.has_flakes):
                 presentation.status = self._api.step.FAILURE
@@ -657,7 +654,7 @@ class Task(swarming_retry_api.TriggeredTask):
             if attempt.task_outputs_link:
                 presentation.links["task outputs"] = attempt.task_outputs_link
             if attempt.bot_ui_link:
-                presentation.links["bot %s" % attempt.bot_id] = attempt.bot_ui_link
+                presentation.links[f"bot {attempt.bot_id}"] = attempt.bot_ui_link
 
             if attempt.test_results and attempt.test_results.snapshot_path:
                 snapshot_gcs_url = self._api.gsutil.http_url(
@@ -666,16 +663,12 @@ class Task(swarming_retry_api.TriggeredTask):
                     # bucket as `api.artifacts.gcs_bucket`.
                     bucket=self._api.artifacts.gcs_bucket,
                     dest=self._api.gsutil.namespaced_gcs_path(
-                        "%s/%s"
-                        % (
-                            attempt.test_results.gcs_namespace_path,
-                            self._api.testing_requests.SNAPSHOT_NAME,
-                        ),
+                        f"{attempt.test_results.gcs_namespace_path}/{self._api.testing_requests.SNAPSHOT_NAME}",
                     ),
                 )
-                presentation.links["view snapshot in fsv"] = (
-                    "http://go/fsv?from=%s" % snapshot_gcs_url
-                )
+                presentation.links[
+                    "view snapshot in fsv"
+                ] = f"http://go/fsv?from={snapshot_gcs_url}"
 
             if attempt.failure_reason:
                 presentation.step_summary_text = attempt.failure_reason
@@ -751,10 +744,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
         assert (
             test_results_path
-        ), "test results not found amongst outputs of task %s: %s" % (
-            task_result.name,
-            task_result.outputs,
-        )
+        ), f"test results not found amongst outputs of task {task_result.name}: {task_result.outputs}"
         self.m.file.move(step_name, source=test_results_path, dest=test_results_dir)
 
         # This is only needed for the recipe tests. file.listdir() doesn't mock the
@@ -872,26 +862,22 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         if not failed_tests:
             if failed_tasks:
                 raise self.m.step.StepFailure(
-                    "failed to process test results for %s: %s"
-                    % (
-                        pluralize("task", failed_tasks),
-                        ", ".join(sorted(failed_tasks)),
-                    )
+                    f"failed to process test results for {pluralize('task', failed_tasks)}: {', '.join(sorted(failed_tasks))}"
                 )
             return
 
         def _test_description(test, failure_count):
             count_info = ""
             if failure_count > 1:
-                count_info = " (%d failures)" % failure_count
-            return "%s%s" % (test, count_info)
+                count_info = f" ({int(failure_count)} failures)"
+            return f"{test}{count_info}"
 
         failure_counts = collections.Counter(failed_tests)
-        header = "%s failed:" % pluralize("test", failure_counts)
+        header = f"{pluralize('test', failure_counts)} failed:"
         if len(failure_counts) == 1:
             test, failure_count = failure_counts.popitem()
             raise self.m.step.StepFailure(
-                "%s %s" % (header, _test_description(test, failure_count))
+                f"{header} {_test_description(test, failure_count)}"
             )
 
         error_lines = [
@@ -914,11 +900,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
         counts_to_present = sorted(failure_counts.items())[:tests_to_present]
         for test, failure_count in counts_to_present:
-            error_lines.append("- %s" % _test_description(test, failure_count))
+            error_lines.append(f"- {_test_description(test, failure_count)}")
 
         hidden_tests = len(failure_counts) - tests_to_present
         if hidden_tests > 0:
-            error_lines.append("- (%d more)" % hidden_tests)
+            error_lines.append(f"- ({int(hidden_tests)} more)")
 
         raise self.m.step.StepFailure("\n".join(error_lines))
 

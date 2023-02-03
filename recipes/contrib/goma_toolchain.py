@@ -106,20 +106,20 @@ def RunSteps(
         if toolchain in ("clang", "gcc"):
             dest_dir = api.path["cleanup"].join("toolchain_copy")
             api.step(
-                "preprocess %s" % toolchain,
+                f"preprocess {toolchain}",
                 cmd=[
                     "python",
-                    api.resource("preprocess_%s.py" % toolchain),
+                    api.resource(f"preprocess_{toolchain}.py"),
                     toolchain_dir,
                     dest_dir,
                 ]
-                + ["--platform=%s" % platform for platform in preprocess_platforms],
+                + [f"--platform={platform}" for platform in preprocess_platforms],
             )
             toolchain_dir = dest_dir
         for platform in preprocess_platforms:
             api.archive.package(toolchain_dir.join(platform)).archive(
-                "pack toolchain package for %s" % platform,
-                goma_temp_dir.join("{}-{}.tgz".format(toolchain, platform)),
+                f"pack toolchain package for {platform}",
+                goma_temp_dir.join(f"{toolchain}-{platform}.tgz"),
             )
 
     ensure_goma_base_images(
@@ -133,7 +133,7 @@ def RunSteps(
     )
     try:
         for platform in platforms:
-            with api.step.nest("build toolchain image for %s" % platform):
+            with api.step.nest(f"build toolchain image for {platform}"):
                 build_and_push_goma_toolchain(
                     api,
                     toolchain,
@@ -160,7 +160,7 @@ def ensure_gomatools(api, gomatools_dir):
 
 
 def generate_time_stamp(api):
-    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
+    return f"{api.time.utcnow():%Y%m%d_%H%M%S}"
 
 
 def build_goma_base_image(api, dockerfile, image, timestamp=None):
@@ -298,7 +298,7 @@ def push_toolchain_to_goma(
         with api.context(cwd=goma_temp_dir):
             api.docker.build(
                 dockerfile=goma_temp_dir.join("Dockerfile_fuchsia_toolchain_push_test"),
-                tags=["%s_test" % container_tag, "%s_test" % local_toolchain_tag],
+                tags=[f"{container_tag}_test", f"{local_toolchain_tag}_test"],
             )
         # run test
         if not local_toolchain_tag[local_toolchain_tag.find("/") + 1 :].startswith(
@@ -306,11 +306,11 @@ def push_toolchain_to_goma(
         ):
             # TODO(haowei): Fix the goma backend so we can run the
             # toolchain test for gcc.
-            api.docker("run", "%s_test" % local_toolchain_tag)
+            api.docker("run", f"{local_toolchain_tag}_test")
 
         # store-files
         api.gsutil.upload(
-            bucket="%s-files" % project_id,
+            bucket=f"{project_id}-files",
             src=goma_temp_dir.join("goma", "sha256"),
             dst="",
             recursive=True,
@@ -318,9 +318,9 @@ def push_toolchain_to_goma(
         )
 
         api.gsutil.upload(
-            bucket="%s-toolchain-config" % project_id,
+            bucket=f"{project_id}-toolchain-config",
             src=goma_temp_dir.join("descriptors"),
-            dst="%s/%s/" % (root, toolchain_tag),
+            dst=f"{root}/{toolchain_tag}/",
             recursive=True,
             multithreaded=True,
         )
@@ -329,9 +329,9 @@ def push_toolchain_to_goma(
         api.file.write_text("write seq file", goma_temp_dir.join("seq"), stamp)
 
         api.gsutil.upload(
-            bucket="%s-toolchain-config" % project_id,
+            bucket=f"{project_id}-toolchain-config",
             src=goma_temp_dir.join("seq"),
-            dst="%s/seq" % root,
+            dst=f"{root}/seq",
             recursive=False,
             multithreaded=True,
         )
@@ -340,16 +340,16 @@ def push_toolchain_to_goma(
 def build_and_push_goma_toolchain(
     api, toolchain, version, domain, project, root, platform, goma_temp_dir, timestamp
 ):
-    toolchain_tag = "%s-%s-%s" % (toolchain, version, platform)
+    toolchain_tag = f"{toolchain}-{version}-{platform}"
     toolchain_tag = DOCKER_TAG_DISALLOWED_RE.sub("_", toolchain_tag)
     container_tag = api.url.join(domain, project, root, toolchain_tag)
     with api.step.nest("copy goma docker configurations"):
         dockerfile_platform = platform.replace("-", "_")
-        dockerfile = "Dockerfile_fuchsia_toolchain_{}".format(dockerfile_platform)
+        dockerfile = f"Dockerfile_fuchsia_toolchain_{dockerfile_platform}"
         api.file.copy(
             "copy dockerfile", api.resource(dockerfile), goma_temp_dir.join(dockerfile)
         )
-        setupfile = "setup_fuchsia_{}_{}".format(toolchain, dockerfile_platform)
+        setupfile = f"setup_fuchsia_{toolchain}_{dockerfile_platform}"
         # On CI bots, file.copy complains error 13 if the setup file already
         # exists. Remove it first to avoid this issue.
         api.file.remove("remove existing setup file", goma_temp_dir.join("setup"))
@@ -362,7 +362,7 @@ def build_and_push_goma_toolchain(
             api.docker.build(
                 dockerfile=dockerfile,
                 tags=[container_tag, container_tag + ":" + timestamp],
-                build_args=["TOOLCHAIN=%s" % toolchain],
+                build_args=[f"TOOLCHAIN={toolchain}"],
             )
             api.docker("push", container_tag)
             api.docker("push", container_tag + ":" + timestamp)

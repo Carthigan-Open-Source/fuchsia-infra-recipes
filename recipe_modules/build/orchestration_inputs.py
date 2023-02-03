@@ -125,11 +125,7 @@ class _TestOrchestrationInputs:
         skipped_shards = [
             SkippedShard(
                 name=shard.name,
-                env_name="%s-%s"
-                % (
-                    shard.device_type or shard.os,
-                    build_results.set_metadata.target_arch,
-                ),
+                env_name=f"{shard.device_type or shard.os}-{build_results.set_metadata.target_arch}",
                 from_fuchsia=shard.targets_fuchsia,
                 summary=shard.summary,
             )
@@ -285,26 +281,26 @@ class _TestOrchestrationInputs:
             )
 
         self._api.file.write_json(
-            "write %s" % SKIPPED_SHARDS_JSON,
+            f"write {SKIPPED_SHARDS_JSON}",
             data=[s.to_jsonish() for s in self.skipped_shards],
             dest=root.join(SKIPPED_SHARDS_JSON),
             indent=2,
         )
 
         self._api.file.write_json(
-            "write %s" % TASK_REQUESTS_JSON,
+            f"write {TASK_REQUESTS_JSON}",
             data=[r.to_jsonish() for r in self.task_requests],
             dest=root.join(TASK_REQUESTS_JSON),
             indent=2,
         )
         self._api.file.write_proto(
-            "write %s" % FINT_SET_METADATA_JSON,
+            f"write {FINT_SET_METADATA_JSON}",
             proto_msg=self.fint_set_metadata,
             dest=root.join(FINT_SET_METADATA_JSON),
             codec="JSONPB",
         )
         self._api.file.write_json(
-            "write %s" % TRIAGE_SOURCES_JSON,
+            f"write {TRIAGE_SOURCES_JSON}",
             data=self.triage_sources,
             dest=root.join(TRIAGE_SOURCES_JSON),
             indent=2,

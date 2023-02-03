@@ -76,7 +76,7 @@ def retrieve_revision(api, results):
             revision = output_revision
         elif revision != output_revision:
             raise api.step.StepFailure(
-                "revisions not unified: %s:%s" % (revision, output_revision)
+                f"revisions not unified: {revision}:{output_revision}"
             )
     return revision
 

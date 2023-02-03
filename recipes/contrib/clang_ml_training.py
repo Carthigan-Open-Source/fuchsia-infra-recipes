@@ -209,12 +209,11 @@ def RunSteps(api, props):
                 cpuinfo_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir.join('ninja')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DCMAKE_INSTALL_PREFIX:PATH=%s" % cpuinfo_install_dir,
+                f"-DCMAKE_INSTALL_PREFIX:PATH={cpuinfo_install_dir}",
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
                 "-DCPUINFO_BUILD_UNIT_TESTS:BOOL=OFF",
                 "-DCPUINFO_BUILD_MOCK_TESTS:BOOL=OFF",
                 "-DCPUINFO_BUILD_BENCHMARKS:BOOL=OFF",
@@ -248,13 +247,12 @@ def RunSteps(api, props):
                 ruy_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir.join('ninja')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DCMAKE_INSTALL_PREFIX:PATH=%s" % ruy_install_dir,
+                f"-DCMAKE_INSTALL_PREFIX:PATH={ruy_install_dir}",
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
-                "-Dcpuinfo_DIR:PATH=%s" % cpuinfo_install_dir.join("share", "cpuinfo"),
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
+                f"-Dcpuinfo_DIR:PATH={cpuinfo_install_dir.join('share', 'cpuinfo')}",
                 "-DRUY_MINIMAL_BUILD:BOOL=ON",
                 "-DRUY_ENABLE_INSTALL:BOOL=ON",
                 "-DRUY_FIND_CPUINFO:BOOL=ON",
@@ -288,12 +286,11 @@ def RunSteps(api, props):
                 absl_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir.join('ninja')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DCMAKE_INSTALL_PREFIX:PATH=%s" % absl_install_dir,
+                f"-DCMAKE_INSTALL_PREFIX:PATH={absl_install_dir}",
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
                 "-DABSL_BUILD_TESTING:BOOL=OFF",
                 "-DABSL_ENABLE_INSTALL:BOOL=ON",
             ],
@@ -326,12 +323,11 @@ def RunSteps(api, props):
                 eigen_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir.join('ninja')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DCMAKE_INSTALL_PREFIX:PATH=%s" % eigen_install_dir,
+                f"-DCMAKE_INSTALL_PREFIX:PATH={eigen_install_dir}",
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
                 "-DEIGEN_BUILD_DOC:BOOL=OFF",
                 "-DEIGEN_BUILD_TESTING:BOOL=OFF",
             ],
@@ -364,12 +360,11 @@ def RunSteps(api, props):
                 neon2sse_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir.join('ninja')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DCMAKE_INSTALL_PREFIX:PATH=%s" % neon2sse_install_dir,
+                f"-DCMAKE_INSTALL_PREFIX:PATH={neon2sse_install_dir}",
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
             ],
         )
         api.step(
@@ -400,12 +395,11 @@ def RunSteps(api, props):
                 flatbuffers_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir.join('ninja')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DCMAKE_INSTALL_PREFIX:PATH=%s" % flatbuffers_install_dir,
+                f"-DCMAKE_INSTALL_PREFIX:PATH={flatbuffers_install_dir}",
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
                 "-DFLATBUFFERS_BUILD_TESTS:BOOL=OFF",
             ],
         )
@@ -451,31 +445,25 @@ def RunSteps(api, props):
                 tensorflow_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir.join('ninja')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DCMAKE_INSTALL_PREFIX:PATH=%s" % tensorflow_install_dir,
+                f"-DCMAKE_INSTALL_PREFIX:PATH={tensorflow_install_dir}",
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
                 "-DTFLITE_ENABLE_INSTALL:BOOL=ON",
                 "-DTFLITE_ENABLE_XNNPACK:BOOL=OFF",
-                "-Dcpuinfo_DIR:PATH=%s" % cpuinfo_install_dir.join("share", "cpuinfo"),
-                "-Druy_DIR:PATH=%s" % ruy_install_dir.join("lib", "cmake", "ruy"),
-                "-Dabsl_DIR:PATH=%s" % absl_install_dir.join("lib", "cmake", "absl"),
-                "-DEigen3_DIR:PATH=%s"
-                % eigen_install_dir.join("share", "eigen3", "cmake"),
-                "-DNEON_2_SSE_DIR:PATH=%s"
-                % neon2sse_install_dir.join("lib", "cmake", "NEON_2_SSE"),
-                "-DFlatbuffers_DIR:PATH=%s"
-                % flatbuffers_install_dir.join("lib", "cmake", "flatbuffers"),
-                "-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_REPOSITORY=%s"
-                % GEMMLOWP_REPOSITORY,
-                "-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_TAG=%s" % GEMMLOWP_TAG,
-                "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_REPOSITORY=%s" % FFT_REPOSITORY,
-                "-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_TAG=%s" % FFT_TAG,
-                "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY=%s"
-                % FARMHASH_REPOSITORY,
-                "-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_TAG=%s" % FARMHASH_TAG,
+                f"-Dcpuinfo_DIR:PATH={cpuinfo_install_dir.join('share', 'cpuinfo')}",
+                f"-Druy_DIR:PATH={ruy_install_dir.join('lib', 'cmake', 'ruy')}",
+                f"-Dabsl_DIR:PATH={absl_install_dir.join('lib', 'cmake', 'absl')}",
+                f"-DEigen3_DIR:PATH={eigen_install_dir.join('share', 'eigen3', 'cmake')}",
+                f"-DNEON_2_SSE_DIR:PATH={neon2sse_install_dir.join('lib', 'cmake', 'NEON_2_SSE')}",
+                f"-DFlatbuffers_DIR:PATH={flatbuffers_install_dir.join('lib', 'cmake', 'flatbuffers')}",
+                f"-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_REPOSITORY={GEMMLOWP_REPOSITORY}",
+                f"-DOVERRIDABLE_FETCH_CONTENT_gemmlowp_GIT_TAG={GEMMLOWP_TAG}",
+                f"-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_REPOSITORY={FFT_REPOSITORY}",
+                f"-DOVERRIDABLE_FETCH_CONTENT_fft2d_GIT_TAG={FFT_TAG}",
+                f"-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY={FARMHASH_REPOSITORY}",
+                f"-DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_TAG={FARMHASH_TAG}",
                 "-DOVERRIDABLE_FETCH_CONTENT_USE_GIT=ON",
             ],
         )
@@ -507,12 +495,11 @@ def RunSteps(api, props):
                 protobuf_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM:PATH=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM:PATH={cipd_dir.join('ninja')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DCMAKE_INSTALL_PREFIX:PATH=%s" % protobuf_install_dir,
+                f"-DCMAKE_INSTALL_PREFIX:PATH={protobuf_install_dir}",
                 "-DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
                 "-Dprotobuf_BUILD_TESTS:BOOL=OFF",
             ],
         )
@@ -543,28 +530,22 @@ def RunSteps(api, props):
                 llvm_build_dir,
                 "-G",
                 "Ninja",
-                "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+                f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
                 "-DCMAKE_INSTALL_PREFIX=",
                 "-DLLVM_ENABLE_LTO=OFF",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
-                "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
-                "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
-                "-DFUCHSIA_SDK=%s" % cipd_dir.join("sdk"),
-                "-Dcpuinfo_DIR:PATH=%s" % cpuinfo_install_dir.join("share", "cpuinfo"),
-                "-Druy_DIR:PATH=%s" % ruy_install_dir.join("lib", "cmake", "ruy"),
-                "-Dabsl_DIR:PATH=%s" % absl_install_dir.join("lib", "cmake", "absl"),
-                "-DEigen3_DIR:PATH=%s"
-                % eigen_install_dir.join("share", "eigen3", "cmake"),
-                "-DNEON_2_SSE_DIR:PATH=%s"
-                % neon2sse_install_dir.join("lib", "cmake", "NEON_2_SSE"),
-                "-DFlatbuffers_DIR:PATH=%s"
-                % flatbuffers_install_dir.join("lib", "cmake", "flatbuffers"),
-                "-Dprotobuf_DIR:PATH=%s"
-                % protobuf_install_dir.join("lib", "cmake", "protobuf"),
-                "-Dtensorflow-lite_DIR:PATH=%s"
-                % tensorflow_install_dir.join("lib", "cmake", "tensorflow-lite"),
-                "-DTENSORFLOW_SRC_DIR:PATH=%s" % tensorflow_src_dir,
+                f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
+                f"-DLINUX_x86_64-unknown-linux-gnu_SYSROOT={sysroot_dir}",
+                f"-DLINUX_aarch64-unknown-linux-gnu_SYSROOT={sysroot_dir}",
+                f"-DFUCHSIA_SDK={cipd_dir.join('sdk')}",
+                f"-Dcpuinfo_DIR:PATH={cpuinfo_install_dir.join('share', 'cpuinfo')}",
+                f"-Druy_DIR:PATH={ruy_install_dir.join('lib', 'cmake', 'ruy')}",
+                f"-Dabsl_DIR:PATH={absl_install_dir.join('lib', 'cmake', 'absl')}",
+                f"-DEigen3_DIR:PATH={eigen_install_dir.join('share', 'eigen3', 'cmake')}",
+                f"-DNEON_2_SSE_DIR:PATH={neon2sse_install_dir.join('lib', 'cmake', 'NEON_2_SSE')}",
+                f"-DFlatbuffers_DIR:PATH={flatbuffers_install_dir.join('lib', 'cmake', 'flatbuffers')}",
+                f"-Dprotobuf_DIR:PATH={protobuf_install_dir.join('lib', 'cmake', 'protobuf')}",
+                f"-Dtensorflow-lite_DIR:PATH={tensorflow_install_dir.join('lib', 'cmake', 'tensorflow-lite')}",
+                f"-DTENSORFLOW_SRC_DIR:PATH={tensorflow_src_dir}",
                 "-DLLVM_HAVE_TFLITE:BOOL=ON",
                 "-C",
                 llvm_src_dir.join(
@@ -604,9 +585,9 @@ def RunSteps(api, props):
             cmd=[
                 "vpython3",
                 checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
-                "--clang-prefix=%s" % clang_dir,
-                "--sdk-dir=%s" % sdk_dir,
-                "--build-id-dir=%s" % clang_dir.join("lib", ".build-id"),
+                f"--clang-prefix={clang_dir}",
+                f"--sdk-dir={sdk_dir}",
+                f"--build-id-dir={clang_dir.join('lib', '.build-id')}",
             ],
             stdout=api.raw_io.output_text(
                 leak_to=clang_dir.join("lib", "runtime.json"), add_output_log=True
@@ -657,10 +638,10 @@ def RunSteps(api, props):
                     step_name="extract ir",
                     args=[
                         "--cmd_filter=^-O2|-Os|-Oz$",
-                        "--input=%s" % build_result.compdb_path,
+                        f"--input={build_result.compdb_path}",
                         "--input_type=json",
-                        "--llvm_objcopy_path=%s" % build_result.tool("llvm-objcopy"),
-                        "--output_dir=%s" % corpus_dir.join(target_arch),
+                        f"--llvm_objcopy_path={build_result.tool('llvm-objcopy')}",
+                        f"--output_dir={corpus_dir.join(target_arch)}",
                     ],
                 )
 
@@ -670,7 +651,7 @@ def RunSteps(api, props):
             pyscript="compiler_opt/tools/combine_training_corpus.py",
             step_name="combine training corpus",
             args=[
-                "--root_dir=%s" % corpus_dir,
+                f"--root_dir={corpus_dir}",
             ],
         )
 
@@ -688,13 +669,11 @@ def RunSteps(api, props):
             pyscript="compiler_opt/tools/generate_default_trace.py",
             step_name="generate default trace",
             args=[
-                "--data_path=%s" % corpus_dir,
-                "--output_path=%s" % default_trace_dir,
-                "--gin_files=%s"
-                % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
-                "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
-                "--gin_bindings=llvm_size_path='%s'"
-                % clang_dir.join("bin", "llvm-size"),
+                f"--data_path={corpus_dir}",
+                f"--output_path={default_trace_dir}",
+                f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin'}",
+                f"--gin_bindings=clang_path='{clang_dir.join('bin', 'clang')}'",
+                f"--gin_bindings=llvm_size_path='{clang_dir.join('bin', 'llvm-size')}'",
                 "--sampling_rate=0.2",
             ],
         )
@@ -706,10 +685,9 @@ def RunSteps(api, props):
             pyscript="compiler_opt/tools/sparse_bucket_generator.py",
             step_name="generate default vocab",
             args=[
-                "--gin_files=%s"
-                % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
-                "--input=%s" % default_trace_dir,
-                "--output_dir=%s" % vocab_dir,
+                f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin'}",
+                f"--input={default_trace_dir}",
+                f"--output_dir={vocab_dir}",
             ],
         )
 
@@ -725,10 +703,9 @@ def RunSteps(api, props):
             pyscript="compiler_opt/rl/train_bc.py",
             step_name="train bc",
             args=[
-                "--root_dir=%s" % warmstart_dir,
-                "--data_path=%s" % default_trace_dir,
-                "--gin_files=%s"
-                % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/behavioral_cloning_nn_agent.gin",
+                f"--root_dir={warmstart_dir}",
+                f"--data_path={default_trace_dir}",
+                f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/behavioral_cloning_nn_agent.gin'}",
             ],
         )
 
@@ -739,19 +716,16 @@ def RunSteps(api, props):
         model_dir = api.path["start_dir"].join("model")
 
         args = [
-            "--root_dir=%s" % model_dir,
-            "--data_path=%s" % corpus_dir,
-            "--gin_files=%s"
-            % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin",
-            "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
-            "--gin_bindings=llvm_size_path='%s'" % clang_dir.join("bin", "llvm-size"),
-            "--gin_bindings=train_eval.warmstart_policy_dir='%s'"
-            % warmstart_dir.join("saved_policy"),
+            f"--root_dir={model_dir}",
+            f"--data_path={corpus_dir}",
+            f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin'}",
+            f"--gin_bindings=clang_path='{clang_dir.join('bin', 'clang')}'",
+            f"--gin_bindings=llvm_size_path='{clang_dir.join('bin', 'llvm-size')}'",
+            f"--gin_bindings=train_eval.warmstart_policy_dir='{warmstart_dir.join('saved_policy')}'",
         ]
         if props.num_iterations:
             args.append(
-                "--gin_bindings=train_eval.num_policy_iterations=%d"
-                % props.num_iterations,
+                f"--gin_bindings=train_eval.num_policy_iterations={int(props.num_iterations)}"
             )
         # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
         args.append("--gin_bindings=train_eval.use_random_network_distillation=False")
@@ -785,7 +759,7 @@ def RunSteps(api, props):
         ],
         stdout=api.raw_io.output_text(name="tensorflow-path", add_output_log=True),
         step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-            "%s" % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
+            f"{venv_dir.join('lib', 'python3.8', 'site-packages', 'tensorflow')}"
         ),
     ).stdout.strip()
     tensorflow_aot_compiler = tensorflow_aot_path + "/../../../../bin/saved_model_cli"
@@ -806,13 +780,12 @@ def RunSteps(api, props):
                         tensorflow_aot_compiler,
                         "aot_compile_cpu",
                         "--multithreading=false",
-                        "--dir=%s" % model_dir.join("saved_policy"),
+                        f"--dir={model_dir.join('saved_policy')}",
                         "--tag_set=serve",
                         "--signature_def_key=action",
-                        "--output_prefix=%s"
-                        % inliner_model_dir.join("InlinerSizeModel"),
+                        f"--output_prefix={inliner_model_dir.join('InlinerSizeModel')}",
                         "--cpp_class=llvm::InlinerSizeModel",
-                        "--target_triple=%s" % PLATFORM_TO_TARGET[platform],
+                        f"--target_triple={PLATFORM_TO_TARGET[platform]}",
                     ],
                 )
 
@@ -834,7 +807,7 @@ def RunSteps(api, props):
 
                 if api.buildbucket.builder_id.bucket == "prod":
                     api.cipd_util.upload_package(
-                        "fuchsia/model/inlining/%s" % platform,
+                        f"fuchsia/model/inlining/{platform}",
                         inliner_model_dir,
                         search_tag={"git_revision": revision},
                     )
@@ -847,14 +820,12 @@ def RunSteps(api, props):
             pyscript="compiler_opt/tools/generate_default_trace.py",
             step_name="evaluate trained policy",
             args=[
-                "--data_path=%s" % corpus_dir,
-                "--policy_path=%s" % model_dir.join("saved_policy"),
-                "--output_performance_path=%s" % performance_report,
-                "--gin_files=%s"
-                % "/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
-                "--gin_bindings=clang_path='%s'" % clang_dir.join("bin", "clang"),
-                "--gin_bindings=llvm_size_path='%s'"
-                % clang_dir.join("bin", "llvm-size"),
+                f"--data_path={corpus_dir}",
+                f"--policy_path={model_dir.join('saved_policy')}",
+                f"--output_performance_path={performance_report}",
+                f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin'}",
+                f"--gin_bindings=clang_path='{clang_dir.join('bin', 'clang')}'",
+                f"--gin_bindings=llvm_size_path='{clang_dir.join('bin', 'llvm-size')}'",
                 "--sampling_rate=0.2",
             ],
             env={"TF_CPP_MIN_LOG_LEVEL": 2},
@@ -882,22 +853,19 @@ def RunSteps(api, props):
                     cipd_dir.join("bin", "cmake"),
                     "-G",
                     "Ninja",
-                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
                     "-DCMAKE_INSTALL_PREFIX=",
                     "-DLLVM_ENABLE_LTO=OFF",
-                    "-DCMAKE_TOOLCHAIN_FILE=%s"
-                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
-                    "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
-                    "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
-                    "-DFUCHSIA_SDK=%s" % cipd_dir.join("sdk"),
-                    "-DTENSORFLOW_AOT_PATH=%s" % inliner_model_dir.join("tensorflow"),
-                    "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
-                    % inliner_model_dir.join("InlinerSizeModel.h"),
-                    "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
-                    % inliner_model_dir.join("InlinerSizeModel.o"),
+                    f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.join('scripts', 'clang', 'ToolChain.cmake')}",
+                    f"-DLINUX_x86_64-unknown-linux-gnu_SYSROOT={sysroot_dir}",
+                    f"-DLINUX_aarch64-unknown-linux-gnu_SYSROOT={sysroot_dir}",
+                    f"-DFUCHSIA_SDK={cipd_dir.join('sdk')}",
+                    f"-DTENSORFLOW_AOT_PATH={inliner_model_dir.join('tensorflow')}",
+                    f"-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL={inliner_model_dir.join('InlinerSizeModel.h')}",
+                    f"-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL={inliner_model_dir.join('InlinerSizeModel.o')}",
                     "-DLLVM_RAEVICT_MODEL_PATH=none",
                     "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
-                    "-DCMAKE_SYSROOT=%s" % sysroot_dir,
+                    f"-DCMAKE_SYSROOT={sysroot_dir}",
                     "-C",
                     llvm_src_dir.join(
                         "clang",
@@ -942,9 +910,9 @@ def RunSteps(api, props):
                     "-vpython-spec",
                     api.resource("tensorflow.vpython"),
                     checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
-                    "--clang-prefix=%s" % clang_dir,
-                    "--sdk-dir=%s" % sdk_dir,
-                    "--build-id-dir=%s" % clang_dir.join("lib", ".build-id"),
+                    f"--clang-prefix={clang_dir}",
+                    f"--sdk-dir={sdk_dir}",
+                    f"--build-id-dir={clang_dir.join('lib', '.build-id')}",
                 ],
                 stdout=api.raw_io.output_text(
                     leak_to=clang_dir.join("lib", "runtime.json"), add_output_log=True

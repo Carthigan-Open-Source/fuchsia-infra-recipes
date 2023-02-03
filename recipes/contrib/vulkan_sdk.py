@@ -32,9 +32,9 @@ def RunSteps(api, version):
             url = URL_TEMPLATE.format(
                 version, platform.split("-")[0], PLATFORMS_TO_TARGETS[platform]
             )
-            sdk_tarball = api.path["start_dir"].join("vulkansdk-%s.tar.gz" % platform)
+            sdk_tarball = api.path["start_dir"].join(f"vulkansdk-{platform}.tar.gz")
             api.url.get_file(url, sdk_tarball, step_name="fetch sdk")
-            sdk_path = api.path["start_dir"].join("vulkansdk-%s" % platform)
+            sdk_path = api.path["start_dir"].join(f"vulkansdk-{platform}")
             api.archive.extract("extract sdk", sdk_tarball, sdk_path)
 
             pkg_dir = sdk_path.join(
@@ -43,7 +43,7 @@ def RunSteps(api, version):
                 ]
             )
             api.cipd_util.upload_package(
-                "fuchsia/third_party/vulkansdk/%s" % platform,
+                f"fuchsia/third_party/vulkansdk/{platform}",
                 pkg_dir,
                 search_tag={"version": version},
             )

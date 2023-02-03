@@ -91,7 +91,7 @@ def RunSteps(api, props):
                     props.extra_arch_map.get(name, [])
                 ):
                     env = {"GOOS": goos, "GOARCH": goarch}
-                    platform = "%s-%s" % (goos.replace("darwin", "mac"), goarch)
+                    platform = f"{goos.replace('darwin', 'mac')}-{goarch}"
                     with api.context(env=env), api.step.nest(platform):
                         # Rename the tool binary if a renaming is specified.
                         binary_name = props.output_name_map.get(name, name)
@@ -107,7 +107,7 @@ def RunSteps(api, props):
                             "-trimpath",
                             "-o",
                             binary_path,
-                            "-gcflags=-trimpath=%s" % project_dir,
+                            f"-gcflags=-trimpath={project_dir}",
                             "-ldflags=-s -w -buildid=",
                             pkg,
                         ]
@@ -118,13 +118,7 @@ def RunSteps(api, props):
                         if props.publish:
                             assert props.cipd_root
                             api.cipd_util.upload_package(
-                                "%s/%s/%s/%s"
-                                % (
-                                    props.cipd_root,
-                                    api.path.basename(props.project),
-                                    name,
-                                    platform,
-                                ),
+                                f"{props.cipd_root}/{api.path.basename(props.project)}/{name}/{platform}",
                                 staging_dir,
                                 pkg_paths=[binary_path],
                                 search_tag={"git_revision": revision},

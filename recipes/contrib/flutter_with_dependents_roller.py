@@ -170,7 +170,7 @@ def RunSteps(
         for package_project in rolling_packages_projects:
             if package_project["type"] == "package":
                 expected_version = (
-                    "git_revision:%s" % version_dict[package_project["version_tag"]]
+                    f"git_revision:{version_dict[package_project['version_tag']]}"
                 )
                 changes = api.jiri.edit_manifest(
                     package_project["import_in"],
@@ -277,7 +277,7 @@ def RunSteps(
     ):
         api.debug_symbols.fetch_and_upload(
             packages=debug_symbol_packages,
-            version=("git_revision:%s" % version_dict["engine_version"]),
+            version=f"git_revision:{version_dict['engine_version']}",
             buckets=debug_symbol_gcs_buckets,
         )
 
@@ -316,8 +316,7 @@ def get_project_versions(api):
     # Get the engine revision corresponding with `flutter_revision`.
     engine_revision = base64.b64decode(
         api.url.get_text(
-            "https://flutter.googlesource.com/mirrors/flutter/+/%s/bin/internal/engine.version?format=TEXT"
-            % flutter_revision,
+            f"https://flutter.googlesource.com/mirrors/flutter/+/{flutter_revision}/bin/internal/engine.version?format=TEXT",
             "Get engine revision",
         ).output
     ).decode("utf-8")
@@ -327,8 +326,7 @@ def get_project_versions(api):
     engine_deps = (
         base64.b64decode(
             api.url.get_text(
-                "https://flutter.googlesource.com/mirrors/engine/+/%s/DEPS?format=TEXT"
-                % engine_revision,
+                f"https://flutter.googlesource.com/mirrors/engine/+/{engine_revision}/DEPS?format=TEXT",
                 "Get engine dep revisions",
             ).output
         )
@@ -354,7 +352,7 @@ def version_comparator(a, b):
 
 def parse_full_git_hash(line):
     match = re.search(r"[0-9a-f]{40}", line)
-    assert match, "Unable to determine git hash in '%s'!" % line
+    assert match, f"Unable to determine git hash in '{line}'!"
     return match[0]
 
 

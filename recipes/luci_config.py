@@ -178,7 +178,7 @@ def check_for_deployment_race_conditions(api, generated_dir):
         )
         if nonexistent_builders:
             msg = NEW_BUILDERS_IN_CQ_MSG + "".join(
-                ["\n- %s" % b for b in nonexistent_builders]
+                [f"\n- {b}" for b in nonexistent_builders]
             )
             raise api.step.StepFailure(msg)
 
@@ -190,7 +190,7 @@ def check_for_deployment_race_conditions(api, generated_dir):
         )
         if nonexistent_builders:
             msg = CQ_BUILDERS_DELETED_MSG + "".join(
-                ["\n- %s" % b for b in nonexistent_builders]
+                [f"\n- {b}" for b in nonexistent_builders]
             )
             raise api.step.StepFailure(msg)
 

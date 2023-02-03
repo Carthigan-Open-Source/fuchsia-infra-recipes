@@ -42,12 +42,7 @@ def reset_submodule_state(api, project_path):
                 step_name="get submodule configs",
                 stdout=api.raw_io.output_text(),
                 step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "\x00".join(
-                        [
-                            "submodule.a.path",
-                            "submodule.b.path",
-                        ]
-                    )
+                    "submodule.a.path\x00submodule.b.path"
                 ),
             )
             .stdout.rstrip("\x00")
@@ -67,7 +62,7 @@ def reset_submodule_state(api, project_path):
                 ),
             ).stdout.rstrip("\x00")
             api.git(
-                "rm %s" % submodule_path,
+                f"rm {submodule_path}",
                 "rm",
                 "--cached",
                 "--",
@@ -80,7 +75,7 @@ def reset_submodule_state(api, project_path):
                 ".gitmodules",
                 "--remove-section",
                 submodule_section_name,
-                step_name="remove section %s" % submodule_section_name,
+                step_name=f"remove section {submodule_section_name}",
             )
             api.git.add(add_all=True, force=True)
 
@@ -122,15 +117,15 @@ def RunSteps(api, props):
             redirect_root=not props.preserve_root,
         )
 
-        api.step("run %s" % GENERATE_SCRIPT, [generate_script_path])
-        api.file.remove("remove %s" % GENERATE_SCRIPT, generate_script_path)
+        api.step(f"run {GENERATE_SCRIPT}", [generate_script_path])
+        api.file.remove(f"remove {GENERATE_SCRIPT}", generate_script_path)
 
         api.git.add(add_all=True, force=True)
         # Only commit if we have a diff, otherwise commit fails.
         if api.git.diff(
             ref_base=base_revision, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
-            api.git.commit(message="Update submodules to %s" % checkout_revision)
+            api.git.commit(message=f"Update submodules to {checkout_revision}")
 
         if props.preserve_root:
             # Add our local sandbox superproject checkout as a new remote of the super
@@ -147,7 +142,7 @@ def RunSteps(api, props):
                 "-X",
                 "theirs",
                 "--allow-unrelated-histories",
-                "%s/%s" % (source_remote, LOCAL_BRANCH_NAME),
+                f"{source_remote}/{LOCAL_BRANCH_NAME}",
             )
         # Only push if we have a diff.
         if api.git.diff(

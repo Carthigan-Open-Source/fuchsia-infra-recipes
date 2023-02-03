@@ -24,9 +24,7 @@ def RunSteps(api):
         api.step(
             "cmake",
             [
-                "cmake -DCMAKE_CXX_COMPILER_LAUNCHER={}".format(
-                    api.rbe.cxx_compiler_wrapper()
-                ),
+                f"cmake -DCMAKE_CXX_COMPILER_LAUNCHER={api.rbe.cxx_compiler_wrapper()}",
                 "C++ compiler wrapped!",
             ],
         )
@@ -40,9 +38,7 @@ def RunSteps(api):
             api.step(
                 "cmake",
                 [
-                    "cmake -DCMAKE_CXX_COMPILER_LAUNCHER={}".format(
-                        api.rbe.cxx_compiler_wrapper()
-                    ),
+                    f"cmake -DCMAKE_CXX_COMPILER_LAUNCHER={api.rbe.cxx_compiler_wrapper()}",
                     "C++ compiler wrapped!",
                 ],
             )

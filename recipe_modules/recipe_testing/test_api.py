@@ -76,7 +76,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         cl.project = project
 
         result = self.m.buildbucket.simulated_search_results(
-            [orig_build], "get builders.{}.buildbucket.search".format(full_name)
+            [orig_build], f"get builders.{full_name}.buildbucket.search"
         )
 
         if skip or age_seconds > MAX_BUILD_AGE_SECONDS:
@@ -108,7 +108,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
         if recipe != "recipes" and not cl_cached:
             result += self.m.gitiles.log(
-                "get builders.{}.log {}".format(full_name, cl.project),
+                f"get builders.{full_name}.log {cl.project}",
                 "A",
                 n=num_log_entries,
             )
@@ -117,7 +117,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
 
     def no_build(self, name):
         return self.m.buildbucket.simulated_search_results(
-            [], "get builders.{}.buildbucket.search".format(name)
+            [], f"get builders.{name}.buildbucket.search"
         )
 
     def affected_recipes_data(
@@ -133,9 +133,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             recipe_files = ["foo", "fuchsia.py", "recipes.py", "sdk.expected"]
         res = self.step_data(
             "get_affected_recipes.ls-recipes",
-            stdout=self.m.raw_io.output_text(
-                "".join("{}\n".format(x) for x in recipe_files)
-            ),
+            stdout=self.m.raw_io.output_text("".join(f"{x}\n" for x in recipe_files)),
         )
 
         if not changed_files:
@@ -165,7 +163,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
     def task_result(self, task_id, name, failed=False):
         return self.m.swarming.task_result(
             id=task_id,
-            name="recipes-cq:%s" % name,
+            name=f"recipes-cq:{name}",
             state=None if not name else self.m.swarming.TaskState.COMPLETED,
             failure=failed,
         )

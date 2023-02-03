@@ -208,7 +208,7 @@ def run_build_steps(
     child_build_id,
     child_input_properties,
 ):
-    builder_name = "{}-subbuild".format(api.buildbucket.build.builder.builder)
+    builder_name = f"{api.buildbucket.build.builder.builder}-subbuild"
     extra_fields = {
         # We only care about these fields for the subbuild's top-level
         # "build" step, but unfortunately there's no way to create a
@@ -224,7 +224,7 @@ def run_build_steps(
         output_build = api.buildbucket.get(
             child_build_id, fields=api.buildbucket.DEFAULT_FIELDS.union(extra_fields)
         )
-        build_url = "https://ci.chromium.org/b/%d" % child_build_id
+        build_url = f"https://ci.chromium.org/b/{int(child_build_id)}"
         presentation.links[builder_name] = build_url
     else:
         builds = api.subbuild.launch(
@@ -280,7 +280,7 @@ def run_build_steps(
         # better propagate error messages. If the child summary is multiple lines,
         # start it on a new line.
         subbuild_summary = output_build.summary_markdown.strip()
-        summary = "[build](%s) %s" % (build_url, description)
+        summary = f"[build]({build_url}) {description}"
         if subbuild_summary:
             summary += ":"
             # If the subbuild summary is already multiple lines, start it on a
@@ -354,8 +354,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                     tags.update(
                         swarming_task_id=result.swarming_task_id,
                         swarming_task_url=(
-                            "https://%s/task?id=%s"
-                            % (result.swarming_host, result.swarming_task_id)
+                            f"https://{result.swarming_host}/task?id={result.swarming_task_id}"
                         ),
                     )
                     # Tasks that failed with NO_RESOURCE will not have a bot ID.
@@ -363,8 +362,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                         tags.update(
                             swarming_bot_id=result.swarming_bot_id,
                             swarming_bot_url=(
-                                "https://%s/bot?id=%s"
-                                % (result.swarming_host, result.swarming_bot_id)
+                                f"https://{result.swarming_host}/bot?id={result.swarming_bot_id}"
                             ),
                         )
                 result.upload_results(
@@ -467,7 +465,7 @@ def make_perfcompare_dataset_dir(api, dest_dir, all_results):
             api.file.copytree(
                 "copy perf test results",
                 test_results.results_dir,
-                by_boot_dir.join("boot%06d" % boot_idx),
+                by_boot_dir.join(f"boot{int(boot_idx):06}"),
             )
 
 
@@ -820,7 +818,7 @@ def GenTests(api):
             "launch/collect.1.process results.QEMU.get extracted files",
         ]
         for name in launch_names:
-            rename_step(name, "test without CL.%s" % name)
+            rename_step(name, f"test without CL.{name}")
         return test
 
     yield (

@@ -52,7 +52,7 @@ def RunSteps(api, props):
     api.path.mock_add_paths(go_exe)
     if not api.path.exists(go_exe):  # pragma: no cover
         raise api.step.InfraFailure(
-            "go executable does not exist at expected path: %s" % go_exe
+            f"go executable does not exist at expected path: {go_exe}"
         )
 
     common_args = ["-mod", "readonly", "-tags", FILTER_TAG, "./..."]

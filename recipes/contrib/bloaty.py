@@ -54,16 +54,14 @@ def RunSteps(api, props):
             "git_revision:cbe7c5ce705896d4e22bf6096590bc1f17993b78",
         )
         if target_platform.startswith("linux"):
-            pkgs.add_package(
-                "fuchsia/sysroot/%s" % target_platform, "latest", "sysroot"
-            )
+            pkgs.add_package(f"fuchsia/sysroot/{target_platform}", "latest", "sysroot")
         api.cipd.ensure(cipd_dir, pkgs)
 
     with api.goma.build_with_goma():
         env = {"RUSTC": cipd_dir.join("bin", "rustc")}
         with api.macos_sdk(), api.context(cwd=build_dir, env=env):
             cmake(api, cipd_dir, checkout_root, target_platform)
-            api.step("build", [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs])
+            api.step("build", [cipd_dir.join("ninja"), f"-j{int(api.goma.jobs)}"])
             api.step("test", [cipd_dir.join("ninja"), "test"])
 
     if not api.buildbucket_util.is_tryjob:
@@ -98,12 +96,12 @@ def cmake(api, cipd_dir, checkout_root, platform, step_name="cmake"):
     platform_sysroot(api, cipd_dir, platform)
     options = (
         [
-            "-DCMAKE_LINKER=%s" % cipd_dir.join("bin", "ld.lld"),
-            "-DCMAKE_NM=%s" % cipd_dir.join("bin", "llvm-nm"),
-            "-DCMAKE_OBJCOPY=%s" % cipd_dir.join("bin", "llvm-objcopy"),
-            "-DCMAKE_OBJDUMP=%s" % cipd_dir.join("bin", "llvm-objdump"),
-            "-DCMAKE_RANLIB=%s" % cipd_dir.join("bin", "llvm-ranlib"),
-            "-DCMAKE_STRIP=%s" % cipd_dir.join("bin", "llvm-strip"),
+            f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
+            f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
+            f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
+            f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
+            f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
+            f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
             "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
         ]
         if platform.startswith("linux")
@@ -117,14 +115,14 @@ def cmake(api, cipd_dir, checkout_root, platform, step_name="cmake"):
             cipd_dir.join("bin", "cmake"),
             "-GNinja",
             "-DCMAKE_BUILD_TYPE=Release",
-            "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
-            "-DCMAKE_C_COMPILER_LAUNCHER=%s" % api.goma.goma_dir.join("gomacc"),
-            "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-            "-DCMAKE_C_COMPILER_TARGET=%s" % target,
-            "-DCMAKE_CXX_COMPILER_LAUNCHER=%s" % api.goma.goma_dir.join("gomacc"),
-            "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
-            "-DCMAKE_CXX_COMPILER_TARGET=%s" % target,
-            "-DRUST_TOOLCHAIN_PREFIX=%s" % cipd_dir.join("bin"),
+            f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
+            f"-DCMAKE_C_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
+            f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+            f"-DCMAKE_C_COMPILER_TARGET={target}",
+            f"-DCMAKE_CXX_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
+            f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+            f"-DCMAKE_CXX_COMPILER_TARGET={target}",
+            f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir.join('bin')}",
         ]
         + options
         + [checkout_root],

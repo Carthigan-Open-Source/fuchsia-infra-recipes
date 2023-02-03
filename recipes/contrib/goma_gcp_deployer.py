@@ -91,9 +91,7 @@ GOMA_SERVICES = [
 def get_region_for_cluster(api, goma_config_dir, cluster):
     storage_yaml = goma_config_dir.join("gke-res", cluster, "storage.yaml")
     if not api.path.exists(storage_yaml):
-        raise api.step.StepFailure(
-            "unknown cluster name %s" % cluster
-        )  # pragma no cover
+        raise api.step.StepFailure(f"unknown cluster name {cluster}")  # pragma no cover
     data = api.yaml.read_file(
         "read storage.yaml", storage_yaml, test_data={"region": "us-central"}
     )
@@ -109,14 +107,14 @@ def generate_yaml_from_template(
         "ADDR": addr,
     }
     infile = api.file.read_text(
-        "read input template %s" % input_yaml, input_yaml, test_data=test_data
+        f"read input template {input_yaml}", input_yaml, test_data=test_data
     )
     outfile = ""
     for curline in infile.splitlines(True):
         curline_temp = Template(curline)
         curline = curline_temp.substitute(replace_dict)
         outfile += curline
-    api.file.write_text("write yaml %s" % output_yaml, output_yaml, outfile)
+    api.file.write_text(f"write yaml {output_yaml}", output_yaml, outfile)
 
 
 def ensure_gomatools(api, gomatools_dir):
@@ -149,7 +147,7 @@ def deploy_nginx_ssl(api, project, cluster):
             [
                 gomatools_dir.join("tlscert"),
                 "-ip",
-                "{}.endpoints.{}.cloud.goog".format(cluster, project),
+                f"{cluster}.endpoints.{project}.cloud.goog",
             ],
         )
     api.file.move(
@@ -165,8 +163,8 @@ def deploy_nginx_ssl(api, project, cluster):
         "secret",
         "generic",
         "nginx-ssl",
-        "--from-file=%s" % str(gomatools_dir.join("nginx.crt")),
-        "--from-file=%s" % str(gomatools_dir.join("nginx.key")),
+        f"--from-file={str(gomatools_dir.join('nginx.crt'))}",
+        f"--from-file={str(gomatools_dir.join('nginx.key'))}",
     )
 
 
@@ -197,7 +195,7 @@ def RunSteps(
             "deployment-manager",
             "deployments",
             gke_operation,
-            "%s-global-addr" % cluster,
+            f"{cluster}-global-addr",
             "--config",
             gke_res_dir.join("global-addr.yaml"),
             step_name="deploy-global-addr",
@@ -206,7 +204,7 @@ def RunSteps(
             "deployment-manager",
             "deployments",
             gke_operation,
-            "%s-storage" % cluster,
+            f"{cluster}-storage",
             "--config",
             gke_res_dir.join("storage.yaml"),
             step_name="deploy-storage",
@@ -223,7 +221,7 @@ def RunSteps(
 
     if deploy_endpoint:
         endpoints_dir = goma_config_dir.join("endpoints")
-        ip_name = "%s-endpoints-address" % cluster
+        ip_name = f"{cluster}-endpoints-address"
         addr = api.gcloud(
             "compute",
             "addresses",
@@ -237,7 +235,7 @@ def RunSteps(
         ).stdout.strip()
         if not addr:
             raise api.step.InfraFailure(
-                "address not found in %s" % ip_name
+                f"address not found in {ip_name}"
             )  # pragma no cover
         api_config_yaml = api.path["cleanup"].join("api_config.yaml")
         service_pb = api.path["cleanup"].join("service_descriptor.pb")
@@ -263,10 +261,10 @@ def RunSteps(
         "container",
         "clusters",
         "get-credentials",
-        "--project=%s" % project,
-        "--region=%s" % region,
+        f"--project={project}",
+        f"--region={region}",
         cluster,
-        step_name="get credential for %s" % project,
+        step_name=f"get credential for {project}",
     )
 
     with api.context(
@@ -283,8 +281,7 @@ def RunSteps(
             "serviceaccount",
             "--overwrite",
             "default",
-            "iam.gke.io/gcp-service-account=rbe-cluster@%s.iam.gserviceaccount.com"
-            % project,
+            f"iam.gke.io/gcp-service-account=rbe-cluster@{project}.iam.gserviceaccount.com",
             step_name="annotate default ksa",
         )
         api.kubectl(
@@ -307,7 +304,7 @@ def RunSteps(
                     "restart",
                     "deployment",
                     service,
-                    step_name="reload %s" % service,
+                    step_name=f"reload {service}",
                 )
 
 

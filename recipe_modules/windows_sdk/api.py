@@ -90,7 +90,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         # for the compiler and linker to work.
         filename = "SetEnv.%s.json" % {32: "x86", 64: "x64"}[self.m.platform.bits]
         data = self.m.file.read_json(
-            "read %s" % filename,
+            f"read {filename}",
             sdk_dir.join("Windows Kits", "10", "bin", filename),
             test_data={
                 "env": {
@@ -102,7 +102,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         for key in data:
             results = []
             for value in data[key]:
-                results.append("%s" % sdk_dir.join(*value))
+                results.append(f"{sdk_dir.join(*value)}")
 
             # PATH is special-cased because we don't want to overwrite other things
             # like C:\Windows\System32. Others are replacements because prepending

@@ -97,8 +97,7 @@ def main():
         if args.check:
             script_relpath = os.path.relpath(__file__, cwd)
             print(
-                "Some recipe files' DEPS are malformatted.\n"
-                "Run ./%s to fix:\n" % script_relpath
+                f"Some recipe files' DEPS are malformatted.\nRun ./{script_relpath} to fix:\n"
             )
             print(f.diff)
         else:
@@ -179,7 +178,7 @@ class FileWithDEPS:
             # missing.
             if "/" not in dep:
                 old_dep = dep
-                dep = "%s/%s" % (self._repo_name, old_dep)
+                dep = f"{self._repo_name}/{old_dep}"
                 dep_line = dep_line.replace(old_dep, dep, 1)
 
             current_dep_lines.append(dep_line)
@@ -231,7 +230,7 @@ class FileWithDEPS:
         ).rstrip()
 
     def rewrite(self):
-        print("rewriting %s" % os.path.relpath(self.path, os.getcwd()))
+        print(f"rewriting {os.path.relpath(self.path, os.getcwd())}")
         with open(self.path, "w") as f:
             f.writelines(self.new_lines)
 
@@ -269,7 +268,7 @@ def analyze_module(module_dir, repo_name):
     init_path = os.path.join(module_dir, "__init__.py")
     module_name = os.path.basename(module_dir)
     if not os.path.exists(init_path):
-        raise Exception("recipe module %s has no __init__.py file" % module_name)
+        raise Exception(f"recipe module {module_name} has no __init__.py file")
     init_file = FileWithDEPS(init_path, repo_name)
     for subdir, subdirs, files in os.walk(module_dir, topdown=True):
         # The "examples" directory contains standalone recipes that don't

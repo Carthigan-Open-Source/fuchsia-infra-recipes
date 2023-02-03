@@ -99,21 +99,19 @@ class FxtApi(recipe_api.RecipeApi):
         # Not all types of external tests require creating a CL, so `change_num`
         # may be zero or unset.
         if resp.get("change_num"):
-            step.presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]
+            step.presentation.links["changelist"] = f"http://cl/{resp['change_num']}"
 
         if options.tap_projects:
-            presentation.links["tap_tests"] = "http://test/%s" % resp["tap_request_id"]
-            step.presentation.links["tap_tests"] = (
-                "http://test/%s" % resp["tap_request_id"]
-            )
+            presentation.links["tap_tests"] = f"http://test/{resp['tap_request_id']}"
+            step.presentation.links[
+                "tap_tests"
+            ] = f"http://test/{resp['tap_request_id']}"
         if options.guitar_config:
             for i, request_id in enumerate(resp["guitar_project_request_ids"]):
-                presentation.links["guitar_tests_%s" % (i)] = "http://fusion2/%s" % (
-                    request_id
-                )
+                presentation.links[f"guitar_tests_{i}"] = f"http://fusion2/{request_id}"
                 step.presentation.links[
-                    "guitar_tests_%s" % (i)
-                ] = "http://fusion2/%s" % (request_id)
+                    f"guitar_tests_{i}"
+                ] = f"http://fusion2/{request_id}"
         return resp
 
     def _monitor(
@@ -145,9 +143,9 @@ class FxtApi(recipe_api.RecipeApi):
         except self.m.step.StepFailure:
             error_msg = "external tests failed"
             if tap_request_id:
-                error_msg += "\n\nsee [Tap tests UI](http://test/%s)" % tap_request_id
+                error_msg += f"\n\nsee [Tap tests UI](http://test/{tap_request_id})"
             for request_id in guitar_project_request_ids:
-                error_msg += "\n\nsee [Guitar tests UI](http://fusion2/%s)" % request_id
+                error_msg += f"\n\nsee [Guitar tests UI](http://fusion2/{request_id})"
             raise self.m.step.StepFailure(error_msg)
 
     def _cleanup(self, step_name, workspace, options):

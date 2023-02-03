@@ -21,8 +21,8 @@ DEPS = [
 
 AEMU_CIPD_PKG_ROOT = "fuchsia/third_party/android/aemu"
 STARNIX_CIPD_PKG_ROOT = "fuchsia_internal/starnix"
-AEMU_DEFAULT_PKG_TO_SEARCH = "%s/release/linux-amd64" % AEMU_CIPD_PKG_ROOT
-STARNIX_DEFAULT_PKG_TO_SEARCH = "%s/android-image-amd64" % STARNIX_CIPD_PKG_ROOT
+AEMU_DEFAULT_PKG_TO_SEARCH = f"{AEMU_CIPD_PKG_ROOT}/release/linux-amd64"
+STARNIX_DEFAULT_PKG_TO_SEARCH = f"{STARNIX_CIPD_PKG_ROOT}/android-image-amd64"
 
 # The downloaded artifacts follow the file directory pattern
 # [download_root]/target/artifact. An example would be
@@ -43,11 +43,10 @@ STARNIX_TARGET_TO_CIPD_PLATFORM = {
 
 def get_bid(api, starnix):
     """Gets the latest version of the target"""
-    with api.step.nest("check latest versions %s" % ("starnix" if starnix else "AEMU")):
+    with api.step.nest(f"check latest versions {'starnix' if starnix else 'AEMU'}"):
         step = api.android_downloader.get_latest_build_id(
             starnix,
-            step_name="get latest bid from Android build for %s"
-            % ("starnix" if starnix else "AEMU"),
+            step_name=f"get latest bid from Android build for {'starnix' if starnix else 'AEMU'}",
             stdout=api.raw_io.output_text(),
             step_test_data=lambda: api.raw_io.test_api.stream_output_text("1234567"),
             ok_ret="any" if starnix else (0,),
@@ -61,7 +60,7 @@ def get_bid(api, starnix):
         if not bid:
             error_msg = "did not find any build id to download"
         elif not bid.isdigit():
-            error_msg = "got invalid bid: %s, expect a number" % bid
+            error_msg = f"got invalid bid: {bid}, expect a number"
         if error_msg:
             step.presentation.status = api.step.EXCEPTION
             raise api.step.InfraFailure(error_msg)
@@ -75,7 +74,7 @@ def download_aemu(api, bid, platforms):
         api.file.ensure_directory("ensure download dir", download_root)
         api.android_downloader.download(
             starnix=False,
-            step_name="download bid: %s" % bid,
+            step_name=f"download bid: {bid}",
             android_build_id=bid,
             output_root=download_root,
         )
@@ -89,7 +88,7 @@ def download_aemu(api, bid, platforms):
             cipd_platform = platforms[target_name]
 
             for artifact in api.file.listdir(
-                "list target in %s" % target_name,
+                f"list target in {target_name}",
                 target,
                 test_data=[
                     "sdk-repo-linux-emulator-1234567.zip",
@@ -99,11 +98,11 @@ def download_aemu(api, bid, platforms):
                 extract_output_root, ext = api.path.splitext(artifact_filename)
                 if ext != ".zip":
                     raise api.step.InfraFailure(
-                        "Invalid file %s. Expected a .zip file" % artifact_filename
+                        f"Invalid file {artifact_filename}. Expected a .zip file"
                     )
                 extract_output_root = target.join(extract_output_root)
                 api.archive.extract(
-                    step_name="unzip %s" % artifact_filename,
+                    step_name=f"unzip {artifact_filename}",
                     archive_file=artifact,
                     output=extract_output_root,
                 )
@@ -115,11 +114,7 @@ def download_aemu(api, bid, platforms):
                 api.path.mock_add_directory(emulator_dir)
                 assert api.path.isdir(emulator_dir)
                 pkg_subdir = "release"
-                cipd_pkg_dest = "%s/%s/%s" % (
-                    AEMU_CIPD_PKG_ROOT,
-                    pkg_subdir,
-                    cipd_platform,
-                )
+                cipd_pkg_dest = f"{AEMU_CIPD_PKG_ROOT}/{pkg_subdir}/{cipd_platform}"
                 if not api.buildbucket_util.is_tryjob:
                     pkg_def = api.cipd.PackageDefinition(
                         package_name=cipd_pkg_dest,
@@ -134,7 +129,7 @@ def download_aemu(api, bid, platforms):
                     )
         return RawResult(
             status=common.SUCCESS,
-            summary_markdown="Uploaded bid:%s for AEMU" % bid,
+            summary_markdown=f"Uploaded bid:{bid} for AEMU",
         )
 
 
@@ -144,7 +139,7 @@ def download_starnix(api, bid):
         api.file.ensure_directory("ensure download dir", download_root)
         api.android_downloader.download(
             starnix=True,
-            step_name="download starnix bid: %s" % bid,
+            step_name=f"download starnix bid: {bid}",
             android_build_id=bid,
             output_root=download_root,
         )
@@ -156,33 +151,27 @@ def download_starnix(api, bid):
         ):
             target_name = api.path.basename(target)
             cipd_platform = STARNIX_TARGET_TO_CIPD_PLATFORM[target_name]
-            cipd_pkg_dest = "%s/%s" % (
-                STARNIX_CIPD_PKG_ROOT,
-                cipd_platform,
-            )
-            image_name = "starnix_x86_64-img-%s.zip" % bid
-            image_zip = "%s/%s" % (target, image_name)
+            cipd_pkg_dest = f"{STARNIX_CIPD_PKG_ROOT}/{cipd_platform}"
+            image_name = f"starnix_x86_64-img-{bid}.zip"
+            image_zip = f"{target}/{image_name}"
 
             cipd_symbols_platform = STARNIX_TARGET_TO_CIPD_PLATFORM[
                 target_name + "-symbols"
             ]
-            cipd_symbols_pkg_dest = "%s/%s" % (
-                STARNIX_CIPD_PKG_ROOT,
-                cipd_symbols_platform,
-            )
+            cipd_symbols_pkg_dest = f"{STARNIX_CIPD_PKG_ROOT}/{cipd_symbols_platform}"
             symbol_zip = target.join("build-id.zip")
-            symbol_dir = api.path["cleanup"].join("%s-build-id" % bid)
+            symbol_dir = api.path["cleanup"].join(f"{bid}-build-id")
             api.file.ensure_directory("ensure symbol dir", symbol_dir)
 
             api.archive.extract(
-                step_name="unzip %s to %s" % (image_zip, target),
+                step_name=f"unzip {image_zip} to {target}",
                 archive_file=image_zip,
                 output=target,
             )
             api.file.remove("remove image zip file", image_zip)
 
             api.archive.extract(
-                step_name="unzip %s to %s" % (symbol_zip, symbol_dir),
+                step_name=f"unzip {symbol_zip} to {symbol_dir}",
                 archive_file=symbol_zip,
                 output=symbol_dir,
             )
@@ -193,7 +182,7 @@ def download_starnix(api, bid):
                 "list binaries", bin_dir, test_data=["adb"]
             ):
                 api.step(
-                    "make %s executable" % api.path.basename(bin_target),
+                    f"make {api.path.basename(bin_target)} executable",
                     ["chmod", "+x", bin_target],
                 )
 
@@ -223,7 +212,7 @@ def download_starnix(api, bid):
                 )
 
         return RawResult(
-            status=common.SUCCESS, summary_markdown="Uploaded bid:%s for Starnix" % bid
+            status=common.SUCCESS, summary_markdown=f"Uploaded bid:{bid} for Starnix"
         )
 
 
@@ -255,7 +244,7 @@ def RunSteps(api):
 
     aemu_instances = api.cipd.search(
         package_name=AEMU_DEFAULT_PKG_TO_SEARCH,
-        tag="bid:%s" % aemu_bid,
+        tag=f"bid:{aemu_bid}",
         test_instances=None,
     )
     do_aemu_download = not aemu_instances
@@ -263,7 +252,7 @@ def RunSteps(api):
     if do_aemu_download:
         download_aemu(api, aemu_bid, AEMU_TARGET_TO_CIPD_PLATFORM)
 
-    summary = "Uploaded bid:%s for AEMU. " % aemu_bid if do_aemu_download else ""
+    summary = f"Uploaded bid:{aemu_bid} for AEMU. " if do_aemu_download else ""
     starnix_bid = get_bid(api, True)
     if not starnix_bid:
         return RawResult(
@@ -273,7 +262,7 @@ def RunSteps(api):
 
     starnix_instances = api.cipd.search(
         package_name=STARNIX_DEFAULT_PKG_TO_SEARCH,
-        tag="bid:%s" % starnix_bid,
+        tag=f"bid:{starnix_bid}",
         test_instances=None,
     )
     do_starnix_download = not starnix_instances
@@ -281,9 +270,7 @@ def RunSteps(api):
     if do_starnix_download:
         download_starnix(api, starnix_bid)
 
-    summary += (
-        "Uploaded bid:%s for starnix" % starnix_bid if do_starnix_download else ""
-    )
+    summary += f"Uploaded bid:{starnix_bid} for starnix" if do_starnix_download else ""
     return RawResult(
         status=common.SUCCESS,
         summary_markdown=summary,

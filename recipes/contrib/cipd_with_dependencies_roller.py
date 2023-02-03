@@ -88,14 +88,14 @@ def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
             versions_dict=versions_json,
         )
         if summary:
-            api.step.empty("package dependencies not satisfied: {}".format(summary))
+            api.step.empty(f"package dependencies not satisfied: {summary}")
             return
         # Verify source dependencies are satisfied.
         summary = api.cipd_dependencies.validate_against_tree(
             props.package, props.project_dependencies, versions_json, is_package=False
         )
         if summary:
-            api.step.empty("project dependencies not satisfied: {}".format(summary))
+            api.step.empty(f"project dependencies not satisfied: {summary}")
             return
 
         changes = api.jiri.edit_manifest(
@@ -196,7 +196,7 @@ def generate_message(builder_name, packages, old_version, version, build_id, dry
         build_id=build_id,
     )
 
-    return "".join([message_title, message_body])
+    return f"{message_title}{message_body}"
 
 
 def GenTests(api):

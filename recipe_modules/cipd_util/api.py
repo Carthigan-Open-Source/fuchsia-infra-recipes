@@ -25,7 +25,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         arch = {"intel": {32: "386", 64: "amd64"}, "arm": {32: "armv6", 64: "arm64"}}[
             self.m.platform.arch
         ][self.m.platform.bits]
-        return "%s-%s" % (os, arch)
+        return f"{os}-{arch}"
 
     def get_platforms(self, step_name, ensure_file):
         """Get platforms specified in a CIPD ensure file.
@@ -151,8 +151,8 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                     # Look for the terminating space character to ensure that we
                     # don't accidentally touch a package whose name is a prefix
                     # of another package.
-                    if line.startswith("%s " % package):
-                        line = "%s %s" % (package, version)
+                    if line.startswith(f"{package} "):
+                        line = f"{package} {version}"
                         break
                 modified_lines.append(line)
 
@@ -230,9 +230,9 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 # E.g., "fuchsia/go/linux-amd64" -> "go".
                 name = str(pkg_name.split("/")[-2])
             if add_version_file:
-                pkg_def.add_version_file(".versions/%s.cipd_version" % name)
+                pkg_def.add_version_file(f".versions/{name}.cipd_version")
 
-            pkg_path = self.m.path.mkdtemp("cipd-util-build").join("%s.pkg" % name)
+            pkg_path = self.m.path.mkdtemp("cipd-util-build").join(f"{name}.pkg")
             cipd_pin = self.m.cipd.build_from_pkg(pkg_def, pkg_path)
 
             if dry_run:
@@ -243,18 +243,17 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             ), "search_tag must contain one (key: value) pair to search for."
             search_tag_key = list(search_tag.keys())[0]
             search_tag_value = search_tag[search_tag_key]
-            assert search_tag_value, "value for search tag %r is unset: %r" % (
-                search_tag_key,
-                search_tag_value,
-            )
+            assert (
+                search_tag_value
+            ), f"value for search tag {search_tag_key!r} is unset: {search_tag_value!r}"
             cipd_pins = self.m.cipd.search(
                 pkg_name,
-                "%s:%s" % (search_tag_key, search_tag_value),
+                f"{search_tag_key}:{search_tag_value}",
                 test_instances=[],
             )
             if cipd_pins:
                 self.m.step.empty("package is up-to-date")
-                assert len(cipd_pins) == 1, "%s has too many pins" % pkg_name
+                assert len(cipd_pins) == 1, f"{pkg_name} has too many pins"
                 return cipd_pins[0].instance_id
 
             tags = {}

@@ -82,7 +82,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         self._enabled = True
         try:
             with self.m.context(infra_steps=True), self.m.step.nest(
-                "ensure XCode %s" % self._sdk_version
+                f"ensure XCode {self._sdk_version}"
             ):
                 cache_dir = self.m.path["cache"].join("macos_sdk")
                 if not self._mac_toolchain:
@@ -96,7 +96,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 for sdk_version, xcode_version in additional_sdks or []:
                     self._ensure_sdk(kind, sdk_version, xcode_version, cache_dir)
                 self.m.step(
-                    "select XCode %s" % self._sdk_version,
+                    f"select XCode {self._sdk_version}",
                     ["sudo", "xcode-select", "--switch", self._sdk_dir],
                 )
             yield
@@ -121,7 +121,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         assert kind in ("mac", "ios"), "invalid kind"
         sdk_dir = dir.join("XCode.app")
         self.m.step(
-            "install XCode %s" % version,
+            f"install XCode {version}",
             [
                 self._mac_toolchain,
                 "install",
@@ -157,7 +157,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         if not self.m.path.exists(sdk_path):
             self._ensure_xcode(kind, xcode_version, xcode_dir)
             self.m.file.symlink(
-                "install %s" % sdk_version,
+                f"install {sdk_version}",
                 xcode_dir.join("XCode.app", *sdk_path_part).join("MacOSX.sdk"),
                 sdk_path,
             )

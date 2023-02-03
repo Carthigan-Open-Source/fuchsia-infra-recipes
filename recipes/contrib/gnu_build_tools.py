@@ -201,7 +201,7 @@ def build(
     with api.context(infra_steps=True):
         src_dir = work_dir.join("source")
         pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("fuchsia/third_party/source/%s" % name, "version:%s" % version)
+        pkgs.add_package(f"fuchsia/third_party/source/{name}", f"version:{version}")
         api.cipd.ensure(src_dir, pkgs)
 
     build_dir = work_dir.join("build")
@@ -209,7 +209,7 @@ def build(
 
     api.file.ensure_directory("create build dir", build_dir)
     with api.context(cwd=build_dir):
-        flags = ["--sysroot=%s" % sysroot(api, cipd_dir), "-O3"]
+        flags = [f"--sysroot={sysroot(api, cipd_dir)}", "-O3"]
         if not api.platform.is_mac:
             # TODO: LTO is currently failing on macOS
             flags.append("-flto")
@@ -233,29 +233,29 @@ def build(
             )
         for patch in patches:
             api.step(
-                "apply %s" % api.path.basename(patch),
+                f"apply {api.path.basename(patch)}",
                 ["patch", "-d", src_dir, "-i", patch, "-p1"],
             )
         api.step(
             "configure",
             [src_dir.join("configure"), "--prefix=", "--disable-silent-rules"]
             + list(options)
-            + sorted(["%s=%s" % (k, v) for k, v in variables.items()]),
+            + sorted([f"{k}={v}" for k, v in variables.items()]),
         )
         api.step(
             "make",
-            ["make", "-j%d" % api.platform.cpu_count],
+            ["make", f"-j{int(api.platform.cpu_count)}"],
         )
         # TODO: run `make check`
         api.step(
             "make install",
-            ["make", "install", "DESTDIR=%s" % install_dir],
+            ["make", "install", f"DESTDIR={install_dir}"],
         )
 
     api.cas_util.upload(install_dir, output_property="isolated")
     if api.buildbucket.builder_id.bucket == "prod":
         api.cipd_util.upload_package(
-            "fuchsia/third_party/%s/%s" % (name, api.cipd_util.platform_name),
+            f"fuchsia/third_party/{name}/{api.cipd_util.platform_name}",
             install_dir,
             search_tag={"version": version},
         )

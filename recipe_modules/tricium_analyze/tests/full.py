@@ -65,7 +65,7 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         "triage",
     ]
     with api.context(cwd=checkout.root_dir):
-        filenames = [api.path.sep.join(["path", "to", "file.%s" % ext]) for ext in exts]
+        filenames = [api.path.sep.join(["path", "to", f"file.{ext}"]) for ext in exts]
         # Re-analyzing another C++ file shouldn't re-run the analysis.
         api.tricium_analyze(
             filenames,
@@ -95,7 +95,7 @@ def GenTests(api):
         """
         diff = textwrap.dedent(diff)
         return api.step_data(
-            "analyze %s.get change diff" % filename,
+            f"analyze {filename}.get change diff",
             api.raw_io.stream_output_text(diff.format(filename)),
         )
 
@@ -123,7 +123,7 @@ def GenTests(api):
         """
         diff = textwrap.dedent(diff)
         return api.step_data(
-            "analyze %s.get formatted diff" % filename,
+            f"analyze {filename}.get formatted diff",
             api.raw_io.stream_output_text(diff.format(filename)),
         )
 

@@ -224,7 +224,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 analyzers = self._analyzers_for_file(filename, enabled_analyzers)
                 if not analyzers:
                     continue
-                with self.m.step.nest("analyze %s" % filename):
+                with self.m.step.nest(f"analyze {filename}"):
                     for analyzer_func in analyzers:
                         analyzer_func(filename)
             self.m.tricium.write_comments()
@@ -232,12 +232,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _check_for_inclusivity(self, filename, contents=""):
         if not contents:
             contents = self.m.file.read_text(
-                "read %s" % filename,
+                f"read {filename}",
                 self.m.context.cwd.join(filename),
                 include_log=False,
             )
             change_diff = self.m.git(
-                "get change diff for %s" % filename,
+                f"get change diff for {filename}",
                 "diff-tree",
                 "--no-commit-id",
                 "--diff-filter=d",
@@ -310,16 +310,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             if len(line_indices) > 3:
                 self.m.tricium.add_comment(
                     "Inclusivity",
-                    "Please avoid '%s' found on lines %s. Suggested replacements: %s.\n\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code"
-                    % (word, str(line_indices), str(replacements)),
+                    f"Please avoid '{word}' found on lines {str(line_indices)}. Suggested replacements: {str(replacements)}.\n\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code",
                     filename,
                 )
             else:
                 for i in line_indices:
                     self.m.tricium.add_comment(
                         "Inclusivity",
-                        "Please avoid '%s'. Suggested replacements: %s.\n\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code"
-                        % (word, str(replacements)),
+                        f"Please avoid '{word}'. Suggested replacements: {str(replacements)}.\n\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code",
                         filename,
                         start_line=i,
                     )
@@ -459,8 +457,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         intersection = self._intersect_ranges(change_line_ranges, formatted_line_ranges)
         if intersection:
             self.m.tricium.add_comment(
-                "Format/%s" % category,
-                "%s%s" % (FORMATTING_MESSAGE, cmd_format % filename),
+                f"Format/{category}",
+                f"{FORMATTING_MESSAGE}{cmd_format % filename}",
                 filename,
             )
         self.m.git("reset", "reset", "--hard", "HEAD")
@@ -515,9 +513,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     "run",
                     [
                         self.build_results.tool("rustfmt"),
-                        "--config-path={}".format(
-                            self.checkout.root_dir.join("rustfmt.toml")
-                        ),
+                        f"--config-path={self.checkout.root_dir.join('rustfmt.toml')}",
                         "--unstable-features",
                         "--skip-children",
                         filename,
@@ -787,11 +783,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         # Add the comment to Tricium.
                         self.m.tricium.add_comment(
                             "Lint/ClangTidy",
-                            "%s: %s"
-                            % (
-                                err["DiagnosticName"],
-                                err["DiagnosticMessage"]["Message"],
-                            ),
+                            f"{err['DiagnosticName']}: {err['DiagnosticMessage']['Message']}",
                             # All file paths reported to tricium should be relative to the root of the git repo.
                             # The caller ensures that cwd is the root of the git repo.
                             self.m.path.relpath(
@@ -894,7 +886,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         if not self.m.path.exists(warnings_file):
             return {}  # pragma: no cover
         parsed_results = self.m.yaml.read_file(
-            "load %s" % self.m.path.basename(warnings_file), warnings_file
+            f"load {self.m.path.basename(warnings_file)}", warnings_file
         )
         if not parsed_results:
             return {}
@@ -933,7 +925,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     @functools.lru_cache(maxsize=None)
     def _read_file(self, path):
         return self.m.file.read_text(
-            "read %s" % path,
+            f"read {path}",
             path,
             test_data="""test
 d

@@ -37,7 +37,7 @@ def RunSteps(api, builder_names, extra_properties):
         builds = api.subbuild.collect([build.build_id for build in builds.values()])
         for build in builds.values():
             if build.build_proto.status != common_pb2.SUCCESS:
-                raise api.step.StepFailure("build %s failed" % build.build_id)
+                raise api.step.StepFailure(f"build {build.build_id} failed")
             assert api.subbuild.get_property(
                 build.build_proto, "test_orchestration_inputs_hash"
             )

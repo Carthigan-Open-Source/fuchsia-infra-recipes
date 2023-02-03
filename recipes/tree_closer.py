@@ -62,7 +62,7 @@ def RunSteps(api, props):
 
     for date in props.disable_on_dates:
         if now.date() == datetime.date.fromisoformat(date):
-            closing_disabled_reason = "disabled today (%s)" % date
+            closing_disabled_reason = f"disabled today ({date})"
             break
 
     grace_period = (
@@ -104,7 +104,7 @@ def RunSteps(api, props):
         console = api.luci_config.get_milo_console(
             props.console_name, project=props.project
         )
-        assert console, "no console with name %r" % props.console_name
+        assert console, f"no console with name {props.console_name!r}"
 
         with api.step.nest("check console health"):
             summary_regexp_ignore = [re.compile(r) for r in props.summary_regexp_ignore]
@@ -140,8 +140,7 @@ def RunSteps(api, props):
         # is necessary.
         if not status.open:
             return RawResult(
-                summary_markdown="%s (tree is already closed)"
-                % closure_reason.bug_title(),
+                summary_markdown=f"{closure_reason.bug_title()} (tree is already closed)",
                 status=common_pb2.SUCCESS,
             )
 
@@ -171,7 +170,7 @@ def RunSteps(api, props):
             culprit_ranking_text,
         )
 
-        message = "Tree is closed: %s" % bug_link
+        message = f"Tree is closed: {bug_link}"
         api.tree_status.update(
             message=message,
             hostname=props.tree_status_host,
@@ -213,31 +212,22 @@ class ReasonConsecutiveFailures(TreeClosureReason):
     _failed_builds = attr.ib(type=[build_pb2.Build])
 
     def bug_title(self):
-        return "%s failed %d times in a row" % (
-            self._builder,
-            len(self._failed_builds),
-        )
+        return f"{self._builder} failed {len(self._failed_builds)} times in a row"
 
     def bug_description(self, repo_head_url):
-        description = """\
-        The tree was closed because {builder} failed {failures} times in a row.
+        description = f"""        The tree was closed because {self._builder} failed {len(self._failed_builds)} times in a row.
 
         Latest commit: {repo_head_url}
 
-        Full builder history: {builder_link}
+        Full builder history: {builder_link(self._failed_builds[0].builder, limit=200)}
 
         Failed builds:
 
-        """.format(
-            builder=self._builder,
-            failures=len(self._failed_builds),
-            repo_head_url=repo_head_url,
-            builder_link=builder_link(self._failed_builds[0].builder, limit=200),
-        )
+        """
         lines = textwrap.dedent(description).splitlines()
 
         for build in self._failed_builds:
-            lines.append("- %s" % build_link(build))
+            lines.append(f"- {build_link(build)}")
             if build.summary_markdown:
                 lines.extend(formatted_summary_lines(build))
 
@@ -252,23 +242,19 @@ class ReasonConcurrentFailures(TreeClosureReason):
     _failed_builds_by_builder = attr.ib(type={str: build_pb2.Build})
 
     def bug_title(self):
-        return "%d builders are failing" % len(self._failed_builds_by_builder)
+        return f"{len(self._failed_builds_by_builder)} builders are failing"
 
     def bug_description(self, repo_head_url):
-        description = """\
-        The tree was closed because {failures} builders are failing.
+        description = f"""        The tree was closed because {len(self._failed_builds_by_builder)} builders are failing.
 
         Latest commit: {repo_head_url}
 
         Failing builders:
 
-        """.format(
-            failures=len(self._failed_builds_by_builder),
-            repo_head_url=repo_head_url,
-        )
+        """
         lines = textwrap.dedent(description).splitlines()
         for builder, latest_build in sorted(self._failed_builds_by_builder.items()):
-            lines.append("- %s: %s" % (builder, build_link(latest_build)))
+            lines.append(f"- {builder}: {build_link(latest_build)}")
             if latest_build.summary_markdown:
                 lines.extend(formatted_summary_lines(latest_build))
         return "\n".join(lines)
@@ -278,17 +264,13 @@ class ReasonConcurrentFailures(TreeClosureReason):
 
 
 def build_link(build):
-    return "%s/b%d" % (builder_link(build.builder), build.id)
+    return f"{builder_link(build.builder)}/b{int(build.id)}"
 
 
 def builder_link(builder, limit=None):
-    url = "https://ci.chromium.org/p/%s/builders/%s/%s" % (
-        builder.project,
-        builder.bucket,
-        builder.builder,
-    )
+    url = f"https://ci.chromium.org/p/{builder.project}/builders/{builder.bucket}/{builder.builder}"
     if limit:
-        url += "?limit=%d" % limit
+        url += f"?limit={int(limit)}"
     return url
 
 
@@ -486,7 +468,7 @@ def during_working_hours(now):
 def get_head_url(api, console):
     """Returns a URL pointing to HEAD of the repo tracked by the Milo console."""
     project_name = urlparse(console.repo_url).path.lstrip("/")
-    with api.step.nest("get latest revision of %s" % project_name):
+    with api.step.nest(f"get latest revision of {project_name}"):
         # For simplicity, we assume that the console only tracks one ref and that
         # the ref is an exact match rather than a regexp (although it might
         # still have the "regexp:" prefix, since the default is
@@ -497,7 +479,7 @@ def get_head_url(api, console):
             ref = ref[len(prefix) :]
         log = api.gitiles.log(console.repo_url, ref, limit=1, step_name="log")
         latest_revision = log[0]["id"]
-        return "%s/+/%s" % (console.repo_url, latest_revision)
+        return f"{console.repo_url}/+/{latest_revision}"
 
 
 def GenTests(api):
@@ -611,9 +593,7 @@ def GenTests(api):
         console_builders = []
         for builder in builder_history:
             console_builders.append(
-                milo_pb2.Builder(
-                    name="buildbucket/luci.%s.%s/%s" % (project, bucket, builder)
-                )
+                milo_pb2.Builder(name=f"buildbucket/luci.{project}.{bucket}/{builder}")
             )
 
         milo_cfg = milo_pb2.Project(
@@ -642,7 +622,7 @@ def GenTests(api):
                 search_results.append(build)
             res += api.buildbucket.simulated_search_results(
                 search_results,
-                step_name="check console health.%s" % builder,
+                step_name=f"check console health.{builder}",
             )
 
         if should_close_tree:

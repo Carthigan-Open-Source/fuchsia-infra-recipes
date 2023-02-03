@@ -28,7 +28,7 @@ class GitilesApi(recipe_api.RecipeApi):
         if limit:
             cmd.extend(["-limit", limit])
         cmd.extend([url, treeish])
-        step_name = step_name or "gitiles log: %s" % treeish
+        step_name = step_name or f"gitiles log: {treeish}"
         return self._run(step_name, cmd, **kwargs).json.output
 
     def fetch(self, host, project, path, ref="main", **kwargs):
@@ -45,9 +45,7 @@ class GitilesApi(recipe_api.RecipeApi):
         """
         kwargs.setdefault("step_name", "fetch")
 
-        url = "https://{host}/{project}/+/{ref}/{path}?format=TEXT".format(
-            host=host, project=project, ref=ref, path=path
-        )
+        url = f"https://{host}/{project}/+/{ref}/{path}?format=TEXT"
         step_result = self.m.url.get_text(url=url, **kwargs)
         return base64.b64decode(step_result.output)
 

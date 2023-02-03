@@ -140,9 +140,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 )
                 step.presentation.links[finding["build_id"]] = ci_build_link
                 self.findings.append(
-                    "Correlated failure found in CI: %0.2f similarity, %d git "
-                    "commit distance\n\n- %s"
-                    % (score, finding["commit_dist"], ci_build_link),
+                    f"Correlated failure found in CI: {score:.2f} similarity, {finding['commit_dist']} git commit distance\n\n- {ci_build_link}"
                 )
 
     def _check_try(

@@ -137,7 +137,7 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         )
         api.ninja(
             "build",
-            ["-j%d" % ninja_jobs],
+            [f"-j{int(ninja_jobs)}"],
         )
         with api.context(env={"DESTDIR": destdir}):
             api.ninja(
@@ -158,7 +158,7 @@ def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             [cipd_dir.join("bin", "cmake")]
             + [
                 "-DCMAKE_BUILD_TYPE=Release",
-                "-DCMAKE_INSTALL_PREFIX=%s" % destdir,
+                f"-DCMAKE_INSTALL_PREFIX={destdir}",
                 "-DZSTD_BUILD_SHARED=OFF",
             ]
             + [
@@ -172,7 +172,7 @@ def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         )
         api.ninja(
             "build",
-            ["-j%d" % ninja_jobs],
+            [f"-j{int(ninja_jobs)}"],
         )
         api.ninja(
             "install",
@@ -191,9 +191,8 @@ def resultdb_context(api, build_dir):
 def upload_to_resultdb(api, build_dir):
     if not api.resultdb.enabled:
         return  # pragma: no cover
-    test_data = "%s\n%s\n" % (
-        build_dir.join(RESULTDB_JSON),
-        build_dir.join("test", RESULTDB_JSON),
+    test_data = (
+        f"{build_dir.join(RESULTDB_JSON)}\n{build_dir.join('test', RESULTDB_JSON)}\n"
     )
     # api.path.glob does not handle long path on
     # windows, use a python3 script to mitigate
@@ -205,7 +204,7 @@ def upload_to_resultdb(api, build_dir):
             "--dir",
             build_dir,
             "--pattern",
-            "**/%s" % RESULTDB_JSON,
+            f"**/{RESULTDB_JSON}",
         ],
         step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
         stdout=api.raw_io.output_text(add_output_log=True),
@@ -218,7 +217,7 @@ def upload_to_resultdb(api, build_dir):
         "builder": api.buildbucket.build.builder.builder,
     }
     cmd = ["vpython3", api.resource("resultdb.py")]
-    cmd.extend("--json=%s" % p for p in results_paths)
+    cmd.extend(f"--json={p}" for p in results_paths)
     api.step(
         "resultdb",
         api.resultdb.wrap(cmd, base_variant=resultdb_base_variant.copy(), include=True),
@@ -261,7 +260,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
         )
         api.ninja(
             "build",
-            ["-j%d" % ninja_jobs],
+            [f"-j{int(ninja_jobs)}"],
         )
         api.ninja(
             "install",
@@ -294,7 +293,7 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
         )
         api.ninja(
             "build",
-            ["-j%d" % ninja_jobs],
+            [f"-j{int(ninja_jobs)}"],
         )
         with api.context(env={"DESTDIR": destdir}):
             api.ninja(
@@ -325,7 +324,7 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         )
         api.ninja(
             "build",
-            ["-j%d" % ninja_jobs],
+            [f"-j{int(ninja_jobs)}"],
         )
         with api.context(env={"DESTDIR": destdir}):
             api.ninja(
@@ -352,7 +351,7 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         )
         api.ninja(
             "build",
-            ["-j%d" % ninja_jobs],
+            [f"-j{int(ninja_jobs)}"],
         )
         with api.context(env={"DESTDIR": destdir}):
             api.ninja(
@@ -393,12 +392,10 @@ def make_runtimes_spec(clang_version):
                 ["libclang_rt.hwasan.so"],
             ),
         ]:
-            target_triple = "{arch}-unknown-fuchsia".format(arch=arch)
-            target = [target_triple, "{arch}-fuchsia".format(arch=arch)]
-            runtime_dir = "clang/{version}/lib/{target}".format(
-                version=clang_version, target=target_triple
-            )
-            stdlib_dir = "{target}".format(target=target_triple)
+            target_triple = f"{arch}-unknown-fuchsia"
+            target = [target_triple, f"{arch}-fuchsia"]
+            runtime_dir = f"clang/{clang_version}/lib/{target_triple}"
+            stdlib_dir = f"{target_triple}"
             mode_cflags = mode_sanitizer_cflags
             mode_multilib = "+".join(mode_sanitizer_multilibs)
             if mode_multilib:
@@ -453,7 +450,7 @@ def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
         for reproducer in reproducers:
             base = api.path.splitext(api.path.basename(reproducer))[0]
             files = api.file.glob_paths(
-                "find %s files" % base,
+                f"find {base} files",
                 crashreports_dir,
                 base + ".*",
                 test_data=(
@@ -462,12 +459,12 @@ def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
                 ),
             )
 
-            tgz_basename = "%s.tar.gz" % base
+            tgz_basename = f"{base}.tar.gz"
             tgz_path = temp.join(tgz_basename)
             package = api.archive.package(crashreports_dir)
             for f in files:
                 package.with_file(f)
-            package.archive("create %s" % tgz_basename, tgz_path)
+            package.archive(f"create {tgz_basename}", tgz_path)
             api.gsutil.upload_namespaced_file(
                 source=tgz_path,
                 bucket=gcs_bucket,
@@ -480,9 +477,8 @@ def upload_build_traces(
     api, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
 ):
     with api.step.nest("ninja log and traces"):
-        test_data = "%s\n%s\n" % (
-            build_dir.join(NINJA_LOG),
-            build_dir.join("test", NINJA_LOG),
+        test_data = (
+            f"{build_dir.join(NINJA_LOG)}\n{build_dir.join('test', NINJA_LOG)}\n"
         )
         # api.path.glob does not handle long path on
         # windows, use a python3 script to mitigate
@@ -494,7 +490,7 @@ def upload_build_traces(
                 "--dir",
                 build_dir,
                 "--pattern",
-                "**/%s" % NINJA_LOG,
+                f"**/{NINJA_LOG}",
             ],
             step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
             stdout=api.raw_io.output_text(add_output_log=True),
@@ -547,11 +543,7 @@ def upload_build_traces(
                     )
                     step.presentation.links[
                         "perfetto_ui"
-                    ] = "https://ui.perfetto.dev/#!?url=%s" % (
-                        api.gsutil.unauthenticated_url(
-                            step.presentation.links[filename]
-                        )
-                    )
+                    ] = f"https://ui.perfetto.dev/#!?url={api.gsutil.unauthenticated_url(step.presentation.links[filename])}"
                 except api.step.StepFailure:  # pragma: no cover
                     pass
 
@@ -713,7 +705,7 @@ def RunSteps(
                 "mac-arm64",
             ]:
                 pkgs.add_package(
-                    "fuchsia/model/inlining/%s" % target_platform,
+                    f"fuchsia/model/inlining/{target_platform}",
                     "git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d",
                     "model",
                 )
@@ -847,7 +839,7 @@ def RunSteps(
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
             "-DCMAKE_ASM_COMPILER={cc}",
-            "-DCLANG_REPOSITORY_STRING=%s" % repository,
+            f"-DCLANG_REPOSITORY_STRING={repository}",
         ]
         if use_goma or use_rbe:
             options.extend(
@@ -901,8 +893,7 @@ def RunSteps(
             platform_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
             platform_options.extend(
                 [
-                    "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                    % (mode, cipd_dir.join("lib", "libc++.a"))
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
@@ -929,16 +920,16 @@ def RunSteps(
                 toolchain_file,
                 "\n".join(
                     [
-                        "set(CMAKE_SYSTEM_NAME %s)" % system_name,
-                        "set(CMAKE_SYSTEM_PROCESSOR %s)" % system_processor,
-                        "set(CMAKE_C_COMPILER_TARGET %s)" % target_triple,
-                        "set(CMAKE_CXX_COMPILER_TARGET %s)" % target_triple,
-                        "set(CMAKE_ASM_COMPILER_TARGET %s)" % target_triple,
+                        f"set(CMAKE_SYSTEM_NAME {system_name})",
+                        f"set(CMAKE_SYSTEM_PROCESSOR {system_processor})",
+                        f"set(CMAKE_C_COMPILER_TARGET {target_triple})",
+                        f"set(CMAKE_CXX_COMPILER_TARGET {target_triple})",
+                        f"set(CMAKE_ASM_COMPILER_TARGET {target_triple})",
                         "",
                     ]
                 ),
             )
-            platform_options.append("-DCMAKE_TOOLCHAIN_FILE=%s" % toolchain_file)
+            platform_options.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_file}")
 
         with api.step.nest("zlib"):
             zlib_install_dir = staging_dir.join("zlib_install")
@@ -950,7 +941,7 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + [
@@ -964,11 +955,8 @@ def RunSteps(
                 manifest,
             )
             use_zlib_options = [
-                "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
-                "-DZLIB_LIBRARY=%s"
-                % zlib_install_dir.join(
-                    "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
-                ),
+                f"-DZLIB_INCLUDE_DIR={zlib_install_dir.join('include')}",
+                f"-DZLIB_LIBRARY={zlib_install_dir.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
             ]
 
         with api.step.nest("zstd"):
@@ -981,7 +969,7 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + [
@@ -1005,7 +993,7 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + use_zlib_options
@@ -1031,7 +1019,7 @@ def RunSteps(
                     + [
                         # TODO: once we upgrade to CMake 3.20, we can use
                         # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                        "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                         for lang in ["C", "CXX", "ASM"]
                     ],
                     arguments,
@@ -1049,8 +1037,7 @@ def RunSteps(
             nasm_option = []
             if api.platform.is_win:
                 nasm_option = [
-                    "-DCMAKE_ASM_NASM_COMPILER=%s"
-                    % yasm_install_dir.join("bin", "yasm.exe")
+                    f"-DCMAKE_ASM_NASM_COMPILER={yasm_install_dir.join('bin', 'yasm.exe')}"
                 ]
             boringssl_cmake_dir = build_boringssl(
                 api,
@@ -1059,10 +1046,10 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
-                + ["-DGO_EXECUTABLE=%s" % api.go.go_root.join("bin", "go")]
+                + [f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}"]
                 + nasm_option,
                 arguments,
                 boringssl_install_dir,
@@ -1081,12 +1068,12 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + [
                     "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-                    "-DOpenSSL_ROOT=%s" % boringssl_cmake_dir,
+                    f"-DOpenSSL_ROOT={boringssl_cmake_dir}",
                 ]
                 + use_zlib_options,
                 arguments,
@@ -1153,7 +1140,7 @@ def RunSteps(
                     ]
                     + [
                         # Unprefixed flags are used by the first stage compiler.
-                        "-DCMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
+                        f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                 )
@@ -1189,8 +1176,7 @@ def RunSteps(
                     ]
                     + [
                         # Unprefixed flags are used by the first stage compiler.
-                        "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                        % (mode, cipd_dir.join("lib", "libc++.a"))
+                        f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                     + (["-D{STAGE2_}CMAKE_LINKER={ld}"] if not enable_lld else [])
@@ -1267,8 +1253,7 @@ def RunSteps(
                     name="tensorflow-path", add_output_log=True
                 ),
                 step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "%s"
-                    % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
+                    f"{venv_dir.join('lib', 'python3.8', 'site-packages', 'tensorflow')}"
                 ),
             ).stdout.strip()
             options.extend(
@@ -1320,7 +1305,7 @@ def RunSteps(
                     [
                         # This only applies to the first stage, second stage is invoked by
                         # CMake as a subprocess and will use Ninja's default.
-                        "-j%d" % ninja_jobs,
+                        f"-j{int(ninja_jobs)}",
                         "{stage2_}distribution".format(**arguments),
                     ],
                 )
@@ -1377,7 +1362,7 @@ def RunSteps(
                 with resultdb_context(api, build_dir):
                     api.ninja(
                         "test",
-                        ["-j%d" % api.goma.jobs, "-k0"]
+                        [f"-j{int(api.goma.jobs)}", "-k0"]
                         + [
                             ("{stage2_}check-" + project).format(**arguments)
                             for project in projects
@@ -1387,7 +1372,7 @@ def RunSteps(
     if upload_package and clang_version:
         # The published package has the same name for every platform.
         api.cipd_util.upload_package(
-            "fuchsia/third_party/clang/%s" % target_platform,
+            f"fuchsia/third_party/clang/{target_platform}",
             pkg_dir,
             search_tag={"git_revision": revision},
             repository=repository,
@@ -1437,7 +1422,7 @@ def GenTests(api):
     }
     for os in ("linux", "mac"):
         yield (
-            api.status_check.test("ci_%s_x64" % os)
+            api.status_check.test(f"ci_{os}_x64")
             + api.buildbucket.ci_build(
                 project="fuchsia",
                 bucket="ci",
@@ -1455,7 +1440,7 @@ def GenTests(api):
         )
 
         yield (
-            api.status_check.test("prod_%s_x64" % os)
+            api.status_check.test(f"prod_{os}_x64")
             + api.buildbucket.ci_build(
                 project="fuchsia",
                 bucket="prod",

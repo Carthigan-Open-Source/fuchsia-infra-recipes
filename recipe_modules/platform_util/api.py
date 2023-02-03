@@ -60,7 +60,7 @@ class Platform:
     @property
     def platform(self):
         """Returns the target platform in the <os>-<arch> format."""
-        return "%s-%s" % (self.os, self.arch)
+        return f"{self.os}-{self.arch}"
 
     @property
     def triple(self):

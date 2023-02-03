@@ -58,7 +58,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("existing_package")
         + api.step_data(
-            "cipd.cipd search %s git_revision:%s" % (pkg, revision),
+            f"cipd.cipd search {pkg} git_revision:{revision}",
             api.cipd.example_search(pkg),
         )
         + api.cipd_util.get_platforms(

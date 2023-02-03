@@ -58,25 +58,25 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project:
-        repository = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
+        repository = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
 
     if not host_cpu:
         # TODO(mcgrathr): Native bots are all x64 and api.platform.arch is useless.
         host_cpu = "x64"
     if not host_os:
         host_os = api.platform.name
-    cipd_platform = "%s-%s" % (host_os, GN_CIPD_CPU_MAP.get(host_cpu, host_cpu))
+    cipd_platform = f"{host_os}-{GN_CIPD_CPU_MAP.get(host_cpu, host_cpu)}"
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
             if host_os == "linux":
-                pkgs.add_package("fuchsia/sysroot/%s" % cipd_platform, "latest")
+                pkgs.add_package(f"fuchsia/sysroot/{cipd_platform}", "latest")
             cipd_dir = api.path["start_dir"].join("cipd")
             api.cipd.ensure(cipd_dir, pkgs)
 
-    ninja = [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs]
+    ninja = [cipd_dir.join("ninja"), f"-j{int(api.goma.jobs)}"]
 
     # TODO(phosek): Move this to a named cache so it's shared across builds.
     depot_tools_dir, _ = api.git_checkout(
@@ -157,18 +157,18 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             # Dart target CPU the build is configured for, but wants it in the
             # form `%(target_cpu)s=%(host_sysroot)s`.
             "--target-sysroot="
-            + ",".join("%s=%s" % (cpu, host_sysroot) for cpu in dart_targets),
+            + ",".join(f"{cpu}={host_sysroot}" for cpu in dart_targets),
         ]
 
         api.step(
-            "gn host (%s)" % host_cpu,
-            gn_common + ["--arch=%s" % host_cpu, "--platform-sdk"],
+            f"gn host ({host_cpu})",
+            gn_common + [f"--arch={host_cpu}", "--platform-sdk"],
         )
         for cpu in dart_targets:
             if cpu != host_cpu:
-                api.step("gn %s" % cpu, gn_common + ["--arch=%s" % cpu])
+                api.step(f"gn {cpu}", gn_common + [f"--arch={cpu}"])
         api.step(
-            "build host (%s) SDK" % host_cpu,
+            f"build host ({host_cpu}) SDK",
             ninja
             + [
                 "-C",
@@ -180,7 +180,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         )
         for cpu in dart_targets:
             api.step(
-                "build %s" % cpu,
+                f"build {cpu}",
                 ninja
                 + [
                     "-C",
@@ -191,8 +191,8 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
                 ],
             )
         for cpu in dart_targets:
-            remote_config = "dartk-linux-release-%s" % cpu
-            local_config = "dartk-%s-release-%s" % (host_os, cpu)
+            remote_config = f"dartk-linux-release-{cpu}"
+            local_config = f"dartk-{host_os}-release-{cpu}"
             api.step(
                 "run tests",
                 [
@@ -225,9 +225,9 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
                 cpu = cpu[3:]
             for tool in ["gen_snapshot", "gen_snapshot_product"]:
                 src = exe_dir.join(tool + ("" if is_host else "_fuchsia"))
-                dst_name = "%s.%s-%s" % (tool, host_os if is_host else "fuchsia", cpu)
+                dst_name = f"{tool}.{host_os if is_host else 'fuchsia'}-{cpu}"
                 dst = pkg_dir.join("bin", dst_name)
-                api.file.copy("install %s" % dst_name, src, dst)
+                api.file.copy(f"install {dst_name}", src, dst)
 
     dart_sdk_version = api.file.read_text(
         "read dart-sdk version",

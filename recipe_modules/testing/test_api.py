@@ -108,9 +108,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             test_status = "FAIL" if failure else "PASS"
 
         if base_name is None:
-            base_name = "launch/collect.%d.process results" % iteration
+            base_name = f"launch/collect.{int(iteration)}.process results"
             if shard_name:
-                base_name = "%s.%s" % (base_name, shard_name)
+                base_name = f"{base_name}.{shard_name}"
         summary_step_name = base_name + ".tefmocheck"
         extract_step_name = base_name + ".get extracted files"
         if output_dir_contents is None:
@@ -149,7 +149,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         summary_tests = []
         tests = tests or ["hello", "goodbye"]
         for name in tests:
-            output_file = "/".join([name, "stdio.txt"])
+            output_file = f"{name}/stdio.txt"
             for attempt_index in range(run_count_per_test):
                 summary_test = {
                     "name": name,
@@ -158,10 +158,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                     "is_testing_failure_mode": tefmocheck_failure,
                     "duration_milliseconds": 1000,
                 }
-                summary_test["gn_label"] = "//path/to/%s:%s(//toolchain)" % (
-                    name,
-                    name,
-                )
+                summary_test["gn_label"] = f"//path/to/{name}:{name}(//toolchain)"
                 if attempt_index + 1 < run_count_per_test:
                     summary_test["result"] = "FAIL"
                 summary_tests.append(summary_test)

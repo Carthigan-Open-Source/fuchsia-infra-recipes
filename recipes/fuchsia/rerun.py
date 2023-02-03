@@ -42,8 +42,7 @@ def RunSteps(api, props):
     )
     if not source_build:
         raise api.step.InfraFailure(
-            "Failed to find source_build for builder %s/%s/%s"
-            % (my_build.builder.project, props.source_bucket, props.source_builder)
+            f"Failed to find source_build for builder {my_build.builder.project}/{props.source_bucket}/{props.source_builder}"
         )
 
     rerun_properties = {

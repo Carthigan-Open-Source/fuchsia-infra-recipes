@@ -39,7 +39,7 @@ class Attempt:
         # above) and require either the host or task_ui_link attributes.
         assert self.host or self.task_ui_link
         if not self.task_ui_link:
-            self.task_ui_link = "https://%s/task?id=%s" % (self.host, self.task_id)
+            self.task_ui_link = f"https://{self.host}/task?id={self.task_id}"
         elif not self.host:
             self.host = urlparse(self.task_ui_link).netloc
 
@@ -49,13 +49,11 @@ class Attempt:
 
     @property
     def bot_ui_link(self):
-        return (
-            "https://%s/bot?id=%s" % (self.host, self.bot_id) if self.bot_id else None
-        )
+        return f"https://{self.host}/bot?id={self.bot_id}" if self.bot_id else None
 
     @property
     def name(self):
-        return "attempt %d" % self.index
+        return f"attempt {int(self.index)}"
 
     # TODO(mohrr) add hook for pass/fail beyond swarming task level.
     # In some cases may need to examine task outputs to determine pass/fail.
@@ -191,7 +189,7 @@ class TaskTracker:
         task_ids = []
         for _ in range(number_to_launch):
             attempt_index = len(self._attempts)
-            task_name = "%s (attempt %d)" % (self.name, attempt_index)
+            task_name = f"{self.name} (attempt {int(attempt_index)})"
             with self._api.step.nest(task_name) as presentation:
                 attempt = self._task.launch(priority_boost_amount)
                 attempt.index = attempt_index
@@ -250,15 +248,12 @@ class TaskTracker:
                 error_step.presentation.step_summary_text = str(e)
                 attempt.failure_reason = "exception during result processing"
                 if e.name and e.exc_result:
-                    attempt.failure_reason += ": %s (retcode %d)" % (
-                        # The error name generally contains the name of the
-                        # step that failed. The full step name will already be
-                        # namespaced by task name, so present everything after
-                        # the task name since the failure_reason will only be
-                        # presented in the context of this task.
-                        e.name.split(self.name + ".")[-1],
-                        e.exc_result.retcode,
-                    )
+                    # The error name generally contains the name of the step
+                    # that failed. The full step name will already be namespaced
+                    # by task name, so present everything after the task name
+                    # since the failure_reason will only be presented in the
+                    # context of this task.
+                    attempt.failure_reason += f": {e.name.split(self.name + '.')[-1]} (retcode {e.exc_result.retcode})"
                 trace_lines = self._api.utils.traceback_format_exc().splitlines()
                 attempt.logs["exception"] = trace_lines
                 error_step.presentation.logs["exception"] = trace_lines
@@ -352,7 +347,7 @@ class Task:
           None
         """
         del kwargs  # Unused.
-        name = "%s (%s)" % (attempt.name, "pass" if attempt.success else "fail")
+        name = f"{attempt.name} ({'pass' if attempt.success else 'fail'})"
         task_step_presentation.links[name] = attempt.task_ui_link
         task_step_presentation.links[attempt.bot_id] = attempt.bot_ui_link
 
@@ -385,9 +380,8 @@ class TriggeredTask(Task):
             # higher priorities, so use subtraction here.
             request = request.with_priority(old_priority - priority_boost_amount)
             with self._api.step.nest("increase priority") as pres:
-                pres.step_summary_text = "from %d to %d" % (
-                    old_priority,
-                    request.priority,
+                pres.step_summary_text = (
+                    f"from {int(old_priority)} to {int(request.priority)}"
                 )
 
         metadata = self._api.swarming.trigger("trigger", [request])
@@ -421,9 +415,8 @@ class LedTask(Task):
         self._swarming_pb.priority = new_priority
         if priority_boost_amount != 0:
             with self._api.step.nest("increase priority") as pres:
-                pres.step_summary_text = "from %d to %d" % (
-                    self._original_priority,
-                    new_priority,
+                pres.step_summary_text = (
+                    f"from {int(self._original_priority)} to {int(new_priority)}"
                 )
 
         res = self._led_data.then("launch", "-modernize")
@@ -433,8 +426,7 @@ class LedTask(Task):
             host=host,
             task_id=task_id,
             # Use Milo since this task is running a recipe.
-            task_ui_link="https://luci-milo.appspot.com/swarming/task/%s?server=%s"
-            % (task_id, host),
+            task_ui_link=f"https://luci-milo.appspot.com/swarming/task/{task_id}?server={host}",
         )
 
 
@@ -499,7 +491,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             for task_id in task_ids:
                 assert (
                     task_id not in self._task_ids_seen
-                ), "Duplicate task ID seen: %s" % repr(task_id)
+                ), f"Duplicate task ID seen: {repr(task_id)}"
                 self._task_ids_seen.add(task_id)
 
     def _launch_and_collect(self, tasks, collect_output_dir, summary_presentation):
@@ -535,7 +527,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 count_or_name = task_list[0].name
             else:
                 count_or_name = len(task_list)
-            return "%s %s" % (count_or_name, list_name)
+            return f"{count_or_name} {list_name}"
 
         to_launch = self._get_tasks_to_launch(tasks)
         if to_launch:
@@ -594,9 +586,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 continue
             links = []
             for task, attempt in task_list:
-                name = "%s (%s)" % (task.name, attempt.name)
+                name = f"{task.name} ({attempt.name})"
                 links.append((name, attempt.task_ui_link))
-            with self.m.step.nest("%s tasks" % list_name) as list_step_presentation:
+            with self.m.step.nest(f"{list_name} tasks") as list_step_presentation:
                 list_step_presentation.links.update(links)
 
             summary.append(summary_entry(list_name, [task for task, _ in task_list]))
@@ -606,7 +598,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         links = []
         for task in tasks:
             for attempt in task.get_in_progress_attempts():
-                name = "%s (%s)" % (task.name, attempt.name)
+                name = f"{task.name} ({attempt.name})"
                 links.append((name, attempt.task_ui_link))
         if links:
             with self.m.step.nest("incomplete tasks") as list_step_presentation:
@@ -705,24 +697,24 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         with self.m.step.nest("passes") as step_presentation:
             for task in passed_tasks:
                 task.present(category="passes")
-            step_presentation.step_summary_text = "%d passed" % len(passed_tasks)
+            step_presentation.step_summary_text = f"{len(passed_tasks)} passed"
 
         with self.m.step.nest("flakes") as step_presentation:
             for task in flaked_tasks:
                 task.present(category="flakes")
-            step_presentation.step_summary_text = "%d flaked" % len(flaked_tasks)
+            step_presentation.step_summary_text = f"{len(flaked_tasks)} flaked"
 
         with self.m.step.nest("failures") as step_presentation:
             for task in failed_tasks:
                 task.present(category="failures")
-            step_presentation.step_summary_text = "%d failed" % len(failed_tasks)
+            step_presentation.step_summary_text = f"{len(failed_tasks)} failed"
 
         if incomplete_tasks:
             with self.m.step.nest("incomplete") as step_presentation:
                 for task in incomplete_tasks:
                     task.present(category="incomplete")
-                step_presentation.step_summary_text = "%d incomplete" % len(
-                    incomplete_tasks
+                step_presentation.step_summary_text = (
+                    f"{len(incomplete_tasks)} incomplete"
                 )
 
         if not failed_tasks and not incomplete_tasks:
@@ -739,6 +731,5 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         failed = [x for x in tasks if x.failed]
         if failed:
             raise self.m.step.StepFailure(
-                "%s failed: %s"
-                % (pluralize("task", failed), ", ".join(x.name for x in failed))
+                f"{pluralize('task', failed)} failed: {', '.join(x.name for x in failed)}"
             )

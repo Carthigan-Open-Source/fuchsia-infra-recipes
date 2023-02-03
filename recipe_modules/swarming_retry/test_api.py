@@ -30,8 +30,7 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
         attempt = self._attempt(attempt=attempt, iteration=iteration)
 
         step_name = (
-            "launch/collect.{iteration}.launch.{name} (attempt {attempt})."
-            "trigger".format(iteration=iteration, name=name, attempt=attempt)
+            f"launch/collect.{iteration}.launch.{name} (attempt {attempt}).trigger"
         )
         launch_data = self.m.swarming.trigger(
             task_names=[name], initial_id=int(task_id)
@@ -82,5 +81,5 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
 
     def collect_data(self, results, iteration=0):
         return self.override_step_data(
-            "launch/collect.%d.collect" % iteration, self.m.swarming.collect(results)
+            f"launch/collect.{int(iteration)}.collect", self.m.swarming.collect(results)
         )

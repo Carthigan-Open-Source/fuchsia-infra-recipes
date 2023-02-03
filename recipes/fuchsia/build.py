@@ -301,7 +301,7 @@ def run_build_steps(
                 # TODO(crbug.com/1216363): The cas CLI breaks when it encounters
                 # symlinks that point outside the directory being uploaded.
                 api.file.copytree(
-                    "materialize symlinks for %s" % build_results.bazel_sdk_path,
+                    f"materialize symlinks for {build_results.bazel_sdk_path}",
                     build_results.bazel_sdk_path,
                     upload_dir,
                     # Don't preserve symlinks, replace them with copies of their
@@ -473,19 +473,15 @@ def publish_tree(api, checkout, spec, pkg_name, root_dir, cas_digests):
 
 def parent_build_url(api, parent_id):
     if parent_id.isdigit():
-        return "https://ci.chromium.org/b/%s" % parent_id
-    return "https://ci.chromium.org/swarming/task/%s?server=%s" % (
-        api.swarming.task_id,
-        api.buildbucket.build.infra.swarming.hostname,
-    )
+        return f"https://ci.chromium.org/b/{parent_id}"
+    return f"https://ci.chromium.org/swarming/task/{api.swarming.task_id}?server={api.buildbucket.build.infra.swarming.hostname}"
 
 
 def get_commit_msg(api, bb_input, checkout):
     """Gets the commit message for a gerrit change from source info."""
     gerrit_change = bb_input.gerrit_changes[0]
-    change_remote = "https://%s/%s" % (
-        gerrit_change.host.replace("-review", ""),
-        gerrit_change.project,
+    change_remote = (
+        f"https://{gerrit_change.host.replace('-review', '')}/{gerrit_change.project}"
     )
     project_dir = None
     for repo in checkout.source_info:
@@ -517,8 +513,7 @@ def report_multipliers(api, shards, gerrit_change, build_url):
             "report multiplier shards",
             gerrit_change,
             (
-                "A builder created multiplier shards. Click the following "
-                "link for more details: %s" % build_url
+                f"A builder created multiplier shards. Click the following link for more details: {build_url}"
             ),
         )
 

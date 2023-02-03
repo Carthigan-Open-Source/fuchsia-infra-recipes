@@ -46,7 +46,7 @@ def RunSteps(api, props):
         branches = api.release.get_branches(repo_path=integration_dir, remotes=True)
         if not branches:
             return RawResult(
-                summary_markdown="%s does not have any release branches" % props.remote,
+                summary_markdown=f"{props.remote} does not have any release branches",
                 status=common_pb2.FAILURE,
             )
         # The target API level is always 1 ahead of the latest milestone
@@ -78,9 +78,7 @@ def RunSteps(api, props):
         # do not roll.
         if current_platform_version + 1 != target_platform_version:
             return RawResult(
-                summary_markdown="invalid platform versions: target platform "
-                "version %d is not an increment of the current platform "
-                "version %d" % (target_platform_version, current_platform_version),
+                summary_markdown=f"invalid platform versions: target platform version {target_platform_version} is not an increment of the current platform version {current_platform_version}",
                 status=common_pb2.INFRA_FAILURE,
             )
 

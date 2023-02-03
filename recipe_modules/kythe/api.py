@@ -94,7 +94,7 @@ class KytheApi(recipe_api.RecipeApi):
         errors = info.get("critical_kzip_errors", [])
         if errors:
             raise self.m.step.StepFailure(
-                "kzip validation failed: %s" % self.m.json.dumps(errors)
+                f"kzip validation failed: {self.m.json.dumps(errors)}"
             )
 
     def extract_and_upload(
@@ -141,10 +141,10 @@ class KytheApi(recipe_api.RecipeApi):
         while partitions * partition_size < len(kzips):
             already_merged = partitions * partition_size
             to_be_merged = already_merged + partition_size
-            intermediary_kzip = kzip_dir.join("intermediate_%s.kzip" % partitions)
+            intermediary_kzip = kzip_dir.join(f"intermediate_{partitions}.kzip")
             intermediary_kzips.append(intermediary_kzip)
             self._merge_kzips(
-                "merge next %s kzips (total %s)" % (partition_size, to_be_merged),
+                f"merge next {partition_size} kzips (total {to_be_merged})",
                 kzips[already_merged:to_be_merged],
                 intermediary_kzip,
             )

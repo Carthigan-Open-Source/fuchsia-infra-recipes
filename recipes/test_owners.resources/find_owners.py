@@ -36,7 +36,7 @@ BUG_COMPONENT_REGEX = re.compile(
 def main():
     args = sys.argv[1:]
     if len(args) != 2:
-        print("Usage: %s <input path> <output path>" % sys.argv[0])
+        print(f"Usage: {sys.argv[0]} <input path> <output path>")
         sys.exit(1)
 
     input_path, output_path = args[0], args[1]

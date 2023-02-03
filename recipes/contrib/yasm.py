@@ -88,11 +88,11 @@ def RunSteps(api, props):
         if target_platform.is_win:
             options.extend(
                 [
-                    "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
-                    "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
-                    "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang-cl.exe"),
-                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja.exe"),
-                    "-DCMAKE_SYSROOT=%s" % api.windows_sdk.sdk_dir,
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
+                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja.exe')}",
+                    f"-DCMAKE_SYSROOT={api.windows_sdk.sdk_dir}",
                     "-DCMAKE_MT=mt.exe",
                     "-DCMAKE_RC=rc.exe",
                 ]
@@ -100,14 +100,14 @@ def RunSteps(api, props):
         else:
             options.extend(
                 [
-                    "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-                    "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
-                    "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
-                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
                 ]
             )
         if target_platform.is_linux:
-            options.extend(["-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot")])
+            options.extend([f"-DCMAKE_SYSROOT={cipd_dir.join('sysroot')}"])
         if target_platform.is_mac:
             options.extend(
                 [
@@ -124,8 +124,7 @@ def RunSteps(api, props):
                     ).stdout.strip(),
                 ]
                 + [
-                    "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                    % (mode, cipd_dir.join("lib", "libc++.a"))
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
@@ -170,7 +169,7 @@ def RunSteps(api, props):
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
-            "fuchsia/third_party/yasm/%s" % target_platform,
+            f"fuchsia/third_party/yasm/{target_platform}",
             install_dir,
             search_tag={"git_revision": revision},
         )

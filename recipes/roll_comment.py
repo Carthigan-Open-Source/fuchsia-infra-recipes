@@ -49,7 +49,7 @@ def RunSteps(api, props):
         commit.host and commit.project and commit.id
     ), "recipe must be triggered by a gitiles commit"
 
-    dest_repo = "https://%s/%s" % (commit.host, commit.project)
+    dest_repo = f"https://{commit.host}/{commit.project}"
     dest_log = api.gitiles.log(
         dest_repo, commit.id, limit=1, step_name="get commit message"
     )
@@ -57,19 +57,18 @@ def RunSteps(api, props):
 
     source_repo = api.git.read_commit_footer(commit_msg, ROLLED_REPO_FOOTER)
     if not source_repo:
-        api.step.empty('no "%s" footer in commit message' % ROLLED_REPO_FOOTER)
+        api.step.empty(f'no "{ROLLED_REPO_FOOTER}" footer in commit message')
         return
 
     commit_range = api.git.read_commit_footer(commit_msg, ROLLED_COMMITS_FOOTER)
-    assert commit_range, 'found "%s" footer but no "%s" footer' % (
-        ROLLED_REPO_FOOTER,
-        ROLLED_COMMITS_FOOTER,
-    )
+    assert (
+        commit_range
+    ), f'found "{ROLLED_REPO_FOOTER}" footer but no "{ROLLED_COMMITS_FOOTER}" footer'
 
     source_log = api.gitiles.log(source_repo, commit_range, step_name="log source repo")
 
     gerrit_host = api.gerrit.host_from_remote_url(source_repo)
-    roll_cl_url = "http://go/roll-cl/%s" % commit.id
+    roll_cl_url = f"http://go/roll-cl/{commit.id}"
 
     if props.gerrit_host_allowlist and gerrit_host not in map(
         api.gerrit.normalize_host, props.gerrit_host_allowlist
@@ -98,7 +97,7 @@ def RunSteps(api, props):
                 # gerrit.set_review() because Change-Ids are sometimes copied when
                 # cherry-picking and are less reliable than a change number at uniquely
                 # identifying a CL.
-                skip_reason = "no %s" % CHANGE_ID_FOOTER
+                skip_reason = f"no {CHANGE_ID_FOOTER}"
             elif any(
                 api.git.read_commit_footer(commit_msg, footer)
                 for footer in COPYBARA_FOOTERS
@@ -111,7 +110,7 @@ def RunSteps(api, props):
                 # the footer then either it came from a non-Fuchsia-owned repo
                 # or it didn't go through Gerrit. In either case we shouldn't
                 # try to add a comment.
-                skip_reason = "no %s footer" % REVIEWED_ON_FOOTER
+                skip_reason = f"no {REVIEWED_ON_FOOTER} footer"
             elif urlparse(reviewed_on).netloc != gerrit_host:
                 # If this is a Gerrit commit but it was reviewed on a different host,
                 # skip it. This applies to repos that are mirrors of other
@@ -128,27 +127,25 @@ def RunSteps(api, props):
                         # the history of the merged project.
                         skip_reason = "reviewed on different gerrit project"
                 else:
-                    skip_reason = "invalid %s footer: %r" % (
-                        REVIEWED_ON_FOOTER,
-                        reviewed_on,
+                    skip_reason = (
+                        f"invalid {REVIEWED_ON_FOOTER} footer: {reviewed_on!r}"
                     )
 
             if skip_reason:
-                step = api.step("skipping %s" % revision, None).get_result()
+                step = api.step(f"skipping {revision}", None).get_result()
                 step.presentation.step_text = skip_reason
                 continue
 
             change_number = urlparse(reviewed_on).path.split("/")[-1]
-            assert change_number.isdigit(), "Invalid change number in %s URL: %s" % (
-                REVIEWED_ON_FOOTER,
-                reviewed_on,
-            )
+            assert (
+                change_number.isdigit()
+            ), f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
 
             api.gerrit.set_review(
-                "comment on %s" % revision,
+                f"comment on {revision}",
                 change_number,
                 host=gerrit_host,
-                message="Change has been successfully rolled: %s" % roll_cl_url,
+                message=f"Change has been successfully rolled: {roll_cl_url}",
                 test_data=api.json.test_api.output({}),
                 max_attempts=max_attempts,
             )
@@ -182,7 +179,7 @@ def GenTests(api):
             "B",
             n=6,
             add_change_id=True,
-            extra_footers={REVIEWED_ON_FOOTER: "%s/+/12345" % gerrit_project},
+            extra_footers={REVIEWED_ON_FOOTER: f"{gerrit_project}/+/12345"},
         )
     )
 
@@ -236,11 +233,10 @@ def GenTests(api):
                         "id": "100000a",
                         "message": "\n".join(
                             [
-                                "%s: Iabc" % CHANGE_ID_FOOTER,
+                                f"{CHANGE_ID_FOOTER}: Iabc",
                                 # Malformed Reviewed-on footer (missing "/c/"
                                 # before project name).
-                                "%s: https://foo-review.googlesource.com/foo/+/12345"
-                                % REVIEWED_ON_FOOTER,
+                                f"{REVIEWED_ON_FOOTER}: https://foo-review.googlesource.com/foo/+/12345",
                             ]
                         ),
                     },
@@ -248,11 +244,10 @@ def GenTests(api):
                         "id": "100000b",
                         "message": "\n".join(
                             [
-                                "%s: Ixyz" % CHANGE_ID_FOOTER,
+                                f"{CHANGE_ID_FOOTER}: Ixyz",
                                 # Project name matches `Rolled-Repo`, but Gerrit
                                 # host does not.
-                                "%s: https://wrong-review.googlesource.com/c/bar-project/+/456"
-                                % REVIEWED_ON_FOOTER,
+                                f"{REVIEWED_ON_FOOTER}: https://wrong-review.googlesource.com/c/bar-project/+/456",
                             ]
                         ),
                     },
@@ -260,11 +255,10 @@ def GenTests(api):
                         "id": "100000c",
                         "message": "\n".join(
                             [
-                                "%s: Ilmn" % CHANGE_ID_FOOTER,
+                                f"{CHANGE_ID_FOOTER}: Ilmn",
                                 # Gerrit host matches `Rolled-Repo`, but project
                                 # name does not.
-                                "%s: https://foo-review.googlesource.com/c/wrong-project/+/789"
-                                % REVIEWED_ON_FOOTER,
+                                f"{REVIEWED_ON_FOOTER}: https://foo-review.googlesource.com/c/wrong-project/+/789",
                             ]
                         ),
                     },
@@ -324,8 +318,8 @@ def GenTests(api):
                         "id": "100000a",
                         "message": "\n".join(
                             [
-                                "%s: Iabc" % CHANGE_ID_FOOTER,
-                                "%s: %s/+/12345" % (REVIEWED_ON_FOOTER, gerrit_project),
+                                f"{CHANGE_ID_FOOTER}: Iabc",
+                                f"{REVIEWED_ON_FOOTER}: {gerrit_project}/+/12345",
                             ]
                         ),
                     },
@@ -333,8 +327,8 @@ def GenTests(api):
                         "id": "100000b",
                         "message": "\n".join(
                             [
-                                "%s: Ixyz" % CHANGE_ID_FOOTER,
-                                "%s: %s/+/5678" % (REVIEWED_ON_FOOTER, gerrit_project),
+                                f"{CHANGE_ID_FOOTER}: Ixyz",
+                                f"{REVIEWED_ON_FOOTER}: {gerrit_project}/+/5678",
                             ]
                         ),
                     },

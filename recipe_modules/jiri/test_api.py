@@ -34,9 +34,9 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         # JiriApi.read_manifest_element's signatures.
 
         if not step_name:
-            step_name = "read manifest for %s" % element_name
+            step_name = f"read manifest for {element_name}"
             if nesting:
-                step_name = "%s.%s" % (nesting, step_name)  # pragma: no cover
+                step_name = f"{nesting}.{step_name}"  # pragma: no cover
         step_output = self.m.json.output(test_output)
         return self.step_data(step_name, stdout=step_output)
 
@@ -117,7 +117,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
           has the subdirectory package in one line and the package, platforms and
           version in a second line.
         """
-        test_data = ["@Subdir %s" % package]
+        test_data = [f"@Subdir {package}"]
         if package.endswith("${platform}"):
             prefix = package[0 : package.index("/${platform}")]
             platform_str = "%s/${platform=linux-amd64,mac-amd64} version:2.5.0" % (
@@ -125,7 +125,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
             )
             test_data.append(platform_str)
         else:
-            test_data.append("%s version:2.5.0" % package)
+            test_data.append(f"{package} version:2.5.0")
         data = "\n".join(test_data)
         return self.m.raw_io.output_text(data)
 

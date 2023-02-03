@@ -100,7 +100,7 @@ def main(filename):
             "int": "int32",
             "dict": "google.protobuf.Struct",
             "Dict()": "google.protobuf.Struct",
-        }.get(kind, "FIXME(%s)" % kind)
+        }.get(kind, f"FIXME({kind})")
 
         docstring = kwargs.get("help", "").s
         if docstring and not docstring.endswith("."):
@@ -120,9 +120,9 @@ def main(filename):
             has_truthy_default = True
 
         if has_truthy_default:
+            # pylint: disable=no-member
             print(
-                "WARNING: property %s has default value: %s"
-                % (prop_name, ast.unparse(default))
+                f"WARNING: property {prop_name} has default value: {ast.unparse(default)}"
             )
         fields.append(
             ProtoField(
@@ -138,15 +138,9 @@ def main(filename):
     for field in fields:
         field_lines = []
         if field.docstring:
-            field_lines.append("// %s" % field.docstring)
+            field_lines.append(f"// {field.docstring}")
         field_lines.append(
-            "%s%s %s = %s;"
-            % (
-                "repeated " if field.repeated else "",
-                field.proto_type,
-                field.name,
-                field.num,
-            )
+            f"{'repeated ' if field.repeated else ''}{field.proto_type} {field.name} = {field.num};"
         )
         lines.append("\n".join("  " + l for l in field_lines))
 
@@ -160,7 +154,7 @@ def main(filename):
 
     import_block = ""
     if imports:
-        import_lines = ['import "%s";' % imp for imp in sorted(imports)]
+        import_lines = [f'import "{imp}";' for imp in sorted(imports)]
         import_block = "\n%s\n" % "\n".join(import_lines)
 
     proto_contents = """\
@@ -206,7 +200,7 @@ def update_recipe(tree, filename, recipe_name, contents, props_line):
         import_lineno = item.lineno
 
     lines.insert(
-        import_lineno, "from PB.recipes.fuchsia.%s import InputProperties" % recipe_name
+        import_lineno, f"from PB.recipes.fuchsia.{recipe_name} import InputProperties"
     )
 
     # Remove imports of types needed for declaring dict-style properties.

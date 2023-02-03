@@ -60,8 +60,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             if build_input.gerrit_changes:
                 change = build_input.gerrit_changes[0]
                 if (
-                    "https://%s/%s"
-                    % (change.host.replace("-review", ""), change.project)
+                    f"https://{change.host.replace('-review', '')}/{change.project}"
                     == repo
                 ):
                     return self._checkout_gerrit_change(
@@ -69,10 +68,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     )
             elif build_input.gitiles_commit.project:
                 gitiles_commit = build_input.gitiles_commit
-                if (
-                    "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
-                    == repo
-                ):
+                if f"https://{gitiles_commit.host}/{gitiles_commit.project}" == repo:
                     return self._checkout_gitiles_commit(
                         build_input.gitiles_commit, path=path, **kwargs
                     )
@@ -80,7 +76,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
     def _checkout_gitiles_commit(self, gitiles_commit, path, **kwargs):
         """Checkout a commit specified by a GitilesCommit."""
-        url = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
+        url = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
         return self._checkout(url, path=path, ref=gitiles_commit.id, **kwargs)
 
     def _checkout_gerrit_change(
@@ -89,13 +85,13 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         """Checkout a CL specified by a GerritChange and rebase it onto ref."""
         change_details = self.m.gerrit.change_details(
             name="get change details",
-            change_id="%s~%s" % (gerrit_change.project, gerrit_change.change),
+            change_id=f"{gerrit_change.project}~{gerrit_change.change}",
             host=gerrit_change.host,
             test_data=self.m.json.test_api.output({"branch": "main"}),
         ).json.output
-        base_ref = "refs/heads/%s" % change_details["branch"]
+        base_ref = f"refs/heads/{change_details['branch']}"
         remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
-        with self.m.step.nest("fetch %s" % base_ref):
+        with self.m.step.nest(f"fetch {base_ref}"):
             path, base_revision = self._checkout(
                 remote, path=path, ref=base_ref, **kwargs
             )
@@ -151,7 +147,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
         with self.m.context(cwd=path):
             if self.m.path.exists(path.join(".git")):  # pragma: no cover
-                self.m.git.config_remove_section("remote.%s" % remote, **kwargs)
+                self.m.git.config_remove_section(f"remote.{remote}", **kwargs)
             else:
                 self.m.git.init(**kwargs)
             self.m.git.remote_add(remote or "origin", url)
@@ -171,7 +167,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         objects_path = cache_path.join("objects")
                         if self.m.path.exists(objects_path):  # pragma: no cover
                             self.m.git.config_remove_section(
-                                "remote.%s" % remote, **kwargs
+                                f"remote.{remote}", **kwargs
                             )
                         else:
                             self.m.git.init(bare=True, **kwargs)
@@ -179,7 +175,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         # be downloaded. If the cache is warm the remote may
                         # already exist so we can't use `git remote add`.
                         self.m.git.config(
-                            "remote.%s.url" % remote or "origin",
+                            f"remote.{remote}.url" or "origin",
                             url,
                             step_name="remote set-url",
                             **kwargs,
@@ -215,7 +211,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     info = path.join(".git", "objects", "info")
                     self.m.file.ensure_directory("makedirs object/info", info)
                     self.m.file.write_text(
-                        "alternates", info.join("alternates"), "%s\n" % objects_path
+                        "alternates", info.join("alternates"), f"{objects_path}\n"
                     )
 
             if not ref:

@@ -92,7 +92,7 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
             return  # pragma: no cover
 
         # Decompress file to get all ref docs and handle base folder if exists
-        api.archive.extract("decompress %s" % doc_name, arch_path, out_dir)
+        api.archive.extract(f"decompress {doc_name}", arch_path, out_dir)
         if "base_folder" in doc_params["archive"]:
             output_path = out_dir.join(doc_params["archive"]["base_folder"])
         else:
@@ -101,7 +101,7 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
         for origin_file in doc_params["origin_files"]:
             basename = api.path.basename(origin_file)
             api.file.copy(
-                name="copy %s" % origin_file,
+                name=f"copy {origin_file}",
                 source=build_dir.join(origin_file),
                 dest=out_dir.join(basename),
             )
@@ -112,12 +112,11 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
     )
     # Clear the prior ref docs and move results in.
     api.file.rmtree(
-        name="clear reference-docs/%s/%s" % (branch_name, doc_params["dest_folder"]),
+        name=f"clear reference-docs/{branch_name}/{doc_params['dest_folder']}",
         source=reference_docs_outdir,
     )
     api.file.move(
-        name="move %s to reference-docs/%s/%s"
-        % (doc_name, branch_name, doc_params["dest_folder"]),
+        name=f"move {doc_name} to reference-docs/{branch_name}/{doc_params['dest_folder']}",
         source=output_path,
         dest=reference_docs_outdir,
     )
@@ -125,7 +124,7 @@ def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
         # Add all modified files to git cache.
         api.git.add(add_all=True)
         # Only commit and push if there's a diff, otherwise commit fails.
-        commit_message = "[%s] Update reference docs for %s" % (doc_name, branch_name)
+        commit_message = f"[{doc_name}] Update reference docs for {branch_name}"
         if api.git.diff(
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:

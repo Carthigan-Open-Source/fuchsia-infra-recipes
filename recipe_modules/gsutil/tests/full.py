@@ -57,5 +57,5 @@ def GenTests(api):
         api.buildbucket_util.test("retry_on_failure")
         # Cover the windows-specific codepath.
         + api.platform.name("win")
-        + api.step_data("upload cp_subpath to %s" % BUCKET, retcode=1)
+        + api.step_data(f"upload cp_subpath to {BUCKET}", retcode=1)
     )

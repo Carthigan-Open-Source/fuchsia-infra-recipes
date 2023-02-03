@@ -56,16 +56,16 @@ def RunSteps(
     api.file.write_text("write toolchain config timestamp file", seq_file, timestamp)
 
     api.gsutil.upload(
-        bucket="%s-toolchain-config" % project,
+        bucket=f"{project}-toolchain-config",
         src=seq_file,
-        dst="%s/seq" % root,
+        dst=f"{root}/seq",
         recursive=False,
         multithreaded=True,
     )
 
 
 def generate_time_stamp(api):
-    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
+    return f"{api.time.utcnow():%Y%m%d_%H%M%S}"
 
 
 def GenTests(api):

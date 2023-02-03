@@ -55,7 +55,7 @@ def RunSteps(api, props):
 
         for goos, goarch in GO_OS_ARCH:
             with api.context(env={"GOOS": goos, "GOARCH": goarch}):
-                platform = "%s-%s" % (goos.replace("darwin", "mac"), goarch)
+                platform = f"{goos.replace('darwin', 'mac')}-{goarch}"
 
                 with api.step.nest(platform):
                     args = [
@@ -68,10 +68,8 @@ def RunSteps(api, props):
                         build_time = api.time.utcnow().isoformat()
                         ldflags = " ".join(
                             [
-                                '-X "go.fuchsia.dev/jiri/version.GitCommit=%s"'
-                                % revision,
-                                '-X "go.fuchsia.dev/jiri/version.BuildTime=%s"'
-                                % build_time,
+                                f'-X "go.fuchsia.dev/jiri/version.GitCommit={revision}"',
+                                f'-X "go.fuchsia.dev/jiri/version.BuildTime={build_time}"',
                             ]
                         )
                         args.extend(["-ldflags", ldflags])
@@ -82,7 +80,7 @@ def RunSteps(api, props):
                     api.go(*args)
 
                     api.cipd_util.upload_package(
-                        "fuchsia/tools/jiri/%s" % platform,
+                        f"fuchsia/tools/jiri/{platform}",
                         staging_dir,
                         pkg_paths=[staging_dir.join("jiri")],
                         search_tag={"git_revision": revision},
@@ -93,7 +91,7 @@ def RunSteps(api, props):
                         api.gsutil.upload(
                             "fuchsia-build",
                             staging_dir.join("jiri"),
-                            api.gsutil.join("jiri", "%s-%s" % (goos, goarch), revision),
+                            api.gsutil.join("jiri", f"{goos}-{goarch}", revision),
                             unauthenticated_url=True,
                             ok_ret=(0, 1),
                         )

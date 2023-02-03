@@ -185,7 +185,7 @@ def RunSteps(
                     domain,
                     project,
                     cmd,
-                    "Dockerfile.%s" % cmd,
+                    f"Dockerfile.{cmd}",
                     image_stamp,
                     dry_run,
                 )
@@ -196,10 +196,10 @@ def build_server_image(api, domain, project, cmd, dockerfile, image_stamp, dry_r
     api.docker.build(
         dockerfile=dockerfile,
         tags=[server_url, server_url + ":" + image_stamp],
-        build_args=["app=%s" % cmd, "cmd=%s" % cmd.replace("-", "_")],
+        build_args=[f"app={cmd}", f"cmd={cmd.replace('-', '_')}"],
     )
     if not dry_run:
-        api.docker("push", server_url, step_name="push %s" % server_url)
+        api.docker("push", server_url, step_name=f"push {server_url}")
         api.docker(
             "push",
             server_url + ":" + image_stamp,

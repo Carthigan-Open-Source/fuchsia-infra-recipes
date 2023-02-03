@@ -42,18 +42,13 @@ def submit_eligible(api, gerrit_host, dry_run, submission_builder):
     # For now, handle submission sequentially to avoid races. This could be
     # parallelized across branches in the future.
     for change in changes:
-        with api.step.nest("submit change %s" % change["_number"]):
+        with api.step.nest(f"submit change {change['_number']}"):
             cherry_pick_properties = CherryPickProperties(
                 changes=[
                     CherryPickProperties.ChangeInfo(
                         revision=change["current_revision"],
                         change_id=str(change["_number"]),
-                        change_url="https://%s/c/%s/+/%s"
-                        % (
-                            gerrit_host,
-                            change["project"],
-                            change["_number"],
-                        ),
+                        change_url=f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}",
                     ),
                 ],
                 target_project=change["project"],

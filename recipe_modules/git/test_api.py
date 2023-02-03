@@ -8,14 +8,12 @@ from recipe_engine import recipe_test_api
 class GitTestApi(recipe_test_api.RecipeTestApi):
     def branch(self, step_name, branches, remotes=False):
         test_data = "\n".join(
-            ["  %s%s" % ("origin/" if remotes else "", b) for b in branches]
+            [f"  {'origin/' if remotes else ''}{b}" for b in branches]
         )
         return self.step_data(step_name, stdout=self.m.raw_io.output_text(test_data))
 
     def get_all_remote_branch_heads(self, step_name, heads):
-        stdout = "\n".join(
-            "{}\t{}".format(revision, name) for name, revision in heads.items()
-        )
+        stdout = "\n".join(f"{revision}\t{name}" for name, revision in heads.items())
         return self.step_data(step_name, stdout=self.m.raw_io.output_text(stdout))
 
     def get_remote_branch_head(self, step_name, revision):
@@ -24,7 +22,7 @@ class GitTestApi(recipe_test_api.RecipeTestApi):
     def get_changed_files(self, step_name, files):
         return self.step_data(
             step_name,
-            stdout=self.m.raw_io.output_text("".join("{}\0".format(f) for f in files)),
+            stdout=self.m.raw_io.output_text("".join(f"{f}\x00" for f in files)),
         )
 
     def rev_parse(self, step_name, revision):

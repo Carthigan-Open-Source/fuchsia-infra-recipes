@@ -38,12 +38,9 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     @property
     def build_url(self):
         if self.m.led.launched_by_led:
-            return "https://ci.chromium.org/swarming/task/%s?server=%s" % (
-                self.m.swarming.task_id,
-                self.m.buildbucket.build.infra.swarming.hostname,
-            )
+            return f"https://ci.chromium.org/swarming/task/{self.m.swarming.task_id}?server={self.m.buildbucket.build.infra.swarming.hostname}"
         else:
-            return "https://ci.chromium.org/b/%d" % self.m.buildbucket.build.id
+            return f"https://ci.chromium.org/b/{int(self.m.buildbucket.build.id)}"
 
     @functools.cached_property
     def triggering_ref(self):
@@ -62,11 +59,11 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                 change = bb_input.gerrit_changes[0]
                 branch = self.m.gerrit.change_details(
                     name="get change details",
-                    change_id="%s~%s" % (change.project, change.change),
+                    change_id=f"{change.project}~{change.change}",
                     host=change.host,
                     test_data=self.m.json.test_api.output({"branch": "main"}),
                 ).json.output["branch"]
-                ref = "refs/heads/%s" % branch
+                ref = f"refs/heads/{branch}"
             elif bb_input.gitiles_commit.ref:
                 ref = bb_input.gitiles_commit.ref
             else:
@@ -92,7 +89,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
     def full_builder_name(self, builder=None):
         builder = builder or self.m.buildbucket.build.builder
-        return "/".join((builder.project, builder.bucket, builder.builder))
+        return f"{builder.project}/{builder.bucket}/{builder.builder}"
 
     def build_status(self, exc):
         """Get corresponding build status for an exception."""
@@ -212,7 +209,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
     def _summary_section(self, build, truncate_length):
         url = self.m.buildbucket.build_url(build_id=build.id)
-        failure_header = "[%s](%s)" % (build.builder.builder, url)
+        failure_header = f"[{build.builder.builder}]({url})"
         if build.status == common_pb2.INFRA_FAILURE:
             failure_header += " (infra failure)"
 
@@ -227,7 +224,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         # useful information.
         if truncate_length < 75 or not summary:
             return failure_header
-        return failure_header + ":\n\n%s" % summary
+        return failure_header + f":\n\n{summary}"
 
     def summary_message(
         self,
@@ -283,10 +280,10 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         # that whitespace is respected; otherwise it would be ignored
         # by Milo's markdown renderer.
         if escape_markdown:
-            final_summary = "```\n%s\n```" % final_summary
+            final_summary = f"```\n{final_summary}\n```"
 
         return final_summary + (
-            "\n\n%s" % truncation_message if truncation_message else ""
+            f"\n\n{truncation_message}" if truncation_message else ""
         )
 
 

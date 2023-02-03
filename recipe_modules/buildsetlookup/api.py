@@ -49,7 +49,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
         with self.m.step.nest(step_name):
             for attempt in range(retries + 1):
                 step = self.m.step(
-                    "attempt %d" % attempt,
+                    f"attempt {int(attempt)}",
                     step_args,
                     stdout=self.m.raw_io.output_text(leak_to=leak_to),
                     ok_ret=(0, 1),
@@ -61,8 +61,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                     else:
                         step.presentation.status = self.m.step.EXCEPTION
                         raise self.m.step.InfraFailure(
-                            "could not find build for %s, buildset %s"
-                            % (builder, buildset),
+                            f"could not find build for {builder}, buildset {buildset}",
                         )
                 return step.stdout
 

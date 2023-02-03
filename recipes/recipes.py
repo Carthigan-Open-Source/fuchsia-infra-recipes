@@ -78,7 +78,7 @@ def run_check_deps(api, recipes_path):
     bad_files = step.json.output
     summary = (
         "Files with malformatted DEPS (run ./scripts/cleanup_deps.py to fix):\n\n"
-        + "\n".join(["- `%s`" % path for path in bad_files])
+        + "\n".join([f"- `{path}`" for path in bad_files])
     )
     raise api.step.StepFailure(summary)
 

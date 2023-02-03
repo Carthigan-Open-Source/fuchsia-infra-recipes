@@ -119,9 +119,7 @@ def main():
         .get("enable_snapshot")
     ):
         sys.exit(
-            "Build %s does not have memory profiling enabled. See "
-            "https://chromium.googlesource.com/infra/luci/recipes-py/+/HEAD/doc/"
-            "user_guide.md#memory-leak" % build_url
+            f"Build {build_url} does not have memory profiling enabled. See https://chromium.googlesource.com/infra/luci/recipes-py/+/HEAD/doc/user_guide.md#memory-leak"
         )
 
     step_infos = []

@@ -26,11 +26,9 @@ def int_match(pattern):
 
     def validator(_, attribute, value):
         match = regex.match(str(value))
-        assert match, "%r value %r does not match regex %r" % (
-            attribute.name,
-            value,
-            pattern,
-        )
+        assert (
+            match
+        ), f"{attribute.name!r} value {value!r} does not match regex {pattern!r}"
 
     return validator
 
@@ -77,18 +75,19 @@ class ReleaseVersion:
 
         Default values can be overridden to restrict regexp matching.
         """
+        # pylint: disable=anomalous-backslash-in-string
         return cls._TEMPLATE.replace(".", "\.").format(
-            major="(?P<major>%s)" % major,
-            date="(?P<date>%s)" % date,
-            release="(?P<release>%s)" % release,
-            candidate="(?P<candidate>%s)" % candidate,
+            major=f"(?P<major>{major})",
+            date=f"(?P<date>{date})",
+            release=f"(?P<release>{release})",
+            candidate=f"(?P<candidate>{candidate})",
         )
 
     @classmethod
     def from_string(cls, string):
         """Create a release version from a string."""
         match = re.search(cls.get_regexp(), string)
-        assert match, "%s is not a valid release version" % string
+        assert match, f"{string} is not a valid release version"
         return cls(
             major=match.group("major"),
             date=match.group("date"),
@@ -153,7 +152,7 @@ class ReleaseApi(recipe_api.RecipeApi):
             the root.
         """
         self.m.file.write_text(
-            "write major number", repo_path.join("MILESTONE"), "%d\n" % number
+            "write major number", repo_path.join("MILESTONE"), f"{int(number)}\n"
         )
 
     def get_current_release_version(self, repo_path):
@@ -255,7 +254,7 @@ class ReleaseApi(recipe_api.RecipeApi):
         """
         with self.m.context(cwd=repo_path):
             tags = self.m.git(
-                "get release versions on %s" % ref,
+                f"get release versions on {ref}",
                 "--no-pager",
                 "tag",
                 "--merged",
@@ -286,7 +285,7 @@ class ReleaseApi(recipe_api.RecipeApi):
             )
             for builder in builders:
                 build_id = self.m.buildsetlookup(
-                    step_name="lookup %s" % builder,
+                    step_name=f"lookup {builder}",
                     builder=builder,
                     buildset=buildset,
                     # We want to show links to builds as soon as they exist. Any
@@ -400,7 +399,4 @@ class ReleaseApi(recipe_api.RecipeApi):
         presentation.properties["release_revision"] = release_revision
         presentation.links[
             "release_version"
-        ] = "{remote}/+log/{release_version}".format(
-            remote=remote,
-            release_version=release_version.tag_name,
-        )
+        ] = f"{remote}/+log/{release_version.tag_name}"

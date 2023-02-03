@@ -117,11 +117,11 @@ def check_gn_formatting(api, checkout, gn_tool):
                 if format_step.retcode == 2:
                     format_step.presentation.status = api.step.FAILURE
                     unformatted_files = format_step.stdout.strip("\n").split("\n")
-                    header = "%s not formatted: \n" % pluralize(
-                        "file", len(unformatted_files)
+                    header = (
+                        f"{pluralize('file', len(unformatted_files))} not formatted: \n"
                     )
                     error_lines = [header] + [
-                        "- %s" % api.path.relpath(f, checkout.root_dir)
+                        f"- {api.path.relpath(f, checkout.root_dir)}"
                         for f in unformatted_files
                     ]
                     raise api.step.StepFailure(

@@ -21,7 +21,7 @@ class KubectlApi(recipe_api.RecipeApi):
         kwargs: arguments passed down to api.step module.
         """
         cmd = [self._kubectl_executable]
-        step_name = kwargs.pop("step_name", "kubectl %s" % args[0])
+        step_name = kwargs.pop("step_name", f"kubectl {args[0]}")
         return self.m.step(step_name, cmd + list(args), **kwargs)
 
     @property

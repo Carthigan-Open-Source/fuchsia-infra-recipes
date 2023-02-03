@@ -24,11 +24,11 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
     ):
         commits = []
         for i in range(n):
-            commit = "fake %s hash %d" % (s, i)
-            name = "Fake %s" % (s)
-            email = committer_email or "fake_%s@fake_%i.email.com" % (s, i)
+            commit = f"fake {s} hash {int(i)}"
+            name = f"Fake {s}"
+            email = committer_email or f"fake_{s}@fake_{int(i)}.email.com"
 
-            message_lines = ["fake %s msg %d" % (s, i)]
+            message_lines = [f"fake {s} msg {int(i)}"]
 
             footers = {}
             if extra_footers:
@@ -37,10 +37,10 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
                 # Using commit from above as Change-Id, but removing whitespace
                 # and possibly future punctuation.
                 alphanumeric_only_commit = re.sub(r"\W+", "", commit)
-                footers["Change-Id"] = "I%s" % alphanumeric_only_commit
+                footers["Change-Id"] = f"I{alphanumeric_only_commit}"
 
             for key, value in sorted(footers.items()):
-                message_lines.append("%s: %s" % (key, value))
+                message_lines.append(f"{key}: {value}")
 
             commits.append(
                 {
@@ -67,7 +67,7 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
                             "new_mode": 33188,
                             "new_path": f,
                         }
-                        for f in ["%s.py" % (chr(i + ord("a")))]
+                        for f in [f"{chr(i + ord('a'))}.py"]
                     ],
                 }
             )

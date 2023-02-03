@@ -67,7 +67,7 @@ def RunSteps(api, repo, dry_run):
                     "packer",
                     "validate",
                     "-var",
-                    "revision={}".format(revision),
+                    f"revision={revision}",
                     template_path,
                 ],
             )
@@ -94,12 +94,12 @@ def _do_packer_builder(api, revision, dry_run, template_path):
                 "packer",
                 "build",
                 "-var",
-                "revision={}".format(revision),
+                f"revision={revision}",
                 "-var",
-                "dry_run={}".format(str(dry_run).lower()),
+                f"dry_run={str(dry_run).lower()}",
                 "-var",
                 "use_internal_ip=true",
-                "-only={}".format(build),
+                f"-only={build}",
                 template_path,
             ],
             stdout=api.raw_io.output_text(),
@@ -125,9 +125,7 @@ def _do_packer_builder(api, revision, dry_run, template_path):
             return True
         if result.presentation.status == api.step.FAILURE:
             failures_regex = re.compile(
-                "(\s*ID:\s(.*?\n).*?Result:\sFalse\n.*?Changes:.*?)\n\s*{}:\s-{{10}}".format(
-                    build
-                ),
+                f"(\\s*ID:\\s(.*?\n).*?Result:\\sFalse\n.*?Changes:.*?)\n\\s*{build}:\\s-{{10}}",
                 re.DOTALL | re.MULTILINE,
             )
             for f in re.findall(failures_regex, output):

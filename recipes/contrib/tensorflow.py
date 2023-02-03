@@ -36,14 +36,14 @@ def RunSteps(api, version):
                 PLATFORMS_TO_TARGETS[platform], version, extension
             )
             pkg_file = api.path["start_dir"].join(
-                "libtensorflow-%s.%s" % (platform, extension)
+                f"libtensorflow-{platform}.{extension}"
             )
             api.url.get_file(pkg_url, pkg_file, step_name="fetch libtensorflow")
-            pkg_dir = api.path["start_dir"].join("libtensorflow-%s" % platform)
+            pkg_dir = api.path["start_dir"].join(f"libtensorflow-{platform}")
             api.archive.extract("extract libtensorflow", pkg_file, pkg_dir)
 
             api.cipd_util.upload_package(
-                "fuchsia/third_party/libtensorflow/%s" % platform,
+                f"fuchsia/third_party/libtensorflow/{platform}",
                 pkg_dir,
                 search_tag={"version": version},
             )

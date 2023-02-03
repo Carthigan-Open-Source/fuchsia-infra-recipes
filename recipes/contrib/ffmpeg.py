@@ -48,7 +48,7 @@ def RunSteps(api, props):
         with api.step.nest(build.target):
             # Create a unique namespace per-build since we may build and upload
             # more than once.
-            api.artifacts.namespace = "%s_%d" % (api.buildbucket_util.id, idx)
+            api.artifacts.namespace = f"{api.buildbucket_util.id}_{int(idx)}"
             build_results = api.build.with_options(
                 checkout=checkout,
                 fint_params_path=build.fint_params_path,
@@ -60,7 +60,7 @@ def RunSteps(api, props):
 
             with api.context(infra_steps=True):
                 shared_build_dir = build_results.build_dir.join(
-                    "%s-novariant-shared" % build.target
+                    f"{build.target}-novariant-shared"
                 )
                 lib_dir = pkg_dir.join(build.profile, build.target, "lib")
                 api.file.ensure_directory("create lib dir", lib_dir)
@@ -84,7 +84,7 @@ def RunSteps(api, props):
                     prebuilt_variants.add(variant)
                     with api.step.nest(variant):
                         shared_variant_build_dir = build_results.build_dir.join(
-                            "%s-%s-shared" % (build.target, variant)
+                            f"{build.target}-{variant}-shared"
                         )
                         lib_variant_dir = lib_dir.join(variant)
                         api.file.ensure_directory("create lib dir", lib_variant_dir)

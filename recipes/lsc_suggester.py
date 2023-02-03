@@ -39,7 +39,7 @@ def RunSteps(api, props):
         # Only comment on the change if it has not been commented on before
         # regardless of patchset. change["messages"] contains messages from all
         # patchsets.
-        assert "messages" in change, "change %s must have a `messages` key" % change
+        assert "messages" in change, f"change {change} must have a `messages` key"
         has_fx_lsc_tag = any(
             message.get("tag") == FX_LSC_TAG for message in change["messages"]
         )
@@ -52,10 +52,10 @@ def RunSteps(api, props):
         )
 
         comment = None
-        step_name = "add fx lsc message to %d" % change["_number"]
+        step_name = f"add fx lsc message to {int(change['_number'])}"
         if author_is_akbiggs:
             comment = {"message": FX_LSC_COMMENT, "unresolved": True}
-            step_name = "add fx lsc message V2 to %d" % change["_number"]
+            step_name = f"add fx lsc message V2 to {int(change['_number'])}"
 
         if not has_fx_lsc_tag:
             api.gerrit.set_review(

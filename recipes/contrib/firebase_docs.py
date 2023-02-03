@@ -116,7 +116,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     project = api.file.read_json("read project.json", build_dir.join("project.json"))
 
     for target in ["lib", "bin"]:
-        hash_input = "src/target:%s" % target
+        hash_input = f"src/target:{target}"
         hsh = hashlib.sha1(hash_input.encode()).hexdigest()
         cargo_path = build_dir.join("cargo", hsh, "Cargo.toml")
         api.path.mock_add_paths(cargo_path)
@@ -150,7 +150,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
                 }
             ):
                 api.step(
-                    "rustdoc %s" % target,
+                    f"rustdoc {target}",
                     [
                         checkout_root.join(
                             "tools", "devshell", "contrib", "lib", "rust", "rustdoc.py"

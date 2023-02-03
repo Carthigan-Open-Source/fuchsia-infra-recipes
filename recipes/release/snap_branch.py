@@ -98,8 +98,7 @@ def RunSteps(api, props):
         )
         if not branch_revision:
             return RawResult(
-                summary_markdown="target branch %s does not exist"
-                % props.target_branch,
+                summary_markdown=f"target branch {props.target_branch} does not exist",
                 status=common_pb2.FAILURE,
             )
 
@@ -121,8 +120,7 @@ def RunSteps(api, props):
                 )
         if revision == branch_revision:
             return RawResult(
-                summary_markdown="resolved snap revision %s is already current "
-                "revision on %s" % (revision, props.target_branch),
+                summary_markdown=f"resolved snap revision {revision} is already current revision on {props.target_branch}",
                 status=common_pb2.FAILURE,
             )
 
@@ -153,7 +151,7 @@ def RunSteps(api, props):
                         ref=revision, repo_path=integration_root
                     )
                     branch_version = api.release.ref_to_release_version(
-                        ref="origin/%s" % props.target_branch,
+                        ref=f"origin/{props.target_branch}",
                         repo_path=integration_root,
                     )
                 # Ensure the target revision is a previous candidate version of
@@ -178,7 +176,7 @@ def RunSteps(api, props):
                 # Resolve the new release version, which is the next candidate
                 # version on the branch.
                 release_version = api.release.get_next_candidate_version(
-                    ref="origin/%s" % props.target_branch,
+                    ref=f"origin/{props.target_branch}",
                     add_track=props.add_track,
                     repo_path=integration_root,
                 )
@@ -197,7 +195,7 @@ def RunSteps(api, props):
                 # Look at origin, since target branch will not have a local copy
                 # at this point.
                 release_version = api.release.get_next_release_version(
-                    ref="origin/%s" % props.target_branch,
+                    ref=f"origin/{props.target_branch}",
                     date=api.time.utcnow().date().strftime("%Y%m%d"),
                     repo_path=integration_root,
                 )
@@ -237,7 +235,7 @@ def RunSteps(api, props):
             repo_path=integration_root,
         )
         if source_version:
-            snap_message = "%s (equal to %s)" % (snap_message, source_version)
+            snap_message = f"{snap_message} (equal to {source_version})"
         # Snap to target revision.
         api.git.snap_branch(
             snap_ref=revision,
@@ -259,7 +257,7 @@ def RunSteps(api, props):
             with api.context(cwd=petal_path):
                 api.git.push(
                     step_name="push commit",
-                    refs="HEAD:refs/heads/%s" % props.target_branch,
+                    refs=f"HEAD:refs/heads/{props.target_branch}",
                     dryrun=props.dryrun,
                 )
 
@@ -277,8 +275,8 @@ def RunSteps(api, props):
         api.git.push(
             step_name="push release",
             refs=[
-                "HEAD:refs/heads/%s" % props.target_branch,
-                "refs/tags/%s" % release_version.tag_name,
+                f"HEAD:refs/heads/{props.target_branch}",
+                f"refs/tags/{release_version.tag_name}",
             ],
             atomic=True,
             dryrun=props.dryrun,
@@ -337,7 +335,7 @@ def snap_petals(
             continue
         petal_remote = api.sso.sso_to_https(petal["remote"])
         petal_branch_revision = api.git.get_remote_branch_head(
-            step_name="get %s branch HEAD" % petal["name"],
+            step_name=f"get {petal['name']} branch HEAD",
             url=petal_remote,
             branch=target_branch,
         )
@@ -349,7 +347,7 @@ def snap_petals(
             )
             # Snap to target petal revision.
             api.git.snap_branch(
-                step_name="snap %s" % petal["name"],
+                step_name=f"snap {petal['name']}",
                 snap_ref=petal["revision"],
                 branch=target_branch,
                 message=snap_message,

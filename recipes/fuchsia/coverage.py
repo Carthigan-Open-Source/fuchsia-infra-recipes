@@ -94,13 +94,13 @@ def _download_artifact(api, artifact_name, bid, errors):
     try:
         local_path = api.path.mkstemp()
         api.artifacts.download(
-            "get %s" % artifact_name,
+            f"get {artifact_name}",
             artifact_name,
             local_path,
         )
     except Exception:
         local_path = None
-        errors.append("%s not found from build %s" % (artifact_name, bid))
+        errors.append(f"{artifact_name} not found from build {bid}")
     return local_path
 
 
@@ -155,15 +155,15 @@ def upload_incremental(api, test_coverage, build_dir):
     cmd = [
         tool_path,
         "--env=prod",
-        "--host=%s" % change.host,
-        "--project=%s" % change.project,
-        "--change_id=%s" % change.change,
-        "--patchset=%d" % change.patchset,
-        "--uploader_name=%s" % api.buildbucket.build.builder.builder,
-        "--uploader_id=%s" % api.buildbucket_util.id,
+        f"--host={change.host}",
+        f"--project={change.project}",
+        f"--change_id={change.change}",
+        f"--patchset={int(change.patchset)}",
+        f"--uploader_name={api.buildbucket.build.builder.builder}",
+        f"--uploader_id={api.buildbucket_util.id}",
         "--format=LLVM",
-        "--coverage_file=%s" % test_coverage,
-        "--insert_dir_prefix=%s" % build_dir,
+        f"--coverage_file={test_coverage}",
+        f"--insert_dir_prefix={build_dir}",
     ]
     api.step("upload to incremental coverage service", cmd)
 
@@ -180,20 +180,20 @@ def upload_absolute(
     cmd = [
         tool_path,
         "--absolute_coverage_service_env=prod",
-        "--host=%s" % absolute_coverage_args.host,
-        "--project=%s" % absolute_coverage_args.project,
-        "--ref=%s" % gitiles_commit.ref,
-        "--uploader_name=%s" % api.buildbucket.build.builder.builder,
-        "--uploader_id=%s" % api.buildbucket_util.id,
-        "--llvm_json_file=%s" % test_coverage,
-        "--insert_path_prefix=%s" % build_dir,
-        "--requests_log=%s" % requests_log,
+        f"--host={absolute_coverage_args.host}",
+        f"--project={absolute_coverage_args.project}",
+        f"--ref={gitiles_commit.ref}",
+        f"--uploader_name={api.buildbucket.build.builder.builder}",
+        f"--uploader_id={api.buildbucket_util.id}",
+        f"--llvm_json_file={test_coverage}",
+        f"--insert_path_prefix={build_dir}",
+        f"--requests_log={requests_log}",
         "--timeout=5m",
     ]
 
     api.step(
-        "upload to absolute coverage service for %s" % gitiles_commit.id,
-        cmd + ["--commit_id=%s" % gitiles_commit.id],
+        f"upload to absolute coverage service for {gitiles_commit.id}",
+        cmd + [f"--commit_id={gitiles_commit.id}"],
     )
 
 
@@ -230,7 +230,7 @@ def process_coverage(
     for version, tool in llvm_profdata.items():
         covargs_inputs_tree.register_link(
             target=tool,
-            linkname=covargs_inputs_tree.root.join("llvm-profdata-%s" % version),
+            linkname=covargs_inputs_tree.root.join(f"llvm-profdata-{version}"),
         )
 
     cmd = [
@@ -247,9 +247,9 @@ def process_coverage(
         "-output-dir",
         output_dir,
         "-llvm-profdata",
-        "%s=%s" % (llvm_profdata[RUST_TYPE], RUST_TYPE),
+        f"{llvm_profdata[RUST_TYPE]}={RUST_TYPE}",
         "-llvm-profdata",
-        "%s=%s" % (llvm_profdata[CLANG_TYPE], CLANG_TYPE),
+        f"{llvm_profdata[CLANG_TYPE]}={CLANG_TYPE}",
         "-llvm-profdata",
         llvm_profdata[CLANG_TYPE],
         "-llvm-cov",
@@ -267,7 +267,7 @@ def process_coverage(
         # checkout root are prepended with `../..` and need to be mapped to the
         # checkout root.
         "-path-equivalence",
-        "../..,%s" % checkout_root,
+        f"../..,{checkout_root}",
         "-base",
         checkout_root,
         "-compilation-dir",
@@ -276,7 +276,7 @@ def process_coverage(
 
     for version_type, summaries in summary_files.items():
         for summary in summaries:
-            cmd.extend(["-summary", "%s=%s" % (summary, version_type)])
+            cmd.extend(["-summary", f"{summary}={version_type}"])
     for instrumentation_file in instrumentation_files:
         cmd.extend(["-src-file", instrumentation_file])
 
@@ -363,9 +363,9 @@ def process_coverage(
             for j, chunk in enumerate(split_data):
                 new_data["data"] = []
                 new_data["data"].append({"files": chunk})
-                tmp = api.path.join(temp_dir, "%d_%d_%s" % (i, j, COVERAGE_DATA_JSON))
+                tmp = api.path.join(temp_dir, f"{int(i)}_{int(j)}_{COVERAGE_DATA_JSON}")
                 api.file.write_json(
-                    "write %s" % api.path.basename(tmp),
+                    f"write {api.path.basename(tmp)}",
                     tmp,
                     new_data,
                     include_log=False,
@@ -373,7 +373,7 @@ def process_coverage(
                 split_files.append(tmp)
 
         for i, coverage_file in enumerate(split_files):
-            requests_log = api.path.join(requests_logs_dir, "%d_requests_log" % i)
+            requests_log = api.path.join(requests_logs_dir, f"{int(i)}_requests_log")
             api.utils.retry(
                 functools.partial(
                     upload_absolute,
@@ -390,7 +390,7 @@ def process_coverage(
 
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
-    dst = "builds/%s/coverage" % api.buildbucket_util.id
+    dst = f"builds/{api.buildbucket_util.id}/coverage"
     try:
         # For CTF coverage, upload the test coverage.json to our GCS bucket to
         # be available for postprocessing. Also upload the source list to see
@@ -466,8 +466,7 @@ def process_coverage(
             )
         if malformed_test_labels or unexpected_valid_tests:
             raise api.step.StepFailure(
-                "unexpected malformed tests: %r\nunexpected valid tests: %r"
-                % (list(malformed_test_labels), list(unexpected_valid_tests))
+                f"unexpected malformed tests: {list(malformed_test_labels)!r}\nunexpected valid tests: {list(unexpected_valid_tests)!r}"
             )
 
 
@@ -478,7 +477,7 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
     gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
     change_details = api.gerrit.change_details(
         name="get change details",
-        change_id="%s~%s" % (gerrit_change.project, gerrit_change.change),
+        change_id=f"{gerrit_change.project}~{gerrit_change.change}",
         host=gerrit_change.host,
         query_params=["ALL_REVISIONS", "ALL_FILES"],
         test_data=api.json.test_api.output(
@@ -696,7 +695,7 @@ def RunSteps(api, props):
         for result in results:
             if not result.success:
                 continue
-            with api.step.nest("process result for %s" % result.name):
+            with api.step.nest(f"process result for {result.name}"):
                 results_dir = api.testing.extract_test_results(
                     step_name="extract",
                     task_result=result,
@@ -707,7 +706,7 @@ def RunSteps(api, props):
                 covargs_inputs_tree.register_link(
                     target=results_dir,
                     linkname=covargs_inputs_tree.root.join(
-                        "%s-%s" % (build.builder.builder, result.name)
+                        f"{build.builder.builder}-{result.name}"
                     ),
                 )
 
@@ -903,8 +902,8 @@ def GenTests(api):
             launch_step="launch builders",
             collect_step="collect builds",
         )
-        + api.step_data("get %s" % FIDL_API_MAPPING_LIST, retcode=1)
-        + api.step_data("get %s" % PLASA_LIST, retcode=1)
+        + api.step_data(f"get {FIDL_API_MAPPING_LIST}", retcode=1)
+        + api.step_data(f"get {PLASA_LIST}", retcode=1)
     )
 
     yield (

@@ -131,7 +131,7 @@ def RunSteps(api, props):
             step_name="resolve placeholder version",
             test_data="1",
         )
-        placeholder_version = "0.0.0.%s" % revision_count
+        placeholder_version = f"0.0.0.{revision_count}"
 
     upload_namespace = api.buildbucket_util.id
 
@@ -216,7 +216,7 @@ def RunSteps(api, props):
                 )
 
         for cipd_cmd in props.cipd_manifest_commands:
-            with api.step.nest("cipd upload %s" % cipd_cmd.package):
+            with api.step.nest(f"cipd upload {cipd_cmd.package}"):
                 cipd_manifest = run_command(
                     "generate cipd manifest",
                     cipd_cmd.command,
@@ -254,7 +254,7 @@ def create_task_requests(api, test_manifest, testing_pool):
         cas_digest = api.cas_util.upload(
             staging_dir=root_dir,
             upload_paths=[root_dir.join(f) for f in test_group.runfiles],
-            step_name="upload files for %s" % test_group.name,
+            step_name=f"upload files for {test_group.name}",
         )
 
         request = api.swarming.task_request().with_name(test_group.name)
@@ -298,7 +298,7 @@ def cipd_upload_from_manifest(
         # Links to files outside the build directory are still allowed.
         if ".." in f.source.split("/"):
             raise api.step.StepFailure(
-                "CIPD upload file source must within the build directory: %s" % f.source
+                f"CIPD upload file source must within the build directory: {f.source}"
             )
         abs_source = build_dir.join(*f.source.split("/"))
 
