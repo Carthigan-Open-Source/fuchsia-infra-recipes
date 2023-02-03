@@ -10,9 +10,10 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_resolver",
+    "fuchsia/git",
     "fuchsia/git_checkout",
     "recipe_engine/cipd",
-    "recipe_engine/file",
+    "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -44,19 +45,28 @@ def RunSteps(api, props):
         version = candidate_versions[0]
         ensure_file = api.cipd.EnsureFile()
         for package in props.packages:
-            # Wipe the subdirectory to avoid accumulating stale files from one
-            # roll to the next.
             package_dir = checkout_dir.join(package.subdir)
             api.path.mock_add_paths(package_dir)
             if api.path.exists(package_dir):
-                api.file.rmtree(
-                    "wipe {subdir} for {package_name}".format(
-                        subdir=package.subdir,
-                        package_name=package.name,
-                    ),
-                    package_dir,
-                )
-            ensure_file.add_package(package.name, version, subdir=package.subdir)
+                # Wipe the subdirectory to avoid accumulating stale files from
+                # one roll to the next. Also unstage the deletions so they
+                # cleanly resolve with the CIPD package files.
+                with api.context(cwd=checkout_dir):
+                    api.git.rm(
+                        step_name=f"git rm {package.subdir}",
+                        pathspec=package.subdir,
+                        recursive=True,
+                    )
+                    api.git.restore(
+                        step_name=f"git restore --staged {package.subdir}",
+                        pathspec=package.subdir,
+                    )
+            ensure_file.add_package(
+                package.name,
+                version,
+                subdir=package.subdir,
+            )
+
         api.cipd.ensure(checkout_dir, ensure_file)
 
     commit_message = api.auto_roller.generate_package_roll_message(

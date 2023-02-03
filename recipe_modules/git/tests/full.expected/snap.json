@@ -379,6 +379,17 @@
   {
     "cmd": [
       "git",
+      "restore",
+      "--staged",
+      "[START_DIR]/fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git restore",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
       "ls-files",
       "--modified",
       "--deleted",

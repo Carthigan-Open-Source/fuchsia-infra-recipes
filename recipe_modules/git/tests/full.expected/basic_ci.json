@@ -717,6 +717,29 @@
   {
     "cmd": [
       "git",
+      "restore",
+      "--staged",
+      "[START_DIR]/fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git restore",
+    "timeout": 600.0
+  },
+  {
+    "cmd": [
+      "git",
       "ls-files",
       "--modified",
       "--deleted",

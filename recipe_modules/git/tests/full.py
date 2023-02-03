@@ -119,6 +119,9 @@ def RunSteps(
         # Remove files from index recursively.
         api.git.rm(pathspec=root_dir, recursive=True)
 
+        # Restore files.
+        api.git.restore(pathspec=root_dir)
+
         # Show files.
         api.git.ls_files(
             modified=True,

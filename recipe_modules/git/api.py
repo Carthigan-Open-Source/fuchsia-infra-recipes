@@ -257,6 +257,7 @@ class GitApi(recipe_api.RecipeApi):
         Remove files matching pathspec from the index.
 
         Args:
+          pathspec (str): Pathspec to remove.
           recursive (bool): Allow recursive removal.
         """
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
@@ -1121,6 +1122,19 @@ class GitApi(recipe_api.RecipeApi):
         if hard:
             args.append("--hard")
         args.append(ref)
+        self(step_name, *args, timeout=self.REMOTE_OPERATION_TIMEOUT)
+
+    def restore(self, pathspec, staged=True, step_name="git restore"):
+        """Restore working tree files.
+
+        Args:
+          pathspec (str): Pathspec to restore.
+          staged (bool): Whether to restore the index.
+        """
+        args = ["restore"]
+        if staged:
+            args.append("--staged")
+        args.append(pathspec)
         self(step_name, *args, timeout=self.REMOTE_OPERATION_TIMEOUT)
 
     def get_default_remote_branch(
