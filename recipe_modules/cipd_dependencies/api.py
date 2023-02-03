@@ -58,9 +58,6 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
             deps_info = self.m.jiri.project(package_dependencies.keys())
         deps_to_dict = {d["name"]: d[version_key] for d in deps_info.json.output}
         summary = []
-        summary_pattern = (
-            "package {} depends on %s {} with version {} but found {}"
-        ) % dep_name
         for package_name, key in sorted(package_dependencies.items()):
             expected_version = (
                 f"git_revision:{versions_dict[key]}"
@@ -69,12 +66,9 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
             )
             if deps_to_dict[package_name] != expected_version:
                 summary.append(
-                    summary_pattern.format(
-                        package,
-                        package_name,
-                        expected_version,
-                        deps_to_dict[package_name],
-                    )
+                    f"package {package} depends on {dep_name} {package_name} "
+                    f"with version {expected_version} but found "
+                    f"{deps_to_dict[package_name]}"
                 )
         return "\n".join(summary)
 
@@ -94,16 +88,11 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
           packages/projects that failed the validation.
         """
         summary = []
-        summary_pattern = (
-            "Dependent %s requires %s  with version %s but found version %s"
-        )
         for dep in dependencies:
             if package_versions[dep] != dependent_versions[dep]:
-                msg = summary_pattern % (
-                    package,
-                    dep,
-                    dependent_versions[dep],
-                    package_versions[dep],
+                summary.append(
+                    f"Dependent {package} requires {dep} with version "
+                    f"{dependent_versions[dep]} but found version "
+                    f"{package_versions[dep]}"
                 )
-                summary.append(msg)
         return "\n".join(summary)

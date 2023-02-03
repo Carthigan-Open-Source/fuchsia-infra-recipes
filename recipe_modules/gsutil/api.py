@@ -94,15 +94,19 @@ class GSUtilApi(recipe_api.RecipeApi):
         return f"builds/{namespace}/{relative_path}"
 
     def http_url(self, bucket, dest, unauthenticated_url=False):
-        if unauthenticated_url:
-            base = "https://storage.googleapis.com/%s/%s"
-        else:
-            base = "https://storage.cloud.google.com/%s/%s"
-        return base % (bucket, self.m.url.quote(dest))
+        base = (
+            "https://storage.googleapis.com"
+            if unauthenticated_url
+            else "https://storage.cloud.google.com"
+        )
+        return f"{base}/{bucket}/{self.m.url.quote(dest)}"
 
     def _directory_listing_url(self, bucket, dest):
         """Returns the URL for a GCS bucket subdirectory listing in the GCP console."""
-        return f"https://console.cloud.google.com/storage/browser/{bucket}/{self.m.url.quote(dest)}"
+        return (
+            f"https://console.cloud.google.com/storage/browser/{bucket}/"
+            f"{self.m.url.quote(dest)}"
+        )
 
     def namespaced_directory_url(self, bucket, subpath="", namespace=None):
         return self._directory_listing_url(

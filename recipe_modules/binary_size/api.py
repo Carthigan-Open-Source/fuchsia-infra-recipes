@@ -44,10 +44,11 @@ class BinarySizeApi(recipe_api.RecipeApi):
                 step.presentation.logs["stderr"] = step.stderr
                 prepared_step.add_artifact("stderr", step.stderr)
                 raise self.m.step.StepFailure(
-                    "Binary size checks failed: %s\n\nFor next steps, please refer:"
-                    "http://go/tq-resilience-home/size-stats/size-check-failure-steps\n"
-                    "Contact http://go/fuchsia-size-rotation if help is needed to "
-                    "adjust the size budgets." % step.stderr,
+                    f"Binary size checks failed: {step.stderr}\n\nFor next "
+                    f"steps, please refer to "
+                    f"http://go/tq-resilience-home/size-stats/size-check-failure-steps\n"
+                    f"Contact http://go/fuchsia-size-rotation if help is "
+                    f"needed to adjust the size budgets."
                 )
         finally:
             prepared_step.upload()

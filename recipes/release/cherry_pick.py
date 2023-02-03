@@ -86,7 +86,9 @@ def RunSteps(api, props):
         )
         if not branch_revision:
             return RawResult(
-                summary_markdown=f"target branch {props.target_branch} does not exist",
+                summary_markdown=(
+                    f"target branch {props.target_branch} does not exist"
+                ),
                 status=common_pb2.FAILURE,
             )
 
@@ -114,10 +116,12 @@ def RunSteps(api, props):
         )
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(
-                summary_markdown="release version conflict: attempting "
-                "increment would conflict with existing tag %s, indicating "
-                "branch %s has already moved forward"
-                % (release_version.tag_name, props.target_branch),
+                summary_markdown=(
+                    f"release version conflict: attempting increment would "
+                    f"conflict with existing tag {release_version.tag_name}, "
+                    f"indicating branch {props.target_branch} has already "
+                    f"moved forward"
+                ),
                 status=common_pb2.FAILURE,
             )
 
@@ -136,7 +140,10 @@ def RunSteps(api, props):
                 break
         if not project_info:
             return RawResult(
-                summary_markdown=f"invalid project input: project {props.target_project} with remote {props.target_remote} is not in the checkout",
+                summary_markdown=(
+                    f"invalid project input: project {props.target_project} "
+                    f"with remote {props.target_remote} is not in the checkout"
+                ),
                 status=common_pb2.FAILURE,
             )
         # Run integrity checks: ensure `revision` is equivalent to the current
@@ -176,16 +183,21 @@ def RunSteps(api, props):
                 .get("approved")
             ):
                 return RawResult(
-                    summary_markdown=f"{change_info.change_url} does not have Code-Review approval",
+                    summary_markdown=(
+                        f"{change_info.change_url} does not have Code-Review "
+                        f"approval"
+                    ),
                     status=common_pb2.FAILURE,
                 )
             if change_info.revision != change_revision:
                 return RawResult(
-                    summary_markdown="revision integrity check failed: "
-                    "specified revision %s is not equal to the resolved change "
-                    "revision %s, indicating that %s may have been updated "
-                    "recently"
-                    % (change_info.revision, change_revision, change_info.change_url),
+                    summary_markdown=(
+                        f"revision integrity check failed: specified revision "
+                        f"{change_info.revision} is not equal to the resolved "
+                        f"change revision {change_revision}, indicating that "
+                        f"{change_info.change_url} may have been updated "
+                        f"recently"
+                    ),
                     status=common_pb2.FAILURE,
                 )
 

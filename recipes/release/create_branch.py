@@ -65,7 +65,9 @@ def RunSteps(api, props):
             branch=props.target_branch,
         ):
             return RawResult(
-                summary_markdown=f"target branch {props.target_branch} already exists",
+                summary_markdown=(
+                    f"target branch {props.target_branch} already exists"
+                ),
                 status=common_pb2.FAILURE,
             )
 
@@ -108,12 +110,17 @@ def RunSteps(api, props):
             )
 
         # Assert release version does not yet exist remotely.
-        if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
+        if api.git.get_remote_tag(
+            url=https_remote,
+            tag=release_version.tag_name,
+        ):
             return RawResult(
-                summary_markdown="release version conflict: attempting "
-                "creation would conflict with existing version %s, indicating "
-                "source revision %s has already moved forward"
-                % (release_version.tag_name, revision),
+                summary_markdown=(
+                    f"release version conflict: attempting creation would "
+                    f"conflict with existing version "
+                    f"{release_version.tag_name}, indicating source revision "
+                    f"{revision} has already moved forward"
+                ),
                 status=common_pb2.FAILURE,
             )
 
@@ -122,7 +129,8 @@ def RunSteps(api, props):
     ) as presentation:
         # Construct commit message.
         create_message = (
-            f"[release] Initialize branch {props.target_branch} to revision {revision}"
+            f"[release] Initialize branch {props.target_branch} to revision "
+            f"{revision}"
         )
         # If the source revision is a release version, make a note in the commit
         # message.

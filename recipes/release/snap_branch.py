@@ -98,7 +98,9 @@ def RunSteps(api, props):
         )
         if not branch_revision:
             return RawResult(
-                summary_markdown=f"target branch {props.target_branch} does not exist",
+                summary_markdown=(
+                    f"target branch {props.target_branch} does not exist"
+                ),
                 status=common_pb2.FAILURE,
             )
 
@@ -120,7 +122,10 @@ def RunSteps(api, props):
                 )
         if revision == branch_revision:
             return RawResult(
-                summary_markdown=f"resolved snap revision {revision} is already current revision on {props.target_branch}",
+                summary_markdown=(
+                    f"resolved snap revision {revision} is already current "
+                    f"revision on {props.target_branch}"
+                ),
                 status=common_pb2.FAILURE,
             )
 
@@ -201,10 +206,11 @@ def RunSteps(api, props):
                 )
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             return RawResult(
-                summary_markdown="release version conflict: attempting snap "
-                "would conflict with existing tag %s, indicating source "
-                "revision %s has already moved forward"
-                % (release_version.tag_name, revision),
+                summary_markdown=(
+                    f"release version conflict: attempting snap would conflict "
+                    f"with existing tag {release_version.tag_name}, indicating "
+                    f"source revision {revision} has already moved forward"
+                ),
                 status=common_pb2.FAILURE,
             )
         if props.must_match_milestone:
