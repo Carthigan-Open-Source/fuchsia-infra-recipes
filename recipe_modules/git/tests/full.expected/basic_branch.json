@@ -370,6 +370,17 @@
   {
     "cmd": [
       "git",
+      "rm",
+      "-r",
+      "[START_DIR]/fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git rm",
+    "timeout": 60.0
+  },
+  {
+    "cmd": [
+      "git",
       "ls-files",
       "--modified",
       "--deleted",

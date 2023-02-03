@@ -252,6 +252,20 @@ class GitApi(recipe_api.RecipeApi):
         """
         return self("git remote", "remote", "add", remote, url, **kwargs)
 
+    def rm(self, pathspec, recursive=False, step_name="git rm", **kwargs):
+        """
+        Remove files matching pathspec from the index.
+
+        Args:
+          recursive (bool): Allow recursive removal.
+        """
+        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
+        args = ["rm"]
+        if recursive:
+            args.append("-r")
+        args.append(pathspec)
+        return self(step_name, *args, **kwargs)
+
     def rev_parse(self, ref, step_name="git rev-parse", **kwargs):
         """Parse a rev into a revision.
 
