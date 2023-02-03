@@ -485,9 +485,9 @@ def run_tests(
         "src", "ci", "docker", "scripts", "fuchsia-test-runner.py"
     )
 
-    for target, target_arch, host_arch in [
-        ("aarch64-fuchsia", "arm64", "arm"),
-        ("x86_64-fuchsia", "x64", "intel"),
+    for target, host_arch in [
+        ("aarch64-fuchsia", "arm"),
+        ("x86_64-fuchsia", "intel"),
     ]:
         # Running the full test suite requires an emulator, which runs too slowly unless hardware
         # acceleration is available. This requires the target arch and host arch to match.
@@ -504,8 +504,8 @@ def run_tests(
                     pkg_dir,
                     "--sdk",
                     sdk_dir,
-                    "--target-arch",
-                    target_arch,
+                    "--target",
+                    target,
                     "--verbose",
                 ],
             )
