@@ -1540,13 +1540,24 @@
     },
     "name": "read builder manifest",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@builder_manifest.json@{}@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@  \"cipd_manifests\": [@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@    \"cipd_manifest.json\"@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@  ]@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@}@@@",
       "@@@STEP_LOG_END@builder_manifest.json@@@"
     ]
   },
   {
     "cmd": [
-      "[CLEANUP]/checkout_tmp_1/scripts/emit_cipd_manifest.sh"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/checkout_tmp_1/cipd_manifest.json",
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
@@ -1557,6 +1568,7 @@
       "XDG_HOME": "[CLEANUP]",
       "XDG_STATE_HOME": "[CLEANUP]"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1569,22 +1581,23 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate cipd manifest fuchsia/tools/foo",
+    "name": "read cipd manifest cipd_manifest.json",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"files\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@    {@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"dest\": \"package_path/foo/bar\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"source\": \"foo/../../checkout-path\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@    }@@@",
-      "@@@STEP_LOG_LINE@proto.output@  ]@@@",
-      "@@@STEP_LOG_LINE@proto.output@}@@@",
-      "@@@STEP_LOG_END@proto.output@@@"
+      "@@@STEP_LOG_LINE@cipd_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest.json@  \"files\": [@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest.json@    {@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest.json@      \"dest\": \"package_path/foo/bar\",@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest.json@      \"source\": \"foo/../../checkout-path\"@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest.json@    }@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest.json@  ],@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest.json@  \"pkg_name\": \"fuchsia/foo\"@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest.json@}@@@",
+      "@@@STEP_LOG_END@cipd_manifest.json@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "cipd upload fuchsia/tools/foo",
+    "name": "cipd upload fuchsia/foo",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]

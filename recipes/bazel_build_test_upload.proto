@@ -33,62 +33,21 @@ message InputProperties {
   // Name of the Swarming pool in which to schedule testing tasks.
   string testing_pool = 6;
 
-  // Command that lists tests to run.
-  Command test_manifest_command = 7;
-
-  message CIPDManifestCommand {
-    // Command that emits JSON stdout corresponding to the `CIPDUploadManifest`
-    // proto message.
-    Command command = 1;
-
-    // Name of the CIPD package to upload.
-    //
-    // CIPD packages are configured by input properties, rather than specified
-    // by the repository itself, to make it possible to statically analyze
-    // dependency chains of CIPD packages between repos.
-    string package = 2;
-  }
-
-  // List of commands that declare CIPD packages to upload.
-  repeated CIPDManifestCommand cipd_manifest_commands = 8;
-
-  // Command that declares files and/or directories to upload to cloud storage.
-  // Command must emit JSON stdout corresponding to the GCS upload manifest
-  // format.
-  // TODO(fxbug.dev/92697): Make proto message.
-  Command gcs_manifest_command = 9;
-
   // GCS bucket to which artifacts should be uploaded.
-  string gcs_bucket = 10;
+  string gcs_bucket = 7;
 
   // Whether to sign artifacts.
-  bool sign_artifacts = 11;
+  bool sign_artifacts = 8;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 12;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 9;
 
   // The Options for MOS-TUF upload.
-  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 13;
-
-  // Whether to query for builder manifest.
-  // TODO(fxbug.dev/112403): Make this unconditionally true once every repo has
-  // migrated to fuchsia_builder_group().
-  bool query_builder_manifest = 14;
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 10;
 
   // A default service account to attach to test tasks; used for shards that
   // do not specify one themselves.
-  string default_service_account = 15;
-}
-
-// Represents a command that the recipe should run from the repo under test.
-// Each command can assume that it is run from the root of the checkout.
-message Command {
-  // Relative path to the command's executable within the root of the checkout
-  // directory, using platform-agnostic forward slashes as separators.
-  string path = 1;
-
-  // Additional arguments to pass to the command.
-  repeated string args = 2;
+  string default_service_account = 12;
 }
 
 // Represents a collection of test and upload requests expected to be produced

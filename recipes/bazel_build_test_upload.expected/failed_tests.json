@@ -767,13 +767,24 @@
     },
     "name": "read builder manifest",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@builder_manifest.json@{}@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@  \"test_manifests\": [@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@    \"test_manifest.json\"@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@  ]@@@",
+      "@@@STEP_LOG_LINE@builder_manifest.json@}@@@",
       "@@@STEP_LOG_END@builder_manifest.json@@@"
     ]
   },
   {
     "cmd": [
-      "[CLEANUP]/checkout_tmp_1/scripts/emit_test_manifest.sh"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/checkout_tmp_1/test_manifest.json",
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
@@ -784,6 +795,7 @@
       "XDG_HOME": "[CLEANUP]",
       "XDG_STATE_HOME": "[CLEANUP]"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -796,29 +808,29 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate test manifest",
+    "name": "read test manifest test_manifest.json",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"root_dir\": \"[START_DIR]/foo\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"test_groups\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@    {@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"command\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"run-tests\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"--verbose\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@      ],@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"exec_dir\": \"path/to/exec/dir\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"name\": \"group1\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"runfiles\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"some/runtime/dep\",@@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"some/runtime\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@      ],@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"scheduling_dimensions\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"foo\": \"bar\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@      }@@@",
-      "@@@STEP_LOG_LINE@proto.output@    }@@@",
-      "@@@STEP_LOG_LINE@proto.output@  ]@@@",
-      "@@@STEP_LOG_LINE@proto.output@}@@@",
-      "@@@STEP_LOG_END@proto.output@@@"
+      "@@@STEP_LOG_LINE@test_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@  \"root_dir\": \"[START_DIR]/foo\",@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@  \"test_groups\": [@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@    {@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@      \"command\": [@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@        \"run-tests\",@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@        \"--verbose\"@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@      ],@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@      \"exec_dir\": \"path/to/exec/dir\",@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@      \"name\": \"group1\",@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@      \"runfiles\": [@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@        \"some/runtime/dep\",@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@        \"some/runtime\"@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@      ],@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@      \"scheduling_dimensions\": {@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@        \"foo\": \"bar\"@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@      }@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@    }@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@  ]@@@",
+      "@@@STEP_LOG_LINE@test_manifest.json@}@@@",
+      "@@@STEP_LOG_END@test_manifest.json@@@"
     ]
   },
   {

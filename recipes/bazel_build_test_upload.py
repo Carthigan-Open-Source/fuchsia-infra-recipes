@@ -3,25 +3,21 @@
 # found in the LICENSE file.
 """CI recipe for Bazel-SDK-based projects in the Fuchsia ecosystem.
 
-TODO(fxbug.dev/112403): Actually make this recipe Bazel-specific. We will move
-incrementally to make diffs with build_test_upload.py more apparent in code
-review.
-
 This recipe supports projects that need the following steps in their CI jobs:
 
 1. Checkout code.
 2. Invoke well-known Bazel bootstrapping script included in the Bazel SDK.
-3. Build with Bazel.
-4. Upload build artifacts (images, blobs, drivers, etc.).
-5. Run tests in parallel shards on separate machines.
+3. Build a specified fuchsia_builder_group() target with Bazel.
+4. Upload build artifacts (images, blobs, drivers, etc.) per the upload
+   manifest(s) emitted by step 3.
+5. Run tests in parallel shards on separate machines per the test manifest(s)
+   emitted by step 3.
 6. Trigger tests in downstream projects, passing through the uploaded build
    artifacts.
 
-## Entrypoint commands
-
-The recipe interacts with each project via a set of high-level entrypoint
-commands (often shell scripts), configured via properties. Interacting with each
-project only via these entrypoints has several benefits:
+The recipe interacts with each project via a fuchsia_builder_group() target
+specified as a property. This rule defines what to build, test, and upload.
+Interacting with each project only via such a target has severalbenefits:
 
 - Prevents project-specific implementation details from leaking into the recipe.
   This keeps the recipe simple, and minimizes the need for soft transitions by
@@ -32,33 +28,6 @@ project only via these entrypoints has several benefits:
 - Enforces that each project's continuous integration workflow follows a
   reasonable process that's consistent with Fuchsia's CI guidelines:
   https://fuchsia.dev/fuchsia-src/contribute/governance/rfcs/0148_ci_guidelines
-
-Some entrypoint commands run actions themselves. Other commands generate output
-that instructs the recipe what actions to take, for infrastructure-specific
-steps that are needed across many projects (e.g. `gcs_manifest_command`
-generates a list of files to upload to GCS).
-
-### Variable substitution
-
-Some of the project entrypoints commands need to take inputs from the recipe for
-values that can only be known at runtime. For example, a project's build command
-generally requires the absolute path to an infrastructure-created build
-directory as an argument so it knows where to place build outputs.
-
-For any input parameters that must come from the recipe, the recipe supports
-substitution of a small predefined set of variables used in the entrypoint
-configuration properties. For example, a builder for a given project might set
-its `gcs_manifest_command` property to something like
-["scripts/emit_gcs_manifest.sh", "--build-dir", "{build_dir}"], where
-"{build_dir}" is a magic string that will be replaced with the actual path to
-the build directory when the recipe runs the command.
-
-An alternative to variable substitution would be to require each entrypoint
-executable to implement a certain set of flags. However, this would make each
-project more coupled to the infrastructure, since the flag names would need to
-match what the recipe uses, and each entrypoint's command-line argument parser
-must support the flag format that the recipe expects. So the recipe should not
-assume that any entrypoint commands support any specific flags or flag formats.
 """
 
 from google.protobuf import json_format as jsonpb
@@ -121,24 +90,6 @@ def RunSteps(api, props):
 
     upload_namespace = api.buildbucket_util.id
 
-    # Any of these variables can be used as a format string in a command's
-    # configured arguments and it will be substituted for the actual value. For
-    # example, "--build-dir={build_dir}" in a command's args will be
-    # replaced with "--build-dir=/actual/path/to/build/dir".
-    build_dir = api.path.mkdtemp("build")
-    output_user_root_dir = build_dir.join("user_root")
-    variables = {
-        "build_dir": build_dir,
-        "upload_namespace": upload_namespace,
-    }
-
-    def run_command(step_name, command_pb, **kwargs):
-        cmd = [checkout_dir.join(*command_pb.path.split("/"))]
-        for arg in command_pb.args:
-            # Perform variable substitutions.
-            cmd.append(arg.format(**variables))
-        return api.step(step_name, cmd, **kwargs)
-
     # TODO(fxbug.dev/101594): These should be configured higher in the
     # stack in one of {swarming_bot, bbagent, recipe_bootstrap}. Set them
     # here for now to unblock isolation work (b/234060366).
@@ -161,6 +112,8 @@ def RunSteps(api, props):
     ):
         env["RELEASE_VERSION"] = release_version
 
+    build_dir = api.path.mkdtemp("build")
+    output_user_root_dir = build_dir.join("user_root")
     with api.context(cwd=checkout_dir, env=env):
         # Invoke well-known bootstrapping script which should install a pinned
         # version of Bazel from CIPD at tools/bazel.
@@ -186,39 +139,33 @@ def RunSteps(api, props):
         )
 
         builder_manifest = BuilderManifest()
-        # TODO(fxbug.dev/112403): Make this unconditionally true once every repo
-        # has migrated to fuchsia_builder_group().
-        if props.query_builder_manifest:
-            # The builder manifest is a file generated by the build that
-            # specifies test and upload requests. The following query is a
-            # stable query that will discover the manifest path.
-            query_step = api.step(
-                "query builder manifest path",
-                [
-                    bazel_path,
-                    "cquery",
-                    *props.build_args,
-                    "--starlark:expr",
-                    "providers(target).get('@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo').manifest.path",
-                    "--output",
-                    "starlark",
-                ],
-                stdout=api.raw_io.output_text(),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "builder_manifest.json",
-                ),
-            )
-            query_step.presentation.logs["stdout"] = query_step.stdout
-            builder_manifest_path = checkout_dir.join(query_step.stdout.strip())
-            api.path.mock_add_paths(builder_manifest_path)
-            builder_manifest = api.file.read_proto(
-                "read builder manifest",
-                builder_manifest_path,
-                BuilderManifest,
-                codec="JSONPB",
-                # TODO(fxbug.dev/112403): Supply test data.
-                test_proto=BuilderManifest(),
-            )
+        # The builder manifest is a file generated by the build that specifies
+        # test and upload requests. The following query is a stable query that
+        # will discover the manifest path.
+        query_step = api.step(
+            "query builder manifest path",
+            [
+                bazel_path,
+                "cquery",
+                *props.build_args,
+                "--starlark:expr",
+                "providers(target).get('@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo').manifest.path",
+                "--output",
+                "starlark",
+            ],
+            stdout=api.raw_io.output_text(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                "builder_manifest.json",
+            ),
+        )
+        query_step.presentation.logs["stdout"] = query_step.stdout
+        builder_manifest_path = checkout_dir.join(query_step.stdout.strip())
+        builder_manifest = api.file.read_proto(
+            "read builder manifest",
+            builder_manifest_path,
+            BuilderManifest,
+            codec="JSONPB",
+        )
 
         test_manifests = [
             api.file.read_proto(
@@ -229,17 +176,6 @@ def RunSteps(api, props):
             )
             for test_manifest_path in builder_manifest.test_manifests
         ]
-        # TODO(fxbug.dev/112403): Delete in favor of `test_manifests`.
-        if props.test_manifest_command.path:
-            assert (
-                props.testing_pool
-            ), "testing_pool must be set if test_manifest_command is set"
-            test_manifest = run_command(
-                "generate test manifest",
-                props.test_manifest_command,
-                stdout=api.proto.output(TestManifest, codec="JSONPB"),
-            ).stdout
-            test_manifests.append(test_manifest)
         # TODO(fxbug.dev/112403): Probably should not use a loop here.
         for test_manifest in test_manifests:
             with api.step.nest("upload test dependencies"):
@@ -258,15 +194,6 @@ def RunSteps(api, props):
             )
             for gcs_manifest_path in builder_manifest.gcs_manifests
         ]
-        # TODO(fxbug.dev/112403): Delete in favor of `gcs_manifests`.
-        if props.gcs_manifest_command.path:
-            with api.step.nest("gcs upload"):
-                gcs_manifest = run_command(
-                    "generate gcs manifest",
-                    props.gcs_manifest_command,
-                    stdout=api.json.output(),
-                ).stdout
-                gcs_manifests.append(gcs_manifest)
         api.artifacts.gcs_bucket = props.gcs_bucket
         api.artifacts.namespace = upload_namespace
         # TODO(fxbug.dev/112403): There should probably only be one GCS manifest
@@ -287,19 +214,6 @@ def RunSteps(api, props):
             )
             for cipd_manifest_path in builder_manifest.cipd_manifests
         ]
-        # TODO(fxbug.dev/112403): Delete in favor of `cipd_manifests`. This can
-        # happen once the CIPD manifests include the `pkg_name` field.
-        for cipd_cmd in props.cipd_manifest_commands:
-            cipd_manifest = run_command(
-                f"generate cipd manifest {cipd_cmd.package}",
-                cipd_cmd.command,
-                stdout=api.proto.output(CIPDUploadManifest, codec="JSONPB"),
-            ).stdout
-            # TODO(fxbug.dev/112403): Delete this line. Necessary for
-            # soft-transition.
-            cipd_manifest.pkg_name = cipd_cmd.package
-            cipd_manifests.append(cipd_manifest)
-
         for cipd_manifest in cipd_manifests:
             with api.step.nest(f"cipd upload {cipd_manifest.pkg_name}"):
                 cipd_upload_from_manifest(
@@ -444,7 +358,6 @@ def GenTests(api):
         props = {
             "remote": default_remote,
             "build_args": ["//src:buildbot"],
-            "query_builder_manifest": True,
             "default_service_account": "artifact-readers@fuchsia-infra.iam.gserviceaccount.com",
         }
         props.update(kwargs)
@@ -455,23 +368,31 @@ def GenTests(api):
             files = {"local/foo/bar": "package/foobar"}
         return api.proto.output(
             CIPDUploadManifest(
+                pkg_name="fuchsia/foo",
                 files=[
                     CIPDUploadManifest.FileToUpload(source=k, dest=v)
                     for k, v in files.items()
-                ]
+                ],
             )
         )
 
     yield (
         api.buildbucket_util.test("fxt_tests", git_repo=default_remote)
         + properties(
-            gcs_manifest_command={"path": "emit_gcs_manifest.sh"},
             gcs_bucket="foo-artifacts",
             sign_artifacts=True,
             fxt_options={"image_name": "image-name"},
         )
         + api.step_data(
-            "gcs upload.generate gcs manifest",
+            "read builder manifest",
+            api.file.read_proto(
+                BuilderManifest(
+                    gcs_manifests=["gcs_manifest.json"],
+                ),
+            ),
+        )
+        + api.step_data(
+            "read gcs manifest gcs_manifest.json",
             stdout=api.json.output([{"source": "foo.txt", "destination": "foo.txt"}]),
         )
         + api.fxt.orchestrate_fxt_tests()
@@ -486,20 +407,19 @@ def GenTests(api):
                 "gcs_bucket": "discover-cloud.appspot.com",
                 "manifest_path": "path/to/mos/manifest",
             },
-            cipd_manifest_commands=[
-                {
-                    "command": {
-                        "path": "scripts/emit_foo_cipd_manifest.sh",
-                        "args": ["-o", "{build_dir}"],
-                    },
-                    "package": "fuchsia/tools/foo",
-                }
-            ],
         )
         + api.release.ref_to_release_version("releases/0.20191018.0.1")
         + api.step_data(
-            "generate cipd manifest fuchsia/tools/foo",
-            stdout=cipd_manifest_data(
+            "read builder manifest",
+            api.file.read_proto(
+                BuilderManifest(
+                    cipd_manifests=["cipd_manifest.json"],
+                ),
+            ),
+        )
+        + api.step_data(
+            "read cipd manifest cipd_manifest.json",
+            cipd_manifest_data(
                 # Cover the case where we upload an entire subdirectory into the
                 # root of the CIPD package.
                 {"dir/pkg": "."},
@@ -515,17 +435,18 @@ def GenTests(api):
             tryjob=True,
             status="failure",
         )
-        + properties(
-            cipd_manifest_commands=[
-                {
-                    "command": {"path": "scripts/emit_cipd_manifest.sh"},
-                    "package": "fuchsia/tools/foo",
-                }
-            ],
+        + properties()
+        + api.step_data(
+            "read builder manifest",
+            api.file.read_proto(
+                BuilderManifest(
+                    cipd_manifests=["cipd_manifest.json"],
+                ),
+            ),
         )
         + api.step_data(
-            "generate cipd manifest fuchsia/tools/foo",
-            stdout=cipd_manifest_data(
+            "read cipd manifest cipd_manifest.json",
+            cipd_manifest_data(
                 # Paths outside the build directory are disallowed.
                 {"foo/../../checkout-path": "package_path/foo/bar"}
             ),
@@ -536,17 +457,18 @@ def GenTests(api):
         api.buildbucket_util.test(
             "cipd_upload_tryjob", git_repo=default_remote, tryjob=True
         )
-        + properties(
-            cipd_manifest_commands=[
-                {
-                    "command": {"path": "scripts/emit_cipd_manifest.sh"},
-                    "package": "fuchsia/tools/foo",
-                }
-            ],
+        + properties()
+        + api.step_data(
+            "read builder manifest",
+            api.file.read_proto(
+                BuilderManifest(
+                    cipd_manifests=["cipd_manifest.json"],
+                ),
+            ),
         )
         + api.step_data(
-            "generate cipd manifest fuchsia/tools/foo",
-            stdout=cipd_manifest_data(),
+            "read cipd manifest cipd_manifest.json",
+            cipd_manifest_data(),
         )
     )
 
@@ -556,11 +478,18 @@ def GenTests(api):
         )
         + properties(
             testing_pool="testpool",
-            test_manifest_command={"path": "scripts/emit_test_manifest.sh"},
         )
         + api.step_data(
-            "generate test manifest",
-            stdout=api.proto.output(
+            "read builder manifest",
+            api.file.read_proto(
+                BuilderManifest(
+                    test_manifests=["test_manifest.json"],
+                ),
+            ),
+        )
+        + api.step_data(
+            "read test manifest test_manifest.json",
+            api.file.read_proto(
                 TestManifest(
                     root_dir="[START_DIR]/foo",
                     test_groups=[
