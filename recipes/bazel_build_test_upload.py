@@ -134,7 +134,8 @@ def RunSteps(api, props):
                 "--output_user_root",
                 output_user_root_dir,
                 "build",
-                *props.build_args,
+                *props.build_options,
+                props.build_target,
             ],
         )
 
@@ -147,7 +148,8 @@ def RunSteps(api, props):
             [
                 bazel_path,
                 "cquery",
-                *props.build_args,
+                *props.build_options,
+                props.build_target,
                 "--starlark:expr",
                 "providers(target).get('@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo').manifest.path",
                 "--output",
@@ -357,7 +359,8 @@ def GenTests(api):
     def properties(**kwargs):
         props = {
             "remote": default_remote,
-            "build_args": ["//src:buildbot"],
+            "build_target": "//src:infra",
+            "build_options": ["--config", "fuchsia_x64"],
             "default_service_account": "artifact-readers@fuchsia-infra.iam.gserviceaccount.com",
         }
         props.update(kwargs)

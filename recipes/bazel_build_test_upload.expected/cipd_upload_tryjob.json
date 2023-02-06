@@ -1443,7 +1443,9 @@
       "--output_user_root",
       "[CLEANUP]/build_tmp_1/user_root",
       "build",
-      "//src:buildbot"
+      "--config",
+      "fuchsia_x64",
+      "//src:infra"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "env": {
@@ -1472,7 +1474,9 @@
     "cmd": [
       "[CLEANUP]/checkout_tmp_1/tools/bazel",
       "cquery",
-      "//src:buildbot",
+      "--config",
+      "fuchsia_x64",
+      "//src:infra",
       "--starlark:expr",
       "providers(target).get('@fuchsia_infra//infra/private:providers.bzl%FuchsiaBuilderGroupInfo').manifest.path",
       "--output",
