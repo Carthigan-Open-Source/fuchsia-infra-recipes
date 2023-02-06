@@ -19,7 +19,7 @@ class CMakeApi(recipe_api.RecipeApi):
         build_dir,
         generator="Ninja",
         cache=None,
-        cache_entries=[],
+        cache_entries=(),
         step_name="cmake",
     ):
         cmake_command = [
