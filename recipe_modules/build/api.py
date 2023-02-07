@@ -366,14 +366,14 @@ class _FuchsiaBuildResults:
 
                     presentation.status = self._api.step.FAILURE
                     raise self._api.step.StepFailure(
-                        "One or more binary size creep budgets were exceeded. See "
-                        "the binary size table in Gerrit for more details.\n\n If "
-                        "this change cannot be reworked to fit under the creep "
-                        "budgets, request a %s+1 by adding "
-                        "fuchsia-size-reviews@google.com as a reviewer on your CL, "
-                        "and a size reviewer will be automatically assigned. Once "
-                        "you have %s+1, retry the build / CQ attempt."
-                        % (size_creep_label, size_creep_label)
+                        f"One or more binary size creep budgets were exceeded. "
+                        f"See the binary size table in Gerrit for more details."
+                        f"\n\n If this change cannot be reworked to fit under "
+                        f"the creep budgets, request a {size_creep_label}+1 by "
+                        f"adding fuchsia-size-reviews@google.com as a reviewer "
+                        f"on your CL, and a size reviewer will be "
+                        f"automatically assigned. Once you have "
+                        f"{size_creep_label}+1, retry the build / CQ attempt."
                     )
             finally:
                 prepared_step.upload()

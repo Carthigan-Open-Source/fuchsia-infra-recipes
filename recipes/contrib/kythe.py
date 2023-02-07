@@ -44,10 +44,9 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
     with api.context(cwd=checkout.root_dir):
         revision = checkout.project("fuchsia")["revision"]
         commit_timestamp = int(api.time.time())
-        kzip_name_with_revision = "fuchsia_%s_%s+%d.kzip" % (
-            build_results.set_metadata.target_arch,
-            revision,
-            commit_timestamp,
+        kzip_name_with_revision = (
+            f"fuchsia_{build_results.set_metadata.target_arch}_{revision}+"
+            f"{commit_timestamp}.kzip"
         )
 
     if api.buildbucket_util.is_tryjob:

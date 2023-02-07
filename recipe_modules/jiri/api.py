@@ -392,7 +392,7 @@ class JiriApi(recipe_api.RecipeApi):
                     cmd.extend(["-import", i])
                     test_imports.append((i, "HEAD"))
                 elif isinstance(i, tuple):
-                    cmd.extend(["-import", "%s=%s" % i])
+                    cmd.extend(["-import", f"{i[0]}={i[1]}"])
                     test_imports.append(i)
 
         # Test data consisting of (name, revision) tuples of projects to edit in the
@@ -405,7 +405,7 @@ class JiriApi(recipe_api.RecipeApi):
                     cmd.extend(["-project", p])
                     test_projects.append((p, "HEAD"))
                 elif isinstance(p, tuple):
-                    cmd.extend(["-project", "%s=%s" % p])
+                    cmd.extend(["-project", f"{p[0]}={p[1]}"])
                     test_projects.append(p)
 
         # Test data consisting of (name, version) tuples of packages to edit in the
@@ -414,7 +414,7 @@ class JiriApi(recipe_api.RecipeApi):
 
         if packages:
             for p in packages:
-                cmd.extend(["-package", "%s=%s" % p])
+                cmd.extend(["-package", f"{p[0]}={p[1]}"])
                 test_packages.append(p)
 
         cmd.extend([manifest])
