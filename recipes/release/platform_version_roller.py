@@ -39,25 +39,6 @@ def RunSteps(api, props):
     with api.step.nest("checkout integration"):
         integration_dir, _ = api.git_checkout(api.sso.sso_to_https(props.remote))
 
-    with api.step.nest("resolve target platform version"), api.context(
-        cwd=integration_dir
-    ):
-        api.git.fetch(all_remotes=True)
-        branches = api.release.get_branches(repo_path=integration_dir, remotes=True)
-        if not branches:
-            return RawResult(
-                summary_markdown=f"{props.remote} does not have any release branches",
-                status=common_pb2.FAILURE,
-            )
-        # The target API level is always 1 ahead of the latest milestone
-        # branch's milestone number.
-        target_platform_version = 1 + (
-            max(
-                api.release.get_milestone_from_branch(b, props.branch_prefix)
-                for b in branches
-            )
-        )
-
     with api.step.nest("resolve current platform version"):
         # Use the Gitiles API to resolve the platform version, as this is much
         # faster than doing a full checkout. A full checkout will be performed
@@ -68,6 +49,31 @@ def RunSteps(api, props):
             "build/config/fuchsia/platform_version.json",
         ).decode()
         current_platform_version = json.loads(file_content)["in_development_api_level"]
+
+    # If running the recipe in dry_run mode, artificially bump the target platform
+    # version for testing purposes. The CL won't be submitted.
+    if props.roll_options.dry_run:
+        target_platform_version = current_platform_version + 1
+    else:
+        with api.step.nest("resolve target platform version"), api.context(
+            cwd=integration_dir
+        ):
+            api.git.fetch(all_remotes=True)
+            branches = api.release.get_branches(repo_path=integration_dir, remotes=True)
+            if not branches:
+                return RawResult(
+                    summary_markdown=f"{props.remote} does not have any release branches",
+                    status=common_pb2.FAILURE,
+                )
+            # The target API level is always 1 ahead of the latest milestone
+            # branch's milestone number.
+            target_platform_version = 1 + (
+                max(
+                    api.release.get_milestone_from_branch(b, props.branch_prefix)
+                    for b in branches
+                )
+            )
+
         if current_platform_version == target_platform_version:
             api.step.empty("nothing to roll", step_text="platform version up-to-date")
             return api.auto_roller.nothing_to_roll()
@@ -105,17 +111,25 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    default_props = api.properties(
-        project="integration",
-        manifest="flower",
-        remote="https://fuchsia.googlesource.com/integration",
-        branch_prefix="f",
-        fint_params_path="fint_params/platform-version-roller.textproto",
-        roll_options=api.auto_roller.Options(
-            remote="https://fuchsia.googlesource.com/fuchsia",
-        ),
-    )
-    yield api.status_check.test("no_branches", status="failure") + default_props
+    def properties(**kwargs):
+        """Sample values of the roller's properties."""
+        props = {
+            "project": "integration",
+            "manifest": "flower",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "branch_prefix": "f",
+            "fint_params_path": "fint_params/platform-version-roller.textproto",
+            "roll_options": {
+                "remote": "sso://turquoise-internal/integration",
+            },
+        }
+        props.update(**kwargs)
+        return api.properties(**props)
+
+    yield api.status_check.test("no_branches", status="failure") + api.gitiles.fetch(
+        "resolve current platform version.fetch",
+        '{"in_development_api_level": 2}',
+    ) + properties()
 
     yield api.status_check.test("roll") + api.release.get_branches(
         ["releases/foo", "releases/f1", "releases/f2"],
@@ -123,14 +137,14 @@ def GenTests(api):
     ) + api.auto_roller.success() + api.gitiles.fetch(
         "resolve current platform version.fetch",
         '{"in_development_api_level": 2}',
-    ) + default_props
+    ) + properties()
 
     yield api.status_check.test("nothing_to_roll") + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
         "resolve current platform version.fetch", '{"in_development_api_level": 2}'
-    ) + default_props
+    ) + properties()
 
     yield api.status_check.test(
         "invalid_platform_version", status="infra_failure"
@@ -140,4 +154,11 @@ def GenTests(api):
     ) + api.gitiles.fetch(
         "resolve current platform version.fetch",
         '{"in_development_api_level": 5}',
-    ) + default_props
+    ) + properties()
+
+    yield api.status_check.test("dry_run") + properties(
+        roll_options={"dry_run": True},
+    ) + api.gitiles.fetch(
+        "resolve current platform version.fetch",
+        '{"in_development_api_level": 2}',
+    ) + api.auto_roller.dry_run_success()
