@@ -6,7 +6,7 @@ from recipe_engine import recipe_api
 
 
 class YamlApi(recipe_api.RecipeApi):
-    """Provides functions to parse YAML files."""
+    """Provides functions to read/write YAML files."""
 
     def read_file(self, name, file_path, test_data=None):
         """Parse a yaml file and return its content as a dictionary.
@@ -22,3 +22,16 @@ class YamlApi(recipe_api.RecipeApi):
             stdout=self.m.json.output(),
             step_test_data=lambda: self.m.json.test_api.output_stream(test_data),
         ).stdout
+
+    def write_file(self, name, file_path, data):
+        """Writes the given data dictionary to dest as yaml.
+
+        Args:
+            name (str): The step name to assign.
+            file_path (Path): The path to the YAML file to write.
+            data (dict): The data to write to the file.
+        """
+        self.m.step(
+            name,
+            [self.resource("write_yaml.py"), file_path, self.m.json.dumps(data)],
+        )

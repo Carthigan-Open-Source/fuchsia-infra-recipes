@@ -11,6 +11,14 @@
     ]
   },
   {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::yaml]/resources/write_yaml.py",
+      "[CLEANUP]/test.yaml",
+      "{\"testdata\": [\"value1\", \"value2\"]}"
+    ],
+    "name": "write test.yaml"
+  },
+  {
     "name": "$result"
   }
 ]
