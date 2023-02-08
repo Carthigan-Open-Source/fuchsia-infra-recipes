@@ -990,8 +990,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # specific string.
         messages = change_details["messages"] or []
         for message in reversed(messages):
-            real_author = message.get("real_author", {})
-            if not real_author.get("email", "").endswith(CQ_SERVICE_ACCOUNT_DOMAIN):
+            author = message.get("real_author") or message.get("author", {})
+            if not author.get("email", "").endswith(CQ_SERVICE_ACCOUNT_DOMAIN):
                 continue
             for msg in PASSED_DRY_RUN_MESSAGES:
                 if msg in message["message"]:
