@@ -51,16 +51,11 @@ def RunSteps(api, props):
                 # Wipe the subdirectory to avoid accumulating stale files from
                 # one roll to the next. Also unstage the deletions so they
                 # cleanly resolve with the CIPD package files.
-                with api.context(cwd=checkout_dir):
-                    api.git.rm(
-                        step_name=f"git rm {package.subdir}",
-                        pathspec=package.subdir,
-                        recursive=True,
-                    )
-                    api.git.restore(
-                        step_name=f"git restore --staged {package.subdir}",
-                        pathspec=package.subdir,
-                    )
+                with api.context(cwd=checkout_dir), api.step.nest(
+                    f"reset {package.name} subdir"
+                ):
+                    api.git.rm(pathspec=package_dir, recursive=True)
+                    api.git.restore(pathspec=package_dir)
             ensure_file.add_package(
                 package.name,
                 version,

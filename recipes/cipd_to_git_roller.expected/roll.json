@@ -774,53 +774,8 @@
     ]
   },
   {
-    "cmd": [
-      "git",
-      "rm",
-      "-r",
-      "prebuilt/foo/amd64"
-    ],
-    "cwd": "[CLEANUP]/checkout_tmp_1",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "fetch packages.git rm prebuilt/foo/amd64",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "restore",
-      "--staged",
-      "prebuilt/foo/amd64"
-    ],
-    "cwd": "[CLEANUP]/checkout_tmp_1",
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "fetch packages.git restore --staged prebuilt/foo/amd64",
-    "timeout": 600.0,
+    "cmd": [],
+    "name": "fetch packages.reset fuchsia/foo/linux-amd64 subdir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -830,7 +785,7 @@
       "git",
       "rm",
       "-r",
-      "prebuilt/bar/arm64"
+      "[CLEANUP]/checkout_tmp_1/prebuilt/foo/amd64"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "luci_context": {
@@ -845,10 +800,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch packages.git rm prebuilt/bar/arm64",
+    "name": "fetch packages.reset fuchsia/foo/linux-amd64 subdir.git rm",
     "timeout": 60.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -856,7 +811,7 @@
       "git",
       "restore",
       "--staged",
-      "prebuilt/bar/arm64"
+      "[CLEANUP]/checkout_tmp_1/prebuilt/foo/amd64"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "luci_context": {
@@ -871,10 +826,69 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fetch packages.git restore --staged prebuilt/bar/arm64",
+    "name": "fetch packages.reset fuchsia/foo/linux-amd64 subdir.git restore",
     "timeout": 600.0,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fetch packages.reset fuchsia/bar/linux-arm64 subdir",
+    "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rm",
+      "-r",
+      "[CLEANUP]/checkout_tmp_1/prebuilt/bar/arm64"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fetch packages.reset fuchsia/bar/linux-arm64 subdir.git rm",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "restore",
+      "--staged",
+      "[CLEANUP]/checkout_tmp_1/prebuilt/bar/arm64"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "fetch packages.reset fuchsia/bar/linux-arm64 subdir.git restore",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
