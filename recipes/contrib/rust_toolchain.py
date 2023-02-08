@@ -1,6 +1,7 @@
 # Copyright 2017 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
+
 """Recipe for building Rust toolchain."""
 
 import re
@@ -18,6 +19,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/python3",
     "fuchsia/status_check",
+    "fuchsia/toml",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
@@ -30,6 +32,7 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+    "recipe_engine/url",
 ]
 
 PACKAGES = ["rust"]
@@ -71,6 +74,11 @@ PROPERTIES = {
         help="Whether to upload the build results to CIPD",
         default=True,
     ),
+    "use_upstream_beta": Property(
+        kind=bool,
+        help="Whether to download an upstream beta compiler for bootstrapping",
+        default=False,
+    ),
 }
 
 
@@ -84,6 +92,7 @@ def RunSteps(
     run_on_target,
     local,
     upload_to_cipd,
+    use_upstream_beta,
 ):
     use_goma = (
         not api.platform.arch == "arm"
@@ -97,39 +106,16 @@ def RunSteps(
     else:
         goma_context = contextlib.nullcontext()
 
-    host_platform = api.cipd_util.platform_name
-
-    use_breakpad = host_platform == "linux-amd64"
-
-    with api.step.nest("ensure_packages"):
-        with api.context(infra_steps=True):
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
-            pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-
-            # TODO(https://fxbug.dev/108193) switch back to using latest once unblocked
-            sysroot_tag = "git_revision:db18eec0b4f14b6b16174aa2b91e016663157376"
-            pkgs.add_package("fuchsia/third_party/sysroot/linux", sysroot_tag, "linux")
-
-            # We don't have SDK for linux-arm64 or win, but we only need sysroot.
-            if (
-                api.platform.arch == "arm" and api.platform.bits == 64
-            ) or api.platform.is_win:
-                pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
-            else:
-                pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
-            if use_breakpad:
-                pkgs.add_package(
-                    "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
-                )
-            cipd_dir = api.path["start_dir"].join("cipd")
-            api.cipd.ensure(cipd_dir, pkgs)
-            sdk_dir = cipd_dir.join("sdk")
-
     rust_dir, revision = api.git_checkout(
         repository, fallback_ref=revision, recursive=True
     )
+
+    host_platform = api.cipd_util.platform_name
+    use_breakpad = host_platform == "linux-amd64"
+    cipd_dir = fetch_cipd_packages(
+        api, rust_dir, host_platform, use_breakpad, use_upstream_beta
+    )
+    sdk_dir = cipd_dir.join("sdk")
 
     # build rust
     staging_dir = api.path["start_dir"].join("staging")
@@ -164,6 +150,7 @@ def RunSteps(
         # for Fuchsia targets). But each target std only adds about 90s-120s to
         # the build, depending on the machine, so it's not that expensive.
         config_file = "config.toml"
+        beta_dir = cipd_dir.join("beta")
         api.python3(
             "generate config.toml",
             [
@@ -176,6 +163,7 @@ def RunSteps(
                 "--host-sysroot",
                 host_sysroot,
             ]
+            + ([] if use_upstream_beta else ["--beta", beta_dir])
             + (["--goma-dir", api.goma.goma_dir] if use_goma else []),
             stdout=api.raw_io.output_text(
                 leak_to=build_dir.join(config_file), add_output_log=True
@@ -314,6 +302,73 @@ def RunSteps(
                 digest,
                 builders=builders[host_platform],
             )
+
+
+def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream_beta):
+    with api.step.nest("ensure_packages"):
+        with api.context(infra_steps=True):
+            pkgs = api.cipd.EnsureFile()
+            pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+
+            if use_upstream_beta:  # pragma: no cover
+                # with upstream's beta, you need to use this old sysroot version
+                # because it contains libgcc_s (https://fxbug.dev/108193)
+                legacy_sysroot_tag = (
+                    "git_revision:db18eec0b4f14b6b16174aa2b91e016663157376"
+                )
+                pkgs.add_package(
+                    "fuchsia/third_party/sysroot/linux", legacy_sysroot_tag, "linux"
+                )
+            else:
+                pkgs.add_package(
+                    "fuchsia/third_party/sysroot/linux", "integration", "linux"
+                )
+
+                beta_date = api.file.read_json(
+                    "read stage0 version info",
+                    rust_dir.join("src").join("stage0.json"),
+                    test_data={"compiler": {"date": "01-01-1970"}},
+                )["compiler"]["date"]
+
+                api.url.get_file(
+                    f"https://static.rust-lang.org/dist/{beta_date}/channel-rust-beta.toml",
+                    "beta.toml",
+                    "download corresponding rust manifest",
+                )
+                beta_rust_commit_hash = api.toml.read_file(
+                    "parse commit_hash from manifest",
+                    "beta.toml",
+                    test_data={"pkg": {"rust": {"git_commit_hash": "abad1dea"}}},
+                )["pkg"]["rust"]["git_commit_hash"]
+
+                host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+                pkgs.add_package(
+                    f"fuchsia/third_party/rust/host/{host_platform}",
+                    f"git_revision:{beta_rust_commit_hash}",
+                    "beta",
+                )
+                pkgs.add_package(
+                    f"fuchsia/third_party/rust/target/{host_triple}",
+                    f"git_revision:{beta_rust_commit_hash}",
+                    "beta",
+                )
+
+            # We don't have SDK for linux-arm64 or win, but we only need sysroot.
+            if (
+                api.platform.arch == "arm" and api.platform.bits == 64
+            ) or api.platform.is_win:
+                pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
+            else:
+                pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
+            if use_breakpad:
+                pkgs.add_package(
+                    "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
+                )
+            cipd_dir = api.path["start_dir"].join("cipd")
+            api.cipd.ensure(cipd_dir, pkgs)
+            return cipd_dir
 
 
 def upload_host(api, pkg_dir, repository, revision, version):
@@ -584,10 +639,7 @@ def run_tests(
         cmd += test_args
 
         try:
-            api.python3(
-                f"rust test {target}",
-                cmd,
-            )
+            api.python3(f"rust test {target}", cmd)
         except api.step.StepFailure:
             # Only fail entire build if `rust_test` builders fail
             if run_target_test_suite:
@@ -630,6 +682,7 @@ def GenTests(api):
                         + api.properties(
                             package=package,
                             builders=builders,
+                            use_upstream_beta=False,
                         )
                     )
                     if platform != "win":

@@ -36,6 +36,13 @@ cxxflags = "{cxxflags}"
 ldflags = "{ldflags}"
 """
 
+BOOTSTRAP_CONFIG = """
+# Use our own beta compiler as stage0 for bootstrapping, rather than downloading
+cargo = "{beta}/bin/cargo"
+rustc = "{beta}/bin/rustc"
+rustfmt = "{beta}/bin/rustfmt"
+"""
+
 BUILD_CONFIG = """
 changelog-seen = 2
 
@@ -59,6 +66,7 @@ docs = false
 extended = true
 cargo-native-static = true
 tools = [{tools}]
+{bootstrap}
 
 [install]
 prefix = "{prefix}"
@@ -129,6 +137,7 @@ def generate_config_toml(args):
         tools=string_list(tools),
         # For windows specify that host is msvc not mingw
         host_triple='build = "x86_64-pc-windows-msvc"' if args.is_win else "",
+        bootstrap=BOOTSTRAP_CONFIG.format(beta=args.beta) if args.beta else "",
     )
     for target in targets:
         cc = clang_tool(args, "clang")
@@ -330,6 +339,9 @@ def main():
         "--host-sysroot", help="path to host sysroot", required=True
     )
     parser_config.add_argument("--goma-dir", help="path to goma", required=False)
+    parser_config.add_argument(
+        "--beta", help="path to beta toolchain, will download from upstream by default"
+    )
     parser_config.add_argument(
         "--thinlto",
         default=not (is_mac or is_win),
