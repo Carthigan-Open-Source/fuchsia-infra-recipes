@@ -94,6 +94,9 @@ def RunSteps(
     upload_to_cipd,
     use_upstream_beta,
 ):
+    # Always use upstream beta for windows (http://fxbug.dev/121692)
+    use_upstream_beta = use_upstream_beta or api.platform.is_win
+
     use_goma = (
         not api.platform.arch == "arm"
         and api.platform.bits == 64
