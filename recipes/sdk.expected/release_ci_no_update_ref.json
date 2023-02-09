@@ -3015,7 +3015,7 @@
   {
     "cmd": [
       "python3",
-      "RECIPE[fuchsia::sdk].resources/merge_subdirs.py",
+      "[START_DIR]/fuchsia/scripts/sdk/bazel/merge_bazel_wrapper.py",
       "--source-dir",
       "[START_DIR]/fuchsia/bazel_artifacts",
       "--dest-dir",
