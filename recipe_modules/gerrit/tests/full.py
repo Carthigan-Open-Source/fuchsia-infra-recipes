@@ -83,6 +83,7 @@ def RunSteps(api):
     api.gerrit.restore_change("restore", change_id, message="retry")
 
     api.gerrit.rebase("rebase", change_id)
+    api.gerrit.rebase("rebase", change_id, on_behalf_of_uploader=True)
 
     api.gerrit.get_mergeable("get mergeable", change_id)
 

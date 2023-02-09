@@ -210,7 +210,7 @@ class GerritApi(recipe_api.RecipeApi):
             **kwargs,
         )
 
-    def rebase(self, name, change_id, **kwargs):
+    def rebase(self, name, change_id, on_behalf_of_uploader=False, **kwargs):
         """Rebase a change.
 
         Returns a JSON dict of details regarding the change.
@@ -219,12 +219,18 @@ class GerritApi(recipe_api.RecipeApi):
             name (str): The name of the step.
             change_id (str): A change ID that uniquely defines a change on the
                 host.
+            on_behalf_of_uploader (bool): Rebase on behalf of the user that
+                uploaded the change instead of as the caller.
             **kwargs: Passed through to __call__().
         """
+        input_json = {"change_id": str(change_id), "input": {}}
+        if on_behalf_of_uploader:
+            input_json["input"]["on_behalf_of_uploader"] = True
+
         return self._run(
             name=name,
             subcmd="rebase",
-            input_json={"change_id": str(change_id)},
+            input_json=input_json,
             **kwargs,
         )
 
