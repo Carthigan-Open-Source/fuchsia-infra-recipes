@@ -242,30 +242,47 @@ exec %s --embed "$@"
             lib_install_dir = api.path["start_dir"].join("libs")
             api.file.ensure_directory("create libs dir", lib_install_dir)
 
-            def build_lib(name, configure_args=[]):
+            def build_lib(name, configure_args=[], libtool=True):
                 with api.step.nest(name):
                     src_dir = cipd_dir.join("source", name)
                     build_dir = api.path["start_dir"].join(name)
-                    api.file.ensure_directory(name, build_dir)
-                    with api.context(cwd=build_dir):
-                        api.step(
-                            "configure",
-                            [
-                                src_dir.join("configure"),
-                                "--prefix=",
-                                "--disable-silent-rules",
-                                "--disable-dependency-tracking",
-                                "--enable-static",
-                                "--disable-shared",
-                            ]
-                            + host_compiler_args
-                            + configure_args,
-                        )
-                        api.step("build", ["make", f"-j{int(compile_jobs)}", "V=1"])
-                        api.step(
-                            "install",
-                            ["make", "install", f"DESTDIR={lib_install_dir}"],
-                        )
+                    api.file.ensure_directory("create build dir", build_dir)
+                    try:
+                        with api.context(cwd=build_dir):
+                            api.step(
+                                "configure",
+                                [
+                                    src_dir.join("configure"),
+                                    "--prefix=",
+                                    "--disable-silent-rules",
+                                    "--disable-dependency-tracking",
+                                    "--enable-static",
+                                    "--disable-shared",
+                                ]
+                                + host_compiler_args
+                                + configure_args,
+                            )
+                            api.step("build", ["make", f"-j{int(compile_jobs)}", "V=1"])
+                            api.step(
+                                "install",
+                                ["make", "install", f"DESTDIR={lib_install_dir}"],
+                            )
+                    finally:
+                        # Whatever happened, publish some configure-generated
+                        # files to aid debugging, if they got written at all.
+                        log_files = ["config.log"]
+                        if libtool:
+                            log_files.append("libtool")
+                        for log_file in log_files:
+                            step_result = api.step.empty(f"{log_file} file")
+                            try:
+                                step_result.presentation.logs[
+                                    log_file
+                                ] = api.file.read_text(
+                                    log_file, build_dir.join(log_file)
+                                ).splitlines()
+                            except:  # pragma: no cover
+                                pass
 
             build_lib("gmp")
             build_lib("mpfr", [f"--with-gmp={lib_install_dir}"])
@@ -284,6 +301,7 @@ exec %s --embed "$@"
                     "--with-terminfo-dirs=/usr/share/terminfo:/usr/lib/terminfo",
                     "--with-default-terminfo-dir=/usr/share/terminfo",
                 ],
+                libtool=False,
             )
 
             binutils_build_dir = staging_dir.join("build_dir")
