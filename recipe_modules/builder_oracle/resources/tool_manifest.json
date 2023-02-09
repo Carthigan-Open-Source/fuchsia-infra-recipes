@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/builder_oracle/${platform}",
-  "version": "git_revision:9c285628051b211c5ab719f8e256c6d7a49163ac"
+  "version": "git_revision:f3222a3fe226fe5d682ea33e1a69fc062a93c0e5"
 }
