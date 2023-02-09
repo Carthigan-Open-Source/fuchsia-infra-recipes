@@ -155,6 +155,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         host=gerrit_host,
                         ok_ret="any",
                         timeout=GERRIT_TIMEOUT,
+                        # Don't transfer ownership of the change to the
+                        # auto-submit service account, as that would remove any
+                        # implicit OWNERS approval from the change author.
+                        on_behalf_of_uploader=True,
                     ).retcode:
                         continue
                 eligible_changes.append(change)
