@@ -95,6 +95,12 @@ def RunSteps(api, props):
                         f"fuchsia/third_party/source/{name}", f"version:{version}", name
                     )
                     api.cipd.ensure(source_dir, source_pkgs)
+        # These files come out of the CIPD install with timestamps that
+        # aren't necessarily newer than configure.ac and Makefile.am, and
+        # the isl makefile unconditionally tries to regenerate them without
+        # requiring --enable-maintainer-mode.
+        for isl_file in ["aclocal.m4", "configure", "Makefile.in", "isl_config.h.in"]:
+            api.step(f"touch isl/{isl_file}", ["touch", gcc_dir.join("isl", isl_file)])
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
