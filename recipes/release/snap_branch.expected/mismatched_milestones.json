@@ -456,6 +456,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "releases/targetbranch"
     ],
@@ -605,6 +607,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "lkgrevision"
     ],

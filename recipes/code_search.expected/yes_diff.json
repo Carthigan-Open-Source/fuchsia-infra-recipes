@@ -524,6 +524,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
@@ -595,6 +597,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "main"
     ],

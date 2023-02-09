@@ -394,6 +394,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
@@ -513,6 +515,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "master"
     ],
@@ -1087,6 +1091,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
@@ -1206,6 +1212,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[START_DIR]/src/cmake",

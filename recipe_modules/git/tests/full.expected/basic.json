@@ -15,6 +15,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "https://fuchsia.googlesource.com/fuchsia",
       "--filter=blob:none",
       "--recurse-submodules",
@@ -30,6 +32,8 @@
       "git",
       "fetch",
       "--all",
+      "--jobs",
+      "4",
       "--filter=blob:limit=1k",
       "--no-recurse-submodules"
     ],

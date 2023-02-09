@@ -472,6 +472,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
@@ -591,6 +593,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "main"
     ],
@@ -1600,6 +1604,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
@@ -1755,6 +1761,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "refs/tags/v1.2.11"
     ],
@@ -2670,6 +2678,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
@@ -2825,6 +2835,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "refs/tags/v1.5.2"
     ],
@@ -3640,6 +3652,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
@@ -3795,6 +3809,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "refs/tags/v2.9.12"
     ],
@@ -4676,6 +4692,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/boringssl.googlesource.com-boringssl",
@@ -4831,6 +4849,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[START_DIR]/boringssl/src",
@@ -5645,6 +5665,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-curl",
@@ -5800,6 +5822,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "refs/tags/curl-7_82_0"
     ],

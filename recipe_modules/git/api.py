@@ -214,6 +214,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--prune")
         if tags:
             args.append("--tags")
+        args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
         if repository:
             args.append(repository)
         if refspec:

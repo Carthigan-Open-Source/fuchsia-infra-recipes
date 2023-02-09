@@ -327,6 +327,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-config",
@@ -446,6 +448,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-config",

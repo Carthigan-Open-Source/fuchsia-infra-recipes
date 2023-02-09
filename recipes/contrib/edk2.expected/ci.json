@@ -327,6 +327,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
@@ -446,6 +448,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "refs/tags/edk2-stable202205",
       "--recurse-submodules"

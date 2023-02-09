@@ -78,6 +78,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "releases/branch"
     ],
@@ -329,6 +331,8 @@
     "cmd": [
       "git",
       "fetch",
+      "--jobs",
+      "4",
       "origin",
       "releases/channels/product-channel"
     ],
@@ -365,6 +369,8 @@
     "cmd": [
       "git",
       "fetch",
+      "--jobs",
+      "4",
       "origin",
       "releases/channels/product-channel"
     ],

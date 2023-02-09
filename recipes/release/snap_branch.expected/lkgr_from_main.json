@@ -456,6 +456,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "releases/targetbranch"
     ],
@@ -562,6 +564,8 @@
     "cmd": [
       "git",
       "fetch",
+      "--jobs",
+      "4",
       "origin",
       "releases/targetbranch"
     ],
@@ -724,6 +728,8 @@
     "cmd": [
       "git",
       "fetch",
+      "--jobs",
+      "4",
       "origin",
       "releases/targetbranch"
     ],

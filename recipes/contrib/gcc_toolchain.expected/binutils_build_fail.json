@@ -327,6 +327,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
@@ -446,6 +448,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
@@ -908,6 +912,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
@@ -1027,6 +1033,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "releases/gcc-12"
     ],

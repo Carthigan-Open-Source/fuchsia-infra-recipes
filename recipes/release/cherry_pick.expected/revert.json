@@ -616,6 +616,8 @@
     "cmd": [
       "git",
       "fetch",
+      "--jobs",
+      "4",
       "origin",
       "foo"
     ],

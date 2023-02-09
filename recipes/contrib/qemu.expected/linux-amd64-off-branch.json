@@ -2088,6 +2088,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
@@ -2203,6 +2205,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",

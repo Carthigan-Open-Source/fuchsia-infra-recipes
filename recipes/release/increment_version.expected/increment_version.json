@@ -90,6 +90,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "h3ll0"
     ],

@@ -358,6 +358,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "releases/targetbranch"
     ],

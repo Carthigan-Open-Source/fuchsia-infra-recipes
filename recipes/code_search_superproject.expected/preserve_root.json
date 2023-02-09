@@ -499,6 +499,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/turquoise-internal.googlesource.com-sandbox-iankaz-public-superproject",
@@ -570,6 +572,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "main"
     ],
@@ -877,6 +881,8 @@
       "fetch",
       "--prune",
       "--tags",
+      "--jobs",
+      "4",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
@@ -948,6 +954,8 @@
       "git",
       "fetch",
       "--tags",
+      "--jobs",
+      "4",
       "origin",
       "main"
     ],
@@ -1224,6 +1232,8 @@
     "cmd": [
       "git",
       "fetch",
+      "--jobs",
+      "4",
       "local-upstream"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
