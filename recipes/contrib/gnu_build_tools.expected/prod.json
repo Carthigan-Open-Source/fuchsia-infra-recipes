@@ -867,8 +867,8 @@
       "--disable-silent-rules",
       "--disable-dependency-tracking",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "LDFLAGS=--sysroot=/some/xcode/path -O3"
@@ -3403,8 +3403,8 @@
       "--with-system-include-path=",
       "--with-system-library-path=",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-int-conversion",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-int-conversion",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "LDFLAGS=--sysroot=/some/xcode/path -O3 -framework CoreFoundation -framework CoreServices"
@@ -3917,8 +3917,8 @@
       "--disable-rpath",
       "--disable-nls",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=/some/xcode/path -O3",
-      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -Wno-incompatible-function-pointer-types",
       "CXX=[START_DIR]/cipd/bin/clang++",
       "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "LDFLAGS=--sysroot=/some/xcode/path -O3"
@@ -5390,6 +5390,556 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@fuchsia/third_party/texinfo/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/texinfo/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "dejagnu"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/dejagnu/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/dejagnu version:1.6.2",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.6.2---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/dejagnu\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/dejagnu/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "--show-sdk-path"
+    ],
+    "cwd": "[START_DIR]/dejagnu/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.xcrun",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/dejagnu/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "--disable-rpath",
+      "--disable-nls",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
+    ],
+    "cwd": "[START_DIR]/dejagnu/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/dejagnu/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/dejagnu/install"
+    ],
+    "cwd": "[START_DIR]/dejagnu/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "dejagnu.cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
+      "archive",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[START_DIR]/dejagnu/install\", \".\"]]",
+      "-log-level",
+      "debug"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.cas.archive",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "dejagnu.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/dejagnu/mac-amd64\"@@@",
+      "@@@SET_BUILD_PROPERTY@version@\"1.6.2\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/dejagnu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/dejagnu/mac-amd64\", \"root\": \"[START_DIR]/dejagnu/install\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_11/dejagnu.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.cipd.build fuchsia/third_party/dejagnu/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/dejagnu/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/third_party/dejagnu/mac-amd64",
+      "-tag",
+      "version:1.6.2",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.cipd.cipd search fuchsia/third_party/dejagnu/mac-amd64 version:1.6.2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_11/dejagnu.pkg",
+      "-ref",
+      "latest",
+      "-tag",
+      "version:1.6.2",
+      "-metadata",
+      "bbid:8945511751514863184",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin",
+        "[START_DIR]/flex/install/bin",
+        "[START_DIR]/texinfo/install/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "dejagnu.cipd.register fuchsia/third_party/dejagnu/mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/dejagnu/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/dejagnu/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/dejagnu/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

@@ -50,6 +50,7 @@ def RunSteps(api):
             name="m4",
             version="1.4.18",
             options=["--disable-dependency-tracking"],
+            cflags=["-Wno-incompatible-function-pointer-types"],
         ),
         Package(
             name="autoconf",
@@ -86,6 +87,7 @@ def RunSteps(api):
                 "--with-system-include-path=",
                 "--with-system-library-path=",
             ],
+            cflags=["-Wno-int-conversion"],
             ldflags=["-framework CoreFoundation", "-framework CoreServices"]
             if api.platform.is_mac
             else [],
@@ -99,6 +101,7 @@ def RunSteps(api):
                 "--disable-rpath",
                 "--disable-nls",
             ],
+            cflags=["-Wno-incompatible-function-pointer-types"],
         ),
         Package(
             name="flex",
@@ -121,6 +124,15 @@ def RunSteps(api):
                 "--disable-nls",
                 "--disable-perl-xs",
                 "--disable-perl-api-texi-build",
+            ],
+        ),
+        Package(
+            name="dejagnu",
+            version="1.6.2",
+            options=[
+                "--disable-dependency-tracking",
+                "--disable-rpath",
+                "--disable-nls",
             ],
         ),
     ]
