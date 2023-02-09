@@ -386,6 +386,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 gcc_dir.join("configure"),
                                 f"--with-pkgversion={gcc_pkgversion}",
                                 "--enable-languages=c,c++",
+                                "--disable-lto",
                                 # We don't need these runtime libraries.
                                 "--disable-libstdcxx",
                                 "--disable-libssp",
