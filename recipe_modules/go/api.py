@@ -7,7 +7,7 @@ import functools
 from recipe_engine import recipe_api
 
 GO_CIPD_PACKAGE = "infra/3pp/tools/go/${platform}"
-GO_CIPD_VERSION = "version:2@1.18"
+GO_CIPD_VERSION = "version:2@1.19"
 
 
 class GoApi(recipe_api.RecipeApi):
