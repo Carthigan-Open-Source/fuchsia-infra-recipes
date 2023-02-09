@@ -267,6 +267,11 @@ exec %s --embed "$@"
                                 "install",
                                 ["make", "install", f"DESTDIR={lib_install_dir}"],
                             )
+                            if libtool:
+                                api.file.remove(
+                                    "remove .la file",
+                                    lib_install_dir.join("lib", f"lib{name}.la"),
+                                )
                     finally:
                         # Whatever happened, publish some configure-generated
                         # files to aid debugging, if they got written at all.
