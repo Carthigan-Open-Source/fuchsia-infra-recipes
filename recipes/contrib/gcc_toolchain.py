@@ -230,6 +230,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         with goma_context, api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):
             for target, enable_targets in [
                 ("aarch64", "arm-eabi"),
+                ("riscv64", "riscv32-elf"),
                 ("x86_64", "x86_64-pep"),
             ]:
                 # configure arguments that are the same for binutils and gcc.

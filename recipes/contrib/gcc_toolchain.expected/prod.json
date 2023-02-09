@@ -2296,6 +2296,456 @@
   },
   {
     "cmd": [],
+    "name": "riscv64 binutils"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/binutils_riscv64_build_dir"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 binutils.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/binutils-gdb/configure",
+      "--with-pkgversion=https://gnu.googlesource.com/binutils-gdb 3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
+      "--enable-deterministic-archives",
+      "--enable-textrel-check=error",
+      "--enable-targets=riscv32-elf",
+      "CC=[START_DIR]/staging/host-cc",
+      "CFLAGS=-O3 -flto",
+      "CXX=[START_DIR]/staging/host-cxx",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "M4=[START_DIR]/cipd/bin/m4",
+      "--prefix=",
+      "--target=riscv64-elf",
+      "--enable-initfini-array",
+      "--enable-deterministic-archives",
+      "--enable-textrel-check=error",
+      "--enable-gold",
+      "--enable-plugins",
+      "--enable-threads",
+      "--disable-werror",
+      "--disable-nls",
+      "--with-included-gettext"
+    ],
+    "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 binutils.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8",
+      "MAKEOVERRIDES=editcc=-eb",
+      "all-binutils",
+      "all-gas",
+      "all-ld",
+      "all-gold"
+    ],
+    "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 binutils.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8",
+      "-k",
+      "MAKEOVERRIDES=editcc=-eb",
+      "check-binutils",
+      "check-gas",
+      "check-ld",
+      "check-gold"
+    ],
+    "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 binutils.test",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j1",
+      "DESTDIR=[START_DIR]/staging/gcc-linux",
+      "MAKEOVERRIDES=editcc=-eb",
+      "install-strip-binutils",
+      "install-strip-gas",
+      "install-strip-ld",
+      "install-strip-gold"
+    ],
+    "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 binutils.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "riscv64 gcc"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/gcc_riscv64_build_dir"
+    ],
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/gcc/configure",
+      "--with-pkgversion=https://gnu.googlesource.com/gcc 4b5e15daff8b54440e3fda451c318ad31e532fab",
+      "--enable-languages=c,c++",
+      "--disable-lto",
+      "--disable-libstdcxx",
+      "--disable-libssp",
+      "--disable-libquadmath",
+      "CC=[START_DIR]/staging/host-cc",
+      "CFLAGS=-O3 -flto",
+      "CXX=[START_DIR]/staging/host-cxx",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "M4=[START_DIR]/cipd/bin/m4",
+      "--prefix=",
+      "--target=riscv64-elf",
+      "--enable-initfini-array",
+      "--enable-deterministic-archives",
+      "--enable-textrel-check=error",
+      "--enable-gold",
+      "--enable-plugins",
+      "--enable-threads",
+      "--disable-werror",
+      "--disable-nls",
+      "--with-included-gettext"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[riscv64 gcc build log]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' check-gcc 2>&1"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.test",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/gcc/testsuite/gcc/gcc.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 gcc/testsuite/gcc/gcc.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@gcc.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/gcc_riscv64_build_dir/gcc/testsuite/g++/g++.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.gcc riscv64 gcc/testsuite/g++/g++.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@g++.log@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "riscv64 gcc.test logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@g++.log@@@",
+      "@@@STEP_LOG_END@gcc.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "/bin/sh",
+      "-c",
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' 'DESTDIR=[START_DIR]/staging/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
+    ],
+    "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "riscv64 gcc.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "x86_64 binutils"
   },
   {
