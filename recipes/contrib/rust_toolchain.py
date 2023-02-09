@@ -77,7 +77,7 @@ PROPERTIES = {
     "use_upstream_beta": Property(
         kind=bool,
         help="Whether to download an upstream beta compiler for bootstrapping",
-        default=False,
+        default=True,
     ),
 }
 
