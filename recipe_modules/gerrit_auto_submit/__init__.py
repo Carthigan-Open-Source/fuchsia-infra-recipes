@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/builder_state",
     "fuchsia/gerrit",
     "fuchsia/tree_status",
+    "fuchsia/utils",
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/service_account",

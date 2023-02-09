@@ -11,6 +11,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(seconds=120)
 
@@ -275,6 +277,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     )
 
         self.add_host_result(gerrit_host, changes, results)
+        return changes
 
     def summary(self, opts, results):
         summary = []
@@ -300,8 +303,14 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     ctx = self.m.step.nest(str(i))
                 else:
                     ctx = contextlib.nullcontext()
-                with ctx:
-                    self._one_iteration(opts, state, dry_run, results)
+                with ctx as presentation:
+                    submitted_changes = self._one_iteration(
+                        opts, state, dry_run, results
+                    )
+                    if presentation:
+                        presentation.step_text = (
+                            f"{pluralize('change', submitted_changes)} submitted"
+                        )
 
                 if not opts.repeat_duration_seconds or self.m.time.time() > finish_time:
                     break
@@ -318,6 +327,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     def _one_iteration(self, opts, state, dry_run, results):
         max_attempts = opts.max_attempts or 4
+        submitted_changes = []
         for host_config in opts.host_configs:
             gerrit_host = host_config.gerrit_host or "fuchsia-review.googlesource.com"
             auto_submit_label = host_config.auto_submit_label or "Fuchsia-Auto-Submit"
@@ -329,13 +339,16 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
             with ctx:
                 host_state = state.get(gerrit_host, {})
-                self.process_host(
-                    host_config.tree_status_host,
-                    gerrit_host,
-                    auto_submit_label,
-                    max_attempts,
-                    dry_run,
-                    host_state,
-                    results,
+                submitted_changes.extend(
+                    self.process_host(
+                        host_config.tree_status_host,
+                        gerrit_host,
+                        auto_submit_label,
+                        max_attempts,
+                        dry_run,
+                        host_state,
+                        results,
+                    )
                 )
                 state[gerrit_host] = host_state.copy()
+        return submitted_changes
