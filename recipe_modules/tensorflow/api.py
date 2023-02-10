@@ -36,6 +36,7 @@ class TensorFlowApi(recipe_api.RecipeApi):
         tensorflow_dir = self.m.step(
             "get tensorflow",
             [
+                "vpython3",
                 self.resource("get_tensorflow.py"),
                 "-vpython-root",
                 self._venv_dir,
