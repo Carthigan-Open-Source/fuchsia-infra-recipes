@@ -1,0 +1,17 @@
+[
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py",
+      "-vpython-root",
+      "[CLEANUP]/tensorflow-venv_tmp_1"
+    ],
+    "name": "get tensorflow",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

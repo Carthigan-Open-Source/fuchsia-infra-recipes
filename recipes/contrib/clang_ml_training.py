@@ -20,6 +20,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/jiri",
     "fuchsia/sso",
+    "fuchsia/tensorflow",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -748,22 +749,6 @@ def RunSteps(api, props):
             search_tag={"git_revision": revision},
         )
 
-    venv_dir = api.path["start_dir"].join("tensorflow-venv")
-    tensorflow_aot_path = api.step(
-        "get tensorflow",
-        cmd=[
-            "python",
-            api.resource("get_tensorflow.py"),
-            "-vpython-root",
-            venv_dir,
-        ],
-        stdout=api.raw_io.output_text(name="tensorflow-path", add_output_log=True),
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-            f"{venv_dir.join('lib', 'python3.8', 'site-packages', 'tensorflow')}"
-        ),
-    ).stdout.strip()
-    tensorflow_aot_compiler = tensorflow_aot_path + "/../../../../bin/saved_model_cli"
-
     # TODO(phosek): We would ideally read the targets from Jiri manifest as:
     # for platform in package_data[0]["platforms"]:
     #     if not platform in PLATFORM_TO_TARGET:
@@ -777,7 +762,7 @@ def RunSteps(api, props):
                 api.step(
                     "aot compile model",
                     [
-                        tensorflow_aot_compiler,
+                        api.tensorflow.aot_compiler,
                         "aot_compile_cpu",
                         "--multithreading=false",
                         f"--dir={model_dir.join('saved_policy')}",
@@ -789,15 +774,14 @@ def RunSteps(api, props):
                     ],
                 )
 
-                tensorflow_aot_dir = api.path.abs_to_path(tensorflow_aot_path)
                 api.file.copytree(
                     "copy tensorflow headers",
-                    tensorflow_aot_dir.join("include"),
+                    api.tensorflow.path.join("include"),
                     inliner_model_dir.join("tensorflow", "include"),
                 )
                 api.file.copytree(
                     "copy xla_aot_runtime_src",
-                    tensorflow_aot_dir.join("xla_aot_runtime_src"),
+                    api.tensorflow.path.join("xla_aot_runtime_src"),
                     inliner_model_dir.join("tensorflow", "xla_aot_runtime_src"),
                 )
 
@@ -908,7 +892,7 @@ def RunSteps(api, props):
                 cmd=[
                     "vpython3",
                     "-vpython-spec",
-                    api.resource("tensorflow.vpython"),
+                    api.tensorflow.vpython_spec,
                     checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
                     f"--clang-prefix={clang_dir}",
                     f"--sdk-dir={sdk_dir}",

@@ -6179,10 +6179,9 @@
   },
   {
     "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/clang_toolchain].resources/get_tensorflow.py",
+      "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py",
       "-vpython-root",
-      "[START_DIR]/tensorflow-venv"
+      "[CLEANUP]/tensorflow-venv_tmp_1"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -6207,8 +6206,8 @@
     },
     "name": "get tensorflow",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text[tensorflow-path]@[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[tensorflow-path]@@@"
+      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
@@ -6258,7 +6257,7 @@
       "-DFUCHSIA_SDK=[START_DIR]/cipd/sdk",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v",
       "-DLLVM_ENABLE_LTO=Thin",
-      "-DTENSORFLOW_AOT_PATH=[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
+      "-DTENSORFLOW_AOT_PATH=[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow",
       "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DLLVM_RAEVICT_MODEL_PATH=none",

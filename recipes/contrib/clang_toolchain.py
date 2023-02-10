@@ -27,6 +27,7 @@ DEPS = [
     "fuchsia/python3",
     "fuchsia/rbe",
     "fuchsia/status_check",
+    "fuchsia/tensorflow",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
     "recipe_engine/archive",
@@ -1249,25 +1250,9 @@ def RunSteps(
             )
 
         if use_inliner_model and not target_platform in ["linux-arm64", "mac-arm64"]:
-            venv_dir = api.path["start_dir"].join("tensorflow-venv")
-            tensorflow_path = api.step(
-                "get tensorflow",
-                cmd=[
-                    "python",
-                    api.resource("get_tensorflow.py"),
-                    "-vpython-root",
-                    venv_dir,
-                ],
-                stdout=api.raw_io.output_text(
-                    name="tensorflow-path", add_output_log=True
-                ),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    f"{venv_dir.join('lib', 'python3.8', 'site-packages', 'tensorflow')}"
-                ),
-            ).stdout.strip()
             options.extend(
                 [
-                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % tensorflow_path,
+                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % api.tensorflow.path,
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
                     % cipd_dir.join("model", "InlinerSizeModel.h"),
                     "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"

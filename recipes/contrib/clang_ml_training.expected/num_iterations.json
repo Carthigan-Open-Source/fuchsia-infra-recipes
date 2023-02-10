@@ -11657,11 +11657,21 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "generate"
+  },
+  {
+    "cmd": [],
+    "name": "generate.linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/clang_ml_training].resources/get_tensorflow.py",
+      "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py",
       "-vpython-root",
-      "[START_DIR]/tensorflow-venv"
+      "[CLEANUP]/tensorflow-venv_tmp_1"
     ],
     "luci_context": {
       "realm": {
@@ -11675,26 +11685,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "get tensorflow",
+    "name": "generate.linux-amd64.get tensorflow",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text[tensorflow-path]@[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[tensorflow-path]@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "generate"
-  },
-  {
-    "cmd": [],
-    "name": "generate.linux-amd64",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/../../../../bin/saved_model_cli",
+      "[CLEANUP]/tensorflow-venv_tmp_1/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -11729,7 +11729,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/include",
       "[START_DIR]/inliner_model/linux-amd64/tensorflow/include"
     ],
     "infra_step": true,
@@ -11758,7 +11758,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
       "[START_DIR]/inliner_model/linux-amd64/tensorflow/xla_aot_runtime_src"
     ],
     "infra_step": true,
@@ -11937,7 +11937,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/../../../../bin/saved_model_cli",
+      "[CLEANUP]/tensorflow-venv_tmp_1/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -11972,7 +11972,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/include",
       "[START_DIR]/inliner_model/linux-arm64/tensorflow/include"
     ],
     "infra_step": true,
@@ -12001,7 +12001,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
       "[START_DIR]/inliner_model/linux-arm64/tensorflow/xla_aot_runtime_src"
     ],
     "infra_step": true,
@@ -12180,7 +12180,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/../../../../bin/saved_model_cli",
+      "[CLEANUP]/tensorflow-venv_tmp_1/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -12215,7 +12215,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/include",
       "[START_DIR]/inliner_model/mac-amd64/tensorflow/include"
     ],
     "infra_step": true,
@@ -12244,7 +12244,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
       "[START_DIR]/inliner_model/mac-amd64/tensorflow/xla_aot_runtime_src"
     ],
     "infra_step": true,
@@ -12423,7 +12423,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/../../../../bin/saved_model_cli",
+      "[CLEANUP]/tensorflow-venv_tmp_1/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -12458,7 +12458,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/include",
       "[START_DIR]/inliner_model/mac-arm64/tensorflow/include"
     ],
     "infra_step": true,
@@ -12487,7 +12487,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
       "[START_DIR]/inliner_model/mac-arm64/tensorflow/xla_aot_runtime_src"
     ],
     "infra_step": true,
@@ -12666,7 +12666,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/../../../../bin/saved_model_cli",
+      "[CLEANUP]/tensorflow-venv_tmp_1/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -12701,7 +12701,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/include",
       "[START_DIR]/inliner_model/windows-amd64/tensorflow/include"
     ],
     "infra_step": true,
@@ -12730,7 +12730,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
       "[START_DIR]/inliner_model/windows-amd64/tensorflow/xla_aot_runtime_src"
     ],
     "infra_step": true,
@@ -12909,7 +12909,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/../../../../bin/saved_model_cli",
+      "[CLEANUP]/tensorflow-venv_tmp_1/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -12944,7 +12944,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/include",
       "[START_DIR]/inliner_model/windows-arm64/tensorflow/include"
     ],
     "infra_step": true,
@@ -12973,7 +12973,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
+      "[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
       "[START_DIR]/inliner_model/windows-arm64/tensorflow/xla_aot_runtime_src"
     ],
     "infra_step": true,
@@ -13325,7 +13325,7 @@
     "cmd": [
       "vpython3",
       "-vpython-spec",
-      "RECIPE[fuchsia::contrib/clang_ml_training].resources/tensorflow.vpython",
+      "RECIPE_MODULE[fuchsia::tensorflow]/resources/tensorflow.vpython",
       "[START_DIR]/fuchsia/scripts/clang/generate_runtimes.py",
       "--clang-prefix=[START_DIR]/clang",
       "--sdk-dir=[START_DIR]/cipd/sdk",
