@@ -37,12 +37,46 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
-      "fuchsia.googlesource.com/foo"
+      "./..."
     ],
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "go build"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "test",
+      "./..."
+    ],
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go test"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "list",
+      "-f",
+      "{{ .ImportPath }}"
+    ],
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go list"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "install",
+      "./..."
+    ],
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go install"
   },
   {
     "name": "$result"

@@ -10,8 +10,10 @@ DEPS = [
 
 
 def RunSteps(api):
-    assert api.go.go_root
-    api.go("build", "fuchsia.googlesource.com/foo")
+    api.go.build(["./..."])
+    api.go.test(["./..."])
+    api.go.list(["-f", "{{ .ImportPath }}"])
+    api.go.install(["./..."])
 
 
 def GenTests(api):

@@ -36,15 +36,16 @@ def list_main_packages(api, path):
     # While it might seem cleaner to use the -json list option over templating,
     # the output format is not parsable by python's json.loads()
     list_entry_template = "{{ .ImportPath  }},{{ .Name }}"
-    list_entries = api.go(
-        "list",
-        "-f",
-        list_entry_template,
-        path,
+    list_entries = api.go.list(
+        [
+            "-f",
+            list_entry_template,
+            path,
+        ],
         stdout=api.raw_io.output_text(),
         step_test_data=lambda: api.raw_io.test_api.stream_output_text(
             "go.fuchsia.dev/tools/cmd/gndoc,main\n"
-            + "go.fuchsia.dev/tools/symbolizer/cmd,main\n"
+            "go.fuchsia.dev/tools/symbolizer/cmd,main\n"
         ),
     ).stdout.splitlines()
     main_packages = []
@@ -81,8 +82,8 @@ def RunSteps(api, props):
         # Build everything before running tests. Otherwise `go test` will itself
         # do the building and a build error might confusingly be presented as a
         # test error.
-        api.go("build", "-v", "./...")
-        api.go("test", "-v", "-race", "./...")
+        api.go.build(["-v", "./..."])
+        api.go.test(["-v", "-race", "./..."])
 
         for pkg in list_main_packages(api, "./..."):
             with api.step.nest(pkg):
@@ -101,19 +102,17 @@ def RunSteps(api, props):
                         if goos == "windows":
                             binary_name += ".exe"
                         binary_path = staging_dir.join(binary_name)
-                        args = [
-                            "build",
-                            "-buildvcs=false",
-                            "-trimpath",
-                            "-o",
-                            binary_path,
-                            f"-gcflags=-trimpath={project_dir}",
-                            "-ldflags=-s -w -buildid=",
-                            pkg,
-                        ]
-                        # Build the package.
-                        api.go(*args)
-
+                        api.go.build(
+                            [
+                                "-buildvcs=false",
+                                "-trimpath",
+                                "-o",
+                                binary_path,
+                                f"-gcflags=-trimpath={project_dir}",
+                                "-ldflags=-s -w -buildid=",
+                                pkg,
+                            ],
+                        )
                         # Upload the outputs.
                         if props.publish:
                             assert props.cipd_root

@@ -46,12 +46,12 @@ def RunSteps(api, props):
 
     with api.context(
         cwd=checkout_dir.join("go/src/fuchsia.googlesource.com/jiri"),
-        env_prefixes={"PATH": [api.go.go_root.join("bin")]},
+        env_prefixes={"PATH": [api.go.go_bin]},
     ):
         # Run all the tests.
-        api.go("build", "./...")
-        api.go("test", "-v", "./...")
-        api.go("test", "-v", "-race", "./...")
+        api.go.build(["./..."])
+        api.go.test(["-v", "./..."])
+        api.go.test(["-v", "-race", "./..."])
 
         for goos, goarch in GO_OS_ARCH:
             with api.context(env={"GOOS": goos, "GOARCH": goarch}):
@@ -59,7 +59,6 @@ def RunSteps(api, props):
 
                 with api.step.nest(platform):
                     args = [
-                        "build",
                         "-o",
                         staging_dir.join("jiri"),
                     ]
@@ -77,7 +76,7 @@ def RunSteps(api, props):
                     args.append("./cmd/jiri")
 
                     # Build the package.
-                    api.go(*args)
+                    api.go.build(args)
 
                     api.cipd_util.upload_package(
                         f"fuchsia/tools/jiri/{platform}",

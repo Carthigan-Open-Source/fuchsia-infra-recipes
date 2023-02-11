@@ -87,10 +87,11 @@ def RunSteps(
                     "GOCACHE": str(go_path_dir.join(".cache", "go-build")),
                 },
             ):
-                api.go(
-                    "install",
-                    api.path.join(source_root, "cmd", binary_name),
-                    name="build " + binary_name,
+                api.go.install(
+                    [
+                        api.path.join(source_root, "cmd", binary_name),
+                    ],
+                    step_name=f"build {binary_name}",
                 )
         with api.context(
             cwd=goma_server_dir,
@@ -102,12 +103,13 @@ def RunSteps(
                 "GOCACHE": str(go_path_dir.join(".cache", "go-build")),
             },
         ):
-            api.go(
-                "build",
-                "-o",
-                go_path_dir.join("bin", "run.exe"),
-                "remoteexec/winsupport/run.go",
-                name="build windows wrapper",
+            api.go.build(
+                [
+                    "-o",
+                    go_path_dir.join("bin", "run.exe"),
+                    "remoteexec/winsupport/run.go",
+                ],
+                step_name="build windows wrapper",
             )
         # Generate service_descriptor.pb
         with api.context(

@@ -46,7 +46,7 @@ def RunSteps(api, props):
 
     recipe_bootstrap = api.path.mkdtemp("build").join("recipe_bootstrap")
     with api.context(cwd=checkout_dir):
-        api.go("build", "-o", recipe_bootstrap, props.go_package)
+        api.go.build(["-o", recipe_bootstrap, props.go_package])
 
     subbuild = build_pb2.Build(
         builder=dict(

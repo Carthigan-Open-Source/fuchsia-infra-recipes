@@ -13,15 +13,47 @@ GO_CIPD_VERSION = "version:2@1.19"
 class GoApi(recipe_api.RecipeApi):
     """GoApi provides support for Go."""
 
-    def __call__(self, *args, **kwargs):
-        """Return a Go command step."""
-        name = kwargs.pop("name", "go " + args[0])
+    def build(self, args, step_name="go build"):
+        cmd = [
+            "build",
+            *args,
+        ]
+        return self._run(step_name, cmd)
+
+    def test(self, args, step_name="go test"):
+        cmd = [
+            "test",
+            *args,
+        ]
+        return self._run(step_name, cmd)
+
+    def list(self, args, step_name="go list", **kwargs):
+        cmd = [
+            "list",
+            *args,
+        ]
+        return self._run(step_name, cmd, **kwargs)
+
+    def install(self, args, step_name="go install"):
+        cmd = [
+            "install",
+            *args,
+        ]
+        return self._run(step_name, cmd)
+
+    def _run(self, step_name, args, **kwargs):
         new_env = self.m.context.env
         new_env.setdefault("GOROOT", self.go_root)
-
         with self.m.context(env=new_env):
-            go_cmd = [self.m.path.join(self.go_root, "bin", "go")]
-            return self.m.step(name, go_cmd + list(args or []), **kwargs)
+            return self.m.step(
+                step_name,
+                [self.go_bin.join("go")] + args,
+                **kwargs,
+            )
+
+    @property
+    def go_bin(self):
+        return self.go_root.join("bin")
 
     @functools.cached_property
     def go_root(self):
