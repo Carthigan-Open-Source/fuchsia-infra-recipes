@@ -307,7 +307,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     submitted_changes = self._one_iteration(
                         opts, state, dry_run, results
                     )
-                    if presentation:
+                    if presentation and submitted_changes:
                         presentation.step_text = (
                             f"{pluralize('change', submitted_changes)} submitted"
                         )

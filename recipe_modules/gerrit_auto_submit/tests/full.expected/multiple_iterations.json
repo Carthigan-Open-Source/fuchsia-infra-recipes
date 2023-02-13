@@ -330,10 +330,7 @@
   },
   {
     "cmd": [],
-    "name": "1",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@0 changes submitted@@@"
-    ]
+    "name": "1"
   },
   {
     "cmd": [
@@ -520,10 +517,7 @@
   },
   {
     "cmd": [],
-    "name": "2",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@0 changes submitted@@@"
-    ]
+    "name": "2"
   },
   {
     "cmd": [
@@ -585,10 +579,7 @@
   },
   {
     "cmd": [],
-    "name": "3",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@0 changes submitted@@@"
-    ]
+    "name": "3"
   },
   {
     "cmd": [
@@ -650,10 +641,7 @@
   },
   {
     "cmd": [],
-    "name": "4",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@0 changes submitted@@@"
-    ]
+    "name": "4"
   },
   {
     "cmd": [
