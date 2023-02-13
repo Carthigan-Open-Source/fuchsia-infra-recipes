@@ -33,7 +33,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def cq_success(self, gerrit_host=None, iteration=None):
         return self.step_data(
-            f"{_step_name_prefix(gerrit_host, iteration)}cq.3965",
+            f"{_step_name_prefix(gerrit_host, iteration)}cq.3965.set CQ+2",
             self.m.json.output({}),
             retcode=0,
         )
@@ -108,13 +108,13 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         self, mergeable=True, retcode=0, gerrit_host=None, iteration=None
     ):
         return self.step_data(
-            f"{_step_name_prefix(gerrit_host, iteration)}get eligible.get details for 3965.get mergeable",
+            f"{_step_name_prefix(gerrit_host, iteration)}cq.3965.get mergeable",
             self.m.json.output({"mergeable": mergeable}),
             retcode=retcode,
         )
 
     def rebase_test_data(self, success=True, gerrit_host=None, iteration=None):
         return self.step_data(
-            f"{_step_name_prefix(gerrit_host, iteration)}get eligible.get details for 3965.rebase",
+            f"{_step_name_prefix(gerrit_host, iteration)}cq.3965.rebase",
             retcode=0 if success else 1,
         )

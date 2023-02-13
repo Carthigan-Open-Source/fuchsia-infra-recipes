@@ -132,43 +132,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     or other_changes_info.get("non_visible_changes", 0) != 0
                 ):
                     continue
-                try:
-                    change_mergeability = self.m.gerrit.get_mergeable(
-                        "get mergeable",
-                        change_id,
-                        host=gerrit_host,
-                        max_attempts=3,
-                        timeout=GERRIT_TIMEOUT,
-                    ).json.output
-                except self.m.step.StepFailure:  # pragma: no cover
-                    # If this query fails we shouldn't fail the entire
-                    # auto-submit run, and instead skip this change and continue
-                    # trying to process other changes.
-                    continue
-                if not change_mergeability["mergeable"]:
-                    # Best-effort attempt at a trivial rebase. If it fails, that
-                    # means there's a true merge conflict that must be resolved
-                    # manually by the CL owner, so we won't try to CQ the change.
-                    # TODO(olivernewman) `get_eligible_changes()` shouldn't modify
-                    # state; refactor to do this in a post-process filtering step.
-                    if self.m.gerrit.rebase(
-                        "rebase",
-                        change_id,
-                        host=gerrit_host,
-                        ok_ret="any",
-                        timeout=GERRIT_TIMEOUT,
-                        # Don't transfer ownership of the change to the
-                        # auto-submit service account, as that would remove any
-                        # implicit OWNERS approval from the change author.
-                        on_behalf_of_uploader=True,
-                    ).retcode:
-                        continue
                 eligible_changes.append(change)
         return eligible_changes
 
     def set_commit_queue(self, gerrit_host, change):
         step = self.m.gerrit.set_review(
-            name=f"{change['_number']}",
+            name="set CQ+2",
             change_id=self.m.url.unquote(change["id"]),
             labels={"Commit-Queue": 2},
             host=gerrit_host,
@@ -214,6 +183,42 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 return True
         return False
 
+    def _attempt_conflict_resolution(self, change, gerrit_host):
+        change_id = self.m.url.unquote(change["id"])
+        try:
+            change_mergeability = self.m.gerrit.get_mergeable(
+                "get mergeable",
+                change_id,
+                host=gerrit_host,
+                max_attempts=3,
+                timeout=GERRIT_TIMEOUT,
+            ).json.output
+        except self.m.step.StepFailure:  # pragma: no cover
+            # If this query fails we shouldn't fail the entire
+            # auto-submit run, and instead skip this change and continue
+            # trying to process other changes.
+            return False
+
+        if change_mergeability["mergeable"]:
+            return True
+
+        # Gerrit sometimes detects false positive merge conflicts in
+        # changes that are part of a stack where previous changes have
+        # already been submitted. These merge conflicts can be resolved
+        # trivially by doing a no-op rebase.
+        rebase_step = self.m.gerrit.rebase(
+            "rebase",
+            change_id,
+            host=gerrit_host,
+            ok_ret="any",
+            timeout=GERRIT_TIMEOUT,
+            # Don't transfer ownership of the change to the auto-submit
+            # service account, as that would remove any implicit OWNERS
+            # approval from the change author.
+            on_behalf_of_uploader=True,
+        )
+        return rebase_step.retcode == 0
+
     def submit(
         self,
         gerrit_host,
@@ -225,9 +230,20 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     ):
         submitted_changes = []
         for change in changes:
-            current_revision = change["current_revision"]
-            change_state = state.get(current_revision, {})
-            if self.can_try_submit(now, change_state, tree_status, max_attempts):
+            with self.m.step.nest(str(change["_number"])) as presentation:
+                current_revision = change["current_revision"]
+                change_state = state.get(current_revision, {})
+                if not self.can_try_submit(
+                    now, change_state, tree_status, max_attempts
+                ):
+                    presentation.step_text = "waiting for next retry"
+                    continue
+                if not self._attempt_conflict_resolution(change, gerrit_host):
+                    # If automatic merge conflict resolution fails, that means
+                    # there's a true merge conflict that must be resolved
+                    # manually by the change owner.
+                    presentation.step_text = "merge conflict"
+                    continue
                 if self.set_commit_queue(gerrit_host, change):
                     change_state["attempts"] = change_state.get("attempts", 0) + 1
                     change_state["last_action_time_secs"] = now

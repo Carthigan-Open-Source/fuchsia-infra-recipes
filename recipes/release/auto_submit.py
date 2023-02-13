@@ -73,7 +73,6 @@ def GenTests(api):
         api.status_check.test("basic")
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
-        + api.gerrit_auto_submit.mergeable_test_data()
         + api.properties(
             gerrit_hosts=["https://fuchsia-review.googlesource.com"],
             submission_builder="auto-submit-cherry-pick",

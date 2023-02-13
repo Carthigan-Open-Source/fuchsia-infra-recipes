@@ -249,6 +249,17 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cq"
+  },
+  {
+    "cmd": [],
+    "name": "cq.3965",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "get-mergeable",
@@ -260,7 +271,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "get eligible.get details for 3965.get mergeable",
+    "name": "cq.3965.get mergeable",
     "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -288,7 +299,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "get eligible.get details for 3965.rebase",
+    "name": "cq.3965.rebase",
     "timeout": 120.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -306,10 +317,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "cq"
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version/gerrit",
       "set-review",
@@ -321,10 +328,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "cq.3965",
+    "name": "cq.3965.set CQ+2",
     "timeout": 120.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
