@@ -167,7 +167,7 @@
 # >
 # [VPYTHON:END]
 
-import importlib
+import importlib.util
 import os
 
 spec = importlib.util.find_spec("tensorflow")
