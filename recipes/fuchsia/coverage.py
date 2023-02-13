@@ -37,6 +37,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/gsutil",
+    "fuchsia/python3",
     "fuchsia/recipe_testing",
     "fuchsia/subbuild",
     "fuchsia/testing",
@@ -621,10 +622,9 @@ def RunSteps(api, props):
             )
         # Collect generated sources from all builds.
         if api.path.exists(orchestration_inputs.generated_sources_root):
-            api.step(
+            api.python3(
                 "copy generated sources to checkout",
-                cmd=[
-                    "python",
+                [
                     api.resource("copy_sources.py"),
                     "--source_dir",
                     orchestration_inputs.generated_sources_root,
