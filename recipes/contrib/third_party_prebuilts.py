@@ -16,7 +16,7 @@
 #     that the above staging directory will be set as its CWD.
 #
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.third_party_prebuilts import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -30,24 +30,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project"),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "content_manifest": Property(
-        kind=str,
-        help="A JSON file describing the i/o that the recipe should undertake to prepare a staging directory.",
-        default="contents.json",
-    ),
-    "packing_script": Property(
-        kind=str,
-        help="A script that will consume a staging directory and populate another directory to be uploaded to CIPD.",
-    ),
-    "cipd_pkg_name": Property(
-        kind=str,
-        help="pairings of the form '<src>=<CIPD path>'; see recipe documentation for more details",
-    ),
-}
+PROPERTIES = InputProperties
 
 CONTENTS_JSON_TEST_DATA = [
     {
@@ -60,22 +43,22 @@ CONTENTS_JSON_TEST_DATA = [
 ]
 
 
-def RunSteps(
-    api, project, manifest, remote, content_manifest, packing_script, cipd_pkg_name
-):
+def RunSteps(api, props):
     checkout_root = api.checkout.with_options(
-        manifest=manifest,
-        remote=remote,
-        project=project,
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
     )
-    revision = api.checkout.project(project, checkout_root=checkout_root)["revision"]
+    revision = api.checkout.project(props.project, checkout_root=checkout_root)[
+        "revision"
+    ]
 
     staging_dir = api.path.mkdtemp("3p_prebuilts.staging")
 
     with api.step.nest("gather contents"):
         contents = api.file.read_json(
-            f"read {api.path.basename(content_manifest)}",
-            checkout_root.join(content_manifest),
+            f"read {api.path.basename(props.content_manifest)}",
+            checkout_root.join(props.content_manifest),
             test_data=CONTENTS_JSON_TEST_DATA,
         )
         for entry in contents:
@@ -89,14 +72,16 @@ def RunSteps(
 
     output_dir = api.path.mkdtemp("3p_prebuilts.output")
     with api.context(cwd=staging_dir):
-        api.step("pack contents", [checkout_root.join(packing_script), output_dir])
+        api.step(
+            "pack contents", [checkout_root.join(props.packing_script), output_dir]
+        )
 
-    with api.step.nest(cipd_pkg_name):
+    with api.step.nest(props.cipd_pkg_name):
         if api.buildbucket_util.is_tryjob:
             api.cas_util.upload(output_dir, step_name="isolate prebuilts")
         else:
             api.cipd_util.upload_package(
-                pkg_name=cipd_pkg_name,
+                pkg_name=props.cipd_pkg_name,
                 pkg_root=output_dir,
                 search_tag={"git_revision": revision},
             )
@@ -109,6 +94,7 @@ def GenTests(api):
         remote="https://fuchsia.googlesource.com/manifest",
         packing_script="generate.sh",
         cipd_pkg_name="fuchsia/third_party/foo",
+        content_manifest="contents.json",
     )
 
     yield api.buildbucket_util.test("try", tryjob=True) + properties
