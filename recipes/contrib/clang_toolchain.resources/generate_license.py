@@ -8,6 +8,9 @@ Usage:
   python generate_license.py --include file1 --extract file2 2-5
 """
 
+# TODO(fxbug.dev/121801): Switch this script's shebang to `python3` instead of
+# `python`.
+
 import argparse
 import sys
 

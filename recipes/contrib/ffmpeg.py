@@ -115,6 +115,7 @@ def RunSteps(api, props):
     api.step(
         "copy files",
         cmd=[
+            # TODO(fxbug.dev/121801): Run with python3.
             "python",
             api.resource("copy_files.py"),
             ffmpeg_src_dir,
@@ -132,6 +133,7 @@ def RunSteps(api, props):
     api.step(
         "copy files",
         cmd=[
+            # TODO(fxbug.dev/121801): Run with python3.
             "python",
             api.resource("copy_files.py"),
             ffmpeg_secondary_dir,

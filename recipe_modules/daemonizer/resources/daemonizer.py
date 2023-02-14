@@ -3,6 +3,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+# TODO(fxbug.dev/121801): Switch this script's shebang to `python3` instead of
+# `python`.
+
 """
 This script can daemonize another script. This is useful in running
 background processes from recipes.

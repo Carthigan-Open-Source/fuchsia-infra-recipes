@@ -191,6 +191,7 @@ def patch_scripts(api, goma_src_path, py_script):
     api.step(
         name=f"rewrite {py_script} ",
         cmd=[
+            # TODO(fxbug.dev/121801): Run with python3.
             "python",
             api.resource("patch_script.py"),
             "--file",

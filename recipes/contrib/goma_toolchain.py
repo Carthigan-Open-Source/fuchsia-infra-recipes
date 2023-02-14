@@ -108,6 +108,7 @@ def RunSteps(
             api.step(
                 f"preprocess {toolchain}",
                 cmd=[
+                    # TODO(fxbug.dev/121801): Run with python3.
                     "python",
                     api.resource(f"preprocess_{toolchain}.py"),
                     toolchain_dir,

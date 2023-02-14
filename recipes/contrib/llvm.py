@@ -274,6 +274,7 @@ def RunSteps(api, repository, revision, platform, version, components):
             api.step(
                 "merge headers",
                 cmd=[
+                    # TODO(fxbug.dev/121801): Run with python3.
                     "python",
                     api.resource("merge_headers.py"),
                     "--out",

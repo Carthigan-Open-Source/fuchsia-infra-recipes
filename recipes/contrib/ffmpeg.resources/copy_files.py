@@ -8,6 +8,9 @@ Usage:
   python copy_files.py path/to/src path/to/dst lib*/*.h
 """
 
+# TODO(fxbug.dev/121801): Switch this script's shebang to `python3` instead of
+# `python`.
+
 import argparse
 import fnmatch
 import os

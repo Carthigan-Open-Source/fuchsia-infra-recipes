@@ -8,6 +8,9 @@ Usage:
   python preprocess_gcc.py --src=SRC_PATH --dst=DST_PATH --platforms=linux_amd64 --platforms=mac_amd64
 """
 
+# TODO(fxbug.dev/121801): Switch this script's shebang to `python3` instead of
+# `python`.
+
 import argparse
 import os
 import sys

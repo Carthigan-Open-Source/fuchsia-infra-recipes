@@ -599,6 +599,7 @@ def generate_clang_runtime_json(
 def generate_clang_license(api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes):
     api.step(
         "generate license",
+        # TODO(fxbug.dev/121801): Run with python3.
         cmd=["python", api.resource("generate_license.py"), "--include"]
         + [
             llvm_dir.join(project, "LICENSE.TXT")

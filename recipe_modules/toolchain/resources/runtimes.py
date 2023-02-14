@@ -9,6 +9,7 @@ outputting the final runtimes.json spec. Refinement means adding possible
 "debug" and "breakpad" entries for every runtime in the input spec.
 """
 
+# TODO(fxbug.dev/121801): Upgrade to Python 3.
 # [VPYTHON:BEGIN]
 # python_version: "2.7"
 # wheel <

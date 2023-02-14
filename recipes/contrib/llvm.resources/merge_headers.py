@@ -9,6 +9,9 @@ Usage:
   python merge_headers.py --def1=__aarch64__ --def2=__x86_64__ out/arm64 out/x64
 """
 
+# TODO(fxbug.dev/121801): Switch this script's shebang to `python3` instead of
+# `python`.
+
 from __future__ import print_function
 
 import argparse

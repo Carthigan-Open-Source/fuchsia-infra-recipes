@@ -90,6 +90,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
         api.step(
             "test",
             cmd=[
+                # TODO(fxbug.dev/121801): Run with python3.
                 "python",
                 api.resource("llvm-lit.py"),
                 "-o",

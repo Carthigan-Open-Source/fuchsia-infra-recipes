@@ -209,6 +209,7 @@ def RunSteps(api, props):
                     api.step(
                         "configure",
                         [
+                            # TODO(fxbug.dev/121801): Run with python3.
                             "python",
                             rpmalloc_src_dir.join("configure.py"),
                             "-c",
