@@ -8,6 +8,48 @@
       "cipd",
       "ensure",
       "-root",
+      "[CACHE]/windows_sdk",
+      "-ensure-file",
+      "fuchsia_internal/third_party/sdk/windows lock_hash:514ca2a9e98bd48b7233d3b31d66676c07758e2acf437583d74e29421e6711fd",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure_packages.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-lock_hash:514ca2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/third_party/sdk/windows\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
       "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
@@ -29,7 +71,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure_packages.ensure_installed",
+    "name": "ensure_packages.ensure_installed (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -5401,21 +5443,19 @@
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
-      "-DBOOTSTRAP_LLVM_ENABLE_ZLIB=FORCE_ON",
-      "-DBOOTSTRAP_ZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
-      "-DBOOTSTRAP_ZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
-      "-DBOOTSTRAP_LLVM_ENABLE_ZSTD=FORCE_ON",
-      "-DBOOTSTRAP_zstd_DIR=[START_DIR]/staging/zstd_install_prefix/lib/cmake/zstd",
-      "-DBOOTSTRAP_LLVM_ENABLE_LIBXML2=FORCE_ON",
-      "-DBOOTSTRAP_LibXml2_ROOT=[START_DIR]/staging/libxml2_install/lib/cmake/libxml2-2.9.10",
-      "-DBOOTSTRAP_LLVM_ENABLE_CURL=FORCE_ON",
-      "-DBOOTSTRAP_CURL_ROOT=[START_DIR]/staging/curl_install/lib/cmake/CURL",
-      "-DBOOTSTRAP_OpenSSL_ROOT=[START_DIR]/staging/boringssl_install/lib/cmake/OpenSSL",
-      "-DBOOTSTRAP_CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-      "-DBOOTSTRAP_CMAKE_SYSROOT=[START_DIR]/cipd/linux",
-      "-DBOOTSTRAP_CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
-      "-DBOOTSTRAP_CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
-      "-DBOOTSTRAP_CMAKE_EXE_LINKER_FLAGS=-static-libstdc++",
+      "-DLLVM_ENABLE_ZLIB=FORCE_ON",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
+      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
+      "-DLLVM_ENABLE_ZSTD=FORCE_ON",
+      "-Dzstd_DIR=[START_DIR]/staging/zstd_install_prefix/lib/cmake/zstd",
+      "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
+      "-DLibXml2_ROOT=[START_DIR]/staging/libxml2_install/lib/cmake/libxml2-2.9.10",
+      "-DLLVM_ENABLE_CURL=FORCE_ON",
+      "-DCURL_ROOT=[START_DIR]/staging/curl_install/lib/cmake/CURL",
+      "-DOpenSSL_ROOT=[START_DIR]/staging/boringssl_install/lib/cmake/OpenSSL",
+      "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+      "-DLLVM_WINSYSROOT=[CACHE]/windows_sdk",
+      "-DLLVM_VFSOVERLAY=[CACHE]/windows_sdk/llvm-vfsoverlay.yaml",
       "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++",

@@ -43,7 +43,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         try:
             with self.m.context(infra_steps=True):
                 if not self._sdk_dir:
-                    self._sdk_dir = self._ensure_sdk()
+                    self._sdk_dir = self.ensure_sdk()
             with self.m.context(**self._sdk_env(self._sdk_dir)):
                 yield
         finally:
@@ -56,7 +56,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
                     ok_ret=(0, 128),
                 )
 
-    def _ensure_sdk(self):
+    def ensure_sdk(self):
         """Ensures the Windows SDK CIPD package is installed.
 
         Returns the directory where the SDK package has been installed.

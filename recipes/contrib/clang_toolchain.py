@@ -700,6 +700,9 @@ def RunSteps(
                 # "git for windows" package, but they are not in PATH.
                 # Bootstrap git again so these tools can be added to PATH.
                 pkgs.add_package("infra/3pp/tools/git/${platform}", GIT_VERSION)
+            if not api.platform.is_win:
+                # Experimental windows runtime cross compilation under Linux.
+                win_sdk_dir = api.windows_sdk.ensure_sdk()
             pkgs.add_package(
                 "fuchsia/third_party/cmake/${platform}",
                 "integration",
@@ -1117,44 +1120,41 @@ def RunSteps(
 
         options.extend(
             [
-                "-D{BOOTSTRAP_}LLVM_ENABLE_ZLIB=FORCE_ON",
-                "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
-                "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
+                "-DLLVM_ENABLE_ZLIB=FORCE_ON",
+                "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
+                "-DZLIB_LIBRARY=%s"
                 % zlib_install_dir.join(
                     "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
                 ),
-                "-D{BOOTSTRAP_}LLVM_ENABLE_ZSTD=FORCE_ON",
-                "-D{BOOTSTRAP_}zstd_DIR=%s"
-                % zstd_install_dir.join("lib", "cmake", "zstd"),
-                "-D{BOOTSTRAP_}LLVM_ENABLE_LIBXML2=FORCE_ON",
+                "-DLLVM_ENABLE_ZSTD=FORCE_ON",
+                "-Dzstd_DIR=%s" % zstd_install_dir.join("lib", "cmake", "zstd"),
+                "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
                 # Note that the LibXml2 spelling has to match the spelling used in
                 # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
-                "-D{BOOTSTRAP_}LibXml2_ROOT=%s" % libxml2_cmake_dir,
-                "-D{BOOTSTRAP_}LLVM_ENABLE_CURL=FORCE_ON",
-                "-D{BOOTSTRAP_}CURL_ROOT=%s" % curl_cmake_dir,
-                "-D{BOOTSTRAP_}OpenSSL_ROOT=%s" % boringssl_cmake_dir,
-                "-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+                "-DLibXml2_ROOT=%s" % libxml2_cmake_dir,
+                "-DLLVM_ENABLE_CURL=FORCE_ON",
+                "-DCURL_ROOT=%s" % curl_cmake_dir,
+                "-DOpenSSL_ROOT=%s" % boringssl_cmake_dir,
+                "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
             ]
         )
 
+        if not api.platform.is_win:
+            options.extend(
+                [
+                    "-DLLVM_WINSYSROOT=%s" % win_sdk_dir,
+                    "-DLLVM_VFSOVERLAY=%s" % win_sdk_dir.join("llvm-vfsoverlay.yaml"),
+                ]
+            )
         if api.platform.name == "linux":
+            options.extend(
+                [
+                    # Unprefixed flags are used by the first stage compiler.
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
             if do_2stage:
-                options.extend(
-                    [
-                        "-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}",
-                    ]
-                    + [
-                        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
-                        "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
-                        for mode in ["SHARED", "MODULE", "EXE"]
-                    ]
-                    + [
-                        # Unprefixed flags are used by the first stage compiler.
-                        f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
-                        for mode in ["SHARED", "MODULE", "EXE"]
-                    ]
-                )
-
                 # TODO(fxbug.dev/81937)
                 # This is a temporary work around to resolve the out of memory issue that
                 # linux-arm64 builders running into, and should be removed when we implement
@@ -1165,20 +1165,11 @@ def RunSteps(
                             "-D{STAGE2_}LLVM_PARALLEL_LINK_JOBS=8",
                         ]
                     )
-            else:
-                options.extend(
-                    [
-                        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
-                        "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
-                        for mode in ["SHARED", "MODULE", "EXE"]
-                    ]
-                )
 
         elif api.platform.name == "mac":
             if do_2stage:
                 options.extend(
-                    ["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"]
-                    + [
+                    [
                         # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
                         "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
                         % (mode, build_dir.join("lib", "libc++.a"))
