@@ -655,8 +655,12 @@ def RunSteps(
 
     if use_rbe:
         ninja_jobs = api.goma.jobs  # doesn't really use Goma
+        # Valid choices for AbsolutePathPolicy for cmake-based builds are:
+        #   RELATIVIZE: rewrite commands using relative paths for remote
+        #     execution.
+        #   ALLOW: Force the remote environment to look like local paths.
         remote_build_context = api.rbe(
-            absolute_path_policy=api.rbe.AbsolutePathPolicy.RELATIVIZE
+            absolute_path_policy=api.rbe.AbsolutePathPolicy.ALLOW
         )
     elif use_goma:
         api.goma.ensure()
