@@ -26,6 +26,10 @@ CQ_MESSAGE_TAGS = (
 
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._mergeable_cache = {}
+
     def _get_change_url(self, gerrit_host, change):
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
 
@@ -184,6 +188,22 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         return False
 
     def _attempt_conflict_resolution(self, change, gerrit_host):
+        """Try to resolve trivial merge conflicts, if any.
+
+        Returns True if the change was already mergeable or becomes mergeable
+        after conflict resolution, false if it's not mergeable.
+        """
+        # Cache mergeability by revision so we don't need to redo these
+        # operations over and over for the same revision. The revision will
+        # change if conflicts are resolved manually.
+        current_revision = change["current_revision"]
+        if current_revision not in self._mergeable_cache:
+            self._mergeable_cache[
+                current_revision
+            ] = self._attempt_conflict_resolution_impl(change, gerrit_host)
+        return self._mergeable_cache[current_revision]
+
+    def _attempt_conflict_resolution_impl(self, change, gerrit_host):
         change_id = self.m.url.unquote(change["id"])
         try:
             change_mergeability = self.m.gerrit.get_mergeable(
