@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/rbe",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -91,20 +92,31 @@ PROPERTIES = {
         help="LLVM components to distribute",
         default=DEFAULT_COMPONENTS,
     ),
+    "use_rbe": Property(
+        kind=bool,
+        help="Use reclient for remote C++ builds (takes precedence over Goma)",
+        default=False,
+    ),
 }
 
 
-def RunSteps(api, repository, revision, platform, version, components):
+def RunSteps(api, repository, revision, platform, version, components, use_rbe):
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
     ) and not api.platform.is_win
-    if use_goma:
+
+    if use_rbe:
+        ninja_jobs = api.goma.jobs  # doesn't really use Goma
+        remote_build_context = api.rbe(
+            absolute_path_policy=api.rbe.AbsolutePathPolicy.ALLOW
+        )
+    elif use_goma:
         api.goma.ensure()
         ninja_jobs = api.goma.jobs
-        goma_context = api.goma.build_with_goma()
+        remote_build_context = api.goma.build_with_goma()
     else:
         ninja_jobs = api.platform.cpu_count
-        goma_context = contextlib.nullcontext()
+        remote_build_context = contextlib.nullcontext()
 
     host_platform = api.cipd_util.platform_name
     platform = platform or host_platform
@@ -134,7 +146,7 @@ def RunSteps(api, repository, revision, platform, version, components):
     llvm_dir, revision = api.git_checkout(repository)
 
     # build llvm
-    with api.macos_sdk(), goma_context:
+    with api.macos_sdk(), remote_build_context:
         targets = PLATFORM_TO_TRIPLE[platform]
         for triple in targets:
             build_dir = staging_dir.join(f"llvm_{triple.replace('-', '_')}_build_dir")
@@ -213,13 +225,18 @@ def RunSteps(api, repository, revision, platform, version, components):
                 system = platform.split("-")[0].replace("mac", "darwin").capitalize()
                 extra_options.append(f"-DCMAKE_SYSTEM_NAME={system}")
 
-            if use_goma:
-                gomacc = api.goma.goma_dir.join("gomacc")
+            compiler_launcher = None
+            if use_rbe:
+                compiler_launcher = api.rbe.cxx_compiler_wrapper()
+            elif use_goma:
+                compiler_launcher = api.goma.goma_dir.join("gomacc")
+
+            if compiler_launcher:
                 extra_options.extend(
                     [
-                        f"-DCMAKE_C_COMPILER_LAUNCHER={gomacc}",
-                        f"-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc}",
-                        f"-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc}",
+                        f"-DCMAKE_C_COMPILER_LAUNCHER={compiler_launcher}",
+                        f"-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_launcher}",
+                        f"-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_launcher}",
                     ]
                 )
 
@@ -325,6 +342,15 @@ def GenTests(api):
                 "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
             )
         )
+
+    yield (
+        api.status_check.test("linux_arm64_rbe")
+        + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
+        + api.properties(platform="linux-arm64", use_rbe=True)
+        + api.step_data(
+            "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
+        )
+    )
     yield (
         api.status_check.test("linux_arm64_host")
         + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
