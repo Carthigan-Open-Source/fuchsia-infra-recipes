@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/tools/debugsyms/${platform}",
-  "version": "git_revision:a652e03911a90bc723cc217b3e869219d85fa18e"
+  "version": "git_revision:39c824b81c78a5cdbb8b0fbb33a053a4cb733628"
 }
