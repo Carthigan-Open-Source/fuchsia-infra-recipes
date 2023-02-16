@@ -57,7 +57,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 "is:open",
                 "-is:wip",
                 "-(label:Commit-Queue+1 OR label:Commit-Queue+2)",
-                "label:{}+1",
+                f"label:{auto_submit_label}+1",
                 # Ignore changes that haven't been updated in a while to keep
                 # response sizes small. We look back at least a few days to ensure
                 # that we can recover missed CLs in case the auto-submit builder
@@ -67,7 +67,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 # get submitted until all reviewer feedback has been addressed.
                 "-has:unresolved",
             ]
-        ).format(auto_submit_label)
+        )
         changes = self.m.gerrit.change_query(
             name="get changes",
             query_string=raw_query,

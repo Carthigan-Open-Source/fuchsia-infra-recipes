@@ -179,17 +179,11 @@ class GerritChange:
     def raise_if_failed(self):
         """Raise an informative StepFailure if CQ failed."""
         if not self.success:
-            msg = (
-                "Failed to roll changes: {reason}.\n\n"
-                "[{link_name}]({url})\n\n"
-                "[Retrigger]({retrigger})"
-            ).format(
-                reason=FAILURE_REASONS[self.cq_result],
-                link_name=GERRIT_LINK_NAME,
-                url=self.url,
-                retrigger=self.retrigger_link,
+            raise recipe_api.StepFailure(
+                f"Failed to roll changes: {FAILURE_REASONS[self.cq_result]}.\n\n"
+                f"[{GERRIT_LINK_NAME}]({self.url})\n\n"
+                f"[Retrigger]({self.retrigger_link})"
             )
-            raise recipe_api.StepFailure(msg)
 
     def get_details(self, step_name):
         """Queries the change-details endpoint for this change.

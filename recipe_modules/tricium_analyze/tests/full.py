@@ -78,11 +78,11 @@ def GenTests(api):
     def change_diff_data(filename):
         # This data isn't very realistic, but we only care about the line
         # numbers - the file contents don't matter.
-        diff = """\
-        diff --git a/{0} b/{0}
+        diff = f"""\
+        diff --git a/{filename} b/{filename}
         index e684c1e..a76a10e 100644
-        --- a/{0}
-        +++ b/{0}
+        --- a/{filename}
+        +++ b/{filename}
         @@ -25,0 +26,23 @@
         +foo
         +bar
@@ -96,17 +96,17 @@ def GenTests(api):
         diff = textwrap.dedent(diff)
         return api.step_data(
             f"analyze {filename}.get change diff",
-            api.raw_io.stream_output_text(diff.format(filename)),
+            api.raw_io.stream_output_text(diff),
         )
 
     def formatted_diff_data(filename):
         # This data isn't very realistic, but we only care about the line
         # numbers - the file contents don't matter.
-        diff = """\
-        diff --git a/{0} b/{0}
+        diff = f"""\
+        diff --git a/{filename} b/{filename}
         index e684c1e..a76a10e 100644
-        --- a/{0}
-        +++ b/{0}
+        --- a/{filename}
+        +++ b/{filename}
         @@ -32 +31,0 @@
         -foo
         @@ -33,0 +33 @@
@@ -124,7 +124,7 @@ def GenTests(api):
         diff = textwrap.dedent(diff)
         return api.step_data(
             f"analyze {filename}.get formatted diff",
-            api.raw_io.stream_output_text(diff.format(filename)),
+            api.raw_io.stream_output_text(diff),
         )
 
     clang_tidy_errors_json = {
