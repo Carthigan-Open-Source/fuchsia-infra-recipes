@@ -118,8 +118,17 @@ def checkout_source(api, git, ref, src_dir, manifest):
     git_checkout.revision = revision
 
 
-def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    zlib_dir = api.path["start_dir"].join("zlib")
+def build_zlib(
+    api,
+    options,
+    arguments,
+    destdir,
+    ninja_jobs,
+    cipd_dir,
+    manifest,
+    dir_suffix,
+):
+    zlib_dir = api.path["start_dir"].join("zlib%s" % dir_suffix)
     src_dir = zlib_dir.join("src")
     checkout_source(api, ZLIB_GIT, "refs/tags/v1.2.11", src_dir, manifest)
     build_dir = zlib_dir.join("build")
@@ -145,6 +154,7 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
                 "install",
                 ["install"],
             )
+    return zlib_dir
 
 
 def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
@@ -225,7 +235,16 @@ def upload_to_resultdb(api, build_dir):
     )
 
 
-def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+def build_libxml2(
+    api,
+    options,
+    arguments,
+    destdir,
+    ninja_jobs,
+    cipd_dir,
+    manifest,
+    dir_suffix,
+):
     # libxml2 requires CMAKE_INSTALL_PREFIX to be set to a valid path so replace
     # an empty prefix with the destination directory.
     install_prefix = "-DCMAKE_INSTALL_PREFIX="
@@ -234,7 +253,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
         for option in options
     ]
 
-    libxml2_dir = api.path["start_dir"].join("libxml2")
+    libxml2_dir = api.path["start_dir"].join("libxml2%s" % dir_suffix)
     src_dir = libxml2_dir.join("src")
     checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
     build_dir = libxml2_dir.join("build")
@@ -268,7 +287,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
             ["install"],
         )
 
-    return destdir.join("lib", "cmake", "libxml2-2.9.10")
+    return (destdir.join("lib", "cmake", "libxml2-2.9.10"), libxml2_dir)
 
 
 def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
@@ -596,7 +615,9 @@ def generate_clang_runtime_json(
     )
 
 
-def generate_clang_license(api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes):
+def generate_clang_license(
+    api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes, zlib_dir, libxml2_dir
+):
     api.step(
         "generate license",
         # TODO(fxbug.dev/121801): Run with python3.
@@ -615,10 +636,10 @@ def generate_clang_license(api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes)
             ),
             "17-63",
             "--extract",
-            api.path["start_dir"].join("libxml2", "src", "Copyright"),
+            libxml2_dir.join("src", "Copyright"),
             "-",
             "--extract",
-            api.path["start_dir"].join("zlib", "src", "zlib.h"),
+            zlib_dir.join("src", "zlib.h"),
             "4-22",
             "--extract",
             api.path["start_dir"].join("boringssl", "src", "LICENSE"),
@@ -925,6 +946,7 @@ def RunSteps(
                     "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
                 ]
             )
+        platform_options_target = platform_options.copy()
         if host_triple != target_triple:
             # TODO(phosek): Switch to api.platform_util and avoid string split.
             (os, arch) = target_platform.split("-")
@@ -947,15 +969,17 @@ def RunSteps(
                     ]
                 ),
             )
-            platform_options.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_file}")
+            platform_options_target.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_file}")
 
         with api.step.nest("zlib"):
-            zlib_install_dir = staging_dir.join("zlib_install")
-            api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
-            build_zlib(
+            zlib_install_dir_target = staging_dir.join("zlib_install_target")
+            api.file.ensure_directory(
+                "create zlib_install_dir", zlib_install_dir_target
+            )
+            zlib_dir_target = build_zlib(
                 api,
                 options
-                + platform_options
+                + platform_options_target
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
@@ -967,15 +991,46 @@ def RunSteps(
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                 ],
                 arguments,
-                zlib_install_dir,
+                zlib_install_dir_target,
                 ninja_jobs,
                 cipd_dir,
                 manifest,
+                dir_suffix="_target",
             )
-            use_zlib_options = [
-                f"-DZLIB_INCLUDE_DIR={zlib_install_dir.join('include')}",
-                f"-DZLIB_LIBRARY={zlib_install_dir.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
+            use_zlib_options_target = [
+                f"-DZLIB_INCLUDE_DIR={zlib_install_dir_target.join('include')}",
+                f"-DZLIB_LIBRARY={zlib_install_dir_target.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
             ]
+            if host_triple != target_triple:
+                zlib_install_dir_host = staging_dir.join("zlib_install_host")
+                api.file.ensure_directory(
+                    "create zlib_install_dir for host", zlib_install_dir_host
+                )
+                build_zlib(
+                    api,
+                    options
+                    + platform_options
+                    + [
+                        # TODO: once we upgrade to CMake 3.20, we can use
+                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
+                        f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
+                        for lang in ["C", "CXX", "ASM"]
+                    ]
+                    + [
+                        # TODO: once we no longer build libLTO, we can drop this
+                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    ],
+                    arguments,
+                    zlib_install_dir_host,
+                    ninja_jobs,
+                    cipd_dir,
+                    manifest,
+                    dir_suffix="_host",
+                )
+                use_zlib_options_host = [
+                    f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
+                    f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
+                ]
 
         with api.step.nest("zstd"):
             zstd_install_dir = staging_dir.join("zstd_install_prefix")
@@ -983,7 +1038,7 @@ def RunSteps(
             build_zstd(
                 api,
                 options
-                + platform_options
+                + platform_options_target
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
@@ -1002,29 +1057,59 @@ def RunSteps(
             )
 
         with api.step.nest("libxml2"):
-            libxml2_install_dir = staging_dir.join("libxml2_install")
-            api.file.ensure_directory("create libxml2_install_dir", libxml2_install_dir)
-            libxml2_cmake_dir = build_libxml2(
+            libxml2_install_dir_target = staging_dir.join("libxml2_install_target")
+            api.file.ensure_directory(
+                "create libxml2_install_dir", libxml2_install_dir_target
+            )
+            (libxml2_cmake_dir_target, libxml2_dir_target) = build_libxml2(
                 api,
                 options
-                + platform_options
+                + platform_options_target
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
                     f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
-                + use_zlib_options
+                + use_zlib_options_target
                 + [
                     # TODO: once we no longer build libLTO, we can drop this
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                 ],
                 arguments,
-                libxml2_install_dir,
+                libxml2_install_dir_target,
                 ninja_jobs,
                 cipd_dir,
                 manifest,
+                dir_suffix="_target",
             )
+            if host_triple != target_triple:
+                libxml2_install_dir_host = staging_dir.join("libxml2_install_host")
+                api.file.ensure_directory(
+                    "create libxml2_install_dir for host", libxml2_install_dir_host
+                )
+                (libxml2_cmake_dir_host, _) = build_libxml2(
+                    api,
+                    options
+                    + platform_options
+                    + [
+                        # TODO: once we upgrade to CMake 3.20, we can use
+                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
+                        f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
+                        for lang in ["C", "CXX", "ASM"]
+                    ]
+                    + use_zlib_options_host
+                    + [
+                        # TODO: once we no longer build libLTO, we can drop this
+                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    ],
+                    arguments,
+                    libxml2_install_dir_host,
+                    ninja_jobs,
+                    cipd_dir,
+                    manifest,
+                    dir_suffix="_host",
+                )
 
         if api.platform.is_win:
             with api.step.nest("yasm"):
@@ -1033,7 +1118,7 @@ def RunSteps(
                 build_yasm(
                     api,
                     options
-                    + platform_options
+                    + platform_options_target
                     + [
                         # TODO: once we upgrade to CMake 3.20, we can use
                         # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
@@ -1060,7 +1145,7 @@ def RunSteps(
             boringssl_cmake_dir = build_boringssl(
                 api,
                 options
-                + platform_options
+                + platform_options_target
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
@@ -1082,7 +1167,7 @@ def RunSteps(
             curl_cmake_dir = build_curl(
                 api,
                 options
-                + platform_options
+                + platform_options_target
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
@@ -1093,7 +1178,7 @@ def RunSteps(
                     "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
                     f"-DOpenSSL_ROOT={boringssl_cmake_dir}",
                 ]
-                + use_zlib_options,
+                + use_zlib_options_target,
                 arguments,
                 curl_install_dir,
                 ninja_jobs,
@@ -1111,7 +1196,7 @@ def RunSteps(
 
         arguments.update(
             {
-                "BOOTSTRAP_": "BOOTSTRAP_",
+                "BOOTSTRAP_": "",
                 "STAGE2_": "STAGE2_",
                 "stage2_": "stage2-",
                 "_stage2": "",
@@ -1125,26 +1210,28 @@ def RunSteps(
 
         options.extend(
             [
-                "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-                "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
-                "-DZLIB_LIBRARY=%s"
-                % zlib_install_dir.join(
+                "-D{BOOTSTRAP_}LLVM_ENABLE_ZLIB=FORCE_ON",
+                "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s"
+                % zlib_install_dir_target.join("include"),
+                "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
+                % zlib_install_dir_target.join(
                     "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
                 ),
-                "-DLLVM_ENABLE_ZSTD=FORCE_ON",
-                "-Dzstd_DIR=%s" % zstd_install_dir.join("lib", "cmake", "zstd"),
-                "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
+                "-D{BOOTSTRAP_}LLVM_ENABLE_ZSTD=FORCE_ON",
+                "-D{BOOTSTRAP_}zstd_DIR=%s"
+                % zstd_install_dir.join("lib", "cmake", "zstd"),
+                "-D{BOOTSTRAP_}LLVM_ENABLE_LIBXML2=FORCE_ON",
                 # Note that the LibXml2 spelling has to match the spelling used in
                 # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
-                "-DLibXml2_ROOT=%s" % libxml2_cmake_dir,
-                "-DLLVM_ENABLE_CURL=FORCE_ON",
-                "-DCURL_ROOT=%s" % curl_cmake_dir,
-                "-DOpenSSL_ROOT=%s" % boringssl_cmake_dir,
-                "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+                "-D{BOOTSTRAP_}LibXml2_ROOT=%s" % libxml2_cmake_dir_target,
+                "-D{BOOTSTRAP_}LLVM_ENABLE_CURL=FORCE_ON",
+                "-D{BOOTSTRAP_}CURL_ROOT=%s" % curl_cmake_dir,
+                "-D{BOOTSTRAP_}OpenSSL_ROOT=%s" % boringssl_cmake_dir,
+                "-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
             ]
         )
 
-        if not api.platform.is_win:
+        if not api.platform.is_win and host_triple == target_triple:
             options.extend(
                 [
                     "-DLLVM_WINSYSROOT=%s" % win_sdk_dir,
@@ -1191,13 +1278,18 @@ def RunSteps(
                 options.extend(
                     [
                         # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
-                        "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
+                        "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
                         % (mode, cipd_dir.join("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                 )
 
         if host_triple != target_triple:
+            arguments.update(
+                {
+                    "BOOTSTRAP_": "BOOTSTRAP_",
+                }
+            )
             options.extend(
                 [
                     "-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=%s" % system_name,
@@ -1206,6 +1298,17 @@ def RunSteps(
                     "-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}",
                     "-D{BOOTSTRAP_}CMAKE_ASM_COMPILER_TARGET={target_triple}",
                     "-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
+                    "-DLLVM_ENABLE_ZLIB=FORCE_ON",
+                    "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir_host.join("include"),
+                    "-DZLIB_LIBRARY=%s"
+                    % zlib_install_dir_host.join(
+                        "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
+                    ),
+                    "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
+                    # Note that the LibXml2 spelling has to match the spelling used in
+                    # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
+                    "-DLibXml2_ROOT=%s" % libxml2_cmake_dir_host,
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
                 ]
             )
 
@@ -1336,7 +1439,13 @@ def RunSteps(
                     clang_version,
                 )
                 generate_clang_license(
-                    api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes
+                    api,
+                    llvm_dir,
+                    pkg_dir,
+                    llvm_projects,
+                    llvm_runtimes,
+                    zlib_dir_target,
+                    libxml2_dir_target,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 

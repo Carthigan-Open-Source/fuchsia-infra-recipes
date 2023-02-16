@@ -1025,7 +1025,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/zlib_install"
+      "[START_DIR]/staging/zlib_install_target"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1071,7 +1071,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/zlib/src"
+      "[START_DIR]/zlib_target/src"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1105,7 +1105,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1142,7 +1142,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1178,7 +1178,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1225,7 +1225,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1265,7 +1265,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1487,9 +1487,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/zlib/src/.git/objects/info"
+      "[START_DIR]/zlib_target/src/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1526,9 +1526,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib/objects\n",
-      "[START_DIR]/zlib/src/.git/objects/info/alternates"
+      "[START_DIR]/zlib_target/src/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1568,7 +1568,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1606,7 +1606,7 @@
       "origin",
       "refs/tags/v1.2.11"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1642,7 +1642,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1677,7 +1677,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1714,7 +1714,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1756,7 +1756,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1794,7 +1794,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/zlib/src",
+    "cwd": "[START_DIR]/zlib_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1833,7 +1833,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/zlib/build"
+      "[START_DIR]/zlib_target/build"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1890,9 +1890,9 @@
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-      "[START_DIR]/zlib/src"
+      "[START_DIR]/zlib_target/src"
     ],
-    "cwd": "[START_DIR]/zlib/build",
+    "cwd": "[START_DIR]/zlib_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1938,7 +1938,7 @@
       "0777",
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration"
     ],
-    "cwd": "[START_DIR]/zlib/build",
+    "cwd": "[START_DIR]/zlib_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1979,7 +1979,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/zlib/build",
+    "cwd": "[START_DIR]/zlib_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2023,7 +2023,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-j80"
     ],
-    "cwd": "[START_DIR]/zlib/build",
+    "cwd": "[START_DIR]/zlib_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2056,9 +2056,9 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "install"
     ],
-    "cwd": "[START_DIR]/zlib/build",
+    "cwd": "[START_DIR]/zlib_target/build",
     "env": {
-      "DESTDIR": "[START_DIR]/staging/zlib_install",
+      "DESTDIR": "[START_DIR]/staging/zlib_install_target",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -3073,7 +3073,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/libxml2_install"
+      "[START_DIR]/staging/libxml2_install_target"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3119,7 +3119,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/libxml2/src"
+      "[START_DIR]/libxml2_target/src"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3153,7 +3153,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3190,7 +3190,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3226,7 +3226,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3273,7 +3273,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3313,7 +3313,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3535,9 +3535,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/libxml2/src/.git/objects/info"
+      "[START_DIR]/libxml2_target/src/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3574,9 +3574,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2/objects\n",
-      "[START_DIR]/libxml2/src/.git/objects/info/alternates"
+      "[START_DIR]/libxml2_target/src/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3616,7 +3616,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3654,7 +3654,7 @@
       "origin",
       "refs/tags/v2.9.12"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3690,7 +3690,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3725,7 +3725,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3762,7 +3762,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3804,7 +3804,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3842,7 +3842,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/libxml2/src",
+    "cwd": "[START_DIR]/libxml2_target/src",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3881,7 +3881,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/libxml2/build"
+      "[START_DIR]/libxml2_target/build"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3916,7 +3916,7 @@
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
-      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/staging/libxml2_install",
+      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/staging/libxml2_install_target",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
@@ -3936,8 +3936,8 @@
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
-      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
-      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DLIBXML2_WITH_ICONV=OFF",
@@ -3946,9 +3946,9 @@
       "-DLIBXML2_WITH_PYTHON=OFF",
       "-DLIBXML2_WITH_TESTS=OFF",
       "-DLIBXML2_WITH_ZLIB=OFF",
-      "[START_DIR]/libxml2/src"
+      "[START_DIR]/libxml2_target/src"
     ],
-    "cwd": "[START_DIR]/libxml2/build",
+    "cwd": "[START_DIR]/libxml2_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -3980,7 +3980,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-j80"
     ],
-    "cwd": "[START_DIR]/libxml2/build",
+    "cwd": "[START_DIR]/libxml2_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -4013,7 +4013,7 @@
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "install"
     ],
-    "cwd": "[START_DIR]/libxml2/build",
+    "cwd": "[START_DIR]/libxml2_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -5951,8 +5951,8 @@
       "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
       "-DOpenSSL_ROOT=[START_DIR]/staging/boringssl_install/lib/cmake/OpenSSL",
-      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
-      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DCURL_USE_OPENSSL=ON",
       "[START_DIR]/curl/src"
@@ -6059,7 +6059,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]/boringssl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/breakpad\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/breakpad/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0ee\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/ninjatrace\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/ninjatrace/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/curl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/zstd/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zstd\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]/boringssl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/breakpad\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/breakpad/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0ee\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/ninjatrace\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/ninjatrace/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/curl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libxml2_target/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/zlib_target/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/zstd/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zstd\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]/staging/llvm_install/source_manifest.json"
     ],
     "env": {
@@ -6154,7 +6154,7 @@
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/libxml2/src\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/libxml2_target/src\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
@@ -6166,7 +6166,7 @@
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/zlib/src\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/zlib_target/src\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\",@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
@@ -6280,12 +6280,12 @@
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
-      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
       "-DLLVM_ENABLE_ZSTD=FORCE_ON",
       "-Dzstd_DIR=[START_DIR]/staging/zstd_install_prefix/lib/cmake/zstd",
       "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
-      "-DLibXml2_ROOT=[START_DIR]/staging/libxml2_install/lib/cmake/libxml2-2.9.10",
+      "-DLibXml2_ROOT=[START_DIR]/staging/libxml2_install_target/lib/cmake/libxml2-2.9.10",
       "-DLLVM_ENABLE_CURL=FORCE_ON",
       "-DCURL_ROOT=[START_DIR]/staging/curl_install/lib/cmake/CURL",
       "-DOpenSSL_ROOT=[START_DIR]/staging/boringssl_install/lib/cmake/OpenSSL",
@@ -6942,10 +6942,10 @@
       "[START_DIR]/llvm-llvm-project/llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp",
       "17-63",
       "--extract",
-      "[START_DIR]/libxml2/src/Copyright",
+      "[START_DIR]/libxml2_target/src/Copyright",
       "-",
       "--extract",
-      "[START_DIR]/zlib/src/zlib.h",
+      "[START_DIR]/zlib_target/src/zlib.h",
       "4-22",
       "--extract",
       "[START_DIR]/boringssl/src/LICENSE",
