@@ -6346,12 +6346,16 @@
   },
   {
     "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/ffmpeg].resources/copy_files.py",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
       "[START_DIR]/fuchsia/third_party/ffmpeg/src",
-      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include",
       "lib*/*.h"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -6364,16 +6368,25 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "copy files"
+    "name": "glob src paths",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/third_party/ffmpeg/src/libavcodec/avcodec.h@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
   },
   {
     "cmd": [
-      "python",
-      "RECIPE[fuchsia::contrib/ffmpeg].resources/copy_files.py",
-      "[START_DIR]/fuchsia/build/secondary/third_party/ffmpeg",
-      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia",
-      "config/**/*"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/libavcodec"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -6386,7 +6399,116 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "copy files (2)"
+    "name": "ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/libavcodec"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/third_party/ffmpeg/src/libavcodec/avcodec.h",
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/libavcodec/avcodec.h"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "copy libavcodec/avcodec.h"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/fuchsia/build/secondary/third_party/ffmpeg",
+      "config/**/*"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "glob src files",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/build/secondary/third_party/ffmpeg/config/default/x64/config.h@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia/config/default/x64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia/config/default/x64"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/build/secondary/third_party/ffmpeg/config/default/x64/config.h",
+      "[CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia/config/default/x64/config.h"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "copy config/default/x64/config.h"
   },
   {
     "cmd": [

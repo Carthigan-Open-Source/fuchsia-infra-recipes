@@ -23,11 +23,11 @@ PROPERTIES = InputProperties
 
 # Patterns of source code to include in the archive that this recipe produces.
 # All relative to third_party/ffmpeg/src.
-SRC_SOURCE_PATTERNS = ["lib*/*.h"]
+SRC_SOURCE_PATTERN = "lib*/*.h"
 
 # Patterns of source code to include in the archive that this recipe produces.
 # All relative to build/secondary/third_party/ffmpeg.
-SECONDARY_SOURCE_PATTERNS = ["config/**/*"]
+SECONDARY_SOURCE_PATTERN = "config/**/*"
 
 
 def RunSteps(api, props):
@@ -112,17 +112,19 @@ def RunSteps(api, props):
 
     # Copy include files from third_party/ffmpeg/src (Chromium ffmpeg repo).
     ffmpeg_src_dir = checkout.root_dir.join("third_party", "ffmpeg", "src")
-    api.step(
-        "copy files",
-        cmd=[
-            # TODO(fxbug.dev/121801): Run with python3.
-            "python",
-            api.resource("copy_files.py"),
-            ffmpeg_src_dir,
-            pkg_dir.join("pkg", "ffmpeg", "include"),
-        ]
-        + SRC_SOURCE_PATTERNS,
+    include_dir = pkg_dir.join("pkg", "ffmpeg", "include")
+    paths = api.file.glob_paths(
+        "glob src paths",
+        ffmpeg_src_dir,
+        SRC_SOURCE_PATTERN,
+        test_data=["libavcodec/avcodec.h"],
     )
+    for srcpath in paths:
+        relpath = api.path.relpath(srcpath, ffmpeg_src_dir)
+        dstpath = include_dir.join(relpath)
+        dirname = api.path.dirname(dstpath)
+        api.file.ensure_directory(f"ensure {dirname}", dirname)
+        api.file.copy(f"copy {relpath}", srcpath, dstpath)
 
     # Copy include files from build/secondary/third_party/ffmpeg (Fuchsia ffmpeg repo).
     # We copy to ffmpeg/include/fuchsia (rather than ffmpeg/include) to match the previous
@@ -130,17 +132,19 @@ def RunSteps(api, props):
     ffmpeg_secondary_dir = checkout.root_dir.join(
         "build", "secondary", "third_party", "ffmpeg"
     )
-    api.step(
-        "copy files",
-        cmd=[
-            # TODO(fxbug.dev/121801): Run with python3.
-            "python",
-            api.resource("copy_files.py"),
-            ffmpeg_secondary_dir,
-            pkg_dir.join("pkg", "ffmpeg", "include", "fuchsia"),
-        ]
-        + SECONDARY_SOURCE_PATTERNS,
+    include_fuchsia_dir = pkg_dir.join("pkg", "ffmpeg", "include", "fuchsia")
+    paths = api.file.glob_paths(
+        "glob src files",
+        ffmpeg_secondary_dir,
+        SECONDARY_SOURCE_PATTERN,
+        test_data=["config/default/x64/config.h"],
     )
+    for srcpath in paths:
+        relpath = api.path.relpath(srcpath, ffmpeg_secondary_dir)
+        dstpath = include_fuchsia_dir.join(relpath)
+        dirname = api.path.dirname(dstpath)
+        api.file.ensure_directory(f"ensure {dirname}", dirname)
+        api.file.copy(f"copy {relpath}", srcpath, dstpath)
 
     docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
     api.file.ensure_directory("create docs dir", docs_dir)
