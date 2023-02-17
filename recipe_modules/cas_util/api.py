@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
+
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
@@ -83,11 +85,15 @@ class CasUtilApi(recipe_api.RecipeApi):
                     step_name,
                     staging_dir,
                     *upload_paths,
-                    # TODO(olivernewman): Stop setting log_level after slow CAS uploads have
-                    # been diagnosed.
+                    # TODO(olivernewman): Stop setting log_level after slow CAS
+                    # uploads have been diagnosed.
                     log_level="debug",
+                    # TODO(fxbug.dev/122153): Stop setting a timeout once CAS
+                    # slowness is resolved and/or the CAS CLI sets shorter
+                    # internal timeouts.
+                    timeout=datetime.timedelta(minutes=15),
                 ),
-                max_attempts=2,
+                max_attempts=3,
             )
 
         # TODO(fxbug.dev/62939): The two codepaths below mirror what was in
