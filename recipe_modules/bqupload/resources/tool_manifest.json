@@ -1,4 +1,4 @@
 {
   "path": "infra/tools/bqupload/${platform}",
-  "version": "git_revision:d120042f61f626b913a89d314cf585d54495bddc"
+  "version": "git_revision:fcadf3f40a0d0fd82ae3849fc51286d3a7986943"
 }
