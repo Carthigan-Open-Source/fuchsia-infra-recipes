@@ -73,9 +73,22 @@ class CasUtilApi(recipe_api.RecipeApi):
             output_property (str): The name of the output property to set with
                 the digest.
         """
-        # TODO(olivernewman): Stop setting log_level after slow CAS uploads have
-        # been diagnosed.
-        log_level = "debug"
+
+        def do_upload(step_name):
+            # TODO(crbug.com/1279920): Remove retries after "digest mismatch"
+            # upload failures have been root-caused. The CAS CLI should be able
+            # to recover from transient errors internally.
+            return self.m.utils.retry(
+                lambda: self.m.cas.archive(
+                    step_name,
+                    staging_dir,
+                    *upload_paths,
+                    # TODO(olivernewman): Stop setting log_level after slow CAS uploads have
+                    # been diagnosed.
+                    log_level="debug",
+                ),
+                max_attempts=2,
+            )
 
         # TODO(fxbug.dev/62939): The two codepaths below mirror what was in
         # upload_isolated before the migration happened so that step names stay
@@ -83,14 +96,10 @@ class CasUtilApi(recipe_api.RecipeApi):
         # dependencies on the step names.
         if output_property:
             with self.m.step.nest(step_name or "cas") as step:
-                cas_digest = self.m.cas.archive(
-                    "archive", staging_dir, *upload_paths, log_level=log_level
-                )
+                cas_digest = do_upload("archive")
                 step.presentation.properties[output_property] = cas_digest
         else:
-            cas_digest = self.m.cas.archive(
-                step_name or "archive", staging_dir, *upload_paths, log_level=log_level
-            )
+            cas_digest = do_upload(step_name or "archive")
         return cas_digest
 
     def download(self, digest, output_dir, step_name=None):
