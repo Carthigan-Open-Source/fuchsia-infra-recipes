@@ -685,8 +685,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 f"change:{change_id}",
                 query_params=["CURRENT_COMMIT", "CURRENT_REVISION", "MESSAGES"],
                 host=gerrit_host,
-                # The Gerrit API returns null if no changes are found.
-                test_data=self.m.json.test_api.output(None),
+                test_data=self.m.json.test_api.output([]),
             )
             identical_changes = change_query_step.json.output
             if not identical_changes:

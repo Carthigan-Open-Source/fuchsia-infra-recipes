@@ -75,11 +75,8 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             host=gerrit_host,
             max_attempts=3,
             timeout=GERRIT_TIMEOUT,
+            test_data=self.m.json.test_api.output([]),
         ).json.output
-
-        # API returns None if there is no search results instead of [].
-        if not changes:
-            return []
 
         eligible_changes = []
         for change in changes:

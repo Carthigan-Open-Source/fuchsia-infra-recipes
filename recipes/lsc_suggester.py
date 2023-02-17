@@ -100,17 +100,15 @@ def get_eligible_changes_with_messages(api, gerrit_host):
     # Query for unsubmitted changes that are api+1. Get the messages so that we
     # can determine if the change has been fx lsc commented before. The query
     # will get all the messages from all patchsets from a change.
-    changes = api.gerrit.change_query(
+    return api.gerrit.change_query(
         name="get eligible changes",
         query_string=raw_query,
         query_params=["MESSAGES"],
         host=gerrit_host,
         max_attempts=3,
         timeout=datetime.timedelta(seconds=120),
+        test_data=api.json.test_api.output([]),
     ).json.output
-
-    # API returns None if there is no search results instead of [].
-    return changes or []
 
 
 def GenTests(api):

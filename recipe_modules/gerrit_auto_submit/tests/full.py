@@ -83,7 +83,7 @@ def GenTests(api):
     yield (
         api.status_check.test("no_changes")
         + api.gerrit_auto_submit.options()
-        + api.step_data("get eligible.get changes", api.json.output(None))
+        + api.step_data("get eligible.get changes", api.json.output([]))
     )
     yield (
         api.status_check.test("changes_submitted_together")
