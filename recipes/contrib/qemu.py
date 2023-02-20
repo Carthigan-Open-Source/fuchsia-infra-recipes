@@ -73,6 +73,17 @@ def RunSteps(api, repository, ref, revision, platform, prod):
             pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
             pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/autoconf/${platform}", "version:2.69")
+            pkgs.add_package(
+                "fuchsia/third_party/automake/${platform}", "version:1.16.2"
+            )
+            pkgs.add_package("fuchsia/third_party/libtool/${platform}", "version:2.4.6")
+            pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
+            pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+            pkgs.add_package(
+                "fuchsia/third_party/pkg-config/${platform}", "version:0.29.2"
+            )
+
             if target_platform.startswith("linux"):
                 pkgs.add_package(
                     "fuchsia/sysroot/linux-amd64",
@@ -85,26 +96,6 @@ def RunSteps(api, repository, ref, revision, platform, prod):
                     "linux-arm64",
                 )
 
-            pkgs.add_package(
-                "fuchsia/third_party/source/m4", "version:1.4.18", "source/m4"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/autoconf", "version:2.69", "source/autoconf"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/automake", "version:1.16", "source/automake"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/libtool", "version:2.4.6", "source/libtool"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/make", "version:4.2.1", "source/make"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/pkg-config",
-                "version:0.29",
-                "source/pkg-config",
-            )
             pkgs.add_package(
                 "fuchsia/third_party/source/gettext",
                 "version:0.19.8.1",
@@ -132,6 +123,7 @@ def RunSteps(api, repository, ref, revision, platform, prod):
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
     variables = {
+        "PKG_CONFIG_PATH": "",
         "PKG_CONFIG_SYSROOT_DIR": pkg_dir,
         "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 1,
         "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 1,
@@ -144,26 +136,9 @@ def RunSteps(api, repository, ref, revision, platform, prod):
     }
 
     with api.macos_sdk(), api.context(
-        env=variables, env_prefixes={"PATH": [pkg_dir.join("bin")]}
+        env=variables,
+        env_prefixes={"PATH": [cipd_dir.join("bin"), pkg_dir.join("bin")]},
     ):
-        with api.step.nest("make"):
-            build_make(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("m4"):
-            build_m4(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("autoconf"):
-            build_autoconf(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("automake"):
-            build_automake(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("libtool"):
-            build_libtool(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("pkg-config"):
-            build_pkg_config(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
         if target_platform.startswith("linux"):
             with api.step.nest("sdl"):
                 build_sdl(api, cipd_dir, pkg_dir, target_platform, host_platform)
@@ -293,85 +268,6 @@ def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
         + options
         + [src_dir],
     )
-
-
-def automake(api, name, cipd_dir, pkg_dir, platform, host, cflags=()):
-    src_dir = cipd_dir.join("source", name)
-    build_dir = api.path["start_dir"].join(name)
-    api.file.ensure_directory(name, build_dir)
-
-    with api.context(cwd=build_dir):
-        configure(
-            api,
-            cipd_dir,
-            src_dir,
-            platform,
-            host,
-            [f"--prefix={pkg_dir}"],
-            cflags,
-        )
-        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
-        api.step("install", ["make", "install"])
-
-
-def build_make(api, cipd_dir, pkg_dir, platform, host):
-    automake(api, "make", cipd_dir, pkg_dir, platform, host)
-
-
-def build_m4(api, cipd_dir, pkg_dir, platform, host):
-    automake(
-        api,
-        "m4",
-        cipd_dir,
-        pkg_dir,
-        platform,
-        host,
-        cflags=["-Wno-incompatible-function-pointer-types"],
-    )
-
-
-def build_autoconf(api, cipd_dir, pkg_dir, platform, host):
-    automake(api, "autoconf", cipd_dir, pkg_dir, platform, host)
-
-
-def build_automake(api, cipd_dir, pkg_dir, platform, host):
-    automake(api, "automake", cipd_dir, pkg_dir, platform, host)
-
-
-def build_libtool(api, cipd_dir, pkg_dir, platform, host):
-    automake(api, "libtool", cipd_dir, pkg_dir, platform, host)
-
-
-def build_pkg_config(api, cipd_dir, pkg_dir, platform, host):
-    src_dir = cipd_dir.join("source", "pkg-config")
-    build_dir = api.path["start_dir"].join("pkg-config")
-    api.file.ensure_directory("pkg-config", build_dir)
-
-    ldflags = ()
-    if host.startswith("mac"):
-        ldflags = ("-framework CoreFoundation", "-framework CoreServices")
-
-    with api.context(cwd=build_dir):
-        configure(
-            api,
-            cipd_dir,
-            src_dir,
-            platform,
-            host,
-            [
-                f"--prefix={pkg_dir}",
-                "--with-internal-glib",
-                "--disable-host-tool",
-                "--disable-debug",
-            ],
-            ldflags=ldflags,
-            cflags=[
-                # The internal copy of glib has some violations.
-                "-Wno-int-conversion",
-            ],
-        )
-        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
-        api.step("install", ["make", "install"])
 
 
 def build_zlib(api, cipd_dir, pkg_dir, platform, host):
@@ -559,7 +455,9 @@ glib_cv_uscore=no
         )
         extra_args.append(f"--cache-file={platform}.cache")
 
-    with api.context(cwd=src_dir, env={"NOCONFIGURE": "1"}):
+    with api.context(
+        cwd=src_dir, env={"NOCONFIGURE": "1", "M4": cipd_dir.join("bin", "m4")}
+    ):
         api.step("autogen", [src_dir.join("autogen.sh")])
     with api.context(cwd=build_dir):
         configure(

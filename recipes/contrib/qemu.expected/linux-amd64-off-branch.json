@@ -59,7 +59,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/third_party/clang/${platform} integration\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir source/autoconf\nfuchsia/third_party/source/autoconf version:2.69\n@Subdir source/automake\nfuchsia/third_party/source/automake version:1.16\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3\n@Subdir source/libtool\nfuchsia/third_party/source/libtool version:2.4.6\n@Subdir source/m4\nfuchsia/third_party/source/m4 version:1.4.18\n@Subdir source/make\nfuchsia/third_party/source/make version:4.2.1\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/pkg-config\nfuchsia/third_party/source/pkg-config version:0.29\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.12\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
+      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/autoconf/${platform} version:2.69\nfuchsia/third_party/automake/${platform} version:1.16.2\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.12\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
       "-max-threads",
       "0",
       "-json-output",
@@ -73,8 +73,32 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.69----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/autoconf/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.16.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/automake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.4.6---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/libtool/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.4.18--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/m4/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.3-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/make/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.29.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/pkg-config/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.9.2---\", @@@",
@@ -97,18 +121,6 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sysroot/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"source/autoconf\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.69----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/autoconf\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"source/automake\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.16----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/automake\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"source/gettext\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.19.8.1\", @@@",
@@ -127,34 +139,10 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/libffi\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"source/libtool\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.4.6---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/libtool\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"source/m4\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.4.18--\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/m4\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"source/make\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.2.1---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/make\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"source/pixman\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.36.0--\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/pixman\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"source/pkg-config\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.29----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/pkg-config\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"source/sdl\": [@@@",
@@ -191,669 +179,6 @@
   },
   {
     "cmd": [],
-    "name": "make"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/make"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "make.make",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/source/make/configure",
-      "--prefix=[START_DIR]/pkgconfig",
-      "AR=[START_DIR]/cipd/bin/llvm-ar",
-      "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
-      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
-    ],
-    "cwd": "[START_DIR]/make",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "make.configure",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "-j80"
-    ],
-    "cwd": "[START_DIR]/make",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "make.build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "install"
-    ],
-    "cwd": "[START_DIR]/make",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "make.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "m4"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/m4"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "m4.m4",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/source/m4/configure",
-      "--prefix=[START_DIR]/pkgconfig",
-      "AR=[START_DIR]/cipd/bin/llvm-ar",
-      "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -Wno-incompatible-function-pointer-types",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -Wno-incompatible-function-pointer-types",
-      "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
-      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
-    ],
-    "cwd": "[START_DIR]/m4",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "m4.configure",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "-j80"
-    ],
-    "cwd": "[START_DIR]/m4",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "m4.build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "install"
-    ],
-    "cwd": "[START_DIR]/m4",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "m4.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "autoconf"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/autoconf"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "autoconf.autoconf",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/source/autoconf/configure",
-      "--prefix=[START_DIR]/pkgconfig",
-      "AR=[START_DIR]/cipd/bin/llvm-ar",
-      "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
-      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
-    ],
-    "cwd": "[START_DIR]/autoconf",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "autoconf.configure",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "-j80"
-    ],
-    "cwd": "[START_DIR]/autoconf",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "autoconf.build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "install"
-    ],
-    "cwd": "[START_DIR]/autoconf",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "autoconf.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "automake"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/automake"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "automake.automake",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/source/automake/configure",
-      "--prefix=[START_DIR]/pkgconfig",
-      "AR=[START_DIR]/cipd/bin/llvm-ar",
-      "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
-      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
-    ],
-    "cwd": "[START_DIR]/automake",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "automake.configure",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "-j80"
-    ],
-    "cwd": "[START_DIR]/automake",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "automake.build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "install"
-    ],
-    "cwd": "[START_DIR]/automake",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "automake.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "libtool"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/libtool"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "libtool.libtool",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/source/libtool/configure",
-      "--prefix=[START_DIR]/pkgconfig",
-      "AR=[START_DIR]/cipd/bin/llvm-ar",
-      "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
-      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
-    ],
-    "cwd": "[START_DIR]/libtool",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "libtool.configure",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "-j80"
-    ],
-    "cwd": "[START_DIR]/libtool",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "libtool.build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "install"
-    ],
-    "cwd": "[START_DIR]/libtool",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "libtool.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "pkg-config"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/pkg-config"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "pkg-config.pkg-config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/source/pkg-config/configure",
-      "--prefix=[START_DIR]/pkgconfig",
-      "--with-internal-glib",
-      "--disable-host-tool",
-      "--disable-debug",
-      "AR=[START_DIR]/cipd/bin/llvm-ar",
-      "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -Wno-int-conversion",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -Wno-int-conversion",
-      "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
-      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
-      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
-    ],
-    "cwd": "[START_DIR]/pkg-config",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "pkg-config.configure",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "-j80"
-    ],
-    "cwd": "[START_DIR]/pkg-config",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "pkg-config.build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "make",
-      "install"
-    ],
-    "cwd": "[START_DIR]/pkg-config",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "pkg-config.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "sdl"
   },
   {
@@ -872,10 +197,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -913,10 +240,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -934,10 +263,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -957,10 +288,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -989,10 +322,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1022,12 +357,14 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
       "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1055,12 +392,14 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
       "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1089,12 +428,14 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
       "STRIP": "[START_DIR]/cipd/bin/llvm-strip"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1123,10 +464,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1163,10 +506,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1187,10 +532,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1212,10 +559,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1235,10 +584,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1267,10 +618,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1308,10 +661,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1330,10 +685,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1353,10 +710,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1385,10 +744,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1437,10 +798,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1459,10 +822,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1482,10 +847,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1510,10 +877,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1562,10 +931,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1584,10 +955,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1607,10 +980,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1639,10 +1014,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1658,14 +1035,17 @@
     ],
     "cwd": "[START_DIR]/cipd/source/glib",
     "env": {
+      "M4": "[START_DIR]/cipd/bin/m4",
       "NOCONFIGURE": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1704,10 +1084,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1726,10 +1108,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1749,10 +1133,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1791,10 +1177,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1814,10 +1202,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1841,10 +1231,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1867,10 +1259,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1905,10 +1299,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1934,10 +1330,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1964,10 +1362,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -1988,10 +1388,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2014,10 +1416,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2040,10 +1444,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2068,10 +1474,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2097,10 +1505,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2128,10 +1538,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2157,10 +1569,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2187,10 +1601,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2214,10 +1630,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2240,10 +1658,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2265,10 +1685,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2292,10 +1714,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2324,10 +1748,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2352,10 +1778,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2382,10 +1810,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2411,10 +1841,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2443,6 +1875,7 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "QEMU_PKG_CONFIG_FLAGS": "--static",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
@@ -2450,6 +1883,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2478,6 +1912,7 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "QEMU_PKG_CONFIG_FLAGS": "--static",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
@@ -2485,6 +1920,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2572,6 +2008,7 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "QEMU_PKG_CONFIG_FLAGS": "--static",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
@@ -2579,6 +2016,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2606,6 +2044,7 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "QEMU_PKG_CONFIG_FLAGS": "--static",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
@@ -2613,6 +2052,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2644,6 +2084,7 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "QEMU_PKG_CONFIG_FLAGS": "--static",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
@@ -2651,6 +2092,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2677,6 +2119,7 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "QEMU_PKG_CONFIG_FLAGS": "--static",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
@@ -2684,6 +2127,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2705,6 +2149,7 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
       "QEMU_PKG_CONFIG_FLAGS": "--static",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
@@ -2712,6 +2157,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2735,10 +2181,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2773,10 +2221,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2811,10 +2261,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2841,10 +2293,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2882,10 +2336,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2924,10 +2380,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2957,10 +2415,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
@@ -2993,10 +2453,12 @@
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd/bin",
         "[START_DIR]/pkgconfig/bin"
       ]
     },
