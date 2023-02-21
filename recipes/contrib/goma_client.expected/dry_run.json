@@ -980,7 +980,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "RECIPE[fuchsia::contrib/goma_client].resources/patch_script.py",
       "--file",
       "[START_DIR]/goma/client/client/goma_ctl.py",
@@ -1012,7 +1012,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "RECIPE[fuchsia::contrib/goma_client].resources/patch_script.py",
       "--file",
       "[START_DIR]/goma/client/client/goma_auth.py",
