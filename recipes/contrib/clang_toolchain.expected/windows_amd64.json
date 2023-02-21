@@ -7870,7 +7870,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "RECIPE_MODULE[fuchsia::toolchain]\\resources\\runtimes.py",
       "--dir",
       "[START_DIR]\\staging\\llvm_install\\lib",
@@ -7916,7 +7916,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources\\generate_license.py",
       "--include",
       "[START_DIR]\\llvm-llvm-project\\clang\\LICENSE.TXT",

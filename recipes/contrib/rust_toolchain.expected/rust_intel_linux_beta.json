@@ -1730,7 +1730,7 @@
   },
   {
     "cmd": [
-      "vpython",
+      "vpython3",
       "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
       "--dir",
       "[START_DIR]/staging/rust/lib",

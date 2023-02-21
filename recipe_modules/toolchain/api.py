@@ -70,8 +70,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         self.m.step(
             name,
             cmd=[
-                # TODO(fxbug.dev/121801): Run with vpython3.
-                "vpython",
+                "vpython3",
                 self.resource("runtimes.py"),
             ]
             + runtimes_args,

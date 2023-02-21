@@ -9,51 +9,42 @@ outputting the final runtimes.json spec. Refinement means adding possible
 "debug" and "breakpad" entries for every runtime in the input spec.
 """
 
-# TODO(fxbug.dev/121801): Upgrade to Python 3.
 # [VPYTHON:BEGIN]
-# python_version: "2.7"
+# python_version: "3.8"
 # wheel <
-#   name: "fuchsia/python/wheels/attrs-py2_py3"
-#   version: "version:19.3.0"
+#   name: "infra/python/wheels/attrs-py2_py3"
+#   version: "version:21.4.0"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/configparser-py2_py3"
-#   version: "version:4.0.2"
+#   name: "infra/python/wheels/configparser-py2_py3"
+#   version: "version:3.5.0"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/contextlib2-py2_py3"
-#   version: "version:0.6.0"
+#   name: "infra/python/wheels/contextlib2-py2_py3"
+#   version: "version:0.5.5"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/functools32-py2"
-#   version: "version:3.2.3.post2"
+#   name: "infra/python/wheels/importlib-metadata-py2_py3"
+#   version: "version:1.6.0"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/importlib_metadata-py2_py3"
-#   version: "version:1.7.0"
-# >
-# wheel <
-#   name: "fuchsia/python/wheels/jsonschema-py2_py3"
+#   name: "infra/python/wheels/jsonschema-py2_py3"
 #   version: "version:3.2.0"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/pathlib2-py2_py3"
-#   version: "version:2.3.5"
+#   name: "infra/python/wheels/pathlib2-py2_py3"
+#   version: "version:2.3.3"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/pyrsistent/${vpython_platform}"
+#   name: "infra/python/wheels/pyrsistent-py2_py3"
 #   version: "version:0.16.0"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/scandir/${vpython_platform}"
-#   version: "version:1.10.0"
+#   name: "infra/python/wheels/six-py2_py3"
+#   version: "version:1.16.0"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/six-py2_py3"
-#   version: "version:1.15.0"
-# >
-# wheel <
-#   name: "fuchsia/python/wheels/zipp-py2_py3"
+#   name: "infra/python/wheels/zipp-py2_py3"
 #   version: "version:1.2.0"
 # >
 # [VPYTHON:END]
@@ -108,9 +99,9 @@ def read_soname_and_build_id(readelf, filename):
     stdout, _ = p.communicate()
     if p.returncode != 0:
         raise Exception("failed to read notes")
-    match = re.search(r"Library soname: \[([a-zA-Z0-9.+_-]+)\]", stdout)
+    match = re.search(r"Library soname: \[([a-zA-Z0-9.+_-]+)\]", stdout.decode())
     soname = match.group(1) if match else None
-    match = re.search(r"Build ID: ([a-zA-Z0-9_-]+)", stdout)
+    match = re.search(r"Build ID: ([a-zA-Z0-9_-]+)", stdout.decode())
     if not match:
         raise Exception("build ID missing")
     build_id = match.group(1)
