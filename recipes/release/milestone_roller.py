@@ -12,12 +12,9 @@ from PB.recipes.fuchsia.release.milestone_roller import InputProperties
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
-    "fuchsia/jiri",
     "fuchsia/release",
     "fuchsia/status_check",
-    "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -27,7 +24,7 @@ COMMIT_MESSAGE = """[roll] Roll MILESTONE from {current} to {target}"""
 
 
 def RunSteps(api, props):
-    checkout_dir = api.checkout.with_options(
+    checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
         project=props.project,
@@ -38,16 +35,10 @@ def RunSteps(api, props):
         fetch_packages=False,
         use_lock_file=True,
     )
-
-    with api.context(cwd=checkout_dir):
-        project_json = api.jiri.project(
-            projects=[props.project],
-            test_data=[{"path": str(checkout_dir.join(props.project))}],
-        ).json.output[0]
-        project_dir = api.path.abs_to_path(project_json["path"])
+    project_path = checkout.project_path(props.project)
 
     with api.step.nest("resolve target milestone"):
-        branches = api.release.get_branches(repo_path=project_dir, remotes=True)
+        branches = api.release.get_branches(repo_path=project_path, remotes=True)
         if not branches:
             return RawResult(
                 summary_markdown=f"{props.remote} does not have any release branches",
@@ -61,7 +52,7 @@ def RunSteps(api, props):
             )
         )
 
-        current_milestone = api.release.get_major_number(repo_path=project_dir)
+        current_milestone = api.release.get_major_number(repo_path=project_path)
         if current_milestone == target_milestone:
             api.step.empty("nothing to roll", step_text="milestone up-to-date")
             return api.auto_roller.nothing_to_roll()
@@ -76,12 +67,12 @@ def RunSteps(api, props):
                 status=common_pb2.INFRA_FAILURE,
             )
 
-    api.release.write_major_number(target_milestone, repo_path=project_dir)
+    api.release.write_major_number(target_milestone, repo_path=project_path)
 
     if props.milestone_branches_path:
         configured_branches = api.file.read_json(
             "read milestone branch config",
-            project_dir.join(props.milestone_branches_path),
+            project_path.join(props.milestone_branches_path),
             test_data=[f"{props.branch_prefix}1"],
         )
         # If the milestone branch config file doesn't already contain the
@@ -90,17 +81,17 @@ def RunSteps(api, props):
         if current_milestone_branch not in configured_branches:
             api.file.write_json(
                 "write milestone branch config",
-                project_dir.join(props.milestone_branches_path),
+                project_path.join(props.milestone_branches_path),
                 configured_branches + [current_milestone_branch],
             )
             api.step(
                 "generate configs",
-                [project_dir.join(props.config_generator_path)],
+                [project_path.join(props.config_generator_path)],
             )
 
     change = api.auto_roller.attempt_roll(
         props.roll_options,
-        repo_dir=project_dir,
+        repo_dir=project_path,
         commit_message=COMMIT_MESSAGE.format(
             current=current_milestone, target=target_milestone
         ),
