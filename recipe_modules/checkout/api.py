@@ -78,6 +78,10 @@ class _CheckoutResults:
             project_name, checkout_root=self.root_dir, **kwargs
         )
 
+    def project_path(self, project_name, **kwargs):
+        metadata = self.project(project_name, **kwargs)
+        return self._api.path.abs_to_path(metadata["path"])
+
     @property
     def integration_revision(self):
         # If triggered by integration CQ, then recipe_bootstrap will ensure the
@@ -189,12 +193,12 @@ class _CheckoutResults:
                         }
                     ]
                     try:
-                        repo_path = self.project(project, test_data=project_test_data)[
-                            "path"
-                        ]
+                        repo_path = self.project_path(
+                            project, test_data=project_test_data
+                        )
                     except self._api.jiri.NoSuchProjectError:
                         return []
-                with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
+                with self._api.context(cwd=repo_path):
                     changed_files = self._api.git.get_changed_files(
                         test_data=test_data, **kwargs
                     )

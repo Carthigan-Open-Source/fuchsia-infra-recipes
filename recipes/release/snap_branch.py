@@ -142,7 +142,7 @@ def RunSteps(api, props):
         # Skip for faster checkout.
         fetch_packages=False,
     )
-    integration_root = api.release.get_project_path(checkout.root_dir, props.project)
+    integration_root = checkout.project_path(props.project)
 
     with api.context(cwd=integration_root, infra_steps=True):
         # Ensure tags are up-to-date.

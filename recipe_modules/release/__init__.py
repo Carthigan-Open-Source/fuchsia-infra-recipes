@@ -5,7 +5,6 @@
 DEPS = [
     "fuchsia/buildsetlookup",
     "fuchsia/git",
-    "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",

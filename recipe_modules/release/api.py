@@ -102,29 +102,14 @@ class ReleaseVersion:
 
 
 class ReleaseApi(recipe_api.RecipeApi):
-    """The release module provides utilities for release commit and version generation
-    on a git repository."""
+    """The release module provides utilities for release commit and version
+    generation on a git repository."""
 
     ReleaseVersion = ReleaseVersion
 
     _COMMIT_MESSAGE_PREFIX = "[release]"
     _REVISION_LENGTH = 10
     _BUILDSET_TEMPLATE = "commit/gitiles/{stripped_https_remote}/+/{revision}"
-
-    def get_project_path(self, checkout_root, project):
-        """Get the project path to run release operations in.
-
-        Args:
-          checkout_root (Path): Root of the checkout.
-          project (str): Jiri remote manifest project.
-        """
-        with self.m.context(cwd=checkout_root):
-            relpath = self.m.jiri.project(
-                name="get project path",
-                projects=[project],
-                list_remote=True,
-            ).json.output[0]["relativePath"]
-            return checkout_root.join("" if relpath == "." else relpath)
 
     def get_major_number(self, repo_path):
         """Get the major number from the root of the input repository in the

@@ -328,11 +328,11 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "-list-remote-projects",
       "integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "get project path",
+    "infra_step": true,
+    "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -340,7 +340,6 @@
       "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"integration/manifest\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/integration\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"integration\", @@@",
