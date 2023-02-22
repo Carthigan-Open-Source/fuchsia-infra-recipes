@@ -36,8 +36,9 @@
       "--re_proxy=[CLEANUP]/rbe/reproxy"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -47,8 +48,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -74,8 +75,9 @@
       "Mission Complete!"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -85,8 +87,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -114,8 +116,9 @@
       "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -125,8 +128,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -155,8 +158,9 @@
       "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -166,8 +170,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -189,8 +193,9 @@
       "C++ compiler wrapped!"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -200,8 +205,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -230,8 +235,9 @@
       "--shutdown"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -241,8 +247,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -274,8 +280,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -285,8 +292,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -319,8 +326,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -330,8 +338,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -364,8 +372,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -375,8 +384,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -409,8 +418,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -420,8 +430,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -454,8 +464,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -465,8 +476,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -499,8 +510,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -510,8 +522,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -544,8 +556,9 @@
       "*.rrpl"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -555,8 +568,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -590,8 +603,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -601,8 +615,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -635,8 +649,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -646,8 +661,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -686,8 +701,9 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -697,8 +713,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -743,8 +759,9 @@
       "[START_DIR]/cipd_tool/path/to/bqupload/version%3Apinned-version"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -754,8 +771,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -789,8 +806,9 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -800,8 +818,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -839,8 +857,9 @@
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:21.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -850,8 +869,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -896,8 +915,9 @@
       "[CLEANUP]/rbe_tmp_1"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -907,8 +927,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -940,8 +960,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -951,8 +972,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1138,8 +1159,9 @@
       "--re_proxy=[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/reproxy"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1149,8 +1171,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1182,8 +1204,9 @@
       "[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1193,8 +1216,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1223,8 +1246,9 @@
       "[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1234,8 +1258,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -1257,8 +1281,9 @@
       "C++ compiler wrapped!"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1268,8 +1293,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -1295,8 +1320,9 @@
       "--shutdown"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1306,8 +1332,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1339,8 +1365,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1350,8 +1377,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1384,8 +1411,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1395,8 +1423,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1429,8 +1457,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1440,8 +1469,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1474,8 +1503,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1485,8 +1515,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1519,8 +1549,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1530,8 +1561,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1564,8 +1595,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1575,8 +1607,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1609,8 +1641,9 @@
       "*.rrpl"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1620,8 +1653,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1655,8 +1688,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1666,8 +1700,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1700,8 +1734,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1711,8 +1746,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1739,8 +1774,9 @@
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:23Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1750,8 +1786,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1796,8 +1832,9 @@
       "[CLEANUP]/rbe_tmp_2"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1807,8 +1844,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1840,8 +1877,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
       "RBE_log_format": "reducedtext",
@@ -1851,8 +1889,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1909,8 +1947,9 @@
       "--re_proxy=[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/reproxy"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -1920,8 +1959,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1953,8 +1992,9 @@
       "[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -1964,8 +2004,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -1994,8 +2034,9 @@
       "[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2005,8 +2046,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -2028,8 +2069,9 @@
       "C++ compiler wrapped!"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2039,8 +2081,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -2066,8 +2108,9 @@
       "--shutdown"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2077,8 +2120,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2110,8 +2153,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2121,8 +2165,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2155,8 +2199,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2166,8 +2211,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2200,8 +2245,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2211,8 +2257,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2245,8 +2291,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2256,8 +2303,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2290,8 +2337,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2301,8 +2349,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2335,8 +2383,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2346,8 +2395,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2380,8 +2429,9 @@
       "*.rrpl"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2391,8 +2441,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2426,8 +2476,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2437,8 +2488,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2471,8 +2522,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2482,8 +2534,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2510,8 +2562,9 @@
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:24.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2521,8 +2574,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2567,8 +2620,9 @@
       "[CLEANUP]/rbe_tmp_3"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2578,8 +2632,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2611,8 +2665,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
       "RBE_log_format": "reducedtext",
@@ -2622,8 +2677,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2680,8 +2735,9 @@
       "--re_proxy=[START_DIR]/cipd_tool/path/to/reclient/version%3Apinned-version/reproxy"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -2691,8 +2747,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2724,8 +2780,9 @@
       "[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -2735,8 +2792,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2765,8 +2822,9 @@
       "[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -2776,8 +2834,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -2799,8 +2857,9 @@
       "C++ compiler wrapped!"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -2810,8 +2869,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -2837,8 +2896,9 @@
       "--shutdown"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -2848,8 +2908,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2881,8 +2941,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -2892,8 +2953,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2926,8 +2987,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -2937,8 +2999,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -2971,8 +3033,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -2982,8 +3045,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3016,8 +3079,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3027,8 +3091,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3061,8 +3125,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3072,8 +3137,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3106,8 +3171,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3117,8 +3183,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3151,8 +3217,9 @@
       "*.rrpl"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3162,8 +3229,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3197,8 +3264,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3208,8 +3276,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3242,8 +3310,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3253,8 +3322,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3281,8 +3350,9 @@
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:26Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3292,8 +3362,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3338,8 +3408,9 @@
       "[CLEANUP]/rbe_tmp_4"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3349,8 +3420,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3382,8 +3453,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
       "RBE_log_format": "reducedtext",
@@ -3393,8 +3465,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3452,8 +3524,9 @@
       "--cfg=[CLEANUP]/configs"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3463,8 +3536,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3490,8 +3563,9 @@
       "Misison Accomplished!"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3501,8 +3575,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -3529,8 +3603,9 @@
       "--cfg=[CLEANUP]/configs"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3540,8 +3615,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3573,8 +3648,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3584,8 +3660,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3618,8 +3694,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3629,8 +3706,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3663,8 +3740,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3674,8 +3752,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3708,8 +3786,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3719,8 +3798,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3753,8 +3832,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3764,8 +3844,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3798,8 +3878,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3809,8 +3890,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3843,8 +3924,9 @@
       "*.rrpl"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3854,8 +3936,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3889,8 +3971,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3900,8 +3983,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3934,8 +4017,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3945,8 +4029,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -3973,8 +4057,9 @@
       "{\"build_id\": \"8945511751514863184\", \"builder_name\": \"test\", \"created_at\": \"2012-05-14T12:53:27.500Z\", \"instance\": \"projects/fuchsia-infra/instance/default\", \"stats\": {\"environment\": [{\"key\": \"bar\", \"value\": \"42\"}, {\"key\": \"foo\", \"value\": \"false\"}]}}"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -3984,8 +4069,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -4030,8 +4115,9 @@
       "[CLEANUP]/rbe_tmp_5"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -4041,8 +4127,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -4074,8 +4160,9 @@
       "/path/to/tmp/pb"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "projects/fuchsia-infra/instance/default",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
       "RBE_log_format": "reducedtext",
@@ -4085,8 +4172,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {

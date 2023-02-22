@@ -24,8 +24,9 @@
       "--re_proxy=[CLEANUP]/rbe/reproxy"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -35,8 +36,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "setup remote execution.start reproxy",
@@ -50,8 +51,9 @@
       "Mission Complete!"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -61,8 +63,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "name": "build"
   },
@@ -78,8 +80,9 @@
       "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -89,8 +92,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "write reclient-cxx-wrapper.sh script",
@@ -107,8 +110,9 @@
       "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -118,8 +122,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "name": "make reclient-cxx-wrapper.sh executable"
   },
@@ -129,8 +133,9 @@
       "C++ compiler wrapped!"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -140,8 +145,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "name": "cmake"
   },
@@ -158,8 +163,9 @@
       "--shutdown"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -169,8 +175,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.stop reproxy",
@@ -191,8 +197,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -202,8 +209,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.read bootstrap.WARNING",
@@ -224,8 +231,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -235,8 +243,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.read rbe_metrics.txt",
@@ -257,8 +265,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -268,8 +277,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.read reproxy.WARNING",
@@ -290,8 +299,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -301,8 +311,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.read reproxy-gomaip.WARNING",
@@ -323,8 +333,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -334,8 +345,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.read reproxy_outerr.log",
@@ -356,8 +367,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -367,8 +379,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.read rewrapper.WARNING",
@@ -389,8 +401,9 @@
       "*.rrpl"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -400,8 +413,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.find rrpl files",
@@ -423,8 +436,9 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
       "RBE_instance": "fake_rbe_instance",
       "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
       "RBE_log_format": "reducedtext",
@@ -434,8 +448,8 @@
       "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "False",
-      "RBE_use_gce_credentials": "True"
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
     },
     "infra_step": true,
     "name": "teardown remote execution.read reproxy_2021-10-16_22_52_23.rrpl",

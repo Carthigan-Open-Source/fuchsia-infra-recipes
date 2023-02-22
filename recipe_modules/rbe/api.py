@@ -298,7 +298,8 @@ exec {wrapped_command} "$@\"
             # backends for different environments.
             "RBE_instance": self._instance,
             # Set deps cache path.
-            "RBE_deps_cache_dir": deps_cache_dir,
+            "RBE_enable_deps_cache": "true",
+            "RBE_cache_dir": deps_cache_dir,
             "RBE_deps_cache_max_mb": _DEPS_CACHE_MAX_MB,
             # Set preferred log format for reproxy.
             "RBE_log_format": self._log_format,
@@ -310,8 +311,8 @@ exec {wrapped_command} "$@\"
             "RBE_socket_path": working_dir.join("reproxy.sock"),
             # Use GCE credentials by default. Infrastructure presents an
             # emulated GCE metadata server in all environments for uniformity.
-            "RBE_use_application_default_credentials": "False",
-            "RBE_use_gce_credentials": "True",
+            "RBE_use_application_default_credentials": "false",
+            "RBE_use_gce_credentials": "true",
         }
 
     @property
