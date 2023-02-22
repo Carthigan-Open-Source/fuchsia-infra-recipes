@@ -24,7 +24,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia-integration"
+      "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.ensure checkout dir",
@@ -40,7 +40,7 @@
       "https://fuchsia.googlesource.com/integration",
       "main"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.resolve head of 'main' branch",
     "timeout": 600.0,
@@ -68,7 +68,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.ensure jiri.read manifest",
     "~followup_annotations": [
@@ -99,7 +99,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.ensure jiri.install path/to/jiri.ensure package directory",
     "~followup_annotations": [
@@ -119,7 +119,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.ensure jiri.install path/to/jiri.ensure_installed",
     "~followup_annotations": [
@@ -150,9 +150,9 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-enable-lockfile=true",
-      "[START_DIR]/fuchsia-integration"
+      "[START_DIR]/fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -173,7 +173,7 @@
       "minimal",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -192,7 +192,7 @@
       "0777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.ensure git cache dir",
     "~followup_annotations": [
@@ -210,7 +210,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.write git cache guard file",
     "~followup_annotations": [
@@ -230,9 +230,10 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri update",
+    "timeout": 2700,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -247,9 +248,77 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.source-info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=8",
+      "[CLEANUP]/jiri_snapshot.xml"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.jiri snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/jiri_snapshot.xml",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.read snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "check-clean",
+      "-vv",
+      "-time",
+      "-j=8"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri check-clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -265,12 +334,21 @@
       "/path/to/tmp/json",
       "integration"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration",
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia-integration/integration\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -293,7 +371,7 @@
       "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
       "stem"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "name": "edit manifest.read manifest for fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -312,7 +390,7 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "refs/heads/main"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "name": "edit manifest.git ls-remote",
     "timeout": 600.0,
     "~followup_annotations": [
@@ -339,7 +417,7 @@
       "RECIPE_MODULE[fuchsia::gitiles]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "edit manifest.ensure gitiles.read manifest",
     "~followup_annotations": [
@@ -370,7 +448,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gitiles/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "edit manifest.ensure gitiles.install path/to/gitiles.ensure package directory",
     "~followup_annotations": [
@@ -390,7 +468,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "edit manifest.ensure gitiles.install path/to/gitiles.ensure_installed",
     "~followup_annotations": [
@@ -417,7 +495,7 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "123abc..fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "edit manifest.log",
     "timeout": 300.0,
@@ -525,7 +603,7 @@
       "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
       "stem"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "name": "edit manifest.jiri edit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -556,7 +634,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "name": "check for no-op commit",
     "timeout": 60.0,
     "~followup_annotations": [
@@ -570,7 +648,7 @@
       "add",
       "--update"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "git add",
     "timeout": 60.0
@@ -581,7 +659,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "git rev-parse",
     "timeout": 60.0
@@ -600,7 +678,7 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
     "timeout": 60.0,
@@ -628,7 +706,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n############"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
     "timeout": 60.0,
@@ -651,7 +729,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "ensure gerrit.read manifest",
     "~followup_annotations": [
@@ -682,7 +760,7 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gerrit/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "ensure gerrit.install path/to/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -702,7 +780,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "ensure gerrit.install path/to/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -731,7 +809,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "check for identical roll",
     "timeout": 600,
@@ -759,7 +837,7 @@
       "[roll] Roll fuchsia 123abc..fc4dc76 (3 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nRoller-URL: https://ci.chromium.org/b/0\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
       "-a"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "git commit",
     "timeout": 600.0
@@ -773,7 +851,7 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "git push",
     "timeout": 180.0,
@@ -798,7 +876,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
+    "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
     "name": "check for completion.check if done (0)",
     "timeout": 600,

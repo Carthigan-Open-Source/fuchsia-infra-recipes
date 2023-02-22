@@ -11,12 +11,9 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/gitiles",
-    "fuchsia/jiri",
     "fuchsia/status_check",
-    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -34,7 +31,7 @@ def RunSteps(api, props):
         ).decode()
         target_platform_version = api.json.loads(file_content)
 
-    checkout_dir = api.checkout.with_options(
+    checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
         project=props.project,
@@ -45,17 +42,11 @@ def RunSteps(api, props):
         fetch_packages=False,
         use_lock_file=True,
     )
-
-    with api.context(cwd=checkout_dir):
-        project_json = api.jiri.project(
-            projects=[props.project],
-            test_data=[{"path": str(checkout_dir.join(props.project))}],
-        ).json.output[0]
-        project_dir = api.path.abs_to_path(project_json["path"])
+    project_path = checkout.project_path(props.project)
 
     current_platform_version = api.file.read_json(
         "resolve current API levels",
-        project_dir.join(props.platform_version_path),
+        project_path.join(props.platform_version_path),
     )
     if current_platform_version == target_platform_version:
         api.step.empty(
@@ -66,17 +57,17 @@ def RunSteps(api, props):
 
     api.file.write_json(
         "synchronize supported API levels",
-        project_dir.join(props.platform_version_path),
+        project_path.join(props.platform_version_path),
         target_platform_version,
     )
     api.step(
         "generate configs",
-        [project_dir.join(props.config_generator_path)],
+        [project_path.join(props.config_generator_path)],
     )
 
     change = api.auto_roller.attempt_roll(
         props.roll_options,
-        repo_dir=project_dir,
+        repo_dir=project_path,
         commit_message=COMMIT_MESSAGE,
     )
     return api.auto_roller.raw_result(change)

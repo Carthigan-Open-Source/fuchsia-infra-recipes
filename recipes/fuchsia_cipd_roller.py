@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
     "recipe_engine/time",
@@ -129,7 +128,7 @@ def RunSteps(api, props):
     if props.roll_options.roller_owners:
         api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))
 
-    checkout_dir = api.checkout.with_options(
+    checkout = api.checkout.fuchsia_with_options(
         manifest=props.checkout_manifest,
         remote=props.remote,
         project=props.project,
@@ -139,17 +138,11 @@ def RunSteps(api, props):
         build_input=build_pb2.Build.Input(),
         use_lock_file=True,
     )
-
-    with api.context(cwd=checkout_dir):
-        project_json = api.jiri.project(
-            projects=[props.project],
-            test_data=[{"path": str(checkout_dir.join(props.project))}],
-        ).json.output[0]
-        project_dir = api.path.abs_to_path(project_json["path"])
+    project_path = checkout.project_path(props.project)
 
     packages_requiring_ref = set(props.packages_requiring_ref)
 
-    with api.step.nest("resolve package platforms"), api.context(cwd=project_dir):
+    with api.step.nest("resolve package platforms"), api.context(cwd=project_path):
         unresolved_packages_by_manifest = props.packages_by_manifest
         packages_by_manifest = {}
 
@@ -184,7 +177,7 @@ def RunSteps(api, props):
 
     version = candidate_versions[0]
 
-    with api.step.nest("edit manifests") as presentation, api.context(cwd=project_dir):
+    with api.step.nest("edit manifests") as presentation, api.context(cwd=project_path):
         changed_packages = []
         # We have to use the non-platform-specific packages here because those
         # are the names that are in the manifests.
@@ -236,7 +229,7 @@ def RunSteps(api, props):
 
     if props.preroll_debug_symbol_gcs_buckets:
         with api.step.nest("preroll fetch and upload debug symbols"), api.context(
-            cwd=project_dir
+            cwd=project_path
         ):
             debug_symbol_packages = []
             # Determine which packages are debug symbol packages.
@@ -263,14 +256,14 @@ def RunSteps(api, props):
     # Land the changes.
     change = api.auto_roller.attempt_roll(
         props.roll_options,
-        repo_dir=project_dir,
+        repo_dir=project_path,
         commit_message=message,
     )
     rolled = change and change.success
 
     # If roll succeeded, upload any debug symbols that were rolled.
     if rolled and props.postroll_debug_symbol_gcs_buckets:
-        with api.context(cwd=project_dir):
+        with api.context(cwd=project_path):
             api.debug_symbols.upload(
                 step_name="postroll upload debug symbols",
                 build_id_dirs=build_id_dirs,

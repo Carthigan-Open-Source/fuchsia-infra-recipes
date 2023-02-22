@@ -23,7 +23,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -197,7 +196,7 @@ def RunSteps(api, props):
                 "owners", step_text=", ".join(props.roll_options.roller_owners)
             )
 
-    checkout_dir = api.checkout.with_options(
+    checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
         project=props.project,
@@ -208,15 +207,9 @@ def RunSteps(api, props):
         fetch_packages=False,
         use_lock_file=True,
     )
+    project_path = checkout.project_path(props.project)
 
-    with api.context(cwd=checkout_dir):
-        project_json = api.jiri.project(
-            projects=[props.project],
-            test_data=[{"path": str(checkout_dir.join(props.project))}],
-        ).json.output[0]
-        project_dir = api.path.abs_to_path(project_json["path"])
-
-    with api.context(cwd=project_dir):
+    with api.context(cwd=project_path):
         with api.step.nest("edit manifest"):
             # Read the remote URL of the repo we're rolling from.
             origin_manifest_element = api.jiri.read_manifest_element(
@@ -298,7 +291,7 @@ def RunSteps(api, props):
         # Land the changes.
         change = api.auto_roller.attempt_roll(
             props.roll_options,
-            repo_dir=project_dir,
+            repo_dir=project_path,
             commit_message=commit_message,
             author_override=author_override,
             raise_on_failure=False,

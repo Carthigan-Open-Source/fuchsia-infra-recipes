@@ -143,9 +143,7 @@ def RunSteps(api, props):
     )
 
     with api.context(cwd=checkout.root_dir):
-        project_data = api.jiri.project(["fuchsia"]).json.output
-        assert len(project_data) == 1
-        revision = project_data[0]["revision"]
+        revision = checkout.project("fuchsia")["revision"]
 
         package_data = api.jiri.package(
             ["fuchsia/third_party/clang/${platform}"],
