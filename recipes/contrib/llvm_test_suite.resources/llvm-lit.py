@@ -3,12 +3,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-# TODO(fxbug.dev/121801): Upgrade to Python 3.
 # [VPYTHON:BEGIN]
-# python_version: "2.7"
+# python_version: "3.8"
 # wheel <
-#   name: "fuchsia/python/wheels/lit-py2"
-#   version: "version:0.7.1"
+#   name: "infra/python/wheels/lit-py3"
+#   version: "version:13.0.0"
 # >
 # [VPYTHON:END]
 

@@ -1344,7 +1344,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "RECIPE[fuchsia::contrib/llvm].resources/merge_headers.py",
       "--out",
       "[START_DIR]/staging/root/pkg/llvm/include",
