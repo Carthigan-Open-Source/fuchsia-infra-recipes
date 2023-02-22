@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/ninja",
     "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -67,7 +68,6 @@ def RunSteps(api, props):
             cipd_dir = api.path["start_dir"].join("cipd")
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
-            pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/autoconf/${platform}", "version:2.69")
             pkgs.add_package(
@@ -262,7 +262,7 @@ def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
         [
             cipd_dir.join("bin", "cmake"),
             "-GNinja",
-            f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
+            f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
             f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
             f"-DCMAKE_C_COMPILER_TARGET={target}",
             f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
@@ -357,9 +357,9 @@ def build_sdl(
                 "-DGCC_ATOMICS=ON",
             ],
         )
-        api.step("build", [cipd_dir.join("ninja")])
+        api.ninja("build", [])
         with api.context(env={"DESTDIR": pkg_dir}):
-            api.step("install", [cipd_dir.join("ninja"), "install"])
+            api.ninja("install", ["install"])
 
 
 def build_libffi(api, cipd_dir, pkg_dir, platform, host):
@@ -628,7 +628,7 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
                     "--enable-slirp=git",  # Use slirp built from source, not system one
                     "--enable-vvfat",  # For EFI support.
                     "--meson=git",  # Build meson from scratch.
-                    f"--ninja={cipd_dir.join('ninja')}",
+                    f"--ninja={api.ninja.path}",
                     f"--prefix={install_dir}",
                     "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
                 ]

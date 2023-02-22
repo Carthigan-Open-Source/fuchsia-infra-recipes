@@ -59,7 +59,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/autoconf/${platform} version:2.69\nfuchsia/third_party/automake/${platform} version:1.16.2\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.12\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
+      "infra/cmake/${platform} version:3.9.2\nfuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/autoconf/${platform} version:2.69\nfuchsia/third_party/automake/${platform} version:1.16.2\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.12\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
       "-max-threads",
       "0",
       "-json-output",
@@ -103,10 +103,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.9.2---\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/cmake/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.8.2---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"linux-amd64\": [@@@",
@@ -213,10 +209,93 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "sdl.install fuchsia/third_party/ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration"
+    ],
+    "cwd": "[START_DIR]/sdl",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "sdl.install fuchsia/third_party/ninja.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration",
+      "-ensure-file",
+      "fuchsia/third_party/ninja/${platform} integration",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/sdl",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin",
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "sdl.install fuchsia/third_party/ninja.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
       "-GNinja",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_C_COMPILER_TARGET=x86_64-linux-gnu",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
@@ -256,10 +335,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja"
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja"
     ],
     "cwd": "[START_DIR]/sdl",
     "env": {
+      "NINJA_STATUS": "[%f/%t](%r) ",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
@@ -279,12 +359,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "install"
     ],
     "cwd": "[START_DIR]/sdl",
     "env": {
       "DESTDIR": "[START_DIR]/pkgconfig",
+      "NINJA_STATUS": "[%f/%t](%r) ",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
@@ -1988,7 +2069,7 @@
       "--enable-slirp=git",
       "--enable-vvfat",
       "--meson=git",
-      "--ninja=[START_DIR]/cipd/ninja",
+      "--ninja=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "--prefix=[START_DIR]/qemu/install",
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--build=x86_64-linux-gnu",
