@@ -10,9 +10,6 @@ message InputProperties {
   // Remote URL of recipe repository.
   string remote = 1;
 
-  // The CIPD ref to roll to.
-  string ref = 2;
-
   // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
-  bool dry_run = 3;
+  bool dry_run = 2;
 }

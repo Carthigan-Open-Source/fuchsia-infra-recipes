@@ -23,8 +23,6 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    target_ref = props.ref or "latest"
-
     checkout_root, _ = api.git_checkout(repo=props.remote)
 
     # Find all tool manifests.
@@ -41,12 +39,10 @@ def RunSteps(api, props):
     )
 
     updated_tools = []
-
-    # Ensure all tool manifests match the target ref.
+    # Ensure all tool manifests match their target ref.
     for tool_manifest_path in tool_manifest_paths:
         # Get relpath with a stripped extension for a unique and valid step
-        # name, which will look like
-        # "recipe_modules/module/resource/tool_manifest".
+        # name.
         tool_manifest_relpath = api.path.relpath(
             api.path.splitext(tool_manifest_path)[0],
             checkout_root,
@@ -58,6 +54,7 @@ def RunSteps(api, props):
             if tool_metadata.do_not_autoroll:
                 presentation.step_text = "autoroll disabled by manifest"
                 continue
+        target_ref = tool_metadata.target_ref or "latest"
         with api.step.nest(f"ensure {tool_manifest_relpath} is {target_ref}"):
             # Use the tag prefix which is currently in the tool manifest.
             tag_prefix = tool_metadata.version.split(":", 1)[0]
@@ -82,14 +79,9 @@ def RunSteps(api, props):
             )
             updated_tools.append(tool_metadata.path)
 
-    # TODO(fxbug.dev/84472): Construct a meaningful commit message on a per-tool
-    # basis once this is parallelized.
-    commit_message = f"[roll] Update tools to {target_ref}"
+    commit_message = "[roll] Update pinned tools"
     if updated_tools:
         commit_message += "\n\n" + "\n".join(f"- {t}" for t in updated_tools) + "\n"
-
-    # TODO(fxbug.dev/84472): Parallelize roll attempts per tool manifest. The
-    # current behavior combines all tool manifest changes into one CL.
     change = api.auto_roller.attempt_roll(
         api.auto_roller.Options(
             remote=props.remote,

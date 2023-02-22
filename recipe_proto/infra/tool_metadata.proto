@@ -17,4 +17,7 @@ message ToolMetadata {
 
   // Whether to instruct autorollers to ignore the tool.
   bool do_not_autoroll = 3;
+
+  // CIPD ref to attempt roll to. Defaults to "latest".
+  string target_ref = 4;
 }
