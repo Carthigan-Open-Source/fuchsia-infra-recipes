@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipes.fuchsia.contrib.qemu;
+package recipes.fuchsia.qemu;
 
 message InputProperties {
   // Git repository URL.

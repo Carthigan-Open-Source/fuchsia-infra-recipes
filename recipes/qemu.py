@@ -5,7 +5,7 @@
 
 import shlex
 
-from PB.recipes.fuchsia.contrib.qemu import InputProperties
+from PB.recipes.fuchsia.qemu import InputProperties
 
 DEPS = [
     "fuchsia/cas_util",

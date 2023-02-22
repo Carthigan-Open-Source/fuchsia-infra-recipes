@@ -1,0 +1,3 @@
+# All globs should use ** to ensure they match resource and expectation file
+# directories as well as recipe and property files.
+per-file qemu.**              = joshuaseaton@google.com,phosek@google.com
