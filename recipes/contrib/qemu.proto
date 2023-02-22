@@ -1,0 +1,24 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.qemu;
+
+message InputProperties {
+  // Git repository URL.
+  string repository = 1;
+
+  // Git ref.
+  string ref = 2;
+
+  // Revision.
+  string revision = 3;
+
+  // CIPD platform for the target.
+  string platform = 4;
+
+  // Whether to do a production build.
+  bool prod = 5;
+}

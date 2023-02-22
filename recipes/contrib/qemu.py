@@ -5,7 +5,7 @@
 
 import shlex
 
-from recipe_engine.recipe_api import Property, StepFailure
+from PB.recipes.fuchsia.contrib.qemu import InputProperties
 
 DEPS = [
     "fuchsia/cas_util",
@@ -33,38 +33,34 @@ PLATFORM_TO_TRIPLE = {
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
-PROPERTIES = {
-    "repository": Property(
-        kind=str,
-        help="Git repository URL",
-        default="https://fuchsia.googlesource.com/third_party/qemu",
-    ),
-    "ref": Property(kind=str, help="Git ref", default="refs/tags/v7.0.0"),
-    "revision": Property(kind=str, help="Revision", default=None),
-    "platform": Property(kind=str, help="CIPD platform for the target", default=None),
-    "prod": Property(kind=bool, help="Whether to do production build", default=True),
-}
+PROPERTIES = InputProperties
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 RECIPE_SALT = "1"
 
 
-def RunSteps(api, repository, ref, revision, platform, prod):
+def RunSteps(api, props):
+    props.repository = (
+        props.repository or "https://fuchsia.googlesource.com/third_party/qemu"
+    )
+    props.ref = props.ref or "refs/tags/v7.0.0"
+    props.prod = props.prod or True
+
     api.goma.ensure()
 
-    if not revision:
-        if ref.startswith("refs/tags/"):
+    if not props.revision:
+        if props.ref.startswith("refs/tags/"):
             revision = api.git.get_remote_tag(
-                repository, ref, step_name="git ls-remote"
+                props.repository, props.ref, step_name="git ls-remote"
             )
         else:
             revision = api.git.get_remote_branch_head(
-                repository, ref, step_name="git ls-remote"
+                props.repository, props.ref, step_name="git ls-remote"
             )
 
     host_platform = api.cipd_util.platform_name
-    target_platform = platform or host_platform
+    target_platform = props.platform or host_platform
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
@@ -159,7 +155,15 @@ def RunSteps(api, repository, ref, revision, platform, prod):
             build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
         with api.step.nest("qemu"):
-            build_qemu(api, cipd_dir, target_platform, host_platform, revision, prod)
+            build_qemu(
+                api,
+                props.repository,
+                cipd_dir,
+                target_platform,
+                host_platform,
+                revision,
+                props.prod,
+            )
 
 
 def platform_sysroot(api, cipd_dir, platform):
@@ -491,8 +495,7 @@ glib_cv_uscore=no
         api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
 
 
-def build_qemu(api, cipd_dir, platform, host, revision, prod):
-    repository = "https://fuchsia.googlesource.com/third_party/qemu"
+def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
     src_dir, revision = api.git_checkout(repository, revision=revision, submodules=True)
     build_dir = api.path["start_dir"].join("qemu", "build")
     api.file.ensure_directory("qemu/build", build_dir)
