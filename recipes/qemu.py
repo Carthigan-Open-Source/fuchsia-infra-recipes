@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
+    "fuchsia/platform_util",
     "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -25,14 +26,6 @@ DEPS = [
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
-
-PLATFORM_TO_TRIPLE = {
-    "linux-amd64": "x86_64-linux-gnu",
-    "linux-arm64": "aarch64-linux-gnu",
-    "mac-amd64": "x86_64-apple-darwin",
-    "mac-arm64": "arm64-apple-darwin",
-}
-PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
 PROPERTIES = InputProperties
 
@@ -60,8 +53,10 @@ def RunSteps(api, props):
                 props.repository, props.ref, step_name="git ls-remote"
             )
 
-    host_platform = api.cipd_util.platform_name
-    target_platform = props.platform or host_platform
+    host_platform = api.platform_util.host
+    target_platform = api.platform_util.platform(
+        props.platform or host_platform.platform
+    )
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
@@ -80,7 +75,7 @@ def RunSteps(api, props):
                 "fuchsia/third_party/pkg-config/${platform}", "version:0.29.2"
             )
 
-            if target_platform.startswith("linux"):
+            if target_platform.is_linux:
                 pkgs.add_package(
                     "fuchsia/sysroot/linux-amd64",
                     "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
@@ -135,7 +130,7 @@ def RunSteps(api, props):
         env=variables,
         env_prefixes={"PATH": [cipd_dir.join("bin"), pkg_dir.join("bin")]},
     ):
-        if target_platform.startswith("linux"):
+        if target_platform.is_linux:
             with api.step.nest("sdl"):
                 build_sdl(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
@@ -167,9 +162,9 @@ def RunSteps(api, props):
 
 
 def platform_sysroot(api, cipd_dir, platform):
-    if platform.startswith("linux"):
-        return cipd_dir.join(platform)
-    elif platform.startswith("mac"):  # pragma: no cover
+    if platform.is_linux:
+        return cipd_dir.join(platform.platform)
+    if platform.is_mac:  # pragma: no cover
         # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
         step_result = api.step(
             "xcrun",
@@ -186,14 +181,16 @@ def platform_sysroot(api, cipd_dir, platform):
 
 def environment(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=()):
     sysroot = [f"--sysroot={platform_sysroot(api, cipd_dir, platform)}"]
-    target = [f"--target={PLATFORM_TO_TRIPLE[platform]}"] if platform != host else []
+    target = (
+        [f"--target={platform.triple}"] if platform.platform != host.platform else []
+    )
     opt = ["-O3"]
     # TODO: Enable LTO for Mac targets.
     #
     # On Mac this currently fails basic Make compile checks
     #  configure: error: in `/opt/s/w/ir/x/w/make':
     #  configure: error: C compiler cannot create executables
-    if platform.startswith("linux"):
+    if platform.is_linux:
         opt.extend(["-flto", "-fwhole-program-vtables"])
     variables = {
         "CC": cipd_dir.join("bin", "clang"),
@@ -225,14 +222,14 @@ def configure(
     step_name="configure",
 ):
     variables = environment(api, cipd_dir, platform, host, cflags, cxxflags, ldflags)
-    if platform != host:
+    if platform.platform != host.platform:
         flags.extend(
             [
                 # config.sub used by QEMU doesn't yet recognize arm64-apple-darwin which
                 # is used by Clang, so replace it with aarch64-apple-darwin to make the
                 # script not fail.
-                f"--build={PLATFORM_TO_TRIPLE[host].replace('arm64-apple-darwin', 'aarch64-apple-darwin')}",
-                f"--host={PLATFORM_TO_TRIPLE[platform].replace('arm64-apple-darwin', 'aarch64-apple-darwin')}",
+                f"--build={host.triple.replace('arm64-apple-darwin', 'aarch64-apple-darwin')}",
+                f"--host={platform.triple.replace('arm64-apple-darwin', 'aarch64-apple-darwin')}",
             ]
         )
     return api.step(
@@ -256,7 +253,7 @@ def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
         ]
     )
 
-    target = PLATFORM_TO_TRIPLE[platform]
+    target = platform.triple
     return api.step(
         step_name,
         [
@@ -385,9 +382,7 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
                 # config.sub used by QEMU doesn't yet recognize arm64-apple-darwin which
                 # is used by Clang, so replace it with aarch64-apple-darwin to make the
                 # script not fail.
-                % PLATFORM_TO_TRIPLE[platform].replace(
-                    "arm64-apple-darwin", "aarch64-apple-darwin"
-                ),
+                % platform.triple.replace("arm64-apple-darwin", "aarch64-apple-darwin"),
                 "--with-pic",
             ],
         )
@@ -447,7 +442,7 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host):
     api.file.ensure_directory("glib", build_dir)
 
     extra_args = []
-    if platform != host:
+    if platform.platform != host.platform:
         api.file.write_text(
             "cache",
             build_dir.join(f"{platform}.cache"),
@@ -502,17 +497,19 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
     install_dir = api.path["start_dir"].join("qemu", "install")
     api.file.ensure_directory("qemu/install", install_dir)
 
-    target = PLATFORM_TO_TRIPLE[platform]
+    target = platform.triple
 
     sysroot = [f"--sysroot={platform_sysroot(api, cipd_dir, platform)}"]
-    target = [f"--target={PLATFORM_TO_TRIPLE[platform]}"] if platform != host else []
+    target = (
+        [f"--target={platform.triple}"] if platform.platform != host.platform else []
+    )
     opt = ["-O3"]
     # TODO: Enable LTO for Mac targets.
-    if platform.startswith("linux"):
+    if platform.is_linux:
         opt.extend(["-flto", "-fwhole-program-vtables"])
     extra_options = {
         "linux": [
-            f"--build={PLATFORM_TO_TRIPLE[host]}",
+            f"--build={host.triple}",
             f"--host={target}",
             f"--extra-cflags={' '.join(sysroot + opt + target)}",
             f"--extra-cxxflags={' '.join(sysroot + opt + target)}",
@@ -535,9 +532,9 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
             ),
             "--enable-hvf",
         ],
-    }[platform.split("-")[0]]
+    }[platform.platform.split("-")[0]]
 
-    if platform != host:
+    if platform.platform != host.platform:
         extra_options.append("--cross-prefix=")
 
     # NOTE: We don't want to pass --static to configure since we still link libc
@@ -551,7 +548,7 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
         "QEMU_PKG_CONFIG_FLAGS": "--static",
     }
 
-    if platform.startswith("mac"):
+    if platform.is_mac:
         variables.update(
             {
                 # A bug in Meson treats the default linker of ld64.lld as a GNU-style linker;
@@ -656,7 +653,7 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
         api.step("install", ["make", "install"])
 
         # TODO(fxbug.dev/106763): Re-enable on Linux when passing again.
-        if platform == host and platform.startswith("mac"):
+        if platform.platform == host.platform and platform.is_mac:
             # V=1, DEBUG=1 for more informative test output.
             api.step("run unit tests", ["make", "V=1", "DEBUG=1", "check"])
 
@@ -672,7 +669,7 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
     if prod:
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
-            "fuchsia/third_party/qemu/" + platform,
+            f"fuchsia/third_party/qemu/{platform.platform}",
             install_dir,
             search_tag={
                 "git_revision": revision + (f",{RECIPE_SALT}" if RECIPE_SALT else "")
@@ -704,7 +701,7 @@ def ld_path(api):
 # bake in the specification into a wrapper.
 def wrap_clang(api, platform, clang):
     default_args = []
-    if platform.startswith("mac"):
+    if platform.is_mac:
         default_args.append(f"--ld-path={ld_path(api)}")
 
     contents = """#!/bin/sh
