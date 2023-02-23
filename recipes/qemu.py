@@ -34,16 +34,13 @@ RECIPE_SALT = "1"
 
 
 def RunSteps(api, props):
-    props.repository = (
-        props.repository or "https://fuchsia.googlesource.com/third_party/qemu"
-    )
+    # TODO(fxbug.dev/122100): Remove. We will attempt to build from HEAD soon.
     props.ref = props.ref or "refs/tags/v7.0.0"
-    props.prod = props.prod or True
 
     api.goma.ensure()
 
     checkout_dir, revision = api.git_checkout(
-        props.repository,
+        props.remote,
         revision=props.revision or props.ref,
         submodules=True,
     )
@@ -56,57 +53,51 @@ def RunSteps(api, props):
         props.platform or host_platform.platform
     )
 
-    with api.step.nest("ensure_packages"):
-        with api.context(infra_steps=True):
-            cipd_dir = api.path["start_dir"].join("cipd")
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-            pkgs.add_package("fuchsia/third_party/autoconf/${platform}", "version:2.69")
+    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
+        cipd_dir = api.path["start_dir"].join("cipd")
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
+        pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+        pkgs.add_package("fuchsia/third_party/autoconf/${platform}", "version:2.69")
+        pkgs.add_package("fuchsia/third_party/automake/${platform}", "version:1.16.2")
+        pkgs.add_package("fuchsia/third_party/libtool/${platform}", "version:2.4.6")
+        pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
+        pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+        pkgs.add_package("fuchsia/third_party/pkg-config/${platform}", "version:0.29.2")
+
+        if target_platform.is_linux:
             pkgs.add_package(
-                "fuchsia/third_party/automake/${platform}", "version:1.16.2"
+                "fuchsia/sysroot/linux-amd64",
+                "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
+                "linux-amd64",
             )
-            pkgs.add_package("fuchsia/third_party/libtool/${platform}", "version:2.4.6")
-            pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
-            pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
             pkgs.add_package(
-                "fuchsia/third_party/pkg-config/${platform}", "version:0.29.2"
+                "fuchsia/sysroot/linux-arm64",
+                "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
+                "linux-arm64",
             )
 
-            if target_platform.is_linux:
-                pkgs.add_package(
-                    "fuchsia/sysroot/linux-amd64",
-                    "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
-                    "linux-amd64",
-                )
-                pkgs.add_package(
-                    "fuchsia/sysroot/linux-arm64",
-                    "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
-                    "linux-arm64",
-                )
-
-            pkgs.add_package(
-                "fuchsia/third_party/source/gettext",
-                "version:0.19.8.1",
-                "source/gettext",
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/glib", "version:2.58.2", "source/glib"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/libffi", "version:3.3", "source/libffi"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/pixman", "version:0.36.0", "source/pixman"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/sdl", "version:2.0.12", "source/sdl"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/zlib", "version:1.2.11", "source/zlib"
-            )
-
-            api.cipd.ensure(cipd_dir, pkgs)
+        pkgs.add_package(
+            "fuchsia/third_party/source/gettext",
+            "version:0.19.8.1",
+            "source/gettext",
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/source/glib", "version:2.58.2", "source/glib"
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/source/libffi", "version:3.3", "source/libffi"
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/source/pixman", "version:0.36.0", "source/pixman"
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/source/sdl", "version:2.0.12", "source/sdl"
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/source/zlib", "version:1.2.11", "source/zlib"
+        )
+        api.cipd.ensure(cipd_dir, pkgs)
 
     pkg_dir = api.path["start_dir"].join("pkgconfig")
     api.file.ensure_directory("create pkg dir", pkg_dir)
@@ -162,9 +153,9 @@ def RunSteps(api, props):
             f"fuchsia/third_party/qemu/{target_platform.platform}",
             install_dir,
             search_tag={
-                "git_revision": revision + (f",{RECIPE_SALT}" if RECIPE_SALT else "")
+                "git_revision": f"{revision},{RECIPE_SALT}",
             },
-            repository=props.repository,
+            repository=props.remote,
         )
 
 
@@ -731,23 +722,30 @@ exec %s %s "${args[@]}"
 def GenTests(api):
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
 
+    def properties(platform):
+        return api.properties(
+            remote="https://fuchsia.googlesource.com/third_party/qemu",
+            platform=platform,
+            prod=True,
+        )
+
     yield (
         api.status_check.test("linux-amd64")
         + api.platform.name("linux")
-        + api.properties(platform="linux-amd64")
+        + properties("linux-amd64")
         + api.step_data("read qemu version", api.file.read_text(version))
     )
 
     yield (
         api.status_check.test("mac-amd64")
         + api.platform.name("mac")
-        + api.properties(platform="mac-amd64")
+        + properties("mac-amd64")
         + api.step_data("read qemu version", api.file.read_text(version))
     )
 
     yield (
         api.status_check.test("linux-arm64")
         + api.platform.name("linux")
-        + api.properties(platform="linux-arm64")
+        + properties("linux-arm64")
         + api.step_data("read qemu version", api.file.read_text(version))
     )
