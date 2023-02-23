@@ -305,7 +305,7 @@
       "--jobs",
       "4",
       "origin",
-      "refs/tags/v6.2.0"
+      "refs/tags/v7.0.0"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "infra_step": true,
@@ -396,6 +396,24 @@
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-qemu/VERSION",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read qemu version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@VERSION@QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)@@@",
+      "@@@STEP_LOG_END@VERSION@@@"
     ]
   },
   {
@@ -2219,38 +2237,6 @@
     "name": "qemu.run unit tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia-third_party-qemu/VERSION",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "qemu.version",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@VERSION@2.10.1@@@",
-      "@@@STEP_LOG_END@VERSION@@@"
     ]
   },
   {

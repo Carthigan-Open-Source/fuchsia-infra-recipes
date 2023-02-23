@@ -305,7 +305,7 @@
       "--jobs",
       "4",
       "origin",
-      "refs/tags/v6.2.0"
+      "refs/tags/v7.0.0"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
     "infra_step": true,
@@ -396,6 +396,24 @@
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-qemu/VERSION",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read qemu version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@VERSION@QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)@@@",
+      "@@@STEP_LOG_END@VERSION@@@"
     ]
   },
   {
@@ -647,10 +665,10 @@
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/integration/ninja",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
-      "-DCMAKE_C_COMPILER_TARGET=aarch64-linux-gnu",
+      "-DCMAKE_C_COMPILER_TARGET=x86_64-linux-gnu",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
-      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-gnu",
-      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux-arm64",
+      "-DCMAKE_CXX_COMPILER_TARGET=x86_64-linux-gnu",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux-amd64",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DVIDEO_WAYLAND=OFF",
       "-DSDL_SHARED=OFF",
@@ -778,11 +796,11 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -fPIC",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -813,11 +831,11 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -fPIC",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -849,11 +867,11 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
-      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -fPIC",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -fPIC",
+      "CPPFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -920,15 +938,13 @@
       "--enable-static",
       "--prefix=",
       "--with-pic",
-      "--build=x86_64-linux-gnu",
-      "--host=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -1075,17 +1091,15 @@
       "--disable-shared",
       "--enable-static",
       "--prefix=",
-      "--target=aarch64-linux-gnu",
+      "--target=x86_64-linux-gnu",
       "--with-pic",
-      "--build=x86_64-linux-gnu",
-      "--host=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -1349,15 +1363,13 @@
       "--without-git",
       "--without-cvs",
       "--without-xz",
-      "--build=x86_64-linux-gnu",
-      "--host=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -lm",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -lm",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -1468,41 +1480,6 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "\nglib_cv_long_long_format=ll\nglib_cv_stack_grows=no\nglib_cv_uscore=no\n",
-      "[START_DIR]/glib/linux-arm64.cache"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "glib.cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@linux-arm64.cache@@@@",
-      "@@@STEP_LOG_LINE@linux-arm64.cache@glib_cv_long_long_format=ll@@@",
-      "@@@STEP_LOG_LINE@linux-arm64.cache@glib_cv_stack_grows=no@@@",
-      "@@@STEP_LOG_LINE@linux-arm64.cache@glib_cv_uscore=no@@@",
-      "@@@STEP_LOG_END@linux-arm64.cache@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd/source/glib/autogen.sh"
     ],
     "cwd": "[START_DIR]/cipd/source/glib",
@@ -1539,16 +1516,13 @@
       "--prefix=",
       "--with-pic",
       "--with-pcre=internal",
-      "--cache-file=linux-arm64.cache",
-      "--build=x86_64-linux-gnu",
-      "--host=aarch64-linux-gnu",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement -Wno-int-conversion",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement -Wno-int-conversion",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement -Wno-int-conversion",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include -Wno-declaration-after-statement -Wno-int-conversion",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -L[START_DIR]/pkgconfig/lib",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -I[START_DIR]/pkgconfig/include",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -L[START_DIR]/pkgconfig/lib",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
@@ -1824,14 +1798,13 @@
       "--prefix=[START_DIR]/qemu/install",
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--build=x86_64-linux-gnu",
-      "--host=['--target=aarch64-linux-gnu']",
-      "--extra-cflags=--sysroot=[START_DIR]/cipd/linux-arm64 -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu",
-      "--extra-cxxflags=--sysroot=[START_DIR]/cipd/linux-arm64 -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu",
-      "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -static-libstdc++ -Qunused-arguments",
+      "--host=[]",
+      "--extra-cflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "--extra-cxxflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
+      "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -static-libstdc++ -Qunused-arguments",
       "--disable-gtk",
       "--enable-sdl",
-      "--enable-kvm",
-      "--cross-prefix="
+      "--enable-kvm"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
@@ -2000,38 +1973,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia-third_party-qemu/VERSION",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "qemu.version",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@VERSION@2.10.1@@@",
-      "@@@STEP_LOG_END@VERSION@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "cas",
     "~followup_annotations": [
@@ -2139,7 +2080,7 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef,1\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/qemu/linux-arm64\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/qemu/linux-amd64\"@@@"
     ]
   },
   {
@@ -2147,7 +2088,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/qemu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/qemu/linux-arm64\", \"root\": \"[START_DIR]/qemu/install\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/qemu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/qemu/linux-amd64\", \"root\": \"[START_DIR]/qemu/install\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_1/qemu.pkg",
       "-hash-algo",
@@ -2155,13 +2096,13 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.build fuchsia/third_party/qemu/linux-arm64",
+    "name": "cipd.build fuchsia/third_party/qemu/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/qemu/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/qemu/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -2171,13 +2112,13 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/third_party/qemu/linux-arm64",
+      "fuchsia/third_party/qemu/linux-amd64",
       "-tag",
       "git_revision:deadbeef,1",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/qemu/linux-arm64 git_revision:deadbeef,1",
+    "name": "cipd.cipd search fuchsia/third_party/qemu/linux-amd64 git_revision:deadbeef,1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2202,17 +2143,17 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.register fuchsia/third_party/qemu/linux-arm64",
+    "name": "cipd.register fuchsia/third_party/qemu/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/qemu/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/qemu/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/third_party/qemu/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/qemu/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/qemu/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/qemu/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

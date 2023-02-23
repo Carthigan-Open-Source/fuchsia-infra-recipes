@@ -47,6 +47,9 @@ def RunSteps(api, props):
         revision=props.revision or props.ref,
         submodules=True,
     )
+    assert api.file.read_text(
+        "read qemu version", checkout_dir.join("VERSION")
+    ), "Cannot determine QEMU version"
 
     host_platform = api.platform_util.host
     target_platform = api.platform_util.platform(
@@ -679,10 +682,6 @@ def build_qemu(
             # V=1, DEBUG=1 for more informative test output.
             api.step("run unit tests", ["make", "V=1", "DEBUG=1", "check"])
 
-    qemu_version = api.file.read_text(
-        "version", checkout_dir.join("VERSION"), test_data="2.10.1"
-    )
-    assert qemu_version, "Cannot determine QEMU version"
     return install_dir
 
 
@@ -731,18 +730,24 @@ exec %s %s "${args[@]}"
 
 def GenTests(api):
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
-    for name, ref in {"tag": "refs/tags/v6.2.0", "branch": "refs/heads/main"}.items():
-        suffix = f"-off-{name}"
-        for platform in ["linux", "mac"]:
-            yield (
-                api.status_check.test(platform + "-amd64" + suffix)
-                + api.platform.name(platform)
-                + api.properties(platform=platform + "-amd64", ref=ref)
-                + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
-            )
-        yield (
-            api.status_check.test("linux-arm64" + suffix)
-            + api.platform.name("linux")
-            + api.properties(platform="linux-arm64", ref=ref)
-            + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
-        )
+
+    yield (
+        api.status_check.test("linux-amd64")
+        + api.platform.name("linux")
+        + api.properties(platform="linux-amd64")
+        + api.step_data("read qemu version", api.file.read_text(version))
+    )
+
+    yield (
+        api.status_check.test("mac-amd64")
+        + api.platform.name("mac")
+        + api.properties(platform="mac-amd64")
+        + api.step_data("read qemu version", api.file.read_text(version))
+    )
+
+    yield (
+        api.status_check.test("linux-arm64")
+        + api.platform.name("linux")
+        + api.properties(platform="linux-arm64")
+        + api.step_data("read qemu version", api.file.read_text(version))
+    )
