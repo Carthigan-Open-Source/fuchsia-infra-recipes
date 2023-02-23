@@ -43,6 +43,9 @@ def RunSteps(api, props):
 
     api.goma.ensure()
 
+    # TODO(fxbug.dev/122100): This is buggy. `props.revision` is never respected
+    # even when set. Update this custom checkout code to use the standard logic
+    # which resolves properly from the Buildbucket input.
     if not props.revision:
         if props.ref.startswith("refs/tags/"):
             revision = api.git.get_remote_tag(
@@ -52,6 +55,11 @@ def RunSteps(api, props):
             revision = api.git.get_remote_branch_head(
                 props.repository, props.ref, step_name="git ls-remote"
             )
+    checkout_dir, revision = api.git_checkout(
+        props.repository,
+        revision=revision,
+        submodules=True,
+    )
 
     host_platform = api.platform_util.host
     target_platform = api.platform_util.platform(
@@ -150,15 +158,24 @@ def RunSteps(api, props):
             build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
         with api.step.nest("qemu"):
-            build_qemu(
+            install_dir = build_qemu(
                 api,
-                props.repository,
+                checkout_dir,
                 cipd_dir,
                 target_platform,
                 host_platform,
-                revision,
-                props.prod,
             )
+
+    api.cas_util.upload(install_dir, output_property="isolated")
+    if props.prod:
+        api.cipd_util.upload_package(
+            f"fuchsia/third_party/qemu/{target_platform.platform}",
+            install_dir,
+            search_tag={
+                "git_revision": revision + (f",{RECIPE_SALT}" if RECIPE_SALT else "")
+            },
+            repository=props.repository,
+        )
 
 
 def platform_sysroot(api, cipd_dir, platform):
@@ -490,26 +507,43 @@ glib_cv_uscore=no
         api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
 
 
-def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
-    src_dir, revision = api.git_checkout(repository, revision=revision, submodules=True)
+def build_qemu(
+    api,
+    checkout_dir,
+    cipd_dir,
+    target_platform,
+    host_platform,
+):
+    """
+    Build QEMU.
+
+    Args:
+        checkout_dir (Path): Path to QEMU Git repository.
+        cipd_dir (Path): Path to prepopulated CIPD package dependencies.
+        target_platform (Platform): Target platform.
+        host_platform (Platform): Host platform.
+
+    Returns:
+        Path: Path to install directory.
+    """
     build_dir = api.path["start_dir"].join("qemu", "build")
     api.file.ensure_directory("qemu/build", build_dir)
     install_dir = api.path["start_dir"].join("qemu", "install")
     api.file.ensure_directory("qemu/install", install_dir)
 
-    target = platform.triple
-
-    sysroot = [f"--sysroot={platform_sysroot(api, cipd_dir, platform)}"]
+    sysroot = [f"--sysroot={platform_sysroot(api, cipd_dir, target_platform)}"]
     target = (
-        [f"--target={platform.triple}"] if platform.platform != host.platform else []
+        [f"--target={target_platform.triple}"]
+        if target_platform.platform != host_platform.platform
+        else []
     )
     opt = ["-O3"]
     # TODO: Enable LTO for Mac targets.
-    if platform.is_linux:
+    if target_platform.is_linux:
         opt.extend(["-flto", "-fwhole-program-vtables"])
     extra_options = {
         "linux": [
-            f"--build={host.triple}",
+            f"--build={host_platform.triple}",
             f"--host={target}",
             f"--extra-cflags={' '.join(sysroot + opt + target)}",
             f"--extra-cxxflags={' '.join(sysroot + opt + target)}",
@@ -532,9 +566,9 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
             ),
             "--enable-hvf",
         ],
-    }[platform.platform.split("-")[0]]
+    }[target_platform.platform.split("-")[0]]
 
-    if platform.platform != host.platform:
+    if target_platform.platform != host_platform.platform:
         extra_options.append("--cross-prefix=")
 
     # NOTE: We don't want to pass --static to configure since we still link libc
@@ -548,7 +582,7 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
         "QEMU_PKG_CONFIG_FLAGS": "--static",
     }
 
-    if platform.is_mac:
+    if target_platform.is_mac:
         variables.update(
             {
                 # A bug in Meson treats the default linker of ld64.lld as a GNU-style linker;
@@ -567,10 +601,10 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
             api.step(
                 "configure qemu",
                 [
-                    src_dir.join("configure"),
+                    checkout_dir.join("configure"),
                     f"--cc={cipd_dir.join('bin', 'clang')}",
                     # See function docstring for justification and associated bug.
-                    f"--cxx={wrap_clang(api, platform, cipd_dir.join('bin', 'clang++'))}",
+                    f"--cxx={wrap_clang(api, target_platform, cipd_dir.join('bin', 'clang++'))}",
                     "--disable-attr",
                     "--disable-auth-pam",
                     "--disable-bochs",
@@ -631,8 +665,6 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
                 ]
                 + extra_options,
             )
-        except StepFailure:  # pragma: no cover
-            raise
         finally:
             api.file.read_text(
                 "meson-log.txt",
@@ -653,30 +685,18 @@ def build_qemu(api, repository, cipd_dir, platform, host, revision, prod):
         api.step("install", ["make", "install"])
 
         # TODO(fxbug.dev/106763): Re-enable on Linux when passing again.
-        if platform.platform == host.platform and platform.is_mac:
+        if (
+            target_platform.platform == host_platform.platform
+            and target_platform.is_mac
+        ):
             # V=1, DEBUG=1 for more informative test output.
             api.step("run unit tests", ["make", "V=1", "DEBUG=1", "check"])
 
     qemu_version = api.file.read_text(
-        "version", src_dir.join("VERSION"), test_data="2.10.1"
+        "version", checkout_dir.join("VERSION"), test_data="2.10.1"
     )
     assert qemu_version, "Cannot determine QEMU version"
-
-    # Upload the installation to CAS.
-    digest = api.cas_util.upload(install_dir, output_property="isolated")
-    api.step.active_result.presentation.step_text = digest
-
-    if prod:
-        # Upload the installation to CIPD for production builds.
-        api.cipd_util.upload_package(
-            f"fuchsia/third_party/qemu/{platform.platform}",
-            install_dir,
-            search_tag={
-                "git_revision": revision + (f",{RECIPE_SALT}" if RECIPE_SALT else "")
-            },
-            repository=repository,
-            refs=("latest",),
-        )
+    return install_dir
 
 
 def ld_path(api):
