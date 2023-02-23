@@ -7,8 +7,7 @@
 import re
 import contextlib
 
-from recipe_engine.config import Enum
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.rust_toolchain import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -35,73 +34,18 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-PACKAGES = ["rust"]
-
-PROPERTIES = {
-    "repository": Property(
-        kind=str,
-        help="Git repository URL",
-        default="https://fuchsia.googlesource.com/third_party/rust",
-    ),
-    "revision": Property(kind=str, help="Revision", default=None),
-    "package": Property(
-        kind=Enum(*PACKAGES), help="Which package to build", default="rust"
-    ),
-    "builders": Property(
-        kind=dict,
-        help=(
-            "Mapping from platform name to list of builders to trigger "
-            "(Format: '<project>/<trigger name>')"
-        ),
-    ),
-    "test_suites": Property(
-        kind=list,
-        help="The Rust test suites to run",
-        default=["tests/ui"],
-    ),
-    "run_on_target": Property(
-        kind=bool,
-        help="Whether to run tests on an emulated Fuchsia instance",
-        default=False,
-    ),
-    "local": Property(
-        kind=bool,
-        help="Whether the recipe is running in a local context",
-        default=False,
-    ),
-    "upload_to_cipd": Property(
-        kind=bool,
-        help="Whether to upload the build results to CIPD",
-        default=True,
-    ),
-    "use_upstream_beta": Property(
-        kind=bool,
-        help="Whether to download an upstream beta compiler for bootstrapping",
-        default=True,
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(
-    api,
-    repository,
-    revision,
-    package,
-    builders,
-    test_suites,
-    run_on_target,
-    local,
-    upload_to_cipd,
-    use_upstream_beta,
-):
+def RunSteps(api, props):
     # Always use upstream beta for windows (http://fxbug.dev/121692)
-    use_upstream_beta = use_upstream_beta or api.platform.is_win
+    use_upstream_beta = props.use_upstream_beta or api.platform.is_win
 
     use_goma = (
         not api.platform.arch == "arm"
         and api.platform.bits == 64
         and not api.platform.is_win
-        and not local
+        and not props.local
     )
     if use_goma:
         api.goma.ensure()
@@ -110,7 +54,7 @@ def RunSteps(
         goma_context = contextlib.nullcontext()
 
     rust_dir, revision = api.git_checkout(
-        repository, fallback_ref=revision, recursive=True
+        props.repository, fallback_ref=props.default_ref, recursive=True
     )
 
     host_platform = api.cipd_util.platform_name
@@ -229,8 +173,8 @@ def RunSteps(
                 pkg_dir,
                 sdk_dir,
                 config_file,
-                test_suites,
-                run_on_target,
+                props.test_suites,
+                props.run_on_target,
             )
 
     # We don't build the fuchsia runtime on windows
@@ -263,7 +207,7 @@ def RunSteps(
             dest=pkg_dir.join("bin"),
         )
 
-    if not local:
+    if not props.local:
         digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
     # package rust
@@ -279,31 +223,31 @@ def RunSteps(
     assert m, "Cannot determine Rust version"
     version = m.group(1)
 
-    if not local and upload_to_cipd:
+    if not props.local and props.upload_to_cipd:
         upload_targets(
             api,
             pkg_dir,
-            repository,
+            props.repository,
             revision,
             version,
         )
         upload_host(
             api,
             pkg_dir,
-            repository,
+            props.repository,
             revision,
             version,
         )
 
-        if host_platform in builders:
+        if host_platform in props.builders:
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
             api.toolchain.trigger_build(
                 "rust_toolchain",
-                repository,
+                props.repository,
                 revision,
                 digest,
-                builders=builders[host_platform],
+                builders=props.builders[host_platform],
             )
 
 
@@ -659,15 +603,23 @@ def run_tests(
 
 
 def GenTests(api):
-    builders = {
-        "linux-amd64": ["fuchsia/linux-x64-builder"],
-        "mac-amd64": ["fuchsia/mac-x64-builder"],
-    }
-
     recipe_arch_to_cipd_arch = {
         "intel": "amd64",
         "arm": "arm64",
     }
+
+    def properties(**kwargs):
+        default_props = {
+            "repository": "https://fuchsia.googlesource.com/third_party/rust",
+            "builders": {
+                "linux-amd64": ["fuchsia/linux-x64-builder"],
+                "mac-amd64": ["fuchsia/mac-x64-builder"],
+            },
+            "upload_to_cipd": True,
+            "use_upstream_beta": True,
+            "test_suites": ["tests/ui"],
+        }
+        return api.properties(**{**default_props, **kwargs})
 
     for platform in ("linux", "mac", "win"):
         for package in ("rust",):
@@ -682,11 +634,7 @@ def GenTests(api):
                         )
                         + api.platform.name(platform)
                         + api.platform.arch(arch)
-                        + api.properties(
-                            package=package,
-                            builders=builders,
-                            use_upstream_beta=False,
-                        )
+                        + properties(use_upstream_beta=False)
                     )
                     if platform != "win":
                         test += api.step_data(
@@ -696,17 +644,12 @@ def GenTests(api):
                             f"generate host manifest file paths for {platform}-{recipe_arch_to_cipd_arch[arch]}",
                             stdout=api.raw_io.output_text("relative/file/path"),
                         )
-                    yield (test)
+                    yield test
     yield (
         api.buildbucket_util.test("rust_intel_linux_full", repo="third_party/rust")
         + api.platform.name("linux")
         + api.platform.arch("intel")
-        + api.properties(
-            package="rust",
-            builders=builders,
-            test_suites=["tests/ui"],
-            run_on_target=True,
-        )
+        + properties(run_on_target=True)
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
     # "compiling test" failures will still pass the build (see `run_on_target=False`)
@@ -714,12 +657,7 @@ def GenTests(api):
         api.buildbucket_util.test("failing_compile_tests", repo="third_party/rust")
         + api.platform.name("linux")
         + api.platform.arch("intel")
-        + api.properties(
-            package="rust",
-            builders=builders,
-            test_suites=["tests/ui"],
-            run_on_target=False,
-        )
+        + properties()
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
         + api.step_data("rust test x86_64-fuchsia", retcode=1)
@@ -731,21 +669,13 @@ def GenTests(api):
         )
         + api.platform.name("linux")
         + api.platform.arch("intel")
-        + api.properties(
-            package="rust",
-            builders=builders,
-            test_suites=["tests/ui"],
-            run_on_target=True,
-        )
+        + properties(run_on_target=True)
         + api.step_data("rust test x86_64-fuchsia", retcode=1)
     )
     yield (
         api.status_check.test("manual")
         + api.platform.name("linux")
         + api.platform.arch("intel")
-        + api.properties(
-            package="rust",
-            builders=builders,
-        )
+        + properties()
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )

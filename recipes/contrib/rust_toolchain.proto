@@ -1,0 +1,36 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.rust_toolchain;
+
+import "google/protobuf/struct.proto";
+
+message InputProperties {
+  // Git repository URL.
+  string repository = 1;
+
+  // Ref to check out if the build has no input commit/change.
+  string default_ref = 2;
+
+  // Mapping from platform name to list of builders to trigger (Format:
+  // '<project>/<trigger name>').
+  map<string, google.protobuf.ListValue> builders = 3;
+
+  // The Rust test suites to run.
+  repeated string test_suites = 4;
+
+  // Whether to run tests on an emulated Fuchsia instance.
+  bool run_on_target = 5;
+
+  // Whether the recipe is running in a local context.
+  bool local = 6;
+
+  // Whether to upload the build results to CIPD.
+  bool upload_to_cipd = 7;
+
+  // Whether to download an upstream beta compiler for bootstrapping.
+  bool use_upstream_beta = 8;
+}
