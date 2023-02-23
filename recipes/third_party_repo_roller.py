@@ -82,22 +82,28 @@ def RunSteps(api, props):
             api.jiri.import_manifest(props.manifest, props.remote, name=props.project)
             api.jiri.update(run_hooks=False, fetch_packages=False)
 
-        manifest_project, import_from_project = api.jiri.project(
-            projects=(props.project, props.import_from),
-            test_data=(
+        manifest_project = api.jiri.project(
+            projects=[props.project],
+            test_data=[
                 {
                     "name": props.project,
                     "path": str(api.path["start_dir"].join(props.project)),
                     "remote": props.remote,
                 },
+            ],
+        ).json.output[0]
+
+        import_from_project = api.jiri.project(
+            projects=[props.import_from],
+            test_data=[
                 {
                     "name": props.import_from,
                     "path": str(api.path["start_dir"].join(props.import_from)),
                     "remote": f"https://fuchsia.googlesource.com/{props.import_from}",
                     "revision": TEST_DATA_OLD_REV,
                 },
-            ),
-        ).json.output
+            ],
+        ).json.output[0]
 
         project_dir = api.path.abs_to_path(manifest_project["path"])
         with api.step.nest("edit manifest"), api.context(cwd=project_dir):

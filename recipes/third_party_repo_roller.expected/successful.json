@@ -209,8 +209,7 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "integration",
-      "fuchsia"
+      "integration"
     ],
     "infra_step": true,
     "name": "jiri project",
@@ -220,7 +219,26 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/integration\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=8",
+      "-json-output",
+      "/path/to/tmp/json",
+      "fuchsia"
+    ],
+    "infra_step": true,
+    "name": "jiri project (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia\", @@@",
