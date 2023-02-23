@@ -3,24 +3,27 @@
 # found in the LICENSE file.
 """Recipe for updating a third party repo to the greatest released version.
 
-Searches the `import_from` repo for tags of the form "v${SEMANTIC_VERSION}", where
-SEMANTIC_VERSION looks like ${MAJOR}.${MINOR}.${PATCH}. See https://semver.org/.
+Searches the `import_from` repo for tags of the form "v${SEMANTIC_VERSION}",
+where SEMANTIC_VERSION looks like ${MAJOR}.${MINOR}.${PATCH}. See
+https://semver.org/.
 
-Then updates the jiri manifest `import_in` in repo `project` with the revision of
-the greatest semantic version.
+Then updates the jiri manifest `import_in` in repo `project` with the revision
+of the greatest semantic version.
 
 Then updates the main branch of `import_from` to that same revision.
 
-The dry_run property allows testing the auto-roller end-to-end. This is
-useful because now we can have an auto-roller in staging, and we can block
-updates behind 'dry_run' as a sort of feature gate. It is passed to
+The dry_run property allows testing the auto-roller end-to-end. This is useful
+because now we can have an auto-roller in staging, and we can block updates
+behind 'dry_run' as a sort of feature gate. It is passed to
 api.auto_roller.attempt_roll() which handles committing changes.
 """
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.third_party_repo_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
@@ -69,95 +72,75 @@ FILTER_TAGS = [
     "Fuchsia-Auto-Submit:",
 ]
 
-TEST_DATA_OLD_REV = "123abc"
-
 
 def RunSteps(api, props):
-    with api.context(infra_steps=True):
-        if props.owners:
-            api.step.empty("owners", step_text=", ".join(props.owners))
+    if props.owners:
+        api.step.empty("owners", step_text=", ".join(props.owners))
 
-        with api.step.nest("checkout"):
-            api.jiri.init()
-            api.jiri.import_manifest(props.manifest, props.remote, name=props.project)
-            api.jiri.update(run_hooks=False, fetch_packages=False)
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+        # Ignore the build input; we should always check out the manifest
+        # repository at HEAD before updating the manifest to reduce the
+        # likelihood of merge conflicts.
+        build_input=build_pb2.Build.Input(),
+        use_lock_file=True,
+    )
+    manifest_project = checkout.project(props.project)
+    import_from_project = checkout.project(props.import_from)
+    project_path = checkout.project_path(props.project)
 
-        manifest_project = api.jiri.project(
-            projects=[props.project],
-            test_data=[
-                {
-                    "name": props.project,
-                    "path": str(api.path["start_dir"].join(props.project)),
-                    "remote": props.remote,
-                },
-            ],
-        ).json.output[0]
+    with api.step.nest("edit manifest"), api.context(
+        cwd=project_path, infra_steps=True
+    ):
+        roll_from_repo = import_from_project["remote"]
+        roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
-        import_from_project = api.jiri.project(
-            projects=[props.import_from],
-            test_data=[
-                {
-                    "name": props.import_from,
-                    "path": str(api.path["start_dir"].join(props.import_from)),
-                    "remote": f"https://fuchsia.googlesource.com/{props.import_from}",
-                    "revision": TEST_DATA_OLD_REV,
-                },
-            ],
-        ).json.output[0]
+        old_rev = import_from_project["revision"]
+        new_rev = resolve_new_revision(api, roll_from_repo)
 
-        project_dir = api.path.abs_to_path(manifest_project["path"])
-        with api.step.nest("edit manifest"), api.context(cwd=project_dir):
-            roll_from_repo = import_from_project["remote"]
-            roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+        if old_rev == new_rev:
+            api.step.empty("nothing to roll", step_text="manifest up-to-date")
+            return api.auto_roller.nothing_to_roll()
 
-            old_rev = import_from_project["revision"]
-            new_rev = resolve_new_revision(api, roll_from_repo)
-
-            if old_rev == new_rev:
-                api.step.empty("nothing to roll", step_text="manifest up-to-date")
-                return api.auto_roller.nothing_to_roll()
-
-            log = api.gitiles.log(
-                roll_from_repo, f"{old_rev}..{new_rev}", step_name="log"
-            )
-            if not log:
-                api.step.empty(
-                    "detected backwards roll",
-                    step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
-                    status=api.step.INFRA_FAILURE,
-                )
-
-            api.jiri.edit_manifest(
-                props.import_in, projects=[(props.import_from, new_rev)]
+        log = api.gitiles.log(roll_from_repo, f"{old_rev}..{new_rev}", step_name="log")
+        if not log:
+            api.step.empty(
+                "detected backwards roll",
+                step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
+                status=api.step.INFRA_FAILURE,
             )
 
-        commit_message = write_commit_message(log, props.import_from, old_rev, new_rev)
+        api.jiri.edit_manifest(props.import_in, projects=[(props.import_from, new_rev)])
 
-        # Land the changes.
-        change = api.auto_roller.attempt_roll(
-            api.auto_roller.Options(
-                remote=props.remote,
-                dry_run=props.dry_run,
-                roller_owners=props.owners,
-            ),
-            repo_dir=project_dir,
-            commit_message=commit_message,
-            raise_on_failure=False,
+    commit_message = write_commit_message(log, props.import_from, old_rev, new_rev)
+
+    # Land the changes.
+    change = api.auto_roller.attempt_roll(
+        api.auto_roller.Options(
+            remote=props.remote,
+            dry_run=props.dry_run,
+            roller_owners=props.owners,
+        ),
+        repo_dir=project_path,
+        commit_message=commit_message,
+        raise_on_failure=False,
+    )
+
+    roll_result = api.auto_roller.raw_result(change)
+
+    # For clarity we update the main branch the same revision
+    # that is pinned in the jiri manifest.
+    import_from_dir = api.path.abs_to_path(import_from_project["path"])
+    with api.context(cwd=import_from_dir):
+        api.git.push(
+            f"{new_rev}:main",
+            step_name="fast forward main",
+            dryrun=props.dry_run,
         )
 
-        roll_result = api.auto_roller.raw_result(change)
-
-        # For clarity we update the main branch the same revision
-        # that is pinned in the jiri manifest.
-        import_from_dir = api.path.abs_to_path(import_from_project["path"])
-        with api.context(cwd=import_from_dir):
-            api.git.push(
-                f"{new_rev}:main",
-                step_name="fast forward main",
-                dryrun=props.dry_run,
-            )
-
-        return roll_result
+    return roll_result
 
 
 def write_commit_message(
@@ -264,7 +247,22 @@ def GenTests(api):
 
     # If the repo is already at the greatest release, the recipe should not attempt
     # a roll.
-    yield (api.status_check.test("noop") + properties() + ls_remote(TEST_DATA_OLD_REV))
+    yield (
+        api.status_check.test("noop")
+        + properties()
+        + ls_remote("123abc")
+        + api.step_data(
+            "jiri project (2)",
+            api.jiri.project(
+                [
+                    {
+                        "remote": "https://fuchsia.googlesource.com/fuchsia",
+                        "revision": "123abc",
+                    },
+                ]
+            ),
+        )
+    )
 
     # If the currently pinned revision and the main revision are not equal,
     # but the gitiles log between them is empty, that probably means that the

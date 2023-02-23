@@ -6,6 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.third_party_repo_roller;
 
+// TODO(atyfto): Migrate to roller options.
 message InputProperties {
   // Jiri remote manifest project.
   string project = 1;
