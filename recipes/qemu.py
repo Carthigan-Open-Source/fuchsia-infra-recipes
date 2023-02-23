@@ -10,7 +10,6 @@ from PB.recipes.fuchsia.qemu import InputProperties
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
-    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -43,21 +42,9 @@ def RunSteps(api, props):
 
     api.goma.ensure()
 
-    # TODO(fxbug.dev/122100): This is buggy. `props.revision` is never respected
-    # even when set. Update this custom checkout code to use the standard logic
-    # which resolves properly from the Buildbucket input.
-    if not props.revision:
-        if props.ref.startswith("refs/tags/"):
-            revision = api.git.get_remote_tag(
-                props.repository, props.ref, step_name="git ls-remote"
-            )
-        else:
-            revision = api.git.get_remote_branch_head(
-                props.repository, props.ref, step_name="git ls-remote"
-            )
     checkout_dir, revision = api.git_checkout(
         props.repository,
-        revision=revision,
+        revision=props.revision or props.ref,
         submodules=True,
     )
 
@@ -743,7 +730,6 @@ exec %s %s "${args[@]}"
 
 
 def GenTests(api):
-    revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
     for name, ref in {"tag": "refs/tags/v6.2.0", "branch": "refs/heads/main"}.items():
         suffix = f"-off-{name}"
@@ -751,14 +737,12 @@ def GenTests(api):
             yield (
                 api.status_check.test(platform + "-amd64" + suffix)
                 + api.platform.name(platform)
-                + api.git.get_remote_branch_head("git ls-remote", revision)
                 + api.properties(platform=platform + "-amd64", ref=ref)
                 + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
             )
         yield (
             api.status_check.test("linux-arm64" + suffix)
             + api.platform.name("linux")
-            + api.git.get_remote_branch_head("git ls-remote", revision)
             + api.properties(platform="linux-arm64", ref=ref)
             + api.step_data("qemu.version", api.raw_io.stream_output_text(version))
         )
