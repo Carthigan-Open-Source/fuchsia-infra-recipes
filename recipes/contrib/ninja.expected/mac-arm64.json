@@ -1187,7 +1187,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "refs/tags/1.4.4"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
     "infra_step": true,
@@ -1214,7 +1215,7 @@
       "git",
       "checkout",
       "-f",
-      "b097fd0916500439721a114bb9cd8d14bd998683"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc",
     "infra_step": true,
@@ -1391,7 +1392,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "CXXFLAGS = ['-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument']",
+      "CXXFLAGS = ['-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument', '-Wno-unsafe-buffer-usage']",
       "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/build/ninja/clang.py"
     ],
     "infra_step": true,
@@ -1410,7 +1411,7 @@
     "name": "rpmalloc.write [START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/build/ninja/clang.py",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@clang.py@CXXFLAGS = ['-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument']@@@",
+      "@@@STEP_LOG_LINE@clang.py@CXXFLAGS = ['-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument', '-Wno-unsafe-buffer-usage']@@@",
       "@@@STEP_LOG_END@clang.py@@@"
     ]
   },
@@ -1589,7 +1590,7 @@
   },
   {
     "cmd": [
-      "python",
+      "python3",
       "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/configure.py",
       "-c",
       "release",

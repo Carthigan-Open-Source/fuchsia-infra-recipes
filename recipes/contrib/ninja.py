@@ -38,7 +38,7 @@ CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 RPMALLOC_GIT_URL = (
     "https://fuchsia.googlesource.com/third_party/github.com/mjansson/rpmalloc"
 )
-RPMALLOC_REVISION = "b097fd0916500439721a114bb9cd8d14bd998683"
+RPMALLOC_REVISION = "refs/tags/1.4.4"
 
 # Used to convert os and arch strings to rpmalloc format
 RPMALLOC_MAP = {
@@ -178,7 +178,7 @@ def RunSteps(api, props):
             )
             build_ninja_clang_py = build_ninja_clang_py.replace(
                 "'-Wno-disabled-macro-expansion'",
-                "'-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument'",
+                "'-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument', '-Wno-unsafe-buffer-usage'",
             )
             api.file.write_text(
                 f"write {build_ninja_clang_path}",
@@ -209,8 +209,7 @@ def RunSteps(api, props):
                     api.step(
                         "configure",
                         [
-                            # TODO(fxbug.dev/121801): Run with python3.
-                            "python",
+                            "python3",
                             rpmalloc_src_dir.join("configure.py"),
                             "-c",
                             "release",
