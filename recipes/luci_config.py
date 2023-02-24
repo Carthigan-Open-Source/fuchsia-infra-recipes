@@ -8,7 +8,9 @@ from PB.recipes.fuchsia.luci_config import InputProperties
 DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/sso",
+    "fuchsia/status_check",
     "fuchsia/validate_lucicfg",
+    "recipe_engine/properties",
 ]
 
 PROPERTIES = InputProperties
@@ -19,5 +21,8 @@ def RunSteps(api, props):
     api.validate_lucicfg(checkout_root, props.validate_lucicfg_options)
 
 
-def GenTests(api):  # pylint: disable=unused-argument
-    return []
+def GenTests(api):
+    yield api.status_check.test("basic") + api.properties(
+        remote="https://fuchsia.googlesource.com/integration",
+        validate_lucicfg_options=api.validate_lucicfg.options(),
+    )
