@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "recipe_engine/cipd",
+    "fuchsia/ensure_tool",
     "recipe_engine/platform",
     "recipe_engine/step",
 ]

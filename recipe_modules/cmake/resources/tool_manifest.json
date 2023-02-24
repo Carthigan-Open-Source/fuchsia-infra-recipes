@@ -1,0 +1,5 @@
+{
+  "path": "fuchsia/third_party/cmake/${platform}",
+  "version": "integration",
+  "do_not_autoroll": true
+}

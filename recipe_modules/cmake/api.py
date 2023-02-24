@@ -2,12 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import functools
-
 from recipe_engine import recipe_api
-
-CIPD_PACKAGE = "fuchsia/third_party/cmake/${platform}"
-CIPD_VERSION = "integration"
 
 
 class CMakeApi(recipe_api.RecipeApi):
@@ -37,9 +32,13 @@ class CMakeApi(recipe_api.RecipeApi):
             cmake_command.extend(["-D", entry])
         return self.m.step(step_name, [self._normalize(arg) for arg in cmake_command])
 
-    @functools.cached_property
+    @property
     def path(self):
-        return self.m.cipd.ensure_tool(CIPD_PACKAGE, CIPD_VERSION)
+        return self.m.ensure_tool(
+            "cmake",
+            self.resource("tool_manifest.json"),
+            executable_path="",
+        )
 
     def _normalize(self, path):
         # CMake only accept '/' as path delimiter, even on Windows.
