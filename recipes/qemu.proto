@@ -10,15 +10,13 @@ message InputProperties {
   // Remote URL of QEMU repository to checkout.
   string remote = 1;
 
-  // Git ref.
+  // Git ref to checkout. Overrides the default behavior of respecting the
+  // build input.
   string ref = 2;
 
-  // Revision.
-  string revision = 3;
-
   // CIPD platform for the target.
-  string platform = 4;
+  string platform = 3;
 
   // Whether to do a production build.
-  bool prod = 5;
+  bool prod = 4;
 }

@@ -41,7 +41,7 @@ def RunSteps(api, props):
 
     checkout_dir, revision = api.git_checkout(
         props.remote,
-        revision=props.revision or props.ref,
+        revision=props.ref,
         submodules=True,
     )
     assert api.file.read_text(
