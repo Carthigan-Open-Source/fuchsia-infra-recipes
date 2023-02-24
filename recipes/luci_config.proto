@@ -6,18 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.luci_config;
 
+import "recipe_modules/fuchsia/validate_lucicfg/options.proto";
+
 message InputProperties {
-  // Remote repository containing the LUCI config files to validate.
-  string remote = 1;
-
-  // Starlark file paths to validate.
-  repeated string starlark_paths = 2;
-
-  // CIPD ensure file containing the pinned lucicfg tool version, relative to
-  // the root of the remote repository.
-  string lucicfg_ensure_file = 3;
-
-  // Relative directory within the checkout containing generated files for all
-  // projects.
-  string generated_dir = 4;
+  recipe_modules.fuchsia.validate_lucicfg.Options validate_lucicfg_options = 1;
 }
