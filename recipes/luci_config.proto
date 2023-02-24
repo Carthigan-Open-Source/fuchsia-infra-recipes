@@ -10,4 +10,7 @@ import "recipe_modules/fuchsia/validate_lucicfg/options.proto";
 
 message InputProperties {
   recipe_modules.fuchsia.validate_lucicfg.Options validate_lucicfg_options = 1;
+
+  // Remote repository containing the LUCI config files to validate.
+  string remote = 2;
 }
