@@ -6,8 +6,6 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.clang_ml_training;
 
-import "google/protobuf/struct.proto";
-
 message InputProperties {
   // Manifest project name.
   string project = 1;

@@ -7,8 +7,6 @@ syntax = "proto3";
 // `from PB.infra.build_test_upload.test_manifest import TestManifest`
 package infra.build_test_upload.test_manifest;
 
-import "go.chromium.org/luci/common/proto/options.proto";
-
 option go_package = "recipes";
 
 // TestManifest is the format that repos using the `build_test_upload.py`

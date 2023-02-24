@@ -6,7 +6,6 @@ syntax = "proto3";
 
 package recipes.fuchsia.cipd_to_git_roller;
 
-import "google/protobuf/struct.proto";
 import "recipe_modules/fuchsia/auto_roller/options.proto";
 
 message InputProperties {

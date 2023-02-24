@@ -7,8 +7,6 @@ syntax = "proto3";
 // `from PB.infra.build_test_upload.upload_manifest import CIPDUploadManifest`
 package infra.build_test_upload.upload_manifest;
 
-import "go.chromium.org/luci/common/proto/options.proto";
-
 option go_package = "recipes";
 
 // CIPDUploadManifest is the format that repos using the `build_test_upload.py`

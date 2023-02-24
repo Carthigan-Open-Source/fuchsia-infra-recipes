@@ -5,8 +5,6 @@ syntax = "proto3";
 
 package recipe_modules.fuchsia.presubmit_util;
 
-import "google/protobuf/struct.proto";
-
 message Options {
   // Gerrit hostname to test against.
   string gerrit_host = 1;
