@@ -54,7 +54,7 @@ class SubbuildResult:
     """Subbuild result metadata."""
 
     builder = attr.ib(type=str)
-    build_id = attr.ib(type=str)
+    build_id = attr.ib(type=str, converter=str)
     url = attr.ib(type=str, default=None)
     build_proto = attr.ib(type=build_pb2.Build, default=None)
 
@@ -294,8 +294,9 @@ class SubbuildApi(recipe_api.RecipeApi):
             self.m.swarming.collect(
                 f"wait for {pluralize('task', task_ids)} to complete", task_ids
             )
-        for build_id, build in builds.items():
-            builds[build_id] = SubbuildResult(
-                builder=build.builder.builder, build_id=build_id, build_proto=build
+        return {
+            str(build.id): SubbuildResult(
+                builder=build.builder.builder, build_id=build.id, build_proto=build
             )
-        return builds
+            for build in builds.values()
+        }
