@@ -38,6 +38,10 @@ message InputProperties {
 
   // Parameter used to support multiple sequential script execution
   repeated ScriptConfig script_configs = 10;
+
+  // A path within a Fuchsia checkout to a fint parameters file. This should
+  // only be used in conjunction with a jiri_manifest.
+  string fint_params_path = 11;
 }
 
 message ScriptConfig {

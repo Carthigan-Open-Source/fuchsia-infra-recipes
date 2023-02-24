@@ -7,6 +7,7 @@ from PB.recipes.fuchsia.run_script import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/git_checkout",
     "fuchsia/repo",
@@ -37,12 +38,23 @@ def RunSteps(api, props):
             fallback_ref=props.fallback_ref,
         )
     elif props.jiri_manifest:
-        api.checkout.with_options(
-            path=checkout_dir,
-            manifest=props.jiri_manifest,
-            remote=props.remote,
-            project=props.jiri_project,
-        )
+        if props.fint_params_path:
+            checkout = api.checkout.fuchsia_with_options(
+                path=checkout_dir,
+                manifest=props.jiri_manifest,
+                remote=props.remote,
+                project=props.jiri_project,
+            )
+            api.build.with_options(
+                checkout=checkout, fint_params_path=props.fint_params_path
+            )
+        else:
+            api.checkout.with_options(
+                path=checkout_dir,
+                manifest=props.jiri_manifest,
+                remote=props.remote,
+                project=props.jiri_project,
+            )
     else:
         api.git_checkout(
             repo=props.remote,
@@ -321,4 +333,20 @@ def GenTests(api):
             roll_options=api.auto_roller.Options(remote=remote),
         )
         + api.auto_roller.success()
+    )
+
+    yield (
+        api.status_check.test("ci_with_fuchsia_build")
+        + api.properties(
+            script_configs=[
+                {
+                    "script": "run-tests.sh",
+                }
+            ],
+            remote=remote,
+            jiri_manifest="manifest.xml",
+            jiri_project="manifest",
+            fint_params_path="fint_params",
+        )
+        + api.buildbucket.ci_build(git_repo=remote)
     )
