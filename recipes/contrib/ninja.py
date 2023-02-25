@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
@@ -28,9 +29,6 @@ DEPS = [
 PROPERTIES = InputProperties
 
 GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja"
-
-# Leave GIT_REVISION empty to use the latest buildbucket input
-GIT_REVISION = None
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
@@ -80,13 +78,14 @@ def _get_sysroot(api, cipd_dir, platform):
 
 
 def _get_build_config(api, cipd_dir, platform):
-    config = {}
+    config = {
+        "ninja": api.ninja.path,
+    }
     if platform.is_win:
         config.update(
             {
                 "cc": cipd_dir.join("bin", "clang-cl.exe"),
                 "cxx": cipd_dir.join("bin", "clang-cl.exe"),
-                "ninja": cipd_dir.join("ninja.exe"),
                 "sysroot": api.windows_sdk.sdk_dir,
             }
         )
@@ -95,7 +94,6 @@ def _get_build_config(api, cipd_dir, platform):
             {
                 "cc": cipd_dir.join("bin", "clang"),
                 "cxx": cipd_dir.join("bin", "clang++"),
-                "ninja": cipd_dir.join("ninja"),
                 "sysroot": _get_sysroot(api, cipd_dir, platform),
             }
         )
@@ -112,12 +110,7 @@ def RunSteps(api, props):
     )
 
     manifest = Manifest()
-
-    if not GIT_REVISION:
-        src_dir, revision = api.git_checkout(GIT_URL)
-    else:  # pragma: nocover
-        src_dir, revision = api.git_checkout(GIT_URL, revision=GIT_REVISION)
-
+    src_dir, revision = api.git_checkout(GIT_URL)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
     git_checkout.revision = revision
@@ -141,10 +134,6 @@ def RunSteps(api, props):
             )
         pkgs.add_package(
             "fuchsia/third_party/cmake/${platform}",
-            "integration",
-        )
-        pkgs.add_package(
-            "fuchsia/third_party/ninja/${platform}",
             "integration",
         )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
@@ -237,7 +226,7 @@ def RunSteps(api, props):
                             rpmalloc_arch,
                             "librpmallocwrap.a",
                         )
-                    api.step("ninja", [cipd_dir.join("ninja"), rpmalloc_static_lib])
+                    api.ninja("ninja", [rpmalloc_static_lib])
 
     staging_dir = api.path.mkdtemp("ninja")
     build_dir = staging_dir.join("ninja_build_dir")
@@ -316,15 +305,14 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
             + [slashes(api, option.format(**arguments)) for option in options]
             + [cmake_src_dir],
         )
-        api.step("build", [cipd_dir.join("ninja")])
+        api.ninja("build", [])
         if target_platform == host_platform:
-            api.step("test", [cipd_dir.join("ninja"), "test"])
+            api.ninja("test", ["test"])
 
         with api.context(env={"DESTDIR": pkg_dir}):
-            if api.platform.is_win:
-                api.step("install", [cipd_dir.join("ninja"), "install"])
-            else:
-                api.step("install", [cipd_dir.join("ninja"), "install/strip"])
+            api.ninja(
+                "install", ["install" if api.platform.is_win else "install/strip"]
+            )
 
     ninja = pkg_dir.join("bin", "ninja" + (".exe" if api.platform.is_win else ""))
 
