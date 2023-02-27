@@ -34,14 +34,14 @@ RECIPE_SALT = "1"
 
 
 def RunSteps(api, props):
-    # TODO(fxbug.dev/122100): Remove. We will attempt to build from HEAD soon.
     props.ref = props.ref or "refs/tags/v7.0.0"
 
     api.goma.ensure()
 
     checkout_dir, revision = api.git_checkout(
         props.remote,
-        revision=props.ref,
+        # TODO(fxbug.dev/122100): Remove. We will attempt to build from HEAD soon.
+        fallback_ref=props.ref or "refs/tags/v7.0.0",
         submodules=True,
     )
     assert api.file.read_text(
