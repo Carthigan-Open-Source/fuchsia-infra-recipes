@@ -90,15 +90,6 @@ FAILURE_REASONS = {
 }
 
 
-class KeepCLOptions:
-    """Supported values for keep_cl."""
-
-    # Always keep the CL after builder CQ run completes
-    ALWAYS = "ALWAYS"
-    # Never leave behind a CL, submit it or abandon
-    NEVER = "NEVER"
-
-
 @attr.s
 class _ChangeId:
     project = attr.ib(type=str)
@@ -362,8 +353,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 change, opts.dry_run, opts.labels_to_set or {}, opts.labels_to_wait_on
             )
 
-        # This allows the roller to create CLs for manual review.
-        if opts.keep_cl == KeepCLOptions.ALWAYS or opts.reviewer_emails:
+        # If uploading the CL for manual review, don't try to submit/abandon.
+        if opts.reviewer_emails:
             return change
 
         try:

@@ -9,7 +9,6 @@ from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_SERVICE_ACCOUNT_DOMAIN,
     FAILED_DRY_RUN_MESSAGES,
     PASSED_DRY_RUN_MESSAGES,
-    KeepCLOptions,
 )
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
@@ -65,7 +64,6 @@ def GenTests(api):
         labels_to_wait_on=None,
         bot_commit=False,
         add_gitwatcher_ignore=False,
-        keep_cl=KeepCLOptions.NEVER,
         reviewer_emails=None,
         **kwargs,
     ):
@@ -88,7 +86,6 @@ def GenTests(api):
                 no_tryjobs=no_tryjobs,
                 roller_owners=["foo@example.com", "bar@example.com"],
                 add_gitwatcher_ignore=add_gitwatcher_ignore,
-                keep_cl=keep_cl,
                 reviewer_emails=reviewer_emails,
             ),
             "poll_interval_secs": 0.001,
@@ -96,16 +93,6 @@ def GenTests(api):
         }
         props.update(kwargs)
         return api.properties(**props)
-
-    # Set keep_cl to always.
-    yield (
-        api.buildbucket_util.test("keep_cl_always", status="failure")
-        + properties(
-            dry_run=True,
-            keep_cl=KeepCLOptions.ALWAYS,
-        )
-        + api.auto_roller.dry_run_failure()
-    )
 
     yield (
         api.buildbucket_util.test("keep_cl_for_manual_review", status="failure")
