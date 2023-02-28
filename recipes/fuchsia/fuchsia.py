@@ -30,12 +30,12 @@ from google.protobuf import struct_pb2
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import step as step_pb2
-from PB.infra.fuchsia import Fuchsia
 from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
+from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
     "fuchsia/artifacts",

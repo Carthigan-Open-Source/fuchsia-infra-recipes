@@ -7,8 +7,8 @@ syntax = "proto3";
 package recipes.fuchsia.fuchsia.fuchsia;
 
 import "infra/coverage.proto";
-import "infra/fuchsia.proto";
 import "recipe_modules/fuchsia/fxt/options.proto";
+import "recipes/fuchsia/fuchsia/spec.proto";
 
 message InputProperties {
   // The buildbucket ID of the child build. If set, will use this build instead
@@ -47,7 +47,7 @@ message InputProperties {
   // are nested in `spec` versus in the top-level properties; the spec field is
   // a vestige from when specs were checked into git rather than passed as
   // properties.
-  infra.fuchsia.Fuchsia spec = 6;
+  recipes.fuchsia.fuchsia.spec.Fuchsia spec = 6;
 
   // External testing options.
   recipe_modules.fuchsia.fxt.Options fxt_options = 7;

@@ -7,7 +7,7 @@ syntax = "proto3";
 package recipes.fuchsia.fuchsia.build;
 
 import "infra/coverage.proto";
-import "infra/fuchsia.proto";
+import "recipes/fuchsia/fuchsia/spec.proto";
 
 message InputProperties {
   // Parent build's buildbucket or led id. This needs to be a string because led
@@ -35,7 +35,7 @@ message InputProperties {
   // are nested in `spec` versus in the top-level properties; the spec field is
   // a vestige from when specs were checked into git rather than passed as
   // properties.
-  infra.fuchsia.Fuchsia spec = 6;
+  recipes.fuchsia.fuchsia.spec.Fuchsia spec = 6;
 
   // If running as an SDK subbuild, the SDK version identifier.
   string sdk_id = 7;

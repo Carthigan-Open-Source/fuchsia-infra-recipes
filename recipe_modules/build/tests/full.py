@@ -6,7 +6,7 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
-from PB.infra.fuchsia import Fuchsia
+from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
     "fuchsia/artifacts",

@@ -7,7 +7,7 @@ from recipe_engine.recipe_api import Property
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
-from PB.infra.fuchsia import Fuchsia
+from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
     "fuchsia/artifacts",

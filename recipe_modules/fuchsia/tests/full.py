@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.infra.fuchsia import Fuchsia
+from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
     "fuchsia/buildbucket_util",

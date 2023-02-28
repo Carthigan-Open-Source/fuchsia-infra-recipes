@@ -4,18 +4,9 @@
 
 syntax = "proto3";
 
-import "go.chromium.org/luci/common/proto/options.proto";
-
-package infra.fuchsia;  // `from PB.infra.fuchsia import Fuchsia`
+package recipes.fuchsia.fuchsia.spec;  // `from PB.recipes.fuchsia.fuchsia.spec import Fuchsia`
 
 option go_package = "recipes";
-
-option(luci.file_metadata) = {
-  doc_url :
-      "https://fuchsia.googlesource.com/infra/recipes/+/HEAD/recipe_proto/"
-      "infra/fuchsia.proto";
-}
-;
 
 // Fuchsia fully describes how to execute a Fuchsia CI/CQ task. It defines the
 // schema used by the properties that are consumed by the fuchsia recipes.

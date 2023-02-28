@@ -9,7 +9,7 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.infra.fuchsia import Fuchsia
+from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 DEPS = [
     "fuchsia/buildbucket_util",
