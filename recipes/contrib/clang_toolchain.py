@@ -1491,14 +1491,15 @@ def RunSteps(
     ):
         # Do a full integration build. This will use the just-built toolchain
         # to build all of Fuchsia to check whether there are any regressions.
-        api.toolchain.trigger_build(
-            "clang_toolchain",
-            repository,
-            revision,
-            cas_digest,
-            builders=builders[target_platform],
-            fuchsia_ref="refs/heads/releases/canary",
-        )
+        if builders and target_platform in builders:
+            api.toolchain.trigger_build(
+                "clang_toolchain",
+                repository,
+                revision,
+                cas_digest,
+                builders=builders[target_platform],
+                fuchsia_ref="refs/heads/releases/canary",
+            )
         if tot_builders and target_platform in tot_builders:
             api.toolchain.trigger_build(
                 "clang_toolchain",
