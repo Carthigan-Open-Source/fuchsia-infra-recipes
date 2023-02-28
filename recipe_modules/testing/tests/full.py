@@ -21,7 +21,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/swarming",
-    "recipe_engine/time",
 ]
 
 PROPERTIES = {
@@ -34,11 +33,6 @@ PROPERTIES = {
         kind=bool, help="Passed through to spec field Fuchsia.Test.pave", default=True
     ),
     "upload_to_catapult": Property(kind=bool, default=False),
-    "rerun_budget_secs": Property(
-        kind=int,
-        help="Passed through to spec field Fuchsia.Test.rerun_budget_secs",
-        default=0,
-    ),
     "max_attempts": Property(
         kind=int,
         help="Passed through to spec field Fuchsia.test.max_attempts",
@@ -52,7 +46,6 @@ def RunSteps(
     gcs_bucket,
     pave,
     upload_to_catapult,
-    rerun_budget_secs,
     max_attempts,
 ):
     upload_results = bool(gcs_bucket)
@@ -85,12 +78,8 @@ def RunSteps(
         pave=pave,
         pool="fuchsia.tests",
         default_service_account="default_service_account",
-        rerun_budget_secs=rerun_budget_secs,
+        max_attempts=max_attempts,
     )
-    if rerun_budget_secs:
-        test_spec.max_attempts = 1
-    else:
-        test_spec.max_attempts = max_attempts
     spec = Fuchsia(test=test_spec)
 
     shards = api.testsharder.execute("load test shards", "testsharder", build_dir)
@@ -108,7 +97,6 @@ def RunSteps(
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
-        rerun_budget_secs=spec.test.rerun_budget_secs,
         retry_task_on_test_failure=False,
     )
 
@@ -394,36 +382,6 @@ def GenTests(api):
             "launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt",
             retcode=1,
         )
-    )
-
-    yield (
-        api.buildbucket_util.test("rerun", status="failure")
-        + api.properties(rerun_budget_secs=100)
-        + api.testsharder.execute(
-            "load test shards",
-            shards=[
-                api.testsharder.shard(
-                    name="fuchsia-0000",
-                    dimensions=dict(device_type="QEMU"),
-                ),
-            ],
-        )
-        + api.testing.task_retry_step_data(
-            [
-                api.swarming.task_result(
-                    id="611",
-                    name="fuchsia-0000",
-                    outputs=test_task_outputs,
-                ),
-            ],
-            iteration=0,
-        )
-        + api.testing.test_step_data(
-            shard_name="fuchsia-0000", iteration=0, failure=True
-        )
-        # One less than rerun_budget_secs. Should result in the
-        # testing task being run exactly once.
-        + api.time.step(99)
     )
 
     tests = [f"test{int(i):02}" for i in range(20)]

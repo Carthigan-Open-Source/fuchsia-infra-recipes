@@ -53,7 +53,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/file",
-    "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -232,11 +231,6 @@ def run_build_steps(
         )
         build_id = builds[builder_name].build_id
         build_url = builds[builder_name].url
-        if not api.led.launched_by_led:
-            # Consumed by rerun recipe. Passing build IDs directly as
-            # properties doesn't work because all numbers get cast to floats,
-            # which is lossy, so we convert to str.
-            presentation.properties["child_build_id"] = str(build_id)
         builds = api.subbuild.collect([build_id], extra_fields=extra_fields)
         output_build = builds[build_id].build_proto
 
@@ -312,7 +306,6 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
-        rerun_budget_secs=spec.test.rerun_budget_secs,
         runs_per_shard=runs_per_shard,
         retry_task_on_test_failure=spec.test.retry_task_on_test_failure,
         abort_early_if_failed=not props.coverage_collection,

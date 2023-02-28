@@ -764,7 +764,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         debug_symbol_url,
         max_attempts,
         orchestration_inputs,
-        rerun_budget_secs=None,
         runs_per_shard=1,
         retry_task_on_test_failure=False,
         abort_early_if_failed=True,
@@ -780,8 +779,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 shard as failed.
             orchestration_inputs (TestOrchestrationInputs): Build artifacts
                 needed for testing.
-            rerun_budget_secs (int): Will run tests repeatedly until this
-                budget is. consumed. If set, max_attempts is ignored.
             runs_per_shard (int): Number of times to run each shard.
             retry_task_on_test_failure (bool): Retry tasks on all test
                 failures. If false, retry whole tasks on tefmocheck failures
@@ -800,18 +797,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             return []
 
         launch_deadline_time = None
-        if rerun_budget_secs:
-            # If we have a rerun deadline, we want to run the tests as many times as
-            # possible within that time regardless of whether the tasks pass or fail,
-            # so we don't care about setting a max number of attempts.
-            max_attempts = float("inf")
-            launch_deadline_time = self.m.time.time() + rerun_budget_secs
 
         tasks = []
         for task_request in orchestration_inputs.task_requests:
-            if rerun_budget_secs:
-                # Rerun tasks should not block other tasks.
-                task_request = task_request.with_priority(task_request.priority + 1)
             tasks.append(
                 Task(
                     request=task_request,

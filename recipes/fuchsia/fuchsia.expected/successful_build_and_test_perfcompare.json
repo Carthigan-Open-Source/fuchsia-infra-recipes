@@ -65,7 +65,6 @@
     "~followup_annotations": [
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@",
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184@@@",
-      "@@@SET_BUILD_PROPERTY@child_build_id@\"8945511751514863184\"@@@",
       "@@@SET_BUILD_PROPERTY@got_revision@\"abcdef\"@@@",
       "@@@SET_BUILD_PROPERTY@integration-revision-count@1.0@@@",
       "@@@SET_BUILD_PROPERTY@test_orchestration_inputs_digest@\"abc\"@@@"
