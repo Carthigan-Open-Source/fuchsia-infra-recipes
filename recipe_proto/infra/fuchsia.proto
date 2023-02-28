@@ -263,5 +263,8 @@ message Fuchsia {
 
     // Whether to enable sandboxing for host tests.
     bool enable_sandboxing = 31;
+
+    // Whether to run emulators using TCG.
+    bool use_tcg = 32;
   }
 }

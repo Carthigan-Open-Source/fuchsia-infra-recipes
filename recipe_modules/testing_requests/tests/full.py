@@ -72,6 +72,9 @@ PROPERTIES = {
     "use_image_overrides": Property(
         kind=bool, help="Whether to use image_overrides", default=False
     ),
+    "use_tcg": Property(
+        kind=bool, help="Whether to use TCG (as opposed to KVM)", default=False
+    ),
 }
 
 
@@ -90,6 +93,7 @@ def RunSteps(
     use_ffx_max,
     use_cas,
     use_image_overrides,
+    use_tcg,
 ):
     unit_tests(api)
 
@@ -155,6 +159,7 @@ def RunSteps(
         test_on_gce=test_on_gce,
         use_cas=use_cas,
         enable_sandboxing=True,
+        use_tcg=use_tcg,
     )
 
     image_overrides = {}
@@ -349,3 +354,5 @@ def GenTests(api):
         )
     )
     yield api.status_check.test("cas_delivery_enabled") + api.properties(use_cas=True)
+
+    yield api.status_check.test("use_tcg_enabled") + api.properties(use_tcg=True)

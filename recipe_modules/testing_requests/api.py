@@ -190,7 +190,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         dimensions = {"pool": test_spec.pool}
         is_gce_type = shard.device_type == "GCE"
         # To take advantage of KVM, we execute emu-arm tasks on arm hardware.
-        test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
+        test_bot_cpu = (
+            build_results.set_metadata.target_arch
+            if (is_emu_type and not test_spec.use_tcg)
+            else "x64"
+        )
         # Non-bringup products require ssh access to the target. The bringup
         # product and zbi tests require serial. A zbi test shard is
         # distinguished by a non-empty image_overrides field.
@@ -224,9 +228,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             cmd.extend(["./luci-auth", "context", "-scopes", " ".join(scopes), "--"])
 
         if is_emu_type:
-            dimensions.update(
-                os="Debian", cpu=build_results.set_metadata.target_arch, kvm="1"
-            )
+            dimensions.update(os="Debian")
+            if test_spec.use_tcg:
+                dimensions.update(cpu="x64")
+            else:
+                dimensions.update(kvm="1", cpu=build_results.set_metadata.target_arch)
         elif is_gce_type:
             # Have any GCE shards target the GCE executors, which are e2-2
             # machines running Linux.
@@ -246,7 +252,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     self.m.nsjail.tool_metadata.version,
                     subdir=relative_cwd,
                 )
-            dimensions["kvm"] = "1"
+            if not test_spec.use_tcg:
+                dimensions["kvm"] = "1"
         if (
             (is_emu_type or not shard.device_type)
             and test_bot_cpu == "x64"
@@ -361,7 +368,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "target": build_results.set_metadata.target_arch,
                         "cpu": 4,
                         "memory": self.m.emu.get_memory_for_variant(build_results),
-                        "kvm": True,
+                        "kvm": not test_spec.use_tcg,
                         # Is a directive to run the emu process in a way in which we can
                         # synthesize a 'serial device'. We need only do this in the bringup
                         # case, this being used for executing tests at that level;
