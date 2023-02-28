@@ -30,6 +30,7 @@ DEPS = [
     "fuchsia/tensorflow",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
+    "fuchsia/zlib",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -50,7 +51,6 @@ TARGET_TO_ARCH = {
 TARGETS = TARGET_TO_ARCH.keys()
 
 LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
-ZLIB_GIT = "https://fuchsia.googlesource.com/third_party/zlib"
 ZSTD_GIT = "https://fuchsia.googlesource.com/third_party/zstd"
 BORINGSSL_GIT = "https://boringssl.googlesource.com/boringssl"
 CURL_GIT = "https://fuchsia.googlesource.com/third_party/curl"
@@ -116,45 +116,6 @@ def checkout_source(api, git, ref, src_dir, manifest):
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = git
     git_checkout.revision = revision
-
-
-def build_zlib(
-    api,
-    options,
-    arguments,
-    destdir,
-    ninja_jobs,
-    cipd_dir,
-    manifest,
-    dir_suffix,
-):
-    zlib_dir = api.path["start_dir"].join("zlib%s" % dir_suffix)
-    src_dir = zlib_dir.join("src")
-    checkout_source(api, ZLIB_GIT, "refs/tags/v1.2.11", src_dir, manifest)
-    build_dir = zlib_dir.join("build")
-    api.file.ensure_directory("make build dir", build_dir)
-    with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [cipd_dir.join("bin", "cmake")] + ["-DCMAKE_BUILD_TYPE=Release"]
-            # TODO(fxbug.dev/117101): As of https://reviews.llvm.org/D135402,
-            # undefined symbols will be flagged as errors. Namely, gz_intmax is
-            # undefined in zlib. For now, we can disable this error to replicate
-            # the previous builder state.
-            + ["-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version"]
-            + [slashes(api, option.format(**arguments)) for option in options]
-            + [src_dir],
-        )
-        api.ninja(
-            "build",
-            [f"-j{int(ninja_jobs)}"],
-        )
-        with api.context(env={"DESTDIR": destdir}):
-            api.ninja(
-                "install",
-                ["install"],
-            )
-    return zlib_dir
 
 
 def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
@@ -616,7 +577,12 @@ def generate_clang_runtime_json(
 
 
 def generate_clang_license(
-    api, llvm_dir, pkg_dir, llvm_projects, llvm_runtimes, zlib_dir, libxml2_dir
+    api,
+    llvm_dir,
+    pkg_dir,
+    llvm_projects,
+    llvm_runtimes,
+    libxml2_dir,
 ):
     api.step(
         "generate license",
@@ -638,7 +604,7 @@ def generate_clang_license(
             libxml2_dir.join("src", "Copyright"),
             "-",
             "--extract",
-            zlib_dir.join("src", "zlib.h"),
+            api.zlib.checkout.join("zlib.h"),
             "4-22",
             "--extract",
             api.path["start_dir"].join("boringssl", "src", "LICENSE"),
@@ -971,60 +937,52 @@ def RunSteps(
             platform_options_target.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_file}")
 
         with api.step.nest("zlib"):
-            zlib_install_dir_target = staging_dir.join("zlib_install_target")
-            api.file.ensure_directory(
-                "create zlib_install_dir", zlib_install_dir_target
-            )
-            zlib_dir_target = build_zlib(
-                api,
-                options
-                + platform_options_target
-                + [
-                    # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
-                    for lang in ["C", "CXX", "ASM"]
-                ]
-                + [
-                    # TODO: once we no longer build libLTO, we can drop this
-                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+            zlib_install_dir_target = api.zlib.build(
+                cmake_path=cipd_dir.join("bin", "cmake"),
+                args=[
+                    slashes(api, option.format(**arguments))
+                    for option in options
+                    + platform_options_target
+                    + [
+                        # TODO: once we upgrade to CMake 3.20, we can use
+                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET.
+                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
+                        for lang in ["C", "CXX", "ASM"]
+                    ]
+                    + [
+                        # TODO: once we no longer build libLTO, we can drop
+                        # this.
+                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    ]
                 ],
-                arguments,
-                zlib_install_dir_target,
-                ninja_jobs,
-                cipd_dir,
-                manifest,
-                dir_suffix="_target",
+                ninja_jobs=ninja_jobs,
             )
+
             use_zlib_options_target = [
                 f"-DZLIB_INCLUDE_DIR={zlib_install_dir_target.join('include')}",
                 f"-DZLIB_LIBRARY={zlib_install_dir_target.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
             ]
+
             if host_triple != target_triple:
-                zlib_install_dir_host = staging_dir.join("zlib_install_host")
-                api.file.ensure_directory(
-                    "create zlib_install_dir for host", zlib_install_dir_host
-                )
-                build_zlib(
-                    api,
-                    options
-                    + platform_options
-                    + [
-                        # TODO: once we upgrade to CMake 3.20, we can use
-                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                        f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
-                        for lang in ["C", "CXX", "ASM"]
-                    ]
-                    + [
-                        # TODO: once we no longer build libLTO, we can drop this
-                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                zlib_install_dir_host = api.zlib.build(
+                    cmake_path=cipd_dir.join("bin", "cmake"),
+                    args=[
+                        slashes(api, option.format(**arguments))
+                        for option in options
+                        + platform_options
+                        + [
+                            # TODO: once we upgrade to CMake 3.20, we can use
+                            # CMAKE_{C,CXX,ASM}_COMPILER_TARGET.
+                            f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
+                            for lang in ["C", "CXX", "ASM"]
+                        ]
+                        + [
+                            # TODO: once we no longer build libLTO, we can drop
+                            # this.
+                            "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                        ]
                     ],
-                    arguments,
-                    zlib_install_dir_host,
-                    ninja_jobs,
-                    cipd_dir,
-                    manifest,
-                    dir_suffix="_host",
+                    ninja_jobs=ninja_jobs,
                 )
                 use_zlib_options_host = [
                     f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
@@ -1443,7 +1401,6 @@ def RunSteps(
                     pkg_dir,
                     llvm_projects,
                     llvm_runtimes,
-                    zlib_dir_target,
                     libxml2_dir_target,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
