@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/platform_util",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -22,12 +23,6 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
-
-PLATFORM_TO_TRIPLE = {
-    "linux-amd64": "x86_64-linux-gnu",
-    "linux-arm64": "aarch64-linux-gnu",
-    "mac-amd64": "x86_64-apple-darwin",
-}
 
 
 def RunSteps(api, props):
@@ -108,7 +103,7 @@ def cmake(api, cipd_dir, checkout_root, platform, step_name="cmake"):
         else []
     )
 
-    target = PLATFORM_TO_TRIPLE[platform]
+    target = api.platform_util.platform(platform).triple
     return api.step(
         step_name,
         [
