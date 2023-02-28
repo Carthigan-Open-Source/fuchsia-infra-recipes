@@ -81,4 +81,7 @@ message Options {
   // This is used to automate creating CLs for rolled code that also needs to
   // be reviewed before submitting.
   string keep_cl = 17;
+
+  // List of emails to set as reviewers on the roll CL.
+  repeated string reviewer_emails = 18;
 }

@@ -66,6 +66,7 @@ def GenTests(api):
         bot_commit=False,
         add_gitwatcher_ignore=False,
         keep_cl=KeepCLOptions.NEVER,
+        reviewer_emails=None,
         **kwargs,
     ):
         remote = "https://fuchsia.googlesource.com/integration"
@@ -88,6 +89,7 @@ def GenTests(api):
                 roller_owners=["foo@example.com", "bar@example.com"],
                 add_gitwatcher_ignore=add_gitwatcher_ignore,
                 keep_cl=keep_cl,
+                reviewer_emails=reviewer_emails,
             ),
             "poll_interval_secs": 0.001,
             "poll_timeout_secs": 0.1,
@@ -101,6 +103,15 @@ def GenTests(api):
         + properties(
             dry_run=True,
             keep_cl=KeepCLOptions.ALWAYS,
+        )
+        + api.auto_roller.dry_run_failure()
+    )
+
+    yield (
+        api.buildbucket_util.test("keep_cl_for_manual_review", status="failure")
+        + properties(
+            dry_run=True,
+            reviewer_emails=["reviewer@example.com"],
         )
         + api.auto_roller.dry_run_failure()
     )

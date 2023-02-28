@@ -362,8 +362,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 change, opts.dry_run, opts.labels_to_set or {}, opts.labels_to_wait_on
             )
 
-        # This allows enables the roller to create CLs for manual review
-        if opts.keep_cl == KeepCLOptions.ALWAYS:
+        # This allows the roller to create CLs for manual review.
+        if opts.keep_cl == KeepCLOptions.ALWAYS or opts.reviewer_emails:
             return change
 
         try:
@@ -852,6 +852,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
             gerrit_options.append(f"notify={opts.cl_notify_option}")
         if opts.cc_emails:
             gerrit_options.extend(f"cc={c}" for c in opts.cc_emails)
+        if opts.reviewer_emails:
+            gerrit_options.extend(f"r={r}" for r in opts.reviewer_emails)
 
         push_ref = f"HEAD:refs/for/{opts.upstream_ref}"
         if gerrit_options:
