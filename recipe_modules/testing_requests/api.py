@@ -365,7 +365,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "type": shard.device_type.lower(),
                         "path": f"./{shard.device_type.lower()}/bin",
                         "edk2_dir": "./edk2",
-                        "target": build_results.set_metadata.target_arch,
+                        # TODO(rudymathu): Remove this awful hack once the
+                        # build graph correctly sets the target_cpu for riscv
+                        # builds. For now, since RISC-V is the only user of TCG,
+                        # we can use that boolean to set the target to riscv64.
+                        "target": build_results.set_metadata.target_arch
+                        if not test_spec.use_tcg
+                        else "riscv64",
                         "cpu": 4,
                         "memory": self.m.emu.get_memory_for_variant(build_results),
                         "kvm": not test_spec.use_tcg,
