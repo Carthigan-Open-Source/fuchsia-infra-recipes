@@ -120,6 +120,8 @@ def RunSteps(api, props):
         test_data=["libavcodec/avcodec.h"],
     )
     for srcpath in paths:
+        if api.path.isdir(srcpath):  # pragma: no cover
+            continue
         relpath = api.path.relpath(srcpath, ffmpeg_src_dir)
         dstpath = include_dir.join(relpath)
         dirname = api.path.dirname(dstpath)
@@ -140,6 +142,8 @@ def RunSteps(api, props):
         test_data=["config/default/x64/config.h"],
     )
     for srcpath in paths:
+        if api.path.isdir(srcpath):  # pragma: no cover
+            continue
         relpath = api.path.relpath(srcpath, ffmpeg_secondary_dir)
         dstpath = include_fuchsia_dir.join(relpath)
         dirname = api.path.dirname(dstpath)
