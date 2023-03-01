@@ -4,12 +4,10 @@
 """Recipe for building Clang toolchain."""
 
 import contextlib
-
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import Enum
-from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
-
 import re
+
+from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
+from PB.recipes.fuchsia.contrib.clang_toolchain import InputProperties, LTOMode
 
 GIT_VERSION = "version:2@2.35.1.chromium.8"
 
@@ -65,49 +63,7 @@ RESULTDB_JSON = "r.j"
 
 NINJA_LOG = ".ninja_log"
 
-# TODO: migrate properties to .proto
-PROPERTIES = {
-    "repository": Property(
-        kind=str,
-        help="Git repository URL",
-        default="https://llvm.googlesource.com/llvm-project",
-    ),
-    "revision": Property(kind=str, help="Git revision", default="refs/heads/main"),
-    "platform": Property(kind=str, help="CIPD platform for the target", default=None),
-    "do_2stage": Property(kind=bool, help="Do a 2-stage build", default=None),
-    "enable_lto": Property(kind=bool, help="Enable LTO", default=None),
-    "lto_mode": Property(
-        kind=Enum("full", "thin", "FULL", "THIN"), help="LTO mode", default="full"
-    ),
-    "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
-    "use_rbe": Property(
-        kind=bool,
-        help="Use reclient for remote C++ builds (takes precedence over Goma)",
-        default=False,
-    ),
-    "enable_assertions": Property(kind=bool, help="Enable assertions", default=False),
-    "enable_backtraces": Property(kind=bool, help="Enable backtraces", default=False),
-    "use_inliner_model": Property(kind=bool, help="Use inliner model", default=True),
-    "upload_package": Property(kind=bool, help="Upload package to CIPD", default=None),
-    "artifact_gcs_bucket": Property(
-        kind=str,
-        help="GCS Bucket for uploading build log and traces",
-        default="fuchsia-artifacts",
-    ),
-    "builders": Property(
-        kind=dict,
-        help=(
-            "Mapping from platform name to list of builders to trigger "
-            "(Format: '<project>/<trigger name>')"
-        ),
-        default=None,
-    ),
-    "tot_builders": Property(
-        kind=dict,
-        help="Mapping from platform name to list of builders to trigger that build tip of tree Fuchsia",
-        default=None,
-    ),
-}
+PROPERTIES = InputProperties
 
 
 def slashes(api, path):
@@ -622,27 +578,21 @@ def generate_clang_license(
 
 def RunSteps(
     api,
-    repository,
-    revision,
-    platform,
-    do_2stage,
-    enable_lto,
-    lto_mode,
-    enable_lld,
-    enable_assertions,
-    enable_backtraces,
-    use_inliner_model,
-    upload_package,
-    artifact_gcs_bucket,
-    builders,
-    tot_builders,
-    use_rbe,
+    props,
 ):
+    # default values
+    if not props.repository:
+        props.repository = "https://llvm.googlesource.com/llvm-project"
+    if not props.revision:
+        props.revision = "refs/heads/main"
+    if not props.artifact_gcs_bucket:
+        props.artifact_gcs_bucket = "fuchsia-artifacts"
+
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
     ) and not api.platform.is_win
 
-    if use_rbe:
+    if props.use_rbe:
         ninja_jobs = api.goma.jobs  # doesn't really use Goma
         # Valid choices for AbsolutePathPolicy for cmake-based builds are:
         #   RELATIVIZE: rewrite commands using relative paths for remote
@@ -659,17 +609,8 @@ def RunSteps(
         ninja_jobs = api.platform.cpu_count
         remote_build_context = contextlib.nullcontext()
 
-    # TODO: builders would ideally set this explicitly
-    if do_2stage is None:
-        do_2stage = api.buildbucket.builder_id.bucket == "prod"
-    if enable_lto is None:
-        if not do_2stage:
-            enable_lto = False
-    if upload_package is None:
-        upload_package = api.buildbucket.builder_id.bucket == "prod"
-
     host_platform = api.cipd_util.platform_name
-    target_platform = platform or host_platform
+    target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
 
@@ -702,7 +643,7 @@ def RunSteps(
                 "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
                 "linux",
             )
-            if use_inliner_model and not target_platform in [
+            if not target_platform in [
                 "linux-arm64",
                 "mac-arm64",
             ]:
@@ -732,9 +673,9 @@ def RunSteps(
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
-    llvm_dir, revision = api.git_checkout(repository, fallback_ref=revision)
+    llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
-    git_checkout.repo_url = repository
+    git_checkout.repo_url = props.repository
     git_checkout.revision = revision
 
     target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
@@ -822,7 +763,7 @@ def RunSteps(
             }[api.platform.name]
         )
 
-        if use_rbe:
+        if props.use_rbe:
             arguments.update(
                 {"compiler_wrapper": api.rbe.cxx_compiler_wrapper()}
                 # TODO(https://fxbug.dev/107610): prefer pass a multi-token
@@ -839,9 +780,9 @@ def RunSteps(
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
             "-DCMAKE_ASM_COMPILER={cc}",
-            f"-DCLANG_REPOSITORY_STRING={repository}",
+            f"-DCLANG_REPOSITORY_STRING={props.repository}",
         ]
-        if use_goma or use_rbe:
+        if use_goma or props.use_rbe:
             options.extend(
                 [
                     "-DCMAKE_C_COMPILER_LAUNCHER={compiler_wrapper}",
@@ -882,7 +823,7 @@ def RunSteps(
             }[api.platform.name]
         )
 
-        if api.platform.is_mac and not enable_lld:
+        if api.platform.is_mac and not props.enable_lld:
             options.extend(["-DCMAKE_LINKER={ld}"])
 
         options.extend(["-DCMAKE_SYSROOT={target_sysroot}"])
@@ -1154,7 +1095,7 @@ def RunSteps(
                 "stage2_": "stage2-",
                 "_stage2": "",
             }
-            if do_2stage
+            if props.do_2stage
             else {"BOOTSTRAP_": "", "STAGE2_": "", "stage2_": "", "_stage2": "-stage2"}
         )
 
@@ -1199,7 +1140,7 @@ def RunSteps(
                     for mode in ["SHARED", "MODULE", "EXE"]
                 ]
             )
-            if do_2stage:
+            if props.do_2stage:
                 # TODO(fxbug.dev/81937)
                 # This is a temporary work around to resolve the out of memory issue that
                 # linux-arm64 builders running into, and should be removed when we implement
@@ -1212,7 +1153,7 @@ def RunSteps(
                     )
 
         elif api.platform.name == "mac":
-            if do_2stage:
+            if props.do_2stage:
                 options.extend(
                     [
                         # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
@@ -1225,7 +1166,7 @@ def RunSteps(
                         f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
-                    + (["-D{STAGE2_}CMAKE_LINKER={ld}"] if not enable_lld else [])
+                    + (["-D{STAGE2_}CMAKE_LINKER={ld}"] if not props.enable_lld else [])
                 )
             else:
                 options.extend(
@@ -1278,30 +1219,35 @@ def RunSteps(
             ]
         )
 
-        if enable_lto is not None:
-            lto_value = lto_mode if enable_lto else str(enable_lto)
-            options.extend(["-D{STAGE2_}LLVM_ENABLE_LTO=%s" % lto_value.title()])
+        lto_mode_string = "THIN" if props.lto_mode == LTOMode.THIN else "FULL"
+        lto_value = lto_mode_string if props.enable_lto else str(props.enable_lto)
+        options.extend(["-D{STAGE2_}LLVM_ENABLE_LTO=%s" % lto_value.title()])
 
-        if enable_lld is not None:
-            options.extend(["-D{STAGE2_}LLVM_ENABLE_LLD=%s" % str(enable_lld).title()])
+        if props.enable_lld:
+            options.extend(
+                ["-D{STAGE2_}LLVM_ENABLE_LLD=%s" % str(props.enable_lld).title()]
+            )
 
-        if enable_assertions:
+        if props.enable_assertions:
             options.extend(
                 [
                     "-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=%s"
-                    % str(enable_assertions).title()
+                    % str(props.enable_assertions).title()
                 ]
             )
 
-        if enable_backtraces:
+        if props.enable_backtraces:
             options.extend(
                 [
                     "-D{STAGE2_}LLVM_ENABLE_BACKTRACES=%s"
-                    % str(enable_backtraces).title()
+                    % str(props.enable_backtraces).title()
                 ]
             )
 
-        if use_inliner_model and not target_platform in ["linux-arm64", "mac-arm64"]:
+        if not target_platform in [
+            "linux-arm64",
+            "mac-arm64",
+        ]:
             options.extend(
                 [
                     "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % api.tensorflow.path,
@@ -1359,7 +1305,7 @@ def RunSteps(
                 upload_crash_reproducer(
                     api,
                     crash_report_dir,
-                    artifact_gcs_bucket,
+                    props.artifact_gcs_bucket,
                     api.buildbucket_util.id,
                 )
 
@@ -1369,7 +1315,7 @@ def RunSteps(
                 use_ninjatrace,
                 cipd_dir,
                 build_dir,
-                artifact_gcs_bucket,
+                props.artifact_gcs_bucket,
                 api.buildbucket_util.id,
             )
 
@@ -1383,7 +1329,9 @@ def RunSteps(
 
             # Upload toolchain to CAS before running clang tests.
             with api.context(cwd=api.path["start_dir"]):
-                clang_version = read_clang_version_from_build(api, build_dir, do_2stage)
+                clang_version = read_clang_version_from_build(
+                    api, build_dir, props.do_2stage
+                )
                 generate_clang_runtime_json(
                     api,
                     pkg_dir,
@@ -1406,7 +1354,7 @@ def RunSteps(
             # TODO(leonardchan): run host runtime tests for mac.
             if (
                 host_triple in ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
-                and not do_2stage
+                and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
             if host_platform == target_platform:
@@ -1420,13 +1368,13 @@ def RunSteps(
                         ],
                     )
 
-    if upload_package and clang_version:
+    if props.upload_package and clang_version:
         # The published package has the same name for every platform.
         api.cipd_util.upload_package(
             f"fuchsia/third_party/clang/{target_platform}",
             pkg_dir,
             search_tag={"git_revision": revision},
-            repository=repository,
+            repository=props.repository,
             metadata=[("version", clang_version)],
         )
 
@@ -1434,7 +1382,7 @@ def RunSteps(
     # Suppress triggering from the RBE-built tools for now.
     if (
         cas_digest
-        and not use_rbe
+        and not props.use_rbe
         and not target_platform
         in [
             "linux-arm64",
@@ -1444,22 +1392,22 @@ def RunSteps(
     ):
         # Do a full integration build. This will use the just-built toolchain
         # to build all of Fuchsia to check whether there are any regressions.
-        if builders and target_platform in builders:
+        if props.builders and target_platform in props.builders:
             api.toolchain.trigger_build(
                 "clang_toolchain",
-                repository,
+                props.repository,
                 revision,
                 cas_digest,
-                builders=builders[target_platform],
+                builders=props.builders[target_platform],
                 fuchsia_ref="refs/heads/releases/canary",
             )
-        if tot_builders and target_platform in tot_builders:
+        if props.tot_builders and target_platform in props.tot_builders:
             api.toolchain.trigger_build(
                 "clang_toolchain",
-                repository,
+                props.repository,
                 revision,
                 cas_digest,
-                builders=tot_builders[target_platform],
+                builders=props.tot_builders[target_platform],
                 fuchsia_ref="refs/heads/main",
             )
 
@@ -1501,7 +1449,11 @@ def GenTests(api):
             )
             + api.platform.name(os)
             + api.properties(
-                platform=os + "-amd64", builders=builders, tot_builders=tot_builders
+                platform=os + "-amd64",
+                builders=builders,
+                tot_builders=tot_builders,
+                do_2stage=True,
+                upload_package=True,
             )
             + api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         )
@@ -1517,7 +1469,6 @@ def GenTests(api):
         + api.platform.name("win")
         + api.properties(
             platform="windows-amd64",
-            use_inliner_model=True,
             builders=builders,
             tot_builders=tot_builders,
         )
@@ -1538,6 +1489,7 @@ def GenTests(api):
             enable_lto=False,
             builders=builders,
             tot_builders=tot_builders,
+            upload_package=True,
         )
     )
 
@@ -1607,7 +1559,7 @@ def GenTests(api):
         + api.properties(
             platform="linux-amd64",
             enable_lto=True,
-            lto_mode="thin",
+            lto_mode="THIN",
             builders=builders,
             tot_builders=tot_builders,
         )
@@ -1642,7 +1594,7 @@ def GenTests(api):
         + api.properties(
             platform="linux-amd64",
             enable_lto=True,
-            lto_mode="thin",
+            lto_mode="THIN",
             builders=builders,
             tot_builders=tot_builders,
         )

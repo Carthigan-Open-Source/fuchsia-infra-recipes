@@ -1,0 +1,58 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang_toolchain;
+
+import "google/protobuf/struct.proto";
+
+enum LTOMode {
+  FULL = 0;
+  THIN = 1;
+}
+
+message InputProperties {
+  // Git repository URL.
+  string repository = 1;
+
+  // Git revision.
+  string revision = 2;
+
+  // CIPD platform for the target.
+  string platform = 3;
+
+  // Do a 2-stage build.
+  bool do_2stage = 4;
+
+  // Enable LTO.
+  bool enable_lto = 5;
+
+  // LTO mode.
+  LTOMode lto_mode = 6;
+
+  // Enable LLD linker.
+  bool enable_lld = 7;
+
+  // Use reclient for remote C++ builds (takes precedence over Goma).
+  bool use_rbe = 8;
+
+  // Enable assertions.
+  bool enable_assertions = 9;
+
+  // Enable backtraces.
+  bool enable_backtraces = 10;
+
+  // Upload package to CIPD.
+  bool upload_package = 12;
+
+  // GCS Bucket for uploading build log and traces.
+  string artifact_gcs_bucket = 13;
+
+  // Mapping from platform name to list of builders to trigger (Format: '<project>/<trigger name>').
+  google.protobuf.Struct builders = 14;
+
+  // Mapping from platform name to list of builders to trigger that build tip of tree Fuchsia.
+  google.protobuf.Struct tot_builders = 15;
+}
