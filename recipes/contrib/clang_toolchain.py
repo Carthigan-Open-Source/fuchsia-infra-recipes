@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/go",
@@ -127,7 +128,7 @@ def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [cipd_dir.join("bin", "cmake")]
+            [api.cmake.path.join("bin", "cmake")]
             + [
                 "-DCMAKE_BUILD_TYPE=Release",
                 f"-DCMAKE_INSTALL_PREFIX={destdir}",
@@ -222,7 +223,7 @@ def build_libxml2(
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [cipd_dir.join("bin", "cmake")]
+            [api.cmake.path.join("bin", "cmake")]
             + ["-DCMAKE_BUILD_TYPE=Release"]
             + [slashes(api, option.format(**arguments)) for option in options]
             + [
@@ -267,7 +268,7 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [cipd_dir.join("bin", "cmake")]
+            [api.cmake.path.join("bin", "cmake")]
             + ["-DCMAKE_BUILD_TYPE=Release"]
             + [slashes(api, option.format(**arguments)) for option in options]
             + [src_dir],
@@ -294,7 +295,7 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [cipd_dir.join("bin", "cmake")]
+            [api.cmake.path.join("bin", "cmake")]
             + ["-DCMAKE_BUILD_TYPE=Release"]
             + [slashes(api, option.format(**arguments)) for option in options]
             + [
@@ -325,7 +326,7 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [cipd_dir.join("bin", "cmake")]
+            [api.cmake.path.join("bin", "cmake")]
             + ["-DCMAKE_BUILD_TYPE=Release"]
             + [slashes(api, option.format(**arguments)) for option in options]
             + [src_dir],
@@ -694,10 +695,6 @@ def RunSteps(
             if not api.platform.is_win:
                 # Experimental windows runtime cross compilation under Linux.
                 win_sdk_dir = api.windows_sdk.ensure_sdk()
-            pkgs.add_package(
-                "fuchsia/third_party/cmake/${platform}",
-                "integration",
-            )
             api.ninja.add_package_path(pkgs)
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux",
@@ -938,7 +935,7 @@ def RunSteps(
 
         with api.step.nest("zlib"):
             zlib_install_dir_target = api.zlib.build(
-                cmake_path=cipd_dir.join("bin", "cmake"),
+                cmake_path=api.cmake.path.join("bin", "cmake"),
                 args=[
                     slashes(api, option.format(**arguments))
                     for option in options
@@ -965,7 +962,7 @@ def RunSteps(
 
             if host_triple != target_triple:
                 zlib_install_dir_host = api.zlib.build(
-                    cmake_path=cipd_dir.join("bin", "cmake"),
+                    cmake_path=api.cmake.path.join("bin", "cmake"),
                     args=[
                         slashes(api, option.format(**arguments))
                         for option in options
@@ -1330,7 +1327,7 @@ def RunSteps(
         ):
             api.step(
                 "configure",
-                [cipd_dir.join("bin", "cmake")]
+                [api.cmake.path.join("bin", "cmake")]
                 + [slashes(api, option.format(**arguments)) for option in options]
                 + [
                     "-C",
