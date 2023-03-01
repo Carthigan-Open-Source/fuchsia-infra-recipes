@@ -76,7 +76,9 @@ PROPERTIES = {
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "do_2stage": Property(kind=bool, help="Do a 2-stage build", default=None),
     "enable_lto": Property(kind=bool, help="Enable LTO", default=None),
-    "lto_mode": Property(kind=Enum("full", "thin"), help="LTO mode", default="full"),
+    "lto_mode": Property(
+        kind=Enum("full", "thin", "FULL", "THIN"), help="LTO mode", default="full"
+    ),
     "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
     "use_rbe": Property(
         kind=bool,
