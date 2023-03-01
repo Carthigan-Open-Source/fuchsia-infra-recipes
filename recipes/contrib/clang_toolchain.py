@@ -697,7 +697,6 @@ def RunSteps(
             if not api.platform.is_win:
                 # Experimental windows runtime cross compilation under Linux.
                 win_sdk_dir = api.windows_sdk.ensure_sdk()
-            api.ninja.add_package_path(pkgs)
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux",
                 "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
@@ -776,6 +775,7 @@ def RunSteps(
             "host_sysroot": host_sysroot,
             "linux_sysroot": cipd_dir.join("linux"),
             "fuchsia_sdk": cipd_dir.join("sdk"),
+            "ninja": api.ninja.path,
         }
         arguments.update(
             {
@@ -792,7 +792,6 @@ def RunSteps(
                     "rc": cipd_dir.join("bin", "llvm-rc.exe"),
                     "readelf": cipd_dir.join("bin", "llvm-readelf.exe"),
                     "strip": cipd_dir.join("bin", "llvm-strip.exe"),
-                    "ninja": cipd_dir.join("ninja.exe"),
                 },
                 "mac": {
                     "cc": cipd_dir.join("bin", "clang"),
@@ -807,7 +806,6 @@ def RunSteps(
                     "ranlib": cipd_dir.join("bin", "llvm-ranlib"),
                     "readelf": cipd_dir.join("bin", "llvm-readelf"),
                     "strip": cipd_dir.join("bin", "llvm-strip"),
-                    "ninja": cipd_dir.join("ninja"),
                 },
                 "linux": {
                     "cc": cipd_dir.join("bin", "clang"),
@@ -820,7 +818,6 @@ def RunSteps(
                     "ranlib": cipd_dir.join("bin", "llvm-ranlib"),
                     "readelf": cipd_dir.join("bin", "llvm-readelf"),
                     "strip": cipd_dir.join("bin", "llvm-strip"),
-                    "ninja": cipd_dir.join("ninja"),
                 },
             }[api.platform.name]
         )

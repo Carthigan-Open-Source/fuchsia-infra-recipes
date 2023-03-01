@@ -5,13 +5,10 @@
 DEPS = [
     "fuchsia/ninja",
     "fuchsia/status_check",
-    "recipe_engine/cipd",
 ]
 
 
 def RunSteps(api):
-    pkgs = api.cipd.EnsureFile()
-    api.ninja.add_package_path(pkgs)
     api.ninja("run ninja", [])
 
 
