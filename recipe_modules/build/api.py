@@ -493,8 +493,10 @@ class _GNResults:
                 raise NoSuchTool(name, cpu, os)
 
         try:
+            # Use normpath to not expand symlinks, this matters for llvm tools
+            # which should be called through their symlink.
             return self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir.join(tool_relpath))
+                self._api.path.normpath(self.build_dir.join(tool_relpath))
             )
         except ValueError:  # pragma: no cover
             raise self._api.step.StepFailure(
