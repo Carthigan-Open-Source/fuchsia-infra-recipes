@@ -45,7 +45,7 @@ def RunSteps(api, props):
     # incomplete upload.
     for idx, build in enumerate(props.builds):
         api.artifacts.gcs_bucket = props.artifact_gcs_bucket
-        with api.step.nest(build.target):
+        with api.step.nest(f"{build.target}-{build.profile}"):
             # Create a unique namespace per-build since we may build and upload
             # more than once.
             api.artifacts.namespace = f"{api.buildbucket_util.id}_{int(idx)}"
@@ -206,12 +206,22 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/integration",
             builds=[
                 {
-                    "profile": "arch",
+                    "profile": "default",
                     "target": "arm64",
                     "fint_params_path": "fint_params/ffmpeg-arm64.textproto",
                 },
                 {
-                    "profile": "arch",
+                    "profile": "max",
+                    "target": "arm64",
+                    "fint_params_path": "fint_params/ffmpeg-arm64.textproto",
+                },
+                {
+                    "profile": "default",
+                    "target": "x64",
+                    "fint_params_path": "fint_params/ffmpeg-x64.textproto",
+                },
+                {
+                    "profile": "max",
                     "target": "x64",
                     "fint_params_path": "fint_params/ffmpeg-x64.textproto",
                 },
