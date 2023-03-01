@@ -369,11 +369,16 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         # build graph correctly sets the target_cpu for riscv
                         # builds. For now, since RISC-V is the only user of TCG,
                         # we can use that boolean to set the target to riscv64.
+                        # Additionally, the RISC-V boot shim hardcodes 8GB of
+                        # memory, so override that too. Eventually, the CPU and
+                        # memory fields should be lifted up into the test specs.
                         "target": build_results.set_metadata.target_arch
                         if not test_spec.use_tcg
                         else "riscv64",
                         "cpu": 4,
-                        "memory": self.m.emu.get_memory_for_variant(build_results),
+                        "memory": self.m.emu.get_memory_for_variant(build_results)
+                        if not test_spec.use_tcg
+                        else 8192,
                         "kvm": not test_spec.use_tcg,
                         # Is a directive to run the emu process in a way in which we can
                         # synthesize a 'serial device'. We need only do this in the bringup
