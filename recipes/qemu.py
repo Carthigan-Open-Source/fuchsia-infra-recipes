@@ -40,8 +40,7 @@ def RunSteps(api, props):
 
     checkout_dir, revision = api.git_checkout(
         props.remote,
-        # TODO(fxbug.dev/122100): Remove. We will attempt to build from HEAD soon.
-        fallback_ref=props.ref or "refs/tags/v7.0.0",
+        fallback_ref=props.ref,
         submodules=True,
     )
     assert api.file.read_text(
@@ -626,18 +625,14 @@ def build_qemu(
                     "--disable-tcg-interpreter",
                     "--disable-usb-redir",
                     "--disable-vdi",
-                    "--disable-vhost-scsi",
                     "--disable-vhost-user",
-                    "--disable-vhost-vsock",
                     "--disable-virtfs",
                     "--disable-vnc-jpeg",
-                    "--disable-vnc-png",
                     "--disable-vnc-sasl",
                     "--disable-vte",
                     "--disable-werror",
                     "--disable-xen",
                     "--enable-fdt=git",  # Build libfdt from scratch.
-                    "--enable-slirp=git",  # Use slirp built from source, not system one
                     "--enable-vvfat",  # For EFI support.
                     "--meson=git",  # Build meson from scratch.
                     f"--ninja={api.ninja.path}",
