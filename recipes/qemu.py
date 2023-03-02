@@ -34,13 +34,10 @@ RECIPE_SALT = "1"
 
 
 def RunSteps(api, props):
-    props.ref = props.ref or "refs/tags/v7.0.0"
-
     api.goma.ensure()
-
     checkout_dir, revision = api.git_checkout(
         props.remote,
-        fallback_ref=props.ref,
+        fallback_ref=props.ref or "refs/heads/master",
         submodules=True,
     )
     assert api.file.read_text(
