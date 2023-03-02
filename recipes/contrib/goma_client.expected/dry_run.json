@@ -1094,7 +1094,10 @@
   },
   {
     "cmd": [],
-    "name": "ensure cpython3"
+    "name": "build goma-client.ensure cpython3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1120,9 +1123,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure cpython3.read manifest",
+    "name": "build goma-client.ensure cpython3.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/cpython3\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -1132,9 +1135,9 @@
   },
   {
     "cmd": [],
-    "name": "ensure cpython3.install path/to/cpython3",
+    "name": "build goma-client.ensure cpython3.install path/to/cpython3",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1162,9 +1165,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure cpython3.install path/to/cpython3.ensure package directory",
+    "name": "build goma-client.ensure cpython3.install path/to/cpython3.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1193,9 +1196,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure cpython3.install path/to/cpython3.ensure_installed",
+    "name": "build goma-client.ensure cpython3.install path/to/cpython3.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1231,7 +1234,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "tests"
+    "name": "build goma-client.tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1258,7 +1264,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "archive"
+    "name": "build goma-client.archive",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

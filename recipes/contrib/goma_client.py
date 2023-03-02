@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
-    "fuchsia/macos_sdk",
     "fuchsia/python3",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -107,41 +106,40 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
                     ["gclient", "sync", "-v", "--output-json", api.json.output()],
                 )
 
-    with api.macos_sdk():
-        with api.step.nest("build goma-client"):
-            gn_path = api.cipd.ensure_tool(GN_CIPD_PACKAGE, GN_CIPD_VERSION)
-            ninja_path = api.cipd.ensure_tool(NINJA_CIPD_PACKAGE, NINJA_CIPD_VERSION)
+    with api.step.nest("build goma-client"):
+        gn_path = api.cipd.ensure_tool(GN_CIPD_PACKAGE, GN_CIPD_VERSION)
+        ninja_path = api.cipd.ensure_tool(NINJA_CIPD_PACKAGE, NINJA_CIPD_VERSION)
 
-            # Build goma
-            build_target = "Release"
-            build_dir = goma_src_path.join("out").join(build_target)
+        # Build goma
+        build_target = "Release"
+        build_dir = goma_src_path.join("out").join(build_target)
 
-            gn_args = [
-                "is_debug=false",
-                'cpu_arch="x64"',
-                "enable_revision_check=true",
-                "use_link_time_optimization=true",
-                f'default_server_host="{DEFAULT_FUCHSIA_GOMA_BACKEND}"',
-                f"default_compiler_proxy_port={DEFAULT_FUCHSIA_GOMA_PORT}",
-                f'default_compiler_proxy_socket_name="{DEFAULT_FUCHSIA_GOMA_IPC}"',
-                f'default_project_suffix="{DEFAULT_FUCHSIA_GOMA_SUFFIX}"',
-            ]
+        gn_args = [
+            "is_debug=false",
+            'cpu_arch="x64"',
+            "enable_revision_check=true",
+            "use_link_time_optimization=true",
+            f'default_server_host="{DEFAULT_FUCHSIA_GOMA_BACKEND}"',
+            f"default_compiler_proxy_port={DEFAULT_FUCHSIA_GOMA_PORT}",
+            f'default_compiler_proxy_socket_name="{DEFAULT_FUCHSIA_GOMA_IPC}"',
+            f'default_project_suffix="{DEFAULT_FUCHSIA_GOMA_SUFFIX}"',
+        ]
 
-            patch_scripts(api, goma_src_path, "goma_ctl.py")
-            patch_scripts(api, goma_src_path, "goma_auth.py")
+        patch_scripts(api, goma_src_path, "goma_ctl.py")
+        patch_scripts(api, goma_src_path, "goma_auth.py")
 
-            with api.context(cwd=goma_src_path):
-                api.step(
-                    "gn gen",
-                    [
-                        gn_path,
-                        f"--root={goma_src_path}",
-                        "gen",
-                        build_dir,
-                        f"--args={' '.join(gn_args)}",
-                    ],
-                )
-                api.step("ninja", [ninja_path, "-C", build_dir])
+        with api.context(cwd=goma_src_path):
+            api.step(
+                "gn gen",
+                [
+                    gn_path,
+                    f"--root={goma_src_path}",
+                    "gen",
+                    build_dir,
+                    f"--args={' '.join(gn_args)}",
+                ],
+            )
+            api.step("ninja", [ninja_path, "-C", build_dir])
 
         # Run basic tests
         if not skip_test:
