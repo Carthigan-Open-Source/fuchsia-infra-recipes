@@ -1219,29 +1219,21 @@ def RunSteps(
             ]
         )
 
-        lto_mode_string = "THIN" if props.lto_mode == LTOMode.THIN else "FULL"
-        lto_value = lto_mode_string if props.enable_lto else str(props.enable_lto)
-        options.extend(["-D{STAGE2_}LLVM_ENABLE_LTO=%s" % lto_value.title()])
+        options.append(
+            "-D{STAGE2_}LLVM_ENABLE_LTO=%s" % LTOMode.Name(props.lto_mode).title()
+        )
 
         if props.enable_lld:
-            options.extend(
-                ["-D{STAGE2_}LLVM_ENABLE_LLD=%s" % str(props.enable_lld).title()]
-            )
+            options.append("-D{STAGE2_}LLVM_ENABLE_LLD=%s" % props.enable_lld)
 
         if props.enable_assertions:
-            options.extend(
-                [
-                    "-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=%s"
-                    % str(props.enable_assertions).title()
-                ]
+            options.append(
+                "-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=%s" % props.enable_assertions
             )
 
         if props.enable_backtraces:
-            options.extend(
-                [
-                    "-D{STAGE2_}LLVM_ENABLE_BACKTRACES=%s"
-                    % str(props.enable_backtraces).title()
-                ]
+            options.append(
+                "-D{STAGE2_}LLVM_ENABLE_BACKTRACES=%s" % props.enable_backtraces
             )
 
         if not target_platform in [
@@ -1486,7 +1478,6 @@ def GenTests(api):
         + api.properties(
             platform="linux-arm64",
             do_2stage=True,
-            enable_lto=False,
             builders=builders,
             tot_builders=tot_builders,
             upload_package=True,
@@ -1506,7 +1497,6 @@ def GenTests(api):
         + api.properties(
             platform="mac-arm64",
             do_2stage=True,
-            enable_lto=False,
             upload_package=False,
             builders=builders,
             tot_builders=tot_builders,
@@ -1541,7 +1531,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.properties(
             platform="linux-amd64",
-            enable_lto=True,
+            lto_mode=LTOMode.FULL,
             builders=builders,
             tot_builders=tot_builders,
         )
@@ -1558,8 +1548,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.properties(
             platform="linux-amd64",
-            enable_lto=True,
-            lto_mode="THIN",
+            lto_mode=LTOMode.THIN,
             builders=builders,
             tot_builders=tot_builders,
         )
@@ -1593,8 +1582,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.properties(
             platform="linux-amd64",
-            enable_lto=True,
-            lto_mode="THIN",
+            lto_mode=LTOMode.THIN,
             builders=builders,
             tot_builders=tot_builders,
         )
