@@ -66,10 +66,6 @@ NINJA_LOG = ".ninja_log"
 PROPERTIES = InputProperties
 
 
-def slashes(api, path):
-    return path.replace("\\", "/") if api.platform.is_win else path
-
-
 def checkout_source(api, git, ref, src_dir, manifest):
     _, revision = api.git_checkout(git, path=src_dir, revision=ref)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
@@ -83,24 +79,22 @@ def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     checkout_source(api, ZSTD_GIT, "refs/tags/v1.5.2", src_dir, manifest)
     build_dir = zstd_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
+    api.cmake(
+        step_name="configure",
+        src_dir=src_dir.join("build", "cmake"),
+        build_dir=build_dir,
+        extra_args=[
+            "-DCMAKE_BUILD_TYPE=Release",
+            f"-DCMAKE_INSTALL_PREFIX={destdir}",
+            "-DZSTD_BUILD_SHARED=OFF",
+        ]
+        + [
+            formatted
+            for formatted in (option.format(**arguments) for option in options)
+            if not formatted.startswith("-DCMAKE_INSTALL_PREFIX=")
+        ],
+    )
     with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [api.cmake.path.join("bin", "cmake")]
-            + [
-                "-DCMAKE_BUILD_TYPE=Release",
-                f"-DCMAKE_INSTALL_PREFIX={destdir}",
-                "-DZSTD_BUILD_SHARED=OFF",
-            ]
-            + [
-                formatted
-                for formatted in (
-                    slashes(api, option.format(**arguments)) for option in options
-                )
-                if not formatted.startswith("-DCMAKE_INSTALL_PREFIX=")
-            ]
-            + [src_dir.join("build", "cmake")],
-        )
         api.ninja(
             "build",
             [f"-j{int(ninja_jobs)}"],
@@ -178,26 +172,28 @@ def build_libxml2(
     checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
     build_dir = libxml2_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
+    api.cmake(
+        step_name="configure",
+        src_dir=src_dir,
+        build_dir=build_dir,
+        extra_args=[
+            "-DCMAKE_BUILD_TYPE=Release",
+        ]
+        + [option.format(**arguments) for option in options]
+        + [
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DLIBXML2_WITH_ICONV=OFF",
+            "-DLIBXML2_WITH_ICU=OFF",
+            "-DLIBXML2_WITH_LZMA=OFF",
+            "-DLIBXML2_WITH_PYTHON=OFF",
+            "-DLIBXML2_WITH_TESTS=OFF",
+            # TODO(phosek): lld only links libxml2 and not zlib, so when
+            # zlib support in libxml2 is enabled, this fails in the case of
+            # static linking.
+            "-DLIBXML2_WITH_ZLIB=OFF",
+        ],
+    )
     with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [api.cmake.path.join("bin", "cmake")]
-            + ["-DCMAKE_BUILD_TYPE=Release"]
-            + [slashes(api, option.format(**arguments)) for option in options]
-            + [
-                "-DBUILD_SHARED_LIBS=OFF",
-                "-DLIBXML2_WITH_ICONV=OFF",
-                "-DLIBXML2_WITH_ICU=OFF",
-                "-DLIBXML2_WITH_LZMA=OFF",
-                "-DLIBXML2_WITH_PYTHON=OFF",
-                "-DLIBXML2_WITH_TESTS=OFF",
-                # TODO(phosek): lld only links libxml2 and not zlib, so when
-                # zlib support in libxml2 is enabled, this fails in the case of
-                # static linking.
-                "-DLIBXML2_WITH_ZLIB=OFF",
-            ]
-            + [src_dir],
-        )
         api.ninja(
             "build",
             [f"-j{int(ninja_jobs)}"],
@@ -223,14 +219,16 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
 
     build_dir = base_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
+    api.cmake(
+        step_name="configure",
+        src_dir=src_dir,
+        build_dir=build_dir,
+        extra_args=[
+            "-DCMAKE_BUILD_TYPE=Release",
+        ]
+        + [option.format(**arguments) for option in options],
+    )
     with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [api.cmake.path.join("bin", "cmake")]
-            + ["-DCMAKE_BUILD_TYPE=Release"]
-            + [slashes(api, option.format(**arguments)) for option in options]
-            + [src_dir],
-        )
         api.ninja(
             "build",
             [f"-j{int(ninja_jobs)}"],
@@ -247,21 +245,22 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     base_dir = api.path["start_dir"].join("curl")
     src_dir = base_dir.join("src")
     checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
-
     build_dir = base_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
+    api.cmake(
+        step_name="configure",
+        src_dir=src_dir,
+        build_dir=build_dir,
+        extra_args=[
+            "-DCMAKE_BUILD_TYPE=Release",
+        ]
+        + [option.format(**arguments) for option in options]
+        + [
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DCURL_USE_OPENSSL=ON",
+        ],
+    )
     with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [api.cmake.path.join("bin", "cmake")]
-            + ["-DCMAKE_BUILD_TYPE=Release"]
-            + [slashes(api, option.format(**arguments)) for option in options]
-            + [
-                "-DBUILD_SHARED_LIBS=OFF",
-                "-DCURL_USE_OPENSSL=ON",
-            ]
-            + [src_dir],
-        )
         api.ninja(
             "build",
             [f"-j{int(ninja_jobs)}"],
@@ -281,14 +280,16 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
 
     build_dir = base_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
+    api.cmake(
+        step_name="configure",
+        src_dir=src_dir,
+        build_dir=build_dir,
+        extra_args=[
+            "-DCMAKE_BUILD_TYPE=Release",
+        ]
+        + [option.format(**arguments) for option in options],
+    )
     with api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [api.cmake.path.join("bin", "cmake")]
-            + ["-DCMAKE_BUILD_TYPE=Release"]
-            + [slashes(api, option.format(**arguments)) for option in options]
-            + [src_dir],
-        )
         api.ninja(
             "build",
             [f"-j{int(ninja_jobs)}"],
@@ -1260,10 +1261,11 @@ def RunSteps(
             cwd=build_dir,
             env=env,
         ):
-            api.step(
-                "configure",
-                [api.cmake.path.join("bin", "cmake")]
-                + [slashes(api, option.format(**arguments)) for option in options]
+            api.cmake(
+                step_name="configure",
+                src_dir=llvm_dir.join("llvm"),
+                build_dir=build_dir,
+                extra_args=[option.format(**arguments) for option in options]
                 + [
                     "-C",
                     llvm_dir.join(
@@ -1272,7 +1274,6 @@ def RunSteps(
                         "caches",
                         "Fuchsia{_stage2}.cmake".format(**arguments),
                     ),
-                    llvm_dir.join("llvm"),
                 ],
             )
             api.file.read_text(

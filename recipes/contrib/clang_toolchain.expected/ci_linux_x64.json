@@ -3049,6 +3049,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "-S",
+      "[START_DIR]/zstd/src/build/cmake",
+      "-B",
+      "[START_DIR]/zstd/build",
+      "-G",
+      "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-DCMAKE_INSTALL_PREFIX=[START_DIR]/staging/zstd_install_prefix",
       "-DZSTD_BUILD_SHARED=OFF",
@@ -3073,10 +3079,8 @@
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
-      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-      "[START_DIR]/zstd/src/build/cmake"
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
     ],
-    "cwd": "[START_DIR]/zstd/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -4023,6 +4027,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "-S",
+      "[START_DIR]/libxml2_target/src",
+      "-B",
+      "[START_DIR]/libxml2_target/build",
+      "-G",
+      "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
@@ -4055,10 +4065,8 @@
       "-DLIBXML2_WITH_LZMA=OFF",
       "-DLIBXML2_WITH_PYTHON=OFF",
       "-DLIBXML2_WITH_TESTS=OFF",
-      "-DLIBXML2_WITH_ZLIB=OFF",
-      "[START_DIR]/libxml2_target/src"
+      "-DLIBXML2_WITH_ZLIB=OFF"
     ],
-    "cwd": "[START_DIR]/libxml2_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -5062,6 +5070,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "-S",
+      "[START_DIR]/boringssl/src",
+      "-B",
+      "[START_DIR]/boringssl/build",
+      "-G",
+      "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
@@ -5085,10 +5099,8 @@
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
-      "-DGO_EXECUTABLE=[START_DIR]/cipd/go/bin/go",
-      "[START_DIR]/boringssl/src"
+      "-DGO_EXECUTABLE=[START_DIR]/cipd/go/bin/go"
     ],
-    "cwd": "[START_DIR]/boringssl/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -6036,6 +6048,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "-S",
+      "[START_DIR]/curl/src",
+      "-B",
+      "[START_DIR]/curl/build",
+      "-G",
+      "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
@@ -6064,10 +6082,8 @@
       "-DZLIB_INCLUDE_DIR=[CLEANUP]/zlib_install_tmp_1/include",
       "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a",
       "-DBUILD_SHARED_LIBS=OFF",
-      "-DCURL_USE_OPENSSL=ON",
-      "[START_DIR]/curl/src"
+      "-DCURL_USE_OPENSSL=ON"
     ],
-    "cwd": "[START_DIR]/curl/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -6358,6 +6374,12 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/llvm",
+      "-B",
+      "[START_DIR]/staging/llvm_build",
+      "-G",
+      "Ninja",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
@@ -6407,8 +6429,7 @@
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DLLVM_RAEVICT_MODEL_PATH=none",
       "-C",
-      "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake",
-      "[START_DIR]/llvm-llvm-project/llvm"
+      "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {

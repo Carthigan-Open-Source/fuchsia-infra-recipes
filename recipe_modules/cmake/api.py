@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine import config_types
 from recipe_engine import recipe_api
 
 
@@ -50,4 +51,10 @@ class CMakeApi(recipe_api.RecipeApi):
     def _normalize(self, path):
         # CMake only accept '/' as path delimiter, even on Windows.
         # This helper function replaces '\' with '/' on Windows platform.
-        return path.replace("\\", "/") if self.m.platform.is_win else path
+        # Do not normalize recipe engine Path objects as they are already
+        # normalized on Windows.
+        return (
+            path.replace("\\", "/")
+            if self.m.platform.is_win and not isinstance(path, config_types.Path)
+            else path
+        )
