@@ -875,9 +875,8 @@ def RunSteps(
 
         with api.step.nest("zlib"):
             zlib_install_dir_target = api.zlib.build(
-                cmake_path=api.cmake.path.join("bin", "cmake"),
                 args=[
-                    slashes(api, option.format(**arguments))
+                    option.format(**arguments)
                     for option in options
                     + platform_options_target
                     + [
@@ -902,9 +901,8 @@ def RunSteps(
 
             if host_triple != target_triple:
                 zlib_install_dir_host = api.zlib.build(
-                    cmake_path=api.cmake.path.join("bin", "cmake"),
                     args=[
-                        slashes(api, option.format(**arguments))
+                        option.format(**arguments)
                         for option in options
                         + platform_options
                         + [

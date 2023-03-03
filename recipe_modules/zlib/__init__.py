@@ -3,10 +3,10 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/ninja",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/platform",
-    "recipe_engine/step",
 ]

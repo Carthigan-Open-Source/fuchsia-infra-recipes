@@ -5,13 +5,11 @@
 DEPS = [
     "fuchsia/status_check",
     "fuchsia/zlib",
-    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-    cmake_path = api.path["start_dir"].join("zlib")
-    api.zlib.build(cmake_path, ["-CMAKE_ARG=foo"])
+    api.zlib.build(["-CMAKE_ARG=foo"])
 
 
 def GenTests(api):

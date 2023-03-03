@@ -15,22 +15,29 @@ class CMakeApi(recipe_api.RecipeApi):
         generator="Ninja",
         cache=None,
         cache_entries=(),
+        extra_args=(),
         step_name="cmake",
     ):
-        cmake_command = [
+        base_cmd = [
             self.path.join("bin", "cmake"),
             "-S",
             src_dir,
             "-B",
             build_dir,
         ]
+
+        args = []
         if generator:
-            cmake_command.extend(["-G", generator])
+            args.extend(["-G", generator])
         if cache:
-            cmake_command.extend(["-C", cache])
+            args.extend(["-C", cache])
         for entry in cache_entries:
-            cmake_command.extend(["-D", entry])
-        return self.m.step(step_name, [self._normalize(arg) for arg in cmake_command])
+            args.extend(["-D", entry])
+        args.extend(extra_args)
+        return self.m.step(
+            step_name,
+            base_cmd + [self._normalize(arg) for arg in args],
+        )
 
     @property
     def path(self):
