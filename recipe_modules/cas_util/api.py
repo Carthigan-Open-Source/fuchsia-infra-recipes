@@ -77,23 +77,17 @@ class CasUtilApi(recipe_api.RecipeApi):
         """
 
         def do_upload(step_name):
-            # TODO(crbug.com/1279920): Remove retries after "digest mismatch"
-            # upload failures have been root-caused. The CAS CLI should be able
-            # to recover from transient errors internally.
-            return self.m.utils.retry(
-                lambda: self.m.cas.archive(
-                    step_name,
-                    staging_dir,
-                    *upload_paths,
-                    # TODO(olivernewman): Stop setting log_level after slow CAS
-                    # uploads have been diagnosed.
-                    log_level="debug",
-                    # TODO(fxbug.dev/122153): Stop setting a timeout once CAS
-                    # slowness is resolved and/or the CAS CLI sets shorter
-                    # internal timeouts.
-                    timeout=datetime.timedelta(minutes=15),
-                ),
-                max_attempts=3,
+            return self.m.cas.archive(
+                step_name,
+                staging_dir,
+                *upload_paths,
+                # Debug logs are helpful for understanding the root cause of
+                # upload failures.
+                log_level="debug",
+                # TODO(fxbug.dev/122153): Stop setting a timeout once CAS
+                # slowness is resolved and/or the CAS CLI sets shorter
+                # internal timeouts.
+                timeout=datetime.timedelta(minutes=15),
             )
 
         # TODO(fxbug.dev/62939): The two codepaths below mirror what was in
