@@ -1884,7 +1884,7 @@
       "--host=['--target=aarch64-linux-gnu']",
       "--extra-cflags=--sysroot=[START_DIR]/cipd/linux-arm64 -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu",
       "--extra-cxxflags=--sysroot=[START_DIR]/cipd/linux-arm64 -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu",
-      "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -static-libstdc++ -Qunused-arguments",
+      "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-arm64 --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -ldl -static-libstdc++ -Qunused-arguments",
       "--disable-gtk",
       "--enable-sdl",
       "--enable-kvm",

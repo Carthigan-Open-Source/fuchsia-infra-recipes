@@ -527,7 +527,7 @@ def build_qemu(
             # Suppress warning about the unused arguments because QEMU ignores
             # --disable-werror at configure time which triggers an error because
             # -static-libstdc++ is unused when linking C code.
-            f"--extra-ldflags={' '.join(sysroot + target + opt + ['-static-libstdc++ -Qunused-arguments'])}",
+            f"--extra-ldflags={' '.join(sysroot + target + opt + ['-ldl -static-libstdc++ -Qunused-arguments'])}",
             "--disable-gtk",
             "--enable-sdl",
             "--enable-kvm",

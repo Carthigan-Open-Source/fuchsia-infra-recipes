@@ -1840,7 +1840,7 @@
       "--host=[]",
       "--extra-cflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
       "--extra-cxxflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables",
-      "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -static-libstdc++ -Qunused-arguments",
+      "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux-amd64 -O3 -flto -fwhole-program-vtables -ldl -static-libstdc++ -Qunused-arguments",
       "--disable-gtk",
       "--enable-sdl",
       "--enable-kvm"
