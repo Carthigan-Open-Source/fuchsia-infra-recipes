@@ -10848,6 +10848,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "copy headers"
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -10871,8 +10875,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "glob src paths",
+    "name": "copy headers.glob src paths",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/third_party/ffmpeg/src/libavcodec/avcodec.h@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
@@ -10902,7 +10907,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/libavcodec"
+    "name": "copy headers.ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/libavcodec",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -10928,7 +10936,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "copy libavcodec/avcodec.h"
+    "name": "copy headers.copy libavcodec/avcodec.h",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "copy secondary headers"
   },
   {
     "cmd": [
@@ -10954,8 +10969,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "glob src files",
+    "name": "copy secondary headers.glob src files",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/build/secondary/third_party/ffmpeg/config/default/x64/config.h@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
@@ -10985,7 +11001,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia/config/default/x64"
+    "name": "copy secondary headers.ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia/config/default/x64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -11011,7 +11030,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "copy config/default/x64/config.h"
+    "name": "copy secondary headers.copy config/default/x64/config.h",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

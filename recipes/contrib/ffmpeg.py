@@ -110,54 +110,58 @@ def RunSteps(api, props):
                             build_id_dir.join(build_id[2:] + ".debug"),
                         )
 
-    # Copy include files from third_party/ffmpeg/src (Chromium ffmpeg repo).
     ffmpeg_src_dir = checkout.root_dir.join("third_party", "ffmpeg", "src")
     include_dir = pkg_dir.join("pkg", "ffmpeg", "include")
-    paths = api.file.glob_paths(
-        "glob src paths",
-        ffmpeg_src_dir,
-        SRC_SOURCE_PATTERN,
-        test_data=["libavcodec/avcodec.h"],
-    )
-    # Avoid ensuring directories more than once. Step overhead is about 125ms,
-    # and some directories are ensured > 500 times.
-    ensured = set()
-    for srcpath in paths:
-        if api.path.isdir(srcpath):  # pragma: no cover
-            continue
-        relpath = api.path.relpath(srcpath, ffmpeg_src_dir)
-        dstpath = include_dir.join(relpath)
-        dirname = api.path.dirname(dstpath)
-        if not dirname in ensured:
-            api.file.ensure_directory(f"ensure {dirname}", dirname)
-            ensured.add(dirname)
-        api.file.copy(f"copy {relpath}", srcpath, dstpath)
 
-    # Copy include files from build/secondary/third_party/ffmpeg (Fuchsia ffmpeg repo).
-    # We copy to ffmpeg/include/fuchsia (rather than ffmpeg/include) to match the previous
-    # layout.
+    # Copy include files from third_party/ffmpeg/src (Chromium ffmpeg repo).
+    with api.step.nest("copy headers"):
+        paths = api.file.glob_paths(
+            "glob src paths",
+            ffmpeg_src_dir,
+            SRC_SOURCE_PATTERN,
+            test_data=["libavcodec/avcodec.h"],
+        )
+        # Avoid ensuring directories more than once. Step overhead is about 125ms,
+        # and some directories are ensured > 500 times.
+        ensured = set()
+        for srcpath in paths:
+            if api.path.isdir(srcpath):  # pragma: no cover
+                continue
+            relpath = api.path.relpath(srcpath, ffmpeg_src_dir)
+            dstpath = include_dir.join(relpath)
+            dirname = api.path.dirname(dstpath)
+            if not dirname in ensured:
+                api.file.ensure_directory(f"ensure {dirname}", dirname)
+                ensured.add(dirname)
+            api.file.copy(f"copy {relpath}", srcpath, dstpath)
+
     ffmpeg_secondary_dir = checkout.root_dir.join(
         "build", "secondary", "third_party", "ffmpeg"
     )
     include_fuchsia_dir = pkg_dir.join("pkg", "ffmpeg", "include", "fuchsia")
-    paths = api.file.glob_paths(
-        "glob src files",
-        ffmpeg_secondary_dir,
-        SECONDARY_SOURCE_PATTERN,
-        test_data=["config/default/x64/config.h"],
-    )
-    # Avoid ensuring directories more than once. Step overhead is about 125ms,
-    # and some directories are ensured > 500 times.
-    ensured = set()
-    for srcpath in paths:
-        if api.path.isdir(srcpath):  # pragma: no cover
-            continue
-        relpath = api.path.relpath(srcpath, ffmpeg_secondary_dir)
-        dstpath = include_fuchsia_dir.join(relpath)
-        if not dirname in ensured:
-            dirname = api.path.dirname(dstpath)
-            api.file.ensure_directory(f"ensure {dirname}", dirname)
-        api.file.copy(f"copy {relpath}", srcpath, dstpath)
+
+    # Copy include files from build/secondary/third_party/ffmpeg (Fuchsia ffmpeg repo).
+    # We copy to ffmpeg/include/fuchsia (rather than ffmpeg/include) to match the previous
+    # layout.
+    with api.step.nest("copy secondary headers"):
+        paths = api.file.glob_paths(
+            "glob src files",
+            ffmpeg_secondary_dir,
+            SECONDARY_SOURCE_PATTERN,
+            test_data=["config/default/x64/config.h"],
+        )
+        # Avoid ensuring directories more than once. Step overhead is about 125ms,
+        # and some directories are ensured > 500 times.
+        ensured = set()
+        for srcpath in paths:
+            if api.path.isdir(srcpath):  # pragma: no cover
+                continue
+            relpath = api.path.relpath(srcpath, ffmpeg_secondary_dir)
+            dstpath = include_fuchsia_dir.join(relpath)
+            if not dirname in ensured:
+                dirname = api.path.dirname(dstpath)
+                api.file.ensure_directory(f"ensure {dirname}", dirname)
+            api.file.copy(f"copy {relpath}", srcpath, dstpath)
 
     docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
     api.file.ensure_directory("create docs dir", docs_dir)
