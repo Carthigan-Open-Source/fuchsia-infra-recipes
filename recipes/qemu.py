@@ -63,14 +63,9 @@ def RunSteps(api, props):
 
         if target_platform.is_linux:
             pkgs.add_package(
-                "fuchsia/sysroot/linux-amd64",
-                "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
-                "linux-amd64",
-            )
-            pkgs.add_package(
-                "fuchsia/sysroot/linux-arm64",
-                "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
-                "linux-arm64",
+                "fuchsia/third_party/sysroot/linux",
+                "integration",
+                "linux",
             )
 
         pkgs.add_package(
@@ -157,7 +152,7 @@ def RunSteps(api, props):
 
 def platform_sysroot(api, cipd_dir, platform):
     if platform.is_linux:
-        return cipd_dir.join(platform.platform)
+        return cipd_dir.join("linux")
     if platform.is_mac:  # pragma: no cover
         # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
         step_result = api.step(
