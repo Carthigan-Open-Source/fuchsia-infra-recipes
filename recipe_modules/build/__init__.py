@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/binary_size",
     "fuchsia/buildbucket_util",
+    "fuchsia/buildproxywrap",
     "fuchsia/cache",
     "fuchsia/cas_util",
     "fuchsia/gerrit",

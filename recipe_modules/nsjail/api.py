@@ -249,9 +249,8 @@ class NsjailApi(recipe_api.RecipeApi):
             "dumb_init", self.resource("dumb_init/tool_manifest.json")
         )
 
-    def sandboxed_step(
+    def sandboxed_cmd(
         self,
-        step_name,
         cmd,
         env=None,
         symlinks=None,
@@ -259,13 +258,11 @@ class NsjailApi(recipe_api.RecipeApi):
         rw_mounts=None,
         use_linux_tools=False,
         use_luci_git=False,
-        **kwargs,
     ):
         """
-        Constructs and returns a step that runs the given cmd in a sandbox.
+        Constructs and returns a cmd that runs the given cmd in a sandbox.
 
         Args:
-            step_name (str): The name of the step.
             cmd (list[str]): The command to run inside the sandbox.
             env (dict{str: str}): A map of key:value pairs to add to the env.
             symlinks (dict{str: str}): A map of target:link_name pairs to add
@@ -276,9 +273,8 @@ class NsjailApi(recipe_api.RecipeApi):
                 system tools.
             use_luci_git (bool): Whether to mount the git wrapper provisioned
                 by LUCI.
-            **kwargs (dict): Passed through as kwargs to step.
 
-        Returns: A step that runs the given cmd inside an Nsjail sandbox.
+        Returns: The nsjail command that instantiates the sandbox.
         """
         b = NsjailCmdBuilder(self.m, self._nsjail_tool, self._dumb_init_tool)
         if env:
@@ -293,12 +289,7 @@ class NsjailApi(recipe_api.RecipeApi):
             b.add_linux_tools()
         if use_luci_git:
             b.add_luci_git()
-        sandboxed_cmd = b.build(cmd)
-        return self.m.step(
-            step_name,
-            sandboxed_cmd,
-            **kwargs,
-        )
+        return b.build(cmd)
 
     def _which(self, name, *tools, include_all=False, test_output_lines=()):
         """Look up the absolute paths to executables on $PATH."""

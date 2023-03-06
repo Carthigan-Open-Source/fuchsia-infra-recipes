@@ -895,6 +895,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     and not gn_results.fint_set_artifacts.use_goma
                     and not self.m.platform.is_mac
                 ),
+                use_buildproxywrap=True,
             )
 
             prepared_step = self.m.reported_step.prepare_step("ninja", fint_build_step)
@@ -1111,6 +1112,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         context,
         timeout=None,
         use_sandboxing=False,
+        use_buildproxywrap=False,
         **kwargs,
     ):
         context_textproto = self.m.proto.encode(context, "TEXTPB")
@@ -1136,14 +1138,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "-context",
             context_path,
         ]
+        bpw_socket_dir = ""
+        bpw_env = {}
+        if use_buildproxywrap:
+            bpw_socket_dir = str(self.m.path.mkdtemp("buildproxy_socket_dir"))
+            bpw_env = self.m.buildproxywrap.env(bpw_socket_dir)
+            env.update(bpw_env)
         if use_sandboxing:
             self.m.file.ensure_directory(
                 "ensure build directory exists", context.build_dir
             )
             for env_var in xdg_env_vars:
                 env[env_var] = "$tmpdir"
-            step = self.m.nsjail.sandboxed_step(
-                step_name,
+            sandboxed_cmd = self.m.nsjail.sandboxed_cmd(
                 fint_cmd,
                 env=env,
                 symlinks={
@@ -1183,25 +1190,48 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         "/dev/null",
                         "/dev/urandom",
                         env.get("RBE_socket_path"),
-                    ],
+                        bpw_socket_dir,
+                    ]
+                    + list(bpw_env.values()),
                 ),
                 use_linux_tools=True,
                 use_luci_git=True,
-                ok_ret="any",
-                timeout=timeout,
-                **kwargs,
             )
-        else:
-            for env_var in xdg_env_vars:
-                env[env_var] = env.get("TMPDIR", str(self.m.path["cleanup"]))
-            with self.m.context(env=env):
-                step = self.m.step(
+
+            if use_buildproxywrap:
+                step = self.m.buildproxywrap.proxied_step(
                     step_name,
-                    fint_cmd,
+                    inner_cmd=sandboxed_cmd,
+                    socket_dir=bpw_socket_dir,
                     ok_ret="any",
                     timeout=timeout,
                     **kwargs,
                 )
+            else:
+                step = self.m.step(
+                    step_name, sandboxed_cmd, ok_ret="any", timeout=timeout, **kwargs
+                )
+        else:
+            for env_var in xdg_env_vars:
+                env[env_var] = env.get("TMPDIR", str(self.m.path["cleanup"]))
+            with self.m.context(env=env):
+                if use_buildproxywrap:
+                    step = self.m.buildproxywrap.proxied_step(
+                        step_name,
+                        inner_cmd=fint_cmd,
+                        socket_dir=bpw_socket_dir,
+                        ok_ret="any",
+                        timeout=timeout,
+                        **kwargs,
+                    )
+                else:
+                    step = self.m.step(
+                        step_name,
+                        fint_cmd,
+                        ok_ret="any",
+                        timeout=timeout,
+                        **kwargs,
+                    )
 
         if step.retcode or step.exc_result.had_timeout:
             step.presentation.status = self.m.step.FAILURE

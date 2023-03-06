@@ -7,13 +7,13 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/path",
     "recipe_engine/raw_io",
+    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
     assert api.nsjail.tool_metadata
-    api.nsjail.sandboxed_step(
-        "sandboxed step",
+    cmd = api.nsjail.sandboxed_cmd(
         ["/bin/bash"],
         env={"HOME": "$tmpdir"},
         symlinks={"/usr/bin/bash": "/usr/bin/sh"},
@@ -27,6 +27,10 @@ def RunSteps(api):
         rw_mounts=[str(api.path["cache"])],
         use_linux_tools=True,
         use_luci_git=True,
+    )
+    api.step(
+        "sandboxed step",
+        cmd,
         ok_ret="any",
         timeout=60,
     )
