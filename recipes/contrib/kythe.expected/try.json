@@ -3525,39 +3525,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/kythe/extractors/fuchsia_rust_extractor",
-      "--basedir",
-      "[START_DIR]/fuchsia/out/default",
-      "--inputdir",
-      "[START_DIR]/fuchsia/out/default/save-analysis-temp",
-      "--output",
-      "[START_DIR]/kythe-output",
-      "--revisions",
-      "unknown"
-    ],
-    "cwd": "[START_DIR]/fuchsia/out/default",
-    "env": {
-      "KYTHE_CORPUS": "fuchsia.googlesource.com/fuchsia",
-      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/fuchsia",
-      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "extract Rust kzips"
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

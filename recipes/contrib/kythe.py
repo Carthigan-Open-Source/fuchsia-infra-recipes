@@ -63,7 +63,8 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
         corpus=KYTHE_CORPUS,
         gcs_bucket=gcs_bucket,
         gcs_filename=final_path,
-        langs=("cxx", "rust"),
+        # TODO(https://fxbug.dev/123061): Maybe re-enable "rust" here.
+        langs=("cxx"),
     )
 
 
