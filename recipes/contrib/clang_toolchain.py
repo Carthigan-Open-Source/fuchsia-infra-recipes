@@ -641,7 +641,7 @@ def RunSteps(
                 win_sdk_dir = api.windows_sdk.ensure_sdk()
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux",
-                "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
+                "integration",
                 "linux",
             )
             if not target_platform in [

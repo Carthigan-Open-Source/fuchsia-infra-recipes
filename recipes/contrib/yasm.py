@@ -65,7 +65,7 @@ def RunSteps(api, props):
         if api.platform.is_linux:
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux",
-                "git_revision:47910c0625ad625def7d9e21c9213c91eb9cfa51",
+                "integration",
                 "sysroot",
             )
         pkgs.add_package(

@@ -132,7 +132,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
             if platform.startswith("linux"):
                 pkgs.add_package(
                     "fuchsia/third_party/sysroot/linux",
-                    "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
+                    "integration",
                     "sysroot",
                 )
             if platform.startswith("fuchsia"):

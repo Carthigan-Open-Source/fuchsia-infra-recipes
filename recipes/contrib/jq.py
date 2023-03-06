@@ -36,7 +36,7 @@ CIPD_DEPENDENCIES = (
 )
 LINUX_SYSROOT_PKG = (
     "fuchsia/third_party/sysroot/linux",
-    "git_revision:c912d089c3d46d8982fdef76a50514cca79b6132",
+    "integration",
     "sysroot",
 )
 

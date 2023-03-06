@@ -175,7 +175,7 @@ def RunSteps(api, props):
         pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
         pkgs.add_package(
             "fuchsia/third_party/sysroot/linux",
-            "vHxe_R1lXUJSZIw_71GEfm0b6DgPj6mr9zhFHucO2o0C",
+            "integration",
             "linux",
         )
         pkgs.add_package(
