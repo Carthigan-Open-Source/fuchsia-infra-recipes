@@ -53,6 +53,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cas",
     "recipe_engine/file",
+    "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -231,6 +232,10 @@ def run_build_steps(
         )
         build_id = builds[builder_name].build_id
         build_url = builds[builder_name].url
+        if not api.led.launched_by_led:
+            # Consumed by the performance test culprit finder
+            # (http://go/tq-culprit-finder).
+            presentation.properties["child_build_id"] = str(build_id)
         builds = api.subbuild.collect([build_id], extra_fields=extra_fields)
         output_build = builds[build_id].build_proto
 
