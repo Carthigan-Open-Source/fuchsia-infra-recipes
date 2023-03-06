@@ -37,9 +37,9 @@ class TensorFlowApi(recipe_api.RecipeApi):
             "get tensorflow",
             [
                 "vpython3",
-                self.resource("get_tensorflow.py"),
                 "-vpython-root",
                 self._venv_dir,
+                self.resource("get_tensorflow.py"),
             ],
             stdout=self.m.raw_io.output_text(add_output_log=True),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(

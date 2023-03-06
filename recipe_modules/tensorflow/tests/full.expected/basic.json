@@ -2,9 +2,9 @@
   {
     "cmd": [
       "vpython3",
-      "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py",
       "-vpython-root",
-      "[CLEANUP]/tensorflow-venv_tmp_1"
+      "[CLEANUP]/tensorflow-venv_tmp_1",
+      "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py"
     ],
     "name": "get tensorflow",
     "~followup_annotations": [
