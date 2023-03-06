@@ -635,8 +635,8 @@
       "[START_DIR]/zlib"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -661,8 +661,8 @@
       "--show-sdk-path"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -697,8 +697,8 @@
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -732,8 +732,8 @@
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -768,8 +768,8 @@
       "LDFLAGS": "--sysroot=/some/xcode/path -O3",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -804,8 +804,8 @@
       "[START_DIR]/pixman"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -831,8 +831,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -874,8 +874,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -900,8 +900,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -927,8 +927,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -952,8 +952,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -986,8 +986,8 @@
       "[START_DIR]/libffi"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1013,8 +1013,8 @@
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1057,8 +1057,8 @@
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1081,8 +1081,8 @@
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1106,8 +1106,8 @@
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1140,8 +1140,8 @@
       "[START_DIR]/gettext/gettext-tools"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1167,8 +1167,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1222,8 +1222,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1246,8 +1246,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1271,8 +1271,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1301,8 +1301,8 @@
       "[START_DIR]/gettext/gettext-runtime"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1328,8 +1328,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-runtime",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1383,8 +1383,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-runtime",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1407,8 +1407,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-runtime",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1432,8 +1432,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-runtime",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1466,8 +1466,8 @@
       "[START_DIR]/glib"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1492,8 +1492,8 @@
     "env": {
       "M4": "[START_DIR]/cipd/bin/m4",
       "NOCONFIGURE": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1518,8 +1518,8 @@
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1564,8 +1564,8 @@
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1588,8 +1588,8 @@
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1613,8 +1613,8 @@
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1647,8 +1647,8 @@
       "[START_DIR]/qemu/build"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1678,8 +1678,8 @@
       "[START_DIR]/qemu/install"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1704,8 +1704,8 @@
       "--show-sdk-path"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1730,8 +1730,8 @@
       "ld"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1762,8 +1762,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1802,8 +1802,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1841,8 +1841,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1886,8 +1886,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1938,8 +1938,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1979,8 +1979,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -2071,8 +2071,8 @@
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--objcc=[START_DIR]/cipd/bin/clang",
       "--enable-cocoa",
-      "--extra-cflags=--sysroot=/some/xcode/path",
-      "--extra-cxxflags=--sysroot=/some/xcode/path",
+      "--extra-cflags=--sysroot=/some/xcode/path -I[START_DIR]/pkgconfig/include",
+      "--extra-cxxflags=--sysroot=/some/xcode/path -I[START_DIR]/pkgconfig/include",
       "--extra-ldflags=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "--enable-hvf"
     ],
@@ -2083,8 +2083,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -2121,8 +2121,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -2163,8 +2163,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -2200,8 +2200,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -2232,8 +2232,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -2266,8 +2266,8 @@
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCFLAGS": "--sysroot=/some/xcode/path",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",

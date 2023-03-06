@@ -95,9 +95,11 @@ def RunSteps(api, props):
 
     variables = {
         "PKG_CONFIG_PATH": "",
+        # TODO: We should be using the following but that breaks the SDL dependency.
+        # "PKG_CONFIG_SYSROOT_DIR": platform_sysroot(api, cipd_dir, target_platform),
         "PKG_CONFIG_SYSROOT_DIR": pkg_dir,
-        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 1,
-        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 1,
+        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
+        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
         "PKG_CONFIG_LIBDIR": ":".join(
             [
                 str(pkg_dir.join("share", "pkgconfig")),
@@ -133,6 +135,7 @@ def RunSteps(api, props):
             install_dir = build_qemu(
                 api,
                 checkout_dir,
+                pkg_dir,
                 cipd_dir,
                 target_platform,
                 host_platform,
@@ -482,6 +485,7 @@ glib_cv_uscore=no
 def build_qemu(
     api,
     checkout_dir,
+    pkg_dir,
     cipd_dir,
     target_platform,
     host_platform,
@@ -509,6 +513,8 @@ def build_qemu(
         if target_platform.platform != host_platform.platform
         else []
     )
+    # TODO: QEMU builds fails to find zlib headers without an explicit -I which is a bug.
+    includes = ["-I%s" % pkg_dir.join("include")]
     opt = ["-O3"]
     # TODO: Enable LTO for Mac targets.
     if target_platform.is_linux:
@@ -517,8 +523,8 @@ def build_qemu(
         "linux": [
             f"--build={host_platform.triple}",
             f"--host={target}",
-            f"--extra-cflags={' '.join(sysroot + opt + target)}",
-            f"--extra-cxxflags={' '.join(sysroot + opt + target)}",
+            f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
+            f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
             # Suppress warning about the unused arguments because QEMU ignores
             # --disable-werror at configure time which triggers an error because
             # -static-libstdc++ is unused when linking C code.
@@ -530,8 +536,8 @@ def build_qemu(
         "mac": [
             f"--objcc={cipd_dir.join('bin', 'clang')}",
             "--enable-cocoa",
-            f"--extra-cflags={' '.join(sysroot + target)}",
-            f"--extra-cxxflags={' '.join(sysroot + target)}",
+            f"--extra-cflags={' '.join(sysroot + target + includes)}",
+            f"--extra-cxxflags={' '.join(sysroot + target + includes)}",
             "--extra-ldflags=%s"
             % " ".join(
                 sysroot + target + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]

@@ -552,8 +552,8 @@
       "[START_DIR]/sdl"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -590,8 +590,8 @@
     ],
     "cwd": "[START_DIR]/sdl",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -634,8 +634,8 @@
     ],
     "cwd": "[START_DIR]/sdl",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -667,8 +667,8 @@
     ],
     "cwd": "[START_DIR]/sdl",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -721,8 +721,8 @@
     ],
     "cwd": "[START_DIR]/sdl",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -745,8 +745,8 @@
     "cwd": "[START_DIR]/sdl",
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -771,8 +771,8 @@
     "env": {
       "DESTDIR": "[START_DIR]/pkgconfig",
       "NINJA_STATUS": "[%f/%t](%r) ",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -805,8 +805,8 @@
       "[START_DIR]/zlib"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -840,8 +840,8 @@
       "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -875,8 +875,8 @@
       "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -911,8 +911,8 @@
       "LDFLAGS": "--sysroot=[START_DIR]/cipd/linux --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -947,8 +947,8 @@
       "[START_DIR]/pixman"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -991,8 +991,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1017,8 +1017,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1044,8 +1044,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1069,8 +1069,8 @@
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1103,8 +1103,8 @@
       "[START_DIR]/libffi"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1148,8 +1148,8 @@
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1172,8 +1172,8 @@
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1197,8 +1197,8 @@
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1231,8 +1231,8 @@
       "[START_DIR]/gettext/gettext-tools"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1285,8 +1285,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1309,8 +1309,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1334,8 +1334,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-tools",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1364,8 +1364,8 @@
       "[START_DIR]/gettext/gettext-runtime"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1420,8 +1420,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-runtime",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1444,8 +1444,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-runtime",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1469,8 +1469,8 @@
     ],
     "cwd": "[START_DIR]/gettext/gettext-runtime",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1503,8 +1503,8 @@
       "[START_DIR]/glib"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1533,8 +1533,8 @@
       "[START_DIR]/glib/linux-arm64.cache"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1564,8 +1564,8 @@
     "env": {
       "M4": "[START_DIR]/cipd/bin/m4",
       "NOCONFIGURE": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1611,8 +1611,8 @@
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1635,8 +1635,8 @@
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1660,8 +1660,8 @@
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1694,8 +1694,8 @@
       "[START_DIR]/qemu/build"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1725,8 +1725,8 @@
       "[START_DIR]/qemu/install"
     ],
     "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
@@ -1759,8 +1759,8 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1796,8 +1796,8 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1876,8 +1876,8 @@
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
       "--build=x86_64-linux-gnu",
       "--host=['--target=aarch64-linux-gnu']",
-      "--extra-cflags=--sysroot=[START_DIR]/cipd/linux -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu",
-      "--extra-cxxflags=--sysroot=[START_DIR]/cipd/linux -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu",
+      "--extra-cflags=--sysroot=[START_DIR]/cipd/linux -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
+      "--extra-cxxflags=--sysroot=[START_DIR]/cipd/linux -O3 -flto -fwhole-program-vtables --target=aarch64-linux-gnu -I[START_DIR]/pkgconfig/include",
       "--extra-ldflags=--sysroot=[START_DIR]/cipd/linux --target=aarch64-linux-gnu -O3 -flto -fwhole-program-vtables -ldl -static-libstdc++ -Qunused-arguments",
       "--disable-gtk",
       "--enable-sdl",
@@ -1889,8 +1889,8 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1925,8 +1925,8 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -1965,8 +1965,8 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -2000,8 +2000,8 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
@@ -2030,8 +2030,8 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "OBJCOPY": "[START_DIR]/cipd/bin/llvm-objcopy",
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
       "PKG_CONFIG_PATH": "",
       "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig",
