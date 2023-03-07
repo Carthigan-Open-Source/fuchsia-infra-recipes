@@ -10,6 +10,7 @@ from PB.recipes.fuchsia.qemu import InputProperties
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -52,7 +53,6 @@ def RunSteps(api, props):
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")
         pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         pkgs.add_package("fuchsia/third_party/autoconf/${platform}", "version:2.69")
         pkgs.add_package("fuchsia/third_party/automake/${platform}", "version:1.16.2")
@@ -232,38 +232,6 @@ def configure(
     )
 
 
-def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
-    # TODO(atyfto): Migrate to cmake module.
-    options = options or []
-    options.extend(
-        [
-            f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
-            f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
-            f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
-            f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
-            f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
-            f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
-        ]
-    )
-
-    target = platform.triple
-    return api.step(
-        step_name,
-        [
-            cipd_dir.join("bin", "cmake"),
-            "-GNinja",
-            f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
-            f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-            f"-DCMAKE_C_COMPILER_TARGET={target}",
-            f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-            f"-DCMAKE_CXX_COMPILER_TARGET={target}",
-            f"-DCMAKE_SYSROOT={platform_sysroot(api, cipd_dir, platform)}",
-        ]
-        + options
-        + [src_dir],
-    )
-
-
 def build_zlib(api, cipd_dir, pkg_dir, platform, host):
     src_dir = cipd_dir.join("source", "zlib")
     build_dir = api.path["start_dir"].join("zlib")
@@ -333,20 +301,30 @@ def build_sdl(
     build_dir = api.path["start_dir"].join("sdl")
     api.file.ensure_directory("sdl", build_dir)
 
-    with api.context(cwd=build_dir):
-        cmake(
-            api,
-            cipd_dir,
-            src_dir,
-            platform,
-            [
-                "-DCMAKE_INSTALL_PREFIX=",
-                "-DVIDEO_WAYLAND=OFF",
-                "-DSDL_SHARED=OFF",
-                "-DSDL_STATIC_PIC=ON",
-                "-DGCC_ATOMICS=ON",
-            ],
-        )
+    api.cmake(
+        src_dir,
+        build_dir,
+        extra_args=[
+            f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
+            f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+            f"-DCMAKE_C_COMPILER_TARGET={platform.triple}",
+            f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+            f"-DCMAKE_CXX_COMPILER_TARGET={platform.triple}",
+            f"-DCMAKE_SYSROOT={platform_sysroot(api, cipd_dir, platform)}",
+            "-DCMAKE_INSTALL_PREFIX=",
+            "-DVIDEO_WAYLAND=OFF",
+            "-DSDL_SHARED=OFF",
+            "-DSDL_STATIC_PIC=ON",
+            "-DGCC_ATOMICS=ON",
+            f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
+            f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
+            f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
+            f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
+            f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
+            f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+        ],
+    )
+
     api.ninja("build", [], build_dir=build_dir)
     with api.context(env={"DESTDIR": pkg_dir}):
         api.ninja("install", ["install"], build_dir=build_dir)
