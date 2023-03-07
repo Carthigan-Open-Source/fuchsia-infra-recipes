@@ -53,7 +53,8 @@ def RunSteps(api, props):
     # If running the recipe in dry_run mode, artificially bump the target platform
     # version for testing purposes. The CL won't be submitted.
     if props.roll_options.dry_run:
-        target_platform_version = current_platform_version + 1
+        with api.step.nest("manually set target platform revision for dry-run"):
+            target_platform_version = current_platform_version + 1
     else:
         with api.step.nest("resolve target platform version"), api.context(
             cwd=integration_dir

@@ -394,6 +394,10 @@
   },
   {
     "cmd": [],
+    "name": "manually set target platform revision for dry-run"
+  },
+  {
+    "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cached_revision@null@@@",
