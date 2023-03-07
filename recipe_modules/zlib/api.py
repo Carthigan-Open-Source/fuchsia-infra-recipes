@@ -30,8 +30,8 @@ class ZlibApi(recipe_api.RecipeApi):
             step_name="configure",
             src_dir=self.checkout,
             build_dir=build_dir,
+            build_type="Release",
             extra_args=[
-                "-DCMAKE_BUILD_TYPE=Release",
                 # TODO(fxbug.dev/117101): As of
                 # https://reviews.llvm.org/D135402, undefined symbols will
                 # be flagged as errors. Namely, gz_intmax is undefined in

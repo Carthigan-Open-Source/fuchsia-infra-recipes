@@ -91,6 +91,7 @@
       "Ninja",
       "-C",
       "[START_DIR]/src/Cache.cmake",
+      "-DCMAKE_BUILD_TYPE=Release",
       "-D",
       "CMAKE_INSTALL_PREFIX=/usr"
     ],

@@ -15,6 +15,7 @@ def RunSteps(api):
         api.path["start_dir"].join("build"),
         cache=api.path["start_dir"].join("src", "Cache.cmake"),
         cache_entries=["CMAKE_INSTALL_PREFIX=/usr"],
+        build_type="Release",
     )
 
 

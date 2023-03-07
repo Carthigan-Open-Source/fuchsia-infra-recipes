@@ -83,8 +83,8 @@ def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         step_name="configure",
         src_dir=src_dir.join("build", "cmake"),
         build_dir=build_dir,
+        build_type="Release",
         extra_args=[
-            "-DCMAKE_BUILD_TYPE=Release",
             f"-DCMAKE_INSTALL_PREFIX={destdir}",
             "-DZSTD_BUILD_SHARED=OFF",
         ]
@@ -177,10 +177,8 @@ def build_libxml2(
         step_name="configure",
         src_dir=src_dir,
         build_dir=build_dir,
-        extra_args=[
-            "-DCMAKE_BUILD_TYPE=Release",
-        ]
-        + [option.format(**arguments) for option in options]
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options]
         + [
             "-DBUILD_SHARED_LIBS=OFF",
             "-DLIBXML2_WITH_ICONV=OFF",
@@ -225,10 +223,8 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
         step_name="configure",
         src_dir=src_dir,
         build_dir=build_dir,
-        extra_args=[
-            "-DCMAKE_BUILD_TYPE=Release",
-        ]
-        + [option.format(**arguments) for option in options],
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options],
     )
     api.ninja(
         "build",
@@ -254,10 +250,8 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         step_name="configure",
         src_dir=src_dir,
         build_dir=build_dir,
-        extra_args=[
-            "-DCMAKE_BUILD_TYPE=Release",
-        ]
-        + [option.format(**arguments) for option in options]
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options]
         + [
             "-DBUILD_SHARED_LIBS=OFF",
             "-DCURL_USE_OPENSSL=ON",
@@ -288,10 +282,8 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         step_name="configure",
         src_dir=src_dir,
         build_dir=build_dir,
-        extra_args=[
-            "-DCMAKE_BUILD_TYPE=Release",
-        ]
-        + [option.format(**arguments) for option in options],
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options],
     )
     api.ninja(
         "build",

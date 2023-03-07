@@ -13,6 +13,7 @@ class CMakeApi(recipe_api.RecipeApi):
         self,
         src_dir,
         build_dir,
+        build_type=None,
         generator="Ninja",
         cache=None,
         cache_entries=(),
@@ -32,6 +33,8 @@ class CMakeApi(recipe_api.RecipeApi):
             args.extend(["-G", generator])
         if cache:
             args.extend(["-C", cache])
+        if build_type:
+            args.extend([f"-DCMAKE_BUILD_TYPE={build_type}"])
         for entry in cache_entries:
             args.extend(["-D", entry])
         args.extend(extra_args)
