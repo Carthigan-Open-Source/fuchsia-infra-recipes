@@ -475,10 +475,6 @@
       "RECIPE_MODULE[fuchsia::ninja]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_1",
-    "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
-    },
     "infra_step": true,
     "name": "ensure ninja.read manifest",
     "~followup_annotations": [
@@ -509,10 +505,6 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_1",
-    "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
-    },
     "infra_step": true,
     "name": "ensure ninja.install path/to/ninja.ensure package directory",
     "~followup_annotations": [
@@ -532,10 +524,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_1",
-    "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
-    },
     "infra_step": true,
     "name": "ensure ninja.install path/to/ninja.ensure_installed",
     "~followup_annotations": [
@@ -556,9 +544,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/zlib_build_tmp_1",
       "-j8"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_1",
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) "
     },
@@ -567,9 +556,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/zlib_build_tmp_1",
       "install"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_1",
     "env": {
       "DESTDIR": "[CLEANUP]/zlib_install_tmp_1",
       "NINJA_STATUS": "[%f/%t](%r) "

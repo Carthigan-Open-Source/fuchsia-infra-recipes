@@ -2333,9 +2333,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/zlib_build_tmp_1",
       "-j80"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_1",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2366,9 +2367,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/zlib_build_tmp_1",
       "install"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_1",
     "env": {
       "DESTDIR": "[CLEANUP]/zlib_install_tmp_1",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2460,9 +2462,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/zlib_build_tmp_2",
       "-j80"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_2",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2493,9 +2496,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/zlib_build_tmp_2",
       "install"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_2",
     "env": {
       "DESTDIR": "[CLEANUP]/zlib_install_tmp_2",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3439,9 +3443,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/zstd/build",
       "-j80"
     ],
-    "cwd": "[START_DIR]/zstd/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -3472,9 +3477,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/zstd/build",
       "install"
     ],
-    "cwd": "[START_DIR]/zstd/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -4425,9 +4431,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/libxml2_target/build",
       "-j80"
     ],
-    "cwd": "[START_DIR]/libxml2_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -4458,9 +4465,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/libxml2_target/build",
       "install"
     ],
-    "cwd": "[START_DIR]/libxml2_target/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -5406,9 +5414,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/libxml2_host/build",
       "-j80"
     ],
-    "cwd": "[START_DIR]/libxml2_host/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -5439,9 +5448,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/libxml2_host/build",
       "install"
     ],
-    "cwd": "[START_DIR]/libxml2_host/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -6440,9 +6450,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/boringssl/build",
       "-j80"
     ],
-    "cwd": "[START_DIR]/boringssl/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -6473,9 +6484,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/boringssl/build",
       "install"
     ],
-    "cwd": "[START_DIR]/boringssl/build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/boringssl_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -7423,9 +7435,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/curl/build",
       "-j80"
     ],
-    "cwd": "[START_DIR]/curl/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -7456,9 +7469,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/curl/build",
       "install"
     ],
-    "cwd": "[START_DIR]/curl/build",
     "env": {
       "DESTDIR": "[START_DIR]/staging/curl_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -7700,7 +7714,6 @@
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia.cmake"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -7740,7 +7753,6 @@
       "[START_DIR]/staging/llvm_build/CMakeFiles/CMakeConfigureLog.yaml",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -7774,10 +7786,11 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/staging/llvm_build",
       "-j80",
       "stage2-distribution"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -7823,7 +7836,6 @@
       "--pattern",
       "**/.ninja_log"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -7870,7 +7882,6 @@
       "-trace-json",
       "[START_DIR]/staging/llvm_build/.ninja_log.json"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -7907,7 +7918,6 @@
       "-trace-json",
       "[START_DIR]/staging/llvm_build/test/.ninja_log.json"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -7961,7 +7971,6 @@
       "RECIPE_MODULE[fuchsia::gsutil]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -8015,7 +8024,6 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -8058,7 +8066,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -8111,7 +8118,6 @@
       "[START_DIR]/staging/llvm_build/.ninja_log.json",
       "gs://fuchsia-artifacts/builds/8945511751514863184/.ninja_log.json"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -8155,7 +8161,6 @@
       "[START_DIR]/staging/llvm_build/test/.ninja_log.json",
       "gs://fuchsia-artifacts/builds/8945511751514863184/test_.ninja_log.json"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
@@ -8190,9 +8195,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/staging/llvm_build",
       "stage2-install-distribution"
     ],
-    "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",

@@ -740,9 +740,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja"
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/sdl"
     ],
-    "cwd": "[START_DIR]/sdl",
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
@@ -765,9 +766,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/sdl",
       "install"
     ],
-    "cwd": "[START_DIR]/sdl",
     "env": {
       "DESTDIR": "[START_DIR]/pkgconfig",
       "NINJA_STATUS": "[%f/%t](%r) ",

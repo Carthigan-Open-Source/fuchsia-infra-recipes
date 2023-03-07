@@ -94,15 +94,16 @@ def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             if not formatted.startswith("-DCMAKE_INSTALL_PREFIX=")
         ],
     )
-    with api.context(cwd=build_dir):
-        api.ninja(
-            "build",
-            [f"-j{int(ninja_jobs)}"],
-        )
-        api.ninja(
-            "install",
-            ["install"],
-        )
+    api.ninja(
+        "build",
+        [f"-j{int(ninja_jobs)}"],
+        build_dir=build_dir,
+    )
+    api.ninja(
+        "install",
+        ["install"],
+        build_dir=build_dir,
+    )
 
 
 @contextlib.contextmanager
@@ -193,17 +194,18 @@ def build_libxml2(
             "-DLIBXML2_WITH_ZLIB=OFF",
         ],
     )
-    with api.context(cwd=build_dir):
-        api.ninja(
-            "build",
-            [f"-j{int(ninja_jobs)}"],
-        )
-        api.ninja(
-            "install",
-            ["install"],
-        )
+    api.ninja(
+        "build",
+        [f"-j{int(ninja_jobs)}"],
+        build_dir=build_dir,
+    )
+    api.ninja(
+        "install",
+        ["install"],
+        build_dir=build_dir,
+    )
 
-    return (destdir.join("lib", "cmake", "libxml2-2.9.10"), libxml2_dir)
+    return destdir.join("lib", "cmake", "libxml2-2.9.10"), libxml2_dir
 
 
 def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
@@ -228,17 +230,18 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
         ]
         + [option.format(**arguments) for option in options],
     )
-    with api.context(cwd=build_dir):
+    api.ninja(
+        "build",
+        [f"-j{int(ninja_jobs)}"],
+        build_dir=build_dir,
+    )
+    with api.context(env={"DESTDIR": destdir}):
         api.ninja(
-            "build",
-            [f"-j{int(ninja_jobs)}"],
+            "install",
+            ["install"],
+            build_dir=build_dir,
         )
-        with api.context(env={"DESTDIR": destdir}):
-            api.ninja(
-                "install",
-                ["install"],
-            )
-        return destdir.join("lib", "cmake", "OpenSSL")
+    return destdir.join("lib", "cmake", "OpenSSL")
 
 
 def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
@@ -260,16 +263,17 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             "-DCURL_USE_OPENSSL=ON",
         ],
     )
-    with api.context(cwd=build_dir):
+    api.ninja(
+        "build",
+        [f"-j{int(ninja_jobs)}"],
+        build_dir=build_dir,
+    )
+    with api.context(env={"DESTDIR": destdir}):
         api.ninja(
-            "build",
-            [f"-j{int(ninja_jobs)}"],
+            "install",
+            ["install"],
+            build_dir=build_dir,
         )
-        with api.context(env={"DESTDIR": destdir}):
-            api.ninja(
-                "install",
-                ["install"],
-            )
     return destdir.join("lib", "cmake", "CURL")
 
 
@@ -289,16 +293,17 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         ]
         + [option.format(**arguments) for option in options],
     )
-    with api.context(cwd=build_dir):
+    api.ninja(
+        "build",
+        [f"-j{int(ninja_jobs)}"],
+        build_dir=build_dir,
+    )
+    with api.context(env={"DESTDIR": destdir}):
         api.ninja(
-            "build",
-            [f"-j{int(ninja_jobs)}"],
+            "install",
+            ["install"],
+            build_dir=build_dir,
         )
-        with api.context(env={"DESTDIR": destdir}):
-            api.ninja(
-                "install",
-                ["install"],
-            )
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
@@ -954,7 +959,7 @@ def RunSteps(
             api.file.ensure_directory(
                 "create libxml2_install_dir", libxml2_install_dir_target
             )
-            (libxml2_cmake_dir_target, libxml2_dir_target) = build_libxml2(
+            libxml2_cmake_dir_target, libxml2_dir_target = build_libxml2(
                 api,
                 options
                 + platform_options_target
@@ -981,7 +986,7 @@ def RunSteps(
                 api.file.ensure_directory(
                     "create libxml2_install_dir for host", libxml2_install_dir_host
                 )
-                (libxml2_cmake_dir_host, _) = build_libxml2(
+                libxml2_cmake_dir_host, _ = build_libxml2(
                     api,
                     options
                     + platform_options
@@ -1257,10 +1262,7 @@ def RunSteps(
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
         }
 
-        with api.step.nest("clang"), api.context(
-            cwd=build_dir,
-            env=env,
-        ):
+        with api.step.nest("clang"), api.context(env=env):
             api.cmake(
                 step_name="configure",
                 src_dir=llvm_dir.join("llvm"),
@@ -1291,6 +1293,7 @@ def RunSteps(
                         f"-j{int(ninja_jobs)}",
                         "{stage2_}distribution".format(**arguments),
                     ],
+                    build_dir=build_dir,
                 )
             except api.step.StepFailure:
                 upload_crash_reproducer(
@@ -1316,6 +1319,7 @@ def RunSteps(
                     [
                         "{stage2_}install-distribution".format(**arguments),
                     ],
+                    build_dir=build_dir,
                 )
 
             # Upload toolchain to CAS before running clang tests.
@@ -1357,6 +1361,7 @@ def RunSteps(
                             ("{stage2_}check-" + project).format(**arguments)
                             for project in projects
                         ],
+                        build_dir=build_dir,
                     )
 
     if props.upload_package and clang_version:

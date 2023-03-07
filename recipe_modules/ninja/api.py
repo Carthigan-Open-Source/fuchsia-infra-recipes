@@ -18,15 +18,26 @@ class NinjaApi(recipe_api.RecipeApi):
     """
 
     def __call__(
-        self, step_name, ninja_args, ninja_status=DEFAULT_NINJA_STATUS, **kwargs
+        self,
+        step_name,
+        ninja_args,
+        build_dir=None,
+        ninja_status=DEFAULT_NINJA_STATUS,
+        **kwargs,
     ):
         step_test_data = lambda: self.m.raw_io.test_api.output_text(
             "[1/1](1) CXX a.o\nerror info\n"
         )
+        cmd = [
+            self.path,
+        ]
+        if build_dir:
+            cmd += ["-C", build_dir]
+        cmd += ninja_args
         with self.m.context(env={"NINJA_STATUS": ninja_status}):
             return self.m.step(
                 step_name,
-                [self.path] + ninja_args,
+                cmd,
                 step_test_data=step_test_data,
                 **kwargs,
             )

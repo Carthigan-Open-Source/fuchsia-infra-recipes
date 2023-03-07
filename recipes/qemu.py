@@ -233,6 +233,7 @@ def configure(
 
 
 def cmake(api, cipd_dir, src_dir, platform, options=None, step_name="cmake"):
+    # TODO(atyfto): Migrate to cmake module.
     options = options or []
     options.extend(
         [
@@ -346,9 +347,9 @@ def build_sdl(
                 "-DGCC_ATOMICS=ON",
             ],
         )
-        api.ninja("build", [])
-        with api.context(env={"DESTDIR": pkg_dir}):
-            api.ninja("install", ["install"])
+    api.ninja("build", [], build_dir=build_dir)
+    with api.context(env={"DESTDIR": pkg_dir}):
+        api.ninja("install", ["install"], build_dir=build_dir)
 
 
 def build_libffi(api, cipd_dir, pkg_dir, platform, host):

@@ -5,11 +5,12 @@
 DEPS = [
     "fuchsia/ninja",
     "fuchsia/status_check",
+    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-    api.ninja("run ninja", [])
+    api.ninja("run ninja", [], build_dir=api.path["start_dir"].join("out"))
 
 
 def GenTests(api):

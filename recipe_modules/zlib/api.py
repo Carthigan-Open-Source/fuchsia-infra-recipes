@@ -42,15 +42,19 @@ class ZlibApi(recipe_api.RecipeApi):
             ],
         )
 
-        with self.m.context(cwd=build_dir):
-            self.m.ninja(
-                "build",
-                [f"-j{ninja_jobs or self.m.platform.cpu_count}"],
-            )
+        self.m.ninja(
+            "build",
+            [f"-j{ninja_jobs or self.m.platform.cpu_count}"],
+            build_dir=build_dir,
+        )
 
-            install_dir = self.m.path.mkdtemp(prefix="zlib_install")
-            with self.m.context(env={"DESTDIR": install_dir}):
-                self.m.ninja("install", ["install"])
+        install_dir = self.m.path.mkdtemp(prefix="zlib_install")
+        with self.m.context(env={"DESTDIR": install_dir}):
+            self.m.ninja(
+                "install",
+                ["install"],
+                build_dir=build_dir,
+            )
 
         return install_dir
 
