@@ -107,9 +107,9 @@ def RunSteps(
         )
 
         final_results = [
-            task.get_all_attempts()[-1].test_results
+            task.attempts[-1].test_results
             for task in testing_tasks
-            if task.get_all_attempts()[-1].test_results
+            if task.attempts[-1].test_results
         ] + skipped_shard_results
         for test_results in final_results:
             test_results.upload_results(

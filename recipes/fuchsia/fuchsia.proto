@@ -13,6 +13,9 @@ import "recipes/fuchsia/fuchsia/spec.proto";
 message InputProperties {
   // The buildbucket ID of the child build. If set, will use this build instead
   // of launching a new one.
+  //
+  // This is not used in production but is useful for re-running tests from a
+  // previous build's build (see scripts/led_edit_to_reuse_subbuild.py).
   string child_build_id = 1;
 
   // Enable perfcompare mode: Compare performance between the "without CL" and

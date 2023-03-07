@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
-import gc
 import itertools
 from urllib.parse import urlparse
 
@@ -75,15 +74,9 @@ class Attempt:
 class TaskTracker:
     """TaskTracker tracks state about attempts to run a task.
 
-    This has two modes:
-
-     * Run the task until we get run_count successes.  Usually run_count is
-       1, for running regular tests, but run_count may be >1 when gathering
-       results of performance tests.
-
-     * Run the task repeatedly (regardless of whether it passes or fails),
-       until a deadline occurs.  This is used for gathering data on test
-       flakiness.
+    TaskTracker runs the task until we get run_count successes. Usually
+    run_count is 1, for running regular tests, but run_count may be >1 when
+    gathering results of performance tests.
     """
 
     # States returned by _get_state()
@@ -92,19 +85,15 @@ class TaskTracker:
     _OVERALL_SUCCESS = "overall_success"
     _OVERALL_FAILURE = "overall_failure"
 
-    def __init__(self, api, task, launch_deadline_time, run_count):
+    def __init__(self, api, task, run_count):
         """
         Args:
           api: recipe_api.RecipeApiPlain object.
           task: Task object.
-          launch_deadline_time: float or int. If set, will keep launching until
-            this time, ignoring max_attempts and run_count.
           run_count: number of successful runs we want to get for the task.
         """
         self._api = api
         self._task = task
-        self._launch_deadline_time = launch_deadline_time
-        self._current_time = 0
         self._attempts = []
         self._in_progress_attempts = []
         self._successes_required = run_count
@@ -120,25 +109,15 @@ class TaskTracker:
     def abort_early_if_failed(self):
         return self._task.abort_early_if_failed
 
-    def set_current_time(self, current_time):
-        self._current_time = current_time
-
     # Returns a pair (state, number_to_launch), where number_to_launch
     # is the number of new task attempts to be launched.
     def _get_state(self):
         if len(self._in_progress_attempts) != 0:
             return self._IN_PROGRESS, 0
 
-        if self._launch_deadline_time:
-            if self._current_time < self._launch_deadline_time:
-                return self._LAUNCH_MORE, 1
-            if self._successes_got >= 1:
-                return self._OVERALL_SUCCESS, 0
-            return self._OVERALL_FAILURE, 0  # pragma: nocover
-
         if self._successes_got >= self._successes_required:
             return self._OVERALL_SUCCESS, 0
-        # We treat the max_attempts parameter as a multipler, basically
+        # We treat the max_attempts parameter as a multiplier, basically
         # "max attempts per successful run needed", so that the same
         # max_attempts value can be used for both perfcompare and regular
         # builders.
@@ -171,10 +150,9 @@ class TaskTracker:
         assert state == self._LAUNCH_MORE, state
         assert number_to_launch > 0
 
-        # Don't increase the priority:
-        #  * if we are retrying until a deadline, or
-        #  * if we need multiple successful runs (used for perfcompare mode).
-        if self._launch_deadline_time or self._successes_required > 1:
+        # Don't increase the priority if we need multiple successful runs (used
+        # for perfcompare mode).
+        if self._successes_required > 1:
             priority_boost_amount = 0
         else:
             # Boost the priority by the number of previous attempts.  This means
@@ -199,19 +177,8 @@ class TaskTracker:
                 presentation.links["Swarming task"] = attempt.task_ui_link
         return task_ids
 
-    def get_successful_attempts(self):
-        return [attempt for attempt in self._attempts if attempt.success]
-
-    def get_failed_attempts(self):
-        attempts = []
-        if not self.in_progress:
-            attempts = [attempt for attempt in self._attempts if not attempt.success]
-        return attempts
-
-    def get_in_progress_attempts(self):
-        return self._in_progress_attempts[:]
-
-    def get_all_attempts(self):
+    @property
+    def attempts(self):  # pragma: no cover
         return self._attempts[:]
 
     @property
@@ -441,10 +408,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     DEFAULT_MAX_ATTEMPTS = DEFAULT_MAX_ATTEMPTS
 
-    def __init__(self, module_props, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._task_ids_seen = set()
-        self._aggressive_gc = module_props.get("aggressive_gc", False)
 
     def run_and_present_tasks(self, tasks, **kwargs):
         tasks = self.run_tasks(tasks, **kwargs)
@@ -464,16 +430,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         }
 
     def _get_tasks_to_launch(self, tasks):
-        # The test version of self.m.time.time() advances the fake time
-        # every time it is called, which is somewhat unhelpful because it
-        # would make the test outcomes very dependent on implementation
-        # details of how often the time is sampled.  To avoid that, we
-        # explicitly sample the time once and pass the value in to the
-        # TaskTracker instances.
-        current_time = self.m.time.time()
-        for task in tasks:
-            task.set_current_time(current_time)
-
         if any(task.failed_after_max_attempts() for task in tasks):
             # The build has failed overall, so disable launching any
             # further task attempts.
@@ -537,7 +493,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         # Wait on tasks that are in-progress.
         tasks_by_id = {}
         for task in tasks:
-            for attempt in task.get_in_progress_attempts():
+            for attempt in task._in_progress_attempts:
                 assert attempt.task_id not in tasks_by_id
                 tasks_by_id[attempt.task_id] = (task, attempt)
         results = []
@@ -597,7 +553,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         # Do minimal presentation of all in-progress Attempts.
         links = []
         for task in tasks:
-            for attempt in task.get_in_progress_attempts():
+            for attempt in task._in_progress_attempts:
                 name = f"{task.name} ({attempt.name})"
                 links.append((name, attempt.task_ui_link))
         if links:
@@ -636,7 +592,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         self,
         tasks,
         max_attempts=0,
-        launch_deadline_time=None,
         collect_output_dir=None,
         run_count=1,
     ):
@@ -646,7 +601,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
           tasks (seq[Task]): tasks to execute
           max_attempts (int): maximum number of attempts per task (0 means
             DEFAULT_MAX_ATTEMPTS)
-          launch_deadline_time: see TaskTracker constructor.
           collect_output_dir (Path or None): output directory to pass to
             api.swarming.collect()
         """
@@ -657,9 +611,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             if not task.max_attempts:
                 task.max_attempts = max_attempts
 
-        tasks = [
-            TaskTracker(self.m, task, launch_deadline_time, run_count) for task in tasks
-        ]
+        tasks = [TaskTracker(self.m, task, run_count) for task in tasks]
 
         with self.m.step.nest("launch/collect"), self.m.context(infra_steps=True):
             for i in itertools.count(0):
@@ -670,8 +622,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                         summary_presentation=presentation,
                     ):
                         break
-                    if self._aggressive_gc:
-                        gc.collect()
 
         return tasks
 

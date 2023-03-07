@@ -321,12 +321,12 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     )
     successful_results = all_results[:]
     for task in testing_tasks:
-        for attempt in task.get_all_attempts():
+        for attempt in task.attempts:
             if attempt.test_results:
                 all_results.append(attempt.test_results)
-        for attempt in task.get_successful_attempts():
-            assert attempt.test_results
-            successful_results.append(attempt.test_results)
+            if attempt.success:
+                assert attempt.test_results
+                successful_results.append(attempt.test_results)
 
     # Upload test results
     if spec.test.upload_results:

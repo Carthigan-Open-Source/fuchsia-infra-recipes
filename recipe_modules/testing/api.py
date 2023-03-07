@@ -177,7 +177,7 @@ class FuchsiaTestResults:
                 else:
                     self._fail_name_to_tests[test["name"]].append(test)
 
-    def present_tests(self, show_failures_in_red, show_passed):
+    def present_tests(self, show_failures_in_red):
         def show_failed_tests(tests):
             for test in tests:
                 if test["result"] == self._TEST_RESULT_TIMEOUT:
@@ -214,10 +214,9 @@ class FuchsiaTestResults:
             passed_tests_step.presentation.step_summary_text = pluralize(
                 "passed test", self.passed_tests
             )
-            if show_passed:
-                passed_tests_step.presentation.step_text = self._passed_tests_text(
-                    self.passed_tests
-                )
+            passed_tests_step.presentation.step_text = self._passed_tests_text(
+                self.passed_tests
+            )
 
     def _passed_tests_text(self, tests):
         """Format test names for presentation in Milo.
@@ -686,9 +685,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 for name, path in test_results.summary.get("outputs", {}).items():
                     presentation.logs[name] = test_results.get_output(path).split("\n")
 
-                test_results.present_tests(
-                    show_failures_in_red=show_failures_in_red, show_passed=True
-                )
+                test_results.present_tests(show_failures_in_red=show_failures_in_red)
 
 
 class FuchsiaTestApi(recipe_api.RecipeApi):
@@ -796,8 +793,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             self.m.step.empty("no tests to run")
             return []
 
-        launch_deadline_time = None
-
         tasks = []
         for task_request in orchestration_inputs.task_requests:
             tasks.append(
@@ -816,7 +811,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             tasks=tasks,
             collect_output_dir=self.m.path.mkdtemp("swarming"),
             max_attempts=max_attempts,
-            launch_deadline_time=launch_deadline_time,
             run_count=runs_per_shard,
         )
 
@@ -832,7 +826,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             if task.failed:
                 failed_tasks.append(task.name)
                 # Report the test failures from the last failed attempt.
-                attempt = task.get_failed_attempts()[-1]
+                attempt = [a for a in task.attempts if not a.success][-1]
                 if attempt.test_results:
                     failed_tests.extend(
                         t["name"] for t in attempt.test_results.failed_tests

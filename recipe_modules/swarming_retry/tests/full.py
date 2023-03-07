@@ -16,7 +16,6 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/step",
     "recipe_engine/swarming",
-    "recipe_engine/time",
 ]
 
 PROPERTIES = {
@@ -42,11 +41,6 @@ PROPERTIES = {
         default=None,
         help="Override the overall max attempts by setting on "
         "Task.max_attempts. Only set on last task.",
-    ),
-    "launch_deadline_time": Property(
-        kind=float,
-        default=None,
-        help="Passed through to swarming_retry.Task.__init__().",
     ),
     "abort_early": Property(
         kind=bool,
@@ -150,7 +144,6 @@ def RunSteps(
     task_type,
     max_attempts,
     last_task_max_attempts,
-    launch_deadline_time,
     run_count,
     abort_early,
 ):
@@ -191,24 +184,9 @@ def RunSteps(
     if last_task_max_attempts:
         tasks[-1].max_attempts = last_task_max_attempts
 
-    if launch_deadline_time:
-        # Avoid using run_and_present_tasks() when testing
-        # launch_deadline_time.  Although it works, its present_tasks()
-        # step will misleadingly present tasks as flakes if there are
-        # multiple runs, even if they are all successful.
-        assert run_count == 1, run_count
-        tasks = api.swarming_retry.run_tasks(
-            tasks, launch_deadline_time=launch_deadline_time
-        )
-        for task in tasks:
-            # Call these methods to satisfy code coverage checks.
-            assert isinstance(task.get_all_attempts(), list)
-            assert isinstance(task.get_successful_attempts(), list)
-            assert isinstance(task.get_failed_attempts(), list)
-    else:
-        api.swarming_retry.run_and_present_tasks(
-            tasks, max_attempts=max_attempts, run_count=run_count
-        )
+    api.swarming_retry.run_and_present_tasks(
+        tasks, max_attempts=max_attempts, run_count=run_count
+    )
 
 
 def GenTests(api):  # pylint: disable=invalid-name
@@ -223,9 +201,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("full_test", status="failure")
-        + api.properties(
-            **{"full": True, "$fuchsia/swarming_retry": {"aggressive_gc": True}}
-        )
+        + api.properties(full=True)
         + test_api.collect_data(
             [
                 test_api.passed_task("pass", 100),
@@ -325,29 +301,6 @@ def GenTests(api):  # pylint: disable=invalid-name
         + test_api.collect_data([test_api.passed_task("task", 102)], iteration=2)
         + test_api.collect_data([test_api.passed_task("task", 103)], iteration=3)
         + test_api.collect_data([test_api.passed_task("task", 104)], iteration=4)
-    )
-
-    # Test the launch_deadline_time parameter, used for implementing
-    # rerun_budget_secs for the rerun builders.  Test that the task gets
-    # run multiple times (more than the default max_attempts) even when it
-    # passes.
-    #
-    # The test version of api.time.time() advances the clock by the amount
-    # set by api.time.step() on every call, which is not very helpful
-    # because it makes the test quite dependent on how often the
-    # software-under-test calls api.time.time().  We pick the values so
-    # that the task gets run 3 times.
-    yield (
-        api.status_check.test("launch_deadline_time")
-        + api.properties(full=False, task_type="triggered", launch_deadline_time=103.4)
-        + api.time.seed(100.0)
-        + api.time.step(0.5)
-        + api.swarming_retry.trigger_data("task", 1, iteration=0)
-        + test_api.collect_data([test_api.passed_task("task", 1)], iteration=0)
-        + api.swarming_retry.trigger_data("task", 2, iteration=1)
-        + test_api.collect_data([test_api.passed_task("task", 2)], iteration=1)
-        + api.swarming_retry.trigger_data("task", 3, iteration=2, attempt=2)
-        + test_api.collect_data([test_api.passed_task("task", 3)], iteration=2)
     )
 
     # Test case where we want to get multiple successful runs of the same
