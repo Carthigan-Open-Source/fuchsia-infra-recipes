@@ -84,7 +84,8 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/out"
+      "[START_DIR]/out",
+      "-j8"
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) "

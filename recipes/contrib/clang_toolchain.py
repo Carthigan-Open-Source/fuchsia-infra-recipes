@@ -96,8 +96,9 @@ def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     )
     api.ninja(
         "build",
-        [f"-j{int(ninja_jobs)}"],
+        [],
         build_dir=build_dir,
+        ninja_jobs=ninja_jobs,
     )
     api.ninja(
         "install",
@@ -194,8 +195,9 @@ def build_libxml2(
     )
     api.ninja(
         "build",
-        [f"-j{int(ninja_jobs)}"],
+        [],
         build_dir=build_dir,
+        ninja_jobs=ninja_jobs,
     )
     api.ninja(
         "install",
@@ -228,8 +230,9 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
     )
     api.ninja(
         "build",
-        [f"-j{int(ninja_jobs)}"],
+        [],
         build_dir=build_dir,
+        ninja_jobs=ninja_jobs,
     )
     with api.context(env={"DESTDIR": destdir}):
         api.ninja(
@@ -259,8 +262,9 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     )
     api.ninja(
         "build",
-        [f"-j{int(ninja_jobs)}"],
+        [],
         build_dir=build_dir,
+        ninja_jobs=ninja_jobs,
     )
     with api.context(env={"DESTDIR": destdir}):
         api.ninja(
@@ -287,8 +291,9 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     )
     api.ninja(
         "build",
-        [f"-j{int(ninja_jobs)}"],
+        [],
         build_dir=build_dir,
+        ninja_jobs=ninja_jobs,
     )
     with api.context(env={"DESTDIR": destdir}):
         api.ninja(

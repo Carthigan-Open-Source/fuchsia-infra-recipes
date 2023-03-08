@@ -44,8 +44,9 @@ class ZlibApi(recipe_api.RecipeApi):
 
         self.m.ninja(
             "build",
-            [f"-j{ninja_jobs or self.m.platform.cpu_count}"],
+            [],
             build_dir=build_dir,
+            ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
         )
 
         install_dir = self.m.path.mkdtemp(prefix="zlib_install")

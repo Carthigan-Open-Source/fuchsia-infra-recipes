@@ -22,6 +22,7 @@ class NinjaApi(recipe_api.RecipeApi):
         step_name,
         ninja_args,
         build_dir=None,
+        ninja_jobs=None,
         ninja_status=DEFAULT_NINJA_STATUS,
         **kwargs,
     ):
@@ -33,6 +34,10 @@ class NinjaApi(recipe_api.RecipeApi):
         ]
         if build_dir:
             cmd += ["-C", build_dir]
+        # TODO(atyfto): Consider creating separate helper functions for build,
+        # test, and install.
+        if ninja_jobs:
+            cmd += [f"-j{ninja_jobs}"]
         cmd += ninja_args
         with self.m.context(env={"NINJA_STATUS": ninja_status}):
             return self.m.step(
