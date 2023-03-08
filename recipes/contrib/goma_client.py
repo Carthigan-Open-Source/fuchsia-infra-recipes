@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/macos_sdk",
     "fuchsia/python3",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -67,12 +68,16 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
             revision = gitiles_commit.id
         else:
             revision = "main"
-
+    # TODO(fxbug.dev/122848): Workaround for using obsolete xcode.
+    # Remove it once we have updated xcode.
+    env = {}
+    if api.platform.is_mac:
+        env = {"FORCE_MAC_TOOLCHAIN": True}
     # Fetch gclient.
-    with api.step.nest("fetch gclient"), api.context(infra_steps=True):
+    with api.step.nest("fetch gclient"), api.context(infra_steps=True, env=env):
         depot_tools_path, _ = api.git_checkout(DEPOT_TOOLS_GIT)
     # Fetch goma-client
-    with api.step.nest("fetch goma-client"):
+    with api.step.nest("fetch goma-client"), api.context(env=env):
         goma_client_path = api.path["start_dir"].join("goma")
         goma_src_path = goma_client_path.join("client")
         api.file.ensure_directory("makedirs goma", goma_client_path)
@@ -106,7 +111,7 @@ def RunSteps(api, repository, revision, skip_test, dry_run):
                     ["gclient", "sync", "-v", "--output-json", api.json.output()],
                 )
 
-    with api.step.nest("build goma-client"):
+    with api.macos_sdk(), api.step.nest("build goma-client"), api.context(env=env):
         gn_path = api.cipd.ensure_tool(GN_CIPD_PACKAGE, GN_CIPD_VERSION)
         ninja_path = api.cipd.ensure_tool(NINJA_CIPD_PACKAGE, NINJA_CIPD_VERSION)
 
@@ -210,4 +215,5 @@ def GenTests(api):
         "default", git_repo="https://chromium.googlesource.com/infra/goma/client"
     )
     yield api.buildbucket_util.test("dry_run") + api.properties(dry_run=True)
+    yield api.buildbucket_util.test("mac_x64") + api.platform.name("mac")
     yield api.buildbucket_util.test("with_buildset", repo="example", revision="a" * 40)
