@@ -188,6 +188,7 @@ def run_external_tests(
     bucket,
     sdk_gcs_prefix,
     gcs_archive_path,
+    product_bundles_path,
     package_overrides,
     sdk_override_configs,
     external_testing,
@@ -204,6 +205,8 @@ def run_external_tests(
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": gcs_archive_path,
         }
+        if product_bundles_path is not None:
+            gclient_variables["product_bundles_path"] = product_bundles_path
     else:
         # TODO(fxb/103903): Clean this up once we have figured out what we
         # want to do with the other LSC pipelines based on gclient.
@@ -375,6 +378,7 @@ def RunSteps(api, props):
 
     package_overrides = {}
 
+    product_bundles_path = None
     if image_builds:
         with api.step.nest("collect image subbuilds"):
             image_builds = api.subbuild.collect(
@@ -411,10 +415,11 @@ def RunSteps(api, props):
             gcs_bucket=artifact_gcs_buckets[0],
             out_dir=bundle_dir,
         )
+        product_bundles_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
         api.gsutil.upload(
             bucket=props.gcs_bucket,
             src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
-            dst=f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}",
+            dst=product_bundles_path,
             name=f"upload {PRODUCT_BUNDLES_JSON}",
             # Publicly available.
             unauthenticated_url=True,
@@ -534,6 +539,7 @@ def RunSteps(api, props):
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
                 gcs_archive_path=gcs_archive_path,
+                product_bundles_path=product_bundles_path,
                 package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
@@ -962,14 +968,17 @@ def GenTests(api):
             ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 use_gclient_variables=True,
+                use_package_overrides=False,
             ),
             external_testing=api.presubmit_util.Options(
                 timeout_secs=7200,
                 tryjobs=["chromium/try/fuchsia_x64"],
                 trigger_tryjobs=True,
             ),
+            companion_images=companion_images,
         )
         + ci_subbuilds
+        + ci_image_builds
         + api.presubmit_util.trigger_tryjobs(
             "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
         )
