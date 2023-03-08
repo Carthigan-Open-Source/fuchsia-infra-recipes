@@ -27,7 +27,6 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     repo = props.repository or "https://fuchsia.googlesource.com/third_party/bloaty"
-    api.goma.ensure()
     target_platform = props.platform or api.cipd_util.platform_name
 
     checkout_root, revision = api.git_checkout(repo, rebase_merges=True)
@@ -52,7 +51,7 @@ def RunSteps(api, props):
             pkgs.add_package(f"fuchsia/sysroot/{target_platform}", "latest", "sysroot")
         api.cipd.ensure(cipd_dir, pkgs)
 
-    with api.goma.build_with_goma():
+    with api.goma():
         env = {"RUSTC": cipd_dir.join("bin", "rustc")}
         with api.macos_sdk(), api.context(cwd=build_dir, env=env):
             cmake(api, cipd_dir, checkout_root, target_platform)

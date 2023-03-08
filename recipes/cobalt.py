@@ -18,7 +18,6 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    api.goma.ensure()
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -27,7 +26,7 @@ def RunSteps(api, props):
     # Start the cobalt build process.
     with api.context(cwd=checkout.root_dir.join("cobalt")):
         api.step("setup", ["./cobaltb.py", "setup"])
-        with api.goma.build_with_goma():
+        with api.goma():
             api.step(
                 "build", ["./cobaltb.py", "build", "--goma_dir", api.goma.goma_dir]
             )

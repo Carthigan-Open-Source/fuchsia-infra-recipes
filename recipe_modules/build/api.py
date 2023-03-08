@@ -859,7 +859,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """
         if gn_results.fint_set_artifacts.use_goma:
             self.m.goma.set_path(self.m.path.dirname(gn_results.tool("goma_ctl")))
-            goma_context = self.m.goma.build_with_goma()
+            goma_context = self.m.goma()
         else:
             goma_context = contextlib.nullcontext()
 

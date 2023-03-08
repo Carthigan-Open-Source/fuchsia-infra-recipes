@@ -15,7 +15,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/goma",
     "fuchsia/jiri",
     "fuchsia/sso",
     "recipe_engine/buildbucket",
@@ -30,8 +29,6 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    api.goma.ensure()
-
     # Check out the project from the specified manifest.
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest, remote=props.remote

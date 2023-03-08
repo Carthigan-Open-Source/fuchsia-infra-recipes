@@ -48,8 +48,7 @@ def RunSteps(api, props):
         and not props.local
     )
     if use_goma:
-        api.goma.ensure()
-        goma_context = api.goma.build_with_goma()
+        goma_context = api.goma()
     else:
         goma_context = contextlib.nullcontext()
 

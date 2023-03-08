@@ -111,9 +111,8 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
             absolute_path_policy=api.rbe.AbsolutePathPolicy.ALLOW
         )
     elif use_goma:
-        api.goma.ensure()
         ninja_jobs = api.goma.jobs
-        remote_build_context = api.goma.build_with_goma()
+        remote_build_context = api.goma()
     else:
         ninja_jobs = api.platform.cpu_count
         remote_build_context = contextlib.nullcontext()

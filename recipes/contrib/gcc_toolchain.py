@@ -59,9 +59,8 @@ def RunSteps(api, props):
     # TODO(mcgrathr): temporarily disable goma while working on some bugs
     use_goma = False
     if use_goma:  # pragma: no cover
-        api.goma.ensure()
         compile_jobs = api.goma.jobs
-        goma_context = api.goma.build_with_goma()
+        goma_context = api.goma()
     else:
         compile_jobs = api.platform.cpu_count
         goma_context = contextlib.nullcontext()

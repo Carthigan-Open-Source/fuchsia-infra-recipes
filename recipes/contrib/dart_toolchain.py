@@ -54,8 +54,6 @@ GN_CIPD_CPU_MAP = {
 
 
 def RunSteps(api, repository, revision, host_cpu, host_os):
-    api.goma.ensure()
-
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project:
         repository = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
@@ -129,7 +127,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             "xcodebuild" if api.platform.is_mac else "out", "Release" + cpu.upper()
         )
 
-    with api.macos_sdk(), api.goma.build_with_goma(), api.context(cwd=sdk_dir):
+    with api.macos_sdk(), api.goma(), api.context(cwd=sdk_dir):
         # TODO(mcgrathr): Move this logic into a host_build recipe module shared
         # with gcc_toolchain.py and others.
         if host_os == "linux":

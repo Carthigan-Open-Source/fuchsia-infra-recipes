@@ -35,7 +35,6 @@ RECIPE_SALT = "1"
 
 
 def RunSteps(api, props):
-    api.goma.ensure()
     checkout_dir, revision = api.git_checkout(
         props.remote,
         fallback_ref=props.ref or "refs/heads/master",
