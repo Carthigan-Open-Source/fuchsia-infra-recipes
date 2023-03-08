@@ -371,7 +371,7 @@ def make_runtimes_spec(clang_version):
             {
                 "target": ["riscv64-unknown-fuchsia", "riscv64-fuchsia"],
                 "cflags": [],
-                "ldflags": [],
+                "ldflags": mode_ldflags,
                 "runtime": [],
             }
         )
