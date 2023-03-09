@@ -280,8 +280,8 @@ def generate_runtimes_spec(args):
     ```
     """
     runtimes = []
-    for arch in FUCHSIA_RUNTIME_ARCHES:
-        for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
+    for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
+        for arch in FUCHSIA_RUNTIME_ARCHES:
             runtime = []
             if dynlink_flags:
                 for lib in ["libstd", "libtest"]:
@@ -300,6 +300,13 @@ def generate_runtimes_spec(args):
                     "runtime": runtime,
                 }
             )
+        runtimes.append(
+            {
+                "target": ["riscv64gc-unknown-fuchsia", "riscv64-unknown-fuchsia"],
+                "rustflags": dynlink_flags,
+                "runtime": [],
+            }
+        )
     print(json.dumps(runtimes))
 
 
