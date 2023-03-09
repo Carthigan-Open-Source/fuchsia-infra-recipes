@@ -49,8 +49,8 @@ message InputProperties {
   string artifact_gcs_bucket = 11;
 
   // Mapping from platform name to list of builders to trigger (Format: '<project>/<trigger name>').
-  google.protobuf.Struct builders = 12;
+  map<string, google.protobuf.ListValue> builders = 12;
 
   // Mapping from platform name to list of builders to trigger that build tip of tree Fuchsia.
-  google.protobuf.Struct tot_builders = 13;
+  map<string, google.protobuf.ListValue> tot_builders = 13;
 }

@@ -16,5 +16,5 @@ message InputProperties {
   string remote = 2;
 
   // Mapping from target arch to fint parameter file path.
-  google.protobuf.Struct fint_params_paths = 3;
+  map<string, string> fint_params_paths = 3;
 }

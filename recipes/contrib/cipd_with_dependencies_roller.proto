@@ -13,8 +13,14 @@ message InputProperties {
   // Jiri remote manifest project.
   string project = 1;
 
-  // A list of dictionaries with project, manifest and remote key.
-  repeated google.protobuf.Struct manifests = 2;
+  message Manifest {
+    string manifest = 1;
+    string remote = 2;
+    string project = 3;
+  }
+
+  // A list of Jiri manifests to import.
+  repeated Manifest manifests = 2;
 
   // Path to the manifest to edit relative to $project.
   string import_in = 3;

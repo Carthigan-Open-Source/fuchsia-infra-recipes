@@ -57,11 +57,11 @@ def RunSteps(api, props):  # pylint: disable=inconsistent-return-statements
                 )
 
         api.jiri.init(use_lock_file=True)
-        for manifest_config in props.manifests:
+        for manifest in props.manifests:
             api.jiri.import_manifest(
-                manifest=manifest_config["manifest"],
-                remote=manifest_config["remote"],
-                name=manifest_config["project"],
+                manifest=manifest.manifest,
+                remote=manifest.remote,
+                name=manifest.project,
             )
         api.jiri.update(run_hooks=False)
         with api.context(cwd=api.path["start_dir"]):
