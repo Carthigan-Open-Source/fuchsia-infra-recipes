@@ -7537,6 +7537,7 @@
       "{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|arm64|build|gn gen?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|arm64|build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|arm64|build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -9596,6 +9597,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"ninja\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|arm64|build|ninja?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|arm64|build|ninja?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -10200,6 +10202,7 @@
       "{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|x64|build|gn gen?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|x64|build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|x64|build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -11539,6 +11542,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"ninja\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|x64|build|ninja?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/corpus|x64|build|ninja?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -14301,6 +14305,7 @@
       "{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|arm64|build|gn gen?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|arm64|build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|arm64|build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -15640,6 +15645,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"ninja\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|arm64|build|ninja?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|arm64|build|ninja?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -16113,6 +16119,7 @@
       "{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|x64|build|gn gen?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|x64|build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|x64|build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -17452,6 +17459,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"ninja\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|x64|build|ninja?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/evaluate|fuchsia|x64|build|ninja?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"

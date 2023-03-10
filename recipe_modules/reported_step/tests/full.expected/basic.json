@@ -31,6 +31,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"echo_test_id\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/echo?log=test\\\" target=\\\"_blank\\\">test</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/echo?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "proj:realm"
@@ -73,6 +74,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"raising_step_id\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/raising step?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "proj:realm"
@@ -121,6 +123,7 @@
       "list_artifact",
       "this\nis\na\nlist\nartifact"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "proj:realm"
@@ -163,6 +166,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\"testId\": \"changing_test_status\", \"expected\": false, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/changing test status step?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"FAIL\"}"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "proj:realm"

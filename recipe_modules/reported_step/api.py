@@ -127,6 +127,7 @@ class PreparedStep:
             self._api.step(
                 step_name,
                 self._api.resultdb.wrap(cmd),
+                infra_step=True,
             )
 
     def _logs_to_links(self):

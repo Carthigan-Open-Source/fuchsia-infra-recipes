@@ -669,6 +669,7 @@
       "failure summary",
       "gen failed"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
