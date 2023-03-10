@@ -27,6 +27,9 @@ message InputProperties {
   // Path to script which generates configurations.
   string config_generator_path = 6;
 
+  // Path to script that generates presubmit for a milestone branch.
+  string branch_presubmit_script_path = 7;
+
   // Prefix for branches e.g. "f" which precedes the milestone number.
-  string branch_prefix = 7;
+  string branch_prefix = 8;
 }

@@ -84,6 +84,15 @@ def RunSteps(api, props):
                 project_path.join(props.milestone_branches_path),
                 configured_branches + [current_milestone_branch],
             )
+            # If presubmit is already set up for this branch, the script will
+            # print a message and exit (0).
+            api.step(
+                "add presubmit configs for the current milestone branch",
+                [
+                    project_path.join(props.branch_presubmit_script_path),
+                    current_milestone_branch,
+                ],
+            )
             api.step(
                 "generate configs",
                 [project_path.join(props.config_generator_path)],
@@ -105,6 +114,7 @@ def GenTests(api):
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/integration",
         branch_prefix="f",
+        branch_presubmit_script_path="config/setup_branch_cq.sh",
         milestone_branches_path="config/milestone_branches.json",
         config_generator_path="config/generator.sh",
         roll_options=api.auto_roller.Options(

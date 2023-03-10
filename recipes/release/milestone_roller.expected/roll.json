@@ -445,6 +445,13 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/integration/config/setup_branch_cq.sh",
+      "f2"
+    ],
+    "name": "add presubmit configs for the current milestone branch"
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/integration/config/generator.sh"
     ],
     "name": "generate configs"
