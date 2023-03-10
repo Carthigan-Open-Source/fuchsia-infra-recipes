@@ -78,7 +78,7 @@ def RunSteps(api, props):
 
     with api.step.nest(props.cipd_pkg_name):
         if api.buildbucket_util.is_tryjob:
-            api.cas_util.upload(output_dir, step_name="isolate prebuilts")
+            api.cas_util.upload(output_dir, step_name="upload prebuilts to CAS")
         else:
             api.cipd_util.upload_package(
                 pkg_name=props.cipd_pkg_name,

@@ -250,7 +250,7 @@ class _TestOrchestrationInputs:
         Returns:
           (str) CAS digest.
         """
-        with self._api.step.nest("isolate test orchestration inputs"):
+        with self._api.step.nest("upload test orchestration inputs"):
             root = self._construct_file_tree()
             digest = self._api.cas_util.upload(root)
             # When using CAS, files are copied into the tree instead of

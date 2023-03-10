@@ -153,7 +153,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_1/out/not-default"
+      "[CLEANUP]/cas_tmp_1/out/not-default"
     ],
     "infra_step": true,
     "luci_context": {
@@ -182,7 +182,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"hello\"\n  }, \n  {\n    \"name\": \"goodbye\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_1/out/not-default/tests.json"
+      "[CLEANUP]/cas_tmp_1/out/not-default/tests.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -266,7 +266,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_2/out/not-default"
+      "[CLEANUP]/cas_tmp_2/out/not-default"
     ],
     "infra_step": true,
     "luci_context": {
@@ -295,7 +295,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"hello\"\n  }, \n  {\n    \"name\": \"goodbye\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_2/out/not-default/tests.json"
+      "[CLEANUP]/cas_tmp_2/out/not-default/tests.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -330,7 +330,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_2/out/not-default/llvm-symbolizer\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -398,7 +398,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_3/out/not-default"
+      "[CLEANUP]/cas_tmp_3/out/not-default"
     ],
     "infra_step": true,
     "luci_context": {
@@ -427,7 +427,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"hello\"\n  }, \n  {\n    \"name\": \"goodbye\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/out/not-default/tests.json"
+      "[CLEANUP]/cas_tmp_3/out/not-default/tests.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -470,7 +470,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_4/out/not-default"
+      "[CLEANUP]/cas_tmp_4/out/not-default"
     ],
     "infra_step": true,
     "luci_context": {
@@ -499,7 +499,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"hello\"\n  }, \n  {\n    \"name\": \"goodbye\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_4/out/not-default/tests.json"
+      "[CLEANUP]/cas_tmp_4/out/not-default/tests.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -534,7 +534,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_4/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/out/not-default/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_4/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_4/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_4/out/not-default/llvm-symbolizer\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -798,7 +798,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": 4, \n    \"edk2_dir\": \"./edk2\", \n    \"fvm_tool\": \"fvm\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_logs/serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"target\": \"\", \n    \"type\": \"qemu\", \n    \"zbi_tool\": \"zbi\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_1/out/not-default/qemu.json"
+      "[CLEANUP]/cas_tmp_1/out/not-default/qemu.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -840,7 +840,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_/fvm\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_/zbi\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi\"]}"
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/cas_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_/bootserver_new\": [\"[CLEANUP]/cas_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_/botanist\": [\"[CLEANUP]/cas_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_/fvm\": [\"[CLEANUP]/cas_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_/zbi\": [\"[CLEANUP]/cas_tmp_1/out/not-default/zbi\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -872,7 +872,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/isolate_tmp_1\", \".\"]]",
+      "[[\"[CLEANUP]/cas_tmp_1\", \".\"]]",
       "-log-level",
       "debug"
     ],
@@ -889,7 +889,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard affected:fuchsia-0000.isolate build artifacts",
+    "name": "shard affected:fuchsia-0000.upload build artifacts",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -904,7 +904,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_1"
+      "[CLEANUP]/cas_tmp_1"
     ],
     "infra_step": true,
     "luci_context": {
@@ -919,7 +919,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard affected:fuchsia-0000.remove isolate tree",
+    "name": "shard affected:fuchsia-0000.remove build artifacts tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -933,7 +933,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/isolate_tmp_2\", \".\"]]",
+      "[[\"[CLEANUP]/cas_tmp_2\", \".\"]]",
       "-log-level",
       "debug"
     ],
@@ -950,7 +950,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard fuchsia-0001.isolate build artifacts",
+    "name": "shard fuchsia-0001.upload build artifacts",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -965,7 +965,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_2"
+      "[CLEANUP]/cas_tmp_2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -980,7 +980,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard fuchsia-0001.remove isolate tree",
+    "name": "shard fuchsia-0001.remove build artifacts tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -994,7 +994,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/isolate_tmp_4\", \".\"]]",
+      "[[\"[CLEANUP]/cas_tmp_4\", \".\"]]",
       "-log-level",
       "debug"
     ],
@@ -1011,7 +1011,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard fuchsia-0003.isolate build artifacts",
+    "name": "shard fuchsia-0003.upload build artifacts",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1026,7 +1026,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_4"
+      "[CLEANUP]/cas_tmp_4"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1041,7 +1041,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard fuchsia-0003.remove isolate tree",
+    "name": "shard fuchsia-0003.remove build artifacts tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1129,7 +1129,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": 4, \n    \"edk2_dir\": \"./edk2\", \n    \"fvm_tool\": \"fvm\", \n    \"kvm\": true, \n    \"logfile\": \"../../serial_logs/serial_log.txt\", \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"target\": \"\", \n    \"type\": \"qemu\", \n    \"zbi_tool\": \"zbi\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/out/not-default/qemu.json"
+      "[CLEANUP]/cas_tmp_3/out/not-default/qemu.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1171,7 +1171,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_/botanist\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_/fvm\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_/zbi\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/zbi\"]}"
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/cas_tmp_3/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_/bootserver_new\": [\"[CLEANUP]/cas_tmp_3/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_/botanist\": [\"[CLEANUP]/cas_tmp_3/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_/fvm\": [\"[CLEANUP]/cas_tmp_3/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_/zbi\": [\"[CLEANUP]/cas_tmp_3/out/not-default/zbi\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -1203,7 +1203,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/isolate_tmp_3\", \".\"]]",
+      "[[\"[CLEANUP]/cas_tmp_3\", \".\"]]",
       "-log-level",
       "debug"
     ],
@@ -1220,7 +1220,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard affected:fuchsia-0002.isolate build artifacts",
+    "name": "shard affected:fuchsia-0002.upload build artifacts",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1235,7 +1235,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_3"
+      "[CLEANUP]/cas_tmp_3"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1250,7 +1250,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard affected:fuchsia-0002.remove isolate tree",
+    "name": "shard affected:fuchsia-0002.remove build artifacts tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

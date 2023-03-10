@@ -38,7 +38,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_1/out/not-default"
+      "[CLEANUP]/cas_tmp_1/out/not-default"
     ],
     "infra_step": true,
     "name": "shard NAME.ensure relative cwd",
@@ -55,7 +55,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"label\": \"//path/to/test:test(//toolchain)\", \n    \"name\": \"TEST\", \n    \"os\": \"linux\", \n    \"path\": \"/path/to/test\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_1/out/not-default/tests.json"
+      "[CLEANUP]/cas_tmp_1/out/not-default/tests.json"
     ],
     "infra_step": true,
     "name": "shard NAME.write test manifest",
@@ -100,7 +100,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/ffx\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/ffx\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/path/to/a/dep\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/ffx\": [\"[CLEANUP]/cas_tmp_1/out/not-default/ffx\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/cas_tmp_1/out/not-default/path/to/a/dep\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -144,7 +144,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_2/out/not-default"
+      "[CLEANUP]/cas_tmp_2/out/not-default"
     ],
     "infra_step": true,
     "name": "shard NAME2.ensure relative cwd",
@@ -161,7 +161,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"label\": \"//path/to/test:test(//toolchain)\", \n    \"name\": \"TEST2\", \n    \"os\": \"linux\", \n    \"path\": \"/path/to/test\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_2/out/not-default/tests.json"
+      "[CLEANUP]/cas_tmp_2/out/not-default/tests.json"
     ],
     "infra_step": true,
     "name": "shard NAME2.write test manifest",
@@ -184,7 +184,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/path/to/a/dep\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_2/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/cas_tmp_2/out/not-default/path/to/a/dep\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -259,12 +259,12 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/isolate_tmp_1\", \".\"]]",
+      "[[\"[CLEANUP]/cas_tmp_1\", \".\"]]",
       "-log-level",
       "debug"
     ],
     "infra_step": true,
-    "name": "shard NAME.isolate build artifacts",
+    "name": "shard NAME.upload build artifacts",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -279,10 +279,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_1"
+      "[CLEANUP]/cas_tmp_1"
     ],
     "infra_step": true,
-    "name": "shard NAME.remove isolate tree",
+    "name": "shard NAME.remove build artifacts tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -296,12 +296,12 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/isolate_tmp_2\", \".\"]]",
+      "[[\"[CLEANUP]/cas_tmp_2\", \".\"]]",
       "-log-level",
       "debug"
     ],
     "infra_step": true,
-    "name": "shard NAME2.isolate build artifacts",
+    "name": "shard NAME2.upload build artifacts",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -316,10 +316,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_2"
+      "[CLEANUP]/cas_tmp_2"
     ],
     "infra_step": true,
-    "name": "shard NAME2.remove isolate tree",
+    "name": "shard NAME2.remove build artifacts tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

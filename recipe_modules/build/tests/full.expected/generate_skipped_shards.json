@@ -3950,7 +3950,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_1/out/not-default"
+      "[CLEANUP]/cas_tmp_1/out/not-default"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3979,7 +3979,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"test\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_1/out/not-default/tests.json"
+      "[CLEANUP]/cas_tmp_1/out/not-default/tests.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4011,7 +4011,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_1/out/not-default/llvm-symbolizer\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -4079,7 +4079,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/isolate_tmp_2/out/not-default"
+      "[CLEANUP]/cas_tmp_2/out/not-default"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4108,7 +4108,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"test1\"\n  }, \n  {\n    \"name\": \"test2\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_2/out/not-default/tests.json"
+      "[CLEANUP]/cas_tmp_2/out/not-default/tests.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4143,7 +4143,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_2/out/not-default/llvm-symbolizer\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -4254,7 +4254,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/isolate_tmp_1\", \".\"]]",
+      "[[\"[CLEANUP]/cas_tmp_1\", \".\"]]",
       "-log-level",
       "debug"
     ],
@@ -4271,7 +4271,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Vim2.isolate build artifacts",
+    "name": "shard Vim2.upload build artifacts",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -4286,7 +4286,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_1"
+      "[CLEANUP]/cas_tmp_1"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4301,7 +4301,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Vim2.remove isolate tree",
+    "name": "shard Vim2.remove build artifacts tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4315,7 +4315,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/isolate_tmp_2\", \".\"]]",
+      "[[\"[CLEANUP]/cas_tmp_2\", \".\"]]",
       "-log-level",
       "debug"
     ],
@@ -4332,7 +4332,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard unaffected:NUC.isolate build artifacts",
+    "name": "shard unaffected:NUC.upload build artifacts",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -4347,7 +4347,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[CLEANUP]/isolate_tmp_2"
+      "[CLEANUP]/cas_tmp_2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4362,7 +4362,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard unaffected:NUC.remove isolate tree",
+    "name": "shard unaffected:NUC.remove build artifacts tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4402,7 +4402,7 @@
   },
   {
     "cmd": [],
-    "name": "isolate test orchestration inputs"
+    "name": "upload test orchestration inputs"
   },
   {
     "cmd": [
@@ -4428,7 +4428,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate test orchestration inputs.write skipped_shards.json",
+    "name": "upload test orchestration inputs.write skipped_shards.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@skipped_shards.json@[@@@",
@@ -4471,7 +4471,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate test orchestration inputs.write task_requests.json",
+    "name": "upload test orchestration inputs.write task_requests.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@task_requests.json@[@@@",
@@ -4773,7 +4773,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate test orchestration inputs.write fint_set_metadata.json",
+    "name": "upload test orchestration inputs.write fint_set_metadata.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@fint_set_metadata.json@{@@@",
@@ -4812,7 +4812,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate test orchestration inputs.write triage_sources.json",
+    "name": "upload test orchestration inputs.write triage_sources.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@triage_sources.json@[@@@",
@@ -4843,7 +4843,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate test orchestration inputs.create links",
+    "name": "upload test orchestration inputs.create links",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4874,7 +4874,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate test orchestration inputs.archive",
+    "name": "upload test orchestration inputs.archive",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -4904,7 +4904,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "isolate test orchestration inputs.remove archive tree",
+    "name": "upload test orchestration inputs.remove archive tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

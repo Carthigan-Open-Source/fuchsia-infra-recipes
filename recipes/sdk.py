@@ -101,8 +101,8 @@ PRODUCT_BUNDLES_JSON = "product_bundles.json"
 # These represent the locations of the CAS digest for the sdk archives and
 # bazel_sdk archives in the output of fuchsia/build.py. Needs to be kept in sync
 # with fuchsia/build.py.
-SDK_ARCHIVE_OUTPUT_KEY = "isolated_output_hash"
-BAZEL_SDK_ARCHIVE_OUTPUT_KEY = "isolated_bazel_sdk_output_hash"
+SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
+BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
 
 TARGETS = ["arm64", "x64"]
 
@@ -508,7 +508,7 @@ def RunSteps(api, props):
     # Download the Bazel SDK from CAS.
     bazel_sdk_dir = checkout.root_dir.join("bazel_artifacts")
     fetch_sdk_artifacts(
-        api, bazel_sdk_dir, sdk_builds, BAZEL_SDK_ARCHIVE_OUTPUT_KEY, "bazel sdk"
+        api, bazel_sdk_dir, sdk_builds, BAZEL_SDK_OUTPUT_KEY, "bazel sdk"
     )
     merged_bazel_sdk = merge_bazel_sdk(api, checkout.root_dir, bazel_sdk_dir)
     with api.step.nest("publish bazel sdk"):
@@ -718,7 +718,7 @@ def upload_core(
 def GenTests(api):
     def add_hash_property(build):
         build.output.properties[SDK_ARCHIVE_OUTPUT_KEY] = "###HASH###"
-        build.output.properties[BAZEL_SDK_ARCHIVE_OUTPUT_KEY] = "###HASH###"
+        build.output.properties[BAZEL_SDK_OUTPUT_KEY] = "###HASH###"
         return build
 
     def properties(**kwargs):

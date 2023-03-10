@@ -1130,7 +1130,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "fuchsia/third_party/foo.isolate prebuilts",
+    "name": "fuchsia/third_party/foo.upload prebuilts to CAS",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

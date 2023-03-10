@@ -94,7 +94,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # that works for all artifacts, (b) being able to create files in that
         # directory without fear of collision, and (c) not having to upload
         # extraneous files.
-        task_input_tree = self.m.cas_util.tree(root=self.m.path.mkdtemp("isolate"))
+        task_input_tree = self.m.cas_util.tree(root=self.m.path.mkdtemp("cas"))
         # Some artifacts are within the checkout root directory but not in the
         # build directory. Thus we need to map the task input tree root to the
         # checkout root directory instead. However, since the paths in the test
@@ -653,11 +653,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
         digest = self.m.cas_util.upload(
             artifact_tree.root,
-            step_name="isolate build artifacts",
+            step_name="upload build artifacts",
         )
         # When using CAS, files are copied into the artifact_tree instead of
         # linked, so remove the tree after uploading it to save disk space.
-        self.m.file.rmtree("remove isolate tree", artifact_tree.root)
+        self.m.file.rmtree("remove build artifacts tree", artifact_tree.root)
         return digest
 
     def _get_catapult_dashboard_env_vars(self, master_name, bot_name, commit_ref):

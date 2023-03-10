@@ -12,11 +12,9 @@ from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 # These represent the location of the CAS digest in the output of this
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
-SDK_ARCHIVE_STEP_NAME = "isolate artifacts"
-SDK_ARCHIVE_OUTPUT_KEY = "isolated_output_hash"
+SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
+BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
 
-BAZEL_SDK_ARCHIVE_STEP_NAME = "isolate artifacts bazel SDK"
-BAZEL_SDK_ARCHIVE_OUTPUT_KEY = "isolated_bazel_sdk_output_hash"
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
@@ -282,7 +280,7 @@ def run_build_steps(
                 # Assumes all SDK archives are in the same directory.
                 api.path.dirname(upload_paths[0]),
                 upload_paths,
-                step_name=SDK_ARCHIVE_STEP_NAME,
+                step_name="upload sdk archives to CAS",
             )
             api.step.active_result.presentation.properties[
                 SDK_ARCHIVE_OUTPUT_KEY
@@ -303,12 +301,9 @@ def run_build_steps(
                     symlinks=False,
                 )
 
-                bazel_sdk_digest = api.cas_util.upload(
-                    upload_dir,
-                    step_name=BAZEL_SDK_ARCHIVE_STEP_NAME,
-                )
+                bazel_sdk_digest = api.cas_util.upload(upload_dir)
                 api.step.active_result.presentation.properties[
-                    BAZEL_SDK_ARCHIVE_OUTPUT_KEY
+                    BAZEL_SDK_OUTPUT_KEY
                 ] = bazel_sdk_digest
 
     # Must be set before testing_requests.task_requests() is called.
@@ -790,7 +785,7 @@ def GenTests(api):
             api.raw_io.stream_output_text("Foo\n\nMultiply: foo_tests: 123"),
         )
         + api.step_data("report multiplier shards", retcode=1)
-        + api.post_process(post_process.MustRun, "isolate test orchestration inputs")
+        + api.post_process(post_process.MustRun, "upload test orchestration inputs")
     )
 
     yield (
@@ -811,7 +806,7 @@ def GenTests(api):
             "get commit msg",
             api.raw_io.stream_output_text("Foo\n\nRun-All-Tests: True"),
         )
-        + api.post_process(post_process.MustRun, "isolate test orchestration inputs")
+        + api.post_process(post_process.MustRun, "upload test orchestration inputs")
     )
 
     yield (
