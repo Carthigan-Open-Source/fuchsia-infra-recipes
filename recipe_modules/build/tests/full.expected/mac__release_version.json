@@ -12,6 +12,146 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.ensure XCode 12b5025f",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280",
+      "-ensure-file",
+      "infra/tools/mac_toolchain/${platform} git_revision:e9b1fe29fe21a1cd36428c43ea2aba244bd31280",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e9b\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/mac_toolchain/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
+      "install",
+      "-kind",
+      "mac",
+      "-xcode-version",
+      "12b5025f",
+      "-output-dir",
+      "[CACHE]/macos_sdk/XCode.app"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure XCode 12b5025f.install XCode 12b5025f",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "sudo",
+      "xcode-select",
+      "--switch",
+      "[CACHE]/macos_sdk/XCode.app"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.ensure XCode 12b5025f.select XCode 12b5025f",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -96,498 +236,6 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out/not-default"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure build directory exists",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure nsjail",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/tool_manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure nsjail.read manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/nsjail\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure nsjail.install path/to/nsjail",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure nsjail.install path/to/nsjail.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version",
-      "-ensure-file",
-      "path/to/nsjail version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure nsjail.install path/to/nsjail.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/nsjail\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure dumb_init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/tool_manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure dumb_init.read manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/dumb_init\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure dumb_init.install path/to/dumb_init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure dumb_init.install path/to/dumb_init.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version",
-      "-ensure-file",
-      "path/to/dumb_init version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.ensure dumb_init.install path/to/dumb_init.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/dumb_init\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "which",
-      "awk",
-      "basename",
-      "cat",
-      "chmod",
-      "cmp",
-      "comm",
-      "cp",
-      "cut",
-      "date",
-      "diff",
-      "dirname",
-      "egrep",
-      "env",
-      "expr",
-      "file",
-      "find",
-      "git-upload-pack",
-      "grep",
-      "gzip",
-      "head",
-      "ldd",
-      "ls",
-      "mkdir",
-      "mktemp",
-      "mv",
-      "readlink",
-      "rm",
-      "sed",
-      "sort",
-      "stat",
-      "tail",
-      "tar",
-      "tee",
-      "touch",
-      "tr",
-      "uname",
-      "wc",
-      "which"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.find tool paths",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "which",
-      "-a",
-      "git"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.find all git binaries",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/nsjail/version%3Apinned-version/nsjail",
-      "--forward_signals",
-      "--disable_clone_newipc",
-      "--disable_clone_newuts",
-      "--disable_clone_newcgroup",
-      "--disable_rlimits",
-      "--time_limit",
-      "43200",
-      "--log",
-      "/path/to/tmp/",
-      "--bindmount",
-      "[CLEANUP]/tmp_tmp_2:/tmp",
-      "--bindmount_ro",
-      "/bin/bash",
-      "--bindmount",
-      "/dev/null",
-      "--bindmount",
-      "/dev/urandom",
-      "--bindmount_ro",
-      "/dev/zero",
-      "--bindmount_ro",
-      "/lib",
-      "--bindmount_ro",
-      "/lib64",
-      "--bindmount_ro",
-      "/usr/bin/awk",
-      "--bindmount_ro",
-      "/usr/bin/basename",
-      "--bindmount_ro",
-      "/usr/bin/cat",
-      "--bindmount_ro",
-      "/usr/bin/chmod",
-      "--bindmount_ro",
-      "/usr/bin/cmp",
-      "--bindmount_ro",
-      "/usr/bin/comm",
-      "--bindmount_ro",
-      "/usr/bin/cp",
-      "--bindmount_ro",
-      "/usr/bin/cut",
-      "--bindmount_ro",
-      "/usr/bin/date",
-      "--bindmount_ro",
-      "/usr/bin/diff",
-      "--bindmount_ro",
-      "/usr/bin/dirname",
-      "--bindmount_ro",
-      "/usr/bin/egrep",
-      "--bindmount_ro",
-      "/usr/bin/env",
-      "--bindmount_ro",
-      "/usr/bin/expr",
-      "--bindmount_ro",
-      "/usr/bin/file",
-      "--bindmount_ro",
-      "/usr/bin/find",
-      "--bindmount_ro",
-      "/usr/bin/git-upload-pack",
-      "--bindmount_ro",
-      "/usr/bin/grep",
-      "--bindmount_ro",
-      "/usr/bin/gzip",
-      "--bindmount_ro",
-      "/usr/bin/head",
-      "--bindmount_ro",
-      "/usr/bin/ldd",
-      "--bindmount_ro",
-      "/usr/bin/ls",
-      "--bindmount_ro",
-      "/usr/bin/mkdir",
-      "--bindmount_ro",
-      "/usr/bin/mktemp",
-      "--bindmount_ro",
-      "/usr/bin/mv",
-      "--bindmount_ro",
-      "/usr/bin/openssl",
-      "--bindmount_ro",
-      "/usr/bin/readlink",
-      "--bindmount_ro",
-      "/usr/bin/rm",
-      "--bindmount_ro",
-      "/usr/bin/sed",
-      "--bindmount_ro",
-      "/usr/bin/sort",
-      "--bindmount_ro",
-      "/usr/bin/stat",
-      "--bindmount_ro",
-      "/usr/bin/tail",
-      "--bindmount_ro",
-      "/usr/bin/tar",
-      "--bindmount_ro",
-      "/usr/bin/tee",
-      "--bindmount_ro",
-      "/usr/bin/touch",
-      "--bindmount_ro",
-      "/usr/bin/tr",
-      "--bindmount_ro",
-      "/usr/bin/uname",
-      "--bindmount_ro",
-      "/usr/bin/wc",
-      "--bindmount_ro",
-      "/usr/bin/which",
-      "--bindmount",
-      "[CACHE]",
-      "--bindmount",
-      "[CLEANUP]/fint_artifacts_tmp_1",
-      "--bindmount_ro",
-      "[CLEANUP]/fint_tmp_1/fint",
-      "--bindmount_ro",
-      "[CLEANUP]/tmp_tmp_1",
-      "--bindmount",
-      "[START_DIR]",
-      "--bindmount_ro",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
-      "--bindmount",
-      "[START_DIR]/out/not-default",
-      "--symlink",
-      "/bin/bash:/bin/sh",
-      "--symlink",
-      "/proc/self/fd:/dev/fd",
-      "--symlink",
-      "/proc/self/fd/1:/dev/stdout",
-      "--env",
-      "HOME=/tmp",
-      "--env",
-      "PATH=/usr/bin:/bin",
-      "--env",
-      "TMPDIR=/tmp",
-      "--env",
-      "XDG_CACHE_HOME=/tmp",
-      "--env",
-      "XDG_CONFIG_HOME=/tmp",
-      "--env",
-      "XDG_DATA_HOME=/tmp",
-      "--env",
-      "XDG_HOME=/tmp",
-      "--env",
-      "XDG_STATE_HOME=/tmp",
-      "--",
-      "[START_DIR]/cipd_tool/path/to/dumb_init/version%3Apinned-version/dumb_init",
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
@@ -595,6 +243,14 @@
       "-context",
       "[CLEANUP]/tmp_tmp_1"
     ],
+    "env": {
+      "HOME": "[CLEANUP]",
+      "XDG_CACHE_HOME": "[CLEANUP]",
+      "XDG_CONFIG_HOME": "[CLEANUP]",
+      "XDG_DATA_HOME": "[CLEANUP]",
+      "XDG_HOME": "[CLEANUP]",
+      "XDG_STATE_HOME": "[CLEANUP]"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -611,7 +267,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
@@ -673,7 +328,7 @@
       "--",
       "vpython3",
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
-      "{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
+      "{\"testId\": \"gn_gen\", \"expected\": true, \"summaryHtml\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\", \"status\": \"PASS\"}"
     ],
     "luci_context": {
       "realm": {
@@ -824,7 +479,7 @@
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/mac_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -878,7 +533,7 @@
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/mac_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -921,7 +576,7 @@
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/mac_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -961,14 +616,14 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/out/not-default/mac_x64/goma_ctl.py",
       "restart"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/mac_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1037,8 +692,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
-      "--re_proxy=[START_DIR]/out/not-default/linux_x64/reproxy",
+      "[START_DIR]/out/not-default/mac_x64/bootstrap",
+      "--re_proxy=[START_DIR]/out/not-default/mac_x64/reproxy",
       "--cfg=[START_DIR]/path/to/rbe/config.cfg"
     ],
     "env": {
@@ -1086,7 +741,7 @@
       "/path/to/tmp/json",
       "copy",
       "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"0.19700101.0.77\"\ngoma_job_count: 80\n",
-      "[CLEANUP]/tmp_tmp_3"
+      "[CLEANUP]/tmp_tmp_2"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1585,7 +1240,7 @@
       "-static",
       "[START_DIR]/infra/specs/fint-params.textproto",
       "-context",
-      "[CLEANUP]/tmp_tmp_3"
+      "[CLEANUP]/tmp_tmp_2"
     ],
     "env": {
       "FOO": "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
@@ -1648,7 +1303,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "[START_DIR]/out/not-default/mac_x64/bootstrap",
       "--shutdown",
       "--cfg=[START_DIR]/path/to/rbe/config.cfg"
     ],
@@ -2354,7 +2009,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/logdump",
+      "[START_DIR]/out/not-default/mac_x64/logdump",
       "--proxy_log_dir",
       "[CLEANUP]/rbe_tmp_1",
       "--output_dir",
@@ -2453,15 +2108,15 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/out/not-default/mac_x64/goma_ctl.py",
       "jsonstatus",
-      "[START_DIR]/out/not-default/linux_x64/jsonstatus"
+      "[START_DIR]/out/not-default/mac_x64/jsonstatus"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/mac_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -2500,14 +2155,14 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/out/not-default/mac_x64/goma_ctl.py",
       "stat"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/mac_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -2535,14 +2190,14 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/out/not-default/mac_x64/goma_ctl.py",
       "stop"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/mac_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -2610,7 +2265,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "[START_DIR]/out/not-default/mac_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
     "env": {
@@ -2789,7 +2444,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/buildstats",
+      "[START_DIR]/out/not-default/mac_x64/buildstats",
       "--ninjalog",
       "/tmp/ninja_log.txt",
       "--compdb",
@@ -2970,7 +2625,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninjatrace",
+      "[START_DIR]/out/not-default/mac_x64/ninjatrace",
       "-ninjalog",
       "/tmp/ninja_log.txt",
       "-compdb",
@@ -3211,6 +2866,30 @@
       }
     },
     "name": "build.jiri check-clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "sudo",
+      "xcode-select",
+      "--reset"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.reset XCode",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3661,32 +3340,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::build]/resources/sign.py.vpython",
-      "RECIPE_MODULE[fuchsia::build]/resources/sign.py",
-      "--archive-file",
-      "[START_DIR]/out/not-default/build-archive.tgz"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload build results.run signing script",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
       "Custom-Time:2012-05-14T12:53:30.500000Z",
@@ -3718,7 +3371,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/testsharder",
+      "[START_DIR]/out/not-default/mac_x64/testsharder",
       "-build-dir",
       "[START_DIR]/out/not-default",
       "-output-file",

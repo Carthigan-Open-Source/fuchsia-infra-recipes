@@ -200,9 +200,7 @@ def run_build_steps(
             if spec.build.upload_results:
                 assert spec.gcs_bucket
                 build_results.upload(
-                    gcs_bucket=spec.gcs_bucket,
-                    is_release_version=spec.checkout.is_release_version,
-                    namespace=upload_namespace,
+                    gcs_bucket=spec.gcs_bucket, namespace=upload_namespace
                 )
             return
         max_attempts_per_test = 1
@@ -238,11 +236,7 @@ def run_build_steps(
 
     if spec.build.upload_results:
         assert spec.gcs_bucket
-        build_results.upload(
-            gcs_bucket=spec.gcs_bucket,
-            is_release_version=spec.checkout.is_release_version,
-            namespace=upload_namespace,
-        )
+        build_results.upload(gcs_bucket=spec.gcs_bucket, namespace=upload_namespace)
 
     cas_digests = {}
     if spec.build.assembly_artifacts_cipd_package:

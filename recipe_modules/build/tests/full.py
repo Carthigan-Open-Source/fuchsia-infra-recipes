@@ -23,7 +23,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
     "recipe_engine/swarming",
 ]
 
@@ -116,10 +115,7 @@ def RunSteps(
             size_creep_label="Size-Review",
         )
 
-    build_results.upload(
-        gcs_bucket=gcs_bucket,
-        is_release_version=bool(release_version),
-    )
+    build_results.upload(gcs_bucket=gcs_bucket)
 
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
@@ -270,25 +266,9 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("mac")
+        api.buildbucket_util.test("mac__release_version")
         + api.platform.name("mac")
-        + api.build.create_shards()
-    )
-
-    yield (
-        api.buildbucket_util.test("release_with_version")
         + api.properties(release_version="0.19700101.0.77")
-        + api.build.create_shards()
-    )
-
-    # Test signing a release build_results.
-    yield (
-        api.buildbucket_util.test("release_with_signature")
-        + api.properties(release_version="0.19700101.0.77")
-        + api.step_data(
-            "upload build results.run signing script",
-            stdout=api.raw_io.output_text("signature"),
-        )
         + api.build.create_shards()
     )
 
