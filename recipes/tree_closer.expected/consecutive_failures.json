@@ -345,6 +345,7 @@
       }
     },
     "name": "find culprits",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"markdown_output\": \"1. foo\\n2. bar\"@@@",

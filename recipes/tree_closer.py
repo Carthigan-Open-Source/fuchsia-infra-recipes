@@ -149,11 +149,8 @@ def RunSteps(api, props):
                 [b.id for b in closure_reason.failed_builds()]
             )
         except Exception:  # pragma: no cover
-            # TODO(fxbug.dev/99838): Once the autogardener is proven to be
-            # stable, we should only tolerate StepFailures from the "find
-            # culprits" step (which may fail for legitimate reasons, since the
-            # autogardener talks to remote services), and add an error message
-            # to the bug.
+            # TODO(olivernewman): Raise autogardener exceptions at the end of
+            # the build after closing the tree.
             culprit_ranking_text = ""
 
         with api.step.nest("emit tree_closing_builders") as presentation:

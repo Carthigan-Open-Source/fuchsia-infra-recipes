@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import datetime
+
 from recipe_engine import recipe_api
 
 
@@ -30,6 +32,7 @@ class AutogardenerApi(recipe_api.RecipeApi):
             step_test_data=lambda: self.m.json.test_api.output(
                 {"markdown_output": "1. foo\n2. bar"}
             ),
+            timeout=datetime.timedelta(minutes=10),
         ).json.output["markdown_output"]
 
     @property
