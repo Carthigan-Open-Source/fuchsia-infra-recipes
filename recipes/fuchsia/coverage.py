@@ -71,7 +71,6 @@ SDK_SOURCE_LIST = "sdk_source_set_list.json"
 FIDL_API_MAPPING_LIST = "ctf_fidl_mangled_to_api_mapping.json"
 PLASA_LIST = "test_coverage_report.plasa.json"
 
-
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:467631030"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
@@ -274,6 +273,18 @@ def process_coverage(
         "-compilation-dir",
         checkout_root.join(build_dir),
     ]
+
+    # TODO(gulfem): When debuginfod is supported in internal builders, remove internal
+    # builder check, and add debuginfod flags to all coverage builders.
+    if not use_authenticated_url:
+        cmd.extend(
+            [
+                "-debuginfod-server",
+                api.gsutil.http_url(gcs_bucket, "", unauthenticated_url=True),
+                "-debuginfod-cache",
+                api.path["cache"].join("debuginfod"),
+            ]
+        )
 
     for version_type, summaries in summary_files.items():
         for summary in summaries:
