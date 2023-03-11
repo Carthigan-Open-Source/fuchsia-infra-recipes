@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/rbe",
     "fuchsia/status_check",
+    "fuchsia/zlib",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -239,7 +240,23 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     ]
                 )
 
+            # We only need a host build.
+            with api.step.nest("zlib"):
+                zlib_install_dir_host = api.zlib.build(
+                    args=extra_options
+                    + [
+                        # TODO: once we no longer build libLTO, we can drop
+                        # this.
+                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    ]
+                )
+                use_zlib_options = [
+                    f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
+                    f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
+                ]
+
             with api.context(cwd=build_dir):
+                # TODO(jruthe): Enable -DLLVM_ENABLE_ZSTD=ON when fxbug.dev/123467 is complete.
                 api.step(
                     f"configure {triple} llvm",
                     [
@@ -262,10 +279,11 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                         "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
                         "-DLLVM_ENABLE_LIBXML2=OFF",
                         "-DLLVM_ENABLE_TERMINFO=OFF",
-                        "-DLLVM_ENABLE_ZLIB=OFF",
+                        "-DLLVM_ENABLE_ZLIB=ON",
                         "-DLLVM_ENABLE_BACKTRACES=OFF",
                     ]
                     + extra_options
+                    + use_zlib_options
                     + [llvm_dir.join("llvm")],
                 )
                 api.step(
