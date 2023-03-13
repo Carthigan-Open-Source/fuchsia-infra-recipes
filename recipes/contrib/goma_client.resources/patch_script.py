@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
@@ -6,9 +6,6 @@
 This script patches goma related python scripts in-place to avoid
 resetting the file permissions.
 """
-
-# TODO(fxbug.dev/121801): Switch this script's shebang to `python3` instead of
-# `python`.
 
 import argparse
 import sys

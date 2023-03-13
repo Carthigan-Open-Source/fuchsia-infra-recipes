@@ -1,15 +1,12 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 """Minimize Fuchsia GCC toolchains.
 
 Usage:
-  python preprocess_gcc.py --src=SRC_PATH --dst=DST_PATH --platforms=linux_amd64 --platforms=mac_amd64
+  python3 preprocess_gcc.py --src=SRC_PATH --dst=DST_PATH --platforms=linux_amd64 --platforms=mac_amd64
 """
-
-# TODO(fxbug.dev/121801): Switch this script's shebang to `python3` instead of
-# `python`.
 
 import argparse
 import os

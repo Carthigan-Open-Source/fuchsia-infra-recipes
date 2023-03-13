@@ -1,15 +1,12 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 """Generate a license file for all the individual projects.
 
 Usage:
-  python generate_license.py --include file1 --extract file2 2-5
+  python3 generate_license.py --include file1 --extract file2 2-5
 """
-
-# TODO(fxbug.dev/121801): Switch this script's shebang to `python3` instead of
-# `python`.
 
 import argparse
 import sys
