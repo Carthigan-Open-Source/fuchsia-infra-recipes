@@ -20,15 +20,12 @@ class GomaApi(recipe_api.RecipeApi):
         self._server = (
             props.server or "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
         )
-        self._use_http2 = props.use_http2
 
         self._goma_context = None
 
         self._goma_started = False
 
         self._goma_ctl_env = {}
-        self._http2_proxy_port = 8199
-        self._http2_proxy_pid_file = None
         self._recommended_jobs = None
         self._jsonstatus = None
 
@@ -178,25 +175,7 @@ class GomaApi(recipe_api.RecipeApi):
             ].join("goma", "localoutputcache")
             self._goma_ctl_env["GOMA_STORE_LOCAL_RUN_OUTPUT"] = True
 
-            if self._use_http2:
-                self._http2_proxy_pid_file = self.m.path["tmp_base"].join(
-                    "goma_http2_proxy.pid"
-                )
-                self.m.daemonizer.start(
-                    self._http2_proxy_pid_file,
-                    [
-                        self._goma_dir.join("http_proxy"),
-                        "-server-host",
-                        self._server,
-                        "-port",
-                        self._http2_proxy_port,
-                    ],
-                )
-                self._goma_ctl_env["GOMA_SERVER_HOST"] = "127.0.0.1"
-                self._goma_ctl_env["GOMA_SERVER_PORT"] = str(self._http2_proxy_port)
-                self._goma_ctl_env["GOMA_USE_SSL"] = "false"
-            else:
-                self._goma_ctl_env["GOMA_SERVER_HOST"] = self._server
+            self._goma_ctl_env["GOMA_SERVER_HOST"] = self._server
 
             if self.m.platform.is_win:
                 self._enable_arbitrary_toolchains = True
@@ -223,9 +202,6 @@ class GomaApi(recipe_api.RecipeApi):
             except self.m.step.InfraFailure as e:  # pragma: no cover
                 with self.m.step.defer_results():
                     self._run_jsonstatus()
-                    if self._use_http2:
-                        self.m.daemonizer.stop(self._http2_proxy_pid_file)
-
                     with self.m.context(env=self._goma_ctl_env):
                         self.m.python3(
                             "stop goma (start failure)",
@@ -250,9 +226,6 @@ class GomaApi(recipe_api.RecipeApi):
             try:
                 with self.m.step.defer_results():
                     self._run_jsonstatus()
-                    if self._use_http2:
-                        self.m.daemonizer.stop(self._http2_proxy_pid_file)
-
                     with self.m.context(env=self._goma_ctl_env):
                         self.m.python3("goma stats", [self.goma_ctl, "stat"])
                         self.m.python3("stop goma", [self.goma_ctl, "stop"])

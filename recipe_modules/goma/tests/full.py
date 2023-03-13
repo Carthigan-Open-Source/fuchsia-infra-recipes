@@ -78,12 +78,3 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.buildbucket.try_build(project="test", builder="test")
     )
-
-    yield (
-        api.status_check.test("linux_use_http_proxy")
-        + api.platform.name("linux")
-        + goma_properties(
-            server="rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-            use_http2=True,
-        )
-    )
