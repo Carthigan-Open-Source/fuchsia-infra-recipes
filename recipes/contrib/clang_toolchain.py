@@ -30,6 +30,7 @@ DEPS = [
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
     "fuchsia/zlib",
+    "fuchsia/zstd",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -50,7 +51,6 @@ TARGET_TO_ARCH = {
 TARGETS = TARGET_TO_ARCH.keys()
 
 LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
-ZSTD_GIT = "https://fuchsia.googlesource.com/third_party/zstd"
 BORINGSSL_GIT = "https://boringssl.googlesource.com/boringssl"
 CURL_GIT = "https://fuchsia.googlesource.com/third_party/curl"
 YASM_GIT = "https://fuchsia.googlesource.com/third_party/yasm"
@@ -71,40 +71,6 @@ def checkout_source(api, git, ref, src_dir, manifest):
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = git
     git_checkout.revision = revision
-
-
-def build_zstd(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    zstd_dir = api.path["start_dir"].join("zstd")
-    src_dir = zstd_dir.join("src")
-    checkout_source(api, ZSTD_GIT, "refs/tags/v1.5.2", src_dir, manifest)
-    build_dir = zstd_dir.join("build")
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake(
-        step_name="configure",
-        src_dir=src_dir.join("build", "cmake"),
-        build_dir=build_dir,
-        build_type="Release",
-        extra_args=[
-            f"-DCMAKE_INSTALL_PREFIX={destdir}",
-            "-DZSTD_BUILD_SHARED=OFF",
-        ]
-        + [
-            formatted
-            for formatted in (option.format(**arguments) for option in options)
-            if not formatted.startswith("-DCMAKE_INSTALL_PREFIX=")
-        ],
-    )
-    api.ninja(
-        "build",
-        [],
-        build_dir=build_dir,
-        ninja_jobs=ninja_jobs,
-    )
-    api.ninja(
-        "install",
-        ["install"],
-        build_dir=build_dir,
-    )
 
 
 @contextlib.contextmanager
@@ -927,27 +893,24 @@ def RunSteps(
                 ]
 
         with api.step.nest("zstd"):
-            zstd_install_dir = staging_dir.join("zstd_install_prefix")
-            api.file.ensure_directory("create zstd_install_dir", zstd_install_dir)
-            build_zstd(
-                api,
-                options
-                + platform_options_target
-                + [
-                    # TODO: once we upgrade to CMake 3.20, we can use
-                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
-                    for lang in ["C", "CXX", "ASM"]
-                ]
-                + [
-                    # TODO: once we no longer build libLTO, we can drop this
-                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+            zstd_install_dir = api.zstd.build(
+                args=[
+                    option.format(**arguments)
+                    for option in options
+                    + platform_options_target
+                    + [
+                        # TODO: once we upgrade to CMake 3.20, we can use
+                        # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
+                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
+                        for lang in ["C", "CXX", "ASM"]
+                    ]
+                    + [
+                        "-DZSTD_BUILD_SHARED=OFF",
+                        # TODO: once we no longer build libLTO, we can drop this
+                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    ]
                 ],
-                arguments,
-                zstd_install_dir,
-                ninja_jobs,
-                cipd_dir,
-                manifest,
+                ninja_jobs=ninja_jobs,
             )
 
         with api.step.nest("libxml2"):
