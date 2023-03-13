@@ -181,6 +181,15 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
 
             if not platform.startswith("mac"):
                 extra_options = [
+                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
+                    "-DCMAKE_INSTALL_PREFIX=",
+                    f"-DCMAKE_SYSROOT={sysroot}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+                    f"-DCMAKE_C_COMPILER_TARGET={triple}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                    f"-DCMAKE_CXX_COMPILER_TARGET={triple}",
+                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+                    f"-DCMAKE_ASM_COMPILER_TARGET={triple}",
                     f"-DCMAKE_AR={cipd_dir.join('bin', 'llvm-ar')}",
                     f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
                     f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
@@ -188,7 +197,6 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
                     f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
                     f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
-                    "-DLLVM_ENABLE_LLD=ON",
                 ]
             else:
                 extra_options = [
@@ -262,16 +270,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     [
                         cipd_dir.join("bin", "cmake"),
                         "-GNinja",
-                        f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
                         "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-                        "-DCMAKE_INSTALL_PREFIX=",
-                        f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-                        f"-DCMAKE_C_COMPILER_TARGET={triple}",
-                        f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-                        f"-DCMAKE_CXX_COMPILER_TARGET={triple}",
-                        f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
-                        f"-DCMAKE_ASM_COMPILER_TARGET={triple}",
-                        f"-DCMAKE_SYSROOT={sysroot}",
                         f"-DLLVM_HOST_TRIPLE={triple}",
                         "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
                         "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(components),
@@ -281,6 +280,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                         "-DLLVM_ENABLE_TERMINFO=OFF",
                         "-DLLVM_ENABLE_ZLIB=ON",
                         "-DLLVM_ENABLE_BACKTRACES=OFF",
+                        "-DLLVM_ENABLE_LLD=ON",
                     ]
                     + extra_options
                     + use_zlib_options
