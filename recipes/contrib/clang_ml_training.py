@@ -99,7 +99,7 @@ FARMHASH_TAG = "f5996d61e7d7352c06cc0598b7ae98b6e1adc75a"
 
 def docker_run(api, pyscript, args=None, env=None, **kwargs):
     cmd = [
-        "python",
+        "python3",
         "/ml-compiler-opt/" + pyscript,
     ]
     if args:
