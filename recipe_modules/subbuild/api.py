@@ -59,6 +59,15 @@ class SubbuildResult:
     build_proto = attr.ib(type=build_pb2.Build, default=None)
 
 
+@attr.s
+class _SplitBuilder:
+    """Project/bucket/name triplet."""
+
+    project = attr.ib(type=str)
+    bucket = attr.ib(type=str)
+    name = attr.ib(type=str)
+
+
 class SubbuildApi(recipe_api.RecipeApi):
     """API for launching subbuilds and collecting the results."""
 
@@ -120,8 +129,24 @@ class SubbuildApi(recipe_api.RecipeApi):
             presentation.links[builder] = build.url
         return builds
 
-    def _launch_with_led(self, builder_names, properties):
+    def split_builder(self, builder_name):
+        """Split a builder name into parts, filling in from current build."""
         parent = self.m.buildbucket.build.builder
+
+        *prefixes, name = builder_name.split("/")
+        assert len(prefixes) <= 2, f"bad builder_name {builder_name}"
+        if len(prefixes) == 2:
+            project, bucket = prefixes
+        elif len(prefixes) == 1:
+            project = parent.project
+            bucket = prefixes[0]
+        else:
+            project = parent.project
+            bucket = parent.bucket
+
+        return _SplitBuilder(project, bucket, name)
+
+    def _launch_with_led(self, builder_names, properties):
         edit_args = []
         for k, v in sorted(properties.items()):
             edit_args.extend(["-p", f"{k}={self.m.json.dumps(v)}"])
@@ -133,13 +158,14 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         builds = {}
         for builder_name in builder_names:
+            builder = self.split_builder(builder_name)
             led_data = self.m.led(
                 "get-builder",
                 # By default, led reduces the priority of tasks from their
                 # values in buildbucket which we do not want.
                 "-adjust-priority",
                 "0",
-                f"luci.{parent.project}.{parent.bucket}:{builder_name}",
+                f"luci.{builder.project}.{builder.bucket}:{builder.name}",
             )
             led_data = led_data.then("edit", *edit_args)
             if edit_cr_cl_arg:
@@ -169,9 +195,12 @@ class SubbuildApi(recipe_api.RecipeApi):
         if hide_in_gerrit:
             bb_tags["hide-in-gerrit"] = "subbuild"
         for builder_name in builder_names:
+            builder = self.split_builder(builder_name)
             reqs.append(
                 self.m.buildbucket.schedule_request(
-                    builder=builder_name,
+                    project=builder.project,
+                    bucket=builder.bucket,
+                    builder=builder.name,
                     properties=properties,
                     swarming_parent_run_id=swarming_parent_run_id,
                     priority=None,  # Leave unset to avoid overriding priority from configs.

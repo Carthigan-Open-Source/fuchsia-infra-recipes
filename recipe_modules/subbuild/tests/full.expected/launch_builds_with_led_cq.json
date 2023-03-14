@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "launch builds",
     "~followup_annotations": [
-      "@@@STEP_LINK@builder-subbuild1@https://ci.chromium.org/swarming/task/fake-task-id-1?server=example.swarmingserver.appspot.com@@@",
+      "@@@STEP_LINK@try/builder-subbuild1@https://ci.chromium.org/swarming/task/fake-task-id-1?server=example.swarmingserver.appspot.com@@@",
       "@@@STEP_LINK@builder-subbuild2@https://ci.chromium.org/swarming/task/fake-task-id-2?server=example.swarmingserver.appspot.com@@@"
     ]
   },

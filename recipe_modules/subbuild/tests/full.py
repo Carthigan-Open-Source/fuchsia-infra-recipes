@@ -80,9 +80,16 @@ def GenTests(api):
         status="FAILURE",
     )
 
-    def properties(**kwargs):
+    def properties(project=None, bucket=None, **kwargs):
+        if project:
+            assert bucket
+        project = f"{project}/" if project else ""
+        bucket = f"{bucket}/" if bucket else ""
         props = dict(
-            builder_names=["builder-subbuild1", "builder-subbuild2"],
+            builder_names=[
+                f"{project}{bucket}builder-subbuild1",
+                "builder-subbuild2",
+            ],
             extra_properties={
                 "parent_id": "parentid",
                 # This should be passed through from the parent to the subbuild.
@@ -92,9 +99,18 @@ def GenTests(api):
         props.update(**kwargs)
         return api.properties(**props)
 
+    # Use different sets of options for different cases so we get coverage of
+    # the logic to split the builder name without adding more tests.
+
+    def ci_properties(**kwargs):
+        return properties(project="fuchsia", bucket="ci", **kwargs)
+
+    def try_properties(**kwargs):
+        return properties(bucket="try", **kwargs)
+
     yield (
         api.buildbucket_util.test("launch_builds_ci")
-        + properties()
+        + ci_properties()
         + api.subbuild.child_build_steps(
             builds=[ci_subbuild1, ci_subbuild2],
             launch_step="launch builds",
@@ -114,7 +130,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("launch_builds_with_led_ci")
-        + properties(
+        + ci_properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
@@ -129,7 +145,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("launch_builds_with_led_cq", tryjob=True)
-        + properties(
+        + try_properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
