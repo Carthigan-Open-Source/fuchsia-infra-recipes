@@ -374,7 +374,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         if is_riscv
                         else build_results.set_metadata.target_arch,
                         "cpu": 4,
-                        "memory": 8182
+                        "memory": 8192
                         if is_riscv
                         else self.m.emu.get_memory_for_variant(build_results),
                         "kvm": not test_spec.use_tcg,
