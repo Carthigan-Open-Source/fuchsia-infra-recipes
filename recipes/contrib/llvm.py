@@ -263,41 +263,40 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
                 ]
 
-            # TODO(atyfto): Remove context in favor of passing build_dir
-            # explicitly.
-            with api.context(cwd=build_dir):
-                # TODO(jruthe): Enable -DLLVM_ENABLE_ZSTD=ON when fxbug.dev/123467 is complete.
-                api.cmake(
-                    src_dir=llvm_dir.join("llvm"),
-                    build_dir=build_dir,
-                    extra_args=[
-                        "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
-                        f"-DLLVM_HOST_TRIPLE={triple}",
-                        "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
-                        "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(components),
-                        "-DLLVM_BUILD_LLVM_DYLIB=ON",
-                        "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
-                        "-DLLVM_ENABLE_LIBXML2=OFF",
-                        "-DLLVM_ENABLE_TERMINFO=OFF",
-                        "-DLLVM_ENABLE_ZLIB=ON",
-                        "-DLLVM_ENABLE_BACKTRACES=OFF",
-                        "-DLLVM_ENABLE_LLD=ON",
-                    ]
-                    + extra_options
-                    + use_zlib_options,
-                    step_name=f"configure {triple} llvm",
-                )
-                api.ninja(
-                    f"build {triple} llvm",
-                    ["distribution"],
-                    ninja_jobs=ninja_jobs,
-                )
+            # TODO(jruthe): Enable -DLLVM_ENABLE_ZSTD=ON when fxbug.dev/123467 is complete.
+            api.cmake(
+                src_dir=llvm_dir.join("llvm"),
+                build_dir=build_dir,
+                extra_args=[
+                    "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+                    f"-DLLVM_HOST_TRIPLE={triple}",
+                    "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
+                    "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(components),
+                    "-DLLVM_BUILD_LLVM_DYLIB=ON",
+                    "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
+                    "-DLLVM_ENABLE_LIBXML2=OFF",
+                    "-DLLVM_ENABLE_TERMINFO=OFF",
+                    "-DLLVM_ENABLE_ZLIB=ON",
+                    "-DLLVM_ENABLE_BACKTRACES=OFF",
+                    "-DLLVM_ENABLE_LLD=ON",
+                ]
+                + extra_options
+                + use_zlib_options,
+                step_name=f"configure {triple} llvm",
+            )
+            api.ninja(
+                f"build {triple} llvm",
+                ["distribution"],
+                build_dir=build_dir,
+                ninja_jobs=ninja_jobs,
+            )
 
-                with api.context(env={"DESTDIR": install_dir}):
-                    api.ninja(
-                        f"install {triple} llvm",
-                        ["install-distribution"],
-                    )
+            with api.context(env={"DESTDIR": install_dir}):
+                api.ninja(
+                    f"install {triple} llvm",
+                    ["install-distribution"],
+                    build_dir=build_dir,
+                )
 
             if platform == "fuchsia":
                 api.file.copytree(

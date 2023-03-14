@@ -38,7 +38,6 @@ class ZstdApi(recipe_api.RecipeApi):
 
         self.m.ninja(
             "build",
-            [],
             build_dir=build_dir,
             ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
         )

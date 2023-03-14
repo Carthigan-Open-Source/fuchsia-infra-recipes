@@ -1697,7 +1697,6 @@
       "-DZLIB_INCLUDE_DIR=[CLEANUP]/zlib_install_tmp_1/include",
       "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a"
     ],
-    "cwd": "[START_DIR]/staging/llvm_aarch64_linux_gnu_build_dir",
     "luci_context": {
       "realm": {
         "name": "project:ci"
@@ -1715,10 +1714,11 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/staging/llvm_aarch64_linux_gnu_build_dir",
       "-j8",
       "distribution"
     ],
-    "cwd": "[START_DIR]/staging/llvm_aarch64_linux_gnu_build_dir",
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) "
     },
@@ -1739,9 +1739,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/staging/llvm_aarch64_linux_gnu_build_dir",
       "install-distribution"
     ],
-    "cwd": "[START_DIR]/staging/llvm_aarch64_linux_gnu_build_dir",
     "env": {
       "DESTDIR": "[START_DIR]/staging/root",
       "NINJA_STATUS": "[%f/%t](%r) "

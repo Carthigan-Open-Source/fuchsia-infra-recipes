@@ -2059,7 +2059,6 @@
       "-DZLIB_INCLUDE_DIR=[CLEANUP]/zlib_install_tmp_1/include",
       "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a"
     ],
-    "cwd": "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -2081,10 +2080,11 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
       "-j80",
       "distribution"
     ],
-    "cwd": "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -2107,9 +2107,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
       "install-distribution"
     ],
-    "cwd": "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
     "env": {
       "DESTDIR": "[START_DIR]/staging/root",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
