@@ -11,6 +11,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -127,7 +128,6 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
             cipd_dir = api.path["start_dir"].join("cipd")
             # TODO: deduplicate this and the clang toolchain recipe
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", version)
             if platform.startswith("linux"):
                 pkgs.add_package(
@@ -263,13 +263,14 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
                 ]
 
+            # TODO(atyfto): Remove context in favor of passing build_dir
+            # explicitly.
             with api.context(cwd=build_dir):
                 # TODO(jruthe): Enable -DLLVM_ENABLE_ZSTD=ON when fxbug.dev/123467 is complete.
-                api.step(
-                    f"configure {triple} llvm",
-                    [
-                        cipd_dir.join("bin", "cmake"),
-                        "-GNinja",
+                api.cmake(
+                    src_dir=llvm_dir.join("llvm"),
+                    build_dir=build_dir,
+                    extra_args=[
                         "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
                         f"-DLLVM_HOST_TRIPLE={triple}",
                         "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
@@ -283,8 +284,8 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                         "-DLLVM_ENABLE_LLD=ON",
                     ]
                     + extra_options
-                    + use_zlib_options
-                    + [llvm_dir.join("llvm")],
+                    + use_zlib_options,
+                    step_name=f"configure {triple} llvm",
                 )
                 api.ninja(
                     f"build {triple} llvm",

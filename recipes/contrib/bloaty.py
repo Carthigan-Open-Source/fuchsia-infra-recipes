@@ -8,6 +8,7 @@ from PB.recipes.fuchsia.contrib.bloaty import InputProperties
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -37,7 +38,6 @@ def RunSteps(api, props):
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
         pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
         pkgs.add_package(
             "fuchsia/third_party/clang/${platform}",
@@ -54,7 +54,7 @@ def RunSteps(api, props):
     with api.goma():
         env = {"RUSTC": cipd_dir.join("bin", "rustc")}
         with api.macos_sdk(), api.context(cwd=build_dir, env=env):
-            cmake(api, cipd_dir, checkout_root, target_platform)
+            cmake(api, cipd_dir, checkout_root, target_platform, build_dir)
             api.step("build", [cipd_dir.join("ninja"), f"-j{int(api.goma.jobs)}"])
             api.step("test", [cipd_dir.join("ninja"), "test"])
 
@@ -86,7 +86,7 @@ def platform_sysroot(api, cipd_dir, platform):
         assert False, "unsupported platform"  # pragma: no cover
 
 
-def cmake(api, cipd_dir, checkout_root, platform, step_name="cmake"):
+def cmake(api, cipd_dir, checkout_root, platform, build_dir, step_name="cmake"):
     platform_sysroot(api, cipd_dir, platform)
     options = (
         [
@@ -103,12 +103,11 @@ def cmake(api, cipd_dir, checkout_root, platform, step_name="cmake"):
     )
 
     target = api.platform_util.platform(platform).triple
-    return api.step(
-        step_name,
-        [
-            cipd_dir.join("bin", "cmake"),
-            "-GNinja",
-            "-DCMAKE_BUILD_TYPE=Release",
+    return api.cmake(
+        src_dir=checkout_root,
+        build_dir=build_dir,
+        build_type="Release",
+        extra_args=[
             f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
             f"-DCMAKE_C_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
             f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
@@ -118,8 +117,8 @@ def cmake(api, cipd_dir, checkout_root, platform, step_name="cmake"):
             f"-DCMAKE_CXX_COMPILER_TARGET={target}",
             f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir.join('bin')}",
         ]
-        + options
-        + [checkout_root],
+        + options,
+        step_name=step_name,
     )
 
 

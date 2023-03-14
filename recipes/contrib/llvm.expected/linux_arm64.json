@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/3pp/tools/cmake/${platform} version:3.13.5\nfuchsia/third_party/clang/${platform} integration\n@Subdir sysroot\nfuchsia/third_party/sysroot/linux integration",
+      "fuchsia/third_party/clang/${platform} integration\n@Subdir sysroot\nfuchsia/third_party/sysroot/linux integration",
       "-max-threads",
       "0",
       "-json-output",
@@ -38,10 +38,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cmake/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"sysroot\": [@@@",
@@ -2023,8 +2019,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/bin/cmake",
-      "-GNinja",
+      "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
+      "-S",
+      "[START_DIR]/llvm-llvm-project/llvm",
+      "-B",
+      "[START_DIR]/staging/llvm_aarch64_linux_gnu_build_dir",
+      "-G",
+      "Ninja",
       "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
       "-DLLVM_HOST_TRIPLE=aarch64-linux-gnu",
       "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
@@ -2060,8 +2061,7 @@
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DZLIB_INCLUDE_DIR=[CLEANUP]/zlib_install_tmp_1/include",
-      "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a",
-      "[START_DIR]/llvm-llvm-project/llvm"
+      "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a"
     ],
     "cwd": "[START_DIR]/staging/llvm_aarch64_linux_gnu_build_dir",
     "env": {

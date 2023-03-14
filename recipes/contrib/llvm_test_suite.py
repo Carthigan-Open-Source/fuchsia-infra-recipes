@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/ninja",
     "recipe_engine/cipd",
@@ -42,7 +43,6 @@ def RunSteps(api, repository, platform, clang_toolchain):
     with api.step.nest("cipd_packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")
         pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         pkgs.add_package(
             "fuchsia/sysroot/" + target_platform, "latest", target_platform
@@ -68,12 +68,12 @@ def RunSteps(api, repository, platform, clang_toolchain):
     build_dir = api.path["start_dir"].join("test-suite-build")
     api.file.ensure_directory("create test-suite-build dir", build_dir)
 
-    with api.step.nest("test-suite"), api.context(cwd=build_dir):
-        api.step(
-            "configure",
-            [
-                cipd_dir.join("bin", "cmake"),
-                "-GNinja",
+    with api.step.nest("test-suite"):
+        api.cmake(
+            src_dir=test_suite_dir,
+            build_dir=build_dir,
+            cache=test_suite_dir.join("cmake", "caches", "O3.cmake"),
+            extra_args=[
                 f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                 f"-DCMAKE_C_COMPILER={clang_dir.join('bin', 'clang')}",
                 f"-DCMAKE_CXX_COMPILER={clang_dir.join('bin', 'clang++')}",
@@ -81,12 +81,9 @@ def RunSteps(api, repository, platform, clang_toolchain):
                 "-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread",
                 f"-DCMAKE_SYSROOT={cipd_dir.join(target_platform)}",
                 "-DTEST_SUITE_CXX_ABI=libc++",
-                "-C",
-                test_suite_dir.join("cmake", "caches", "O3.cmake"),
-                test_suite_dir,
             ],
         )
-        api.ninja("build")
+        api.ninja("build", build_dir=build_dir)
         api.step(
             "test",
             cmd=[

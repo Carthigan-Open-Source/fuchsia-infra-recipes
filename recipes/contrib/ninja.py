@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
@@ -132,10 +133,6 @@ def RunSteps(api, props):
                 "integration",
                 "sysroot",
             )
-        pkgs.add_package(
-            "fuchsia/third_party/cmake/${platform}",
-            "integration",
-        )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
             directory = manifest.directories[str(cipd_dir.join(subdir))]
@@ -262,12 +259,10 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
     with api.macos_sdk(), api.windows_sdk(), api.context(cwd=build_dir):
         arguments = _get_build_config(api, cipd_dir, target_platform)
         options = [
-            "-GNinja",
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
             "-DCMAKE_ASM_COMPILER={cc}",
             "-DCMAKE_MAKE_PROGRAM={ninja}",
-            "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=",
             "-DCMAKE_SYSROOT={sysroot}",
         ]
@@ -299,11 +294,11 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
                 ]
             )
 
-        api.step(
-            "configure",
-            [cipd_dir.join("bin", "cmake")]
-            + [slashes(api, option.format(**arguments)) for option in options]
-            + [cmake_src_dir],
+        api.cmake(
+            src_dir=cmake_src_dir,
+            build_dir=build_dir,
+            build_type="Release",
+            extra_args=[slashes(api, option.format(**arguments)) for option in options],
         )
         api.ninja("build")
         if target_platform == host_platform:

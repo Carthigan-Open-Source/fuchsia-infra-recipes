@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/macos_sdk",
@@ -71,10 +72,6 @@ def RunSteps(api, props):
                 "fuchsia/third_party/yasm/${platform}",
                 "git_revision:51af4082cc898b122b88f11fd34033fc00fad81e",
             )
-        pkgs.add_package(
-            "fuchsia/third_party/cmake/${platform}",
-            "integration",
-        )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
             directory = manifest.directories[relpath(api, cipd_dir.join(subdir))]
@@ -152,18 +149,12 @@ def RunSteps(api, props):
             git_checkout.revision = revision
 
             boringssl_build_dir = api.path["start_dir"].join("src", "boringssl-build")
-            api.step(
-                "configure",
-                [
-                    cipd_dir.join("bin", "cmake"),
-                    "-S",
-                    boringssl_src_dir,
-                    "-B",
-                    boringssl_build_dir,
-                    "-G",
-                    "Ninja",
+            api.cmake(
+                src_dir=boringssl_src_dir,
+                build_dir=boringssl_build_dir,
+                build_type="Release",
+                extra_args=[
                     "-DCMAKE_INSTALL_PREFIX=",
-                    "-DCMAKE_BUILD_TYPE=Release",
                     slashes(api, f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}"),
                 ]
                 + (
@@ -195,18 +186,12 @@ def RunSteps(api, props):
         git_checkout.revision = revision
 
         build_dir = api.path["start_dir"].join("src", "cmake-build")
-        api.step(
-            "configure",
-            [
-                cipd_dir.join("bin", "cmake"),
-                "-S",
-                src_dir,
-                "-B",
-                build_dir,
-                "-G",
-                "Ninja",
+        api.cmake(
+            src_dir=src_dir,
+            build_dir=build_dir,
+            build_type="Release",
+            extra_args=[
                 "-DCMAKE_INSTALL_PREFIX=",
-                "-DCMAKE_BUILD_TYPE=Release",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
                 "-DCMAKE_USE_OPENSSL=ON",
                 slashes(

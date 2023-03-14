@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
@@ -69,10 +70,6 @@ def RunSteps(api, props):
                 "integration",
                 "sysroot",
             )
-        pkgs.add_package(
-            "fuchsia/third_party/cmake/${platform}",
-            "integration",
-        )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
             directory = manifest.directories[relpath(api, cipd_dir.join(subdir))]
@@ -127,18 +124,12 @@ def RunSteps(api, props):
             )
 
         build_dir = api.path["start_dir"].join("src", "yasm-build")
-        api.step(
-            "configure",
-            [
-                cipd_dir.join("bin", "cmake"),
-                "-S",
-                src_dir,
-                "-B",
-                build_dir,
-                "-G",
-                "Ninja",
+        api.cmake(
+            src_dir=src_dir,
+            build_dir=build_dir,
+            build_type="Release",
+            extra_args=[
                 "-DCMAKE_INSTALL_PREFIX=",
-                "-DCMAKE_BUILD_TYPE=Release",
                 "-DBUILD_SHARED_LIBS=OFF",
             ]
             + [slashes(api, option) for option in options],
