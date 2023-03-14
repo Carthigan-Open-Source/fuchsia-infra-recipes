@@ -305,7 +305,7 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
             + [slashes(api, option.format(**arguments)) for option in options]
             + [cmake_src_dir],
         )
-        api.ninja("build", [])
+        api.ninja("build")
         if target_platform == host_platform:
             api.ninja("test", ["test"])
 

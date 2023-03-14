@@ -20,7 +20,7 @@ class NinjaApi(recipe_api.RecipeApi):
     def __call__(
         self,
         step_name,
-        ninja_args,
+        ninja_args=(),
         build_dir=None,
         ninja_jobs=None,
         ninja_status=DEFAULT_NINJA_STATUS,
@@ -38,7 +38,7 @@ class NinjaApi(recipe_api.RecipeApi):
         # test, and install.
         if ninja_jobs:
             cmd += [f"-j{ninja_jobs}"]
-        cmd += ninja_args
+        cmd.extend(ninja_args)
         with self.m.context(env={"NINJA_STATUS": ninja_status}):
             return self.m.step(
                 step_name,

@@ -324,7 +324,7 @@ def build_sdl(
         ],
     )
 
-    api.ninja("build", [], build_dir=build_dir)
+    api.ninja("build", build_dir=build_dir)
     with api.context(env={"DESTDIR": pkg_dir}):
         api.ninja("install", ["install"], build_dir=build_dir)
 

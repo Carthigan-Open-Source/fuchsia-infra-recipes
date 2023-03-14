@@ -161,7 +161,6 @@ def build_libxml2(
     )
     api.ninja(
         "build",
-        [],
         build_dir=build_dir,
         ninja_jobs=ninja_jobs,
     )
@@ -196,7 +195,6 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
     )
     api.ninja(
         "build",
-        [],
         build_dir=build_dir,
         ninja_jobs=ninja_jobs,
     )
@@ -228,7 +226,6 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     )
     api.ninja(
         "build",
-        [],
         build_dir=build_dir,
         ninja_jobs=ninja_jobs,
     )
@@ -257,7 +254,6 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     )
     api.ninja(
         "build",
-        [],
         build_dir=build_dir,
         ninja_jobs=ninja_jobs,
     )

@@ -12,7 +12,6 @@ DEPS = [
 def RunSteps(api):
     api.ninja(
         "run ninja",
-        [],
         build_dir=api.path["start_dir"].join("out"),
         ninja_jobs=8,
     )
