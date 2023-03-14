@@ -358,6 +358,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 cmd.extend(["-zircon-args", arg])
 
             config = BOTANIST_DEVICE_CONFIG
+            # TODO(rudymathu): Remove this awful hack once the build graph correctly sets the
+            # target CPU for RISC-V builds.
+            is_riscv = (
+                test_spec.use_tcg and build_results.set_metadata.target_arch == "x64"
+            )
             if is_emu_type:
                 config = "./qemu.json"
                 qemu_config = [
@@ -365,20 +370,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         "type": shard.device_type.lower(),
                         "path": f"./{shard.device_type.lower()}/bin",
                         "edk2_dir": "./edk2",
-                        # TODO(rudymathu): Remove this awful hack once the
-                        # build graph correctly sets the target_cpu for riscv
-                        # builds. For now, since RISC-V is the only user of TCG,
-                        # we can use that boolean to set the target to riscv64.
-                        # Additionally, the RISC-V boot shim hardcodes 8GB of
-                        # memory, so override that too. Eventually, the CPU and
-                        # memory fields should be lifted up into the test specs.
-                        "target": build_results.set_metadata.target_arch
-                        if not test_spec.use_tcg
-                        else "riscv64",
+                        "target": "riscv64"
+                        if is_riscv
+                        else build_results.set_metadata.target_arch,
                         "cpu": 4,
-                        "memory": self.m.emu.get_memory_for_variant(build_results)
-                        if not test_spec.use_tcg
-                        else 8192,
+                        "memory": 8182
+                        if is_riscv
+                        else self.m.emu.get_memory_for_variant(build_results),
                         "kvm": not test_spec.use_tcg,
                         # Is a directive to run the emu process in a way in which we can
                         # synthesize a 'serial device'. We need only do this in the bringup
