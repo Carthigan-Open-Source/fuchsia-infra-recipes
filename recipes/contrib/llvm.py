@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/ninja",
     "fuchsia/rbe",
     "fuchsia/status_check",
     "fuchsia/zlib",
@@ -127,7 +128,6 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
             # TODO: deduplicate this and the clang toolchain recipe
             pkgs = api.cipd.EnsureFile()
             pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
-            pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", version)
             if platform.startswith("linux"):
                 pkgs.add_package(
@@ -181,7 +181,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
 
             if not platform.startswith("mac"):
                 extra_options = [
-                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
+                    f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                     "-DCMAKE_INSTALL_PREFIX=",
                     f"-DCMAKE_SYSROOT={sysroot}",
                     f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
@@ -286,15 +286,16 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     + use_zlib_options
                     + [llvm_dir.join("llvm")],
                 )
-                api.step(
+                api.ninja(
                     f"build {triple} llvm",
-                    [cipd_dir.join("ninja"), "distribution", f"-j{ninja_jobs}"],
+                    ["distribution"],
+                    ninja_jobs=ninja_jobs,
                 )
 
                 with api.context(env={"DESTDIR": install_dir}):
-                    api.step(
+                    api.ninja(
                         f"install {triple} llvm",
-                        [cipd_dir.join("ninja"), "install-distribution"],
+                        ["install-distribution"],
                     )
 
             if platform == "fuchsia":

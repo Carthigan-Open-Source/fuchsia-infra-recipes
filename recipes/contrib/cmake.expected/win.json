@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]\\cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/yasm/${platform} git_revision:51af4082cc898b122b88f11fd34033fc00fad81e\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/yasm/${platform} git_revision:51af4082cc898b122b88f11fd34033fc00fad81e\nfuchsia/third_party/cmake/${platform} integration",
       "-max-threads",
       "0",
       "-json-output",
@@ -42,10 +42,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:51a\", @@@",
@@ -142,6 +138,147 @@
       "@@@STEP_LOG_LINE@SetEnv.x64.json@  }@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@}@@@",
       "@@@STEP_LOG_END@SetEnv.x64.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure ninja"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::ninja]\\resources\\tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure ninja.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/ninja\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure ninja.install path/to/ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure ninja.install path/to/ninja.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version",
+      "-ensure-file",
+      "path/to/ninja version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure ninja.install path/to/ninja.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/ninja\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -1009,7 +1146,7 @@
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja.exe",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_MT=mt.exe",
       "-DCMAKE_RC=rc.exe"
@@ -1041,13 +1178,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd\\ninja",
+      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
       "-C",
       "[START_DIR]\\src\\boringssl-build",
       "install"
     ],
     "env": {
       "DESTDIR": "[START_DIR]\\boringssl",
+      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -1836,7 +1974,7 @@
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja.exe",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
       "-DCMAKE_MT=mt.exe",
       "-DCMAKE_RC=rc.exe"
@@ -1911,11 +2049,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd\\ninja",
+      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
       "-C",
       "[START_DIR]\\src\\cmake-build"
     ],
     "env": {
+      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -1939,13 +2078,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cipd\\ninja",
+      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
       "-C",
       "[START_DIR]\\src\\cmake-build",
       "install"
     ],
     "env": {
       "DESTDIR": "[START_DIR]\\cmake",
+      "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
@@ -1997,7 +2137,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/yasm/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:51a\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"src\\\\boringssl\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"src\\\\cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        },\n        \"fuchsia/third_party/yasm/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:51a\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"src\\\\boringssl\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"src\\\\cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
       "[START_DIR]\\cmake\\source_manifest.json"
     ],
     "infra_step": true,
@@ -2023,9 +2163,6 @@
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/cmake/resolved-platform\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/ninja/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        },@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/yasm/resolved-platform\": {@@@",

@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/ninja",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -68,13 +69,12 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
             if host_os == "linux":
                 pkgs.add_package(f"fuchsia/sysroot/{cipd_platform}", "latest")
             cipd_dir = api.path["start_dir"].join("cipd")
             api.cipd.ensure(cipd_dir, pkgs)
 
-    ninja = [cipd_dir.join("ninja"), f"-j{int(api.goma.jobs)}"]
+    ninja_jobs = api.goma.jobs
 
     # TODO(phosek): Move this to a named cache so it's shared across builds.
     depot_tools_dir, _ = api.git_checkout(
@@ -165,28 +165,26 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         for cpu in dart_targets:
             if cpu != host_cpu:
                 api.step(f"gn {cpu}", gn_common + [f"--arch={cpu}"])
-        api.step(
+        api.ninja(
             f"build host ({host_cpu}) SDK",
-            ninja
-            + [
-                "-C",
-                out_dir(host_cpu),
+            [
                 "create_sdk",
                 "gen_snapshot",
                 "gen_snapshot_product",
             ],
+            build_dir=out_dir(host_cpu),
+            ninja_jobs=ninja_jobs,
         )
         for cpu in dart_targets:
-            api.step(
+            api.ninja(
                 f"build {cpu}",
-                ninja
-                + [
-                    "-C",
-                    out_dir(cpu),
+                [
                     "gen_snapshot_fuchsia",
                     "gen_snapshot_product_fuchsia",
                     "runtime",
                 ],
+                build_dir=out_dir(cpu),
+                ninja_jobs=ninja_jobs,
             )
         for cpu in dart_targets:
             remote_config = f"dartk-strong-linux-release-{cpu}"

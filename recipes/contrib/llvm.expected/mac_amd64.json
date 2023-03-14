@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0\nfuchsia/third_party/clang/${platform} integration",
+      "infra/3pp/tools/cmake/${platform} version:3.13.5\nfuchsia/third_party/clang/${platform} integration",
       "-max-threads",
       "0",
       "-json-output",
@@ -42,10 +42,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cmake/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2084,14 +2080,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
-      "distribution",
-      "-j80"
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-j80",
+      "distribution"
     ],
     "cwd": "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "luci_context": {
       "realm": {
@@ -2109,14 +2106,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "install-distribution"
     ],
     "cwd": "[START_DIR]/staging/llvm_x86_64_apple_darwin_build_dir",
     "env": {
       "DESTDIR": "[START_DIR]/staging/root",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
     },
     "luci_context": {
       "realm": {

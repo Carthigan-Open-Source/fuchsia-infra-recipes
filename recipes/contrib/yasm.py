@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
@@ -72,10 +73,6 @@ def RunSteps(api, props):
             "fuchsia/third_party/cmake/${platform}",
             "integration",
         )
-        pkgs.add_package(
-            "fuchsia/third_party/ninja/${platform}",
-            "integration",
-        )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.items():
             directory = manifest.directories[relpath(api, cipd_dir.join(subdir))]
@@ -91,7 +88,7 @@ def RunSteps(api, props):
                     f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
                     f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
                     f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang-cl.exe')}",
-                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja.exe')}",
+                    f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                     f"-DCMAKE_SYSROOT={api.windows_sdk.sdk_dir}",
                     "-DCMAKE_MT=mt.exe",
                     "-DCMAKE_RC=rc.exe",
@@ -103,7 +100,7 @@ def RunSteps(api, props):
                     f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
                     f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
                     f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-                    f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
+                    f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                 ]
             )
         if target_platform.is_linux:
@@ -149,14 +146,10 @@ def RunSteps(api, props):
 
         install_dir = api.path["start_dir"].join("yasm")
         with api.context(env={"DESTDIR": install_dir}):
-            api.step(
+            api.ninja(
                 "build",
-                [
-                    cipd_dir.join("ninja"),
-                    "-C",
-                    build_dir,
-                    "install",
-                ],
+                ["install"],
+                build_dir=build_dir,
             )
 
     api.file.write_proto(
