@@ -187,8 +187,8 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
                 ninja_jobs=ninja_jobs,
             )
         for cpu in dart_targets:
-            remote_config = f"dartk-strong-linux-release-{cpu}"
-            local_config = f"dartk-strong-{host_os}-release-{cpu}"
+            remote_config = f"vm-linux-release-{cpu}"
+            local_config = f"vm-{host_os}-release-{cpu}"
             api.step(
                 "run tests",
                 [
