@@ -114,16 +114,20 @@ def set_status(args):
     }
 
     print(make_request(args.hostname, "/status", "POST", params, dry_run=args.dry_run))
-    # TODO(b/267492263): Make this point to the launched URL.
-    # This should print the UUID of the created status.
-    print(
-        make_iap_request(
-            "https://cflewis-tree-status-auth.appspot.com/status",
-            CLIENT_ID,
-            "POST",
-            dry_run=args.dry_run,
+
+    try:
+        # TODO(b/267492263): Make this point to the launched URL.
+        # This should print the UUID of the created status.
+        print(
+            make_iap_request(
+                "https://cflewis-tree-status-auth.appspot.com/status",
+                CLIENT_ID,
+                "POST",
+                dry_run=args.dry_run,
+            )
         )
-    )
+    except Exception as e:
+        warnings.warn(str(e))
 
 
 def make_request(url, path, method="GET", params=None, dry_run=False):
