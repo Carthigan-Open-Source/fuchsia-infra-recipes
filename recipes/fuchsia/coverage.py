@@ -22,12 +22,15 @@ coverage report based on the coverage data.
 
 import functools
 
+from google.protobuf import json_format
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.coverage import CoverageCollectionType
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
 from PB.recipes.fuchsia.fuchsia.coverage import InputProperties
+from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties as FuchsiaInputProperties
 
 DEPS = [
     "fuchsia/artifacts",
@@ -110,22 +113,26 @@ def _get_builds(api, builder_names, affected_tests_only=False, collect_absolute=
     builders_to_launch = list(builder_names)
     # launch builders_to_launch
     with api.step.nest("launch builders") as presentation:
-        properties = {
-            "affected_tests_only": affected_tests_only,
+        properties = FuchsiaInputProperties(
+            affected_tests_only=affected_tests_only,
             # The `coverage_collection` property tells the launched builder that it
             # was launched to collect coverage and should be handled
             # accordingly. For example, coverage builders should not multiply
             # tests or abort early if a task failed. A SELECTIVE type tells the
             # builder to use selective instrumentation if run on a gerrit
             # change.
-            "coverage_collection": CoverageCollectionType.FULL
-            if collect_absolute
-            else CoverageCollectionType.SELECTIVE,
-        }
+            coverage_collection=(
+                CoverageCollectionType.FULL
+                if collect_absolute
+                else CoverageCollectionType.SELECTIVE
+            ),
+        )
         builds = api.subbuild.launch(
             builders_to_launch,
             presentation,
-            extra_properties=properties,
+            extra_properties=json_format.MessageToDict(
+                properties, preserving_proto_field_name=True
+            ),
             # The coverage recipe doesn't care about whether the coverage
             # builders it launched pass all their tests or not, so it will pass
             # even if the subbuilds fail. So we need to show the subbuilds in

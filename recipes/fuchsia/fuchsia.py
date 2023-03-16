@@ -34,6 +34,7 @@ from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
+from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildInputProperties
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
@@ -93,18 +94,20 @@ def RunSteps(api, props):
     # infra failure but we successfully retry it, in which case everything is
     # fine so we shouldn't surface the failure any higher.
     with api.step.nest("build", status="last") as presentation:
-        child_input_properties = {
-            "parent_id": orchestrator_id,
+        child_input_properties = SubbuildInputProperties(
+            parent_id=orchestrator_id,
             # Set by the coverage.py recipe to be passed through to build.py.
-            "affected_tests_only": props.affected_tests_only,
+            affected_tests_only=props.affected_tests_only,
             # Set by the coverage.py recipe to be passed through to build.py.
-            "coverage_collection": props.coverage_collection,
-        }
+            coverage_collection=props.coverage_collection,
+        )
         child_build, child_props = run_build_steps(
             api,
             presentation,
             child_build_id,
-            child_input_properties,
+            json_format.MessageToDict(
+                child_input_properties, preserving_proto_field_name=True
+            ),
         )
 
         if spec.build.run_tests or run_fxt_tests:
@@ -138,9 +141,7 @@ def RunSteps(api, props):
             # artifacts URL must be retrieved from the `parent_id` input
             # property of the child build.
             if child_build_id:
-                api.artifacts.namespace = json_format.MessageToDict(
-                    child_build.input.properties
-                ).get("parent_id")
+                api.artifacts.namespace = child_input_properties.parent_id
             presentation.links["build_artifacts"] = api.artifacts.cloud_storage_url()
             # Reset the artifacts namespace to the current orchestrator id if
             # changed above.
