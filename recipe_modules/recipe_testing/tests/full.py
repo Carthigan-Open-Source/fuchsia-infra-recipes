@@ -95,16 +95,28 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.buildbucket_util.test("excluded")
+        api.buildbucket_util.test("excluded_buckets")
         + api.recipe_testing.options(
-            [api.recipe_testing.project(excluded_buckets=("try",))]
+            [api.recipe_testing.project(excluded_buckets=("*try*",))]
         )
-        + api.properties(ignored_buckets=["try"])
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + api.post_process(
             post_process.MustRun,
             "excluding 3 builders from bucket fuchsia/try",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("excluded_builders")
+        + api.recipe_testing.options(
+            [api.recipe_testing.project(excluded_builders=("*cobalt*",))]
+        )
+        + api.commit_queue.test_data(project)
+        + test.affected_recipes_data(["fuchsia"])
+        + api.post_process(
+            post_process.MustRun,
+            "excluding 1 builders from bucket fuchsia/try",
         )
     )
 

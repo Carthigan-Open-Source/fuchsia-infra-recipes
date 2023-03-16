@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Code for testing recipes."""
 
+import collections
 import datetime
 import fnmatch
 import functools
@@ -333,30 +334,38 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             raise self.m.step.InfraFailure("recursion limit reached")
 
         builders = set()
-        for project in config.projects:
+        for project_config in config.projects:
             project_builders = set(
                 self.m.commit_queue.all_tryjobs(
-                    project=project.name,
-                    include_unrestricted=project.include_unrestricted,
-                    include_restricted=project.include_restricted,
-                    config_name=project.cq_config_name or "commit-queue.cfg",
+                    project=project_config.name,
+                    include_unrestricted=project_config.include_unrestricted,
+                    include_restricted=project_config.include_restricted,
+                    config_name=(project_config.cq_config_name or "commit-queue.cfg"),
                 )
             )
 
-            for excluded_bucket in project.excluded_buckets:
-                excluded_builders = set()
-                for builder in project_builders:
-                    # Retrieve "<bucket>" from "<project>/<bucket>/<builder>".
-                    bucket = builder.split("/")[1]
-                    if bucket == excluded_bucket:
-                        excluded_builders.add(builder)
+            # Mapping from "<project>/<bucket>" to set of
+            # "<project>/<bucket>/<builder>".
+            excluded_builders = collections.defaultdict(set)
+            for excluded_bucket in project_config.excluded_buckets:
+                for full_builder in project_builders:
+                    project, bucket, builder = full_builder.split("/")
+                    if fnmatch.fnmatch(bucket, excluded_bucket):
+                        excluded_builders[f"{project}/{bucket}"].add(full_builder)
 
-                if excluded_builders:
-                    project_builders -= excluded_builders
-                    with self.m.step.nest(
-                        f"excluding {len(excluded_builders)} builders from bucket {project.name}/{excluded_bucket}"
-                    ) as pres:
-                        pres.step_summary_text = "\n".join(sorted(excluded_builders))
+            for excluded_builder in project_config.excluded_builders:
+                for full_builder in project_builders:
+                    project_bucket, builder = full_builder.rsplit("/", 1)
+                    if fnmatch.fnmatch(builder, excluded_builder):
+                        excluded_builders[project_bucket].add(full_builder)
+
+            for project_bucket, excl_builders in excluded_builders.items():
+                project_builders -= excl_builders
+                with self.m.step.nest(
+                    f"excluding {len(excl_builders)} builders from "
+                    f"bucket {project_bucket}"
+                ) as pres:
+                    pres.step_summary_text = "\n".join(sorted(excl_builders))
 
             builders.update(project_builders)
 

@@ -19,8 +19,11 @@ message Project {
   // Name of the CQ file. Defaults to "commit-queue.cfg".
   string cq_config_name = 4;
 
-  // Buckets to exclude from recipe testing.
+  // Buckets to exclude from recipe testing. Uses glob-style matching.
   repeated string excluded_buckets = 5;
+
+  // Builders to exclude from recipe testing. Uses glob-style matching.
+  repeated string excluded_builders = 6;
 }
 
 message Options {

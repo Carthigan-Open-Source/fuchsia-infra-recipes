@@ -27,6 +27,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         include_restricted=False,
         cq_config_name="commit-queue.cfg",
         excluded_buckets=(),
+        excluded_builders=(),
     ):
         return options_pb2.Project(
             name=name,
@@ -34,6 +35,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             include_restricted=include_restricted,
             cq_config_name=cq_config_name,
             excluded_buckets=excluded_buckets,
+            excluded_builders=excluded_builders,
         )
 
     def options(self, projects=(), use_buildbucket=False, **kwargs):
