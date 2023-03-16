@@ -7,7 +7,6 @@ from PB.recipes.fuchsia.tools import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/go",
@@ -85,6 +84,10 @@ def RunSteps(api, props):
         api.go.build(["-v", "./..."])
         api.go.test(["-v", "-race", "./..."])
 
+        if not props.publish:
+            return
+
+        # Publish the main packages to cipd
         for pkg in list_main_packages(api, "./..."):
             with api.step.nest(pkg):
                 name = tool_name(pkg)
@@ -114,17 +117,14 @@ def RunSteps(api, props):
                             ],
                         )
                         # Upload the outputs.
-                        if props.publish:
-                            assert props.cipd_root
-                            api.cipd_util.upload_package(
-                                f"{props.cipd_root}/{api.path.basename(props.project)}/{name}/{platform}",
-                                staging_dir,
-                                pkg_paths=[binary_path],
-                                search_tag={"git_revision": revision},
-                                repository=props.remote,
-                            )
-                        else:
-                            api.cas_util.upload(staging_dir, output_property="isolated")
+                        assert props.cipd_root
+                        api.cipd_util.upload_package(
+                            f"{props.cipd_root}/{api.path.basename(props.project)}/{name}/{platform}",
+                            staging_dir,
+                            pkg_paths=[binary_path],
+                            search_tag={"git_revision": revision},
+                            repository=props.remote,
+                        )
 
 
 def GenTests(api):
