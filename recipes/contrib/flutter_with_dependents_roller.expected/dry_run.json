@@ -489,7 +489,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -533,7 +532,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -577,7 +575,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"flutter/fuchsia\", @@@",
@@ -619,7 +616,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia/dart-sdk/${platform}\", @@@",
@@ -1309,7 +1305,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",

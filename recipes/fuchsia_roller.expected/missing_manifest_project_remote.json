@@ -563,7 +563,7 @@
       "-element",
       "fuchsia",
       "-template",
-      "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
+      "{\n  \"gerrithost\": \"{{.GerritHost}}\", \n  \"githooks\": \"{{.GitHooks}}\", \n  \"historydepth\": \"{{.HistoryDepth}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"remote\": \"{{.Remote}}\", \n  \"remotebranch\": \"{{.RemoteBranch}}\", \n  \"revision\": \"{{.Revision}}\"\n}",
       "stem"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",

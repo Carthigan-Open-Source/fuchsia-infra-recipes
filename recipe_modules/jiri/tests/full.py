@@ -80,7 +80,6 @@ def RunSteps(api, override):
     api.jiri.edit_manifest(
         "minimal",
         projects=["a", ("b", "c22471f4e3f842ae18dd9adec82ed9eb78ed1127")],
-        imports=["c", ("d", "fc4dc762688d2263b254208f444f5c0a4b91bc07")],
         packages=[("e", "z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC")],
     )
 
@@ -98,13 +97,6 @@ def RunSteps(api, override):
         manifest="minimal",
         element_type="project",
         element_name="test/project",
-    )
-
-    # Read an import from the manifest.
-    api.jiri.read_manifest_element(
-        manifest="minimal",
-        element_type="import",
-        element_name="test/import",
     )
 
     # Read a package from the manifest.

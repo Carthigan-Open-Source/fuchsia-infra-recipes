@@ -354,9 +354,8 @@ class JiriApi(recipe_api.RecipeApi):
     def edit_manifest(
         self,
         manifest,
-        projects=None,
-        imports=None,
-        packages=None,
+        projects=(),
+        packages=(),
         test_data=None,
         **kwargs,
     ):
@@ -368,8 +367,6 @@ class JiriApi(recipe_api.RecipeApi):
           projects (List): A heterogeneous list whose entries are either:
             * A string representing the name of a project to edit.
             * A (name, revision) tuple representing a project to edit.
-          imports (List): The same as projects, except each list entry represents an
-            import to edit.
           packages (List): A heterogeneous list whose entries are a (name, version)
             tuple representing a project to edit.
 
@@ -382,55 +379,36 @@ class JiriApi(recipe_api.RecipeApi):
             "-json-output",
             self.m.json.output(),
         ]
-        # Test data consisting of (name, revision) tuples of imports to edit in the
-        # given manifest.
-        test_imports = []
-
-        if imports:
-            for i in imports:
-                if isinstance(i, str):
-                    cmd.extend(["-import", i])
-                    test_imports.append((i, "HEAD"))
-                elif isinstance(i, tuple):
-                    cmd.extend(["-import", f"{i[0]}={i[1]}"])
-                    test_imports.append(i)
 
         # Test data consisting of (name, revision) tuples of projects to edit in the
         # given manifest.
         test_projects = []
-
-        if projects:
-            for p in projects:
-                if isinstance(p, str):
-                    cmd.extend(["-project", p])
-                    test_projects.append((p, "HEAD"))
-                elif isinstance(p, tuple):
-                    cmd.extend(["-project", f"{p[0]}={p[1]}"])
-                    test_projects.append(p)
+        for p in projects:
+            if isinstance(p, str):
+                cmd.extend(["-project", p])
+                test_projects.append((p, "HEAD"))
+            elif isinstance(p, tuple):
+                cmd.extend(["-project", f"{p[0]}={p[1]}"])
+                test_projects.append(p)
 
         # Test data consisting of (name, version) tuples of packages to edit in the
         # given manifest.
         test_packages = []
-
-        if packages:
-            for p in packages:
-                cmd.extend(["-package", f"{p[0]}={p[1]}"])
-                test_packages.append(p)
+        for p in packages:
+            cmd.extend(["-package", f"{p[0]}={p[1]}"])
+            test_packages.append(p)
 
         cmd.extend([manifest])
 
-        # Generate test data
         if test_data is None:
             test_data = self.test_api.example_edit(
-                imports=test_imports,
                 projects=test_projects,
                 packages=test_packages,
             )
 
-        step = self._run(
+        return self._run(
             *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs
-        )
-        return step.json.output
+        ).json.output
 
     def patch(
         self,
@@ -636,15 +614,14 @@ class JiriApi(recipe_api.RecipeApi):
     def read_manifest_element(
         self, manifest, element_type, element_name, name=None, **kwargs
     ):
-        """Reads information about a <project>, <import> or <package> from a manifest
-        file.
+        """Reads information about a <project> or <package> from a manifest file.
 
         Args:
           manifest (str or Path): Path to the manifest file.
-          element_type (str): One of 'import', 'project' or 'package'.
+          element_type (str): One of 'project' or 'package'.
           element_name (str): The name of the element.
           name (str): The name of the step.
-          kwargs (dict): Passed through to __manifest.
+          kwargs (dict): Passed through to _run.
 
         Returns:
           A dict containing the project fields.  Any fields that are missing or have
@@ -658,114 +635,51 @@ class JiriApi(recipe_api.RecipeApi):
                   ...
         """
         if element_type == "project":
-            # This is a Go template matching the schema in pkg/text/template. See docs
-            # for `__manifest` for more details.  We format the template as JSON to
-            # make it easy to parse into a dict.  The template contains the fields in
-            # a manifest <project>.  See //jiri/project/manifest.go for the original
-            # definition.  Add fields to this template as-needed.
-            template = """
-      {
-        "gerrithost": "{{.GerritHost}}",
-        "githooks": "{{.GitHooks}}",
-        "historydepth": "{{.HistoryDepth}}",
-        "name": "{{.Name}}",
-        "path": "{{.Path}}",
-        "remote": "{{.Remote}}",
-        "remotebranch": "{{.RemoteBranch}}",
-        "revision": "{{.Revision}}"
-      }
-      """
-        elif element_type == "import":
-            # This template contains the fields in a manifest <import>. See
-            # //jiri/project/manifest.go for the original definition.
-            template = """
-      {
-        "manifest": "{{.Manifest}}",
-        "name": "{{.Name}}",
-        "remote": "{{.Remote}}",
-        "revision": "{{.Revision}}",
-        "remotebranch": "{{.RemoteBranch}}",
-        "root": "{{.Root}}"
-      }
-      """
+            # This is a dict that becomes a Go template string when dumped to a
+            # string. we format the template as JSON to make it easy to parse
+            # into a dict. The template contains the fields in a manifest
+            # <project>. See //jiri/project/manifest.go for the original
+            # definition.
+            template_json = {
+                "gerrithost": "{{.GerritHost}}",
+                "githooks": "{{.GitHooks}}",
+                "historydepth": "{{.HistoryDepth}}",
+                "name": "{{.Name}}",
+                "path": "{{.Path}}",
+                "remote": "{{.Remote}}",
+                "remotebranch": "{{.RemoteBranch}}",
+                "revision": "{{.Revision}}",
+            }
         else:
             assert element_type == "package"
-            # This template contains the fields in a manifest <package>. See
-            # //jiri/project/manifest.go for the original definition.
-            template = """
-      {
-        "name": "{{.Name}}",
-        "version": "{{.Version}}",
-        "path": "{{.Path}}",
-        "internal": "{{.Internal}}",
-        "attributes": "{{.Attributes}}",
-        "platforms": "{{.Platforms}}"
-      }
-      """
+            template_json = {
+                "name": "{{.Name}}",
+                "version": "{{.Version}}",
+                "path": "{{.Path}}",
+                "internal": "{{.Internal}}",
+                "attributes": "{{.Attributes}}",
+                "platforms": "{{.Platforms}}",
+            }
 
         if not name:
             name = f"read manifest for {element_name}"
         kwargs.setdefault(
             "step_test_data", lambda: self.m.json.test_api.output_stream({})
         )
-        element_json = self.__manifest(
-            manifest=manifest,
-            element_name=element_name,
-            template=template,
-            stdout=self.m.json.output(),
-            name=name,
-            **kwargs,
-        ).stdout
-
-        # Strip whitespace from any attribute values.  Discard empty values.
-        return {k: v.strip() for k, v in element_json.items() if v.strip()}
-
-    def __manifest(self, manifest, element_name, template, **kwargs):
-        """Reads information about a supported element (project, import, or package)
-        from a manifest file.
-
-        The template argument is a Go template string matching the schema defined
-        in pkg/text/template: https://golang.org/pkg/text/template/#hdr-Examples.
-
-        Any of the elements's fields may be specified in the template.
-
-        See https://fuchsia.googlesource.com/jiri/+/main/project/project.go for a
-        list of all of the elements' fields.
-
-        Example Usage:
-
-          # Read the remote= attribute of some <project>.
-          #
-          # Example output: https://code.com/my_project.git
-          __manifest(manifest='manifest', element_name='my_project',
-              template='{{.Remote}}')
-
-          # Read the remote= and path= attributes from some <import>, and
-          # format the output as "$remote is cloned to $path".
-          #
-          # Example output: https://code.com/my_import.git is cloned to /my_import.
-          __manifest(manifest='manifest', element_name='my_import',
-              template='{{.Remote}}) is cloned to {{.Path}}')
-
-        Args:
-          manifest (str or Path): Path to the manifest file.
-          element_name (str): The name of the element to read from.
-          template (str): A Go template string matching pkg/text/template.
-
-        Returns:
-          The filled-in template string.  If the element did not have a value for
-          some field in the template, the empty string is filled-in for that
-          field.
-        """
-        return self._run(
+        element_json = self._run(
             "manifest",
             "-element",
             element_name,
             "-template",
-            template,
+            self.m.json.dumps(template_json, indent=2),
             manifest,
+            name=name,
+            stdout=self.m.json.output(),
             **kwargs,
-        )
+        ).stdout
+
+        # Strip whitespace from any attribute values and discard empty values.
+        return {k: v.strip() for k, v in element_json.items() if v.strip()}
 
     def generate_gitmodules(
         self, gitmodules_path, generate_script=None, redirect_root=False

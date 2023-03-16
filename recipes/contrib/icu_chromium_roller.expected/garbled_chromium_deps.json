@@ -297,7 +297,7 @@
       "-element",
       "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "{\n  \"attributes\": \"{{.Attributes}}\", \n  \"internal\": \"{{.Internal}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"platforms\": \"{{.Platforms}}\", \n  \"version\": \"{{.Version}}\"\n}",
       "[START_DIR]/turquoise-internal-integration/internal/third_party/chromium/nest_sd_canary"
     ],
     "cwd": "[START_DIR]/turquoise-internal-integration",

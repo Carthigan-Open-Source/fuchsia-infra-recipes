@@ -18,30 +18,22 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 3;
 
-  // The type of roll to perform.
-  string roll_type = 4;
-
   // Path to the manifest to edit relative to $project.
-  string import_in = 5;
+  string import_in = 4;
 
   // Name of the <project> or <import> to edit in $import_in.
-  string import_from = 6;
-
-  // Whether to enforce locks from lockfiles.
-  // TODO: Delete this property after we have full lockfile support in
-  // integration repo.
-  bool enforce_locks = 7;
+  string import_from = 5;
 
   // If no revision or ref is specified in the build input, resolve and roll to
   // this ref. E.g. "refs/heads/main".
-  string default_ref = 8;
+  string default_ref = 6;
 
   // Line of text to divide the commit header and body from the footers.
-  string commit_divider = 9;
+  string commit_divider = 7;
 
   // Whether to comment on the rolled commits once roll is complete.
-  bool send_comment = 10;
+  bool send_comment = 8;
 
   // General options for creating the roll CL.
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 11;
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 9;
 }

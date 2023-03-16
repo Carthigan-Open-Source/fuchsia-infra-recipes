@@ -428,7 +428,7 @@
       "-element",
       "test-project",
       "-template",
-      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
+      "{\n  \"gerrithost\": \"{{.GerritHost}}\", \n  \"githooks\": \"{{.GitHooks}}\", \n  \"historydepth\": \"{{.HistoryDepth}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"remote\": \"{{.Remote}}\", \n  \"remotebranch\": \"{{.RemoteBranch}}\", \n  \"revision\": \"{{.Revision}}\"\n}",
       "test-project/manifest"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
@@ -732,7 +732,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",

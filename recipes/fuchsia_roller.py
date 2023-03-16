@@ -190,7 +190,6 @@ def sanitize_lines(lines):
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, props):
     with api.context(infra_steps=True):
-        assert props.roll_type in ("import", "project")
         if props.roll_options.roller_owners:
             api.step.empty(
                 "owners", step_text=", ".join(props.roll_options.roller_owners)
@@ -214,7 +213,7 @@ def RunSteps(api, props):
             # Read the remote URL of the repo we're rolling from.
             origin_manifest_element = api.jiri.read_manifest_element(
                 manifest=props.import_in,
-                element_type=props.roll_type,
+                element_type="project",
                 element_name=props.import_from,
             )
 
@@ -242,15 +241,9 @@ def RunSteps(api, props):
                     status=api.step.INFRA_FAILURE,
                 )
 
-            # Determine whether to update manifest imports or projects.
-            if props.roll_type == "import":
-                imports = [(props.import_from, new_rev)]
-                projects = None
-            elif props.roll_type == "project":
-                imports = None
-                projects = [(props.import_from, new_rev)]
-
-            api.jiri.edit_manifest(props.import_in, projects=projects, imports=imports)
+            api.jiri.edit_manifest(
+                props.import_in, projects=[(props.import_from, new_rev)]
+            )
 
         origin_url = origin_manifest_element.get("gerrithost")
         origin_host = None
@@ -311,7 +304,6 @@ def GenTests(api):
             import_in="stem",
             import_from="fuchsia",
             default_ref="refs/heads/main",
-            roll_type="import",
             send_comment=True,
             roll_options=api.auto_roller.Options(
                 remote="https://fuchsia.googlesource.com/integration",
@@ -373,7 +365,7 @@ def GenTests(api):
 
     yield (
         test("successful_project_roll")
-        + properties(roll_type="project")
+        + properties()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",

@@ -625,7 +625,7 @@
       "-element",
       "pkgM/${platform}",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "{\n  \"attributes\": \"{{.Attributes}}\", \n  \"internal\": \"{{.Internal}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"platforms\": \"{{.Platforms}}\", \n  \"version\": \"{{.Version}}\"\n}",
       "fuchsia/prebuilts"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
@@ -661,7 +661,7 @@
       "-element",
       "pkgN/${os}-x64",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "{\n  \"attributes\": \"{{.Attributes}}\", \n  \"internal\": \"{{.Internal}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"platforms\": \"{{.Platforms}}\", \n  \"version\": \"{{.Version}}\"\n}",
       "fuchsia/prebuilts"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
@@ -857,7 +857,7 @@
       "-element",
       "pkgM/${platform}",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "{\n  \"attributes\": \"{{.Attributes}}\", \n  \"internal\": \"{{.Internal}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"platforms\": \"{{.Platforms}}\", \n  \"version\": \"{{.Version}}\"\n}",
       "fuchsia/prebuilts"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
@@ -915,7 +915,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgM/${platform}\", @@@",

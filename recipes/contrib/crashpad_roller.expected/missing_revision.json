@@ -197,7 +197,7 @@
       "-element",
       "third_party/crashpad",
       "-template",
-      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
+      "{\n  \"gerrithost\": \"{{.GerritHost}}\", \n  \"githooks\": \"{{.GitHooks}}\", \n  \"historydepth\": \"{{.HistoryDepth}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"remote\": \"{{.Remote}}\", \n  \"remotebranch\": \"{{.RemoteBranch}}\", \n  \"revision\": \"{{.Revision}}\"\n}",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
     "name": "crashpad.read manifest for third_party/crashpad",
@@ -802,7 +802,7 @@
       "-element",
       "chromium/mini_chromium",
       "-template",
-      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
+      "{\n  \"gerrithost\": \"{{.GerritHost}}\", \n  \"githooks\": \"{{.GitHooks}}\", \n  \"historydepth\": \"{{.HistoryDepth}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"remote\": \"{{.Remote}}\", \n  \"remotebranch\": \"{{.RemoteBranch}}\", \n  \"revision\": \"{{.Revision}}\"\n}",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
     "name": "mini_chromium.read manifest for chromium/mini_chromium",

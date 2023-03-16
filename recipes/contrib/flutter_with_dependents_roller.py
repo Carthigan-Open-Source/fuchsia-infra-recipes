@@ -502,7 +502,7 @@ def GenTests(api):
         Var('skia_git') + '600cd96cf47788ee3a74b40a6028b035c9fd6a61',
     """
     )
-    jiri_no_changes_output = api.json.output(api.jiri.example_edit([], [], []))
+    jiri_no_changes_output = api.json.output(api.jiri.example_edit([], []))
 
     yield (
         api.buildbucket_util.test("nothing_to_roll")

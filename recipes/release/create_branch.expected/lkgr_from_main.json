@@ -633,7 +633,7 @@
       "-element",
       "test-project",
       "-template",
-      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
+      "{\n  \"gerrithost\": \"{{.GerritHost}}\", \n  \"githooks\": \"{{.GitHooks}}\", \n  \"historydepth\": \"{{.HistoryDepth}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"remote\": \"{{.Remote}}\", \n  \"remotebranch\": \"{{.RemoteBranch}}\", \n  \"revision\": \"{{.Revision}}\"\n}",
       "flower"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",

@@ -787,7 +787,7 @@
       "-element",
       "pkgA",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "{\n  \"attributes\": \"{{.Attributes}}\", \n  \"internal\": \"{{.Internal}}\", \n  \"name\": \"{{.Name}}\", \n  \"path\": \"{{.Path}}\", \n  \"platforms\": \"{{.Platforms}}\", \n  \"version\": \"{{.Version}}\"\n}",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",

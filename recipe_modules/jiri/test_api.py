@@ -129,15 +129,13 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         data = "\n".join(test_data)
         return self.m.raw_io.output_text(data)
 
-    def example_edit(self, imports, projects, packages):
+    def example_edit(self, projects, packages):
         """Creates example JSON output for the Jiri edit subcommand.
 
         The data returned by this command is similar to the data generated when
         `Jiri edit` is invoked with the -json-output flag.
 
         Args:
-          imports (List(tuple)): A list of (name, revision) tuples representing
-             imports to update in the manifest.
           projects (List(tuple)): A list of (name, revision) tuples representing
              projects to update in the manifest.
           packages (List(tuple)): A list of (name, version) tuples representing
@@ -148,15 +146,6 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
           subcommand. The dict has the following structure:
 
             {
-              'imports': [
-                {
-                  'name': ...
-                  'remote': ...
-                  'old_revision': ...
-                  'new_revision': ...
-                },
-                ...
-              ],
               'projects': [
                 {
                   'name': ...
@@ -177,8 +166,8 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
               ],
             }
 
-          Where each entry in imports, projects and packages is a dict representing
-          an edit to an import, project and package, respectively.
+          Where each entry in projects and packages is a dict representing
+          an edit to a project or package, respectively.
         """
         project_edits = []
         for project in projects:
@@ -193,18 +182,6 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
                 }
             )
 
-        import_edits = []
-        for imp in imports:
-            name, revision = imp
-            import_edits.append(
-                {
-                    "name": name,
-                    "remote": "http://example.com",
-                    "old_revision": "[OLD_REVISION]",
-                    "new_revision": revision,
-                }
-            )
-
         package_edits = []
         for package in packages:
             name, version = package
@@ -214,7 +191,6 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
 
         return {
             "projects": project_edits,
-            "imports": import_edits,
             "packages": package_edits,
         }
 
