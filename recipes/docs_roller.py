@@ -39,7 +39,7 @@ def RunSteps(api, props):
     gn_args_files = []
 
     # Generate a GN args JSON file for each build target.
-    for target_arch, fint_params_path in props.fint_params_paths.items():
+    for target_arch, fint_params_path in sorted(props.fint_params_paths.items()):
         with api.step.nest(target_arch) as presentation:
             gn_results = api.build.gen(
                 checkout, fint_params_path, presentation=presentation
