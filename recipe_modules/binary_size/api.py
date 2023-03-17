@@ -12,7 +12,7 @@ class BinarySizeApi(recipe_api.RecipeApi):
     # the size diff could not be computed.
     # Keep in sync with
     # https://fuchsia.googlesource.com/infra/infra/+/main/cmd/size_diff/ci.go.
-    CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE = 2
+    CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE = 20
 
     def check_budgets(self, step_name, binary_sizes_json_input):
         """Check if the input binary sizes object exceeds one or more budgets.
@@ -109,7 +109,9 @@ class BinarySizeApi(recipe_api.RecipeApi):
         # If the size diff could not be computed, keep track of this as a
         # property, but do not raise an error. Computing the size diff is
         # best-effort as of now.
-        step.presentation.properties["size_ci_build_not_successful"] = step.retcode == 2
+        step.presentation.properties["size_ci_build_not_successful"] = (
+            step.retcode == self.CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE
+        )
         if step.retcode:
             return (step, None)
         diff = step.json.output

@@ -73,6 +73,6 @@ def GenTests(api):
         api.status_check.test("ci_build_not_successful")
         + api.step_data(
             "size diff against ci",
-            retcode=2,
+            retcode=20,
         )
     )
