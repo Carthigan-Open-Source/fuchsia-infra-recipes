@@ -27,7 +27,11 @@
       "--username",
       "",
       "--password",
-      "pa$$word"
+      "pa$$word",
+      "--state",
+      "CLOSED",
+      "--monorail_id",
+      "1337"
     ],
     "name": "update tree status"
   },

@@ -30,6 +30,8 @@ def RunSteps(api, check_for_collisions):
         password="pa$$word",
         message="Tree is closed.",
         last_status=last_status,
+        state="CLOSED",
+        monorail_id="1337",
     )
 
 

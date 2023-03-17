@@ -69,6 +69,7 @@ import contextlib
 import http.client
 import urllib.parse
 import requests
+import json
 
 from google.auth.transport.requests import Request
 from google.oauth2 import id_token
@@ -94,6 +95,10 @@ def main():
     set_parser.add_argument(
         "--password", help="Password for accessing tree status page", required=True
     )
+    set_parser.add_argument(
+        "--state", help="State to set (if not inferred from message)"
+    )
+    set_parser.add_argument("--monorail_id", help="Monorail ID to filed bug")
     set_parser.add_argument(
         "--dry_run", help="Don't POST to endpoints, just print out intended request"
     )
@@ -123,6 +128,14 @@ def set_status(args):
                 "https://cflewis-tree-status-auth.appspot.com/status",
                 CLIENT_ID,
                 "POST",
+                json.dumps(
+                    {
+                        "user": args.username,
+                        "message": args.message,
+                        "state": args.state,
+                        "monorail_id": args.monorail_id,
+                    }
+                ),
                 dry_run=args.dry_run,
             )
         )
@@ -152,7 +165,14 @@ def make_request(url, path, method="GET", params=None, dry_run=False):
 
 # This code is largely a cut and paste from
 # https://cloud.google.com/iap/docs/authentication-howto#obtaining_an_oidc_token_for_the_default_service_account
-def make_iap_request(url, client_id, method="GET", dry_run=False, **kwargs):
+def make_iap_request(
+    url,
+    client_id,
+    method,
+    body,
+    dry_run=False,
+    **kwargs,
+):
     """Makes a request to an application protected by Identity-Aware Proxy.
 
     Args:
@@ -179,16 +199,19 @@ def make_iap_request(url, client_id, method="GET", dry_run=False, **kwargs):
     except:  # pylint: disable=bare-except
         warnings.warn("Unable to get default credentials")
 
-    headers = {"Authorization": "Bearer {}".format(open_id_connect_token)}
+    headers = {
+        "Authorization": "Bearer {}".format(open_id_connect_token),
+        "Content-Type": "application/json",
+    }
 
     if dry_run:
-        print(f"{method} {url} {headers} {kwargs}")
+        print(f"{method} {url} {headers} {kwargs} {body}")
         return ""
 
     # Fetch the Identity-Aware Proxy-protected URL, including an
     # Authorization header containing "Bearer " followed by a
     # Google-issued OpenID Connect token for the service account.
-    resp = requests.request(method, url, headers=headers, **kwargs)
+    resp = requests.request(method, url, data=body, headers=headers, **kwargs)
     if resp.status_code == 403:
         raise Exception(
             "Service account does not have permission to "

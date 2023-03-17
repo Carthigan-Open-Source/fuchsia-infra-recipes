@@ -119,6 +119,7 @@ def RunSteps(api, props):
                     hostname=props.tree_status_host,
                     password=props.tree_status_password,
                     username=auto_closer_username,
+                    state="OPEN",
                     step_name="open tree",
                     last_status=status,
                 )
@@ -173,6 +174,9 @@ def RunSteps(api, props):
             hostname=props.tree_status_host,
             password=props.tree_status_password,
             username=auto_closer_username,
+            state="CLOSED",
+            # Trim the URL to just the ID.
+            monorail_id=bug_link.replace("https://fxbug.dev/", ""),
             step_name="close tree",
             last_status=status,
         )
@@ -665,7 +669,8 @@ def GenTests(api):
             "core.arm64-asan": [success(), failure()],
             "core.x64-asan": [success(), failure()],
         },
-        disable_on_dates=["2019-05-06"],  # Non-current dates should be ignored.
+        # Non-current dates should be ignored.
+        disable_on_dates=["2019-05-06"],
     )
 
     # If any builder's most recent `consecutive_failures` builds have all failed,

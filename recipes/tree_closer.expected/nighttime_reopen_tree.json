@@ -235,7 +235,9 @@
       "--username",
       "auto-closer",
       "--password",
-      "pa$$word"
+      "pa$$word",
+      "--state",
+      "OPEN"
     ],
     "infra_step": true,
     "luci_context": {

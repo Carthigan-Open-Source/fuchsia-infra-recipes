@@ -770,7 +770,11 @@
       "--username",
       "auto-closer",
       "--password",
-      "pa$$word"
+      "pa$$word",
+      "--state",
+      "CLOSED",
+      "--monorail_id",
+      "605"
     ],
     "infra_step": true,
     "luci_context": {

@@ -74,6 +74,8 @@ class TreeStatusApi(recipe_api.RecipeApi):
         password,
         message,
         username=None,
+        state=None,
+        monorail_id=None,
         last_status=None,
         step_name="update tree status",
     ):
@@ -86,6 +88,8 @@ class TreeStatusApi(recipe_api.RecipeApi):
             message (str): Message to set as the tree status.
             username (str): Name or email to use as the author of the tree
                 status.
+            state (str): The state of the tree as a single word (e.g. "CLOSED", "OPEN")
+            monorail_id (str): The ID of the filed Monorail bug.
             last_status (TreeStatus or None): Only update the tree status if it
                 has not changed since the specified status change.
         """
@@ -101,16 +105,18 @@ class TreeStatusApi(recipe_api.RecipeApi):
                 raise self.m.step.StepFailure(
                     "collision detected between tree status changes"
                 )
-        return self.m.step(
-            step_name,
-            [
-                self._tree_status_script,
-                hostname,
-                "set",
-                message,
-                "--username",
-                username or self.m.buildbucket.builder_name,
-                "--password",
-                password,
-            ],
-        )
+        cmd = [
+            self._tree_status_script,
+            hostname,
+            "set",
+            message,
+            "--username",
+            username or self.m.buildbucket.builder_name,
+            "--password",
+            password,
+        ]
+        if state:
+            cmd.extend(["--state", state])
+        if monorail_id:
+            cmd.extend(["--monorail_id", monorail_id])
+        return self.m.step(step_name, cmd)
