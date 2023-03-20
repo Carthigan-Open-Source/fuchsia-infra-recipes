@@ -205,29 +205,23 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
 
             # TODO: deduplicate these flags with clang_toolchain recipe.
             if platform.startswith("linux"):
-                extra_options.extend(
-                    [
-                        f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread"
-                        for mode in ["SHARED", "MODULE", "EXE"]
-                    ]
-                )
+                llvm_linker_flags = [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
             elif platform.startswith("mac"):
-                extra_options.extend(
-                    [
-                        f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
-                        for mode in ["SHARED", "MODULE", "EXE"]
-                    ]
-                )
+                llvm_linker_flags = [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
             elif platform == "fuchsia":
-                extra_options.extend(
-                    [
-                        "-DCROSS_TOOLCHAIN_FLAGS_NATIVE="
-                        + "-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;"
-                        + "-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;"
-                        + "-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;"
-                        + "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW"
-                    ]
-                )
+                llvm_linker_flags = [
+                    "-DCROSS_TOOLCHAIN_FLAGS_NATIVE="
+                    + "-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;"
+                    + "-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;"
+                    + "-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;"
+                    + "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW"
+                ]
 
             if platform != host_platform:
                 system = platform.split("-")[0].replace("mac", "darwin").capitalize()
@@ -280,6 +274,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     "-DLLVM_ENABLE_BACKTRACES=OFF",
                     "-DLLVM_ENABLE_LLD=ON",
                 ]
+                + llvm_linker_flags
                 + extra_options
                 + use_zlib_options,
                 step_name=f"configure {triple} llvm",
