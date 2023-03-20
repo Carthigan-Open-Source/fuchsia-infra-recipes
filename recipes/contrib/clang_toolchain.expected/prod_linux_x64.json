@@ -6353,7 +6353,6 @@
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DSTAGE2_LLVM_RAEVICT_MODEL_PATH=none",
-      "-DFUCHSIA_ENABLE_LLDB=ON",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia.cmake"
     ],
@@ -7227,8 +7226,7 @@
       "stage2-check-clang",
       "stage2-check-lld",
       "stage2-check-llvm",
-      "stage2-check-polly",
-      "stage2-check-lldb"
+      "stage2-check-polly"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",

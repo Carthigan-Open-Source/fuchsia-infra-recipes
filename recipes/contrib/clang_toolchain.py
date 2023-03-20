@@ -577,7 +577,6 @@ def RunSteps(
     target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
-    use_lldb = target_platform == "linux-amd64"
 
     manifest = Manifest()
     use_ninjatrace = False
@@ -1211,11 +1210,6 @@ def RunSteps(
                 ]
             )
 
-        # TODO(fxbug.dev/123786): Once successfully built cross-platform, fold
-        # effects of FUCHSIA_ENABLE_LLDB=ON into cache file.
-        if use_lldb:
-            options.append("-DFUCHSIA_ENABLE_LLDB=ON")
-
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")
         env = {
@@ -1307,8 +1301,6 @@ def RunSteps(
 
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
-            if use_lldb:
-                projects.append("lldb")
             # TODO(leonardchan): run host runtime tests for mac.
             if (
                 host_triple in ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
