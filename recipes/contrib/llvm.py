@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/rbe",
     "fuchsia/status_check",
     "fuchsia/zlib",
+    "fuchsia/zstd",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -179,17 +180,21 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                 )
                 sysroot = step_result.stdout.strip()
 
+            # Shared build options between mac and linux builders.
+            extra_options = [
+                f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
+                "-DCMAKE_INSTALL_PREFIX=",
+                f"-DCMAKE_SYSROOT={sysroot}",
+                f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+                f"-DCMAKE_C_COMPILER_TARGET={triple}",
+                f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                f"-DCMAKE_CXX_COMPILER_TARGET={triple}",
+                f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
+                f"-DCMAKE_ASM_COMPILER_TARGET={triple}",
+            ]
+
             if not platform.startswith("mac"):
-                extra_options = [
-                    f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
-                    "-DCMAKE_INSTALL_PREFIX=",
-                    f"-DCMAKE_SYSROOT={sysroot}",
-                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-                    f"-DCMAKE_C_COMPILER_TARGET={triple}",
-                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-                    f"-DCMAKE_CXX_COMPILER_TARGET={triple}",
-                    f"-DCMAKE_ASM_COMPILER={cipd_dir.join('bin', 'clang')}",
-                    f"-DCMAKE_ASM_COMPILER_TARGET={triple}",
+                extra_options += [
                     f"-DCMAKE_AR={cipd_dir.join('bin', 'llvm-ar')}",
                     f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
                     f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
@@ -199,7 +204,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
                 ]
             else:
-                extra_options = [
+                extra_options += [
                     f"-DCMAKE_DSYMUTIL={cipd_dir.join('bin', 'dsymutil')}",
                 ]
 
@@ -257,6 +262,23 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     f"-DZLIB_LIBRARY={zlib_install_dir_host.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
                 ]
 
+            # We only need a host build.
+            with api.step.nest("zstd"):
+                zstd_install_dir_host = api.zstd.build(
+                    args=extra_options
+                    + [
+                        "-DZSTD_BUILD_SHARED=OFF",
+                        # TODO: once we no longer build libLTO, we can drop
+                        # this.
+                        "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                    ],
+                    ninja_jobs=ninja_jobs,
+                )
+                use_zstd_options = [
+                    f"-Dzstd_INCLUDE_DIR={zstd_install_dir_host.join('include')}",
+                    f"-Dzstd_LIBRARY={zstd_install_dir_host.join('lib', 'libzstd.a')}",
+                ]
+
             # TODO(jruthe): Enable -DLLVM_ENABLE_ZSTD=ON when fxbug.dev/123467 is complete.
             api.cmake(
                 src_dir=llvm_dir.join("llvm"),
@@ -271,12 +293,14 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                     "-DLLVM_ENABLE_LIBXML2=OFF",
                     "-DLLVM_ENABLE_TERMINFO=OFF",
                     "-DLLVM_ENABLE_ZLIB=ON",
+                    "-DLLVM_ENABLE_ZSTD=ON",
                     "-DLLVM_ENABLE_BACKTRACES=OFF",
                     "-DLLVM_ENABLE_LLD=ON",
                 ]
                 + llvm_linker_flags
                 + extra_options
-                + use_zlib_options,
+                + use_zlib_options
+                + use_zstd_options,
                 step_name=f"configure {triple} llvm",
             )
             api.ninja(
