@@ -97,8 +97,10 @@ def RunSteps(api, props):
     )
 
     # Build Fuchsia to generate the golden files for API level N.
-    build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=props.fint_params_path
+    # The build is expected to modify source files that are themselves build inputs,
+    # so a subsequent build attempt is not expected to be clean.
+    api.build.with_options(
+        checkout=checkout, fint_params_path=props.fint_params_path, allow_dirty=True
     )
 
     change = api.auto_roller.attempt_roll(
