@@ -50,19 +50,15 @@ message Fuchsia {
     // Whether or not checkout is a release version.
     bool is_release_version = 4;
 
-    // The minimum distance between HEAD and a cached checkout revision
-    // at which we enforce a rebase to HEAD.
-    int32 min_rebase_distance = 5;
-
     // Whether to ignore patch failures resulting from the affected project not
     // existing in the checkout. This is generally not desirable since such a
     // failure often indicates a configuration bug that should be fixed, but if
     // such a failure it happens in a subbuild that's using a different checkout
     // from the parent, it may be safe to ignore.
-    bool allow_skipping_patch = 6;
+    bool allow_skipping_patch = 5;
 
     // Whether to enable submodules in jiri checkout.
-    bool enable_submodules = 7;
+    bool enable_submodules = 6;
   }
 
   // Describes how to build Fuchsia.

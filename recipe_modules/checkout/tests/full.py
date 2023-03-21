@@ -48,11 +48,6 @@ PROPERTIES = {
         help="Whether to restore an old checkout from the cache",
         default=False,
     ),
-    "min_rebase_distance": Property(
-        kind=int,
-        help="Age of cache (in revisions) at which point we rebase to HEAD",
-        default=0,
-    ),
     "allow_skipping_patch": Property(
         kind=bool,
         help="Whether to allow skipping the patch if the project doesn't exist",
@@ -68,7 +63,6 @@ def RunSteps(
     is_release_version,
     attributes,
     use_incremental_cache,
-    min_rebase_distance,
     allow_skipping_patch,
 ):
     checkout_spec = Fuchsia.Checkout(
@@ -76,7 +70,6 @@ def RunSteps(
         manifest=manifest,
         is_release_version=is_release_version,
         attributes=attributes,
-        min_rebase_distance=min_rebase_distance,
         allow_skipping_patch=allow_skipping_patch,
     )
     checkout = api.checkout.from_spec(
@@ -412,19 +405,6 @@ def GenTests(api):
         api.buildbucket_util.test("use_incremental_cache", tryjob=False)
         + api.properties(use_incremental_cache=True)
         + api.checkout.source_info(source_info)
-    )
-
-    yield (
-        api.buildbucket_util.test("min_rebase_distance_checkout")
-        + api.properties(use_incremental_cache=True, min_rebase_distance=10)
-        + api.checkout.source_info(source_info)
-    )
-
-    yield (
-        api.buildbucket_util.test("min_rebase_distance_invalid_manifest")
-        + api.properties(use_incremental_cache=True, min_rebase_distance=10)
-        + api.checkout.source_info(source_info)
-        + api.step_data("checkout.get cached revision", retcode=1)
     )
 
     # No gerrit_changes or gitiles_commit.

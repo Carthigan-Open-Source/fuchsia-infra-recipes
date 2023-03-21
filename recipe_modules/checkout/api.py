@@ -299,7 +299,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote=checkout_spec.remote,
             attributes=checkout_spec.attributes,
             is_release_version=checkout_spec.is_release_version,
-            min_rebase_distance=checkout_spec.min_rebase_distance,
             allow_skipping_patch=checkout_spec.allow_skipping_patch,
             enable_submodules=checkout_spec.enable_submodules,
             **kwargs,
@@ -428,7 +427,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
         use_incremental_cache=False,
-        min_rebase_distance=0,
         allow_skipping_patch=False,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
@@ -462,9 +460,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             timeout_secs (int): A timeout to assign to each Jiri operation.
             use_incremental_cache (bool): Whether or not this checkout will be
                 used for an incremental build.
-            min_rebase_distance (int): The minimum number of revisions needed
-                between the cached checkout revision and HEAD to trigger a
-                rebase to HEAD. Ignored if use_incremental_cache is False.
             allow_skipping_patch (bool): Whether to ignore patch failures
                 resulting from the affected project not existing in the
                 checkout.
@@ -582,36 +577,24 @@ class CheckoutApi(recipe_api.RecipeApi):
             # change, so just checkout the manifest repository at HEAD.
             base_manifest_revision = self._resolve_branch_head(remote, "main")
 
-        # Compute the distance (in revisions) to the cache's manifest revision.
-        # Is None if there is no checkout cached.
-        cache_distance = float("inf")
         cached_revision = None
         if use_incremental_cache:
             cached_revision = self._resolve_cached_revision(project)
-            if min_rebase_distance and cached_revision:
-                with self.m.context(cwd=path.join(project)):
-                    cache_distance = self.m.git.rev_list_count(
-                        cached_revision, base_manifest_revision, test_data="5"
-                    )
 
-        # Only reimport the manifest if:
-        # 1. There is no cache.
-        # 2. The cache is "too old, as specified by the min_rebase_distance.
-        if cache_distance > min_rebase_distance:
-            self.m.jiri.init(
-                directory=path,
-                dissociate=use_incremental_cache,
-                attributes=attributes,
-                enable_submodules=enable_submodules,
-                use_lock_file=use_lock_file,
-            )
-            self.m.jiri.import_manifest(
-                manifest,
-                remote,
-                name=project,
-                revision=base_manifest_revision,
-                overwrite=use_incremental_cache,
-            )
+        self.m.jiri.init(
+            directory=path,
+            dissociate=use_incremental_cache,
+            attributes=attributes,
+            enable_submodules=enable_submodules,
+            use_lock_file=use_lock_file,
+        )
+        self.m.jiri.import_manifest(
+            manifest,
+            remote,
+            name=project,
+            revision=base_manifest_revision,
+            overwrite=use_incremental_cache,
+        )
 
         for override in overrides:
             self.m.jiri.override(**override)
@@ -626,15 +609,12 @@ class CheckoutApi(recipe_api.RecipeApi):
         # not run hooks or fetch packages until after all patches are applied,
         # since applying a patch to the manifest repository could update the
         # versions of the packages we need to fetch.
-        # We only run this update if we don't have a cache or if the cache is
-        # too old, as specified by the min_rebase_distance.
-        if cache_distance > min_rebase_distance:
-            self.m.jiri.update(
-                run_hooks=False,
-                fetch_packages=False,
-                timeout=timeout_secs,
-                gc=True,
-            )
+        self.m.jiri.update(
+            run_hooks=False,
+            fetch_packages=False,
+            timeout=timeout_secs,
+            gc=True,
+        )
 
         successful_patches = []
         for p in patches:
