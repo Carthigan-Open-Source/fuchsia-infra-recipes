@@ -1911,7 +1911,6 @@
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
-      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/sysroot",
@@ -1932,7 +1931,8 @@
       "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

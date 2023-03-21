@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/status_check",
+    "fuchsia/zlib",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -84,9 +85,6 @@ def RunSteps(api, props):
         pkgs.add_package(
             "fuchsia/third_party/source/sdl", "version:2.0.12", "source/sdl"
         )
-        pkgs.add_package(
-            "fuchsia/third_party/source/zlib", "version:1.2.11", "source/zlib"
-        )
         api.cipd.ensure(cipd_dir, pkgs)
 
     pkg_dir = api.path["start_dir"].join("pkgconfig")
@@ -113,10 +111,14 @@ def RunSteps(api, props):
     ):
         if target_platform.is_linux:
             with api.step.nest("sdl"):
-                build_sdl(api, cipd_dir, pkg_dir, target_platform, host_platform)
+                build_sdl(api, cipd_dir, pkg_dir, target_platform)
 
         with api.step.nest("zlib"):
-            build_zlib(api, cipd_dir, pkg_dir, target_platform, host_platform)
+            api.zlib.build(
+                args=cmake_args(api, cipd_dir, target_platform),
+                platform=target_platform,
+                install_dir=pkg_dir,
+            )
 
         with api.step.nest("pixman"):
             build_pixman(api, cipd_dir, pkg_dir, target_platform, host_platform)
@@ -150,6 +152,25 @@ def RunSteps(api, props):
             },
             repository=props.remote,
         )
+
+
+def cmake_args(api, cipd_dir, platform):
+    args = [
+        f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
+        f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+        f"-DCMAKE_C_COMPILER_TARGET={platform.triple}",
+        f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+        f"-DCMAKE_CXX_COMPILER_TARGET={platform.triple}",
+        f"-DCMAKE_SYSROOT={platform_sysroot(api, cipd_dir, platform)}",
+        "-DCMAKE_INSTALL_PREFIX=",
+        f"-DCMAKE_LINKER={'/usr/bin/ld' if platform.is_mac else cipd_dir.join('bin', 'ld.lld')}",
+        f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
+        f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
+        f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
+        f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
+        f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+    ]
+    return args
 
 
 def platform_sysroot(api, cipd_dir, platform):
@@ -231,18 +252,6 @@ def configure(
     )
 
 
-def build_zlib(api, cipd_dir, pkg_dir, platform, host):
-    src_dir = cipd_dir.join("source", "zlib")
-    build_dir = api.path["start_dir"].join("zlib")
-    api.file.ensure_directory("zlib", build_dir)
-
-    variables = environment(api, cipd_dir, platform, host, cflags=("-fPIC",))
-    with api.context(cwd=build_dir, env=variables):
-        api.step("configure", [src_dir.join("configure"), "--prefix=", "--static"])
-        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
-        api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
-
-
 def build_pixman(api, cipd_dir, pkg_dir, platform, host):
     src_dir = cipd_dir.join("source", "pixman")
     build_dir = api.path["start_dir"].join("pixman")
@@ -292,35 +301,19 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
         )
 
 
-def build_sdl(
-    api, cipd_dir, pkg_dir, platform, host
-):  # pylint: disable=unused-argument
-    # host isn't used, but keep it for symmetry with the other build_ functions.
+def build_sdl(api, cipd_dir, pkg_dir, platform):
     src_dir = cipd_dir.join("source", "sdl")
     build_dir = api.path["start_dir"].join("sdl")
     api.file.ensure_directory("sdl", build_dir)
-
     api.cmake(
         src_dir,
         build_dir,
-        extra_args=[
-            f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
-            f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-            f"-DCMAKE_C_COMPILER_TARGET={platform.triple}",
-            f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-            f"-DCMAKE_CXX_COMPILER_TARGET={platform.triple}",
-            f"-DCMAKE_SYSROOT={platform_sysroot(api, cipd_dir, platform)}",
-            "-DCMAKE_INSTALL_PREFIX=",
+        extra_args=cmake_args(api, cipd_dir, platform)
+        + [
             "-DVIDEO_WAYLAND=OFF",
             "-DSDL_SHARED=OFF",
             "-DSDL_STATIC_PIC=ON",
             "-DGCC_ATOMICS=ON",
-            f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
-            f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
-            f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
-            f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
-            f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
-            f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
         ],
     )
 
@@ -491,7 +484,8 @@ def build_qemu(
         if target_platform.platform != host_platform.platform
         else []
     )
-    # TODO: QEMU builds fails to find zlib headers without an explicit -I which is a bug.
+    # TODO: QEMU builds fails to find zlib headers without an explicit -I which
+    # is a bug.
     includes = ["-I%s" % pkg_dir.join("include")]
     opt = ["-O3"]
     # TODO: Enable LTO for Mac targets.

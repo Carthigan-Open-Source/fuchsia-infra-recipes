@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
+    "fuchsia/platform_util",
     "fuchsia/rbe",
     "fuchsia/status_check",
     "fuchsia/zlib",
@@ -255,7 +256,8 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                         # TODO: once we no longer build libLTO, we can drop
                         # this.
                         "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                    ]
+                    ],
+                    platform=api.platform_util.platform(host_platform),
                 )
                 use_zlib_options = [
                     f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",

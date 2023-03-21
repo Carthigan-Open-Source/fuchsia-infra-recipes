@@ -2242,7 +2242,6 @@
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
-      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",

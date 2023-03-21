@@ -39,6 +39,11 @@ class Platform:
         return self.os == "linux"
 
     @property
+    def is_fuchsia(self):
+        """Returns True iff the target platform is Fuchsia."""
+        return self.os == "fuchsia"
+
+    @property
     def is_host(self):
         """Returns True iff the target platform is host."""
         return self == self._api.platform_util.host

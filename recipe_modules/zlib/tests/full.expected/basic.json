@@ -455,8 +455,8 @@
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
-      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
-      "-CMAKE_ARG=foo"
+      "-CMAKE_ARG=foo",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version"
     ],
     "name": "configure"
   },

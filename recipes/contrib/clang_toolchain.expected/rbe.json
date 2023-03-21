@@ -2427,7 +2427,6 @@
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
-      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
@@ -2450,7 +2449,8 @@
       "-DCMAKE_C_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-unknown-linux-gnu",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-unknown-linux-gnu",
-      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",

@@ -23,6 +23,7 @@ DEPS = [
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
+    "fuchsia/platform_util",
     "fuchsia/python3",
     "fuchsia/rbe",
     "fuchsia/status_check",
@@ -855,6 +856,7 @@ def RunSteps(
                         "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     ]
                 ],
+                platform=api.platform_util.platform(target_platform),
                 ninja_jobs=ninja_jobs,
             )
 
@@ -881,6 +883,7 @@ def RunSteps(
                             "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                         ]
                     ],
+                    platform=api.platform_util.platform(host_platform),
                     ninja_jobs=ninja_jobs,
                 )
                 use_zlib_options_host = [

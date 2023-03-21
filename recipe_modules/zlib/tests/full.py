@@ -3,13 +3,17 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/platform_util",
     "fuchsia/status_check",
     "fuchsia/zlib",
 ]
 
 
 def RunSteps(api):
-    api.zlib.build(["-CMAKE_ARG=foo"])
+    api.zlib.build(
+        args=["-CMAKE_ARG=foo"],
+        platform=api.platform_util.host,
+    )
 
 
 def GenTests(api):

@@ -12,6 +12,7 @@ DEPS = [
 
 def RunSteps(api):
     platform = api.platform_util.platform("fuchsia-arm64")
+    assert platform.is_fuchsia
     assert not platform.is_win
     assert not platform.is_linux
     assert not platform.is_mac

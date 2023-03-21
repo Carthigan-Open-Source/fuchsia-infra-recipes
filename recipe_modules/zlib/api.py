@@ -13,7 +13,9 @@ class ZlibApi(recipe_api.RecipeApi):
     def build(
         self,
         args,
+        platform,
         ninja_jobs=None,
+        install_dir=None,
     ):
         """
         Build zlib.
@@ -21,25 +23,27 @@ class ZlibApi(recipe_api.RecipeApi):
         Args:
             args (seq(str)): Args to pass to cmake.
             ninja_jobs (int): Ninja jobs. Defaults to `api.platform.cpu_count`.
+            install_dir (Path): Path to install dir. If not specified, use a
+              temporary directory.
 
         Returns:
             Path: zlib install path.
         """
+        if platform.is_linux or platform.is_fuchsia:
+            # TODO(fxbug.dev/117101): As of https://reviews.llvm.org/D135402,
+            # undefined symbols will be flagged as errors. Namely, gz_intmax is
+            # undefined in zlib. For now, we can disable this error to replicate
+            # the previous builder state.
+            args += [
+                "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
+            ]
         build_dir = self.m.path.mkdtemp(prefix="zlib_build")
         self.m.cmake(
             step_name="configure",
             src_dir=self.checkout,
             build_dir=build_dir,
             build_type="Release",
-            extra_args=[
-                # TODO(fxbug.dev/117101): As of
-                # https://reviews.llvm.org/D135402, undefined symbols will
-                # be flagged as errors. Namely, gz_intmax is undefined in
-                # zlib. For now, we can disable this error to replicate the
-                # previous builder state.
-                "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
-                *args,
-            ],
+            extra_args=args,
         )
 
         self.m.ninja(
@@ -49,7 +53,7 @@ class ZlibApi(recipe_api.RecipeApi):
             ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
         )
 
-        install_dir = self.m.path.mkdtemp(prefix="zlib_install")
+        install_dir = install_dir or self.m.path.mkdtemp(prefix="zlib_install")
         with self.m.context(env={"DESTDIR": install_dir}):
             self.m.ninja(
                 "install",
