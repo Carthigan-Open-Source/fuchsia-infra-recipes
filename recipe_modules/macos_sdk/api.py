@@ -23,6 +23,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         self._cipd_package = cipd_package
         self._cipd_version = cipd_version
 
+        self._sysroot = None
         self._mac_toolchain = None
 
         # Whether the XCode SDK environment is currently set up. Read and
@@ -33,6 +34,11 @@ class MacOSSDKApi(recipe_api.RecipeApi):
     def sdk_dir(self):
         assert self._sdk_dir
         return self._sdk_dir
+
+    @property
+    def sysroot(self):
+        assert self._sysroot
+        return self._sysroot
 
     @contextmanager
     def __call__(self, kind="mac", additional_sdks=None):
@@ -99,6 +105,8 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                     f"select XCode {self._sdk_version}",
                     ["sudo", "xcode-select", "--switch", self._sdk_dir],
                 )
+                assert self._sysroot is None
+                self._sysroot = self._get_sysroot()
             yield
         finally:
             self._enabled = False
@@ -106,6 +114,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 self.m.step(
                     "reset XCode", ["sudo", "xcode-select", "--reset"], infra_step=True
                 )
+                self._sysroot = None
 
     def _ensure_xcode(self, kind, version, dir):
         """Ensures the MacOS SDK packages are installed.
@@ -161,3 +170,22 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 xcode_dir.join("XCode.app", *sdk_path_part).join("MacOSX.sdk"),
                 sdk_path,
             )
+
+    def _get_sysroot(self):
+        step = self.m.step(
+            "xcrun",
+            [
+                "xcrun",
+                "--sdk",
+                "macosx",
+                "--show-sdk-path",
+            ],
+            stdout=self.m.raw_io.output_text(
+                name="sdk-path",
+                add_output_log=True,
+            ),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "/some/xcode/path"
+            ),
+        )
+        return step.stdout.strip()

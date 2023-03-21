@@ -14,6 +14,7 @@ def RunSteps(api):
     with api.macos_sdk(additional_sdks=[("sdk_version", "xcode_version")]):
         if api.platform.is_mac:
             assert api.macos_sdk.sdk_dir
+            assert api.macos_sdk.sysroot
         api.step("gn", ["gn", "gen", "out/Release"])
         api.step("ninja", ["ninja", "-C", "out/Release"])
 

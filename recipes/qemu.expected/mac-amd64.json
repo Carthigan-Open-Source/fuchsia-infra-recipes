@@ -575,6 +575,21 @@
     ]
   },
   {
+    "cmd": [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "--show-sdk-path"
+    ],
+    "infra_step": true,
+    "name": "ensure XCode 12b5025f.xcrun",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "zlib"
   },
@@ -699,33 +714,6 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "zlib.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -1592,34 +1580,6 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/pixman",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "pixman.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd/source/pixman/configure",
       "--disable-dependency-tracking",
       "--disable-gtk",
@@ -1774,34 +1734,6 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/libffi",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "libffi.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd/source/libffi/configure",
       "--disable-debug",
       "--disable-dependency-tracking",
@@ -1924,34 +1856,6 @@
     "name": "gettext.gettext",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/gettext/gettext-tools",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "gettext.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -2085,34 +1989,6 @@
     "name": "gettext.gettext (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/gettext/gettext-runtime",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "gettext.xcrun (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -2279,34 +2155,6 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/glib",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "glib.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd/source/glib/configure",
       "--disable-dependency-tracking",
       "--disable-silent-rules",
@@ -2462,33 +2310,6 @@
     "name": "qemu.qemu/install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "name": "qemu.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {

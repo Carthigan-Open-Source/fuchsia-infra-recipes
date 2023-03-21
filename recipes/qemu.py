@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/goma",
+    "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
@@ -60,14 +61,6 @@ def RunSteps(api, props):
         pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
         pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
         pkgs.add_package("fuchsia/third_party/pkg-config/${platform}", "version:0.29.2")
-
-        if target_platform.is_linux:
-            pkgs.add_package(
-                "fuchsia/third_party/sysroot/linux",
-                "integration",
-                "linux",
-            )
-
         pkgs.add_package(
             "fuchsia/third_party/source/gettext",
             "version:0.19.8.1",
@@ -93,7 +86,7 @@ def RunSteps(api, props):
     variables = {
         "PKG_CONFIG_PATH": "",
         # TODO: We should be using the following but that breaks the SDL dependency.
-        # "PKG_CONFIG_SYSROOT_DIR": platform_sysroot(api, cipd_dir, target_platform),
+        # "PKG_CONFIG_SYSROOT_DIR": platform_sysroot(api, target_platform),
         "PKG_CONFIG_SYSROOT_DIR": pkg_dir,
         "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
         "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
@@ -105,7 +98,7 @@ def RunSteps(api, props):
         ),
     }
 
-    with api.macos_sdk(), api.context(
+    with api.linux_sdk(), api.macos_sdk(), api.context(
         env=variables,
         env_prefixes={"PATH": [cipd_dir.join("bin"), pkg_dir.join("bin")]},
     ):
@@ -161,7 +154,7 @@ def cmake_args(api, cipd_dir, platform):
         f"-DCMAKE_C_COMPILER_TARGET={platform.triple}",
         f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
         f"-DCMAKE_CXX_COMPILER_TARGET={platform.triple}",
-        f"-DCMAKE_SYSROOT={platform_sysroot(api, cipd_dir, platform)}",
+        f"-DCMAKE_SYSROOT={platform_sysroot(api, platform)}",
         "-DCMAKE_INSTALL_PREFIX=",
         f"-DCMAKE_LINKER={'/usr/bin/ld' if platform.is_mac else cipd_dir.join('bin', 'ld.lld')}",
         f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
@@ -173,26 +166,16 @@ def cmake_args(api, cipd_dir, platform):
     return args
 
 
-def platform_sysroot(api, cipd_dir, platform):
+def platform_sysroot(api, platform):
     if platform.is_linux:
-        return cipd_dir.join("linux")
-    if platform.is_mac:  # pragma: no cover
-        # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
-        step_result = api.step(
-            "xcrun",
-            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-            stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                "/some/xcode/path"
-            ),
-        )
-        return step_result.stdout.strip()
-    assert False, "unsupported platform"  # pragma: no cover
-    return None  # pragma: no cover
+        return api.linux_sdk.sysroot
+    if platform.is_mac:
+        return api.macos_sdk.sysroot
+    raise api.step.StepFailure("supported platform")  # pragma: no cover
 
 
 def environment(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=()):
-    sysroot = [f"--sysroot={platform_sysroot(api, cipd_dir, platform)}"]
+    sysroot = [f"--sysroot={platform_sysroot(api, platform)}"]
     target = (
         [f"--target={platform.triple}"] if platform.platform != host.platform else []
     )
@@ -478,7 +461,7 @@ def build_qemu(
     install_dir = api.path["start_dir"].join("qemu", "install")
     api.file.ensure_directory("qemu/install", install_dir)
 
-    sysroot = [f"--sysroot={platform_sysroot(api, cipd_dir, target_platform)}"]
+    sysroot = [f"--sysroot={platform_sysroot(api, target_platform)}"]
     target = (
         [f"--target={target_platform.triple}"]
         if target_platform.platform != host_platform.platform
