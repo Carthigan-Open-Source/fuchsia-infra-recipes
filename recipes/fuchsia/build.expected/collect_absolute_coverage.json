@@ -4394,13 +4394,6 @@
   },
   {
     "cmd": [],
-    "name": "record affected_tests_no_work",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "upload build results"
   },
   {
@@ -4432,6 +4425,13 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@build-archive.tgz@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/build-archive.tgz@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "record affected_tests_no_work",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
     ]
   },
   {

@@ -6,7 +6,9 @@
 from recipe_engine import post_process
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.coverage import CoverageCollectionType
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.fuchsia.build import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
@@ -190,17 +192,22 @@ def run_build_steps(
     affected_tests = []
     affected_tests_max_attempts = 0
 
+    if spec.build.upload_results:
+        assert spec.gcs_bucket
+        build_results.upload(gcs_bucket=spec.gcs_bucket, namespace=upload_namespace)
+
     if spec.build.run_tests and not without_cl:
         affected_tests = build_results.affected_tests
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = build_results.no_work
         if build_results.no_work and spec.test.skip_unaffected_tests:
-            if spec.build.upload_results:
-                assert spec.gcs_bucket
-                build_results.upload(
-                    gcs_bucket=spec.gcs_bucket, namespace=upload_namespace
-                )
-            return
+            return RawResult(
+                summary_markdown=(
+                    "Testing will be skipped because the change did not affect the build graph."
+                ),
+                status=common_pb2.SUCCESS,
+            )
+
         max_attempts_per_test = 1
         if not spec.test.retry_task_on_test_failure:
             max_attempts_per_test = (
@@ -231,10 +238,6 @@ def run_build_steps(
                     max_attempts=max_attempts_per_test,
                 )
             )
-
-    if spec.build.upload_results:
-        assert spec.gcs_bucket
-        build_results.upload(gcs_bucket=spec.gcs_bucket, namespace=upload_namespace)
 
     cas_digests = {}
     if spec.build.assembly_artifacts_cipd_package:
