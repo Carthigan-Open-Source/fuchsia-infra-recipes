@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/gitiles",
     "fuchsia/go",
     "fuchsia/goma",
     "fuchsia/gsutil",
@@ -273,71 +274,60 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
 def make_runtimes_spec(clang_version):
     # TODO(fxbug.dev/27110): Ideally this would be done by the cmake build itself.
     runtimes = []
-    for mode_ldflags in [[], ["-static-libstdc++"]]:
-        for arch, mode_sanitizer_cflags, mode_sanitizer_multilibs, mode_runtimes in [
-            ("x86_64", [], [], []),
-            ("x86_64", ["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
-            (
-                "x86_64",
-                ["-fsanitize=undefined"],
-                [],
-                ["libclang_rt.ubsan_standalone.so"],
-            ),
-            ("aarch64", [], [], []),
-            ("aarch64", ["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
-            (
-                "aarch64",
-                ["-fsanitize=undefined"],
-                [],
-                ["libclang_rt.ubsan_standalone.so"],
-            ),
-            (
-                "aarch64",
-                ["-fsanitize=hwaddress"],
-                ["hwasan"],
-                ["libclang_rt.hwasan.so"],
-            ),
-        ]:
-            target_triple = f"{arch}-unknown-fuchsia"
-            target = [target_triple, f"{arch}-fuchsia"]
-            runtime_dir = f"clang/{clang_version}/lib/{target_triple}"
-            stdlib_dir = f"{target_triple}"
-            mode_cflags = mode_sanitizer_cflags
-            mode_multilib = "+".join(mode_sanitizer_multilibs)
-            if mode_multilib:
-                mode_multilib += "/"
-            runtime = [{"dist": runtime_dir + "/" + soname} for soname in mode_runtimes]
-            if not mode_ldflags:
-                stdlib = [
-                    {
-                        "dist": stdlib_dir + "/" + mode_multilib + soname,
-                        "name": soname.split(".")[0],
-                    }
-                    for soname in [
-                        "libc++.so.2",
-                        "libc++abi.so.1",
-                        "libunwind.so.1",
-                    ]
+    for arch, has_hwasan in [("aarch64", True), ("riscv64", True), ("x86_64", False)]:
+        for mode_ldflags in [[], ["-static-libstdc++"]]:
+            for mode_sanitizer_cflags, mode_sanitizer_multilibs, mode_runtimes in [
+                ([], [], []),
+                (["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
+                (
+                    ["-fsanitize=undefined"],
+                    [],
+                    ["libclang_rt.ubsan_standalone.so"],
+                ),
+            ] + (
+                [
+                    (
+                        ["-fsanitize=hwaddress"],
+                        ["hwasan"],
+                        ["libclang_rt.hwasan.so"],
+                    ),
                 ]
-                runtime.extend(stdlib)
+                if has_hwasan
+                else []
+            ):
+                target_triple = f"{arch}-unknown-fuchsia"
+                target = [target_triple, f"{arch}-fuchsia"]
+                runtime_dir = f"clang/{clang_version}/lib/{target_triple}"
+                stdlib_dir = f"{target_triple}"
+                mode_cflags = mode_sanitizer_cflags
+                mode_multilib = "+".join(mode_sanitizer_multilibs)
+                if mode_multilib:
+                    mode_multilib += "/"
+                runtime = [
+                    {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
+                ]
+                if not mode_ldflags:
+                    stdlib = [
+                        {
+                            "dist": stdlib_dir + "/" + mode_multilib + soname,
+                            "name": soname.split(".")[0],
+                        }
+                        for soname in [
+                            "libc++.so.2",
+                            "libc++abi.so.1",
+                            "libunwind.so.1",
+                        ]
+                    ]
+                    runtime.extend(stdlib)
 
-            runtimes.append(
-                {
-                    "target": target,
-                    "cflags": mode_cflags,
-                    "ldflags": mode_ldflags,
-                    "runtime": runtime,
-                }
-            )
-
-        runtimes.append(
-            {
-                "target": ["riscv64-unknown-fuchsia", "riscv64-fuchsia"],
-                "cflags": [],
-                "ldflags": mode_ldflags,
-                "runtime": [],
-            }
-        )
+                runtimes.append(
+                    {
+                        "target": target,
+                        "cflags": mode_cflags,
+                        "ldflags": mode_ldflags,
+                        "runtime": runtime,
+                    }
+                )
 
     return runtimes
 
@@ -634,6 +624,33 @@ def RunSteps(
                 for pin in pins:
                     directory.cipd_package[pin.package].instance_id = pin.instance_id
 
+    with api.step.nest("update sdk"):
+        sdk_dir = api.path["start_dir"].join("sdk")
+        api.file.copytree("copy sdk", cipd_dir.join("sdk"), sdk_dir)
+        api.file.chmod(
+            "chmod pkg/sysroot/meta.json",
+            sdk_dir.join("pkg", "sysroot", "meta.json"),
+            "0644",
+        )
+        # Generate artificial riscv64 sysroot since Fuchsia SDK doesn't contain one yet.
+        generate_sysroot = api.gitiles.fetch(
+            "fuchsia.googlesource.com",
+            "fuchsia",
+            "scripts/clang/generate_sysroot.py",
+            # This is base64 encoded `#!/usr/bin/env python3`.
+            default_test_data="IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwo=",
+        )
+        api.step(
+            "generate riscv64 sysroot",
+            cmd=[
+                "vpython3",
+                api.raw_io.input(generate_sysroot, ".py"),
+                f"--sdk-dir={sdk_dir}",
+                "--arch=riscv64",
+                f"--ifs-path={cipd_dir.join('bin', 'llvm-ifs')}",
+            ],
+        )
+
     staging_dir = api.path["start_dir"].join("staging")
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
@@ -680,7 +697,7 @@ def RunSteps(
             "target_sysroot": target_sysroot,
             "host_sysroot": host_sysroot,
             "linux_sysroot": cipd_dir.join("linux"),
-            "fuchsia_sdk": cipd_dir.join("sdk"),
+            "fuchsia_sdk": sdk_dir,
             "ninja": api.ninja.path,
         }
         arguments.update(

@@ -118,6 +118,123 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "update sdk"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/cipd/sdk",
+      "[START_DIR]/sdk"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update sdk.copy sdk",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "chmod",
+      "[START_DIR]/sdk/pkg/sysroot/meta.json",
+      "--mode",
+      "0644"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update sdk.chmod pkg/sysroot/meta.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
+      "--url",
+      "https://fuchsia.googlesource.com/fuchsia/+/main/scripts/clang/generate_sysroot.py?format=TEXT",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "/path/to/tmp/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update sdk.fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "#!/usr/bin/env python3\n",
+      "--sdk-dir=[START_DIR]/sdk",
+      "--arch=riscv64",
+      "--ifs-path=[START_DIR]/cipd/bin/llvm-ifs"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update sdk.generate riscv64 sysroot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -6349,7 +6466,7 @@
       "-DLINUX_armv7-unknown-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux",
       "-DLINUX_i386-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
-      "-DFUCHSIA_SDK=[START_DIR]/cipd/sdk",
+      "-DFUCHSIA_SDK=[START_DIR]/sdk",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v",
       "-DLLVM_ENABLE_LTO=Thin",
       "-DTENSORFLOW_AOT_PATH=[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow",
@@ -7126,7 +7243,7 @@
       }
     },
     "name": "clang.generate runtime.json",
-    "stdin": "[{\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"x86_64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"aarch64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.hwasan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [], \"runtime\": [], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.hwasan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}]",
+    "stdin": "[{\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"aarch64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.hwasan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"aarch64-unknown-fuchsia/hwasan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/aarch64-unknown-fuchsia/libclang_rt.hwasan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"riscv64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"riscv64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"riscv64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/riscv64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"riscv64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"riscv64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"riscv64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/riscv64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"riscv64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"riscv64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"riscv64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/riscv64-unknown-fuchsia/libclang_rt.hwasan.so\"}, {\"dist\": \"riscv64-unknown-fuchsia/hwasan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"riscv64-unknown-fuchsia/hwasan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"riscv64-unknown-fuchsia/hwasan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/riscv64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/riscv64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=hwaddress\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/riscv64-unknown-fuchsia/libclang_rt.hwasan.so\"}], \"target\": [\"riscv64-unknown-fuchsia\", \"riscv64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"x86_64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/asan/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++.so.2\", \"name\": \"libc++\"}, {\"dist\": \"x86_64-unknown-fuchsia/libc++abi.so.1\", \"name\": \"libc++abi\"}, {\"dist\": \"x86_64-unknown-fuchsia/libunwind.so.1\", \"name\": \"libunwind\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}]",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",

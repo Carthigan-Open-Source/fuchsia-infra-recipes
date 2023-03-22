@@ -194,12 +194,16 @@ def main():
     runtimes = json.load(sys.stdin)
     jsonschema.validate(runtimes, schema=SCHEMA)
     for configuration in runtimes:
+        dump_syms = None
+        # TODO(fxbug.dev/124084): dump_syms doesn't support RISC-V Fuchsia.
+        if "riscv64-unknown-fuchsia" not in configuration["target"]:
+            dump_syms = args.dump_syms
         for runtime in configuration["runtime"]:
             runtime = finalize_entry(
                 args.dir,
                 args.build_id_repo,
                 args.readelf,
-                args.dump_syms,
+                dump_syms,
                 args.objcopy,
                 runtime,
             )
