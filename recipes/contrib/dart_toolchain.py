@@ -47,6 +47,7 @@ PROPERTIES = {
 FUCHSIA_TARGETS = [
     "arm64",
     "x64",
+    "riscv64",
 ]
 
 GN_CIPD_CPU_MAP = {
@@ -59,9 +60,6 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     if gitiles_commit.host and gitiles_commit.project:
         repository = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
 
-    if not host_cpu:
-        # TODO(mcgrathr): Native bots are all x64 and api.platform.arch is useless.
-        host_cpu = "x64"
     if not host_os:
         host_os = api.platform.name
     cipd_platform = f"{host_os}-{GN_CIPD_CPU_MAP.get(host_cpu, host_cpu)}"
@@ -118,13 +116,19 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     dart_targets = sorted(
         set(
             [host_cpu]
-            + ["sim" + cpu if cpu != host_cpu else cpu for cpu in FUCHSIA_TARGETS]
+            + ["sim" + cpu + "_" + host_cpu if cpu != host_cpu else cpu for cpu in FUCHSIA_TARGETS]
         )
     )
 
+    # build_cpu -> where gen_snapshot will be built
+    # host_cpu -> where gen_snapshot will run
+    # cpu -> where gen_snapshot will target
+    build_cpu = "x64"
+
     def out_dir(cpu):
         return sdk_dir.join(
-            "xcodebuild" if api.platform.is_mac else "out", "Release" + cpu.upper()
+            "xcodebuild" if api.platform.is_mac else "out",
+            "Release" + ("X" if host_cpu == cpu and host_cpu != build_cpu else "") + cpu.upper(),
         )
 
     with api.macos_sdk(), api.goma(), api.context(cwd=sdk_dir):
@@ -181,30 +185,9 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
                 [
                     "gen_snapshot_fuchsia",
                     "gen_snapshot_product_fuchsia",
-                    "runtime",
                 ],
                 build_dir=out_dir(cpu),
                 ninja_jobs=ninja_jobs,
-            )
-        for cpu in dart_targets:
-            remote_config = f"vm-linux-release-{cpu}"
-            local_config = f"vm-{host_os}-release-{cpu}"
-            api.step(
-                "run tests",
-                [
-                    "tools/sdks/dart-sdk/bin/dart",
-                    "tools/test.dart",
-                    "-n",
-                    remote_config,
-                    "-N",
-                    local_config,
-                    "--",
-                    "--progress=line",
-                    "--report",
-                    "--time",
-                    "vm",
-                    "language",
-                ],
             )
 
     with api.step.nest("install"):
@@ -217,11 +200,12 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         )
         for cpu, is_host in [(host_cpu, True)] + [(cpu, False) for cpu in dart_targets]:
             exe_dir = out_dir(cpu).join("exe.stripped")
-            if not is_host and cpu.startswith("sim"):
-                cpu = cpu[3:]
+            target_cpu = cpu.split("_")[0]
+            if target_cpu.startswith("sim"):
+                target_cpu = target_cpu[3:]
             for tool in ["gen_snapshot", "gen_snapshot_product"]:
                 src = exe_dir.join(tool + ("" if is_host else "_fuchsia"))
-                dst_name = f"{tool}.{host_os if is_host else 'fuchsia'}-{cpu}"
+                dst_name = f"{tool}.{host_os if is_host else 'fuchsia'}-{target_cpu}"
                 dst = pkg_dir.join("bin", dst_name)
                 api.file.copy(f"install {dst_name}", src, dst)
 
@@ -241,22 +225,16 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
 
 
 def GenTests(api):
-    revision = "301b5a1f16414bc031091eb214ddd6c589e6ed9a"
+    revision = "a" * 40
     for platform in ("linux", "mac"):
-        yield (
-            api.status_check.test(platform)
-            + api.platform.name(platform)
-            + api.step_data(
-                "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
+        for arch in ("x64", "arm64"):
+            yield (
+                api.status_check.test(platform + "-" + arch)
+                + api.properties(host_cpu=arch)
+                + api.platform.name(platform)
+                + api.step_data(
+                    "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
+                )
+                + api.step_data("gclient sync", api.json.output({"solutions": {}}))
+                + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
             )
-            + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
-        )
-    yield (
-        api.status_check.test("cross_compile")
-        + api.properties(host_cpu="arm64", host_os="linux")
-        + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
-        + api.step_data(
-            "dart-sdk.git rev-parse", api.raw_io.stream_output_text(revision)
-        )
-        + api.step_data("gclient sync", api.json.output({"solutions": {}}))
-    )

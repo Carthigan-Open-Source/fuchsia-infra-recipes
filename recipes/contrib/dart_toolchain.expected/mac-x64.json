@@ -1040,7 +1040,7 @@
       "git",
       "checkout",
       "-f",
-      "301b5a1f16414bc031091eb214ddd6c589e6ed9a"
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
@@ -1175,9 +1175,10 @@
     },
     "name": "gclient sync",
     "~followup_annotations": [
-      "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@"
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"solutions\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -1630,7 +1631,7 @@
       "-v",
       "--mode=release",
       "--goma",
-      "--target-sysroot=simarm64=/some/xcode/path,x64=/some/xcode/path",
+      "--target-sysroot=simarm64_x64=/some/xcode/path,simriscv64_x64=/some/xcode/path,x64=/some/xcode/path",
       "--arch=x64",
       "--platform-sdk"
     ],
@@ -1659,8 +1660,8 @@
       "-v",
       "--mode=release",
       "--goma",
-      "--target-sysroot=simarm64=/some/xcode/path,x64=/some/xcode/path",
-      "--arch=simarm64"
+      "--target-sysroot=simarm64_x64=/some/xcode/path,simriscv64_x64=/some/xcode/path,x64=/some/xcode/path",
+      "--arch=simarm64_x64"
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "env": {
@@ -1679,7 +1680,35 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "gn simarm64"
+    "name": "gn simarm64_x64"
+  },
+  {
+    "cmd": [
+      "tools/gn.py",
+      "-v",
+      "--mode=release",
+      "--goma",
+      "--target-sysroot=simarm64_x64=/some/xcode/path,simriscv64_x64=/some/xcode/path,x64=/some/xcode/path",
+      "--arch=simriscv64_x64"
+    ],
+    "cwd": "[START_DIR]/dart/sdk",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "gn simriscv64_x64"
   },
   {
     "cmd": [],
@@ -1847,11 +1876,10 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64_X64",
       "-j80",
       "gen_snapshot_fuchsia",
-      "gen_snapshot_product_fuchsia",
-      "runtime"
+      "gen_snapshot_product_fuchsia"
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "env": {
@@ -1871,7 +1899,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build simarm64"
+    "name": "build simarm64_x64"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMRISCV64_X64",
+      "-j80",
+      "gen_snapshot_fuchsia",
+      "gen_snapshot_product_fuchsia"
+    ],
+    "cwd": "[START_DIR]/dart/sdk",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build simriscv64_x64"
   },
   {
     "cmd": [
@@ -1880,8 +1937,7 @@
       "[START_DIR]/dart/sdk/xcodebuild/ReleaseX64",
       "-j80",
       "gen_snapshot_fuchsia",
-      "gen_snapshot_product_fuchsia",
-      "runtime"
+      "gen_snapshot_product_fuchsia"
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "env": {
@@ -1902,74 +1958,6 @@
       }
     },
     "name": "build x64"
-  },
-  {
-    "cmd": [
-      "tools/sdks/dart-sdk/bin/dart",
-      "tools/test.dart",
-      "-n",
-      "vm-linux-release-simarm64",
-      "-N",
-      "vm-mac-release-simarm64",
-      "--",
-      "--progress=line",
-      "--report",
-      "--time",
-      "vm",
-      "language"
-    ],
-    "cwd": "[START_DIR]/dart/sdk",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "run tests"
-  },
-  {
-    "cmd": [
-      "tools/sdks/dart-sdk/bin/dart",
-      "tools/test.dart",
-      "-n",
-      "vm-linux-release-x64",
-      "-N",
-      "vm-mac-release-x64",
-      "--",
-      "--progress=line",
-      "--report",
-      "--time",
-      "vm",
-      "language"
-    ],
-    "cwd": "[START_DIR]/dart/sdk",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "project:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "run tests (2)"
   },
   {
     "cmd": [],
@@ -2446,7 +2434,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64/exe.stripped/gen_snapshot_fuchsia",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64_X64/exe.stripped/gen_snapshot_fuchsia",
       "[CLEANUP]/dart-sdk/bin/gen_snapshot.fuchsia-arm64"
     ],
     "infra_step": true,
@@ -2475,7 +2463,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64/exe.stripped/gen_snapshot_product_fuchsia",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMARM64_X64/exe.stripped/gen_snapshot_product_fuchsia",
       "[CLEANUP]/dart-sdk/bin/gen_snapshot_product.fuchsia-arm64"
     ],
     "infra_step": true,
@@ -2492,6 +2480,64 @@
       }
     },
     "name": "install.install gen_snapshot_product.fuchsia-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMRISCV64_X64/exe.stripped/gen_snapshot_fuchsia",
+      "[CLEANUP]/dart-sdk/bin/gen_snapshot.fuchsia-riscv64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install.install gen_snapshot.fuchsia-riscv64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/dart/sdk/xcodebuild/ReleaseSIMRISCV64_X64/exe.stripped/gen_snapshot_product_fuchsia",
+      "[CLEANUP]/dart-sdk/bin/gen_snapshot_product.fuchsia-riscv64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install.install gen_snapshot_product.fuchsia-riscv64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2580,7 +2626,7 @@
     },
     "name": "read dart-sdk version",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@version@2.0.0-edge.301b5a1f16414bc031091eb214ddd6c589e6ed9a@@@",
+      "@@@STEP_LOG_LINE@version@2.0.0-edge.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@@@",
       "@@@STEP_LOG_END@version@@@"
     ]
   },
@@ -2588,7 +2634,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"301b5a1f16414bc031091eb214ddd6c589e6ed9a\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/dart-sdk/mac-amd64\"@@@"
     ]
@@ -2636,7 +2682,7 @@
       "search",
       "fuchsia/dart-sdk/mac-amd64",
       "-tag",
-      "git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+      "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2652,7 +2698,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/dart-sdk/mac-amd64 git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+    "name": "cipd.cipd search fuchsia/dart-sdk/mac-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2669,13 +2715,13 @@
       "-ref",
       "latest",
       "-tag",
-      "dart_sdk_version:2.0.0-edge.301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+      "dart_sdk_version:2.0.0-edge.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "-tag",
-      "git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+      "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "-metadata",
       "bbid:8945511751514863184",
       "-metadata",
-      "dart_sdk_version:2.0.0-edge.301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+      "dart_sdk_version:2.0.0-edge.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "-metadata",
       "git_repository:https://dart.googlesource.com/sdk",
       "-json-output",
