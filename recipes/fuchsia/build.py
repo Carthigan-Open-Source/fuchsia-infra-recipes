@@ -198,16 +198,18 @@ def run_build_steps(
 
     if spec.build.run_tests and not without_cl:
         affected_tests = build_results.affected_tests
+        no_work = build_results.no_work and spec.test.skip_unaffected_tests
+        # The orchestrator recipe checks this property to determine whether to
+        # skip testing.
         with api.step.nest("record affected_tests_no_work") as presentation:
-            presentation.properties["affected_tests_no_work"] = build_results.no_work
-        if build_results.no_work and spec.test.skip_unaffected_tests:
+            presentation.properties["affected_tests_no_work"] = no_work
+        if no_work:
             return RawResult(
                 summary_markdown=(
                     "Testing will be skipped because the change did not affect the build graph."
                 ),
                 status=common_pb2.SUCCESS,
             )
-
         max_attempts_per_test = 1
         if not spec.test.retry_task_on_test_failure:
             max_attempts_per_test = (
