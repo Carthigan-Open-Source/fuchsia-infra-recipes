@@ -25,21 +25,26 @@ class GomaApi(recipe_api.RecipeApi):
     @contextmanager
     def __call__(self):
         """Make context wrapping goma start/stop."""
-        self._start()
         # Some environment needs to be set for both compiler_proxy and gomacc.
         # Push those variables used by both into context so the build can use
         # them.
-        gomacc_env_vars = ["GOMA_TMP_DIR", "GOMA_USE_LOCAL"]
-        gomacc_env = {
-            k: v for k, v in self._goma_ctl_env.items() if k in gomacc_env_vars
-        }
-
-        with self.m.context(env=gomacc_env):
+        with self.m.context(
+            env={
+                # Allow user to override from the command line.
+                "GOMA_TMP_DIR": self.m.context.env.get(
+                    "GOMA_TMP_DIR", self.m.path["cleanup"].join("goma")
+                ),
+                "GOMA_USE_LOCAL": False,
+            }
+        ):
+            with self.m.step.nest("setup goma"):
+                self._start()
             try:
                 yield
             finally:
                 if not self.m.runtime.in_global_shutdown:
-                    self._stop()
+                    with self.m.step.nest("teardown goma"):
+                        self._stop()
 
     @property
     def jobs(self):
@@ -51,43 +56,13 @@ class GomaApi(recipe_api.RecipeApi):
         return min(10 * self.m.platform.cpu_count, 1000)
 
     @property
-    def goma_ctl(self):
-        return self.m.path.join(self._goma_dir, "goma_ctl.py")
-
-    @property
     def goma_dir(self):
         assert self._goma_dir
         return self._goma_dir
 
     @property
     def _stats_path(self):
-        assert self._goma_dir
-        return self.m.path.join(self._goma_dir, "goma_stats.json")
-
-    @property
-    def _goma_ctl_env(self):
-        env = {
-            # Allow user to override from the command line.
-            "GOMA_TMP_DIR": self.m.context.env.get(
-                "GOMA_TMP_DIR", self.m.path["cleanup"].join("goma")
-            ),
-            "GOMA_USE_LOCAL": False,
-            "GLOG_log_dir": self._goma_log_dir,
-            "GOMA_CACHE_DIR": self.m.path["cache"].join("goma"),
-            "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-            "GOMA_LOCAL_OUTPUT_CACHE_DIR": self.m.path["cache"].join(
-                "goma", "localoutputcache"
-            ),
-            "GOMA_STORE_LOCAL_RUN_OUTPUT": True,
-            "GOMA_SERVER_HOST": self._server,
-            "GOMA_DUMP_STATS_FILE": self._stats_path,
-            # The next power of 2 larger than the currently known largest
-            # output (153565624) from the core.x64 profile build.
-            "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": 256,
-        }
-        if self._enable_arbitrary_toolchains:
-            env["GOMA_ARBITRARY_TOOLCHAIN_SUPPORT"] = True
-        return env
+        return self.m.path.join(self.goma_dir, "goma_stats.json")
 
     def initialize(self):
         self._goma_log_dir = self.m.path["cleanup"]
@@ -110,32 +85,40 @@ class GomaApi(recipe_api.RecipeApi):
                 ),
             )
 
-    def _run_jsonstatus(self):
-        with self.m.context(env=self._goma_ctl_env):
-            step = self.m.python3(
-                "goma jsonstatus",
-                [
-                    self.goma_ctl,
-                    "jsonstatus",
-                    self.m.json.output(
-                        leak_to=self.m.path.join(self._goma_dir, "jsonstatus")
-                    ),
-                ],
-                step_test_data=lambda: self.m.json.test_api.output(
-                    data={
-                        "notice": [
-                            {
-                                "infra_status": {
-                                    "ping_status_code": 200,
-                                    "num_user_error": 0,
-                                }
-                            }
-                        ]
-                    }
-                ),
+    def _goma_ctl(self, step_name, args, **kwargs):
+        """Run a goma_ctl.py subcommand."""
+        env = {
+            "GLOG_log_dir": self._goma_log_dir,
+            "GOMA_CACHE_DIR": self.m.path["cache"].join("goma"),
+            "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+            "GOMA_LOCAL_OUTPUT_CACHE_DIR": self.m.path["cache"].join(
+                "goma", "localoutputcache"
+            ),
+            "GOMA_STORE_LOCAL_RUN_OUTPUT": True,
+            "GOMA_SERVER_HOST": self._server,
+            "GOMA_DUMP_STATS_FILE": self._stats_path,
+            # The next power of 2 larger than the currently known largest
+            # output (153565624) from the core.x64 profile build.
+            "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": 256,
+        }
+        if self._enable_arbitrary_toolchains:
+            env["GOMA_ARBITRARY_TOOLCHAIN_SUPPORT"] = True
+
+        with self.m.context(env=env, infra_steps=True):
+            return self.m.python3(
+                step_name,
+                [self.m.path.join(self.goma_dir, "goma_ctl.py")] + list(args),
+                **kwargs,
             )
-            if step.json.output is None:
-                step.presentation.status = self.m.step.WARNING
+
+    def _run_jsonstatus(self):
+        step = self._goma_ctl(
+            "goma jsonstatus",
+            ["jsonstatus", self.m.json.output(add_json_log=True)],
+            step_test_data=lambda: self.m.json.test_api.output({"foo": "bar"}),
+        )
+        if step.json.output is None:
+            step.presentation.status = self.m.step.WARNING
 
     def _upload_goma_stats(self):
         stats = self.m.file.read_json(
@@ -172,59 +155,40 @@ class GomaApi(recipe_api.RecipeApi):
 
         self._ensure()
 
-        with self.m.step.nest("setup goma") as nested_result:
-            try:
-                with self.m.context(env=self._goma_ctl_env):
-                    self.m.python3(
-                        "start goma",
-                        [self.goma_ctl, "restart"],
-                        infra_step=True,
-                    )
-                self._goma_started = True
-            except self.m.step.InfraFailure:  # pragma: no cover
-                with self.m.step.defer_results():
-                    self._run_jsonstatus()
-                    with self.m.context(env=self._goma_ctl_env):
-                        self.m.python3(
-                            "stop goma (start failure)",
-                            [self.goma_ctl, "stop"],
-                        )
-                nested_result.presentation.status = self.m.step.EXCEPTION
-                raise
+        try:
+            self._goma_ctl("start goma", ["restart"])
+            self._goma_started = True
+        except self.m.step.StepFailure:  # pragma: no cover
+            with self.m.step.defer_results():
+                self._run_jsonstatus()
+                self._goma_ctl("stop goma (start failure)", ["stop"])
+            raise
 
     def _stop(self):
         """Stop goma compiler proxy."""
-        assert self._goma_dir
         assert self._goma_started
 
-        with self.m.step.nest("teardown goma") as nested_result:
+        with self.m.step.defer_results():
+            self._run_jsonstatus()
+            self._goma_ctl("goma stats", ["stat"])
+            self._goma_ctl("stop goma", ["stop"])
+
+        self._goma_started = False
+
+        compiler_proxy_warning_log_path = self._goma_log_dir.join(
+            "compiler_proxy.WARNING"
+        )
+        # Not all builds use goma, so it might not exist.
+        self.m.path.mock_add_paths(compiler_proxy_warning_log_path)
+        if self.m.path.exists(compiler_proxy_warning_log_path):
             try:
-                with self.m.step.defer_results():
-                    self._run_jsonstatus()
-                    with self.m.context(env=self._goma_ctl_env):
-                        self.m.python3("goma stats", [self.goma_ctl, "stat"])
-                        self.m.python3("stop goma", [self.goma_ctl, "stop"])
-                self._goma_started = False
+                self.m.file.read_text(
+                    "read goma_client warning log",
+                    compiler_proxy_warning_log_path,
+                    test_data="test log",
+                )
+            except self.m.step.StepFailure:  # pragma: no cover
+                # Ignore. Not a big deal.
+                pass
 
-                if self._goma_log_dir:
-                    compiler_proxy_warning_log_path = self._goma_log_dir.join(
-                        "compiler_proxy.WARNING"
-                    )
-                    # Not all builds use goma, so it might not exist.
-                    self.m.path.mock_add_paths(compiler_proxy_warning_log_path)
-                    if self.m.path.exists(compiler_proxy_warning_log_path):
-                        try:
-                            self.m.file.read_text(
-                                "read goma_client warning log",
-                                compiler_proxy_warning_log_path,
-                                test_data="test log",
-                            )
-                        except self.m.step.StepFailure:  # pragma: no cover
-                            # Ignore. Not a big deal.
-                            nested_result.presentation.status = self.m.step.EXCEPTION
-                # Upload stats to BigQuery
-                self._upload_goma_stats()
-
-            except self.m.step.StepFailure:
-                nested_result.presentation.status = self.m.step.EXCEPTION
-                raise
+        self._upload_goma_stats()

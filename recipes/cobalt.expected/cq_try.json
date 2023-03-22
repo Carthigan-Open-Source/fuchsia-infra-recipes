@@ -929,7 +929,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure goma"
+    "name": "setup goma"
+  },
+  {
+    "cmd": [],
+    "name": "setup goma.ensure goma",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -945,6 +952,10 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia/cobalt",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -958,9 +969,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure goma.ensure_installed",
+    "name": "setup goma.ensure goma.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -973,10 +984,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "setup goma"
   },
   {
     "cmd": [],
@@ -1209,7 +1216,7 @@
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "[CACHE]/goma/client/goma_ctl.py",
       "jsonstatus",
-      "[CACHE]/goma/client/jsonstatus"
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
@@ -1224,6 +1231,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1240,14 +1248,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"notice\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"infra_status\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"num_user_error\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ping_status_code\": 200@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"foo\": \"bar\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -1271,6 +1272,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1307,6 +1309,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"

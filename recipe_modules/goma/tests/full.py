@@ -62,7 +62,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("linux_stop_goma_failed", status="failure")
+        api.status_check.test("linux_stop_goma_failed", status="infra_failure")
         + api.platform.name("linux")
         + api.step_data("teardown goma.stop goma", retcode=1)
     )
