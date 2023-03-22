@@ -6,10 +6,12 @@
 from PB.recipes.fuchsia.contrib.breakpad_tools import InputProperties
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/status_check",
+    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -20,11 +22,31 @@ DEPS = [
 
 BREAKPAD_GIT = "https://chromium.googlesource.com/breakpad/breakpad"
 DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
+RUSTC_DEMANGLE_GIT = (
+    "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rustc-demangle"
+)
+
+# TODO(fxbug.dev/73442) use `integration` instead of `latest` for the rust package
+RUST_PKG = ("fuchsia/third_party/rust/${platform}", "latest")
 
 PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    cipd_dir = api.path["start_dir"].join("cipd")
+    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
+        pkgs = api.cipd.EnsureFile()
+        for pkg in [RUST_PKG]:
+            pkgs.add_package(*pkg)
+        api.cipd.ensure(cipd_dir, pkgs)
+
+    rustc_demangle_src, _ = api.git_checkout(RUSTC_DEMANGLE_GIT, revision="0.1.21")
+    with api.step.nest("build rustc_demangle"), api.context(
+        cwd=rustc_demangle_src, env_prefixes={"PATH": [cipd_dir.join("bin")]}
+    ):
+        cargo_args = ["--verbose", "-p=rustc-demangle-capi", "--release"]
+        api.step("cargo build", ["cargo", "build"] + cargo_args)
+
     url = props.url or BREAKPAD_GIT
     ref = props.ref or "refs/heads/main"
     revision = api.git.get_remote_branch_head(url, ref)
@@ -72,18 +94,25 @@ def RunSteps(api, props):
         build_dir = src_dir.join(*build_dir_relpath)
         dump_syms_file = src_dir.join(*dump_syms_relpath)
         with api.context(cwd=src_dir):
-            api.step("configure", ["./configure"])
+            api.step(
+                "configure",
+                [
+                    "./configure",
+                    "--with-rustc-demangle=" + api.path.abspath(rustc_demangle_src),
+                ],
+            )
             # make targets must be relative paths.
             api.step("build", ["make", api.path.join(*dump_syms_relpath)])
 
     # Create a cipd package definition and then register the package.
-    api.cipd_util.upload_package(
-        "fuchsia/tools/breakpad/${platform}",
-        build_dir,
-        pkg_paths=[dump_syms_file],
-        search_tag={"git_revision": revision},
-        repository=url,
-    )
+    if not api.buildbucket_util.is_tryjob:
+        api.cipd_util.upload_package(
+            "fuchsia/tools/breakpad/${platform}",
+            build_dir,
+            pkg_paths=[dump_syms_file],
+            search_tag={"git_revision": revision},
+            repository=url,
+        )
 
 
 def GenTests(api):
