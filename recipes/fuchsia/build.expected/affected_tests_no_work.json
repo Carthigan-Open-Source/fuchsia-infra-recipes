@@ -38,6 +38,7 @@
       "@@@STEP_LOG_LINE@properties@      \"targets_serial\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"target_shard_duration_secs\": 600, @@@",
       "@@@STEP_LOG_LINE@properties@      \"max_shards_per_env\": 8, @@@",
+      "@@@STEP_LOG_LINE@properties@      \"skip_unaffected_tests\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"enable_sandboxing\": true@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"gcs_bucket\": \"fuchsia-infra\", @@@",

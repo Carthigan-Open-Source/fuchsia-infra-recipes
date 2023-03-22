@@ -194,7 +194,7 @@ def run_build_steps(
         affected_tests = build_results.affected_tests
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = build_results.no_work
-        if build_results.no_work:
+        if build_results.no_work and spec.test.skip_unaffected_tests:
             if spec.build.upload_results:
                 assert spec.gcs_bucket
                 build_results.upload(
@@ -765,7 +765,7 @@ def GenTests(api):
 
     yield (
         test("affected_tests_no_work", tryjob=True)
-        + properties(gcs_bucket="fuchsia-infra")
+        + properties(gcs_bucket="fuchsia-infra", skip_unaffected_tests=True)
         + api.build.fint_build_artifacts(build_not_affected=True)
     )
 
