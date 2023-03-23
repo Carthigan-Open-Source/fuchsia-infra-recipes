@@ -20,12 +20,12 @@ class GoApi(recipe_api.RecipeApi):
         ]
         return self._run(step_name, cmd)
 
-    def test(self, args, step_name="go test"):
+    def test(self, args, step_name="go test", **kwargs):
         cmd = [
             "test",
             *args,
         ]
-        return self._run(step_name, cmd)
+        return self._run(step_name, cmd, **kwargs)
 
     def list(self, args, step_name="go list", **kwargs):
         cmd = [

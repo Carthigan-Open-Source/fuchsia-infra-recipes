@@ -589,11 +589,13 @@
     "name": "go build"
   },
   {
+    "cmd": [],
+    "name": "test"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
-      "test",
-      "-v",
-      "-race",
+      "list",
       "./..."
     ],
     "cwd": "[START_DIR]/fuchsia-tools/tools",
@@ -612,7 +614,76 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "go test"
+    "name": "test.go list",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "test",
+      "-v",
+      "-race",
+      "-cover",
+      "go.fuchsia.dev/tools/cmd/gndoc"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test.go.fuchsia.dev/tools/cmd/gndoc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@[no test files]@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@? go.fuchsia.dev/tools/cmd/gndoc [no test files]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "test",
+      "-v",
+      "-race",
+      "-cover",
+      "go.fuchsia.dev/tools/symbolizer/cmd"
+    ],
+    "cwd": "[START_DIR]/fuchsia-tools/tools",
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test.go.fuchsia.dev/tools/symbolizer/cmd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@[no test files]@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@? go.fuchsia.dev/tools/symbolizer/cmd [no test files]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@"
+    ]
   },
   {
     "cmd": [

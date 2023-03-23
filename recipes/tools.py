@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building and publishing tools."""
 
+import re
 from PB.recipes.fuchsia.tools import InputProperties
 
 DEPS = [
@@ -65,6 +66,25 @@ def tool_name(pkg_path):
     return tokens[-1]
 
 
+def coverage_percentage(coverage_line):
+    # Regex to match on strings like:
+    # 'ok  	go.fuchsia.dev/tools/gndoc	0.002s	coverage: 61.3% of statements'
+    coverage_regex = re.compile(
+        r"""^ok\s+ # match the initial ok
+            \S+\s+ # any sequence of not spaces defines the pkg
+            \S+\s+ # execution time
+            (.*)$ # capture the last part which must be the coverage
+            """,
+        re.X,
+    )
+
+    match = coverage_regex.match(coverage_line)
+
+    # [no test files] is the same string used by the go tool when a package has
+    # no test files
+    return match[1] if match else "[no test files]"
+
+
 def RunSteps(api, props):
     checkout_dir = api.checkout.with_options(
         manifest=props.manifest,
@@ -82,7 +102,30 @@ def RunSteps(api, props):
         # do the building and a build error might confusingly be presented as a
         # test error.
         api.go.build(["-v", "./..."])
-        api.go.test(["-v", "-race", "./..."])
+
+        with api.step.nest("test"):
+            for pkg in api.go.list(
+                ["./..."],
+                stdout=api.raw_io.output_text(),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    "go.fuchsia.dev/tools/cmd/gndoc\n"
+                    "go.fuchsia.dev/tools/symbolizer/cmd\n"
+                ),
+            ).stdout.splitlines():
+                step = api.go.test(
+                    ["-v", "-race", "-cover", pkg],
+                    step_name=pkg,
+                    stdout=api.raw_io.output_text(name="stdout", add_output_log=True),
+                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                        f"? {pkg} [no test files]"
+                    ),
+                )
+
+                # The last line of the verbose output is the one containing the
+                # icoverage information.
+                step.presentation.step_text = coverage_percentage(
+                    step.stdout.splitlines()[-1]
+                )
 
         if not props.publish:
             return
