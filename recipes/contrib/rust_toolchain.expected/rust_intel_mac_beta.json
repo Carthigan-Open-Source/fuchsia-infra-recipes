@@ -1258,35 +1258,6 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "xcrun",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/rust_toolchain].resources/generate_config.py",
       "config_toml",

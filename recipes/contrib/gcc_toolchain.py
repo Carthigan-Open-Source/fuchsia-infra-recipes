@@ -126,15 +126,7 @@ def RunSteps(api, props):
         if api.platform.name == "linux":
             host_sysroot = cipd_dir
         elif api.platform.name == "mac":
-            step_result = api.step(
-                "xcrun",
-                ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "/some/xcode/path"
-                ),
-            )
-            host_sysroot = step_result.stdout.strip()
+            host_sysroot = api.macos_sdk.sysroot
             # Log ld versions because it's been a bug issue in the past.
             api.step("/usr/bin/ld -v", ["/usr/bin/ld", "-v"])
         else:  # pragma: no cover

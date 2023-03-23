@@ -1286,40 +1286,6 @@
     ]
   },
   {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "xcrun",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "ensure ninja"
   },

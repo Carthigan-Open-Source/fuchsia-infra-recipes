@@ -171,15 +171,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                 sysroot = cipd_dir.join("sysroot")
             elif platform.startswith("mac"):
                 # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
-                step_result = api.step(
-                    "xcrun",
-                    ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                    stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
-                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                        "/some/xcode/path"
-                    ),
-                )
-                sysroot = step_result.stdout.strip()
+                sysroot = api.macos_sdk.sysroot
 
             # Shared build options between mac and linux builders.
             extra_options = [
@@ -372,8 +364,10 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     for platform in PLATFORMS:
+        host_os = "mac" if platform.startswith("mac") else "linux"
         yield (
             api.status_check.test(platform.replace("-", "_"))
+            + api.platform(host_os, 64)
             + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
             + api.properties(platform=platform)
             + api.step_data(

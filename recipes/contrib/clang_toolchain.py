@@ -677,15 +677,7 @@ def RunSteps(
             target_sysroot = host_sysroot = cipd_dir.join("linux")
         elif api.platform.name == "mac":
             # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
-            step_result = api.step(
-                "xcrun",
-                ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "/some/xcode/path"
-                ),
-            )
-            target_sysroot = host_sysroot = step_result.stdout.strip()
+            target_sysroot = host_sysroot = api.macos_sdk.sysroot
         elif api.platform.name == "win":
             target_sysroot = host_sysroot = api.windows_sdk.sdk_dir
         else:  # pragma: no cover

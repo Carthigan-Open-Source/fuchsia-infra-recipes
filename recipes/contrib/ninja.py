@@ -23,7 +23,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -66,15 +65,7 @@ def _get_sysroot(api, cipd_dir, platform):
     if platform.is_linux:
         return cipd_dir.join("sysroot")
     if platform.is_mac:
-        step_result = api.step(
-            "xcrun",
-            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-            stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                "/some/xcode/path"
-            ),
-        )
-        return step_result.stdout.strip()
+        return api.macos_sdk.sysroot
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 

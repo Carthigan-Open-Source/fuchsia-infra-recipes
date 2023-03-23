@@ -10,13 +10,13 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
+    "fuchsia/macos_sdk",
     "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -56,7 +56,7 @@ def RunSteps(api, props):
     src_dir, revision = api.git_checkout(JQ_REPO_URL, recursive=True, submodules=True)
 
     install_dir = api.path["start_dir"].join("install")
-    with api.context(
+    with api.macos_sdk(), api.context(
         cwd=src_dir,
         env_prefixes={"PATH": [cipd_dir.join("bin")]},
         # TODO(fxbug.dev/58251): remove environment variable when possible.
@@ -125,15 +125,7 @@ def sysroot(api, cipd_dir):
         return cipd_dir.join(LINUX_SYSROOT_PKG[-1])
     elif api.platform.is_mac:
         # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
-        step_result = api.step(
-            "xcrun",
-            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-            stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                "/some/xcode/path"
-            ),
-        )
-        return step_result.stdout.strip()
+        return api.macos_sdk.sysroot
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 

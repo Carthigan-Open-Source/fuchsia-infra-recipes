@@ -301,40 +301,6 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/make/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "make.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/make/source/configure",
       "--prefix=",
       "--disable-silent-rules",
@@ -851,45 +817,6 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/m4/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "m4.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/m4/source/configure",
       "--prefix=",
       "--disable-silent-rules",
@@ -1308,46 +1235,6 @@
     "name": "autoconf.create build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/autoconf/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "autoconf.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -1818,47 +1705,6 @@
     "name": "automake.create build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/automake/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin",
-        "[START_DIR]/autoconf/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "automake.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -2343,48 +2189,6 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/help2man/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin",
-        "[START_DIR]/autoconf/install/bin",
-        "[START_DIR]/automake/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "help2man.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/help2man/source/configure",
       "--prefix=",
       "--disable-silent-rules",
@@ -2829,49 +2633,6 @@
     "name": "libtool.create build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/libtool/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin",
-        "[START_DIR]/autoconf/install/bin",
-        "[START_DIR]/automake/install/bin",
-        "[START_DIR]/help2man/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "libtool.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -3380,50 +3141,6 @@
   },
   {
     "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/pkg-config/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin",
-        "[START_DIR]/autoconf/install/bin",
-        "[START_DIR]/automake/install/bin",
-        "[START_DIR]/help2man/install/bin",
-        "[START_DIR]/libtool/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "pkg-config.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/pkg-config/source/configure",
       "--prefix=",
       "--disable-silent-rules",
@@ -3894,51 +3611,6 @@
     "name": "bison.create build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/bison/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin",
-        "[START_DIR]/autoconf/install/bin",
-        "[START_DIR]/automake/install/bin",
-        "[START_DIR]/help2man/install/bin",
-        "[START_DIR]/libtool/install/bin",
-        "[START_DIR]/pkg-config/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "bison.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -4418,52 +4090,6 @@
     "name": "flex.create build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/flex/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin",
-        "[START_DIR]/autoconf/install/bin",
-        "[START_DIR]/automake/install/bin",
-        "[START_DIR]/help2man/install/bin",
-        "[START_DIR]/libtool/install/bin",
-        "[START_DIR]/pkg-config/install/bin",
-        "[START_DIR]/bison/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "flex.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -4953,53 +4579,6 @@
     "name": "texinfo.create build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/texinfo/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin",
-        "[START_DIR]/autoconf/install/bin",
-        "[START_DIR]/automake/install/bin",
-        "[START_DIR]/help2man/install/bin",
-        "[START_DIR]/libtool/install/bin",
-        "[START_DIR]/pkg-config/install/bin",
-        "[START_DIR]/bison/install/bin",
-        "[START_DIR]/flex/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "texinfo.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {
@@ -5545,54 +5124,6 @@
     "name": "dejagnu.create build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--sdk",
-      "macosx",
-      "--show-sdk-path"
-    ],
-    "cwd": "[START_DIR]/dejagnu/build",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig:[START_DIR]/flex/install/lib/pkgconfig:[START_DIR]/flex/install/share/pkgconfig:[START_DIR]/texinfo/install/lib/pkgconfig:[START_DIR]/texinfo/install/share/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/make/install/bin",
-        "[START_DIR]/m4/install/bin",
-        "[START_DIR]/autoconf/install/bin",
-        "[START_DIR]/automake/install/bin",
-        "[START_DIR]/help2man/install/bin",
-        "[START_DIR]/libtool/install/bin",
-        "[START_DIR]/pkg-config/install/bin",
-        "[START_DIR]/bison/install/bin",
-        "[START_DIR]/flex/install/bin",
-        "[START_DIR]/texinfo/install/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "dejagnu.xcrun",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[sdk-path]@@@"
     ]
   },
   {

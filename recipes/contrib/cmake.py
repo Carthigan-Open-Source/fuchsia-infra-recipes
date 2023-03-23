@@ -26,7 +26,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -106,19 +105,7 @@ def RunSteps(api, props):
             options.extend([f"-DCMAKE_SYSROOT={cipd_dir.join('sysroot')}"])
         if target_platform.is_mac:
             options.extend(
-                [
-                    "-DCMAKE_SYSROOT=%s"
-                    % api.step(
-                        "xcrun",
-                        ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                        stdout=api.raw_io.output_text(
-                            name="sdk-path", add_output_log=True
-                        ),
-                        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                            "/some/xcode/path"
-                        ),
-                    ).stdout.strip(),
-                ]
+                [f"-DCMAKE_SYSROOT={api.macos_sdk.sysroot}"]
                 + [
                     f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
                     for mode in ["SHARED", "MODULE", "EXE"]

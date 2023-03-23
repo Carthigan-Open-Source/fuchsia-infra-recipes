@@ -116,7 +116,10 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     dart_targets = sorted(
         set(
             [host_cpu]
-            + ["sim" + cpu + "_" + host_cpu if cpu != host_cpu else cpu for cpu in FUCHSIA_TARGETS]
+            + [
+                "sim" + cpu + "_" + host_cpu if cpu != host_cpu else cpu
+                for cpu in FUCHSIA_TARGETS
+            ]
         )
     )
 
@@ -128,7 +131,9 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     def out_dir(cpu):
         return sdk_dir.join(
             "xcodebuild" if api.platform.is_mac else "out",
-            "Release" + ("X" if host_cpu == cpu and host_cpu != build_cpu else "") + cpu.upper(),
+            "Release"
+            + ("X" if host_cpu == cpu and host_cpu != build_cpu else "")
+            + cpu.upper(),
         )
 
     with api.macos_sdk(), api.goma(), api.context(cwd=sdk_dir):
@@ -137,16 +142,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
         if host_os == "linux":
             host_sysroot = cipd_dir
         elif host_os == "mac":
-            with api.context(infra_steps=True):
-                step_result = api.step(
-                    "xcrun",
-                    ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-                    stdout=api.raw_io.output_text(name="sdk-path", add_output_log=True),
-                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                        "/some/xcode/path"
-                    ),
-                )
-                host_sysroot = step_result.stdout.strip()
+            host_sysroot = api.macos_sdk.sysroot
         else:  # pragma: no cover
             assert False, "what platform?"
 
