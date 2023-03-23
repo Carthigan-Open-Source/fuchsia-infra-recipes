@@ -45,7 +45,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         pkgs.add_package(
-            "fuchsia/sysroot/" + target_platform, "latest", target_platform
+            "fuchsia/third_party/sysroot/linux", "integration", target_platform
         )
         api.cipd.ensure(cipd_dir, pkgs)
 

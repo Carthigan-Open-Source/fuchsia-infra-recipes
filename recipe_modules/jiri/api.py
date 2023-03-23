@@ -149,8 +149,8 @@ class JiriApi(recipe_api.RecipeApi):
           out (str): Path to write json results to, with the following schema:
             [
               {
-                "name": "fuchsia/sysroot/linux-arm64",
-                "path": "local/path/to/fuchsia/sysroot/linux-arm64",
+                "name": "fuchsia/foo/linux-arm64",
+                "path": "local/path/to/fuchsia/foo/linux-arm64",
                 "manifest": "local/path/to/fuchsia/manifest",
                 "version": "git_revision:2c0292589d87f2abe69031b368f957687794eafc"
               }

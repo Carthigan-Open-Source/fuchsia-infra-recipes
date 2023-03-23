@@ -62,8 +62,8 @@ def RunSteps(api, props):
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if target_platform.is_linux:
             pkgs.add_package(
-                "fuchsia/sysroot/${platform}",
-                "git_revision:a28dfa20af063e5ca00634024c85732e20220419",
+                "fuchsia/third_party/sysroot/linux",
+                "integration",
                 "sysroot",
             )
         if target_platform.is_win:

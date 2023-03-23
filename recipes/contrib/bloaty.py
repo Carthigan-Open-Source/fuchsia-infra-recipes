@@ -47,7 +47,9 @@ def RunSteps(api, props):
             "git_revision:cbe7c5ce705896d4e22bf6096590bc1f17993b78",
         )
         if target_platform.startswith("linux"):
-            pkgs.add_package(f"fuchsia/sysroot/{target_platform}", "latest", "sysroot")
+            pkgs.add_package(
+                "fuchsia/third_party/sysroot/linux", "integration", "sysroot"
+            )
         api.cipd.ensure(cipd_dir, pkgs)
 
     with api.goma():

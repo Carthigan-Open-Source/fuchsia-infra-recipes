@@ -129,7 +129,9 @@ def RunSteps(api):
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/sysroot/${platform}", "latest", "sysroot")
+            pkgs.add_package(
+                "fuchsia/third_party/sysroot/linux", "integration", "sysroot"
+            )
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/gcc/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
