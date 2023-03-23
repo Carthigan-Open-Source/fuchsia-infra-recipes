@@ -1,4 +1,4 @@
 {
   "path": "infra/rbe/client/${platform}",
-  "version": "re_client_version:0.99.0.3f95625-gomaip"
+  "version": "re_client_version:0.100.1.8e8f33d-gomaip"
 }
