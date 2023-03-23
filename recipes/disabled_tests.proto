@@ -15,5 +15,4 @@ message InputProperties {
 
   // Don't upload results to BQ.
   bool dry_run = 3;
-
 }

@@ -19,7 +19,7 @@ message InputProperties {
   string remote = 3;
 
   // Mapping from tool to binary name.
-  map<string,string> output_name_map = 4;
+  map<string, string> output_name_map = 4;
 
   // Mapping from tool to list of extra platforms to build for.
   map<string, google.protobuf.ListValue> extra_arch_map = 5;

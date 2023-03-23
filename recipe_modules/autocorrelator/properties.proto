@@ -7,9 +7,9 @@ syntax = "proto3";
 package recipe_modules.fuchsia.autocorrelator;
 
 message InputProperties {
-	// CI bucket to run failure correlation against.
-	string ci_bucket = 1;
+  // CI bucket to run failure correlation against.
+  string ci_bucket = 1;
 
-	// CI builder name to run failure correlation against.
-	string ci_builder = 2;
+  // CI builder name to run failure correlation against.
+  string ci_builder = 2;
 }

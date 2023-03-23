@@ -7,8 +7,8 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.ml_compiler_opt_docker;
 
 message InputProperties {
-    bool dry_run = 1;
-    string registry_url = 2;
-    string revision = 3;
-    string remote = 4;
+  bool dry_run = 1;
+  string registry_url = 2;
+  string revision = 3;
+  string remote = 4;
 }

@@ -7,7 +7,7 @@ syntax = "proto3";
 package recipes.fuchsia.recipe_bootstrap_test.child;
 
 message InputProperties {
-    // Expected to be set by the parent as a test of recipe_bootstrap's support
-    // for passing request properties to the recipe.
-    bool recipe_bootstrap_enabled = 1;
+  // Expected to be set by the parent as a test of recipe_bootstrap's support
+  // for passing request properties to the recipe.
+  bool recipe_bootstrap_enabled = 1;
 }

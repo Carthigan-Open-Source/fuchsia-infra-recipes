@@ -27,5 +27,4 @@ message InputProperties {
 
   // Time to wait for the builds to end.
   int32 timeout_secs = 7;
-
 }

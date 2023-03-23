@@ -11,18 +11,18 @@ import "go.fuchsia.dev/foundry-x/re-client/api/stats/stats.proto";
 // Schema for RBE metrics.
 // Next field number: 6
 message RbeMetrics {
-    // Buildbucket id.
-    string build_id = 1;
+  // Buildbucket id.
+  string build_id = 1;
 
-    // Buildbucket builder name.
-    string builder_name = 2;
+  // Buildbucket builder name.
+  string builder_name = 2;
 
-    // Upload time.
-    google.protobuf.Timestamp created_at = 3;
+  // Upload time.
+  google.protobuf.Timestamp created_at = 3;
 
-    // RBE instance.
-    string instance = 4;
+  // RBE instance.
+  string instance = 4;
 
-    // RBE metrics.
-    stats.Stats stats = 5;
+  // RBE metrics.
+  stats.Stats stats = 5;
 }

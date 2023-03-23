@@ -7,6 +7,6 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.winsdk;
 
 message InputProperties {
-    bool dry_run = 1;
-    string cipd_path = 2;
+  bool dry_run = 1;
+  string cipd_path = 2;
 }
