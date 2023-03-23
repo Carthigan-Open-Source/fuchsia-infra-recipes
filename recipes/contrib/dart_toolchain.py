@@ -10,11 +10,11 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/goma",
+    "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -63,14 +63,6 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
     if not host_os:
         host_os = api.platform.name
     cipd_platform = f"{host_os}-{GN_CIPD_CPU_MAP.get(host_cpu, host_cpu)}"
-
-    with api.step.nest("ensure_packages"):
-        with api.context(infra_steps=True):
-            pkgs = api.cipd.EnsureFile()
-            if host_os == "linux":
-                pkgs.add_package(f"fuchsia/sysroot/{cipd_platform}", "latest")
-            cipd_dir = api.path["start_dir"].join("cipd")
-            api.cipd.ensure(cipd_dir, pkgs)
 
     ninja_jobs = api.goma.jobs
 
@@ -136,11 +128,11 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
             + cpu.upper(),
         )
 
-    with api.macos_sdk(), api.goma(), api.context(cwd=sdk_dir):
+    with api.linux_sdk(), api.macos_sdk(), api.goma(), api.context(cwd=sdk_dir):
         # TODO(mcgrathr): Move this logic into a host_build recipe module shared
         # with gcc_toolchain.py and others.
         if host_os == "linux":
-            host_sysroot = cipd_dir
+            host_sysroot = api.linux_sdk.sysroot
         elif host_os == "mac":
             host_sysroot = api.macos_sdk.sysroot
         else:  # pragma: no cover
