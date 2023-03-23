@@ -177,7 +177,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/cas_tmp_2/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/fvm\": [\"[CLEANUP]/cas_tmp_2/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_2/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/cas_tmp_2/out/not-default/path/to/a/dep\"]}"
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/cas_tmp_2/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/fvm\": [\"[CLEANUP]/cas_tmp_2/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_2/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/ssh\": [\"[CLEANUP]/cas_tmp_2/out/not-default/ssh\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/cas_tmp_2/out/not-default/path/to/a/dep\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -406,7 +406,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/cas_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/fvm\": [\"[CLEANUP]/cas_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/zbi\": [\"[CLEANUP]/cas_tmp_1/out/not-default/zbi\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/cas_tmp_1/out/not-default/path/to/a/dep\"]}"
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/cas_tmp_1/out/not-default/private_key\"], \"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/fvm\": [\"[CLEANUP]/cas_tmp_1/out/not-default/fvm\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/ssh\": [\"[CLEANUP]/cas_tmp_1/out/not-default/ssh\"], \"[START_DIR]/out/not-default/linux_x64/zbi\": [\"[CLEANUP]/cas_tmp_1/out/not-default/zbi\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/cas_tmp_1/out/not-default/path/to/a/dep\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -663,7 +663,14 @@
       "@@@STEP_LOG_LINE@requests@              \"value\": \"llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@requests@            }@@@",
       "@@@STEP_LOG_LINE@requests@          ], @@@",
-      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": [@@@",
+      "@@@STEP_LOG_LINE@requests@                \"out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@requests@              ]@@@",
+      "@@@STEP_LOG_LINE@requests@            }@@@",
+      "@@@STEP_LOG_LINE@requests@          ], @@@",
       "@@@STEP_LOG_LINE@requests@          \"execution_timeout_secs\": \"1860\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"idempotent\": false, @@@",
@@ -813,7 +820,14 @@
       "@@@STEP_LOG_LINE@requests@              \"value\": \"llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@requests@            }@@@",
       "@@@STEP_LOG_LINE@requests@          ], @@@",
-      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": [@@@",
+      "@@@STEP_LOG_LINE@requests@                \"out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@requests@              ]@@@",
+      "@@@STEP_LOG_LINE@requests@            }@@@",
+      "@@@STEP_LOG_LINE@requests@          ], @@@",
       "@@@STEP_LOG_LINE@requests@          \"execution_timeout_secs\": \"1860\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"idempotent\": false, @@@",
