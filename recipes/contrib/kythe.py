@@ -25,7 +25,8 @@ PROPERTIES = {
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
 }
 
-KYTHE_CORPUS = "fuchsia.googlesource.com/fuchsia"
+# Indexing the `main` branch only.
+KYTHE_CORPUS = "fuchsia.googlesource.com/fuchsia//main"
 
 
 def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):

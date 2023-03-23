@@ -3547,7 +3547,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/out/default",
     "env": {
-      "KYTHE_CORPUS": "fuchsia.googlesource.com/fuchsia",
+      "KYTHE_CORPUS": "fuchsia.googlesource.com/fuchsia//main",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
       "KYTHE_ROOT_DIRECTORY": "[START_DIR]/fuchsia",
       "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
