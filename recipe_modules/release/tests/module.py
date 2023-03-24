@@ -90,7 +90,6 @@ def GenTests(api):
         )
         + api.release.get_major_number(1)
         + api.release.get_major_number(2, nesting="parent step")
-        + api.status_check.status("success")
     )
     yield (
         api.status_check.test("not_a_release_version", status="failure")
