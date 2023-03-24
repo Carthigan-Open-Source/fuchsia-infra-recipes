@@ -207,7 +207,7 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "luci.fuchsia.try:coverage-builder"
+      "fuchsia/try/coverage-builder"
     ],
     "luci_context": {
       "realm": {
@@ -373,7 +373,7 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "luci.fuchsia.try:coverage-builder2"
+      "fuchsia/try/coverage-builder2"
     ],
     "luci_context": {
       "realm": {

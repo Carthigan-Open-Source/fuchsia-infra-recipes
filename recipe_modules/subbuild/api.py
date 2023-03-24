@@ -165,7 +165,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 # values in buildbucket which we do not want.
                 "-adjust-priority",
                 "0",
-                f"luci.{builder.project}.{builder.bucket}:{builder.name}",
+                f"{builder.project}/{builder.bucket}/{builder.name}",
             )
             led_data = led_data.then("edit", *edit_args)
             if edit_cr_cl_arg:

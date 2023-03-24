@@ -82,7 +82,7 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "luci.fuchsia.try:builder-subbuild"
+      "fuchsia/try/builder-subbuild"
     ],
     "luci_context": {
       "realm": {

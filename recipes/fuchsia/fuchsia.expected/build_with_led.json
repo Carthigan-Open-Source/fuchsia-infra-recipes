@@ -74,7 +74,7 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "luci.fuchsia.ci:builder-subbuild"
+      "fuchsia/ci/builder-subbuild"
     ],
     "luci_context": {
       "realm": {

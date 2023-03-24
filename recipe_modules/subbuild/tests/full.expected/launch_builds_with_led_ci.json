@@ -13,7 +13,7 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "luci.fuchsia.ci:builder-subbuild1"
+      "fuchsia/ci/builder-subbuild1"
     ],
     "luci_context": {
       "realm": {
@@ -181,7 +181,7 @@
       "get-builder",
       "-adjust-priority",
       "0",
-      "luci.fuchsia.ci:builder-subbuild2"
+      "fuchsia/ci/builder-subbuild2"
     ],
     "luci_context": {
       "realm": {
