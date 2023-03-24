@@ -42,7 +42,7 @@ def GenTests(api):
     ]
 
     yield (
-        api.buildbucket_util.test("basic", tryjob=True, status="failure")
+        api.buildbucket_util.test("basic", tryjob=True, status="FAILURE")
         + api.properties(
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "foo.x64"}}
         )
@@ -57,26 +57,26 @@ def GenTests(api):
             # Technically the build's status should be cancelled, not
             # infra-failed, cancellations are mapped to infra failures during
             # recipe testing.
-            status="infra_failure",
+            status="INFRA_FAILURE",
         )
         + api.step_data("wrapped step", cancel=True)
         + api.runtime.global_shutdown_on_step("wrapped step")
     )
 
     yield (
-        api.buildbucket_util.test("skip_ci", tryjob=True, status="infra_failure")
+        api.buildbucket_util.test("skip_ci", tryjob=True, status="INFRA_FAILURE")
         + api.properties(step_status="EXCEPTION")  # Cover infra failure path.
         + api.autocorrelator.check_try(check_try_test_data)
     )
 
     yield (
-        api.buildbucket_util.test("warning_step", tryjob=True, status="failure")
+        api.buildbucket_util.test("warning_step", tryjob=True, status="FAILURE")
         + api.properties(step_status="WARNING")  # Cover warning path.
         + api.autocorrelator.check_try(check_try_test_data)
     )
 
     yield (
-        api.buildbucket_util.test("no_findings", tryjob=True, status="failure")
+        api.buildbucket_util.test("no_findings", tryjob=True, status="FAILURE")
         + api.properties(
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "foo.x64"}}
         )
@@ -84,5 +84,5 @@ def GenTests(api):
         + api.autocorrelator.check_try(None)
     )
     yield api.buildbucket_util.test(
-        "try_no_changes", tryjob=True, gerrit_changes=[], status="failure"
+        "try_no_changes", tryjob=True, gerrit_changes=[], status="FAILURE"
     )

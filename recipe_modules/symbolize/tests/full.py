@@ -7,7 +7,6 @@ from recipe_engine.recipe_api import Property
 from RECIPE_MODULES.fuchsia.symbolize.api import SYMBOLIZER_TIMEOUT_SECS
 
 DEPS = [
-    "fuchsia/status_check",
     "fuchsia/symbolize",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -37,22 +36,20 @@ def RunSteps(api, build_id_dirs, debug_symbol_url):
 
 
 def GenTests(api):
-    yield api.status_check.test("debug_symbol_url") + api.properties(
+    yield api.test("debug_symbol_url") + api.properties(
         debug_symbol_url="gs://artifacts/debug"
     )
 
-    yield api.status_check.test("build_id_dirs") + api.properties(
-        build_id_dirs=list("abcde")
-    )
+    yield api.test("build_id_dirs") + api.properties(build_id_dirs=list("abcde"))
 
     yield (
-        api.status_check.test("failure", status="infra_failure")
+        api.test("failure", status="INFRA_FAILURE")
         + api.properties(debug_symbol_url="gs://artifacts/debug")
         + api.step_data("nest.symbolize logs", retcode=1)
     )
 
     yield (
-        api.status_check.test("timeout")
+        api.test("timeout")
         + api.properties(debug_symbol_url="gs://artifacts/debug")
         + api.step_data(
             "nest.symbolize logs", times_out_after=SYMBOLIZER_TIMEOUT_SECS + 1

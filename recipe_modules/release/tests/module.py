@@ -6,7 +6,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/release",
-    "fuchsia/status_check",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -65,7 +64,7 @@ def GenTests(api):
         "releases/0.20191017.1.9",
     ]
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.properties(date="20191019", ref="foo")
         + api.release.ref_to_release_version("releases/0.20191019.1.1")
         + api.release.get_branches(["main", "releases/foo", "releases/bar"])
@@ -92,7 +91,7 @@ def GenTests(api):
         + api.release.get_major_number(2, nesting="parent step")
     )
     yield (
-        api.status_check.test("not_a_release_version", status="failure")
+        api.test("not_a_release_version", status="FAILURE")
         + api.properties(date="20191019", ref="foo")
         + api.release.ref_to_release_version("not_a_release_version")
     )

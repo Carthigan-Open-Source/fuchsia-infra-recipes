@@ -8,7 +8,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 
 DEPS = [
     "fuchsia/binary_size",
-    "fuchsia/status_check",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/raw_io",
@@ -36,7 +35,7 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.step_data(
             "size diff against ci",
             api.json.output(
@@ -61,7 +60,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("budget_checks_failed", status="failure")
+        api.test("budget_checks_failed", status="FAILURE")
         + api.step_data(
             "check budgets",
             stderr=api.raw_io.output_text("componentA size exceeds budget by 8 bytes"),
@@ -70,7 +69,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("ci_build_not_successful")
+        api.test("ci_build_not_successful")
         + api.step_data(
             "size diff against ci",
             retcode=20,

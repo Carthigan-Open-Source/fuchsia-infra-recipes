@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/release",
-    "fuchsia/status_check",
     "recipe_engine/file",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -121,24 +120,24 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/integration",
         ),
     )
-    yield api.status_check.test("no_branches", status="failure") + default_props
+    yield api.test("no_branches", status="FAILURE") + default_props
 
-    yield api.status_check.test("roll") + api.release.get_branches(
+    yield api.test("roll") + api.release.get_branches(
         ["releases/foo", "releases/f1", "releases/f2"],
         nesting="resolve target milestone",
     ) + api.release.get_major_number(
         2, nesting="resolve target milestone"
     ) + api.auto_roller.success() + default_props
 
-    yield api.status_check.test("nothing_to_roll") + api.release.get_branches(
+    yield api.test("nothing_to_roll") + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target milestone",
     ) + api.release.get_major_number(
         2, nesting="resolve target milestone"
     ) + default_props
 
-    yield api.status_check.test(
-        "invalid_milestone_numbers", status="infra_failure"
+    yield api.test(
+        "invalid_milestone_numbers", status="INFRA_FAILURE"
     ) + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target milestone",

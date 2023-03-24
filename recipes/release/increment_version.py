@@ -21,7 +21,6 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/release",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -135,15 +134,15 @@ def GenTests(api):
     default_bug = "123456"
     empty_output = api.raw_io.stream_output_text("")
 
-    yield api.status_check.test("missing_remote_input", status="failure")
+    yield api.test("missing_remote_input", status="FAILURE")
     yield (
-        api.status_check.test("missing_bug_input", status="failure")
+        api.test("missing_bug_input", status="FAILURE")
         + api.properties(
             remote=default_remote,
         )
     )
     yield (
-        api.status_check.test("invalid_branch_input", status="failure")
+        api.test("invalid_branch_input", status="FAILURE")
         + api.properties(
             target_branch="invalidbranch",
             remote=default_remote,
@@ -151,7 +150,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("branch_does_not_exist", status="failure")
+        api.test("branch_does_not_exist", status="FAILURE")
         + api.properties(
             target_branch=default_branch,
             remote=default_remote,
@@ -163,7 +162,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("release_version_conflict", status="failure")
+        api.test("release_version_conflict", status="FAILURE")
         + api.properties(
             target_branch=default_branch,
             remote=default_remote,
@@ -175,7 +174,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("increment_version")
+        api.test("increment_version")
         + api.properties(
             target_branch=default_branch,
             remote=default_remote,

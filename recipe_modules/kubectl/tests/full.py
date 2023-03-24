@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/kubectl",
-    "fuchsia/status_check",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -17,7 +16,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("example")
-    yield api.status_check.test("override_version") + api.override_step_data(
+    yield api.test("example")
+    yield api.test("override_version") + api.override_step_data(
         "retrieve kubectl version", api.raw_io.stream_output_text("Foo: bar")
     )

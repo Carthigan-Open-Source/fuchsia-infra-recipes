@@ -20,7 +20,6 @@ DEPS = [
     "fuchsia/bqupload",
     "fuchsia/checkout",
     "fuchsia/gsutil",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -138,6 +137,6 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    yield api.status_check.test("basic") + properties()
+    yield api.test("basic") + properties()
 
-    yield api.status_check.test("dry_run") + properties(dry_run=True)
+    yield api.test("dry_run") + properties(dry_run=True)

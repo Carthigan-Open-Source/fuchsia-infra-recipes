@@ -61,7 +61,7 @@ def GenTests(api):
     # The second file should be validated even if the first one fails.
     yield (
         api.buildbucket_util.test(
-            "first_file_invalid", tryjob=True, git_repo=_REMOTE, status="failure"
+            "first_file_invalid", tryjob=True, git_repo=_REMOTE, status="FAILURE"
         )
         + properties()
         + api.step_data("validate.main.star", retcode=1)
@@ -72,7 +72,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "cq_new_builder", tryjob=True, git_repo=_REMOTE, status="failure"
+            "cq_new_builder", tryjob=True, git_repo=_REMOTE, status="FAILURE"
         )
         + properties()
         + api.luci_config.mock_local_config(
@@ -89,7 +89,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "deleting_cq_builder", tryjob=True, git_repo=_REMOTE, status="failure"
+            "deleting_cq_builder", tryjob=True, git_repo=_REMOTE, status="FAILURE"
         )
         + properties()
         + api.luci_config.mock_config(

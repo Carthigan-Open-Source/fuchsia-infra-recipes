@@ -20,7 +20,6 @@ DEPS = [
     "fuchsia/publish",
     "fuchsia/release",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "fuchsia/utils",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -235,20 +234,20 @@ def update_channel_branch(
 
 def GenTests(api):
     yield (
-        api.status_check.test("invalid_version_input", status="failure")
+        api.test("invalid_version_input", status="FAILURE")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
         )
     )
     yield (
-        api.status_check.test("missing_remote_input", status="failure")
+        api.test("missing_remote_input", status="FAILURE")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
             target_branch="releases/branch",
         )
     )
     yield (
-        api.status_check.test("invalid_target_branch", status="failure")
+        api.test("invalid_target_branch", status="FAILURE")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
             target_branch="invalid_branch",
@@ -256,7 +255,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("invalid_target_branch_state", status="failure")
+        api.test("invalid_target_branch_state", status="FAILURE")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
             target_branch="releases/branch",
@@ -269,14 +268,14 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("invalid_target_version", status="failure")
+        api.test("invalid_target_version", status="FAILURE")
         + api.properties(
             release_version="1.0.0",
             remote="sso://fuchsia/integration",
         )
     )
     yield (
-        api.status_check.test("publish_from_target_branch")
+        api.test("publish_from_target_branch")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
             rollout_pct=100,
@@ -293,7 +292,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("publish_from_lkg")
+        api.test("publish_from_lkg")
         + api.properties(
             channels=[
                 {
@@ -314,7 +313,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("publish_from_release_version")
+        api.test("publish_from_release_version")
         + api.properties(
             channels=[
                 {
@@ -333,7 +332,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("stop_rollout")
+        api.test("stop_rollout")
         + api.properties(
             channels=[{"product_shortname": "product", "channel": "channel"}],
             release_version="1.20210101.0.1",
@@ -346,7 +345,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("failed_publish", status="failure")
+        api.test("failed_publish", status="FAILURE")
         + api.properties(
             channels=[
                 {"product_shortname": "product", "channel": "old-channel"},

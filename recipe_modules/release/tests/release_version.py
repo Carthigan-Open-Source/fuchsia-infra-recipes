@@ -9,7 +9,6 @@ from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
 
 DEPS = [
     "fuchsia/release",
-    "fuchsia/status_check",
     "recipe_engine/properties",
 ]
 
@@ -44,7 +43,7 @@ def RunSteps(api, major, date, release, candidate):
 
 def GenTests(api):
     def test(name, fail=False, major=0, date="20191019", release=0, candidate=1):
-        res = api.status_check.test(name, status="infra_failure" if fail else "success")
+        res = api.test(name, status="INFRA_FAILURE" if fail else "SUCCESS")
         res += api.properties(
             major=major, date=date, release=release, candidate=candidate
         )

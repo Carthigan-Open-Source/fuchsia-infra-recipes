@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/linux_sdk",
-    "fuchsia/status_check",
     "recipe_engine/platform",
 ]
 
@@ -17,4 +16,4 @@ def RunSteps(api):
 
 def GenTests(api):
     for platform in ("linux", "mac", "win"):
-        yield api.status_check.test(platform) + api.platform.name(platform)
+        yield api.test(platform) + api.platform.name(platform)

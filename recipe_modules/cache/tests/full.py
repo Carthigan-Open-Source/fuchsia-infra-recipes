@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/cache",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/step",
@@ -32,6 +31,6 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("default") + api.path.exists(
+    yield api.test("default") + api.path.exists(
         api.path["cache"].join("example", ".GUARD_FILE")
     )

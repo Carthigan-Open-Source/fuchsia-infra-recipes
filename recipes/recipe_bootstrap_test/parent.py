@@ -116,7 +116,7 @@ def GenTests(api):
     yield api.buildbucket_util.test("basic", tryjob=True) + properties()
 
     yield (
-        api.buildbucket_util.test("subbuild_fails", tryjob=True, status="failure")
+        api.buildbucket_util.test("subbuild_fails", tryjob=True, status="FAILURE")
         + properties()
         + api.step_data(
             "recipe_bootstrap",
@@ -126,7 +126,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "subbuild_infra_fails", tryjob=True, status="infra_failure"
+            "subbuild_infra_fails", tryjob=True, status="INFRA_FAILURE"
         )
         + properties()
         + api.step_data(
@@ -141,7 +141,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "missing_output_property", tryjob=True, status="failure"
+            "missing_output_property", tryjob=True, status="FAILURE"
         )
         + properties()
         + api.step_data(
@@ -152,7 +152,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "recipe_bootstrap_broken", tryjob=True, status="failure"
+            "recipe_bootstrap_broken", tryjob=True, status="FAILURE"
         )
         + properties()
         # The retcode of a luciexe is ignored, what causes an exception is when

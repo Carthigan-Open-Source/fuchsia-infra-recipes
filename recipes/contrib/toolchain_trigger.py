@@ -145,7 +145,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "mismatch", repo="example", revision="a" * 40, status="failure"
+            "mismatch", repo="example", revision="a" * 40, status="FAILURE"
         )
     ) + default_properties + mock_schedule_data_mismatch + mock_collect_data_mismatch
 
@@ -184,7 +184,7 @@ def GenTests(api):
             "no_output_with_enforce",
             repo="example",
             revision="a" * 40,
-            status="failure",
+            status="FAILURE",
         )
     ) + default_properties + mock_schedule_data_no_output + mock_collect_data_no_output
 
@@ -211,6 +211,6 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "default_fail", repo="example", revision="a" * 40, status="failure"
+            "default_fail", repo="example", revision="a" * 40, status="FAILURE"
         )
     ) + default_properties + mock_failure_schedule_data + mock_failure_collect_data

@@ -543,7 +543,7 @@ def GenTests(api):
 
         res = api.buildbucket_util.test(
             name,
-            status="failure" if should_close_tree else "success",
+            status="FAILURE" if should_close_tree else "SUCCESS",
             project=project,
             builder=builder_name,
         ) + api.properties(

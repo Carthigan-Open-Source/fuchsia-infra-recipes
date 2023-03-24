@@ -18,7 +18,6 @@ DEPS = [
     "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/rbe",
-    "fuchsia/status_check",
     "fuchsia/zlib",
     "fuchsia/zstd",
     "recipe_engine/buildbucket",
@@ -366,7 +365,7 @@ def GenTests(api):
     for platform in PLATFORMS:
         host_os = "mac" if platform.startswith("mac") else "linux"
         yield (
-            api.status_check.test(platform.replace("-", "_"))
+            api.test(platform.replace("-", "_"))
             + api.platform(host_os, 64)
             + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
             + api.properties(platform=platform)
@@ -376,7 +375,7 @@ def GenTests(api):
         )
 
     yield (
-        api.status_check.test("linux_arm64_rbe")
+        api.test("linux_arm64_rbe")
         + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
         + api.properties(platform="linux-arm64", use_rbe=True)
         + api.step_data(
@@ -384,7 +383,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("linux_arm64_host")
+        api.test("linux_arm64_host")
         + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
         + api.platform.name("linux")
         + api.platform.arch("arm")

@@ -27,7 +27,6 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/release",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -322,29 +321,29 @@ def GenTests(api):
         ),
     )
 
-    yield (api.status_check.test("missing_project_or_package_input", status="failure"))
+    yield api.test("missing_project_or_package_input", status="FAILURE")
     yield (
-        api.status_check.test("missing_revision_input", status="failure")
+        api.test("missing_revision_input", status="FAILURE")
         + api.properties(target_project=default_target_project)
     )
     yield (
-        api.status_check.test("missing_project_input", status="failure")
+        api.test("missing_project_input", status="FAILURE")
         + api.properties(revision=default_revision)
     )
     yield (
-        api.status_check.test("missing_version_input", status="failure")
+        api.test("missing_version_input", status="FAILURE")
         + api.properties(packages=default_packages)
     )
     yield (
-        api.status_check.test("missing_packages_input", status="failure")
+        api.test("missing_packages_input", status="FAILURE")
         + api.properties(revision=default_version)
     )
     yield (
-        api.status_check.test("missing_lockfiles_input", status="failure")
+        api.test("missing_lockfiles_input", status="FAILURE")
         + api.properties(packages=default_packages, version=default_version)
     )
     yield (
-        api.status_check.test("missing_bug_input", status="failure")
+        api.test("missing_bug_input", status="FAILURE")
         + api.properties(
             packages=default_packages,
             version=default_version,
@@ -352,7 +351,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("invalid_branch_input", status="failure")
+        api.test("invalid_branch_input", status="FAILURE")
         + api.properties(
             packages=default_packages,
             version=default_version,
@@ -362,7 +361,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("branch_does_not_exist", status="failure")
+        api.test("branch_does_not_exist", status="FAILURE")
         + api.properties(
             packages=default_packages,
             version=default_version,
@@ -373,7 +372,7 @@ def GenTests(api):
         + branch_does_not_exist
     )
     yield (
-        api.status_check.test("release_version_conflict", status="failure")
+        api.test("release_version_conflict", status="FAILURE")
         + api.properties(
             packages=default_packages,
             version=default_version,
@@ -387,7 +386,7 @@ def GenTests(api):
         + branch_version
     )
     yield (
-        api.status_check.test("invalid_project_input", status="failure")
+        api.test("invalid_project_input", status="FAILURE")
         + api.properties(
             target_project=default_target_project,
             revision=default_revision,
@@ -402,7 +401,7 @@ def GenTests(api):
         + api.step_data("update project.jiri project", api.jiri.project([]))
     )
     yield (
-        api.status_check.test("update_project")
+        api.test("update_project")
         + api.properties(
             target_project=default_target_project,
             revision=default_revision,
@@ -419,7 +418,7 @@ def GenTests(api):
         + modified_files
     )
     yield (
-        api.status_check.test("invalid_package_input", status="failure")
+        api.test("invalid_package_input", status="FAILURE")
         + api.properties(
             packages=["invalid/package"],
             version=default_version,
@@ -435,7 +434,7 @@ def GenTests(api):
         + package_info
     )
     yield (
-        api.status_check.test("update_packages")
+        api.test("update_packages")
         + api.properties(
             packages=default_packages,
             version=default_version,
@@ -452,7 +451,7 @@ def GenTests(api):
         + modified_files
     )
     yield (
-        api.status_check.test("no_changes_to_apply", status="failure")
+        api.test("no_changes_to_apply", status="FAILURE")
         + api.properties(
             packages=default_packages,
             version=default_version,
@@ -469,7 +468,7 @@ def GenTests(api):
         + no_modified_files
     )
     yield (
-        api.status_check.test("update_latest_packages")
+        api.test("update_latest_packages")
         + api.properties(
             packages=default_packages,
             version=default_version,

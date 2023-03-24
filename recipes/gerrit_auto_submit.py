@@ -7,7 +7,6 @@ from PB.recipes.fuchsia.gerrit_auto_submit import InputProperties
 
 DEPS = [
     "fuchsia/gerrit_auto_submit",
-    "fuchsia/status_check",
 ]
 
 PROPERTIES = InputProperties
@@ -22,7 +21,7 @@ def RunSteps(api, props):
 
 def GenTests(api):
     yield (
-        api.status_check.test("default")
+        api.test("default")
         + api.gerrit_auto_submit.options()
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()

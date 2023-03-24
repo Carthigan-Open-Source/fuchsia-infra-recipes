@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/docker",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
 ]
@@ -37,4 +36,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("example")
+    yield api.test("example")

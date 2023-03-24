@@ -23,7 +23,6 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/release",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -132,12 +131,12 @@ def GenTests(api):
         props.update(**kwargs)
         return api.properties(**props)
 
-    yield api.status_check.test("no_branches", status="failure") + api.gitiles.fetch(
+    yield api.test("no_branches", status="FAILURE") + api.gitiles.fetch(
         "resolve current platform version.fetch",
         '{"in_development_api_level": 2}',
     ) + properties()
 
-    yield api.status_check.test("roll") + api.release.get_branches(
+    yield api.test("roll") + api.release.get_branches(
         ["releases/foo", "releases/f1", "releases/f2"],
         nesting="resolve target platform version",
     ) + api.auto_roller.success() + api.gitiles.fetch(
@@ -145,15 +144,15 @@ def GenTests(api):
         '{"in_development_api_level": 2}',
     ) + properties()
 
-    yield api.status_check.test("nothing_to_roll") + api.release.get_branches(
+    yield api.test("nothing_to_roll") + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
         "resolve current platform version.fetch", '{"in_development_api_level": 2}'
     ) + properties()
 
-    yield api.status_check.test(
-        "invalid_platform_version", status="infra_failure"
+    yield api.test(
+        "invalid_platform_version", status="INFRA_FAILURE"
     ) + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target platform version",
@@ -162,7 +161,7 @@ def GenTests(api):
         '{"in_development_api_level": 5}',
     ) + properties()
 
-    yield api.status_check.test("dry_run") + properties(
+    yield api.test("dry_run") + properties(
         roll_options={"dry_run": True},
     ) + api.gitiles.fetch(
         "resolve current platform version.fetch",

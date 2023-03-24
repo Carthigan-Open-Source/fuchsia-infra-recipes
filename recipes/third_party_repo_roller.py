@@ -28,7 +28,6 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -238,7 +237,7 @@ def GenTests(api):
         )
 
     yield (
-        api.status_check.test("successful")
+        api.test("successful")
         + properties()
         + ls_remote()
         + api.gitiles.log("edit manifest.log", "A", n=2, add_change_id=True)
@@ -248,7 +247,7 @@ def GenTests(api):
     # If the repo is already at the greatest release, the recipe should not attempt
     # a roll.
     yield (
-        api.status_check.test("noop")
+        api.test("noop")
         + properties()
         + ls_remote("123abc")
         + api.step_data(
@@ -270,7 +269,7 @@ def GenTests(api):
     # `gitiles log`. This sometimes happens, possibly due to GoB
     # synchronization issues, and we should fail instead of rolling backwards.
     yield (
-        api.status_check.test("backwards_roll", status="infra_failure")
+        api.test("backwards_roll", status="INFRA_FAILURE")
         + properties()
         + ls_remote()
         + api.gitiles.log("edit manifest.log", "A", n=0)

@@ -27,7 +27,6 @@ DEPS = [
     "fuchsia/platform_util",
     "fuchsia/python3",
     "fuchsia/rbe",
-    "fuchsia/status_check",
     "fuchsia/tensorflow",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
@@ -1385,7 +1384,7 @@ def GenTests(api):
     }
     for os in ("linux", "mac"):
         yield (
-            api.status_check.test(f"ci_{os}_x64")
+            api.test(f"ci_{os}_x64")
             + api.buildbucket.ci_build(
                 project="fuchsia",
                 bucket="ci",
@@ -1403,7 +1402,7 @@ def GenTests(api):
         )
 
         yield (
-            api.status_check.test(f"prod_{os}_x64")
+            api.test(f"prod_{os}_x64")
             + api.buildbucket.ci_build(
                 project="fuchsia",
                 bucket="prod",
@@ -1422,7 +1421,7 @@ def GenTests(api):
         )
 
     yield (
-        api.status_check.test("windows_amd64")
+        api.test("windows_amd64")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
@@ -1438,7 +1437,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("linux_arm64")
+        api.test("linux_arm64")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="prod",
@@ -1456,7 +1455,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("mac_arm64")
+        api.test("mac_arm64")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="prod",
@@ -1475,7 +1474,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("lld")
+        api.test("lld")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
@@ -1492,7 +1491,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("lto")
+        api.test("lto")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
@@ -1509,7 +1508,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("thinlto")
+        api.test("thinlto")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
@@ -1526,7 +1525,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("rbe")
+        api.test("rbe")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
@@ -1543,7 +1542,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("clang_reproducer")
+        api.test("clang_reproducer")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",

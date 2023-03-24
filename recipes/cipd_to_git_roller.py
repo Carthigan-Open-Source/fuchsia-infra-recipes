@@ -103,7 +103,7 @@ def GenTests(api):
     )
 
     yield api.buildbucket_util.test(
-        "tag_resolution_failed", builder="prebuilts-roller", status="failure"
+        "tag_resolution_failed", builder="prebuilts-roller", status="FAILURE"
     ) + default_props + resolved_tags([])
 
     yield api.buildbucket_util.test(

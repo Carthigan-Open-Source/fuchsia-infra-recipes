@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -217,7 +216,7 @@ def GenTests(api):
     for platform in ("linux", "mac"):
         for arch in ("x64", "arm64"):
             yield (
-                api.status_check.test(platform + "-" + arch)
+                api.test(platform + "-" + arch)
                 + api.properties(host_cpu=arch)
                 + api.platform.name(platform)
                 + api.step_data(

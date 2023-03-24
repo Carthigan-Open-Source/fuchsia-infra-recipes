@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -71,13 +70,13 @@ def GenTests(api):
     )
     test_bin = "bindgen"
     test_cipd = "fuchsia/third_party/rust_bindgen/${platform}"
-    yield api.status_check.test("ci") + api.platform.name("linux") + api.properties(
+    yield api.test("ci") + api.platform.name("linux") + api.properties(
         remote=test_remote,
         bin_name=test_bin,
         cipd_package=test_cipd,
         dry_run=True,
     )
-    yield api.status_check.test("prod") + api.platform.name("mac") + api.properties(
+    yield api.test("prod") + api.platform.name("mac") + api.properties(
         remote=test_remote,
         bin_name=test_bin,
         cipd_package=test_cipd,

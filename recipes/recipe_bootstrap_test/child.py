@@ -13,7 +13,6 @@ from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.recipe_bootstrap_test.child import InputProperties
 
 DEPS = [
-    "fuchsia/status_check",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -35,8 +34,6 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("basic") + api.properties(recipe_bootstrap_enabled=True)
-    )
+    yield api.test("basic") + api.properties(recipe_bootstrap_enabled=True)
 
-    yield api.status_check.test("properties_missing", status="failure")
+    yield api.test("properties_missing", status="FAILURE")

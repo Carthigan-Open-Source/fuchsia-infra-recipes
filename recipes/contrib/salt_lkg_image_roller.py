@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/git_checkout",
     "fuchsia/lkg",
-    "fuchsia/status_check",
     "fuchsia/yaml",
     "recipe_engine/properties",
 ]
@@ -66,7 +65,7 @@ def RunSteps(api, props):
 def GenTests(api):
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
-        api.status_check.test("roll")
+        api.test("roll")
         + api.properties(
             remote=repo,
             dry_run=False,

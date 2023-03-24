@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/nsjail",
-    "fuchsia/status_check",
     "recipe_engine/path",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -37,7 +36,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("default") + api.step_data(
+    yield api.test("default") + api.step_data(
         "find all git binaries",
         stdout=api.raw_io.output_text("/b/s/w/ir/cipd_bin_packages/bin/git"),
     )

@@ -115,7 +115,7 @@ def GenTests(api):
     # Test case where builds generate different numbers of blobs.
     yield (
         api.buildbucket_util.test(
-            "different_number_of_blobs", tryjob=False, status="failure"
+            "different_number_of_blobs", tryjob=False, status="FAILURE"
         )
         + api.step_data("build 1.reading blobs", api.file.read_json([]))
         + api.step_data(
@@ -127,7 +127,7 @@ def GenTests(api):
 
     # Test case where build artifacts differ.
     yield (
-        api.buildbucket_util.test("different_hashes", tryjob=False, status="failure")
+        api.buildbucket_util.test("different_hashes", tryjob=False, status="FAILURE")
         + api.step_data(
             "build 1.reading blobs",
             api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash"}]),

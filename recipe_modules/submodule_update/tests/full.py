@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/status_check",
     "fuchsia/submodule_update",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -25,7 +24,7 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.step_data(
             "update submodules",
             api.json.output({}),

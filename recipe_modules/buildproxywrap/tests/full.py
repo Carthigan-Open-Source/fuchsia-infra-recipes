@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/buildproxywrap",
-    "fuchsia/status_check",
     "recipe_engine/path",
 ]
 
@@ -21,4 +20,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("default")
+    yield api.test("default")

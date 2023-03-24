@@ -7,7 +7,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -52,10 +51,10 @@ def GenTests(api):
             extra_hosts=extra_hosts, **api.sso.properties(*args, **kwargs)
         )
 
-    yield api.status_check.test("basic") + props()
+    yield api.test("basic") + props()
 
     yield (
-        api.status_check.test("multiple")
+        api.test("multiple")
         + props(
             hosts=[
                 "fuchsia",
@@ -66,7 +65,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("bad", status="failure")
+        api.test("bad", status="FAILURE")
         + props(extra_hosts=[".fuchsia", "fuchsia.", "fuch_sia"])
         + props(extra_hosts=[".fuchsia", "fuchsia.", "fuch_sia", "fuch-sia"])
     )

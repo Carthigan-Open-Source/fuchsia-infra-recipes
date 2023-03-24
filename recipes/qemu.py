@@ -17,7 +17,6 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
-    "fuchsia/status_check",
     "fuchsia/zlib",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -678,21 +677,21 @@ def GenTests(api):
         )
 
     yield (
-        api.status_check.test("linux-amd64")
+        api.test("linux-amd64")
         + api.platform.name("linux")
         + properties("linux-amd64")
         + api.step_data("read qemu version", api.file.read_text(version))
     )
 
     yield (
-        api.status_check.test("mac-amd64")
+        api.test("mac-amd64")
         + api.platform.name("mac")
         + properties("mac-amd64")
         + api.step_data("read qemu version", api.file.read_text(version))
     )
 
     yield (
-        api.status_check.test("linux-arm64")
+        api.test("linux-arm64")
         + api.platform.name("linux")
         + properties("linux-arm64")
         + api.step_data("read qemu version", api.file.read_text(version))

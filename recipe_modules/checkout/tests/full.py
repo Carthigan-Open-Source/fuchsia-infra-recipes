@@ -16,7 +16,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/jiri",
     "fuchsia/release",
-    "fuchsia/status_check",
     "recipe_engine/assertions",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -141,7 +140,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "global_integration_tryjob_bad_cipd_change",
             tryjob=True,
-            status="failure",
+            status="FAILURE",
             repo="integration",
         )
         + api.step_data(
@@ -200,7 +199,7 @@ def GenTests(api):
             "local_integration_tryjob_patch_failure",
             tryjob=True,
             repo="fuchsia",
-            status="failure",
+            status="FAILURE",
         )
         + api.step_data("checkout.jiri patch", retcode=1)
     )
@@ -210,7 +209,7 @@ def GenTests(api):
             "local_integration_tryjob_patch_rebase_failure",
             tryjob=True,
             repo="fuchsia",
-            status="failure",
+            status="FAILURE",
         )
         + api.step_data("checkout.jiri patch", retcode=api.jiri.RebaseError.EXIT_CODE)
     )
@@ -220,7 +219,7 @@ def GenTests(api):
             "local_integration_tryjob_patch_no_such_project",
             tryjob=True,
             repo="fuchsia",
-            status="failure",
+            status="FAILURE",
         )
         + api.step_data(
             "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
@@ -272,7 +271,7 @@ def GenTests(api):
             "fail_to_patch_over_gerrit_change",
             tryjob=True,
             repo="fuchsia",
-            status="failure",
+            status="FAILURE",
         )
         + api.checkout.patchfile(
             [
@@ -290,7 +289,7 @@ def GenTests(api):
             "fail_to_patch_same_project_many_times",
             tryjob=True,
             repo="fuchsia",
-            status="failure",
+            status="FAILURE",
         )
         + api.checkout.patchfile(
             [
@@ -408,7 +407,4 @@ def GenTests(api):
     )
 
     # No gerrit_changes or gitiles_commit.
-    yield (
-        api.status_check.test("empty_build_input")
-        + api.checkout.source_info(source_info)
-    )
+    yield api.test("empty_build_input") + api.checkout.source_info(source_info)

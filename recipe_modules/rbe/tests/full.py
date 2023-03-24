@@ -8,7 +8,6 @@ from PB.go.api.command import command as command_pb2
 
 DEPS = [
     "fuchsia/rbe",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -61,7 +60,7 @@ def GenTests(api):
         return props
 
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.step_data(
             "teardown remote execution.read reproxy_log.pb",
             api.file.read_proto(
@@ -128,17 +127,17 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("start_rbe_failed", status="infra_failure")
+        api.test("start_rbe_failed", status="INFRA_FAILURE")
         + api.step_data("setup remote execution.start reproxy", retcode=1)
     )
 
     yield (
-        api.status_check.test("stop_rbe_failed", status="infra_failure")
+        api.test("stop_rbe_failed", status="INFRA_FAILURE")
         + api.step_data("teardown remote execution.stop reproxy", retcode=1)
     )
 
     yield (
-        api.status_check.test("read_log_proto_failure_does_not_block")
+        api.test("read_log_proto_failure_does_not_block")
         + api.step_data("teardown remote execution.read reproxy_log.pb", retcode=1)
         + rbe_properties()
     )

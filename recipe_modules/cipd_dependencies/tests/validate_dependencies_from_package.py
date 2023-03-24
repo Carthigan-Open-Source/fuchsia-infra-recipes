@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/cipd_dependencies",
-    "fuchsia/status_check",
     "recipe_engine/assertions",
 ]
 
@@ -28,4 +27,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("default")
+    yield api.test("default")

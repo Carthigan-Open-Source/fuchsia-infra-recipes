@@ -8,7 +8,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/docker",
     "fuchsia/gitiles",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -122,10 +121,6 @@ def GenTests(api):
     dryrun_properties = api.properties(
         dry_run=True,
     )
-    yield api.status_check.test("default", status="infra_failure") + default_properties
-    yield api.status_check.test("win_x64") + default_properties + api.platform.name(
-        "win"
-    )
-    yield api.status_check.test(
-        "win_x64_dry_run"
-    ) + dryrun_properties + api.platform.name("win")
+    yield api.test("default", status="INFRA_FAILURE") + default_properties
+    yield api.test("win_x64") + default_properties + api.platform.name("win")
+    yield api.test("win_x64_dry_run") + dryrun_properties + api.platform.name("win")

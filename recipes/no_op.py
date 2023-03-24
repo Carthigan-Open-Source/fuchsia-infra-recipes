@@ -13,7 +13,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.no_op import InputProperties
 
 DEPS = [
-    "fuchsia/status_check",
     "recipe_engine/properties",
 ]
 
@@ -29,6 +28,6 @@ def RunSteps(api, props):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.properties(InputProperties(summary_markdown="This is a no-op"))
     )

@@ -7,7 +7,6 @@ from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestStatus
 
 DEPS = [
     "fuchsia/reported_step",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/step",
 ]
@@ -55,12 +54,12 @@ def GenTests(api):
         ),
     )
 
-    yield (api.status_check.test("basic") + luci_context)
+    yield api.test("basic") + luci_context
 
     yield (
-        api.status_check.test("raising_step", "failure")
+        api.test("raising_step", status="FAILURE")
         + luci_context
         + api.step_data("raising step", retcode=1)
     )
 
-    yield api.status_check.test("resultdb_not_enabled")
+    yield api.test("resultdb_not_enabled")

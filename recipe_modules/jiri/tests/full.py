@@ -6,7 +6,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -165,7 +164,7 @@ def RunSteps(api, override):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic_ci")
+        api.test("basic_ci")
         + api.jiri.read_manifest_element(
             "test/project",
             test_output={
@@ -181,13 +180,13 @@ def GenTests(api):
         + api.step_data("get import revision", retcode=1)
     )
 
-    yield (api.status_check.test("basic_ci_mac") + api.platform.name(name="mac"))
+    yield api.test("basic_ci_mac") + api.platform.name(name="mac")
 
-    yield (api.status_check.test("ci_with_override") + api.properties(override=True))
+    yield api.test("ci_with_override") + api.properties(override=True)
 
     # This should result in an infra failure.
     yield (
-        api.status_check.test("patch_error", status="failure")
+        api.test("patch_error", status="FAILURE")
         + api.step_data("jiri patch", retcode=1)
     )
 
@@ -197,15 +196,13 @@ def GenTests(api):
         "patch_rebase_error": api.jiri.RebaseError,
     }.items():
         yield (
-            api.status_check.test(name, status="failure")
+            api.test(name, status="FAILURE")
             + api.step_data("jiri patch", retcode=exc_type.EXIT_CODE)
         )
 
     # This should result in a non-infra failure.
     yield (
-        api.status_check.test(
-            "cipd_ensure_file_verify_error_runhooks", status="failure"
-        )
+        api.test("cipd_ensure_file_verify_error_runhooks", status="FAILURE")
         + api.step_data(
             "jiri run-hooks", retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE
         )
@@ -213,9 +210,7 @@ def GenTests(api):
 
     # This should result in a non-infra failure.
     yield (
-        api.status_check.test(
-            "cipd_ensure_file_verify_error_fetch_packages", status="failure"
-        )
+        api.test("cipd_ensure_file_verify_error_fetch_packages", status="FAILURE")
         + api.step_data(
             "jiri fetch-packages",
             retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
@@ -223,14 +218,14 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("example_resolve_with_platform")
+        api.test("example_resolve_with_platform")
         + api.step_data(
             "jiri resolve",
             stdout=api.jiri.example_resolve_data("public/package/${platform}"),
         )
     )
     yield (
-        api.status_check.test("example_resolve_no_platform")
+        api.test("example_resolve_no_platform")
         + api.step_data(
             "jiri resolve", stdout=api.jiri.example_resolve_data("public/package")
         )

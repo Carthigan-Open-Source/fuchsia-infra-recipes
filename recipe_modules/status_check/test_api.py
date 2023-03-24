@@ -11,7 +11,7 @@ from recipe_engine import recipe_test_api
 
 
 class StatusCheckTestApi(recipe_test_api.RecipeTestApi):
-    def test(self, name, status="success"):
+    def test(self, name, status="SUCCESS"):
         if " " in name:  # pragma: no cover
             raise Exception(
                 f"Invalid recipe test name {name!r}. Test names should use underscores, not spaces. See http://go/fuchsia-recipe-docs#test-case-naming"

@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/repo",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -183,7 +182,7 @@ def GenTests(api):
     sso_remote = "sso://fuchsia/foo"
 
     yield (
-        api.status_check.test("ci")
+        api.test("ci")
         + api.properties(
             script_configs=[
                 {
@@ -196,7 +195,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("ci_with_jiri")
+        api.test("ci_with_jiri")
         + api.properties(
             script_configs=[
                 {
@@ -212,7 +211,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("ci_with_repo")
+        api.test("ci_with_repo")
         + api.properties(
             script_configs=[
                 {
@@ -229,7 +228,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("sso")
+        api.test("sso")
         + api.properties(
             script_configs=[
                 {
@@ -253,7 +252,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("ci_upload")
+        api.test("ci_upload")
         + api.properties(
             remote=remote,
             script_configs=[
@@ -267,7 +266,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("use_json_cipd_manifest")
+        api.test("use_json_cipd_manifest")
         + api.properties(
             script_configs=[
                 {
@@ -282,7 +281,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("cq")
+        api.test("cq")
         + api.properties(
             script_configs=[
                 {
@@ -295,7 +294,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("script_failed", status="failure")
+        api.test("script_failed", status="FAILURE")
         + api.properties(
             script_configs=[
                 {
@@ -309,7 +308,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("no_buildbucket_input")
+        api.test("no_buildbucket_input")
         + api.properties(
             script_configs=[
                 {
@@ -321,7 +320,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("attempt_roll")
+        api.test("attempt_roll")
         + api.properties(
             script_configs=[
                 {
@@ -336,7 +335,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("ci_with_fuchsia_build")
+        api.test("ci_with_fuchsia_build")
         + api.properties(
             script_configs=[
                 {

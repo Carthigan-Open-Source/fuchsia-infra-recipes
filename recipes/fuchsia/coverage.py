@@ -911,7 +911,7 @@ def GenTests(api):
             "default_ctf",
             tryjob=False,
             builder="fuchsia-ctf-coverage",
-            status="failure",
+            status="FAILURE",
         )
         + properties()
         + collect_steps
@@ -958,7 +958,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("no_test_tasks", tryjob=False, status="failure")
+        api.buildbucket_util.test("no_test_tasks", tryjob=False, status="FAILURE")
         + properties()
         + api.subbuild.child_build_steps(
             builds=[coverage_build_without_tasks],
@@ -969,7 +969,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "no_orchestration_inputs", tryjob=False, status="failure"
+            "no_orchestration_inputs", tryjob=False, status="FAILURE"
         )
         + properties()
         + api.subbuild.child_build_steps(
@@ -1006,7 +1006,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "unexpected_malformed_tests", tryjob=False, status="failure"
+            "unexpected_malformed_tests", tryjob=False, status="FAILURE"
         )
         + properties()
         + collect_steps
@@ -1023,7 +1023,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "too_many_unexpected_malformed_tests", tryjob=False, status="failure"
+            "too_many_unexpected_malformed_tests", tryjob=False, status="FAILURE"
         )
         + properties()
         + collect_steps

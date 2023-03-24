@@ -50,7 +50,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("diff", status="failure", tryjob=True)
+        api.buildbucket_util.test("diff", status="FAILURE", tryjob=True)
         + default_properties
     )
 

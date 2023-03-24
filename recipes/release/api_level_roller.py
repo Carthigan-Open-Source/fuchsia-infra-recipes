@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/gitiles",
-    "fuchsia/status_check",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/properties",
@@ -91,7 +90,7 @@ def GenTests(api):
             "supported_fuchsia_api_levels": [1, 2],
         },
     )
-    yield api.status_check.test("nothing_to_roll") + api.gitiles.fetch(
+    yield api.test("nothing_to_roll") + api.gitiles.fetch(
         "resolve target API levels.fetch",
         api.json.dumps(default_platform_version),
     ) + api.step_data(
@@ -99,7 +98,7 @@ def GenTests(api):
         api.file.read_json(default_platform_version),
     ) + default_props
 
-    yield api.status_check.test("roll") + api.auto_roller.success() + api.gitiles.fetch(
+    yield api.test("roll") + api.auto_roller.success() + api.gitiles.fetch(
         "resolve target API levels.fetch",
         api.json.dumps(default_platform_version),
     ) + api.step_data(

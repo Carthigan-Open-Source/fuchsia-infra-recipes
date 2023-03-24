@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/properties",
@@ -269,22 +268,20 @@ def GenTests(api):
             **kwargs,
         )
 
-    yield api.status_check.test("no_diff") + props() + api.checkout.source_info(
-        source_info
-    )
+    yield api.test("no_diff") + props() + api.checkout.source_info(source_info)
 
-    yield api.status_check.test("yes_diff") + props() + api.step_data(
+    yield api.test("yes_diff") + props() + api.step_data(
         "git diff", retcode=1
     ) + api.checkout.source_info(source_info) + api.step_data(
         "check for push", retcode=1
     )
 
-    yield api.status_check.test("dry_run") + props(dry_run=True) + api.step_data(
+    yield api.test("dry_run") + props(dry_run=True) + api.step_data(
         "git diff", retcode=1
     ) + api.checkout.source_info(source_info) + api.step_data(
         "check for push", retcode=1
     )
 
-    yield api.status_check.test("preserve_root") + props(
+    yield api.test("preserve_root") + props(
         preserve_root=True
     ) + api.checkout.source_info(source_info)

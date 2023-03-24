@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/gsutil",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -84,7 +83,7 @@ def GenTests(api):
             ],
             fint_params_path="host-prebuilts.textproto",
         )
-        ret = api.status_check.test(name) + api.properties(properties)
+        ret = api.test(name) + api.properties(properties)
         if tryjob:
             ret += api.buildbucket.try_build(git_repo=repo)
         else:

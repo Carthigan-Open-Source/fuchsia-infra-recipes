@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/buildsetlookup",
-    "fuchsia/status_check",
 ]
 
 
@@ -21,12 +20,9 @@ def RunSteps(api):
 
 
 def GenTests(api):
+    yield api.test("retry_into_success") + api.step_data("test.attempt 0", retcode=1)
     yield (
-        api.status_check.test("retry_into_success")
-        + api.step_data("test.attempt 0", retcode=1)
-    )
-    yield (
-        api.status_check.test("retry_multi_failure", status="infra_failure")
+        api.test("retry_multi_failure", status="INFRA_FAILURE")
         + api.step_data("test.attempt 0", retcode=1)
         + api.step_data("test.attempt 1", retcode=1)
     )

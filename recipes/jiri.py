@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/go",
     "fuchsia/gsutil",
     "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -98,7 +97,7 @@ def RunSteps(api, props):
 
 def GenTests(api):
     yield (
-        api.status_check.test("ci")
+        api.test("ci")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/jiri",
             revision=api.jiri.example_revision,
@@ -110,7 +109,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("cq")
+        api.test("cq")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/jiri")
         + api.properties(
             project="jiri",

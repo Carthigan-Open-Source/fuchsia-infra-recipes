@@ -11,7 +11,6 @@ from PB.recipes.fuchsia.lsc_suggester import InputProperties
 
 DEPS = [
     "fuchsia/gerrit",
-    "fuchsia/status_check",
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/url",
@@ -113,13 +112,13 @@ def get_eligible_changes_with_messages(api, gerrit_host):
 
 def GenTests(api):
     # For this test, check that there are no fx lsc comments added.
-    yield api.status_check.test("empty") + api.properties(
+    yield api.test("empty") + api.properties(
         gerrit_host="fuchsia-review.googlesource.com"
     ) + api.step_data("get eligible changes", api.json.output([]))
     # For this test, check that only change 1000, 1001 and 1002 got
     # a fx lsc comment added. 1002 should use the new logic with an
     # unresolved comment.
-    yield api.status_check.test("default") + api.properties(
+    yield api.test("default") + api.properties(
         gerrit_host="fuchsia-review.googlesource.com"
     ) + api.step_data(
         "get eligible changes",

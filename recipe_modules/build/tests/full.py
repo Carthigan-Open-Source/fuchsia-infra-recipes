@@ -197,7 +197,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "size_creep_label_not_approved", tryjob=True, status="failure"
+            "size_creep_label_not_approved", tryjob=True, status="FAILURE"
         )
         + api.properties(size_diff_ci_bucket="ci")
         + api.step_data(
@@ -273,26 +273,26 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("fint_set_failure", status="failure")
+        api.buildbucket_util.test("fint_set_failure", status="FAILURE")
         + api.step_data("build.gn gen", retcode=1)
         + api.build.fint_set_artifacts(failure_summary="gen failed")
     )
 
     yield (
-        api.buildbucket_util.test("fint_set_unrecognized_failure", status="failure")
+        api.buildbucket_util.test("fint_set_unrecognized_failure", status="FAILURE")
         + api.step_data("build.gn gen", retcode=1)
         + api.build.fint_set_artifacts(failure_summary="")
     )
 
     yield (
         api.buildbucket_util.test(
-            "fint_set_unexpected_failure_summary", status="failure"
+            "fint_set_unexpected_failure_summary", status="FAILURE"
         )
         + api.build.fint_set_artifacts(failure_summary="something failed")
     )
 
     yield (
-        api.buildbucket_util.test("fint_build_failure", status="failure")
+        api.buildbucket_util.test("fint_build_failure", status="FAILURE")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(
             failure_summary="build failed",
@@ -306,19 +306,19 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("fint_build_timeout", status="failure")
+        api.buildbucket_util.test("fint_build_timeout", status="FAILURE")
         + api.step_data("build.ninja", times_out_after=5 * 60 * 60)
     )
 
     yield (
-        api.buildbucket_util.test("fint_build_unrecognized_failure", status="failure")
+        api.buildbucket_util.test("fint_build_unrecognized_failure", status="FAILURE")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="")
     )
 
     yield (
         api.buildbucket_util.test(
-            "fint_build_unexpected_failure_summary", status="failure"
+            "fint_build_unexpected_failure_summary", status="FAILURE"
         )
         + api.build.fint_build_artifacts(failure_summary="something failed")
     )
@@ -344,13 +344,13 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("no_fint_set_artifacts", status="failure")
+        api.buildbucket_util.test("no_fint_set_artifacts", status="FAILURE")
         + api.step_data("build.gn gen", retcode=1)
         + api.step_data("build.read fint set artifacts", api.file.errno("ENOENT"))
     )
 
     yield (
-        api.buildbucket_util.test("no_fint_build_artifacts", status="failure")
+        api.buildbucket_util.test("no_fint_build_artifacts", status="FAILURE")
         + api.step_data("build.ninja", retcode=1)
         + api.step_data("build.read fint build artifacts", api.file.errno("ENOENT"))
     )
@@ -394,14 +394,14 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("incremental_build", status="failure")
+        api.buildbucket_util.test("incremental_build", status="FAILURE")
         + api.properties(incremental=True)
         # The incremental cache should be cleared if the build fails.
         + api.step_data("build.ninja", retcode=1)
     )
 
     yield (
-        api.buildbucket_util.test("duplicate_tool", status="failure")
+        api.buildbucket_util.test("duplicate_tool", status="FAILURE")
         + api.step_data(
             "build.read tool_paths manifest",
             api.file.read_json(

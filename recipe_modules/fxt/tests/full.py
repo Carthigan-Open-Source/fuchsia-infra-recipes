@@ -9,7 +9,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/fxt",
-    "fuchsia/status_check",
     "recipe_engine/properties",
 ]
 
@@ -36,9 +35,9 @@ def RunSteps(api, sdk_mode):
 
 
 def GenTests(api):
-    yield api.status_check.test("successful_tests") + api.fxt.orchestrate_fxt_tests()
+    yield api.test("successful_tests") + api.fxt.orchestrate_fxt_tests()
     yield (
-        api.status_check.test("failed_tests_sdk_mode", status="failure")
+        api.test("failed_tests_sdk_mode", status="FAILURE")
         + api.properties(sdk_mode=True)
         + api.fxt.orchestrate_fxt_tests(success=False)
     )

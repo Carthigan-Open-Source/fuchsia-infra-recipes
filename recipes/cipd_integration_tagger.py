@@ -8,7 +8,6 @@ from PB.recipes.fuchsia.cipd_integration_tagger import InputProperties
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/properties",
@@ -72,7 +71,7 @@ def GenTests(api):
     }
 
     yield (
-        api.status_check.test("default")
+        api.test("default")
         + api.properties(**properties)
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )

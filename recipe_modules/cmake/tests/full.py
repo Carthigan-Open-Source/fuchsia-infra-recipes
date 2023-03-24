@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/cmake",
-    "fuchsia/status_check",
     "recipe_engine/path",
 ]
 
@@ -20,4 +19,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
+    yield api.test("basic")

@@ -17,7 +17,6 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/gitiles",
     "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -275,14 +274,14 @@ def GenTests(api):
     mini_chromium_log_data = log_data("mini_chromium")
 
     yield (
-        api.status_check.test("noop_roll")
+        api.test("noop_roll")
         + properties()
         + crashpad_check_data
         + noop_edit("crashpad")
     )
 
     yield (
-        api.status_check.test("DEPS_parsing_error", status="infra_failure")
+        api.test("DEPS_parsing_error", status="INFRA_FAILURE")
         + properties()
         + crashpad_check_data
         + crashpad_log_data
@@ -293,7 +292,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("missing_revision")
+        api.test("missing_revision")
         + properties(revision="")
         + api.git.get_remote_branch_head(
             "git ls-remote", "fc4dc762688d2263b254208f444f5c0a4b91bc07"
@@ -306,7 +305,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("crashpad_roll_with_lockfile")
+        api.test("crashpad_roll_with_lockfile")
         + properties(lockfiles=["manifest/foo=jiri.lock"])
         + crashpad_check_data
         + crashpad_log_data
@@ -316,7 +315,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("crashpad")
+        api.test("crashpad")
         + properties()
         + crashpad_check_data
         + crashpad_log_data
@@ -326,7 +325,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("crashpad_and_mini_chromium")
+        api.test("crashpad_and_mini_chromium")
         + properties()
         + crashpad_check_data
         + crashpad_log_data

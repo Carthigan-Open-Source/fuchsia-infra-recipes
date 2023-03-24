@@ -570,7 +570,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test(
             "orchestrator_dep_version_different_from_tree_dry_run",
-            status="failure",
+            status="FAILURE",
             builder="flutter-dependents-roller",
         )
         + properties()

@@ -6,7 +6,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/git",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -256,18 +255,18 @@ def RunSteps(
 
 
 def GenTests(api):
-    yield api.status_check.test("basic") + api.git.get_changed_files(
+    yield api.test("basic") + api.git.get_changed_files(
         "git diff-tree", ["foo.txt"]
     ) + api.git.rev_parse("git rev-parse", "foo")
-    yield api.status_check.test("basic_ci") + api.buildbucket.ci_build(
+    yield api.test("basic_ci") + api.buildbucket.ci_build(
         git_repo=URL
     ) + api.git.branch("git branch", ["a", "b"]) + api.git.branch(
         "git branch remotes", ["c", "d"], remotes=True
     )
-    yield api.status_check.test("basic_cq") + api.buildbucket.try_build(git_repo=URL)
-    yield api.status_check.test("basic_path") + api.properties(path="foo")
-    yield api.status_check.test("basic_ref") + api.properties(revision="refs/foo/bar")
-    yield api.status_check.test("basic_branch") + api.properties(
+    yield api.test("basic_cq") + api.buildbucket.try_build(git_repo=URL)
+    yield api.test("basic_path") + api.properties(path="foo")
+    yield api.test("basic_ref") + api.properties(revision="refs/foo/bar")
+    yield api.test("basic_branch") + api.properties(
         revision="refs/heads/testing"
     ) + api.git.get_remote_branch_head(
         "git ls-remote", "foobar"
@@ -278,20 +277,20 @@ def GenTests(api):
             "refs/heads/extra_branch": "456",
         },
     )
-    yield api.status_check.test("basic_hash") + api.properties(
+    yield api.test("basic_hash") + api.properties(
         revision="abcdef0123456789abcdef0123456789abcdef01"
     )
-    yield api.status_check.test("snap") + api.properties(
+    yield api.test("snap") + api.properties(
         snap_ref="5n4p",
         branch="snap_branch",
     )
-    yield api.status_check.test("snap_path") + api.properties(
+    yield api.test("snap_path") + api.properties(
         snap_ref="5n4p",
         branch="snap_branch",
         snap_path="snap_workdir",
     )
     yield (
-        api.status_check.test("snap_to_same_ref")
+        api.test("snap_to_same_ref")
         + api.properties(
             snap_ref="deadbeef",
             branch="snap_branch",

@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -117,7 +116,7 @@ def RunSteps(api, props):
 
 def GenTests(api):
     yield (
-        api.status_check.test("default")
+        api.test("default")
         + api.git.get_remote_branch_head(
             "git ls-remote", "9eac2058b70615519b2c4d8c6bdbfca1bd079e39"
         )

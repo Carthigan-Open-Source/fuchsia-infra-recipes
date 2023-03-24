@@ -7,7 +7,6 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git_checkout",
-    "fuchsia/status_check",
     "recipe_engine/assertions",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -38,7 +37,5 @@ def RunSteps(api, ignore_build_input):
 def GenTests(api):
     yield api.buildbucket_util.test("ci", git_repo=REMOTE)
     yield api.buildbucket_util.test("try", git_repo=REMOTE, tryjob=True)
-    yield api.status_check.test("no_build_input")
-    yield api.status_check.test("ignore_build_input") + api.properties(
-        ignore_build_input=True
-    )
+    yield api.test("no_build_input")
+    yield api.test("ignore_build_input") + api.properties(ignore_build_input=True)

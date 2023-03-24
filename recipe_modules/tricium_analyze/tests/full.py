@@ -11,7 +11,6 @@ from recipe_engine.config import List
 DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",
-    "fuchsia/status_check",
     "fuchsia/tricium_analyze",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -273,7 +272,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("no_analysis")
+        api.test("no_analysis")
         + try_build
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
@@ -281,7 +280,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("black")
+        api.test("black")
         + try_build
         + api.properties(enabled_analyzers=["Black"])
         + api.step_data(
@@ -292,7 +291,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("clang_tidy")
+        api.test("clang_tidy")
         + try_build
         + api.properties(enabled_analyzers=["CLANGTIdY"])  # check case-insensitivity
         + api.step_data(
@@ -305,7 +304,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("clang_tidy_error")
+        api.test("clang_tidy_error")
         + try_build
         + api.properties(enabled_analyzers=["ClangTidy"])
         + api.step_data(
@@ -318,7 +317,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("clang_tidy_bad_offset")
+        api.test("clang_tidy_bad_offset")
         + try_build
         + api.properties(enabled_analyzers=["ClangTidy"])
         + api.step_data(
@@ -331,7 +330,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("go_vet")
+        api.test("go_vet")
         + try_build
         + api.properties(enabled_analyzers=["GoVet"])
         + api.step_data(
@@ -344,7 +343,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("go_vet_build_fails")
+        api.test("go_vet_build_fails")
         + try_build
         + api.properties(enabled_analyzers=["GoVet"])
         + api.step_data(
@@ -354,7 +353,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("go_vet_no_warnings")
+        api.test("go_vet_no_warnings")
         + try_build
         + api.properties(enabled_analyzers=["GoVet"])
         + api.step_data(
@@ -367,7 +366,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("fidl_lint")
+        api.test("fidl_lint")
         + try_build
         + api.properties(enabled_analyzers=["FidlLint"])
         + api.step_data(
@@ -380,7 +379,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("clang_format")
+        api.test("clang_format")
         + try_build
         + api.properties(enabled_analyzers=["ClangFormat"])
         + api.step_data(
@@ -391,7 +390,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("gofmt")
+        api.test("gofmt")
         + try_build
         + api.properties(enabled_analyzers=["GoFmt"])
         + api.step_data(
@@ -402,7 +401,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("gn_format")
+        api.test("gn_format")
         + try_build
         + api.properties(enabled_analyzers=["GNFormat"])
         + api.step_data(
@@ -413,7 +412,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("rustfmt")
+        api.test("rustfmt")
         + try_build
         + api.properties(enabled_analyzers=["RustFmt"])
         + api.step_data(
@@ -424,7 +423,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("yapf")
+        api.test("yapf")
         + try_build
         + api.properties(enabled_analyzers=["Yapf"])
         + api.step_data(
@@ -435,7 +434,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("yapf_no_fx")
+        api.test("yapf_no_fx")
         + try_build
         + api.properties(enabled_analyzers=["Yapf"], suggest_fx=False)
         + api.step_data(
@@ -446,7 +445,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("dart_format")
+        api.test("dart_format")
         + try_build
         + api.properties(enabled_analyzers=["DartFmt"])
         + api.step_data(
@@ -457,7 +456,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("fidl_format")
+        api.test("fidl_format")
         + try_build
         + api.properties(enabled_analyzers=["FidlFormat"])
         + api.step_data(
@@ -468,7 +467,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("cmc")
+        api.test("cmc")
         + try_build
         + api.properties(enabled_analyzers=["CmlFormat"])
         + api.step_data(
@@ -479,7 +478,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("json5")
+        api.test("json5")
         + try_build
         + api.properties(enabled_analyzers=["Json5Format"])
         + api.step_data(
@@ -490,7 +489,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("mdlint")
+        api.test("mdlint")
         + try_build
         + api.properties(enabled_analyzers=["MdLint"])
         + api.step_data(
@@ -515,7 +514,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("staticlints")
+        api.test("staticlints")
         + try_build
         + api.properties(enabled_analyzers=["staticlints"])
         + api.step_data(
@@ -542,7 +541,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("staticlints_failure", status="failure")
+        api.test("staticlints_failure", status="FAILURE")
         + try_build
         + api.properties(enabled_analyzers=["staticlints"])
         + api.step_data(
@@ -566,7 +565,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("no_commit_tag")
+        api.test("no_commit_tag")
         + try_build
         + api.properties(enabled_analyzers=["CommitTag"])
         + api.step_data(
@@ -575,7 +574,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("valid_commit_tag")
+        api.test("valid_commit_tag")
         + try_build
         + api.properties(enabled_analyzers=["CommitTag"])
         + api.step_data(
@@ -584,7 +583,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("no_commit_message")
+        api.test("no_commit_message")
         + try_build
         + api.properties(enabled_analyzers=["CommitTag"])
         + api.step_data(
@@ -627,7 +626,7 @@ master
     diff = textwrap.dedent(diff)
 
     yield (
-        api.status_check.test("non_inclusive_word")
+        api.test("non_inclusive_word")
         + try_build
         + api.step_data(
             "check commit tags.get change details",

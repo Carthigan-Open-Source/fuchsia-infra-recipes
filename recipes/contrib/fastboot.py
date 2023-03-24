@@ -9,7 +9,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -107,7 +106,7 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.status_check.test("mac")
+        api.test("mac")
         + api.platform.name("mac")
         + api.buildbucket.try_build(
             project="android",
@@ -116,7 +115,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("linux")
+        api.test("linux")
         + api.buildbucket.ci_build(
             project="android",
             bucket="ci",

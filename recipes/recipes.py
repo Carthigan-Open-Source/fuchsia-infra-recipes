@@ -9,7 +9,6 @@ DEPS = [
     "fuchsia/commit_queue",
     "fuchsia/git_checkout",
     "fuchsia/recipe_testing",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -84,9 +83,9 @@ def run_check_deps(api, recipes_path):
 
 
 def GenTests(api):  # pylint: disable=invalid-name
-    def test(name, status="success", run_tests=True, projects=(), **props):
+    def test(name, status="SUCCESS", run_tests=True, projects=(), **props):
         ret = (
-            api.status_check.test(name, status=status)
+            api.test(name, status=status)
             + api.buildbucket.try_build(
                 project="fuchsia",
                 git_repo="https://fuchsia.googlesource.com/infra/recipes",
@@ -143,6 +142,6 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        test("check_deps_fails", run_tests=False, status="failure")
+        test("check_deps_fails", run_tests=False, status="FAILURE")
         + api.step_data("check deps", api.json.output(["recipes/foo.py"]), retcode=1)
     )

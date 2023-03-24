@@ -19,7 +19,6 @@ from PB.recipes.fuchsia.fuchsia.go_tests import InputProperties
 
 DEPS = [
     "fuchsia/checkout",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -71,7 +70,7 @@ def RunSteps(api, props):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.properties(
             manifest="flower", remote="https://fuchsia.googlesource.com/integration"
         )

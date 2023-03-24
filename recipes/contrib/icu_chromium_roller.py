@@ -25,7 +25,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/gitiles",
     "fuchsia/jiri",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -218,7 +217,7 @@ def GenTests(api):
 
     # When commit IDs are the same, the run stops and declares success.
     yield (
-        api.status_check.test("same_commit_ids")
+        api.test("same_commit_ids")
         + test_setup()
         + fetch_chromium_with_commit_id(one_commit_id)
         # The same commit ID as above.
@@ -226,7 +225,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("different_commit_ids")
+        api.test("different_commit_ids")
         + test_setup()
         + fetch_chromium_with_commit_id(another_commit_id)
         # A commit ID that is different from above.
@@ -235,7 +234,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("different_commit_ids_dry_run")
+        api.test("different_commit_ids_dry_run")
         + test_setup()
         + fetch_chromium_with_commit_id(another_commit_id)
         + fetch_fuchsia_with_commit_id(one_commit_id)
@@ -246,9 +245,9 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test(
+        api.test(
             "garbled_chromium_deps",
-            status="infra_failure",
+            status="INFRA_FAILURE",
         )
         + test_setup()
         + fetch_chromium_with_commit_id("not-well-formed-ID")

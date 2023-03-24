@@ -6,7 +6,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 DEPS = [
     "fuchsia/gce",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
 ]
@@ -33,7 +32,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic") + api.buildbucket.build(
+    yield api.test("basic") + api.buildbucket.build(
         build_pb2.Build(
             infra=build_pb2.BuildInfra(
                 swarming=build_pb2.BuildInfra.Swarming(

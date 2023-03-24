@@ -8,7 +8,6 @@ from recipe_engine.recipe_api import Property
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard, TestModifier
 
 DEPS = [
-    "fuchsia/status_check",
     "fuchsia/testsharder",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -295,13 +294,13 @@ def GenTests(api):
         )
 
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.properties(disabled_device_types=["NUC"])
         + shards_data()
     )
 
     yield (
-        api.status_check.test("failure", status="failure")
+        api.test("failure", status="FAILURE")
         + api.step_data(
             "shard test specs",
             api.raw_io.stream_output_text("something went wrong", stream="stderr"),
@@ -309,11 +308,6 @@ def GenTests(api):
         )
     )
 
-    yield (
-        api.status_check.test("shard_with_multiplied_tests")
-        + shards_data(multiply=True)
-    )
+    yield api.test("shard_with_multiplied_tests") + shards_data(multiply=True)
 
-    yield (
-        api.status_check.test("no_tests", status="failure") + shards_data(no_tests=True)
-    )
+    yield api.test("no_tests", status="FAILURE") + shards_data(no_tests=True)

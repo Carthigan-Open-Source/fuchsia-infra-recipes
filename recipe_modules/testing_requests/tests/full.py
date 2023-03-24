@@ -15,7 +15,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/status_check",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/assertions",
@@ -280,52 +279,50 @@ def GenTests(api):
         [api.swarming.example_task_request_jsonish()], ""
     )
 
-    yield api.status_check.test("not_emu_pave") + api.properties(
+    yield api.test("not_emu_pave") + api.properties(
         device_type="DEVICE TYPE",
         task_timeout_secs=50,  # Should override testsharder's computed shard timeout.
         variants=["host-asan", "asan"],
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )
 
-    yield api.status_check.test("not_emu_netboot") + api.properties(
+    yield api.test("not_emu_netboot") + api.properties(
         device_type="DEVICE TYPE",
         product="products/bringup.gni",
         pave=False,
         variants=["host-asan", "asan"],
     )
 
-    yield api.status_check.test("emu_bringup") + api.properties(
+    yield api.test("emu_bringup") + api.properties(
         product="products/bringup.gni",
         pave=False,
         use_image_overrides=True,
         variants=["host-asan", "asan"],
     )
 
-    yield api.status_check.test("qemu") + api.properties(
+    yield api.test("qemu") + api.properties(
         target_arch="x64",
         use_image_overrides=True,
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )
 
-    yield api.status_check.test("qemu_variants") + api.properties(
+    yield api.test("qemu_variants") + api.properties(
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
         variants=["host-asan", "asan"],
     )
 
-    yield api.status_check.test("aemu_ffx") + api.properties(
-        device_type="AEMU", use_ffx=True
-    )
-    yield api.status_check.test("device_ffx") + api.properties(
+    yield api.test("aemu_ffx") + api.properties(device_type="AEMU", use_ffx=True)
+    yield api.test("device_ffx") + api.properties(
         device_type="DEVICE TYPE", use_ffx=True
     )
-    yield api.status_check.test("device_ffx_max_level") + api.properties(
+    yield api.test("device_ffx_max_level") + api.properties(
         device_type="DEVICE TYPE", use_ffx_max=True
     )
 
-    yield api.status_check.test("gce_not_enabled") + api.properties(
+    yield api.test("gce_not_enabled") + api.properties(
         device_type="GCE", pool="fuchsia.dev.tests"
     )
-    yield api.status_check.test("gce_dev") + api.properties(
+    yield api.test("gce_dev") + api.properties(
         test_on_gce=True,
         device_type="GCE",
         pool="fuchsia.dev.tests",
@@ -339,7 +336,7 @@ def GenTests(api):
             )
         )
     )
-    yield api.status_check.test("gce_prod") + api.properties(
+    yield api.test("gce_prod") + api.properties(
         test_on_gce=True,
         device_type="GCE",
         pool="fuchsia.tests",
@@ -353,6 +350,6 @@ def GenTests(api):
             )
         )
     )
-    yield api.status_check.test("cas_delivery_enabled") + api.properties(use_cas=True)
+    yield api.test("cas_delivery_enabled") + api.properties(use_cas=True)
 
-    yield api.status_check.test("use_tcg_enabled") + api.properties(use_tcg=True)
+    yield api.test("use_tcg_enabled") + api.properties(use_tcg=True)

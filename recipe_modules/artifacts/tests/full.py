@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -52,24 +51,24 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic") + api.buildbucket.try_build()
+    yield api.test("basic") + api.buildbucket.try_build()
     yield (
-        api.status_check.test("transient_failure", status="infra_failure")
+        api.test("transient_failure", status="INFRA_FAILURE")
         + api.step_data(
             "upload artifacts from manifest", retcode=TRANSIENT_ERROR_RETCODE
         )
     )
     yield (
-        api.status_check.test("non_transient_failure", status="failure")
+        api.test("non_transient_failure", status="FAILURE")
         + api.step_data("upload artifacts from manifest", retcode=1)
     )
     yield (
-        api.status_check.test("build_cancelled", status="infra_failure")
+        api.test("build_cancelled", status="INFRA_FAILURE")
         + api.step_data("upload artifacts from manifest", cancel=True)
         + api.post_process(StepCanceled, "upload artifacts from manifest")
     )
     yield (
-        api.status_check.test("timeout", status="infra_failure")
+        api.test("timeout", status="INFRA_FAILURE")
         + api.step_data(
             "upload artifacts from manifest", times_out_after=UPLOAD_TIMEOUT + 1
         )

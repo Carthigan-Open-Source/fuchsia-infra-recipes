@@ -614,7 +614,7 @@ def GenTests(api):
 
     integration_remote = "https://fuchsia.googlesource.com/integration"
 
-    def test(name, status="success", tryjob=True, source_info=True, **kwargs):
+    def test(name, status="SUCCESS", tryjob=True, source_info=True, **kwargs):
         ret = api.buildbucket_util.test(name, tryjob=tryjob, status=status, **kwargs)
         if source_info:
             ret += api.checkout.source_info(
@@ -654,7 +654,7 @@ def GenTests(api):
     )
 
     yield (
-        test("subbuild_no_parent_id", status="infra_failure", source_info=False)
+        test("subbuild_no_parent_id", status="INFRA_FAILURE", source_info=False)
         + properties(run_tests=True, parent_id="")
     )
 
@@ -876,7 +876,7 @@ def GenTests(api):
     )
 
     yield (
-        test("failed_build_cq", tryjob=True, status="failure")
+        test("failed_build_cq", tryjob=True, status="FAILURE")
         + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=False,

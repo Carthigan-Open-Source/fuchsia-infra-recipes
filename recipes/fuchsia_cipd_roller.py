@@ -330,7 +330,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("tag_resolution_failed", status="failure")
+        api.buildbucket_util.test("tag_resolution_failed", status="FAILURE")
         + properties()
         + resolved_tags([])
         + assert_no_roll()
@@ -354,7 +354,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "stale_packages", builder="chromium-roller", status="failure"
+            "stale_packages", builder="chromium-roller", status="FAILURE"
         )
         + properties(
             packages_by_manifest={

@@ -210,7 +210,7 @@ def GenTests(api):
     # fuchsia-0002 always times out.
     # fuchsia-0003 has tests that fail the first time but pass the second time.
     yield (
-        api.buildbucket_util.test("mixed_failure", status="failure")
+        api.buildbucket_util.test("mixed_failure", status="FAILURE")
         + api.properties(
             max_attempts=0,  # 0 means default
         )
@@ -310,7 +310,7 @@ def GenTests(api):
 
     multiplied_tests = ["test0"] * 5
     yield (
-        api.buildbucket_util.test("single_attempt", status="failure")
+        api.buildbucket_util.test("single_attempt", status="FAILURE")
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -358,7 +358,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("symbolizer_failure", status="failure")
+        api.buildbucket_util.test("symbolizer_failure", status="FAILURE")
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -389,7 +389,7 @@ def GenTests(api):
     # multiple times.
     tests.append(tests[0])
     yield (
-        api.buildbucket_util.test("many_tests_fail", status="failure")
+        api.buildbucket_util.test("many_tests_fail", status="FAILURE")
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -419,7 +419,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "failed_affected_tests_aborts_early", status="failure"
+            "failed_affected_tests_aborts_early", status="FAILURE"
         )
         + api.properties(max_attempts=0)  # 0 means default
         + api.testsharder.execute(

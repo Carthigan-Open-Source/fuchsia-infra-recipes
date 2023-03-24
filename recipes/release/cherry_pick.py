@@ -32,7 +32,6 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/release",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "fuchsia/utils",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -350,19 +349,17 @@ def GenTests(api):
         "apply 1 cherry-pick.Ia123b.git cherry-pick", retcode=1
     )
 
+    yield api.test("missing_changes", status="FAILURE") + api.properties()
     yield (
-        api.status_check.test("missing_changes", status="failure") + api.properties()
-    )
-    yield (
-        api.status_check.test("missing_target_project", status="failure")
+        api.test("missing_target_project", status="FAILURE")
         + api.properties(changes=default_changes)
     )
     yield (
-        api.status_check.test("missing_target_remote", status="failure")
+        api.test("missing_target_remote", status="FAILURE")
         + api.properties(changes=default_changes, target_project=default_target_project)
     )
     yield (
-        api.status_check.test("missing_bug_input", status="failure")
+        api.test("missing_bug_input", status="FAILURE")
         + api.properties(
             changes=default_changes,
             target_project=default_target_project,
@@ -370,7 +367,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("invalid_branch_input", status="failure")
+        api.test("invalid_branch_input", status="FAILURE")
         + api.properties(
             changes=default_changes,
             bug=default_bug,
@@ -381,7 +378,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("branch_does_not_exist", status="failure")
+        api.test("branch_does_not_exist", status="FAILURE")
         + api.properties(
             changes=default_changes,
             bug=default_bug,
@@ -393,7 +390,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("release_version_conflict", status="failure")
+        api.test("release_version_conflict", status="FAILURE")
         + api.properties(
             changes=default_changes,
             bug=default_bug,
@@ -408,7 +405,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("invalid_project_input", status="failure")
+        api.test("invalid_project_input", status="FAILURE")
         + api.properties(
             changes=default_changes,
             bug=default_bug,
@@ -425,7 +422,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("failed_integrity_check", status="failure")
+        api.test("failed_integrity_check", status="FAILURE")
         + api.properties(
             changes=[{"revision": "notcurrent", "change_id": default_change_id}],
             bug=default_bug,
@@ -442,7 +439,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("no_code_review", status="failure")
+        api.test("no_code_review", status="FAILURE")
         + api.properties(
             changes=default_changes,
             bug=default_bug,
@@ -460,7 +457,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("prepare_branch")
+        api.test("prepare_branch")
         + api.properties(
             changes=default_changes,
             bug=default_bug,
@@ -478,7 +475,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("cherry_pick")
+        api.test("cherry_pick")
         + api.properties(
             changes=default_changes,
             bug=default_bug,
@@ -496,7 +493,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("merge_conflict", status="failure")
+        api.test("merge_conflict", status="FAILURE")
         + api.properties(
             changes=default_changes,
             bug=default_bug,
@@ -515,7 +512,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("revert")
+        api.test("revert")
         + api.properties(
             changes=default_changes,
             bug=default_bug,

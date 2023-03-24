@@ -436,7 +436,7 @@ def GenTests(api):
             git_repo=default_remote,
             # The manifest should be validated even in presubmit.
             tryjob=True,
-            status="failure",
+            status="FAILURE",
         )
         + properties()
         + api.step_data(
@@ -477,7 +477,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "failed_tests", git_repo=default_remote, status="failure"
+            "failed_tests", git_repo=default_remote, status="FAILURE"
         )
         + properties(
             testing_pool="testpool",

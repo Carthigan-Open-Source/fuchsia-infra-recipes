@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/status_check",
     "fuchsia/toolchain",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -73,4 +72,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("full") + api.buildbucket.ci_build()
+    yield api.test("full") + api.buildbucket.ci_build()

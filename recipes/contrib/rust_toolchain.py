@@ -17,7 +17,6 @@ DEPS = [
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/python3",
-    "fuchsia/status_check",
     "fuchsia/toml",
     "fuchsia/toolchain",
     "fuchsia/windows_sdk",
@@ -656,7 +655,7 @@ def GenTests(api):
     # "emulator test" failures will fail the whole build (see `run_on_target=True`)
     yield (
         api.buildbucket_util.test(
-            "failing_emulator_tests", repo="third_party/rust", status="failure"
+            "failing_emulator_tests", repo="third_party/rust", status="FAILURE"
         )
         + api.platform.name("linux")
         + api.platform.arch("intel")
@@ -664,7 +663,7 @@ def GenTests(api):
         + api.step_data("rust test x86_64-fuchsia", retcode=1)
     )
     yield (
-        api.status_check.test("manual")
+        api.test("manual")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties()

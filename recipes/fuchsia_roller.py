@@ -19,7 +19,6 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -342,7 +341,7 @@ def GenTests(api):
     # If there is no buildbucket input, fall back to using gitiles to resolve
     # HEAD.
     yield (
-        api.status_check.test("resolve_revision_from_gitiles")
+        api.test("resolve_revision_from_gitiles")
         + properties()
         + read_manifest_element(
             {
@@ -358,7 +357,7 @@ def GenTests(api):
 
     # Test when the project to roll from is missing a 'remote' manifest attribute.
     yield (
-        test("missing_manifest_project_remote", status="failure")
+        test("missing_manifest_project_remote", status="FAILURE")
         + properties()
         + read_manifest_element({"revision": "123abc"})
     )
@@ -484,7 +483,7 @@ def GenTests(api):
     # sometimes happens, possibly due to GoB synchronization issues, and we
     # should fail instead of rolling backwards.
     yield (
-        test("backwards_roll", revision="oldhash", status="infra_failure")
+        test("backwards_roll", revision="oldhash", status="INFRA_FAILURE")
         + properties()
         + read_manifest_element(
             {

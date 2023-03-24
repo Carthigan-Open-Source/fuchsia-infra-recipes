@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -130,9 +129,9 @@ def sysroot(api, cipd_dir):
 
 
 def GenTests(api):
-    yield api.status_check.test("mac") + api.platform.name("mac")
+    yield api.test("mac") + api.platform.name("mac")
     yield (
-        api.status_check.test("linux_dry_run")
+        api.test("linux_dry_run")
         + api.properties(dry_run=True)
         + api.platform.name("linux")
     )

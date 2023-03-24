@@ -95,7 +95,7 @@ def GenTests(api):
         return api.properties(**props)
 
     yield (
-        api.buildbucket_util.test("keep_cl_for_manual_review", status="failure")
+        api.buildbucket_util.test("keep_cl_for_manual_review", status="FAILURE")
         + properties(
             dry_run=True,
             reviewer_emails=["reviewer@example.com"],
@@ -148,7 +148,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test(
             "cq_failure",
-            status="failure",
+            status="FAILURE",
             tags=[
                 common.StringPair(key="scheduler_job_id", value="fuchsia/trigger-123")
             ],
@@ -158,7 +158,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("abandoned", status="failure")
+        api.buildbucket_util.test("abandoned", status="FAILURE")
         + properties(bot_commit=True)
         + api.auto_roller.abandoned()
     )
@@ -175,7 +175,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("dry_run_failure", status="failure")
+        api.buildbucket_util.test("dry_run_failure", status="FAILURE")
         + properties(dry_run=True)
         + api.auto_roller.dry_run_failure()
     )
@@ -183,7 +183,7 @@ def GenTests(api):
     # If CQ removes the CQ+1 vote but doesn't post a comment with the dry run
     # status within the next check, it should cause an infra failure.
     yield (
-        api.buildbucket_util.test("dry_run_no_comment", status="infra_failure")
+        api.buildbucket_util.test("dry_run_no_comment", status="INFRA_FAILURE")
         + properties(dry_run=True)
         + api.step_data(
             "check for completion.check if done (0)",
@@ -313,7 +313,7 @@ def GenTests(api):
     # If a previous identical CL failed a CQ dry run, exit immediately without
     # retrying CQ and turn the build red.
     yield (
-        api.buildbucket_util.test("previous_dry_run_failed", status="failure")
+        api.buildbucket_util.test("previous_dry_run_failed", status="FAILURE")
         + properties(dry_run=True)
         + previous_dry_run_attempt_data(success=False)
     )
@@ -323,7 +323,7 @@ def GenTests(api):
     # made. Here, we substitute in mock data that indicates CQ is still running,
     # but since we only try once, we will time out.
     yield (
-        api.buildbucket_util.test("timeout", status="failure")
+        api.buildbucket_util.test("timeout", status="FAILURE")
         + properties(poll_interval_secs=0.001, poll_timeout_secs=0.0015)
         + api.auto_roller.timeout(iteration=0)
         + api.auto_roller.timeout(iteration=1)
@@ -443,7 +443,7 @@ def GenTests(api):
 
     # Rejected extra label.
     yield (
-        api.buildbucket_util.test("test_extra_labels_rejected", status="failure")
+        api.buildbucket_util.test("test_extra_labels_rejected", status="FAILURE")
         + properties(
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],
@@ -455,7 +455,7 @@ def GenTests(api):
 
     # Verified label not found
     yield (
-        api.buildbucket_util.test("test_extra_labels_not_found", status="failure")
+        api.buildbucket_util.test("test_extra_labels_not_found", status="FAILURE")
         + properties(
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],

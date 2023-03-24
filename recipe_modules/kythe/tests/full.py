@@ -5,7 +5,6 @@
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/kythe",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -29,19 +28,14 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("try") + api.buildbucket.try_build() + api.kythe.valid()
-    )
+    yield api.test("try") + api.buildbucket.try_build() + api.kythe.valid()
 
     yield (
-        api.status_check.test("kzips")
+        api.test("kzips")
         + api.step_data("glob kzips", api.file.glob_paths(["foo.kzip", "bar.kzip"]))
         + api.kythe.valid()
     )
 
-    yield api.status_check.test("validation_no_output", status="failure")
+    yield api.test("validation_no_output", status="FAILURE")
 
-    yield (
-        api.status_check.test("validation_failure", status="failure")
-        + api.kythe.invalid()
-    )
+    yield api.test("validation_failure", status="FAILURE") + api.kythe.invalid()

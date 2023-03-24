@@ -484,7 +484,7 @@ def GenTests(api):
                 bucket=bucket,
                 git_repo=git_repo,
                 revision=revision,
-                status="failure" if fail else "success",
+                status="FAILURE" if fail else "SUCCESS",
             )
             + api.platform.name(platform)
             + api.platform.arch(arch)

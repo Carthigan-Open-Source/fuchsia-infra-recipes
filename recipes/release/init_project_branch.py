@@ -21,7 +21,6 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/jiri",
     "fuchsia/release",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -91,11 +90,11 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    yield api.status_check.test("success") + properties()
+    yield api.test("success") + properties()
 
-    yield api.status_check.test("dry_run") + properties(dryrun=True)
+    yield api.test("dry_run") + properties(dryrun=True)
 
     yield (
-        api.status_check.test("invalid_branch_input", status="failure")
+        api.test("invalid_branch_input", status="FAILURE")
         + properties(target_branch="invalidbranch")
     )

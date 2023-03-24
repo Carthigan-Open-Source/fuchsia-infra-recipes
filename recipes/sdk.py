@@ -1043,12 +1043,12 @@ def GenTests(api):
         + no_release_versions
     )
     yield (
-        api.buildbucket_util.test("subbuild_build_failure", status="failure")
+        api.buildbucket_util.test("subbuild_build_failure", status="FAILURE")
         + properties()
         + ci_subbuilds_failure
     )
     yield (
-        api.buildbucket_util.test("subbuild_infra_failure", status="infra_failure")
+        api.buildbucket_util.test("subbuild_infra_failure", status="INFRA_FAILURE")
         + properties()
         + ci_subbuilds_infra_failure
     )

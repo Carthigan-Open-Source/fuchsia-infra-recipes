@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/publish",
-    "fuchsia/status_check",
     "recipe_engine/json",
 ]
 
@@ -31,7 +30,7 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.step_data(
             "propose release",
             api.json.output({"proposal": "http://releases/proposal"}),

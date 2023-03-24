@@ -591,7 +591,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("invalid_engine_revision", status="infra_failure")
+        api.buildbucket_util.test("invalid_engine_revision", status="INFRA_FAILURE")
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", base64.b64encode(b"2962099\n"))
@@ -604,7 +604,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("no_dart_skia_revision", status="infra_failure")
+        api.buildbucket_util.test("no_dart_skia_revision", status="INFRA_FAILURE")
         + properties()
         + api.git.get_all_remote_branch_heads("git ls-remote", remote_branch_heads)
         + api.url.text("Get engine revision", engine_revision)

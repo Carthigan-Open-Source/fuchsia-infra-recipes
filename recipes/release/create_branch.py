@@ -27,7 +27,6 @@ DEPS = [
     "fuchsia/lkg",
     "fuchsia/release",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -276,26 +275,26 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("mutually_exclusive_rev_input", status="failure")
+        api.test("mutually_exclusive_rev_input", status="FAILURE")
         + api.properties(
             revision=default_revision, lkg_builders=["project/bucket/builder"]
         )
     )
 
-    yield (api.status_check.test("missing_rev_input", status="failure"))
+    yield api.test("missing_rev_input", status="FAILURE")
 
     yield (
-        api.status_check.test("invalid_branch_input", status="failure")
+        api.test("invalid_branch_input", status="FAILURE")
         + api.properties(revision=default_revision, target_branch="invalidbranch")
     )
 
     yield (
-        api.status_check.test("branch_already_exists", status="failure")
+        api.test("branch_already_exists", status="FAILURE")
         + api.properties(revision=default_revision, target_branch=default_branch)
     )
 
     yield (
-        api.status_check.test("release_version_conflict", status="failure")
+        api.test("release_version_conflict", status="FAILURE")
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
@@ -308,7 +307,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("revision_from_main")
+        api.test("revision_from_main")
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
@@ -335,7 +334,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("lkgr_from_main")
+        api.test("lkgr_from_main")
         + api.properties(
             lkg_builders=["project/bucket/builder"],
             target_branch=default_branch,
@@ -372,7 +371,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("branch_from_release_version")
+        api.test("branch_from_release_version")
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,

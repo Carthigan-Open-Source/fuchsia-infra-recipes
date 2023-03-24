@@ -15,7 +15,6 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/ensure_tool",
-    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -86,5 +85,5 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    yield api.status_check.test("basic") + properties()
-    yield api.status_check.test("dry_run") + properties(dry_run=True)
+    yield api.test("basic") + properties()
+    yield api.test("dry_run") + properties(dry_run=True)

@@ -10,7 +10,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -95,4 +94,4 @@ def GenTests(api):
         )
     )
 
-    yield api.status_check.test("empty_build_input")
+    yield api.test("empty_build_input")

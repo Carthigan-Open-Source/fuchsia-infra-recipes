@@ -7,7 +7,6 @@ from datetime import timedelta
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
 DEPS = [
-    "fuchsia/status_check",
     "fuchsia/utils",
     "recipe_engine/step",
 ]
@@ -86,4 +85,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
+    yield api.test("basic")

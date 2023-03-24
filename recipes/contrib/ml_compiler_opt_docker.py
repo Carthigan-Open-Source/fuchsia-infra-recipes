@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/docker",
     "fuchsia/git_checkout",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/properties",
@@ -63,7 +62,7 @@ def GenTests(api):
         remote="https://fuchsia.googlesource.com/fuchsia",
     )
 
-    yield api.status_check.test("default") + default_properties
+    yield api.test("default") + default_properties
     yield api.buildbucket_util.test(
         "with_buildset", repo="fuchsia", revision="a" * 40
     ) + buildset_properties

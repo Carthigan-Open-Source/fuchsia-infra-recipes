@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/ninja",
-    "fuchsia/status_check",
     "recipe_engine/path",
 ]
 
@@ -18,8 +17,6 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
+    yield api.test("basic")
 
-    yield api.status_check.test("fail", status="failure") + api.step_data(
-        "run ninja", retcode=1
-    )
+    yield api.test("fail", status="FAILURE") + api.step_data("run ninja", retcode=1)

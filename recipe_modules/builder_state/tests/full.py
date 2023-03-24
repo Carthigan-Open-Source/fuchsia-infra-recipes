@@ -7,7 +7,6 @@
 
 DEPS = [
     "fuchsia/builder_state",
-    "fuchsia/status_check",
 ]
 
 
@@ -17,4 +16,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic") + api.builder_state({"foo": "bar"})
+    yield api.test("basic") + api.builder_state({"foo": "bar"})

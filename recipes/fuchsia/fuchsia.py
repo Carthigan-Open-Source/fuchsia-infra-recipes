@@ -610,7 +610,7 @@ def GenTests(api):
 
     # Cover the case where the build succeeds but one or more tests fail.
     yield (
-        api.buildbucket_util.test("failed_tests_cq", tryjob=True, status="failure")
+        api.buildbucket_util.test("failed_tests_cq", tryjob=True, status="FAILURE")
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             max_attempts=1,
@@ -639,7 +639,7 @@ def GenTests(api):
     def test_stopping_after_max_attempts():
         outputs = ["out/path/to/output/file"]
         return (
-            api.buildbucket_util.test("stop_after_max_attempts", status="failure")
+            api.buildbucket_util.test("stop_after_max_attempts", status="FAILURE")
             + properties(
                 artifact_gcs_bucket="gcs-bucket",
                 # This will cause Shard2 to want to retry after it fails, but it
@@ -702,7 +702,7 @@ def GenTests(api):
     def test_stopping_after_failed_affected():
         outputs = ["out/path/to/output/file"]
         return (
-            api.buildbucket_util.test("stop_after_failed_affected", status="failure")
+            api.buildbucket_util.test("stop_after_failed_affected", status="FAILURE")
             + properties(artifact_gcs_bucket="gcs-bucket")
             + api.subbuild.child_build_steps(builds=[child_build])
             # Expectations for shard task descriptions.
@@ -860,24 +860,24 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("build_only_failed", status="infra_failure")
+        api.buildbucket_util.test("build_only_failed", status="INFRA_FAILURE")
         + properties(run_tests=False)
     )
 
     yield (
-        api.buildbucket_util.test("build_failed", status="failure")
+        api.buildbucket_util.test("build_failed", status="FAILURE")
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[failed_child_build])
     )
 
     yield (
-        api.buildbucket_util.test("build_infra_failure", status="infra_failure")
+        api.buildbucket_util.test("build_infra_failure", status="INFRA_FAILURE")
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[infra_failure_child_build])
     )
 
     yield (
-        api.buildbucket_util.test("build_with_led", status="failure")
+        api.buildbucket_util.test("build_with_led", status="FAILURE")
         + properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
@@ -890,7 +890,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "build_with_led_tryjob", tryjob=True, status="failure"
+            "build_with_led_tryjob", tryjob=True, status="FAILURE"
         )
         + properties(
             **{
@@ -944,7 +944,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("failed_external_tests", status="failure")
+        api.buildbucket_util.test("failed_external_tests", status="FAILURE")
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             run_tests=False,
@@ -959,7 +959,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("no_tests_run", status="failure")
+        api.buildbucket_util.test("no_tests_run", status="FAILURE")
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.testing.task_requests_step_data(

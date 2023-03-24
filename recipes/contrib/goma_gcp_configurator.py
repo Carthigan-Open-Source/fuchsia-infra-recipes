@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/jsonutil",
     "fuchsia/kubectl",
-    "fuchsia/status_check",
     "fuchsia/yaml",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -599,8 +598,8 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    yield api.status_check.test("default") + properties()
-    yield api.status_check.test("dry_run") + properties(dry_run=True)
-    yield api.status_check.test("change_id_collision") + properties() + api.step_data(
+    yield api.test("default") + properties()
+    yield api.test("dry_run") + properties(dry_run=True)
+    yield api.test("change_id_collision") + properties() + api.step_data(
         "git push", retcode=1
     )

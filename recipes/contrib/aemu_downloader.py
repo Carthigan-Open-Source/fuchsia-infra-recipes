@@ -10,7 +10,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import common
 DEPS = [
     "fuchsia/android_downloader",
     "fuchsia/buildbucket_util",
-    "fuchsia/status_check",
     "recipe_engine/archive",
     "recipe_engine/cipd",
     "recipe_engine/file",
@@ -279,7 +278,7 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.status_check.test("android_downloader_do_download")
+        api.test("android_downloader_do_download")
         + api.step_data(
             "cipd search fuchsia/third_party/android/aemu/release/linux-amd64 bid:1234567",
             api.cipd.example_search(AEMU_DEFAULT_PKG_TO_SEARCH, []),
@@ -287,9 +286,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test(
-            "android_downloader_invalid_download", status="infra_failure"
-        )
+        api.test("android_downloader_invalid_download", status="INFRA_FAILURE")
         + api.step_data(
             "cipd search fuchsia/third_party/android/aemu/release/linux-amd64 bid:1234567",
             api.cipd.example_search(AEMU_DEFAULT_PKG_TO_SEARCH, []),
@@ -303,7 +300,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("starnix_downloader_download")
+        api.test("starnix_downloader_download")
         + api.step_data(
             "cipd search fuchsia_internal/starnix/android-image-amd64 bid:1234567",
             api.cipd.example_search(STARNIX_DEFAULT_PKG_TO_SEARCH, []),
@@ -315,21 +312,21 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("android_downloader_no_download")
+        api.test("android_downloader_no_download")
         + api.step_data(
             "check latest versions AEMU.get latest bid from Android build for AEMU",
             api.cipd.example_search(AEMU_DEFAULT_PKG_TO_SEARCH, []),
         )
     )
     yield (
-        api.status_check.test("android_downloader_invalid_bid", status="infra_failure")
+        api.test("android_downloader_invalid_bid", status="INFRA_FAILURE")
         + api.step_data(
             "check latest versions AEMU.get latest bid from Android build for AEMU",
             stdout=api.raw_io.output_text("abcd1234"),
         )
     )
     yield (
-        api.status_check.test("android_downloader_failed_bid", status="failure")
+        api.test("android_downloader_failed_bid", status="FAILURE")
         + api.step_data(
             "check latest versions AEMU.get latest bid from Android build for AEMU",
             retcode=1,
@@ -337,21 +334,21 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("android_downloader_empty_bid", status="infra_failure")
+        api.test("android_downloader_empty_bid", status="INFRA_FAILURE")
         + api.step_data(
             "check latest versions AEMU.get latest bid from Android build for AEMU",
             stdout=api.raw_io.output_text(""),
         )
     )
     yield (
-        api.status_check.test("starnix_downloader_return_error")
+        api.test("starnix_downloader_return_error")
         + api.step_data(
             "check latest versions starnix.get latest bid from Android build for starnix",
             retcode=1,
         )
     )
     yield (
-        api.status_check.test("starnix_downloader_empty_bid")
+        api.test("starnix_downloader_empty_bid")
         + api.step_data(
             "check latest versions starnix.get latest bid from Android build for starnix",
             stdout=api.raw_io.output_text(""),

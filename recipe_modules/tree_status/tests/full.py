@@ -5,7 +5,6 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    "fuchsia/status_check",
     "fuchsia/tree_status",
     "recipe_engine/properties",
 ]
@@ -36,10 +35,10 @@ def RunSteps(api, check_for_collisions):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
-    yield api.status_check.test("closed") + api.tree_status.get(state="closed")
+    yield api.test("basic")
+    yield api.test("closed") + api.tree_status.get(state="closed")
     yield (
-        api.status_check.test("collision", status="failure")
+        api.test("collision", status="FAILURE")
         + api.properties(check_for_collisions=True)
         + api.tree_status.get(key=123)
         + api.tree_status.get(key=124, step_name="check for tree status collision")

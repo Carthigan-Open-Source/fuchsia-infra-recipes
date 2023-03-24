@@ -236,7 +236,7 @@ index e684c1e..a76a10e 100644
     # Even if running one analysis fails, we should still run the other
     # analyses and write their results before failing the build.
     yield (
-        api.buildbucket_util.test("one_analysis_fails", tryjob=True, status="failure")
+        api.buildbucket_util.test("one_analysis_fails", tryjob=True, status="FAILURE")
         + properties(analyses=["GNFormat", "GoFmt"])
         + changed_files_data(["hello.go", "BUILD.gn"])
         + change_diff_data("BUILD.gn")

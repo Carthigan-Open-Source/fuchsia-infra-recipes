@@ -209,14 +209,14 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("failed_build", tryjob=True, status="failure")
+        api.buildbucket_util.test("failed_build", tryjob=True, status="FAILURE")
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data("build.ninja", retcode=1)
     )
 
     yield (
-        api.buildbucket_util.test("failed_doc_check", tryjob=True, status="failure")
+        api.buildbucket_util.test("failed_doc_check", tryjob=True, status="FAILURE")
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
@@ -227,7 +227,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("failed_gn_format", tryjob=True, status="failure")
+        api.buildbucket_util.test("failed_gn_format", tryjob=True, status="FAILURE")
         + props()
         + api.checkout.source_info(source_info)
         + api.step_data(
@@ -239,7 +239,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "failed_licenses_check", tryjob=True, status="failure"
+            "failed_licenses_check", tryjob=True, status="FAILURE"
         )
         + props()
         + api.checkout.source_info(source_info)

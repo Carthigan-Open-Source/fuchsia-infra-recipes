@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/gerrit",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
 ]
@@ -99,7 +98,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic", status="infra_failure") + api.step_data(
+    yield api.test("basic", status="INFRA_FAILURE") + api.step_data(
         "restore", retcode=1  # Cover exception handling.
     ) + api.buildbucket.try_build(
         project="manifest",
@@ -108,7 +107,7 @@ def GenTests(api):
         "get details", retcode=1
     )
 
-    yield api.status_check.test("ci") + api.buildbucket.ci_build(
+    yield api.test("ci") + api.buildbucket.ci_build(
         project="manifest",
         git_repo="https://fuchsia.googlesource.com/manifest",
     )

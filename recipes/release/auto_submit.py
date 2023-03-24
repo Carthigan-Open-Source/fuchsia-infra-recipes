@@ -13,7 +13,6 @@ from PB.recipes.fuchsia.release.cherry_pick import (
 
 DEPS = [
     "fuchsia/gerrit_auto_submit",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -70,7 +69,7 @@ def submit_eligible(api, gerrit_host, dry_run, submission_builder):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic")
+        api.test("basic")
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.properties(

@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/platform_util",
-    "fuchsia/status_check",
     "fuchsia/zlib",
 ]
 
@@ -17,4 +16,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
+    yield api.test("basic")

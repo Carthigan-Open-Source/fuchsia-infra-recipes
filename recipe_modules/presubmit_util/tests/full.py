@@ -7,7 +7,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/presubmit_util",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
 ]
@@ -81,7 +80,7 @@ def GenTests(api):
         ),
     ]
     yield (
-        api.status_check.test("gclient_override_with_explicit_tryjobs")
+        api.test("gclient_override_with_explicit_tryjobs")
         + api.properties(
             use_gclient_override=True, tryjobs=tryjobs, trigger_tryjobs=True
         )
@@ -95,18 +94,18 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("package_overrides")
+        api.test("package_overrides")
         + create_cl_test_data
         + api.presubmit_util.wait_for_cq()
         + api.properties(use_package_overrides=True)
     )
     yield (
-        api.status_check.test("failed_cq", status="failure")
+        api.test("failed_cq", status="FAILURE")
         + create_cl_test_data
         + api.presubmit_util.wait_for_cq(success=False)
     )
     yield (
-        api.status_check.test("failed_tryjobs", status="failure")
+        api.test("failed_tryjobs", status="FAILURE")
         + create_cl_test_data
         + api.properties(tryjobs=tryjobs)
         + api.presubmit_util.collect_tryjobs(
@@ -114,7 +113,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("missing_tryjob", status="infra_failure")
+        api.test("missing_tryjob", status="INFRA_FAILURE")
         + create_cl_test_data
         + api.properties(tryjobs=tryjobs)
     )
