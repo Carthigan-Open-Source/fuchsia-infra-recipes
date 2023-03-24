@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/artifacts",
+    "fuchsia/build",
     "fuchsia/cas_util",
     "fuchsia/emu",
     "fuchsia/gce",

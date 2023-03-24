@@ -4,6 +4,7 @@
 
 import attr
 import hashlib
+import os.path
 
 from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.gce import api as gce_api
@@ -18,8 +19,6 @@ BOTANIST_LOG_LEVEL = "debug"
 IMAGES_JSON = "images.json"
 
 BLOB_DOWNLOAD_MANIFEST = "blob_downloads.json"
-
-_PRIVATE_KEY_PATH = "private_key"
 
 GCSPROXY_CIPD_REVISION = "git_revision:9f8534bc114000de0b4e3a85738bcb0e7af06109"
 
@@ -88,33 +87,46 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 going to orchestrate testing.
             test_spec (fuchsia_pb2.Fuchsia.Test): Testing configuration.
         """
-        # To freely archive files from the build directory, the source, and those we
-        # dynamically create, we create a tree of files in a fresh directory and
-        # upload that. This solves the problems of (a) finding a root directory
-        # that works for all artifacts, (b) being able to create files in that
-        # directory without fear of collision, and (c) not having to upload
-        # extraneous files.
-        task_input_tree = self.m.cas_util.tree(root=self.m.path.mkdtemp("cas"))
         # Some artifacts are within the checkout root directory but not in the
         # build directory. Thus we need to map the task input tree root to the
         # checkout root directory instead. However, since the paths in the test
         # manifest are relative to the build directory, we use the relative
         # build directory as the relative cwd of the swarming task.
-        relative_cwd = self.m.path.relpath(
-            build_results.build_dir, build_results.checkout.root_dir
-        )
-        self.m.file.ensure_directory(
-            "ensure relative cwd", task_input_tree.root.join(relative_cwd)
-        )
+        #
+        # Additionally, toolchains under test may be located outside the
+        # checkout entirely, in which case we must use the common ancestor
+        # directory of the checkout directory and any toolchain directories as
+        # the root.
+        root_dir_descendants = [
+            build_results.checkout.root_dir,
+            self.m.build.clang_toolchain_dir,
+            self.m.build.gcc_toolchain_dir,
+            self.m.build.rust_toolchain_dir,
+        ]
+        root_dir = os.path.commonpath([str(d) for d in root_dir_descendants if d])
+        relative_cwd = self.m.path.relpath(build_results.build_dir, root_dir)
 
-        task_input_tools = []
-        test_manifest = "tests.json"
+        upload_paths = []
+        cleanup_upload_paths = []
+
+        def register_tool(tool_name, relative_to=build_results.build_dir):
+            """Register the named tool to be uploaded to CAS.
+
+            Returns the path at which the tool can be accessed on the testing
+            bot, relative to the task's working directory.
+            """
+            path = build_results.tool(tool_name, cpu=test_bot_cpu)
+            upload_paths.append(path)
+            return self.m.path.relpath(path, start=relative_to)
+
+        test_manifest = build_results.build_dir.join(shard.name + "_tests.json")
         self.m.file.write_json(
             "write test manifest",
-            task_input_tree.root.join(relative_cwd, test_manifest),
+            test_manifest,
             shard.tests,
             indent=2,
         )
+        cleanup_upload_paths.append(test_manifest)
 
         flags = [
             "-out-dir",
@@ -142,11 +154,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         is_emu_type = self.m.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
-        if test_bot_cpu == "x64":
-            # Relevant for automatic symbolization of things running on host. Only
-            # the x64 variation is available in the checkout and we have nothing
-            # that runs on an arm host that needs symbolizing.
-            task_input_tools.append("llvm-symbolizer")
 
         is_linux = not shard.os or shard.os.lower() == "linux"
         # TODO(rudymathu): Eventually we may want to distribute nsjail to ARM64
@@ -167,22 +174,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     "-nsjail-root",
                     # nsjail is run within relative_cwd but needs the root
                     # directory containing all the task inputs to mount.
-                    self.m.path.relpath(
-                        task_input_tree.root, task_input_tree.root.join(relative_cwd)
-                    ),
+                    self.m.path.relpath(root_dir, start=build_results.build_dir),
                 ]
             )
-        flags.append(test_manifest)
-
-        # If targeting emu we include a private key corresponding to an authorized
-        # key already in the boot image; this is needed as we do not pave emu.
-        if is_emu_type and test_spec.pave:
-            task_input_tree.register_link(
-                target=build_results.private_key,
-                linkname=task_input_tree.root.join(relative_cwd, _PRIVATE_KEY_PATH),
-            )
-            # Used to dynamically extend fvm.blk, which is relevant only to emu.
-            task_input_tools.append("fvm")
+        flags.append(self.m.path.relpath(test_manifest, start=build_results.build_dir))
 
         cmd = []
         outputs = []
@@ -271,7 +266,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         cmd.extend(
             [
-                "./botanist",
+                "./" + register_tool("botanist"),
                 "-level",
                 BOTANIST_LOG_LEVEL,
                 "run",
@@ -307,12 +302,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 )
 
             if test_spec.use_ffx or test_spec.ffx_experiment_level > 0:
-                cmd.extend(["-ffx", "./ffx"])
+                cmd.extend(["-ffx", "./" + register_tool("ffx")])
                 if test_spec.ffx_experiment_level > 0:
                     cmd.extend(
                         ["-ffx-experiment-level", str(test_spec.ffx_experiment_level)]
                     )
-                task_input_tools.append("ffx")
 
             if shard.pkg_repo:
                 outputs.append(BLOB_DOWNLOAD_MANIFEST)
@@ -349,8 +343,19 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 )
                 outputs.append(self.SYSLOG_DIR)
 
+                # If targeting emu we include a private key corresponding to an
+                # authorized key already in the boot image; this is needed as we
+                # do not pave emu.
                 if is_emu_type:
-                    cmd.extend(["-ssh", _PRIVATE_KEY_PATH])
+                    upload_paths.append(build_results.private_key)
+                    cmd.extend(
+                        [
+                            "-ssh",
+                            self.m.path.relpath(
+                                build_results.private_key, build_results.build_dir
+                            ),
+                        ]
+                    )
             if not test_spec.pave:
                 cmd.append("-netboot")
 
@@ -364,7 +369,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 test_spec.use_tcg and build_results.set_metadata.target_arch == "x64"
             )
             if is_emu_type:
-                config = "./qemu.json"
                 qemu_config = [
                     {
                         "type": shard.device_type.lower(),
@@ -384,18 +388,16 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         # restriction to the minimal case is especially important as this
                         # mode shows tendencies to slow certain processes down.
                         "serial": need_serial,
-                        # Added to the root below in _upload_build_artifacts().
-                        # Used to dynamically extend fvm.blk to fit downloaded test
-                        # packages.
-                        "fvm_tool": "fvm" if test_spec.pave else "",
+                        # Used to dynamically extend fvm.blk to fit downloaded
+                        # test packages.
+                        "fvm_tool": register_tool("fvm") if test_spec.pave else "",
                         "logfile": serial_log_path,
                     }
                 ]
 
                 if need_ssh:
                     # Used to embed the ssh key into the zbi.
-                    qemu_config[0]["zbi_tool"] = "zbi"
-                    task_input_tools.append("zbi")
+                    qemu_config[0]["zbi_tool"] = register_tool("zbi")
 
                 # UEFI-related emulator firmware.
                 self.m.emu.add_edk2_to_ensure_file(
@@ -416,25 +418,35 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                         subdir=self.m.path.join(relative_cwd, "qemu"),
                     )
 
+                config_basename = shard.name + ".botanist.json"
+                config = "./" + config_basename
+
                 self.m.file.write_json(
                     "write qemu config",
-                    task_input_tree.root.join(relative_cwd, "qemu.json"),
+                    build_results.build_dir.join(config_basename),
                     qemu_config,
                     indent=2,
                 )
+                cleanup_upload_paths.append(
+                    build_results.build_dir.join(config_basename)
+                )
             elif is_gce_type:
-                config = "./gce.json"
                 ensure_file.add_package(
                     gce_api.GCEM_CLIENT_CIPD_PATH,
                     gce_api.GCEM_CLIENT_CIPD_REVISION,
                     subdir=relative_cwd,
                 )
+                config_basename = shard.name + ".botanist.json"
+                config = "./" + config_basename
                 self.m.gce.create_botanist_config(
                     test_spec.gce_mediator.endpoint,
                     test_spec.gce_mediator.cloud_project,
                     test_spec.gce_mediator.machine_shape,
                     self.m.buildbucket.build.infra.swarming.parent_run_id,
-                    task_input_tree.root.join(relative_cwd, "gce.json"),
+                    build_results.build_dir.join(config_basename),
+                )
+                cleanup_upload_paths.append(
+                    build_results.build_dir.join(config_basename)
                 )
             cmd.extend(["-config", config])
 
@@ -443,14 +455,62 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         cmd.extend(flags)
 
-        task_inputs_digest = self._upload_build_artifacts(
-            task_input_tree,
-            relative_cwd,
-            build_results,
-            shard=shard,
-            test_bot_cpu=test_bot_cpu,
-            extra_tools=task_input_tools,
+        if shard:
+            for dep in shard.deps:
+                # Use abspath() to collapse ".." elements in the dep path.
+                dep_abspath = self.m.path.abs_to_path(
+                    self.m.path.abspath(build_results.build_dir.join(dep))
+                )
+                self.m.path.mock_add_paths(dep_abspath)
+                if not self.m.path.exists(dep_abspath):  # pragma: no cover
+                    raise self.m.step.StepFailure(
+                        f"Dependency for shard {shard.name} was not built: {dep}"
+                    )
+                upload_paths.append(dep_abspath)
+
+        env_prefixes = {}
+        if not shard.os or shard.os.lower() != "mac":
+            # Add ssh to $PATH.
+            env_prefixes["PATH"] = [
+                self.m.path.normpath(
+                    self.m.path.join(
+                        relative_cwd, self.m.path.dirname(register_tool("ssh"))
+                    )
+                )
+            ]
+
+        env_vars = self._test_task_env_vars(
+            buildbucket_build,
+            shard.device_type,
+            catapult_dashboard_master=test_spec.catapult_dashboard_master,
+            catapult_dashboard_bot=test_spec.catapult_dashboard_bot,
+            release_branch=build_results.checkout.release_branch,
+            release_version=build_results.checkout.release_version,
+            image_manifest=image_manifest,
+            llvm_symbolizer_path=(
+                # Relevant for automatic symbolization of things running on
+                # host. Only the x64 variation is available in the checkout and
+                # we have nothing that runs on an arm host that needs
+                # symbolizing.
+                register_tool("llvm-symbolizer")
+                if test_bot_cpu == "x64"
+                else ""
+            ),
+            # TODO(fxb/38517): s/bootserver_new/bootserver.
+            bootserver_path=register_tool("bootserver_new"),
         )
+
+        cas_input_root = self.m.cas_util.upload(
+            root_dir,
+            upload_paths=sorted(set(upload_paths + cleanup_upload_paths)),
+            step_name="upload task inputs to CAS",
+        )
+        # Clean up to avoid leaving temporary files in the build directory.
+        for path in cleanup_upload_paths:
+            self.m.file.remove(f"remove {self.m.path.basename(path)}", path)
+        # These variables are no longer usable now that the task inputs have
+        # been uploaded.
+        del upload_paths, cleanup_upload_paths, register_tool
 
         request = (
             self.m.swarming.task_request()
@@ -459,11 +519,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
         if service_account:
             request = request.with_service_account(service_account)
-        return request.with_slice(
-            0,
+        task_slice = (
             request[0]
             .with_command(cmd)
-            .with_cas_input_root(task_inputs_digest)
+            .with_cas_input_root(cas_input_root)
             .with_relative_cwd(relative_cwd)
             .with_dimensions(**dimensions)
             .with_expiration_secs(test_spec.swarming_expiration_timeout_secs)
@@ -473,33 +532,22 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             .with_execution_timeout_secs(shard_timeout_secs + 60)
             .with_outputs(outputs)
             .with_cipd_ensure_file(ensure_file)
-            .with_env_vars(
-                **self._test_task_env_vars(
-                    buildbucket_build,
-                    shard.device_type,
-                    build_results,
-                    catapult_dashboard_master=test_spec.catapult_dashboard_master,
-                    catapult_dashboard_bot=test_spec.catapult_dashboard_bot,
-                    release_branch=build_results.checkout.release_branch,
-                    release_version=build_results.checkout.release_version,
-                    image_manifest=image_manifest,
-                )
-            )
-            .with_env_prefixes(
-                PATH=[relative_cwd],
-            ),
+            .with_env_vars(**env_vars)
+            .with_env_prefixes(**env_prefixes)
         )
+        return request.with_slice(0, task_slice)
 
     def _test_task_env_vars(
         self,
         build,
         device_type,
-        build_results,
         image_manifest,
         catapult_dashboard_master,
         catapult_dashboard_bot,
         release_branch,
         release_version,
+        llvm_symbolizer_path,
+        bootserver_path,
     ):
         # Note that this will sometimes point to the wrong commit for tryjobs,
         # which re-resolve HEAD on the fly rather than respecting the input
@@ -509,7 +557,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         commit_ref = commit.ref
         del commit
 
-        llvm_symbolizer = self.m.path.basename(build_results.tool("llvm-symbolizer"))
         env_vars = dict(
             # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
             # with a temporary directory whose contents will be automatically
@@ -517,11 +564,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             FUCHSIA_TEST_OUTDIR="${ISOLATED_OUTDIR}",
             # Used by performance tests and OTA tests.
             BUILDBUCKET_ID=str(build.id) if build.id else None,
-            # Used for symbolization:
-            ASAN_SYMBOLIZER_PATH=llvm_symbolizer,
-            LSAN_SYMBOLIZER_PATH=llvm_symbolizer,
-            TSAN_OPTIONS="external_symbolizer_path=" + llvm_symbolizer,
-            UBSAN_SYMBOLIZER_PATH=llvm_symbolizer,
             # Used by performance and e2e tests.
             # TODO(fxbug.dev/50210): Don't fall back to time.time() once led
             # starts setting create_time again.
@@ -536,13 +578,19 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # Used by performance tests.
             RELEASE_VERSION=str(release_version) if release_version else None,
             # Used by the fuchsia-specific Swarming pre-task hook.
-            BOOTSERVER_PATH=(
-                "./" + self.m.path.basename(build_results.tool("bootserver_new"))
-            ),
+            BOOTSERVER_PATH="./" + bootserver_path,
             # Used by the fuchsia-specific Swarming pre-task hook.
             IMAGE_MANIFEST_PATH=image_manifest,
             SWARMING_BOT_FILE="${SWARMING_BOT_FILE}",
         )
+        if llvm_symbolizer_path:
+            # Used for symbolization.
+            env_vars.update(
+                ASAN_SYMBOLIZER_PATH=llvm_symbolizer_path,
+                LSAN_SYMBOLIZER_PATH=llvm_symbolizer_path,
+                TSAN_OPTIONS="external_symbolizer_path=" + llvm_symbolizer_path,
+                UBSAN_SYMBOLIZER_PATH=llvm_symbolizer_path,
+            )
         env_vars.update(
             self._get_catapult_dashboard_env_vars(
                 catapult_dashboard_master, catapult_dashboard_bot, commit_ref
@@ -591,77 +639,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 val = [val]
             formatted_tags[str(k)] = [str(i) for i in val]
         return formatted_tags
-
-    def _upload_build_artifacts(
-        self,
-        artifact_tree,
-        relative_cwd,
-        build_results,
-        shard,
-        test_bot_cpu,
-        extra_tools,
-    ):
-        """Populates a tree with build artifacts and uploads it.
-
-        Specifically, the following is linked into or created within the tree:
-          - The images in the build are linked in and manifest of them is created
-            in the root, if targeting a fuchsia device;
-          - The Linux/Mac tests in the shard and their runtime dependencies.
-
-        Args:
-            artifact_tree (api.cas_util.ArchiveTree): A tree into which
-                artifacts may be linked.
-            relative_cwd (str): The directory relative to the artifact tree root
-                from where the swarming task command will be run.
-            build_results (FuchsiaBuildResults): The result of a fuchsia build.
-            shard (api.testsharder.Shard or None): A test shard.
-            test_bot_cpu (str or None): The host cpu of the bot running the test
-                task.
-            extra_tools (list(str)): A list of extra tools to add to the tree.
-
-        Returns:
-            The CAS digest that may be used to reference and download the
-            artifacts.
-        """
-        if shard:
-            for dep in shard.deps:
-                # Prepare a link of a relative path within the build
-                # directory to the tree.
-                target = build_results.build_dir.join(dep)
-                self.m.path.mock_add_paths(target)
-                if not self.m.path.exists(target):  # pragma: no cover
-                    raise self.m.step.StepFailure(
-                        "Dependency for shard %s was not built: %s" % (shard.name, dep)
-                    )
-                artifact_tree.register_link(
-                    target=build_results.build_dir.join(dep),
-                    linkname=artifact_tree.root.join(relative_cwd, dep),
-                )
-
-        # TODO(fxb/38517): s/bootserver_new/bootserver.
-        tools = ["botanist", "bootserver_new"] + extra_tools
-        if not shard.os or shard.os.lower() != "mac":
-            tools.append("ssh")
-
-        for tool_name in tools:
-            tool = build_results.tool(tool_name, cpu=test_bot_cpu)
-            artifact_tree.register_link(
-                target=tool, linkname=artifact_tree.root.join(relative_cwd, tool_name)
-            )
-
-        artifact_tree.create_links(
-            "create tree of build artifacts",
-            # Some Fuchsia tests have dependencies that must be symlinks.
-            preserve_symlinks=True,
-        )
-        digest = self.m.cas_util.upload(
-            artifact_tree.root,
-            step_name="upload build artifacts",
-        )
-        # When using CAS, files are copied into the artifact_tree instead of
-        # linked, so remove the tree after uploading it to save disk space.
-        self.m.file.rmtree("remove build artifacts tree", artifact_tree.root)
-        return digest
 
     def _get_catapult_dashboard_env_vars(self, master_name, bot_name, commit_ref):
         if not master_name and not bot_name:

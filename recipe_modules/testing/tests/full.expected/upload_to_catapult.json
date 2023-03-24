@@ -102,39 +102,9 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/cas_tmp_1/out/not-default"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard Linux.ensure relative cwd",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"test0\"\n  }, \n  {\n    \"name\": \"test0\"\n  }, \n  {\n    \"name\": \"test0\"\n  }, \n  {\n    \"name\": \"test0\"\n  }, \n  {\n    \"name\": \"test0\"\n  }\n]",
-      "[CLEANUP]/cas_tmp_1/out/not-default/tests.json"
+      "[START_DIR]/out/not-default/Linux_tests.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -152,53 +122,24 @@
     "name": "shard Linux.write test manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests.json@[@@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test0\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test0\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test0\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test0\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test0\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@tests.json@]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python3",
-      "-u",
-      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
-      "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/cas_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/cas_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/cas_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/ssh\": [\"[CLEANUP]/cas_tmp_1/out/not-default/ssh\"]}"
-    ],
-    "env": {
-      "PRESERVE_SYMLINKS": "1"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "shard Linux.create tree of build artifacts",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_LOG_LINE@Linux_tests.json@[@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@    \"name\": \"test0\"@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@    \"name\": \"test0\"@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@    \"name\": \"test0\"@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@    \"name\": \"test0\"@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@    \"name\": \"test0\"@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@Linux_tests.json@]@@@",
+      "@@@STEP_LOG_END@Linux_tests.json@@@"
     ]
   },
   {
@@ -320,7 +261,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/cas_tmp_1\", \".\"]]",
+      "[[\"[START_DIR]\", \"out/not-default/Linux_tests.json\"], [\"[START_DIR]\", \"out/not-default/linux_x64/bootserver_new\"], [\"[START_DIR]\", \"out/not-default/linux_x64/botanist\"], [\"[START_DIR]\", \"out/not-default/linux_x64/llvm-symbolizer\"], [\"[START_DIR]\", \"out/not-default/linux_x64/ssh\"]]",
       "-log-level",
       "debug"
     ],
@@ -337,7 +278,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Linux.upload build artifacts",
+    "name": "shard Linux.upload task inputs to CAS",
     "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -351,8 +292,8 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "rmtree",
-      "[CLEANUP]/cas_tmp_1"
+      "remove",
+      "[START_DIR]/out/not-default/Linux_tests.json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -367,7 +308,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "shard Linux.remove build artifacts tree",
+    "name": "shard Linux.remove Linux_tests.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -518,7 +459,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"Linux\", \"priority\": \"200\", \"realm\": \"fuchsia:ci\", \"service_account\": \"default_service_account\", \"tags\": [\"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"role:tester\", \"task_name:Linux\", \"test_environment_name:linux-\", \"test_shard_hash:508012b0026c0f18b2fb40809a2f70bf38db66d5fa71f1d0ec4d05baae3e9d3a\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \"out/not-default\", \"version\": \"latest\"}]}, \"command\": [\"./luci-auth\", \"context\", \"-scopes\", \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\", \"--\", \"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"1800s\", \"-serial-log-dir\", \"../../serial_logs\", \"-syslog-dir\", \"../../syslogs\", \"-config\", \"/etc/botanist/config.json\", \"-out-dir\", \"out\", \"-snapshot-output\", \"snapshot.zip\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"cores\", \"value\": \"8\"}, {\"key\": \"gce\", \"value\": \"1\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"linux\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"TSAN_OPTIONS\", \"value\": \"external_symbolizer_path=llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [{\"key\": \"PATH\", \"value\": [\"out/not-default\"]}], \"execution_timeout_secs\": \"1860\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_logs\", \"syslogs\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"Linux\", \"priority\": \"200\", \"realm\": \"fuchsia:ci\", \"service_account\": \"default_service_account\", \"tags\": [\"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"role:tester\", \"task_name:Linux\", \"test_environment_name:linux-\", \"test_shard_hash:508012b0026c0f18b2fb40809a2f70bf38db66d5fa71f1d0ec4d05baae3e9d3a\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \"out/not-default\", \"version\": \"latest\"}]}, \"command\": [\"./luci-auth\", \"context\", \"-scopes\", \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\", \"--\", \"./linux_x64/botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"1800s\", \"-serial-log-dir\", \"../../serial_logs\", \"-syslog-dir\", \"../../syslogs\", \"-config\", \"/etc/botanist/config.json\", \"-out-dir\", \"out\", \"-snapshot-output\", \"snapshot.zip\", \"Linux_tests.json\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"cores\", \"value\": \"8\"}, {\"key\": \"gce\", \"value\": \"1\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"linux\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"linux_x64/llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./linux_x64/bootserver_new\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"linux_x64/llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"TSAN_OPTIONS\", \"value\": \"external_symbolizer_path=linux_x64/llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"linux_x64/llvm-symbolizer\"}], \"env_prefixes\": [{\"key\": \"PATH\", \"value\": [\"out/not-default/linux_x64\"]}], \"execution_timeout_secs\": \"1860\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_logs\", \"syslogs\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -595,7 +536,7 @@
       "@@@STEP_LOG_LINE@json.input@              \"-scopes\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/nest-account\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"--\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"./botanist\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"./linux_x64/botanist\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"-level\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"debug\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"run\", @@@",
@@ -613,7 +554,7 @@
       "@@@STEP_LOG_LINE@json.input@              \"out\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"-snapshot-output\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"snapshot.zip\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"tests.json\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"Linux_tests.json\"@@@",
       "@@@STEP_LOG_LINE@json.input@            ], @@@",
       "@@@STEP_LOG_LINE@json.input@            \"containment\": {@@@",
       "@@@STEP_LOG_LINE@json.input@              \"containment_type\": \"NONE\"@@@",
@@ -643,11 +584,11 @@
       "@@@STEP_LOG_LINE@json.input@            \"env\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"ASAN_SYMBOLIZER_PATH\", @@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"llvm-symbolizer\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"linux_x64/llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@json.input@              }, @@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"BOOTSERVER_PATH\", @@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"./bootserver_new\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"./linux_x64/bootserver_new\"@@@",
       "@@@STEP_LOG_LINE@json.input@              }, @@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"BUILDBUCKET_ID\", @@@",
@@ -675,7 +616,7 @@
       "@@@STEP_LOG_LINE@json.input@              }, @@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"LSAN_SYMBOLIZER_PATH\", @@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"llvm-symbolizer\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"linux_x64/llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@json.input@              }, @@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"SWARMING_BOT_FILE\", @@@",
@@ -683,18 +624,18 @@
       "@@@STEP_LOG_LINE@json.input@              }, @@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"TSAN_OPTIONS\", @@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"external_symbolizer_path=llvm-symbolizer\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"external_symbolizer_path=linux_x64/llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@json.input@              }, @@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"UBSAN_SYMBOLIZER_PATH\", @@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"llvm-symbolizer\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"linux_x64/llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@json.input@              }@@@",
       "@@@STEP_LOG_LINE@json.input@            ], @@@",
       "@@@STEP_LOG_LINE@json.input@            \"env_prefixes\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"PATH\", @@@",
       "@@@STEP_LOG_LINE@json.input@                \"value\": [@@@",
-      "@@@STEP_LOG_LINE@json.input@                  \"out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"out/not-default/linux_x64\"@@@",
       "@@@STEP_LOG_LINE@json.input@                ]@@@",
       "@@@STEP_LOG_LINE@json.input@              }@@@",
       "@@@STEP_LOG_LINE@json.input@            ], @@@",
