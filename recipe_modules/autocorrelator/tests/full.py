@@ -51,14 +51,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test(
-            "build_cancelled",
-            tryjob=True,
-            # Technically the build's status should be cancelled, not
-            # infra-failed, cancellations are mapped to infra failures during
-            # recipe testing.
-            status="INFRA_FAILURE",
-        )
+        api.buildbucket_util.test("build_cancelled", tryjob=True, status="CANCELED")
         + api.step_data("wrapped step", cancel=True)
         + api.runtime.global_shutdown_on_step("wrapped step")
     )
