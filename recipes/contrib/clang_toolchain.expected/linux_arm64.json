@@ -5631,6 +5631,7 @@
       "-DSTAGE2_FUCHSIA_SDK=[START_DIR]/sdk",
       "-DSTAGE2_LLVM_LIT_ARGS=--resultdb-output=r.j -v",
       "-DSTAGE2_LLVM_ENABLE_LTO=False",
+      "-DFUCHSIA_USE_MULTIPLE_DISTRIBUTIONS=ON",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia.cmake"
     ],
@@ -5705,7 +5706,7 @@
       "-C",
       "[START_DIR]/staging/llvm_build",
       "-j8",
-      "stage2-distribution"
+      "stage2-toolchain-distribution"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
@@ -6165,7 +6166,7 @@
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/staging/llvm_build",
-      "stage2-install-distribution"
+      "stage2-install-toolchain-distribution"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",

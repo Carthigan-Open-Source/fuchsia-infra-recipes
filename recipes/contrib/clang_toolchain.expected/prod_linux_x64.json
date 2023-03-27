@@ -6477,6 +6477,7 @@
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DSTAGE2_LLVM_RAEVICT_MODEL_PATH=none",
+      "-DFUCHSIA_USE_MULTIPLE_DISTRIBUTIONS=ON",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia.cmake"
     ],
@@ -6555,7 +6556,7 @@
       "-C",
       "[START_DIR]/staging/llvm_build",
       "-j80",
-      "stage2-distribution"
+      "stage2-toolchain-distribution"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
@@ -6963,7 +6964,7 @@
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
       "[START_DIR]/staging/llvm_build",
-      "stage2-install-distribution"
+      "stage2-install-toolchain-distribution"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",

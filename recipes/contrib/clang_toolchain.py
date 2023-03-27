@@ -1225,6 +1225,8 @@ def RunSteps(
                 ]
             )
 
+        options.append("-DFUCHSIA_USE_MULTIPLE_DISTRIBUTIONS=ON")
+
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")
         env = {
@@ -1261,7 +1263,7 @@ def RunSteps(
                         # This only applies to the first stage, second stage is invoked by
                         # CMake as a subprocess and will use Ninja's default.
                         f"-j{int(ninja_jobs)}",
-                        "{stage2_}distribution".format(**arguments),
+                        "{stage2_}toolchain-distribution".format(**arguments),
                     ],
                     build_dir=build_dir,
                 )
@@ -1287,7 +1289,7 @@ def RunSteps(
                 api.ninja(
                     "install",
                     [
-                        "{stage2_}install-distribution".format(**arguments),
+                        "{stage2_}install-toolchain-distribution".format(**arguments),
                     ],
                     build_dir=build_dir,
                 )
