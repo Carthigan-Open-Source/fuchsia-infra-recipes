@@ -113,16 +113,24 @@ def RunSteps(api, props):
             )
 
         with api.step.nest("pixman"):
-            build_pixman(api, cipd_dir, pkg_dir, target_platform, host_platform)
+            build_pixman(
+                api, cipd_dir, pkg_dir, target_platform, host_platform, props.prod
+            )
 
         with api.step.nest("libffi"):
-            build_libffi(api, cipd_dir, pkg_dir, target_platform, host_platform)
+            build_libffi(
+                api, cipd_dir, pkg_dir, target_platform, host_platform, props.prod
+            )
 
         with api.step.nest("gettext"):
-            build_gettext(api, cipd_dir, pkg_dir, target_platform, host_platform)
+            build_gettext(
+                api, cipd_dir, pkg_dir, target_platform, host_platform, props.prod
+            )
 
         with api.step.nest("glib"):
-            build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
+            build_glib(
+                api, cipd_dir, pkg_dir, target_platform, host_platform, props.prod
+            )
 
         with api.step.nest("qemu"):
             install_dir = build_qemu(
@@ -132,6 +140,7 @@ def RunSteps(api, props):
                 cipd_dir,
                 target_platform,
                 host_platform,
+                props.prod,
             )
 
     api.cas_util.upload(install_dir, output_property="isolated")
@@ -147,6 +156,7 @@ def RunSteps(api, props):
 
 
 def cmake_args(api, cipd_dir, platform):
+    # TODO(b/270963251): Enable optimizations for cmake.
     args = [
         f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
         f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
@@ -173,19 +183,23 @@ def platform_sysroot(api, platform):
     raise api.step.StepFailure("supported platform")  # pragma: no cover
 
 
-def environment(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=()):
+def environment(
+    api, cipd_dir, platform, host, optimize, cflags=(), cxxflags=(), ldflags=()
+):
     sysroot = [f"--sysroot={platform_sysroot(api, platform)}"]
     target = (
         [f"--target={platform.triple}"] if platform.platform != host.platform else []
     )
-    opt = ["-O3"]
-    # TODO: Enable LTO for Mac targets.
-    #
-    # On Mac this currently fails basic Make compile checks
-    #  configure: error: in `/opt/s/w/ir/x/w/make':
-    #  configure: error: C compiler cannot create executables
-    if platform.is_linux:
-        opt.extend(["-flto", "-fwhole-program-vtables"])
+    opt = []
+    if optimize:
+        opt = ["-O3"]
+        # TODO: Enable LTO for Mac targets.
+        #
+        # On Mac this currently fails basic Make compile checks
+        #  configure: error: in `/opt/s/w/ir/x/w/make':
+        #  configure: error: C compiler cannot create executables
+        if platform.is_linux:
+            opt.extend(["-flto", "-fwhole-program-vtables"])
     variables = {
         "CC": cipd_dir.join("bin", "clang"),
         "CXX": cipd_dir.join("bin", "clang++"),
@@ -209,13 +223,16 @@ def configure(
     src_dir,
     platform,
     host,
+    optimize,
     flags=(),
     cflags=(),
     cxxflags=(),
     ldflags=(),
     step_name="configure",
 ):
-    variables = environment(api, cipd_dir, platform, host, cflags, cxxflags, ldflags)
+    variables = environment(
+        api, cipd_dir, platform, host, optimize, cflags, cxxflags, ldflags
+    )
     if platform.platform != host.platform:
         flags.extend(
             [
@@ -234,7 +251,7 @@ def configure(
     )
 
 
-def build_pixman(api, cipd_dir, pkg_dir, platform, host):
+def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize):
     src_dir = cipd_dir.join("source", "pixman")
     build_dir = api.path["start_dir"].join("pixman")
     api.file.ensure_directory("pixman", build_dir)
@@ -246,6 +263,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
             src_dir,
             platform,
             host,
+            optimize,
             [
                 "--disable-dependency-tracking",
                 "--disable-gtk",
@@ -304,7 +322,7 @@ def build_sdl(api, cipd_dir, pkg_dir, platform):
         api.ninja("install", ["install"], build_dir=build_dir)
 
 
-def build_libffi(api, cipd_dir, pkg_dir, platform, host):
+def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize):
     src_dir = cipd_dir.join("source", "libffi")
     build_dir = api.path["start_dir"].join("libffi")
     api.file.ensure_directory("libffi", build_dir)
@@ -316,6 +334,7 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
             src_dir,
             platform,
             host,
+            optimize,
             [
                 "--disable-debug",
                 "--disable-dependency-tracking",
@@ -335,7 +354,7 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
         api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
 
 
-def build_gettext(api, cipd_dir, pkg_dir, platform, host):
+def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize):
     # Build gettext-{runtime,tools} separately, when cross-compiling we need to
     # always build `tools` for the host and the `runtime` for the target. This
     # is how the PACKAGING file recommends we split them.
@@ -354,6 +373,7 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host):
                 src_dir,
                 platform if package == "gettext-runtime" else host,
                 host,
+                optimize,
                 [
                     "--disable-curses",
                     "--disable-dependency-tracking",
@@ -381,7 +401,7 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host):
             api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
 
 
-def build_glib(api, cipd_dir, pkg_dir, platform, host):
+def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize):
     src_dir = cipd_dir.join("source", "glib")
     build_dir = api.path["start_dir"].join("glib")
     api.file.ensure_directory("glib", build_dir)
@@ -410,6 +430,7 @@ glib_cv_uscore=no
             src_dir,
             platform,
             host,
+            optimize,
             [
                 "--disable-dependency-tracking",
                 "--disable-silent-rules",
@@ -442,6 +463,7 @@ def build_qemu(
     cipd_dir,
     target_platform,
     host_platform,
+    optimize,
 ):
     """
     Build QEMU.
@@ -469,10 +491,12 @@ def build_qemu(
     # TODO: QEMU builds fails to find zlib headers without an explicit -I which
     # is a bug.
     includes = ["-I%s" % pkg_dir.join("include")]
-    opt = ["-O3"]
-    # TODO: Enable LTO for Mac targets.
-    if target_platform.is_linux:
-        opt.extend(["-flto", "-fwhole-program-vtables"])
+    opt = []
+    if optimize:
+        opt = ["-O3"]
+        # TODO: Enable LTO for Mac targets.
+        if target_platform.is_linux:
+            opt.extend(["-flto", "-fwhole-program-vtables"])
     extra_options = {
         "linux": [
             f"--build={host_platform.triple}",
@@ -669,11 +693,11 @@ exec %s %s "${args[@]}"
 def GenTests(api):
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
 
-    def properties(platform):
+    def properties(platform, prod=True):
         return api.properties(
             remote="https://fuchsia.googlesource.com/third_party/qemu",
             platform=platform,
-            prod=True,
+            prod=prod,
         )
 
     yield (
@@ -693,6 +717,6 @@ def GenTests(api):
     yield (
         api.test("linux-arm64")
         + api.platform.name("linux")
-        + properties("linux-arm64")
+        + properties("linux-arm64", prod=False)
         + api.step_data("read qemu version", api.file.read_text(version))
     )
