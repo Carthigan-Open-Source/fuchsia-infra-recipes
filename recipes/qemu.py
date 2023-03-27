@@ -30,10 +30,6 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-# Bump this number whenever changing this recipe in ways that affect the
-# package built without also changing any upstream revision pin.
-RECIPE_SALT = "1"
-
 
 def RunSteps(api, props):
     checkout_dir, revision = api.git_checkout(
@@ -148,9 +144,7 @@ def RunSteps(api, props):
         api.cipd_util.upload_package(
             f"fuchsia/third_party/qemu/{target_platform.platform}",
             install_dir,
-            search_tag={
-                "git_revision": f"{revision},{RECIPE_SALT}",
-            },
+            search_tag={"git_revision": revision},
             repository=props.remote,
         )
 

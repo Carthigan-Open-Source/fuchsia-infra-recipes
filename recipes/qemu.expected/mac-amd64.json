@@ -2840,7 +2840,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef,1\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/qemu/mac-amd64\"@@@"
     ]
@@ -2876,11 +2876,11 @@
       "search",
       "fuchsia/third_party/qemu/mac-amd64",
       "-tag",
-      "git_revision:deadbeef,1",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/qemu/mac-amd64 git_revision:deadbeef,1",
+    "name": "cipd.cipd search fuchsia/third_party/qemu/mac-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2897,7 +2897,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:deadbeef,1",
+      "git_revision:deadbeef",
       "-metadata",
       "bbid:0",
       "-metadata",
