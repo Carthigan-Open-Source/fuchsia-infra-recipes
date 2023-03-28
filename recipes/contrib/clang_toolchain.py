@@ -563,10 +563,8 @@ def RunSteps(
         ninja_jobs = api.platform.cpu_count
         remote_build_context = contextlib.nullcontext()
 
-    host_platform = api.platform_util.host
-    target_platform = api.platform_util.platform(
-        props.platform or host_platform.platform
-    )
+    host_platform = api.cipd_util.platform_name
+    target_platform = props.platform or host_platform
 
     use_breakpad = host_platform == "linux-amd64"
 
@@ -599,7 +597,7 @@ def RunSteps(
                 "integration",
                 "linux",
             )
-            if str(target_platform) not in [
+            if not target_platform in [
                 "linux-arm64",
                 "mac-arm64",
             ]:
@@ -665,6 +663,8 @@ def RunSteps(
     git_checkout.repo_url = props.repository
     git_checkout.revision = revision
 
+    target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
+    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
     cas_digest = ""
     clang_version = ""
     if api.platform.is_win:
@@ -676,19 +676,19 @@ def RunSteps(
     with api.macos_sdk(
         kind="ios"
     ), api.windows_sdk(), remote_build_context, api.context(env_prefixes=env_prefixes):
-        if api.platform.is_linux:
+        if api.platform.name == "linux":
             target_sysroot = host_sysroot = cipd_dir.join("linux")
-        elif api.platform.is_mac:
+        elif api.platform.name == "mac":
             # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
             target_sysroot = host_sysroot = api.macos_sdk.sysroot
-        elif api.platform.is_win:
+        elif api.platform.name == "win":
             target_sysroot = host_sysroot = api.windows_sdk.sdk_dir
         else:  # pragma: no cover
             assert False, "unsupported platform"
 
         arguments = {
-            "target_triple": target_platform.triple,
-            "host_triple": host_platform.triple,
+            "target_triple": target_triple,
+            "host_triple": host_triple,
             "target_sysroot": target_sysroot,
             "host_sysroot": host_sysroot,
             "linux_sysroot": cipd_dir.join("linux"),
@@ -826,9 +826,11 @@ def RunSteps(
                 ]
             )
         platform_options_target = platform_options.copy()
-        if host_platform.triple != target_platform.triple:
-            system_name = target_platform.os.replace("mac", "darwin").title()
-            system_processor = target_platform.arch.replace("amd64", "x86_64").replace(
+        if host_triple != target_triple:
+            # TODO(phosek): Switch to api.platform_util and avoid string split.
+            (os, arch) = target_platform.split("-")
+            system_name = os.replace("mac", "darwin").title()
+            system_processor = arch.replace("amd64", "x86_64").replace(
                 "arm64", "aarch64"
             )
             toolchain_file = api.path["start_dir"].join("ToolChain.cmake")
@@ -839,9 +841,9 @@ def RunSteps(
                     [
                         f"set(CMAKE_SYSTEM_NAME {system_name})",
                         f"set(CMAKE_SYSTEM_PROCESSOR {system_processor})",
-                        f"set(CMAKE_C_COMPILER_TARGET {target_platform.triple})",
-                        f"set(CMAKE_CXX_COMPILER_TARGET {target_platform.triple})",
-                        f"set(CMAKE_ASM_COMPILER_TARGET {target_platform.triple})",
+                        f"set(CMAKE_C_COMPILER_TARGET {target_triple})",
+                        f"set(CMAKE_CXX_COMPILER_TARGET {target_triple})",
+                        f"set(CMAKE_ASM_COMPILER_TARGET {target_triple})",
                         "",
                     ]
                 ),
@@ -857,7 +859,7 @@ def RunSteps(
                     + [
                         # TODO: once we upgrade to CMake 3.20, we can use
                         # CMAKE_{C,CXX,ASM}_COMPILER_TARGET.
-                        f"-DCMAKE_{lang}_FLAGS=--target={target_platform.triple}"
+                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                         for lang in ["C", "CXX", "ASM"]
                     ]
                     + [
@@ -866,7 +868,7 @@ def RunSteps(
                         "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     ]
                 ],
-                platform=target_platform,
+                platform=api.platform_util.platform(target_platform),
                 ninja_jobs=ninja_jobs,
             )
 
@@ -875,7 +877,7 @@ def RunSteps(
                 f"-DZLIB_LIBRARY={zlib_install_dir_target.join('lib', 'zlibstatic.lib' if api.platform.is_win else 'libz.a')}",
             ]
 
-            if host_platform.triple != target_platform.triple:
+            if host_triple != target_triple:
                 zlib_install_dir_host = api.zlib.build(
                     args=[
                         option.format(**arguments)
@@ -884,7 +886,7 @@ def RunSteps(
                         + [
                             # TODO: once we upgrade to CMake 3.20, we can use
                             # CMAKE_{C,CXX,ASM}_COMPILER_TARGET.
-                            f"-DCMAKE_{lang}_FLAGS=--target={host_platform.triple}"
+                            f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
                             for lang in ["C", "CXX", "ASM"]
                         ]
                         + [
@@ -893,7 +895,7 @@ def RunSteps(
                             "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                         ]
                     ],
-                    platform=host_platform,
+                    platform=api.platform_util.platform(host_platform),
                     ninja_jobs=ninja_jobs,
                 )
                 use_zlib_options_host = [
@@ -910,7 +912,7 @@ def RunSteps(
                     + [
                         # TODO: once we upgrade to CMake 3.20, we can use
                         # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                        f"-DCMAKE_{lang}_FLAGS=--target={target_platform.triple}"
+                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                         for lang in ["C", "CXX", "ASM"]
                     ]
                     + [
@@ -934,7 +936,7 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_platform.triple}"
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + use_zlib_options_target
@@ -949,7 +951,7 @@ def RunSteps(
                 manifest,
                 dir_suffix="_target",
             )
-            if host_platform.triple != target_platform.triple:
+            if host_triple != target_triple:
                 libxml2_install_dir_host = staging_dir.join("libxml2_install_host")
                 api.file.ensure_directory(
                     "create libxml2_install_dir for host", libxml2_install_dir_host
@@ -961,7 +963,7 @@ def RunSteps(
                     + [
                         # TODO: once we upgrade to CMake 3.20, we can use
                         # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                        f"-DCMAKE_{lang}_FLAGS=--target={host_platform.triple}"
+                        f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
                         for lang in ["C", "CXX", "ASM"]
                     ]
                     + use_zlib_options_host
@@ -988,7 +990,7 @@ def RunSteps(
                     + [
                         # TODO: once we upgrade to CMake 3.20, we can use
                         # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                        f"-DCMAKE_{lang}_FLAGS=--target={target_platform.triple}"
+                        f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                         for lang in ["C", "CXX", "ASM"]
                     ],
                     arguments,
@@ -1015,7 +1017,7 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_platform.triple}"
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + [f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}"]
@@ -1037,7 +1039,7 @@ def RunSteps(
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                    f"-DCMAKE_{lang}_FLAGS=--target={target_platform.triple}"
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
                     for lang in ["C", "CXX", "ASM"]
                 ]
                 + [
@@ -1097,14 +1099,14 @@ def RunSteps(
             ]
         )
 
-        if not api.platform.is_win and host_platform.triple == target_platform.triple:
+        if not api.platform.is_win and host_triple == target_triple:
             options.extend(
                 [
                     "-DLLVM_WINSYSROOT=%s" % win_sdk_dir,
                     "-DLLVM_VFSOVERLAY=%s" % win_sdk_dir.join("llvm-vfsoverlay.yaml"),
                 ]
             )
-        if api.platform.is_linux:
+        if api.platform.name == "linux":
             options.extend(
                 [
                     # Unprefixed flags are used by the first stage compiler.
@@ -1124,7 +1126,7 @@ def RunSteps(
                         ]
                     )
 
-        elif api.platform.is_mac:
+        elif api.platform.name == "mac":
             if props.do_2stage:
                 options.extend(
                     [
@@ -1150,7 +1152,7 @@ def RunSteps(
                     ]
                 )
 
-        if host_platform.triple != target_platform.triple:
+        if host_triple != target_triple:
             arguments.update(
                 {
                     "BOOTSTRAP_": "BOOTSTRAP_",
@@ -1208,7 +1210,7 @@ def RunSteps(
                 "-D{STAGE2_}LLVM_ENABLE_BACKTRACES=%s" % props.enable_backtraces
             )
 
-        if str(target_platform) not in [
+        if not target_platform in [
             "linux-arm64",
             "mac-arm64",
         ]:
@@ -1315,13 +1317,11 @@ def RunSteps(
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
             # TODO(leonardchan): run host runtime tests for mac.
-
-            runtime_triples = {
-                "x86_64-linux-gnu": "x86_64-unknown-linux-gnu",
-                "aarch64-linux-gnu": "aarch64-unknown-linux-gnu",
-            }
-            if host_platform.triple in runtime_triples and not props.do_2stage:
-                projects += [f"runtimes-{runtime_triples[host_platform.triple]}"]
+            if (
+                host_triple in ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+                and not props.do_2stage
+            ):
+                projects += ["runtimes-" + host_triple]
             if host_platform == target_platform:
                 with resultdb_context(api, build_dir):
                     api.ninja(
@@ -1349,8 +1349,8 @@ def RunSteps(
     if (
         cas_digest
         and not props.use_rbe
-        and str(target_platform)
-        not in [
+        and not target_platform
+        in [
             "linux-arm64",
             "mac-arm64",
             "windows-amd64",
@@ -1358,22 +1358,22 @@ def RunSteps(
     ):
         # Do a full integration build. This will use the just-built toolchain
         # to build all of Fuchsia to check whether there are any regressions.
-        if props.builders and str(target_platform) in props.builders:
+        if props.builders and target_platform in props.builders:
             api.toolchain.trigger_build(
                 "clang_toolchain",
                 props.repository,
                 revision,
                 cas_digest,
-                builders=props.builders[str(target_platform)],
+                builders=props.builders[target_platform],
                 fuchsia_ref="refs/heads/releases/canary",
             )
-        if props.tot_builders and str(target_platform) in props.tot_builders:
+        if props.tot_builders and target_platform in props.tot_builders:
             api.toolchain.trigger_build(
                 "clang_toolchain",
                 props.repository,
                 revision,
                 cas_digest,
-                builders=props.tot_builders[str(target_platform)],
+                builders=props.tot_builders[target_platform],
                 fuchsia_ref="refs/heads/main",
             )
 
