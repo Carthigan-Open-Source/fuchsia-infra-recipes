@@ -6,6 +6,16 @@ import re
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
+
+
+class HardlinkTree(SymlinkTree):
+    """A representation of a tree of hardlinked files.
+
+    This tree differs from the SymlinkTree in the resource passed to it.
+    See CIPDUtilApi.hardlink_tree for the public constructor.
+    """
+
 
 class CIPDUtilApi(recipe_api.RecipeApi):
     """Utilities for interacting with CIPD."""
@@ -292,3 +302,19 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 presentation.properties.update(search_tag)
 
             return cipd_pin.instance_id
+
+    # TODO(https://crbug.com/903435): This will become unnecessary if and when
+    # CIPD supports resolving symlinks that point outside the package root.
+    def hardlink_tree(self, root):
+        """Creates a HardlinkTree, given a root directory.
+
+        This is useful for constructing a self-contained tree of files that can
+        be uploaded to CIPD, copied from a tree of files that may contain
+        symlinks outside the tree root, which the cipd CLI doesn't support.
+
+        Args:
+            root (Path): root of a tree of hardlinks.
+        """
+        # Pass in the file module to include all necessary deps for SymlinkTree
+        # which HardlinkTree is a child of.
+        return HardlinkTree(root, self.m.file.m, self.resource("hardlink.py"))

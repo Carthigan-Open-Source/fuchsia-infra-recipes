@@ -1615,7 +1615,7 @@
     "cmd": [
       "python3",
       "-u",
-      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
+      "RECIPE_MODULE[fuchsia::cipd_util]/resources/hardlink.py",
       "--link-json",
       "{\"[CLEANUP]/build_tmp_1/local/foo/bar\": [\"[CLEANUP]/cipd_tmp_1/package/foobar\"]}"
     ],

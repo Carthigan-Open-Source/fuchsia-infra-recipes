@@ -695,7 +695,7 @@ def RunSteps(api, props):
     # Configure context of uploaded artifacts to get debug_symbol url.
     api.artifacts.gcs_bucket = props.artifact_gcs_bucket
     summary_files = {CLANG_TYPE: [], RUST_TYPE: []}
-    covargs_inputs_tree = api.cas_util.tree(api.path.mkdtemp("covargs_inputs"))
+    covargs_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("covargs_inputs"))
     for build in builds:
         builder = build.builder.builder
         version_type = CLANG_TYPE

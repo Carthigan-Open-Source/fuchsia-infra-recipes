@@ -244,9 +244,7 @@ def run_build_steps(
     cas_digests = {}
     if spec.build.assembly_artifacts_cipd_package:
         with api.step.nest("publish assembly artifacts") as presentation:
-            # TODO(fxbug.dev/87010): Use a generic hardlinking solution
-            # instead of relying on a CAS utility for CIPD-related logic.
-            tree = api.cas_util.hardlink_tree(api.path.mkdtemp("assembly-artifacts"))
+            tree = api.cipd_util.hardlink_tree(api.path.mkdtemp("assembly-artifacts"))
             # TODO(fxbug.dev/111162): Migrate to artifactory CIPD/CAS upload
             # manifests.
             for dest, source in build_results.cipd_assembly_artifacts.items():

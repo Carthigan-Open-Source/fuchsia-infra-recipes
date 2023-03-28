@@ -4,13 +4,14 @@
 
 DEPS = [
     "fuchsia/cas_util",
+    "recipe_engine/file",
     "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
     dir_path = api.path["cleanup"].join("dir-to-upload")
-    tree = api.cas_util.tree(dir_path)
+    tree = api.file.symlink_tree(dir_path)
     temp_dir = api.path.mkdtemp()
     tree.register_link(
         target=temp_dir.join("path", "to", "file"), linkname=tree.root.join("temp")
@@ -18,7 +19,7 @@ def RunSteps(api):
     tree.register_link(
         target=temp_dir.join("path/to/file"), linkname=tree.root.join("temp2")
     )
-    tree.create_links("create links", preserve_symlinks=True)
+    tree.create_links("create links")
     upload_paths = [
         tree.root,
         tree.root.join("my_file"),

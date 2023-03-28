@@ -267,7 +267,7 @@ class _TestOrchestrationInputs:
         downloaded and "deserialized" by `download()`.
         """
         root = self._api.path.mkdtemp("test_orchestration_inputs")
-        symlink_tree = self._api.cas_util.tree(root)
+        symlink_tree = self._api.file.symlink_tree(root)
 
         for path in self.generated_sources:
             symlink_tree.register_link(

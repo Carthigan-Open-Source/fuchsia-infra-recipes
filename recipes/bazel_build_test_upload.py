@@ -311,7 +311,7 @@ def cipd_upload_from_manifest(
     api, cipd_package, cipd_manifest, build_dir, repository, git_revision
 ):
     staging_dir = api.path.mkdtemp("cipd")
-    tree = api.cas_util.hardlink_tree(staging_dir)
+    tree = api.cipd_util.hardlink_tree(staging_dir)
 
     for f in cipd_manifest.files:
         # We should generally not be uploading artifacts from outside the build

@@ -1,10 +1,9 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Copyright 2018 The LUCI Authors. All rights reserved.
 # Use of this source code is governed under the Apache License, Version 2.0
 # that can be found in the LICENSE file.
 #
-# TODO(crbug.com/1216363): Delete this file and the associated .vpython file
-# once the bug is fixed.
+# TODO(crbug.com/903435): Delete this file once the bug is fixed.
 
 """Simple script for creating links for an arbitrary number of path pairs."""
 
@@ -42,17 +41,15 @@ def main(args):
             made_dirs.add(path)
             path = os.path.dirname(path)
 
-    preserve_symlinks = os.environ.get("PRESERVE_SYMLINKS") == "1"
-
     for target, linknames in list(links.items()):
         for linkname in linknames:
             make_parent_dirs(linkname)
-            # TODO(crbug.com/1216363): Use symlinks if support is added.
+            # TODO(crbug.com/903435): Use symlinks if support is added.
             # Otherwise, try to get os.link() to work. Currently os.link() gives
             # permission issues, so this script just copies the files instead of
             # hardlinking them.
             if os.path.isdir(target):
-                shutil.copytree(target, linkname, symlinks=preserve_symlinks)
+                shutil.copytree(target, linkname)
             else:
                 shutil.copy(target, linkname)
 

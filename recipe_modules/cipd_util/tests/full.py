@@ -36,6 +36,8 @@ def RunSteps(api):
     )
     api.cipd_util.get_platforms("get platforms", ensure_file=ensure_file)
 
+    api.cipd_util.hardlink_tree(source_dir)
+
 
 def GenTests(api):
     pkg = "fuchsia/foo/${platform}"

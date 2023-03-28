@@ -4060,7 +4060,7 @@
     "cmd": [
       "python3",
       "-u",
-      "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
+      "RECIPE_MODULE[fuchsia::cipd_util]/resources/hardlink.py",
       "--link-json",
       "{\"[START_DIR]/fuchsia/out/not-default/host_x64/tool\": [\"[CLEANUP]/assembly-artifacts_tmp_1/host_x64/tool\"], \"[START_DIR]/fuchsia/prebuilt/other-tool\": [\"[CLEANUP]/assembly-artifacts_tmp_1/prebuilt/other-tool\"]}"
     ],
