@@ -1223,8 +1223,6 @@ def RunSteps(
                 ]
             )
 
-        options.append("-DFUCHSIA_USE_MULTIPLE_DISTRIBUTIONS=ON")
-
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")
         env = {

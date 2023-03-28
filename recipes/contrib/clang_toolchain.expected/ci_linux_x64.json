@@ -6479,7 +6479,6 @@
       "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DLLVM_RAEVICT_MODEL_PATH=none",
-      "-DFUCHSIA_USE_MULTIPLE_DISTRIBUTIONS=ON",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake"
     ],
