@@ -45,6 +45,10 @@ def RunSteps(api, props):
     ):
         cargo_args = ["--verbose", "-p=rustc-demangle-capi", "--release"]
         api.step("cargo build", ["cargo", "build"] + cargo_args)
+        api.file.remove(
+            "remove .so",
+            rustc_demangle_src.join("target", "release", "librustc_demangle.so"),
+        )
 
     url = props.url or BREAKPAD_GIT
     ref = props.ref or "refs/heads/main"

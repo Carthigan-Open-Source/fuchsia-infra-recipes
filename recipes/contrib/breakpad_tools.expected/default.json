@@ -423,6 +423,28 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/target/release/librustc_demangle.so"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build rustc_demangle.remove .so",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "ls-remote",
       "--heads",

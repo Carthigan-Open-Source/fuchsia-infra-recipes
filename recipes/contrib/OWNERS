@@ -1,6 +1,7 @@
 # All globs should use ** to ensure they match resource and expectation file
 # directories as well as recipe and property files.
 per-file binutils.**          = file:/TOOLCHAIN_OWNERS
+per-file breakpad_tools.**    = frousseau@google.com,pankhurst@google.com
 per-file clang_ml_training.** = file:/TOOLCHAIN_OWNERS
 per-file clang_toolchain.**   = file:/TOOLCHAIN_OWNERS
 per-file clang_trigger.**     = file:/TOOLCHAIN_OWNERS
