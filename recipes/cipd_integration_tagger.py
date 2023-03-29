@@ -22,10 +22,11 @@ def RunSteps(api, props):
     # TODO(nmulcahey): Get the manifest structure without checkout out all of
     # Fuchsia. Jiri doesn't currently expose this as an explicit option, it
     # may be possible to do it by running int + import + using remote
-    # manifests.
+    # manifests. But at least the packages and run-hooks can be skipped.
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
+        fetch_packages=False,
     )
 
     with api.context(cwd=checkout.root_dir):
