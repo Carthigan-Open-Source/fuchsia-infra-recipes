@@ -7,9 +7,17 @@ syntax = "proto3";
 package recipes.fuchsia.cipd_json_roller;
 
 message InputProperties {
-  // Remote URL of recipe repository.
+  // Remote URL of the repository containing the manifests to roll.
   string remote = 1;
 
   // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
   bool dry_run = 2;
+
+  // Message to use for the commit created. Additional footers will be appended
+  // to the commit message by the recipe.
+  string commit_message = 3;
+
+  // Globs (relative to the checkout directory) matching JSON manifests that
+  // should be rolled.
+  repeated string manifest_globs = 4;
 }
