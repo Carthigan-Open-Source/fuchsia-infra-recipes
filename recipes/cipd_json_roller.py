@@ -60,12 +60,10 @@ def RunSteps(api, props):
             # if newer tags are added to the instance between attempts.
             tags = [t for t in target.tags if t.tag.startswith(tag_prefix)]
             oldest_tag = min(tags, key=lambda t: t.registered_ts)
-            api.ensure_tool.write_tool_metadata(
-                manifest_path,
-                metadata.path,
-                oldest_tag.tag,
-                do_not_autoroll=metadata.do_not_autoroll,
-            )
+
+            metadata.version = oldest_tag.tag
+            api.ensure_tool.write_tool_metadata(manifest_path, metadata)
+
             updated_packages.append(metadata.path)
 
     for cmd in props.postprocess_commands:
