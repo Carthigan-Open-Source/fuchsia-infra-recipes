@@ -14,10 +14,21 @@ message InputProperties {
   bool dry_run = 2;
 
   // Message to use for the commit created. Additional footers will be appended
-  // to the commit message by the recipe.
+  // to the commit message by the recipe. Required.
   string commit_message = 3;
 
   // Globs (relative to the checkout directory) matching JSON manifests that
   // should be rolled.
   repeated string manifest_globs = 4;
+
+  message Command {
+    // Path to the executable to run, relative to the checkout root.
+    string path = 1;
+    repeated string args = 2;
+  }
+
+  // Optional commands to run after the pins have been updated but before
+  // committing the changes. The commands can make changes to other files that
+  // will then be included in the commit.
+  repeated Command postprocess_commands = 5;
 }

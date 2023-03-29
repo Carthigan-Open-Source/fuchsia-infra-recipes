@@ -68,7 +68,15 @@ def RunSteps(api, props):
             )
             updated_packages.append(metadata.path)
 
+    for cmd in props.postprocess_commands:
+        api.step(
+            f"run {cmd.path}",
+            [checkout_root.join(cmd.path)] + list(cmd.args),
+        )
+
     commit_message = props.commit_message
+    assert commit_message, "commit_message property is required"
+
     if updated_packages:
         commit_message += "\n\n" + "\n".join(f"- {p}" for p in updated_packages) + "\n"
     change = api.auto_roller.attempt_roll(
@@ -87,9 +95,16 @@ def GenTests(api):
         api.buildbucket_util.test("successful_roll")
         + api.properties(
             remote="https://example.googlesource.com/foo",
+            commit_message="[roll] Update pinned packages",
             manifest_globs=[
                 "subdir1/**/manifest.json",
                 "subdir2/**/manifest.json",
+            ],
+            postprocess_commands=[
+                {
+                    "path": "scripts/foo.sh",
+                    "args": ["-a", "bar"],
+                }
             ],
         )
         + api.step_data(
