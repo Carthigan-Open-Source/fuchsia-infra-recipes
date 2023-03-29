@@ -608,7 +608,7 @@ def RunSteps(
                 )
             if use_breakpad:
                 pkgs.add_package(
-                    "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
+                    "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
                 )
             if api.platform.arch != "arm" and not api.platform.is_win:
                 use_ninjatrace = True
