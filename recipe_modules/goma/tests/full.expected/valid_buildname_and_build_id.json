@@ -1,14 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "setup goma"
-  },
-  {
-    "cmd": [],
-    "name": "setup goma.ensure goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure goma"
   },
   {
     "cmd": [
@@ -23,10 +16,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -40,9 +29,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "setup goma.ensure goma.ensure_installed",
+    "name": "ensure goma.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -55,6 +44,10 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "setup goma"
   },
   {
     "cmd": [],

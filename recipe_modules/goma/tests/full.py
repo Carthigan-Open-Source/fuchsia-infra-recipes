@@ -15,6 +15,8 @@ DEPS = [
 
 
 def RunSteps(api):
+    # Use goma_dir outside of the context.
+    api.goma.goma_dir
     with api.goma():
         # build something using goma.
         api.step("echo goma jobs", ["echo", str(api.goma.jobs)])

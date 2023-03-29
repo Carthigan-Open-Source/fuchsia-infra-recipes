@@ -57,7 +57,8 @@ class GomaApi(recipe_api.RecipeApi):
 
     @property
     def goma_dir(self):
-        assert self._goma_dir
+        if not self._goma_dir:
+            self._ensure()
         return self._goma_dir
 
     @property
