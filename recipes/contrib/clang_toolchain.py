@@ -607,12 +607,8 @@ def RunSteps(
                     "model",
                 )
             if use_breakpad:
-                # TODO(fxbug.dev/124417): temporarily switch to an older
-                # to address builder breakage.
                 pkgs.add_package(
-                    "fuchsia/tools/breakpad/${platform}",
-                    "CSEKJ1i6yUVo91FXPXjBeGKLfiRMEfWGkx-iw6DwpxsC",
-                    "breakpad",
+                    "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
                 )
             if api.platform.arch != "arm" and not api.platform.is_win:
                 use_ninjatrace = True
