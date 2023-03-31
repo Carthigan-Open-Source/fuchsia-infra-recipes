@@ -18,7 +18,11 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
     @property
     def _socat_tool(self):
         """Fetch and provision socat from CIPD."""
-        return self.m.ensure_tool("socat", self.resource("socat/tool_manifest.json"))
+        return self.m.ensure_tool(
+            "socat",
+            self.resource("socat/tool_manifest.json"),
+            executable_path="bin/socat",
+        )
 
     def env(self, socket_dir):
         """Constructs the set of environment variables used by buildproxywrap.

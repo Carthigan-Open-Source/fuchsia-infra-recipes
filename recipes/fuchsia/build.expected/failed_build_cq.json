@@ -2974,7 +2974,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/buildproxywrap/version%3Apinned-version/buildproxywrap",
       "-socat",
-      "[START_DIR]/cipd_tool/path/to/socat/version%3Apinned-version/socat",
+      "[START_DIR]/cipd_tool/path/to/socat/version%3Apinned-version/bin/socat",
       "-socket_dir",
       "[CLEANUP]/buildproxy_socket_dir_tmp_1",
       "-cfg",
