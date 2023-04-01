@@ -8,6 +8,7 @@ per-file clang_trigger.**     = file:/TOOLCHAIN_OWNERS
 per-file cmake.**             = file:/TOOLCHAIN_OWNERS
 per-file edk2.**              = joshuaseaton@google.com,mcgrathr@google.com
 per-file ffmpeg.**            = file:/TOOLCHAIN_OWNERS
+per-file firebase_docs.**     = computerdruid@google.com,tmandry@google.com
 per-file gcc_toolchain.**     = file:/TOOLCHAIN_OWNERS
 per-file gnu_build_tools.**   = file:/TOOLCHAIN_OWNERS
 per-file linux_sysroot.**     = file:/TOOLCHAIN_OWNERS
