@@ -102,6 +102,40 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
             )
 
 
+def cluster_targets(targets):
+    """Group targets by name.
+
+    Takes a list of entries and clusters them into lists of targets. If a target
+    exists for the default (Fuchsia) toolchain, it will be grouped with all
+    other entries for the same target with different toolchains. Other entries
+    are yielded as singleton clusters.
+    """
+    targets = list(targets)
+    targets.sort()
+
+    current_cluster = None
+
+    for (target, info) in targets:
+        if current_cluster is not None:
+            # pylint: disable=unpacking-non-sequence
+            cluster_name, cluster = current_cluster
+
+            label_without_toolchain = target.split("(")[0]
+            if label_without_toolchain == cluster_name:
+                cluster.append((target, info))
+                continue
+
+            # Release the current cluster before starting on another one.
+            yield cluster
+            current_cluster = None
+
+        current_cluster = (target, [(target, info)])
+
+    if current_cluster is not None:
+        _, cluster = current_cluster
+        yield cluster
+
+
 def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     """Generate rust output.
 
@@ -121,8 +155,19 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
         cargo_path = build_dir.join("cargo", hsh, "Cargo.toml")
         api.path.mock_add_paths(cargo_path)
 
+    clustered = cluster_targets(project["targets"].items())
     skipped = []
-    for target, info in sorted(project["targets"].items()):
+    for cluster in clustered:
+        # There should always be at least one element in each cluster.
+        assert cluster
+
+        # Pick the first element of each cluster since either it's the only
+        # element or it shouldn't have a toolchain label.
+        cluster.sort()
+        target, info = cluster.pop(0)
+        # All the other targets in the cluster are getting skipped.
+        skipped.extend(t for (t, _) in cluster)
+
         # Look for Rust targets only.
         if "crate_root" not in info:
             continue
@@ -268,7 +313,11 @@ def GenTests(api):
                         "type": "rust_library",
                         "crate_root": "src/lib.rs",
                     },
-                    "//src/target:lib(//build/toolchain:unknown_wasm32)": {
+                    "//src/target:lib(//build/toolchain:host_x64)": {
+                        "type": "rust_library",
+                        "crate_root": "src/lib.rs",
+                    },
+                    "//src/target:wasm_lib(//build/toolchain:unknown_wasm32)": {
                         "type": "rust_library",
                         "crate_root": "src/lib.rs",
                     },

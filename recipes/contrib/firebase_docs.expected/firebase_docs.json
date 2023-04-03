@@ -4251,11 +4251,15 @@
       "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\",@@@",
       "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\"@@@",
       "@@@STEP_LOG_LINE@project.json@    },@@@",
-      "@@@STEP_LOG_LINE@project.json@    \"//src/target:lib(//build/toolchain:unknown_wasm32)\": {@@@",
+      "@@@STEP_LOG_LINE@project.json@    \"//src/target:lib(//build/toolchain:host_x64)\": {@@@",
       "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\",@@@",
       "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\"@@@",
       "@@@STEP_LOG_LINE@project.json@    },@@@",
       "@@@STEP_LOG_LINE@project.json@    \"//src/target:missing_cargo\": {@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\",@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\"@@@",
+      "@@@STEP_LOG_LINE@project.json@    },@@@",
+      "@@@STEP_LOG_LINE@project.json@    \"//src/target:wasm_lib(//build/toolchain:unknown_wasm32)\": {@@@",
       "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\",@@@",
       "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\"@@@",
       "@@@STEP_LOG_LINE@project.json@    }@@@",
@@ -4343,6 +4347,7 @@
     "name": "rustdoc.move output to docs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@skipped@//src/target:lib(//build/toolchain:host_x64)@@@",
       "@@@STEP_LOG_LINE@skipped@//src/target:missing_cargo@@@",
       "@@@STEP_LOG_END@skipped@@@"
     ]
