@@ -352,8 +352,14 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     def _one_iteration(self, opts, state, dry_run, results):
         max_attempts = opts.max_attempts or 4
+
+        # Process hosts in a random order so if there's a problem with ACLs for one of
+        # them we won't starve the other hosts.
+        host_configs = list(opts.host_configs)
+        self.m.random.shuffle(host_configs)
+
         submitted_changes = []
-        for host_config in opts.host_configs:
+        for host_config in host_configs:
             gerrit_host = host_config.gerrit_host or "fuchsia-review.googlesource.com"
             auto_submit_label = host_config.auto_submit_label or "Fuchsia-Auto-Submit"
 
