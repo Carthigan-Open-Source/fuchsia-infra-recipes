@@ -94,6 +94,19 @@
     "name": "bundle_fetcher"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
+      "product-list",
+      "-build_ids",
+      "123,345",
+      "-bucket",
+      "bucket",
+      "-out_dir",
+      "[START_DIR]/out_dir"
+    ],
+    "name": "bundle_fetcher (2)"
+  },
+  {
     "name": "$result"
   }
 ]

@@ -188,7 +188,8 @@ def run_external_tests(
     bucket,
     sdk_gcs_prefix,
     gcs_archive_path,
-    product_bundles_path,
+    product_bundles_v1_path,
+    product_bundles_v2_path,
     package_overrides,
     sdk_override_configs,
     external_testing,
@@ -205,8 +206,11 @@ def run_external_tests(
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": gcs_archive_path,
         }
-        if product_bundles_path is not None:
-            gclient_variables["product_bundles_path"] = product_bundles_path
+        if product_bundles_v1_path is not None:
+            # Avoid changing existing gclient var name (i.e. omit "_v1").
+            gclient_variables["product_bundles_path"] = product_bundles_v1_path
+        if product_bundles_v2_path is not None:
+            gclient_variables["product_bundles_v2_path"] = product_bundles_v2_path
     else:
         # TODO(fxb/103903): Clean this up once we have figured out what we
         # want to do with the other LSC pipelines based on gclient.
@@ -374,11 +378,13 @@ def RunSteps(api, props):
                 timeout=datetime.timedelta(hours=1),
             )
 
-    sdk_gcs_prefix = f"development/{sdk_id}/sdk"
+    sdk_id_gcs_prefix = f"development/{sdk_id}"
+    sdk_gcs_prefix = f"{sdk_id_gcs_prefix}/sdk"
 
     package_overrides = {}
 
-    product_bundles_path = None
+    product_bundles_v1_path = None
+    product_bundles_v2_path = None
     if image_builds:
         with api.step.nest("collect image subbuilds"):
             image_builds = api.subbuild.collect(
@@ -409,18 +415,34 @@ def RunSteps(api, props):
             )
         )
         assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
-        bundle_dir = api.path.mkdtemp("bundle")
+        bundle_dir = api.path.mkdtemp("bundle_v1")
         api.bundle_fetcher.download(
             build_ids=[b.build_id for b in image_builds.values()],
             gcs_bucket=artifact_gcs_buckets[0],
             out_dir=bundle_dir,
         )
-        product_bundles_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
+        product_bundles_v1_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
         api.gsutil.upload(
             bucket=props.gcs_bucket,
             src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
-            dst=product_bundles_path,
-            name=f"upload {PRODUCT_BUNDLES_JSON}",
+            dst=product_bundles_v1_path,
+            name=f"upload {PRODUCT_BUNDLES_JSON} v1",
+            # Publicly available.
+            unauthenticated_url=True,
+        )
+
+        bundle_dir = api.path.mkdtemp("bundle_v2")
+        api.bundle_fetcher.product_list(
+            build_ids=[b.build_id for b in image_builds.values()],
+            gcs_bucket=artifact_gcs_buckets[0],
+            out_dir=bundle_dir,
+        )
+        product_bundles_v2_path = f"{sdk_id_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
+        api.gsutil.upload(
+            bucket=props.gcs_bucket,
+            src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
+            dst=product_bundles_v2_path,
+            name=f"upload {PRODUCT_BUNDLES_JSON} v2",
             # Publicly available.
             unauthenticated_url=True,
         )
@@ -539,7 +561,8 @@ def RunSteps(api, props):
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
                 gcs_archive_path=gcs_archive_path,
-                product_bundles_path=product_bundles_path,
+                product_bundles_v1_path=product_bundles_v1_path,
+                product_bundles_v2_path=product_bundles_v2_path,
                 package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
