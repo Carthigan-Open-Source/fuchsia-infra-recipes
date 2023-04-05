@@ -3036,7 +3036,6 @@
       "git",
       "fetch",
       "--prune",
-      "--tags",
       "--jobs",
       "4",
       "origin"
@@ -3193,11 +3192,9 @@
     "cmd": [
       "git",
       "fetch",
-      "--tags",
       "--jobs",
       "4",
-      "origin",
-      "refs/tags/v1.5.2"
+      "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
@@ -3233,7 +3230,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "e47e674cd09583ff0503f0f6defd6d23d8b718d3"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {

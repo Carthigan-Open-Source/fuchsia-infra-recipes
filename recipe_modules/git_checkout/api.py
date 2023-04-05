@@ -117,6 +117,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         depth=None,
         filters=None,
         use_packfiles=True,
+        tags=True,
         **kwargs,
     ):
         """Clone a repo and return the checked out directory and revision.
@@ -197,7 +198,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         self.m.git.fetch(
                             repository=remote or "origin",
                             prune=True,
-                            tags=True,
+                            tags=tags,
                             depth=depth,
                             filters=filters,
                             **kwargs,
@@ -231,7 +232,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             self.m.git.fetch(
                 repository=remote or "origin",
                 refspec=fetch_ref,
-                tags=True,
+                tags=tags,
                 recurse_submodules=recursive or None,
                 depth=depth,
                 filters=filters,

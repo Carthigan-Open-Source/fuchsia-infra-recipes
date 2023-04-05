@@ -57,6 +57,7 @@ class ZstdApi(recipe_api.RecipeApi):
         """Checkout zstd."""
         checkout_dir, _ = self.m.git_checkout(
             "https://fuchsia.googlesource.com/third_party/zstd",
-            revision="refs/tags/v1.5.2",
+            revision="e47e674cd09583ff0503f0f6defd6d23d8b718d3",
+            tags=False,
         )
         return checkout_dir
