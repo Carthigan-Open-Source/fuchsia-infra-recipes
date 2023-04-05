@@ -240,7 +240,7 @@ def GenTests(api):
     )
     package_test_data = [
         {
-            "name": "flutter/dependent",
+            "name": "flutter/dependent/${platform}",
             "path": "path/flutter/dependent",
             "version": "git_revision:dependent_revision_jkl",
             "manifest": "manifest1",
@@ -348,7 +348,10 @@ def GenTests(api):
         )
         + properties(package="flutter/dependent")
         + flutter_dependent_match_test_data_no_platform
-        + api.step_data("jiri package", api.jiri.package(package_test_data))
+        + api.step_data(
+            "jiri package",
+            api.jiri.package([{**package_test_data[0], "name": "flutter/dependent"}]),
+        )
         + api.step_data(
             "jiri resolve", stdout=api.jiri.example_resolve_data("flutter/dependent")
         )

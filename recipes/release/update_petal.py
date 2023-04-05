@@ -158,8 +158,6 @@ def RunSteps(api, props):
     else:
         with api.step.nest("update packages"), api.context(cwd=integration_root):
             package_info = api.jiri.package(packages=list(props.packages)).json.output
-            # Ensure we have found every package.
-            found_package_names = set()
             found_packages = []
             for package in package_info:
                 # Only record latest or non-latest packages depending on
@@ -172,17 +170,7 @@ def RunSteps(api, props):
                 if (props.latest_packages and is_latest_manifest) or (
                     not props.latest_packages and not is_latest_manifest
                 ):
-                    found_package_names.add(package["name"])
                     found_packages.append(package)
-            for package_name in props.packages:
-                if package_name not in found_package_names:
-                    api.step.empty(
-                        "invalid package input",
-                        step_text=(
-                            f"package {package_name} does not exist in branch {props.target_branch}"
-                        ),
-                        status=api.step.FAILURE,
-                    )
             for package in found_packages:
                 api.jiri.edit_manifest(
                     manifest=package["manifest"],
@@ -205,7 +193,8 @@ def RunSteps(api, props):
         commit_message = COMMIT_MESSAGE.format(
             prefix=api.release._COMMIT_MESSAGE_PREFIX,
             project_or_packages=(
-                props.target_project or ", ".join(sorted(found_package_names))
+                props.target_project
+                or ", ".join(sorted(p["name"] for p in found_packages))
             ),
             revision_or_version=props.revision or props.version,
             bug=props.bug,
@@ -416,22 +405,6 @@ def GenTests(api):
         + version_does_not_exist
         + project_info
         + modified_files
-    )
-    yield (
-        api.test("invalid_package_input", status="FAILURE")
-        + api.properties(
-            packages=["invalid/package"],
-            version=default_version,
-            lockfiles=default_lockfiles,
-            bug=default_bug,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
-        + branch_version
-        + version_does_not_exist
-        + package_info
     )
     yield (
         api.test("update_packages")

@@ -176,7 +176,17 @@ class JiriApi(recipe_api.RecipeApi):
                 for p in packages
             ]
 
-        return self._run(*cmd, step_test_data=lambda: self.test_api.package(test_data))
+        step = self._run(*cmd, step_test_data=lambda: self.test_api.package(test_data))
+
+        # Jiri will silently not return any packages that don't exist in the
+        # checkout. Turn this into a loud failure.
+        missing = set(packages) - {p["name"] for p in step.json.output}
+        if missing:
+            step.presentation.step_text = f"some packages were not found: {missing}"
+            step.presentation.status = self.m.step.INFRA_FAILURE
+            self.m.step.raise_on_failure(step)
+
+        return step
 
     def reset(self):
         """Checkout JIRI_HEAD in all repos."""

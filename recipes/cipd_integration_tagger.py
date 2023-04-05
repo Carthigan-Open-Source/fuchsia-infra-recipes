@@ -66,7 +66,7 @@ def GenTests(api):
     ]
 
     properties = {
-        "packages": ["ref-set", "ref-unset"],
+        "packages": ["ref-set/${platform}", "ref-unset/${platform}"],
         "remote": "https://fuchsia.googlesource.com/integration",
         "manifest": "flower",
     }

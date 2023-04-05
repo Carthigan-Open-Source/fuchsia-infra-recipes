@@ -367,7 +367,7 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"manifest1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"flutter/dependent\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"flutter/dependent/${platform}\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/flutter/dependent\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:dependent_revision_jkl\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",

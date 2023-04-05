@@ -230,3 +230,7 @@ def GenTests(api):
             "jiri resolve", stdout=api.jiri.example_resolve_data("public/package")
         )
     )
+    yield (
+        api.test("missing_packages", status="INFRA_FAILURE")
+        + api.step_data("jiri package", api.jiri.package([]))
+    )

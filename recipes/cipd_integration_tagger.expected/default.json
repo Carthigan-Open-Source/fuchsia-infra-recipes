@@ -324,8 +324,8 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "ref-set",
-      "ref-unset"
+      "ref-set/${platform}",
+      "ref-unset/${platform}"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "jiri package",
