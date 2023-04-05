@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/gcs-util/${platform}",
-  "version": "git_revision:a8de9efb90c0c1e88ad04eb6fa5de3a7c94a77d2"
+  "version": "git_revision:41cbbe5ab2dc74066f70bae5bf0f0207d3b851a3"
 }
