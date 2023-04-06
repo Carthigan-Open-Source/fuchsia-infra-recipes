@@ -982,14 +982,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "checkout.resolve release branch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@release_branch@\"releases/foo\"@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "check-clean",

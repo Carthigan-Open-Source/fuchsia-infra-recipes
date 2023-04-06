@@ -382,9 +382,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             release_version = release_branch = None
             if is_release_version:
                 release_version = self._get_release_version(path)
-            # TODO(fxbug.dev/124946): release_branch is also needed for tryjobs on
-            # release branches so that they can continue using legacy workflows.
-            if is_release_version or self.m.buildbucket_util.is_tryjob:
                 release_branch = self._get_release_branch()
 
         checkout_result = self.CheckoutResults(
