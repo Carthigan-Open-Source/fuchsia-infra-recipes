@@ -131,7 +131,11 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "global_integration_tryjob", tryjob=True, repo="integration"
+            "global_integration_tryjob",
+            tryjob=True,
+            repo="integration",
+            revision="a491082dc1b632bbcd60ba3618d20b503c2de738",
+            git_ref="refs/heads/releases/foo",
         )
         + api.checkout.source_info(source_info)
     )

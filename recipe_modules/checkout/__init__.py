@@ -5,6 +5,7 @@
 from PB.recipe_modules.fuchsia.checkout.properties import InputProperties
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cache",
     "fuchsia/cas_util",
     "fuchsia/gerrit",
