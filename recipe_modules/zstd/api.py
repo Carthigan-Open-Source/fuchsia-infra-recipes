@@ -57,7 +57,10 @@ class ZstdApi(recipe_api.RecipeApi):
         """Checkout zstd."""
         checkout_dir, _ = self.m.git_checkout(
             "https://fuchsia.googlesource.com/third_party/zstd",
-            revision="e47e674cd09583ff0503f0f6defd6d23d8b718d3",
+            # It's a good idea to keep this matching the revision used in
+            # integration/fuchsia/third_party/flower, which tends to track the
+            # latest stable version.
+            revision="63779c798237346c2b245c546c40b72a5a5913fe",
             tags=False,
         )
         return checkout_dir
