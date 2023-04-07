@@ -53,4 +53,7 @@ message InputProperties {
 
   // Mapping from platform name to list of builders to trigger that build tip of tree Fuchsia.
   map<string, google.protobuf.ListValue> tot_builders = 13;
+
+  // List of revisions to revert before building Clang.
+  repeated string reverts = 14;
 }

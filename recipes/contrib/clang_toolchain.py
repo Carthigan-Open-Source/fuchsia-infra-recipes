@@ -659,6 +659,10 @@ def RunSteps(
     git_checkout.repo_url = props.repository
     git_checkout.revision = revision
 
+    with api.context(cwd=llvm_dir):
+        for revert in props.reverts:
+            api.git.revert(revert)
+
     target_triple = api.toolchain.PLATFORM_TO_TRIPLE[target_platform]
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
     cas_digest = ""
@@ -1398,6 +1402,7 @@ def GenTests(api):
                 enable_backtraces=True,
                 builders=builders,
                 tot_builders=tot_builders,
+                reverts=["b" * 40],
             )
         )
 

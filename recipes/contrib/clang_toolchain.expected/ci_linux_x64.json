@@ -879,6 +879,28 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "revert",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    "cwd": "[START_DIR]/llvm-llvm-project",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git revert",
+    "timeout": 60.0
+  },
+  {
     "cmd": [],
     "name": "setup goma"
   },
