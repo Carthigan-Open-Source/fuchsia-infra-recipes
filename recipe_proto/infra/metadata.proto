@@ -4,6 +4,8 @@
 
 syntax = "proto3";
 
+package infra.metadata; // `from PB.infra.metadata import Metadata`
+
 // This proto is located at
 // https://github.com/googleapis/googleapis/blob/master/google/type/date.proto
 import "google/type/date.proto";
