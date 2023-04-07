@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/git_checkout",
-    "fuchsia/release",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -28,13 +27,9 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    commit_ref = api.buildbucket.build.input.gitiles_commit.ref
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
-        is_release_version=(
-            bool(commit_ref) and commit_ref.startswith("refs/heads/releases/")
-        ),
     )
 
     build_results = api.build.with_options(
@@ -54,7 +49,7 @@ def RunSteps(api, props):
                 build_results.build_dir,
                 doc_params,
                 reference_docs_dir,
-                checkout.release_branch or "main",
+                api.buildbucket.build.input.gitiles_commit.ref,
             )
 
     with api.context(cwd=reference_docs_dir):
@@ -67,18 +62,18 @@ def RunSteps(api, props):
 def gen_doc(api, build_dir, doc_params, reference_docs_dir, branch_name):
     """Copy output reference documentation to reference docs repo.
 
-    This is the generic function to copy output reference documentation
-    to reference docs repo. Reference documentation is generated from tools/docsgen
-    and may or may not be archived. This function decompresses the output if needed
-    and attempts to check in any differences via git. Reference doc also takes into
-    account the release branch of the generated doc by placing the docs
-    into the appropriate branch folder.
+    This is the generic function to copy output reference documentation to
+    reference docs repo. Reference documentation is generated from tools/docsgen
+    and may or may not be archived. This function decompresses the output if
+    needed and attempts to check in any differences via git. Reference doc also
+    takes into account the branch of the generated doc by placing the docs into
+    the appropriate branch folder.
 
     Args:
         build_dir (Path): Path to build directory from build_with_options step.
         doc_params (dict): Dictionary of relevant paths for reference doc.
         reference_docs_dir (Path): Path to reference docs root directory.
-        branch_name (str): Name of corresponding release branch or main
+        branch_name (str): Name of branch.
     """
     doc_name = doc_params["name"]
     out_dir = api.path.mkdtemp(doc_name)
@@ -167,18 +162,6 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("main")
         + properties()
-        + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
-        + api.step_data("driversdoc.git diff", retcode=1)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "release_branch", repo="fuchsia", git_ref="refs/heads/releases/f5"
-        )
-        + properties()
-        + api.release.ref_to_release_version(
-            "releases/5.20210102.3.1", nesting="checkout.resolve release version"
-        )
         + api.step_data("read generated_docs.json", api.file.read_json(json_contents))
         + api.step_data("driversdoc.git diff", retcode=1)
     )

@@ -115,7 +115,7 @@ def cluster_targets(targets):
 
     current_cluster = None
 
-    for (target, info) in targets:
+    for target, info in targets:
         if current_cluster is not None:
             # pylint: disable=unpacking-non-sequence
             cluster_name, cluster = current_cluster
