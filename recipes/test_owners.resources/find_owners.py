@@ -32,6 +32,14 @@ BUG_COMPONENT_REGEX = re.compile(
     r"^# ?(component): *(?P<components>.+)$", flags=re.IGNORECASE
 )
 
+# METADATA.textproto lines that match this regex indicate Monorail bug components.
+# Note that this definition is too tight: a textproto can split the component and it's definition
+# across multiple lines.
+METADATA_COMPONENT_REGEX = re.compile(
+    r".*component:\s*\"(?P<components>[^\"]+)\".*",
+    flags=re.MULTILINE | re.DOTALL | re.IGNORECASE,
+)
+
 
 def main():
     args = sys.argv[1:]
@@ -90,6 +98,15 @@ def find_test_owners(checkout_dir, gn_label):
     bug_components = []
     next_dir_to_check = os.path.join(checkout_dir, *rel_test_dir.split("/"))
     while True:
+        # If no component is defined, look for the component in the METADATA.textproto.
+        # Only one component is allowed in metadata files.
+        # If no component is found, fall back to OWNERS later.
+        if not bug_components:
+            metadata_file = os.path.join(next_dir_to_check, "METADATA.textproto")
+            new_bug_component = load_metadata(metadata_file)
+            if new_bug_component:
+                bug_components = [new_bug_component]
+
         owners_file = os.path.join(next_dir_to_check, "OWNERS")
         next_dir_to_check = os.path.dirname(next_dir_to_check)
         if not os.path.exists(owners_file):
@@ -158,6 +175,19 @@ def load_owners(owners_file):
     return owners, bug_components
 
 
+def load_metadata(metadata_file):
+    """Given a METADATA.textproto file, return the list of bug components."""
+    if not os.path.exists(metadata_file):
+        return ""
+
+    with open(metadata_file) as f:  # pylint: disable=unspecified-encoding
+        line = f.read().strip()
+        component_match = METADATA_COMPONENT_REGEX.match(line)
+        if component_match:
+            return component_match.group("components").strip()
+    return ""
+
+
 # Run tests with recipes/test_owners.resources/run_resource_tests.sh
 class TestLoadOwners(unittest.TestCase):
     def setUp(self):
@@ -216,6 +246,24 @@ class TestLoadOwners(unittest.TestCase):
         owners, bug_components = load_owners(path)
         self.assertEqual(owners, ["bar@example.com"])
         self.assertEqual(bug_components, [])
+
+    def test_metadata_file(self):
+        path = os.path.join(self.tempdir.name, "METADATA.textproto")
+        self._write_file(
+            path,
+            # Intentionally use wacky whitespace.
+            [
+                """
+                trackers: {
+                    monorail: {
+                        project: "fuchsia"
+                        component: 
+        "Tools>ffx"
+"""
+            ],
+        )
+        bug_component = load_metadata(path)
+        self.assertEqual(bug_component, "Tools>ffx")
 
     def tearDown(self):
         self.tempdir.cleanup()
