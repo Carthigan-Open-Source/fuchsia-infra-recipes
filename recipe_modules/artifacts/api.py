@@ -86,7 +86,27 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """Returns the URL (str) of the assembly manifest from the GCS build artifacts."""
         return f"{self._base_url()}/{self.build_path()}/assembly_manifests/fuchsia.json"
 
-    def upload_from_manifest(
+    def verify_blobs(self, step_name, upload_manifest_json_input):
+        """Verify blobs per the input upload manifest.
+
+        Args:
+            step_name (str): Name of the step.
+            upload_manifest_json_input (Path): Path of upload manifest as JSON.
+
+        Raises:
+            StepFailure: One or more blobs is not valid.
+        """
+        cmd = [
+            self._gcs_util_tool,
+            "verify-blobs",
+            "-blobfs-compression-path",
+            self._blobfs_compression_tool,
+            "-manifest-path",
+            upload_manifest_json_input,
+        ]
+        return self.m.step(step_name, cmd)
+
+    def upload(
         self,
         step_name,
         upload_manifest_json_input,
@@ -161,5 +181,13 @@ class ArtifactsApi(recipe_api.RecipeApi):
         )
 
     @property
+    def _blobfs_compression_tool(self):
+        return self.m.ensure_tool(
+            "blobfs-compression", self.resource("blobfs_compression/tool_manifest.json")
+        )
+
+    @property
     def _gcs_util_tool(self):
-        return self.m.ensure_tool("gcs-util", self.resource("tool_manifest.json"))
+        return self.m.ensure_tool(
+            "gcs-util", self.resource("gcs_util/tool_manifest.json")
+        )

@@ -201,7 +201,7 @@ def RunSteps(api, props):
         # TODO(fxbug.dev/112403): There should probably only be one GCS manifest
         # allowed.
         for gcs_manifest in gcs_manifests:
-            api.artifacts.upload_from_manifest(
+            api.artifacts.upload(
                 "upload from manifest",
                 api.json.input(gcs_manifest),
                 sign_artifacts=props.sign_artifacts,

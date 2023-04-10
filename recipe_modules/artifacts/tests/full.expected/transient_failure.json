@@ -2160,7 +2160,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::artifacts]/resources/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::artifacts]/resources/gcs_util/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -2230,6 +2230,98 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure blobfs-compression"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::artifacts]/resources/blobfs_compression/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure blobfs-compression.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/blobfs-compression\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure blobfs-compression.install path/to/blobfs-compression",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/blobfs-compression/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "ensure blobfs-compression.install path/to/blobfs-compression.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/path/to/blobfs-compression/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/blobfs-compression version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure blobfs-compression.install path/to/blobfs-compression.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/blobfs-compression\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version/gcs-util",
+      "verify-blobs",
+      "-blobfs-compression-path",
+      "[START_DIR]/cipd_tool/path/to/blobfs-compression/version%3Apinned-version/blobfs-compression",
+      "-manifest-path",
+      "[{\"destination\": \"a.txt\", \"source\": \"a.txt\"}, {\"destination\": \"blobs/1/blob\", \"source\": \"blob\"}]"
+    ],
+    "name": "verify blobs"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/gcs-util/version%3Apinned-version/gcs-util",
       "up",
@@ -2238,11 +2330,11 @@
       "-namespace",
       "builds/0",
       "-manifest-path",
-      "[{\"destination\": \"a.txt\", \"source\": \"a.txt\"}]",
+      "[{\"destination\": \"a.txt\", \"source\": \"a.txt\"}, {\"destination\": \"blobs/1/blob\", \"source\": \"blob\"}]",
       "-pkey",
       "/etc/release_keys/release_key.pem"
     ],
-    "name": "upload artifacts from manifest",
+    "name": "upload artifacts",
     "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/0@@@",
@@ -2252,7 +2344,7 @@
   },
   {
     "failure": {
-      "humanReason": "Transient GCS error during artifact upload. See 'upload artifacts from manifest' stdout for details."
+      "humanReason": "Transient GCS error during artifact upload. See 'upload artifacts' stdout for details."
     },
     "name": "$result"
   }

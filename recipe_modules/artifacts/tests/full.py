@@ -29,11 +29,21 @@ def RunSteps(api):
         fint_params_path="fint_params/builder.textproto",
     )
 
+    upload_manifest = api.json.input(
+        [
+            {"source": "a.txt", "destination": "a.txt"},
+            {"source": "blob", "destination": "blobs/1/blob"},
+        ]
+    )
+    api.artifacts.verify_blobs(
+        "verify blobs",
+        upload_manifest,
+    )
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
     api.artifacts.namespace = api.buildbucket_util.id
-    api.artifacts.upload_from_manifest(
-        "upload artifacts from manifest",
-        api.json.input([{"source": "a.txt", "destination": "a.txt"}]),
+    api.artifacts.upload(
+        "upload artifacts",
+        upload_manifest,
         sign_artifacts=True,
         timeout_secs=UPLOAD_TIMEOUT,
     )
@@ -54,22 +64,18 @@ def GenTests(api):
     yield api.test("basic") + api.buildbucket.try_build()
     yield (
         api.test("transient_failure", status="INFRA_FAILURE")
-        + api.step_data(
-            "upload artifacts from manifest", retcode=TRANSIENT_ERROR_RETCODE
-        )
+        + api.step_data("upload artifacts", retcode=TRANSIENT_ERROR_RETCODE)
     )
     yield (
         api.test("non_transient_failure", status="FAILURE")
-        + api.step_data("upload artifacts from manifest", retcode=1)
+        + api.step_data("upload artifacts", retcode=1)
     )
     yield (
         api.test("build_cancelled", status="INFRA_FAILURE")
-        + api.step_data("upload artifacts from manifest", cancel=True)
-        + api.post_process(StepCanceled, "upload artifacts from manifest")
+        + api.step_data("upload artifacts", cancel=True)
+        + api.post_process(StepCanceled, "upload artifacts")
     )
     yield (
         api.test("timeout", status="INFRA_FAILURE")
-        + api.step_data(
-            "upload artifacts from manifest", times_out_after=UPLOAD_TIMEOUT + 1
-        )
+        + api.step_data("upload artifacts", times_out_after=UPLOAD_TIMEOUT + 1)
     )

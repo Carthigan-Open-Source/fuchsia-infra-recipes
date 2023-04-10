@@ -4157,7 +4157,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "RECIPE_MODULE[fuchsia::artifacts]/resources/tool_manifest.json",
+      "RECIPE_MODULE[fuchsia::artifacts]/resources/gcs_util/tool_manifest.json",
       "/path/to/tmp/json"
     ],
     "infra_step": true,

@@ -1,0 +1,4 @@
+{
+  "path": "fuchsia/tools/blobfs-compression/${platform}",
+  "version": "git_revision:30482f8502af6a7bff510e17bc41c144b1a8e3f8"
+}
