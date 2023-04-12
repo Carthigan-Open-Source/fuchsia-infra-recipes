@@ -10,24 +10,16 @@ DEPS = [
 
 def RunSteps(api):
     api.android_downloader.get_latest_build_id(
-        False,
-        "find bid",
+        step_name="find bid",
+        branch="branch-name",
+        artifacts={"target": ["path/to/file"]},
     )
     api.android_downloader.download(
-        False,
-        "download",
-        "12345",
-        api.path["tmp_base"],
-    )
-    api.android_downloader.get_latest_build_id(
-        True,
-        "find bid",
-    )
-    api.android_downloader.download(
-        True,
-        "download",
-        "12345",
-        api.path["tmp_base"],
+        step_name="download",
+        android_build_id="12345",
+        artifacts={"target": ["path/to/file"]},
+        branch="branch-name",
+        output_root=api.path["tmp_base"],
     )
 
 

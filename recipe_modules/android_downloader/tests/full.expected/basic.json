@@ -172,7 +172,10 @@
       "--",
       "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
       "-find_bid",
-      "-aemu"
+      "-branch",
+      "branch-name",
+      "-artifact",
+      "target,path/to/file"
     ],
     "name": "find bid"
   },
@@ -190,42 +193,12 @@
       "12345",
       "-output",
       "[TMP_BASE]",
-      "-aemu"
+      "-branch",
+      "branch-name",
+      "-artifact",
+      "target,path/to/file"
     ],
     "name": "download"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/luci-auth/version%3Apinned-version/luci-auth",
-      "context",
-      "-scopes",
-      "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/androidbuild.internal",
-      "-act-as-service-account",
-      "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
-      "--",
-      "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
-      "-find_bid",
-      "-starnix"
-    ],
-    "name": "find bid (2)"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/luci-auth/version%3Apinned-version/luci-auth",
-      "context",
-      "-scopes",
-      "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/gerritcodereview https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/androidbuild.internal",
-      "-act-as-service-account",
-      "aemu-artifact-mover@fuchsia-cloud-api-for-test.iam.gserviceaccount.com",
-      "--",
-      "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
-      "-bid",
-      "12345",
-      "-output",
-      "[TMP_BASE]",
-      "-starnix"
-    ],
-    "name": "download (2)"
   },
   {
     "name": "$result"

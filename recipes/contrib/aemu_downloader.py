@@ -3,7 +3,8 @@
 # found in the LICENSE file.
 
 """Downloads AEMU artifacts from go/ab then uploads to CIPD."""
-# TODO(fxbug.dev/116835): This recipe should be deleted in favor of using 3pp.
+# TODO(fxbug.dev/116835): Write new recipe that makes this workflow generic,
+# migrate existing package
 from PB.recipe_engine.result import RawResult
 from PB.go.chromium.org.luci.buildbucket.proto import common
 
@@ -22,6 +23,8 @@ AEMU_CIPD_PKG_ROOT = "fuchsia/third_party/android/aemu"
 STARNIX_CIPD_PKG_ROOT = "fuchsia_internal/starnix"
 AEMU_DEFAULT_PKG_TO_SEARCH = f"{AEMU_CIPD_PKG_ROOT}/release/linux-amd64"
 STARNIX_DEFAULT_PKG_TO_SEARCH = f"{STARNIX_CIPD_PKG_ROOT}/android-image-amd64"
+AEMU_ANDROID_BRANCH = "aosp-emu-master-dev"
+STARNIX_ANDROID_BRANCH = "git_starnix-dev"
 
 # The downloaded artifacts follow the file directory pattern
 # [download_root]/target/artifact. An example would be
@@ -34,9 +37,49 @@ AEMU_TARGET_TO_CIPD_PLATFORM = {
     "emulator-mac_aarch64": "mac-arm64",
 }
 
+AEMU_ARTIFACTS = {
+    "emulator-linux_x64_internal": [
+        "sdk-repo-linux-emulator-{bid}.zip",
+    ],
+    "emulator-linux_aarch64": [
+        "sdk-repo-linux_aarch64-emulator-{bid}.zip",
+    ],
+    "emulator-mac_x64": [
+        "sdk-repo-darwin-emulator-{bid}.zip",
+    ],
+    "emulator-mac_aarch64": [
+        "sdk-repo-darwin_aarch64-emulator-{bid}.zip",
+    ],
+}
+
 STARNIX_TARGET_TO_CIPD_PLATFORM = {
     "starnix_x86_64-eng": "android-image-amd64",
     "starnix_x86_64-eng-symbols": "android-image-debug-symbols-amd64",
+    "starnix_arm64-eng": "android-image-arm64",
+    "starnix_arm64-eng-symbols": "android-image-debug-symbols-arm64",
+}
+
+STARNIX_ARTIFACTS = {
+    "starnix_x86_64-eng": [
+        "starnix_x86_64-img-{bid}.zip",
+        "bin/adb",
+        "bin/aidl",
+        "bin/aidl_rust_glue.py",
+        "lib64/libc++.so",
+        "art-run-tst-target-data-merged.zip",
+        "starnix_testcases.img",
+        "build-id.zip",
+    ],
+    "starnix_arm64-eng": [
+        "starnix_arm64-img-{bid}.zip",
+        "bin/adb",
+        "bin/aidl",
+        "bin/aidl_rust_glue.py",
+        "lib64/libc++.so",
+        "art-run-tst-target-data-merged.zip",
+        "starnix_testcases.img",
+        "build-id.zip",
+    ],
 }
 
 
@@ -44,8 +87,9 @@ def get_bid(api, starnix):
     """Gets the latest version of the target"""
     with api.step.nest(f"check latest versions {'starnix' if starnix else 'AEMU'}"):
         step = api.android_downloader.get_latest_build_id(
-            starnix,
             step_name=f"get latest bid from Android build for {'starnix' if starnix else 'AEMU'}",
+            artifacts=STARNIX_ARTIFACTS if starnix else AEMU_ARTIFACTS,
+            branch=STARNIX_ANDROID_BRANCH if starnix else AEMU_ANDROID_BRANCH,
             stdout=api.raw_io.output_text(),
             step_test_data=lambda: api.raw_io.test_api.stream_output_text("1234567"),
             ok_ret="any" if starnix else (0,),
@@ -72,9 +116,10 @@ def download_aemu(api, bid, platforms):
         download_root = api.path["cleanup"].join(bid)
         api.file.ensure_directory("ensure download dir", download_root)
         api.android_downloader.download(
-            starnix=False,
             step_name=f"download bid: {bid}",
             android_build_id=bid,
+            artifacts=AEMU_ARTIFACTS,
+            branch=AEMU_ANDROID_BRANCH,
             output_root=download_root,
         )
 
@@ -137,8 +182,9 @@ def download_starnix(api, bid):
         download_root = api.path["cleanup"].join(bid)
         api.file.ensure_directory("ensure download dir", download_root)
         api.android_downloader.download(
-            starnix=True,
             step_name=f"download starnix bid: {bid}",
+            artifacts=STARNIX_ARTIFACTS,
+            branch=STARNIX_ANDROID_BRANCH,
             android_build_id=bid,
             output_root=download_root,
         )
@@ -151,7 +197,10 @@ def download_starnix(api, bid):
             target_name = api.path.basename(target)
             cipd_platform = STARNIX_TARGET_TO_CIPD_PLATFORM[target_name]
             cipd_pkg_dest = f"{STARNIX_CIPD_PKG_ROOT}/{cipd_platform}"
+
             image_name = f"starnix_x86_64-img-{bid}.zip"
+            if "arm64" in target_name:
+                image_name = f"starnix_arm64-img-{bid}.zip"
             image_zip = f"{target}/{image_name}"
 
             cipd_symbols_platform = STARNIX_TARGET_TO_CIPD_PLATFORM[
@@ -307,7 +356,7 @@ def GenTests(api):
         )
         + api.step_data(
             "download Starnix artifacts and upload to CIPD.list downloaded targets",
-            api.file.listdir(["starnix_x86_64-eng"]),
+            api.file.listdir(["starnix_x86_64-eng", "starnix_arm64-eng"]),
         )
     )
 

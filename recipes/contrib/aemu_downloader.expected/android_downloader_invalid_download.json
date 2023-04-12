@@ -182,7 +182,16 @@
       "--",
       "[START_DIR]/cipd_tool/path/to/aemu/version%3Apinned-version/aemu",
       "-find_bid",
-      "-aemu"
+      "-branch",
+      "aosp-emu-master-dev",
+      "-artifact",
+      "emulator-linux_x64_internal,sdk-repo-linux-emulator-{bid}.zip",
+      "-artifact",
+      "emulator-linux_aarch64,sdk-repo-linux_aarch64-emulator-{bid}.zip",
+      "-artifact",
+      "emulator-mac_x64,sdk-repo-darwin-emulator-{bid}.zip",
+      "-artifact",
+      "emulator-mac_aarch64,sdk-repo-darwin_aarch64-emulator-{bid}.zip"
     ],
     "name": "check latest versions AEMU.get latest bid from Android build for AEMU",
     "~followup_annotations": [
@@ -246,7 +255,16 @@
       "1234567",
       "-output",
       "[CLEANUP]/1234567",
-      "-aemu"
+      "-branch",
+      "aosp-emu-master-dev",
+      "-artifact",
+      "emulator-linux_x64_internal,sdk-repo-linux-emulator-{bid}.zip",
+      "-artifact",
+      "emulator-linux_aarch64,sdk-repo-linux_aarch64-emulator-{bid}.zip",
+      "-artifact",
+      "emulator-mac_x64,sdk-repo-darwin-emulator-{bid}.zip",
+      "-artifact",
+      "emulator-mac_aarch64,sdk-repo-darwin_aarch64-emulator-{bid}.zip"
     ],
     "name": "download AEMU artifacts and upload to CIPD.download bid: 1234567",
     "~followup_annotations": [

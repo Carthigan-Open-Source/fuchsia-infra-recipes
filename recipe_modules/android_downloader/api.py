@@ -28,7 +28,7 @@ _scopes = [
 class AEMUDownloaderAPI(recipe_api.RecipeApi):
     """APIs for running android_downloader."""
 
-    def get_latest_build_id(self, starnix, step_name, **kwargs):
+    def get_latest_build_id(self, step_name, artifacts, branch, **kwargs):
         """Runs android_downloader tool to get the latest Android build ID
         where all targets we use has been built successfully.
 
@@ -41,6 +41,8 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
 
         Args:
             step_name (str): Name of the step.
+            artifacts (dict<str,array<str>>): Artifacts to check the existence of.
+            branch (str): Which Android branch to check for builds.
             kwargs (dict): Passed to self.m.step.
         """
         args = [
@@ -53,21 +55,28 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
             "--",
             self._android_downloader_tool,
             "-find_bid",
+            "-branch",
+            branch,
         ]
-        if starnix:
-            args += ["-starnix"]
-        else:
-            args += ["-aemu"]
+
+        for target, paths in artifacts.items():
+            for path in paths:
+                args.append("-artifact")
+                args.append(f"{target},{path}")
 
         step = self._run(step_name, args, **kwargs)
         return step
 
-    def download(self, starnix, step_name, android_build_id, output_root, **kwargs):
+    def download(
+        self, step_name, android_build_id, artifacts, branch, output_root, **kwargs
+    ):
         """Runs android_downloader to download artifacts from a specified Android build ID.
 
         Args:
             step_name (str): Name of the step.
             android_build_id (str): Android build id to use for artifact download.
+            artifacts (dict<str,array<str>>): Artifacts to download.
+            branch (str): Which Android branch to download artifacts from.
             output_root (Path): Path root to store downloaded artifacts.
             kwargs (dict): Passed to self.m.step.
         """
@@ -84,11 +93,14 @@ class AEMUDownloaderAPI(recipe_api.RecipeApi):
             android_build_id,
             "-output",
             output_root,
+            "-branch",
+            branch,
         ]
-        if starnix:
-            args += ["-starnix"]
-        else:
-            args += ["-aemu"]
+
+        for target, paths in artifacts.items():
+            for path in paths:
+                args.append("-artifact")
+                args.append(f"{target},{path}")
 
         step = self._run(step_name, args, **kwargs)
         return step
