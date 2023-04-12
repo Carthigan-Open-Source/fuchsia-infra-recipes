@@ -110,26 +110,25 @@ def cluster_targets(targets):
     other entries for the same target with different toolchains. Other entries
     are yielded as singleton clusters.
     """
-    targets = list(targets)
     targets.sort()
 
     current_cluster = None
 
-    for target, info in targets:
+    for target in targets:
         if current_cluster is not None:
             # pylint: disable=unpacking-non-sequence
             cluster_name, cluster = current_cluster
 
             label_without_toolchain = target.split("(")[0]
             if label_without_toolchain == cluster_name:
-                cluster.append((target, info))
+                cluster.append(target)
                 continue
 
             # Release the current cluster before starting on another one.
             yield cluster
             current_cluster = None
 
-        current_cluster = (target, [(target, info)])
+        current_cluster = (target, [target])
 
     if current_cluster is not None:
         _, cluster = current_cluster
@@ -147,7 +146,24 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
         build_dir (Path): The build directory.
     """
 
-    project = api.file.read_json("read project.json", build_dir.join("project.json"))
+    rust_targets = api.file.read_json(
+        "read list of rust targets",
+        build_dir.join("cargo/rust_targets.json"),
+        test_data=[
+            {"label": "//src/target:lib", "type": "rust_library"},
+            {
+                "label": "//src/target:lib(//build/toolchain:host_x64)",
+                "type": "rust_library",
+            },
+            {
+                "label": "//src/target:wasm_lib(//build/toolchain:unknown_wasm32)",
+                "type": "shared_library",
+            },
+            {"label": "//src/target:bin", "type": "executable"},
+            {"label": "//src/target:missing_cargo", "type": "rust_library"},
+        ],
+    )
+    rust_libs = [t["label"] for t in rust_targets if t["type"] != "executable"]
 
     for target in ["lib", "bin"]:
         hash_input = f"src/target:{target}"
@@ -155,7 +171,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
         cargo_path = build_dir.join("cargo", hsh, "Cargo.toml")
         api.path.mock_add_paths(cargo_path)
 
-    clustered = cluster_targets(project["targets"].items())
+    clustered = cluster_targets(rust_libs)
     skipped = []
     for cluster in clustered:
         # There should always be at least one element in each cluster.
@@ -163,14 +179,9 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
 
         # Pick the first element of each cluster since either it's the only
         # element or it shouldn't have a toolchain label.
-        cluster.sort()
-        target, info = cluster.pop(0)
+        target = cluster.pop(0)
         # All the other targets in the cluster are getting skipped.
-        skipped.extend(t for (t, _) in cluster)
-
-        # Look for Rust targets only.
-        if "crate_root" not in info:
-            continue
+        skipped.extend(cluster)
 
         # don't build docs for wasm targets, it's a very small proportion of our crates and
         # they break sometimes
@@ -304,36 +315,6 @@ def gen_clang_doc(api, docs_dir, build_results):
 def GenTests(api):
     base = api.properties(
         fint_params_path="specs/firebase-docs.textproto", manifest="flower"
-    ) + api.step_data(
-        "rustdoc.read project.json",
-        api.file.read_json(
-            json_content={
-                "targets": {
-                    "//src/target:lib": {
-                        "type": "rust_library",
-                        "crate_root": "src/lib.rs",
-                    },
-                    "//src/target:lib(//build/toolchain:host_x64)": {
-                        "type": "rust_library",
-                        "crate_root": "src/lib.rs",
-                    },
-                    "//src/target:wasm_lib(//build/toolchain:unknown_wasm32)": {
-                        "type": "rust_library",
-                        "crate_root": "src/lib.rs",
-                    },
-                    "//src/target:bin": {
-                        "type": "executable",
-                        "crate_root": "src/main.rs",
-                    },
-                    "//src/not_target:not_rust": {"type": "staticlib"},
-                    "//src/target:missing_cargo": {
-                        "type": "rust_library",
-                        "crate_root": "src/lib.rs",
-                    },
-                    "//src/not_target:no_type": {},
-                }
-            }
-        ),
     )
     yield (api.buildbucket_util.test("firebase_docs") + base)
     yield (

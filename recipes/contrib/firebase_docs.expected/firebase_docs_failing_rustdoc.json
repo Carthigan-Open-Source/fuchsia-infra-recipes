@@ -4221,7 +4221,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/project.json",
+      "[START_DIR]/fuchsia/out/not-default/cargo/rust_targets.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -4237,67 +4237,32 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "rustdoc.read project.json",
+    "name": "rustdoc.read list of rust targets",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@project.json@{@@@",
-      "@@@STEP_LOG_LINE@project.json@  \"targets\": {@@@",
-      "@@@STEP_LOG_LINE@project.json@    \"//src/not_target:no_type\": {},@@@",
-      "@@@STEP_LOG_LINE@project.json@    \"//src/not_target:not_rust\": {@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"type\": \"staticlib\"@@@",
-      "@@@STEP_LOG_LINE@project.json@    },@@@",
-      "@@@STEP_LOG_LINE@project.json@    \"//src/target:bin\": {@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/main.rs\",@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"type\": \"executable\"@@@",
-      "@@@STEP_LOG_LINE@project.json@    },@@@",
-      "@@@STEP_LOG_LINE@project.json@    \"//src/target:lib\": {@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\",@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\"@@@",
-      "@@@STEP_LOG_LINE@project.json@    },@@@",
-      "@@@STEP_LOG_LINE@project.json@    \"//src/target:lib(//build/toolchain:host_x64)\": {@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\",@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\"@@@",
-      "@@@STEP_LOG_LINE@project.json@    },@@@",
-      "@@@STEP_LOG_LINE@project.json@    \"//src/target:missing_cargo\": {@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\",@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\"@@@",
-      "@@@STEP_LOG_LINE@project.json@    },@@@",
-      "@@@STEP_LOG_LINE@project.json@    \"//src/target:wasm_lib(//build/toolchain:unknown_wasm32)\": {@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\",@@@",
-      "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\"@@@",
-      "@@@STEP_LOG_LINE@project.json@    }@@@",
-      "@@@STEP_LOG_LINE@project.json@  }@@@",
-      "@@@STEP_LOG_LINE@project.json@}@@@",
-      "@@@STEP_LOG_END@project.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/tools/devshell/contrib/lib/rust/rustdoc.py",
-      "[START_DIR]/fuchsia/out/not-default/cargo/5b662bdd6dbaf3ffeddab9a9dde96bef39bb6ebc/Cargo.toml",
-      "--no-deps",
-      "--out-dir",
-      "[START_DIR]/fuchsia/out/not-default"
-    ],
-    "env": {
-      "FUCHSIA_BUILD_DIR": "[START_DIR]/fuchsia/out/not-default",
-      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "rustdoc.rustdoc //src/target:bin",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_LOG_LINE@rust_targets.json@[@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  {@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"label\": \"//src/target:lib\",@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"type\": \"rust_library\"@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  },@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  {@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"label\": \"//src/target:lib(//build/toolchain:host_x64)\",@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"type\": \"rust_library\"@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  },@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  {@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"label\": \"//src/target:wasm_lib(//build/toolchain:unknown_wasm32)\",@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"type\": \"shared_library\"@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  },@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  {@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"label\": \"//src/target:bin\",@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"type\": \"executable\"@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  },@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  {@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"label\": \"//src/target:missing_cargo\",@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@    \"type\": \"rust_library\"@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@  }@@@",
+      "@@@STEP_LOG_LINE@rust_targets.json@]@@@",
+      "@@@STEP_LOG_END@rust_targets.json@@@"
     ]
   },
   {
