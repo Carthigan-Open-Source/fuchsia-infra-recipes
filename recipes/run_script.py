@@ -18,6 +18,7 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/resultdb",
     "recipe_engine/step",
 ]
 
@@ -95,7 +96,9 @@ def process_script(api, script_config, props, checkout_dir):
         cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
         cmd += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
-    api.step(f"run {script_config.script}", cmd)
+    api.step(
+        f"run {script_config.script}", api.resultdb.wrap(cmd, require_build_inv=False)
+    )
 
     if script_config.upload_to_cipd:
         upload_to_cipd(

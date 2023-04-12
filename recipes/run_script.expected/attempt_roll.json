@@ -366,6 +366,9 @@
   },
   {
     "cmd": [
+      "rdb",
+      "stream",
+      "--",
       "[START_DIR]/checkout/update.sh"
     ],
     "cwd": "[START_DIR]/checkout",

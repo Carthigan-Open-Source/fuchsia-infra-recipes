@@ -3416,6 +3416,9 @@
   },
   {
     "cmd": [
+      "rdb",
+      "stream",
+      "--",
       "[START_DIR]/checkout/run-tests.sh"
     ],
     "cwd": "[START_DIR]/checkout",

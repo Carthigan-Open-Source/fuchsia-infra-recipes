@@ -235,6 +235,9 @@
   },
   {
     "cmd": [
+      "rdb",
+      "stream",
+      "--",
       "[START_DIR]/checkout/run-tests.py",
       "-flag",
       "val"
@@ -256,6 +259,9 @@
   },
   {
     "cmd": [
+      "rdb",
+      "stream",
+      "--",
       "[START_DIR]/checkout/run-tests2.py",
       "-flag",
       "val",
