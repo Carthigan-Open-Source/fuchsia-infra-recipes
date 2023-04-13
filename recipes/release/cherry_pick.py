@@ -45,7 +45,7 @@ PROPERTIES = InputProperties
 
 COMMIT_MESSAGE = (
     "{prefix} Update {project} to {revision} after {git_subcmd} {change_urls}"
-    "\n\n{commit_msgs}\n\nBug: {bug}"
+    "\n\n{commit_msgs}"
 )
 
 
@@ -64,11 +64,6 @@ def RunSteps(api, props):
         if not props.target_remote:
             return RawResult(
                 summary_markdown="`target_remote` must be specified",
-                status=common_pb2.FAILURE,
-            )
-        if not props.bug:
-            return RawResult(
-                summary_markdown="`bug` must be specified",
                 status=common_pb2.FAILURE,
             )
         if not api.release.validate_branch(props.target_branch):
@@ -246,9 +241,7 @@ def RunSteps(api, props):
                         status=common_pb2.FAILURE,
                     )
                 commit_msgs.append(
-                    api.git.get_commit_message(
-                        commit=change_info.revision, oneline=True
-                    )
+                    api.git.get_commit_message(commit=change_info.revision)
                 )
         api.git.push(
             refs=[f"HEAD:refs/heads/{props.target_branch}"],
@@ -272,8 +265,7 @@ def RunSteps(api, props):
                 revision=api.release.shorten_revision(new_revision),
                 git_subcmd=git_subcmd,
                 change_urls=", ".join((c.change_url for c in props.changes)),
-                commit_msgs="\n".join(commit_msgs),
-                bug=props.bug,
+                commit_msgs="\n\n".join(commit_msgs),
             )
             api.git.commit(
                 message=update_message,
@@ -357,14 +349,6 @@ def GenTests(api):
     yield (
         api.test("missing_target_remote", status="FAILURE")
         + api.properties(changes=default_changes, target_project=default_target_project)
-    )
-    yield (
-        api.test("missing_bug_input", status="FAILURE")
-        + api.properties(
-            changes=default_changes,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-        )
     )
     yield (
         api.test("invalid_branch_input", status="FAILURE")

@@ -53,9 +53,6 @@ message InputProperties {
   // Remote integration manifest repository.
   string remote = 11;
 
-  // Bug to reference in commit message.
-  string bug = 12;
-
   // Downstream builders to display links to.
-  repeated string downstream_builders = 13;
+  repeated string downstream_builders = 12;
 }

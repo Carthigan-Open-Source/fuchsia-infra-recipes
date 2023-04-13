@@ -56,9 +56,6 @@ def submit_eligible(api, gerrit_host, dry_run, submission_builder):
                 # TODO(fxbug.dev/105915): Rename cherry_pick.proto dryrun
                 # property to dry_run for consistency.
                 dryrun=dry_run,
-                # TODO(fxbug.dev/105915): Forward along the bug number from
-                # the commit message.
-                bug="105915",
             )
             request = api.buildbucket.schedule_request(
                 submission_builder,

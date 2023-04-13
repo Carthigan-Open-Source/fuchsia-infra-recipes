@@ -646,8 +646,7 @@
       "show",
       "foo",
       "--format=%B",
-      "--no-patch",
-      "--oneline"
+      "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia/integration/test-project",
     "name": "apply 1 cherry-pick.Ia123b.get commit msg",
@@ -751,7 +750,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update test-project to deadbeef after cherry-pick https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b\n\n[foo] bar\nbaz\n\nBug: 123456",
+      "[release] Update test-project to deadbeef after cherry-pick https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b\n\n[foo] bar\nbaz",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
