@@ -262,6 +262,10 @@ class _FuchsiaBuildResults:
         ]
         cmd.append(self.build_dir)
         upload_manifest = self._api.step("emit artifactory manifest", cmd).json.output
+        self._api.artifacts.verify_blobs(
+            "verify blobs",
+            self._api.json.input(upload_manifest),
+        )
         self._api.artifacts.upload(
             "upload artifacts",
             self._api.json.input(upload_manifest),
