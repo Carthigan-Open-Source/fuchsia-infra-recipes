@@ -29,6 +29,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja"
+GIT_BRANCH = "fuchsia-rfc-0153"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
@@ -102,7 +103,7 @@ def RunSteps(api, props):
     )
 
     manifest = Manifest()
-    src_dir, revision = api.git_checkout(GIT_URL)
+    src_dir, revision = api.git_checkout(GIT_URL, fallback_ref=GIT_BRANCH)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
     git_checkout.revision = revision
