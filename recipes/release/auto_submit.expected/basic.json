@@ -339,6 +339,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "cherry-picked 1 change"
   }
 ]

@@ -6,13 +6,18 @@ go/change-control-in-gerrit."""
 
 from google.protobuf import json_format
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.auto_submit import InputProperties
 from PB.recipes.fuchsia.release.cherry_pick import (
     InputProperties as CherryPickProperties,
 )
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
 DEPS = [
     "fuchsia/gerrit_auto_submit",
+    "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -22,13 +27,18 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    changes = []
     for gerrit_host in props.gerrit_hosts:
-        submit_eligible(
+        changes += submit_eligible(
             api,
             gerrit_host,
             props.dry_run,
             props.submission_builder,
         )
+    return RawResult(
+        summary_markdown=f"cherry-picked {pluralize('change', changes)}",
+        status=common_pb2.SUCCESS,
+    )
 
 
 def submit_eligible(api, gerrit_host, dry_run, submission_builder):
@@ -61,7 +71,8 @@ def submit_eligible(api, gerrit_host, dry_run, submission_builder):
                 submission_builder,
                 properties=json_format.MessageToDict(cherry_pick_properties),
             )
-            api.buildbucket.run([request])
+            api.buildbucket.run([request], raise_if_unsuccessful=True)
+    return changes
 
 
 def GenTests(api):
