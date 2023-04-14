@@ -270,11 +270,6 @@ def process_coverage(
         temp_dir,
         "-report-dir",
         report_dir,
-        # filepaths are relative to the build directory so source files in the
-        # checkout root are prepended with `../..` and need to be mapped to the
-        # checkout root.
-        "-path-equivalence",
-        f"../..,{checkout_root}",
         "-base",
         checkout_root,
         "-compilation-dir",

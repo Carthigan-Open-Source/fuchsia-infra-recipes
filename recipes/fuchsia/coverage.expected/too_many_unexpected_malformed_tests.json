@@ -2370,8 +2370,6 @@
       "[CLEANUP]/covargs_tmp_1",
       "-report-dir",
       "[CLEANUP]/metadata",
-      "-path-equivalence",
-      "../..,[START_DIR]/fuchsia",
       "-base",
       "[START_DIR]/fuchsia",
       "-compilation-dir",
