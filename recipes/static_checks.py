@@ -7,17 +7,21 @@
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 from PB.recipes.fuchsia.static_checks import InputProperties
+from PB.infra.metadata import Metadata
 
 DEPS = [
     "fuchsia/autocorrelator",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/git",
     "fuchsia/reported_step",
     "fuchsia/utils",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -39,6 +43,7 @@ def RunSteps(api, props):
             check_docs(api, build_results.tool("doc-checker"))
             check_gn_formatting(api, checkout, build_results.tool("gn"))
             check_licenses(api, build_results.tool("check-licenses"))
+            check_metadata(api, checkout)
 
 
 def check_docs(api, doc_checker_tool):
@@ -172,6 +177,54 @@ def check_licenses(api, check_licenses_tool):
         api.reported_step.upload("check_licenses", step)
 
 
+def check_metadata(api, checkout):
+    """Check the validity of METADATA.textproto files.
+
+    Raises:
+        StepFailure: One of more errors found in METADATA.textproto files.
+    """
+    with api.step.nest("check metadata validity"):
+        if api.buildbucket_util.is_tryjob:
+            files = checkout.changed_files(deleted=False)
+        else:
+            files = checkout.list_files(
+                file="*METADATA.textproto*",
+            )
+            files = [str(api.path.relpath(f, checkout.root_dir)) for f in files]
+        files = [
+            f
+            for f in files
+            if f.endswith(("METADATA.textproto")) and "third_party" not in f
+        ]
+
+        malformed_files = []
+        for f in files:
+            # read_text expects an absolute path.
+            txt = api.file.read_text(
+                f"read {api.path.relpath(f, checkout.root_dir)}", f
+            )
+            try:
+                api.proto.decode(txt, Metadata, "TEXTPB")
+            except Exception:
+                malformed_files.append(f)
+
+        if malformed_files:
+            format_step = api.step.empty("METADATA.textproto")
+            format_step.presentation.status = api.step.FAILURE
+
+            header = f"{pluralize('file', len(malformed_files))} not formatted: \n"
+            error_lines = [header] + [
+                f"- {api.path.relpath(f, checkout.root_dir)}" for f in malformed_files
+            ]
+
+            api.reported_step.upload("metadata_validity", format_step)
+            raise api.step.StepFailure(
+                api.buildbucket_util.summary_message(
+                    "\n".join(error_lines), "(truncated)"
+                )
+            )
+
+
 def GenTests(api):
     source_info = [
         {
@@ -247,5 +300,25 @@ def GenTests(api):
             "check licenses",
             stderr=api.raw_io.output_text("Encountered prohibited license types."),
             retcode=1,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "failed_metadata_textproto_check", tryjob=True, status="FAILURE"
+        )
+        + props()
+        + api.checkout.source_info(source_info)
+        # TODO(olivernewman): This step name is referring to the step that seeds the cache.
+        # The cache is populated by the `gn format` step. The cache doesn't change inside
+        # a RunTests() call. This is confusing as this step should be able to have its own
+        # step that isn't referring to a different step.
+        + api.git.get_changed_files(
+            "gn format.get changed files.git diff-tree",
+            ["bar/METADATA.textproto"],
+        )
+        + api.step_data(
+            "check metadata validity.read fuchsia/bar/METADATA.textproto",
+            api.file.read_text("malformed proto"),
         )
     )
