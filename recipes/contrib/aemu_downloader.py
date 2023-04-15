@@ -69,6 +69,7 @@ STARNIX_ARTIFACTS = {
         "art-run-test-target-data-merged.zip",
         "starnix_testcases.img",
         "build-id.zip",
+        "userdata.img",
     ],
     "starnix_arm64-eng": [
         "starnix_arm64-img-{bid}.zip",
@@ -79,6 +80,7 @@ STARNIX_ARTIFACTS = {
         "art-run-test-target-data-merged.zip",
         "starnix_testcases.img",
         "build-id.zip",
+        "userdata.img",
     ],
 }
 

@@ -255,6 +255,8 @@
       "-artifact",
       "starnix_x86_64-eng,build-id.zip",
       "-artifact",
+      "starnix_x86_64-eng,userdata.img",
+      "-artifact",
       "starnix_arm64-eng,starnix_arm64-img-{bid}.zip",
       "-artifact",
       "starnix_arm64-eng,bin/adb",
@@ -269,7 +271,9 @@
       "-artifact",
       "starnix_arm64-eng,starnix_testcases.img",
       "-artifact",
-      "starnix_arm64-eng,build-id.zip"
+      "starnix_arm64-eng,build-id.zip",
+      "-artifact",
+      "starnix_arm64-eng,userdata.img"
     ],
     "name": "check latest versions starnix.get latest bid from Android build for starnix",
     "~followup_annotations": [
