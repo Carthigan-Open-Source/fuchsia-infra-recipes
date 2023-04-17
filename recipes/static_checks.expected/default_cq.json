@@ -4075,6 +4075,10 @@
     "name": "check licenses - upload to resultdb"
   },
   {
+    "cmd": [],
+    "name": "check metadata validity"
+  },
+  {
     "name": "$result"
   }
 ]
