@@ -66,6 +66,7 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
         gcs_filename=final_path,
         # TODO(https://fxbug.dev/123061): Maybe re-enable "rust" here.
         langs=("cxx"),
+        vnames_path=build_results.vnames_json_path,
     )
 
 

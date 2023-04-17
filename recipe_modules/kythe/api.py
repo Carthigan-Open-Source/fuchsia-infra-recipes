@@ -106,6 +106,7 @@ class KytheApi(recipe_api.RecipeApi):
         gcs_filename,
         langs=("cxx", "rust"),
         compdb_path=None,
+        vnames_path=None,
     ):
         if compdb_path is None:
             compdb_path = build_dir.join("compile_commands.json")
@@ -115,15 +116,15 @@ class KytheApi(recipe_api.RecipeApi):
         # Run `runextractor` on compile_commands.json
         kzip_dir = self.m.path["start_dir"].join("kythe-output")
         self.m.file.ensure_directory("kzip directory", kzip_dir)
-        with self.m.context(
-            cwd=build_dir,
-            env={
-                "KYTHE_ROOT_DIRECTORY": checkout_dir,
-                "KYTHE_OUTPUT_DIRECTORY": kzip_dir,
-                "KYTHE_CORPUS": corpus,
-                "LD_LIBRARY_PATH": self.kythe_libs_dir,
-            },
-        ):
+        env = {
+            "KYTHE_CORPUS": corpus,
+            "KYTHE_OUTPUT_DIRECTORY": kzip_dir,
+            "KYTHE_ROOT_DIRECTORY": checkout_dir,
+            "LD_LIBRARY_PATH": self.kythe_libs_dir,
+        }
+        if vnames_path:
+            env["KYTHE_VNAMES"] = vnames_path
+        with self.m.context(cwd=build_dir, env=env):
             if "cxx" in langs:
                 self._extract_cxx_kzips(compdb_path)
             if "rust" in langs:

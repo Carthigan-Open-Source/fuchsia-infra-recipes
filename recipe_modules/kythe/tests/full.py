@@ -24,6 +24,7 @@ def RunSteps(api):
         corpus="corpus",
         gcs_bucket="bucket",
         gcs_filename="filename",
+        vnames_path="path/to/vnames.json",
     )
 
 

@@ -37,6 +37,7 @@ GERRIT_SIZE_REPORT_JSON = "gerrit_size_report.json"
 RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
+VNAMES_CONFIG_JSON = "vnames_config.json"
 
 # The private and authorized SSH keys pulled down in the checkout, relative to
 # the fuchsia root.
@@ -235,6 +236,11 @@ class _FuchsiaBuildResults:
             self._api.path.relpath(f, self.checkout.root_dir)
             for f in self.gn_results.triage_sources
         ]
+
+    @functools.cached_property
+    def vnames_json_path(self):
+        """The path to the vnames.json relative to the checkout root."""
+        return self.gn_results.vnames_json_path
 
     @property
     def compdb_path(self):
@@ -555,6 +561,23 @@ class _GNResults:
             self._api.path.realpath(self.build_dir.join(rbe_config_manifest[0]["path"]))
         )
         return rbe_config_path
+
+    @functools.cached_property
+    def vnames_json_path(self):
+        """Returns the checkout relative path to the VNames config specified in
+        the Fuchsia source tree."""
+        vnames_config_manifest = self._api.file.read_json(
+            "read vnames_config manifest",
+            self.build_dir.join(VNAMES_CONFIG_JSON),
+            test_data=[{"path": "../../path/to/infra/vnames.json"}],
+        )
+        assert len(vnames_config_manifest) == 1
+        vnames_json_path = self._api.path.abs_to_path(
+            self._api.path.realpath(
+                self.build_dir.join(vnames_config_manifest[0]["path"])
+            )
+        )
+        return vnames_json_path
 
     @property
     def compdb_path(self):
