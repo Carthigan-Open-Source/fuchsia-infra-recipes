@@ -532,7 +532,10 @@ def RunSteps(api, props):
     fetch_sdk_artifacts(
         api, bazel_sdk_dir, sdk_builds, BAZEL_SDK_OUTPUT_KEY, "bazel sdk"
     )
-    merged_bazel_sdk = merge_bazel_sdk(api, checkout.root_dir, bazel_sdk_dir)
+
+    merged_bazel_sdk = merge_bazel_sdk(
+        api, checkout.root_dir, bazel_sdk_dir, gn_results.tool("buildifier")
+    )
     with api.step.nest("publish bazel sdk"):
         cipd_pkg_name = "%s/sdk/%s/fuchsia-bazel-rules/${platform}" % (
             props.cipd_root,
@@ -633,10 +636,11 @@ def merge_archives(api, checkout_dir, sdk_builds, run_python):
     return full_archive_path
 
 
-def merge_bazel_sdk(api, checkout_dir, bazel_sdk_dir):
+def merge_bazel_sdk(api, checkout_dir, bazel_sdk_dir, buildifier):
     """Merge the Bazel SDK subdirs for each target into one directory."""
 
     merged_bazel_sdk = bazel_sdk_dir.join("bazel_sdk")
+
     api.step(
         "collect architecture-specific variants of bazel sdk to merged directory",
         cmd=[
@@ -646,6 +650,8 @@ def merge_bazel_sdk(api, checkout_dir, bazel_sdk_dir):
             bazel_sdk_dir,
             "--dest-dir",
             merged_bazel_sdk,
+            "--buildifier-path",
+            buildifier,
         ],
     )
     return merged_bazel_sdk

@@ -2079,7 +2079,9 @@
       "--source-dir",
       "[START_DIR]/fuchsia/bazel_artifacts",
       "--dest-dir",
-      "[START_DIR]/fuchsia/bazel_artifacts/bazel_sdk"
+      "[START_DIR]/fuchsia/bazel_artifacts/bazel_sdk",
+      "--buildifier-path",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/buildifier"
     ],
     "luci_context": {
       "realm": {
