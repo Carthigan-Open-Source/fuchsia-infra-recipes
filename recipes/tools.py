@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/git_checkout",
     "fuchsia/go",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -86,15 +87,20 @@ def coverage_percentage(coverage_line):
 
 
 def RunSteps(api, props):
-    checkout_dir = api.checkout.with_options(
-        manifest=props.manifest,
-        remote=props.remote,
-        project=props.project,
-    )
-    project_info = api.checkout.project(props.project, checkout_root=checkout_dir)
+    if props.manifest:
+        checkout_dir = api.checkout.with_options(
+            manifest=props.manifest,
+            remote=props.remote,
+            project=props.project,
+        )
+        project_info = api.checkout.project(props.project, checkout_root=checkout_dir)
+        revision = project_info["revision"]
+        project_dir = api.path.abs_to_path(project_info["path"])
+    else:
+        # If no jiri manifest is specified, checkout with pure git.
+        checkout_dir, revision = api.git_checkout(repo=props.remote)
+        project_dir = checkout_dir
 
-    revision = project_info["revision"]
-    project_dir = api.path.abs_to_path(project_info["path"])
     staging_dir = api.path.mkdtemp("staging")
 
     with api.context(cwd=project_dir):
@@ -173,8 +179,6 @@ def RunSteps(api, props):
 def GenTests(api):
     def properties(**kwargs):
         props = {
-            "project": "tools",
-            "manifest": "tools",
             "remote": "https://fuchsia.googlesource.com/tools",
             "output_name_map": {"gndoc": "renamed_gndoc"},
         }
@@ -183,7 +187,10 @@ def GenTests(api):
 
     yield api.buildbucket_util.test("default") + properties()
 
-    yield api.buildbucket_util.test("try", tryjob=True) + properties()
+    yield api.buildbucket_util.test("try__jiri", tryjob=True) + properties(
+        manifest="tools",
+        project="tools",
+    )
 
     yield (
         api.buildbucket_util.test("publish")

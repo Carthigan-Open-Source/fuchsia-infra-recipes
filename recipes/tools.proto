@@ -9,13 +9,14 @@ package recipes.fuchsia.tools;
 import "google/protobuf/struct.proto";
 
 message InputProperties {
-  // Jiri remote manifest project.
+  // Jiri remote manifest project (optional).
   string project = 1;
 
-  // Jiri manifest to use.
+  // Jiri manifest to use. If unset, will checkout `remote` using pure git
+  // instead of Jiri.
   string manifest = 2;
 
-  // Remote manifest repository.
+  // Remote repository.
   string remote = 3;
 
   // Mapping from tool to binary name.
