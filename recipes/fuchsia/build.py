@@ -263,11 +263,6 @@ def run_build_steps(
         with api.step.nest("set cas_digests output property") as presentation:
             presentation.properties["cas_digests"] = cas_digests
 
-    if spec.build.report_binary_sizes:
-        build_results.report_binary_sizes()
-    if spec.build.check_size_budgets:
-        build_results.check_size_budgets()
-
     # In SDK subbuild mode, upload SDK archive and ninja targets to CAS.
     if spec.build.sdk_subbuild:
         upload_paths = []
@@ -426,6 +421,10 @@ def run_build_steps(
                 "assembly_manifest_url"
             ] = api.artifacts.assembly_manifest_url()
 
+    if spec.build.report_binary_sizes:
+        build_results.report_binary_sizes()
+    if spec.build.check_size_budgets:
+        build_results.check_size_budgets()
     if spec.build.report_binary_sizes and spec.build.size_diff_ci_bucket:
         # Run this check as late as possible to increase the odds that a
         # baseline CI build is found.
