@@ -59,6 +59,16 @@ class Shard:
     @classmethod
     def from_jsonish(cls, jsond):
         """Creates a new Shard from a JSON-compatible Python dict."""
+
+        # TODO(https://fxbug.dev/122883): It is necessary to check for
+        # image_overrides at the top level as well as in the environmet
+        # object until we complete the linked bug, then just check at the
+        # top level.
+        image_overrides = (
+            jsond["image_overrides"]
+            if "image_overrides" in jsond
+            else jsond["environment"].get("image_overrides", {})
+        )
         return cls(
             name=jsond["name"],
             tests=jsond["tests"],
@@ -68,7 +78,7 @@ class Shard:
             netboot=jsond["environment"].get("netboot", False),
             timeout_secs=jsond.get("timeout_secs", 0),
             pkg_repo=jsond.get("pkg_repo", ""),
-            image_overrides=jsond["environment"].get("image_overrides", {}),
+            image_overrides=image_overrides,
             summary=jsond.get("summary", {}),
         )
 
