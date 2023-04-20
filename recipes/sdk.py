@@ -268,6 +268,11 @@ def RunSteps(api, props):
         if update_ref:
             update_refs.append(update_ref)
 
+    extra_properties = jsonpb.MessageToDict(
+        SubbuildProperties(sdk_id=sdk_id),
+        preserving_proto_field_name=True,
+    )
+
     image_builds = {}
     if props.companion_images:
         with api.step.nest("launch image subbuilds") as presentation:
@@ -279,6 +284,7 @@ def RunSteps(api, props):
                 # swarming_parent_run_id. Set the swarming_parent_run_id param
                 # here after that bug is fixed.
                 set_swarming_parent_run_id=False,
+                extra_properties=extra_properties,
             )
 
     with api.step.nest("launch SDK subbuilds") as presentation:
@@ -287,10 +293,7 @@ def RunSteps(api, props):
                 f"{build.builder.builder}-{target}-build_only" for target in TARGETS
             ],
             presentation=presentation,
-            extra_properties=jsonpb.MessageToDict(
-                SubbuildProperties(sdk_id=sdk_id),
-                preserving_proto_field_name=True,
-            ),
+            extra_properties=extra_properties,
         )
 
     with api.step.nest("collect SDK subbuilds"):

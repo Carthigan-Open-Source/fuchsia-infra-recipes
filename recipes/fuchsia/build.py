@@ -166,7 +166,7 @@ def run_build_steps(
         # collecting selective coverage and not when collecting full coverage.
         collect_coverage=props.coverage_collection == CoverageCollectionType.SELECTIVE,
         incremental=spec.build.incremental,
-        sdk_id=props.sdk_id if spec.build.sdk_subbuild else None,
+        sdk_id=props.sdk_id,
         artifact_gcs_bucket=spec.artifact_gcs_bucket,
         timeout_secs=spec.build.timeout_secs or 90 * 60,
         upload_namespace=upload_namespace,
