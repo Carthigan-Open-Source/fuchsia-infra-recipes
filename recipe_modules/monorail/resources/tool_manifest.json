@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/monorail/${platform}",
-  "version": "git_revision:41cbbe5ab2dc74066f70bae5bf0f0207d3b851a3"
+  "version": "git_revision:87e10164ee217aa7cc5b1a469ddbe6c244656a1b"
 }
