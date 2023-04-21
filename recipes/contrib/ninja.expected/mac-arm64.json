@@ -1378,7 +1378,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "CXXFLAGS = ['-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument', '-Wno-unsafe-buffer-usage']",
+      "CXXFLAGS = ['-Wno-disabled-macro-expansion']",
       "[START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/build/ninja/clang.py"
     ],
     "infra_step": true,
@@ -1397,7 +1397,7 @@
     "name": "rpmalloc.write [START_DIR]/fuchsia-third_party-github.com-mjansson-rpmalloc/build/ninja/clang.py",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@clang.py@CXXFLAGS = ['-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument', '-Wno-unsafe-buffer-usage']@@@",
+      "@@@STEP_LOG_LINE@clang.py@CXXFLAGS = ['-Wno-disabled-macro-expansion']@@@",
       "@@@STEP_LOG_END@clang.py@@@"
     ]
   },

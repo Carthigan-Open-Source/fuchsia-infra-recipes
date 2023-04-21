@@ -143,9 +143,9 @@ def RunSteps(api, props):
                 RPMALLOC_GIT_URL, fallback_ref=RPMALLOC_REVISION
             )
 
-            # Patch configure.py to add -Wno-ignored-optimization-flag since
-            # Clang will complain when `-funit-at-a-time`is being used because
-            # it is now obsolete for this compiler.
+            # Patch configure.py to replace -Werror with -Wno-error because
+            # it is causing too many compilation issues when building rpmalloc
+            # with this recipe.
             build_ninja_clang_path = api.path.join(
                 rpmalloc_src_dir, "build/ninja/clang.py"
             )
@@ -155,8 +155,7 @@ def RunSteps(api, props):
                 "CXXFLAGS = ['-Wno-disabled-macro-expansion']",
             )
             build_ninja_clang_py = build_ninja_clang_py.replace(
-                "'-Wno-disabled-macro-expansion'",
-                "'-Wno-disabled-macro-expansion', '-Wno-ignored-optimization-argument', '-Wno-unsafe-buffer-usage'",
+                "'-Werror',", "'-Wno-error',"
             )
             api.file.write_text(
                 f"write {build_ninja_clang_path}",
