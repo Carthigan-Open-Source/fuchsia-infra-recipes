@@ -364,10 +364,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
             config = BOTANIST_DEVICE_CONFIG
             # TODO(rudymathu): Remove this awful hack once the build graph correctly sets the
-            # target CPU for RISC-V builds.
+            # target CPU for RISC-V builds. We need this hack to ensure that the
+            # bringup.x64-riscv builder, which adds a risc-v sidecar to the
+            # regular x64 build, continues to work.
             is_riscv = (
                 test_spec.use_tcg and build_results.set_metadata.target_arch == "x64"
-            )
+            ) or build_results.set_metadata.target_arch == "riscv64"
             if is_emu_type:
                 qemu_config = [
                     {
