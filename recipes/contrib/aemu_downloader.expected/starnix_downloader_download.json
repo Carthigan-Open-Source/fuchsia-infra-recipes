@@ -421,7 +421,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/1234567/starnix_arm64-eng/starnix_arm64-img-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/starnix_arm64-eng\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[CLEANUP]/1234567/starnix_arm64-eng/starnix_arm64-img-1234567.zip\", \"include_files\": [\"system.img\"], \"output\": \"[CLEANUP]/1234567/starnix_arm64-eng\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
@@ -602,7 +602,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/1234567/starnix_x86_64-eng/starnix_x86_64-img-1234567.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/1234567/starnix_x86_64-eng\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[CLEANUP]/1234567/starnix_x86_64-eng/starnix_x86_64-img-1234567.zip\", \"include_files\": [\"system.img\"], \"output\": \"[CLEANUP]/1234567/starnix_x86_64-eng\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],

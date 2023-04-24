@@ -216,6 +216,7 @@ def download_starnix(api, bid):
             api.archive.extract(
                 step_name=f"unzip {image_zip} to {target}",
                 archive_file=image_zip,
+                include_files=["system.img"],
                 output=target,
             )
             api.file.remove("remove image zip file", image_zip)
