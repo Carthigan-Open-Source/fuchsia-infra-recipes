@@ -1456,6 +1456,84 @@
     "name": "zlib"
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/zlib_build_target"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zlib.create zlib_build_dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/zlib_install_target"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zlib.create zlib_install_dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "zlib.checkout",
     "~followup_annotations": [
@@ -2377,7 +2455,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[START_DIR]/staging/zlib_build_target",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -2434,7 +2512,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[START_DIR]/staging/zlib_build_target",
       "-j80"
     ],
     "env": {
@@ -2468,11 +2546,11 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[START_DIR]/staging/zlib_build_target",
       "install"
     ],
     "env": {
-      "DESTDIR": "[CLEANUP]/zlib_install_tmp_1",
+      "DESTDIR": "[START_DIR]/staging/zlib_install_target",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -4280,8 +4358,8 @@
       "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin",
-      "-DZLIB_INCLUDE_DIR=[CLEANUP]/zlib_install_tmp_1/include",
-      "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DLIBXML2_WITH_ICONV=OFF",
@@ -6305,8 +6383,8 @@
       "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
       "-DOpenSSL_ROOT=[START_DIR]/staging/boringssl_install/lib/cmake/OpenSSL",
-      "-DZLIB_INCLUDE_DIR=[CLEANUP]/zlib_install_tmp_1/include",
-      "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DCURL_USE_OPENSSL=ON"
     ],
@@ -6609,8 +6687,8 @@
       "-DCMAKE_LINKER=/usr/bin/ld",
       "-DCMAKE_SYSROOT=/some/xcode/path",
       "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-      "-DZLIB_INCLUDE_DIR=[CLEANUP]/zlib_install_tmp_1/include",
-      "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
       "-DLLVM_ENABLE_ZSTD=FORCE_ON",
       "-Dzstd_DIR=[CLEANUP]/zstd_install_tmp_1/lib/cmake/zstd",
       "-DLLVM_ENABLE_LIBXML2=FORCE_ON",

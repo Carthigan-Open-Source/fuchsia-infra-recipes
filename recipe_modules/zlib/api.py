@@ -15,6 +15,7 @@ class ZlibApi(recipe_api.RecipeApi):
         args,
         platform,
         ninja_jobs=None,
+        build_dir=None,
         install_dir=None,
     ):
         """
@@ -23,6 +24,8 @@ class ZlibApi(recipe_api.RecipeApi):
         Args:
             args (seq(str)): Args to pass to cmake.
             ninja_jobs (int): Ninja jobs. Defaults to `api.platform.cpu_count`.
+            build_dir (Path): Path to build dir. If not specified, use a
+              temporary directory.
             install_dir (Path): Path to install dir. If not specified, use a
               temporary directory.
 
@@ -37,7 +40,7 @@ class ZlibApi(recipe_api.RecipeApi):
             args += [
                 "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
             ]
-        build_dir = self.m.path.mkdtemp(prefix="zlib_build")
+        build_dir = build_dir or self.m.path.mkdtemp(prefix="zlib_build")
         self.m.cmake(
             step_name="configure",
             src_dir=self.checkout,

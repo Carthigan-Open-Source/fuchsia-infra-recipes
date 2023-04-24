@@ -851,7 +851,13 @@ def RunSteps(
             platform_options_target.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_file}")
 
         with api.step.nest("zlib"):
-            zlib_install_dir_target = api.zlib.build(
+            zlib_build_dir_target = staging_dir.join("zlib_build_target")
+            api.file.ensure_directory("create zlib_build_dir", zlib_build_dir_target)
+            zlib_install_dir_target = staging_dir.join("zlib_install_target")
+            api.file.ensure_directory(
+                "create zlib_install_dir", zlib_install_dir_target
+            )
+            api.zlib.build(
                 args=[
                     option.format(**arguments)
                     for option in options
@@ -870,6 +876,8 @@ def RunSteps(
                 ],
                 platform=api.platform_util.platform(target_platform),
                 ninja_jobs=ninja_jobs,
+                build_dir=zlib_build_dir_target,
+                install_dir=zlib_install_dir_target,
             )
 
             use_zlib_options_target = [
@@ -878,7 +886,13 @@ def RunSteps(
             ]
 
             if host_triple != target_triple:
-                zlib_install_dir_host = api.zlib.build(
+                zlib_build_dir_host = staging_dir.join("zlib_build_host")
+                api.file.ensure_directory("create zlib_build_dir", zlib_build_dir_host)
+                zlib_install_dir_host = staging_dir.join("zlib_install_host")
+                api.file.ensure_directory(
+                    "create zlib_install_dir", zlib_install_dir_host
+                )
+                api.zlib.build(
                     args=[
                         option.format(**arguments)
                         for option in options
@@ -897,6 +911,8 @@ def RunSteps(
                     ],
                     platform=api.platform_util.platform(host_platform),
                     ninja_jobs=ninja_jobs,
+                    build_dir=zlib_build_dir_host,
+                    install_dir=zlib_install_dir_host,
                 )
                 use_zlib_options_host = [
                     f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
