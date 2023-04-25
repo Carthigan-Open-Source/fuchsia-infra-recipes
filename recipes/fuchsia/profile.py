@@ -57,7 +57,7 @@ def RunSteps(api, props):
     build_ids = list(props.child_build_ids)
     if not props.child_build_ids:
         with api.step.nest("get builders to launch") as pres:
-            builder_names = props.profile_builders.keys()
+            builder_names = props.profile_builders
             if not builder_names:
                 pres.step_text = "no builders specified"
                 return
@@ -200,11 +200,11 @@ def GenTests(api):
             "manifest": "minimal",
             "remote": "https://fuchsia.googlesource.com/manifest",
             "fint_params_path": "fint_params/profile.textproto",
-            "profile_builders": {
-                "profile-builder": [],
-                "profile-builder2": [],
-                "profile-rust-builder": [],
-            },
+            "profile_builders": [
+                "profile-builder",
+                "profile-builder2",
+                "profile-rust-builder",
+            ],
             "artifact_gcs_bucket": "fuchsia-infra-artifacts",
         }
         props.update(kwargs)
@@ -272,7 +272,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("empty_profile_builder_list", tryjob=False)
-        + properties(profile_builders={})
+        + properties(profile_builders=[])
     )
 
     yield (

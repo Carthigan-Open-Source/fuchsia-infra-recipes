@@ -19,7 +19,7 @@ message InputProperties {
   string fint_params_path = 3;
 
   // The map of builders to process profiles
-  map<string, google.protobuf.ListValue> profile_builders = 4;
+  repeated string profile_builders = 4;
 
   // A list of child build ids to use for profile data instead of launching new
   // profile builders.
