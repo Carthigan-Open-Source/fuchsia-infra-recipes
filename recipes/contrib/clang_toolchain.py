@@ -571,8 +571,6 @@ def RunSteps(
     manifest = Manifest()
     use_ninjatrace = False
 
-    build_lldb = target_platform == "linux-amd64"
-
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             cipd_dir = api.path["start_dir"].join("cipd")
@@ -655,9 +653,6 @@ def RunSteps(
     staging_dir = api.path["start_dir"].join("staging")
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
-    if build_lldb:
-        lldb_pkg_dir = staging_dir.join("lldb_install")
-        api.file.ensure_directory("create lldb pkg dir", lldb_pkg_dir)
 
     llvm_dir, revision = api.git_checkout(props.repository, fallback_ref=props.revision)
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
@@ -1246,9 +1241,6 @@ def RunSteps(
                 ]
             )
 
-        if build_lldb:
-            options.append("-D{STAGE2_}FUCHSIA_ENABLE_LLDB=ON")
-
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")
         env = {
@@ -1277,10 +1269,6 @@ def RunSteps(
                 build_dir.join("CMakeFiles", "CMakeConfigureLog.yaml"),
             )
 
-            targets = ["{stage2_}toolchain-distribution".format(**arguments)]
-            if build_lldb:
-                targets.append("{stage2_}debugger-distribution".format(**arguments))
-
             try:
                 # Build the full (two-stage) distribution.
                 api.ninja(
@@ -1289,8 +1277,8 @@ def RunSteps(
                         # This only applies to the first stage, second stage is invoked by
                         # CMake as a subprocess and will use Ninja's default.
                         f"-j{int(ninja_jobs)}",
-                    ]
-                    + targets,
+                        "{stage2_}toolchain-distribution".format(**arguments),
+                    ],
                     build_dir=build_dir,
                 )
             except api.step.StepFailure:
@@ -1320,18 +1308,6 @@ def RunSteps(
                     build_dir=build_dir,
                 )
 
-            if build_lldb:
-                with api.context(env={"DESTDIR": lldb_pkg_dir}):
-                    api.ninja(
-                        "install",
-                        [
-                            "{stage2_}install-debugger-distribution".format(
-                                **arguments
-                            ),
-                        ],
-                        build_dir=build_dir,
-                    )
-
             # Upload toolchain to CAS before running clang tests.
             with api.context(cwd=api.path["start_dir"]):
                 clang_version = read_clang_version_from_build(
@@ -1354,16 +1330,6 @@ def RunSteps(
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
-            if build_lldb:
-                api.file.copy(
-                    "lldb license",
-                    pkg_dir.join("LICENSE"),
-                    lldb_pkg_dir.join("LICENSE"),
-                )
-                cas_digest = api.cas_util.upload(
-                    lldb_pkg_dir, output_property="lldb_isolated"
-                )
-
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
             # TODO(leonardchan): run host runtime tests for mac.
@@ -1372,8 +1338,6 @@ def RunSteps(
                 and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            if build_lldb:
-                projects.append("lldb")
             if host_platform == target_platform:
                 with resultdb_context(api, build_dir):
                     api.ninja(
@@ -1395,15 +1359,6 @@ def RunSteps(
             repository=props.repository,
             metadata=[("version", clang_version)],
         )
-
-        if build_lldb:
-            api.cipd_util.upload_package(
-                f"fuchsia/third_party/lldb/{target_platform}",
-                lldb_pkg_dir,
-                search_tag={"git_revision": revision},
-                repository=props.repository,
-                metadata=[("version", clang_version)],
-            )
 
     # TODO(phosek): move this logic to clang_trigger.py recipe.
     # Suppress triggering from the RBE-built tools for now.
