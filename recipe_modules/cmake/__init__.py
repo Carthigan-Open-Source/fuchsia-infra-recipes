@@ -4,6 +4,9 @@
 
 DEPS = [
     "fuchsia/ensure_tool",
+    "fuchsia/ninja",
+    "recipe_engine/context",
+    "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/step",
 ]

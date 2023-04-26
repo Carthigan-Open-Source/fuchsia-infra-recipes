@@ -7,64 +7,37 @@ from functools import cached_property
 from recipe_engine import recipe_api
 
 
+# TODO(fxbug.dev/122100): Consider deleting this dedicated module since this is
+# now only a very thin wrapper around the checkout and cmake.build_with_ninja().
 class ZlibApi(recipe_api.RecipeApi):
     """APIs for building zlib."""
 
-    def build(
-        self,
-        args,
-        platform,
-        ninja_jobs=None,
-        build_dir=None,
-        install_dir=None,
-    ):
+    def build(self, platform, cmake_extra_args=(), **kwargs):
         """
         Build zlib.
 
         Args:
-            args (seq(str)): Args to pass to cmake.
-            ninja_jobs (int): Ninja jobs. Defaults to `api.platform.cpu_count`.
-            build_dir (Path): Path to build dir. If not specified, use a
-              temporary directory.
-            install_dir (Path): Path to install dir. If not specified, use a
-              temporary directory.
+            platform (api.platform_util.Platform): Target platform.
+            kwargs: Passed through to api.cmake.build_with_ninja().
 
         Returns:
             Path: zlib install path.
         """
+        cmake_extra_args = cmake_extra_args or []
         if platform.is_linux or platform.is_fuchsia:
             # TODO(fxbug.dev/117101): As of https://reviews.llvm.org/D135402,
             # undefined symbols will be flagged as errors. Namely, gz_intmax is
             # undefined in zlib. For now, we can disable this error to replicate
             # the previous builder state.
-            args += [
+            cmake_extra_args += [
                 "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--undefined-version",
             ]
-        build_dir = build_dir or self.m.path.mkdtemp(prefix="zlib_build")
-        self.m.cmake(
-            step_name="configure",
+        return self.m.cmake.build_with_ninja(
             src_dir=self.checkout,
-            build_dir=build_dir,
             build_type="Release",
-            extra_args=args,
+            extra_args=cmake_extra_args,
+            **kwargs,
         )
-
-        self.m.ninja(
-            "build",
-            [],
-            build_dir=build_dir,
-            ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
-        )
-
-        install_dir = install_dir or self.m.path.mkdtemp(prefix="zlib_install")
-        with self.m.context(env={"DESTDIR": install_dir}):
-            self.m.ninja(
-                "install",
-                ["install"],
-                build_dir=build_dir,
-            )
-
-        return install_dir
 
     @cached_property
     def checkout(self):

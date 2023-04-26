@@ -103,7 +103,7 @@ def RunSteps(api, props):
 
         with api.step.nest("zlib"):
             api.zlib.build(
-                args=cmake_args(api, cipd_dir, target_platform),
+                cmake_extra_args=cmake_args(api, cipd_dir, target_platform),
                 platform=target_platform,
                 install_dir=pkg_dir,
             )

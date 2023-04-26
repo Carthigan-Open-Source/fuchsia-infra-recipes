@@ -9,6 +9,57 @@ from recipe_engine import recipe_api
 class CMakeApi(recipe_api.RecipeApi):
     """APIs for interacting with CMake."""
 
+    def build_with_ninja(
+        self,
+        src_dir,
+        build_type=None,
+        cache=None,
+        cache_entries=(),
+        extra_args=(),
+        ninja_jobs=None,
+        build_dir=None,
+        install_dir=None,
+    ):
+        """
+        Build with CMake and Ninja.
+
+        Args:
+            ninja_jobs (int): Ninja jobs. Defaults to `api.platform.cpu_count`.
+            extra_args (seq(str)): Args to pass to cmake.
+            build_dir (Path): Path to build dir. If not specified, use a
+              temporary directory.
+            install_dir (Path): Path to install dir. If not specified, use a
+              temporary directory.
+
+        Returns:
+            Path: Path to install dir.
+        """
+        build_dir = build_dir or self.m.path.mkdtemp(prefix="build")
+        self(
+            step_name="configure",
+            src_dir=src_dir,
+            build_dir=build_dir,
+            build_type=build_type,
+            cache=cache,
+            cache_entries=cache_entries,
+            extra_args=extra_args,
+        )
+        self.m.ninja(
+            "build",
+            build_dir=build_dir,
+            ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
+        )
+        install_dir = install_dir or self.m.path.mkdtemp(prefix="install")
+        with self.m.context(env={"DESTDIR": install_dir}):
+            self.m.ninja(
+                "install",
+                ["install"],
+                build_dir=build_dir,
+            )
+        return install_dir
+
+    # TODO(fxbug.dev/122100): Consider replacing all direct cmake invocations
+    # with self.build_with_ninja(), then remove this function.
     def __call__(
         self,
         src_dir,

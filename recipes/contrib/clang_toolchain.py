@@ -858,7 +858,7 @@ def RunSteps(
                 "create zlib_install_dir", zlib_install_dir_target
             )
             api.zlib.build(
-                args=[
+                cmake_extra_args=[
                     option.format(**arguments)
                     for option in options
                     + platform_options_target
@@ -893,7 +893,7 @@ def RunSteps(
                     "create zlib_install_dir", zlib_install_dir_host
                 )
                 api.zlib.build(
-                    args=[
+                    cmake_extra_args=[
                         option.format(**arguments)
                         for option in options
                         + platform_options

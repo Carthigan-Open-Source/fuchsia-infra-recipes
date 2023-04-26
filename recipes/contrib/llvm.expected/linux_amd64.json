@@ -1914,7 +1914,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[CLEANUP]/build_tmp_1",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -1965,7 +1965,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[CLEANUP]/build_tmp_1",
       "-j8"
     ],
     "env": {
@@ -1994,11 +1994,11 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[CLEANUP]/build_tmp_1",
       "install"
     ],
     "env": {
-      "DESTDIR": "[CLEANUP]/zlib_install_tmp_1",
+      "DESTDIR": "[CLEANUP]/install_tmp_1",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -2845,8 +2845,8 @@
       "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DZLIB_INCLUDE_DIR=[CLEANUP]/zlib_install_tmp_1/include",
-      "-DZLIB_LIBRARY=[CLEANUP]/zlib_install_tmp_1/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[CLEANUP]/install_tmp_1/include",
+      "-DZLIB_LIBRARY=[CLEANUP]/install_tmp_1/lib/libz.a",
       "-Dzstd_INCLUDE_DIR=[CLEANUP]/zstd_install_tmp_1/include",
       "-Dzstd_LIBRARY=[CLEANUP]/zstd_install_tmp_1/lib/libzstd.a"
     ],

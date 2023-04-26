@@ -10,7 +10,7 @@ DEPS = [
 
 def RunSteps(api):
     api.zlib.build(
-        args=["-CMAKE_ARG=foo"],
+        cmake_extra_args=["-CMAKE_ARG=foo"],
         platform=api.platform_util.host,
     )
 

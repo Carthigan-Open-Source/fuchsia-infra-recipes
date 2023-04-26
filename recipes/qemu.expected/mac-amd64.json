@@ -1454,7 +1454,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[CLEANUP]/build_tmp_1",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -1494,7 +1494,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[CLEANUP]/build_tmp_1",
       "-j8"
     ],
     "env": {
@@ -1520,7 +1520,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zlib_build_tmp_1",
+      "[CLEANUP]/build_tmp_1",
       "install"
     ],
     "env": {
