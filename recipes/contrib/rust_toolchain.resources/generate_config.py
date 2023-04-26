@@ -79,7 +79,7 @@ channel = "nightly"
 lld = false
 llvm-libunwind = "in-tree"
 jemalloc = {jemalloc}
-lto = "fat"
+lto = "thin"
 
 # Enable full debuginfo for libstd.
 debuginfo-level-std = 2
