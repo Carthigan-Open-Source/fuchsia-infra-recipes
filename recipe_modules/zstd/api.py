@@ -14,6 +14,8 @@ class ZstdApi(recipe_api.RecipeApi):
         self,
         args,
         ninja_jobs=None,
+        build_dir=None,
+        install_dir=None,
     ):
         """
         Build zstd.
@@ -25,7 +27,7 @@ class ZstdApi(recipe_api.RecipeApi):
             Path: zstd install path.
         """
 
-        build_dir = self.m.path.mkdtemp(prefix="zstd_build")
+        build_dir = build_dir or self.m.path.mkdtemp(prefix="zstd_build")
         self.m.cmake(
             step_name="configure",
             src_dir=self.checkout.join("build", "cmake"),
@@ -42,7 +44,7 @@ class ZstdApi(recipe_api.RecipeApi):
             ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
         )
 
-        install_dir = self.m.path.mkdtemp(prefix="zstd_install")
+        install_dir = install_dir or self.m.path.mkdtemp(prefix="zstd_install")
         with self.m.context(env={"DESTDIR": install_dir}):
             self.m.ninja(
                 "install",

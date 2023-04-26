@@ -920,7 +920,11 @@ def RunSteps(
                 ]
 
         with api.step.nest("zstd"):
-            zstd_install_dir = api.zstd.build(
+            zstd_build_dir = staging_dir.join("zstd_build")
+            api.file.ensure_directory("create zstd", zstd_build_dir)
+            zstd_install_dir = staging_dir.join("zstd_install")
+            api.file.ensure_directory("create zstd_install_dir", zstd_install_dir)
+            api.zstd.build(
                 args=[
                     option.format(**arguments)
                     for option in options
@@ -938,6 +942,8 @@ def RunSteps(
                     ]
                 ],
                 ninja_jobs=ninja_jobs,
+                build_dir=zstd_build_dir,
+                install_dir=zstd_install_dir,
             )
 
         with api.step.nest("libxml2"):

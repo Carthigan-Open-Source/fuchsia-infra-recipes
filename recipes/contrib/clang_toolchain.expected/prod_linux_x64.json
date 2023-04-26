@@ -2404,6 +2404,84 @@
     "name": "zstd"
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/zstd_build"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.create zstd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/zstd_install"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.create zstd_install_dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "zstd.checkout",
     "~followup_annotations": [
@@ -3175,7 +3253,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
       "-B",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[START_DIR]/staging/zstd_build",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -3234,7 +3312,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[START_DIR]/staging/zstd_build",
       "-j80"
     ],
     "env": {
@@ -3268,11 +3346,11 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[START_DIR]/staging/zstd_build",
       "install"
     ],
     "env": {
-      "DESTDIR": "[CLEANUP]/zstd_install_tmp_1",
+      "DESTDIR": "[START_DIR]/staging/zstd_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -6463,7 +6541,7 @@
     "cmd": [
       "vpython3",
       "-vpython-root",
-      "[CLEANUP]/tensorflow-venv_tmp_1",
+      "[CLEANUP]/tensorflow-venv",
       "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py"
     ],
     "env": {
@@ -6489,7 +6567,7 @@
     },
     "name": "get tensorflow",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
@@ -6529,7 +6607,7 @@
       "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
       "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
       "-DLLVM_ENABLE_ZSTD=FORCE_ON",
-      "-Dzstd_DIR=[CLEANUP]/zstd_install_tmp_1/lib/cmake/zstd",
+      "-Dzstd_DIR=[START_DIR]/staging/zstd_install/lib/cmake/zstd",
       "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
       "-DLibXml2_ROOT=[START_DIR]/staging/libxml2_install_target/lib/cmake/libxml2-2.9.10",
       "-DLLVM_ENABLE_CURL=FORCE_ON",
@@ -6548,7 +6626,7 @@
       "-DSTAGE2_FUCHSIA_SDK=[START_DIR]/sdk",
       "-DSTAGE2_LLVM_LIT_ARGS=--resultdb-output=r.j -v",
       "-DSTAGE2_LLVM_ENABLE_LTO=False",
-      "-DSTAGE2_TENSORFLOW_AOT_PATH=[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow",
+      "-DSTAGE2_TENSORFLOW_AOT_PATH=[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DSTAGE2_LLVM_RAEVICT_MODEL_PATH=none",

@@ -2807,6 +2807,108 @@
     "name": "zstd"
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/zstd_build"
+    ],
+    "env": {
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.create zstd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/staging/zstd_install"
+    ],
+    "env": {
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "zstd.create zstd_install_dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "zstd.checkout",
     "~followup_annotations": [
@@ -3818,7 +3920,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
       "-B",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[START_DIR]/staging/zstd_build",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -3889,7 +3991,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[START_DIR]/staging/zstd_build",
       "-j80"
     ],
     "env": {
@@ -3935,11 +4037,11 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[START_DIR]/staging/zstd_build",
       "install"
     ],
     "env": {
-      "DESTDIR": "[CLEANUP]/zstd_install_tmp_1",
+      "DESTDIR": "[START_DIR]/staging/zstd_install",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
@@ -8078,7 +8180,7 @@
     "cmd": [
       "vpython3",
       "-vpython-root",
-      "[CLEANUP]/tensorflow-venv_tmp_1",
+      "[CLEANUP]/tensorflow-venv",
       "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py"
     ],
     "env": {
@@ -8116,7 +8218,7 @@
     },
     "name": "get tensorflow",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
@@ -8156,7 +8258,7 @@
       "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
       "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
       "-DLLVM_ENABLE_ZSTD=FORCE_ON",
-      "-Dzstd_DIR=[CLEANUP]/zstd_install_tmp_1/lib/cmake/zstd",
+      "-Dzstd_DIR=[START_DIR]/staging/zstd_install/lib/cmake/zstd",
       "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
       "-DLibXml2_ROOT=[START_DIR]/staging/libxml2_install_target/lib/cmake/libxml2-2.9.10",
       "-DLLVM_ENABLE_CURL=FORCE_ON",
@@ -8175,7 +8277,7 @@
       "-DFUCHSIA_SDK=[START_DIR]/sdk",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v",
       "-DLLVM_ENABLE_LTO=False",
-      "-DTENSORFLOW_AOT_PATH=[CLEANUP]/tensorflow-venv_tmp_1/lib/python3.8/site-packages/tensorflow",
+      "-DTENSORFLOW_AOT_PATH=[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
       "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DLLVM_RAEVICT_MODEL_PATH=none",
