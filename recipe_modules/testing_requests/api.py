@@ -486,6 +486,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     release_version=build_results.checkout.release_version,
                     image_manifest=image_manifest,
                 )
+            )
+            .with_env_prefixes(
+                PATH=[relative_cwd],
             ),
         )
 
@@ -639,6 +642,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         # TODO(fxb/38517): s/bootserver_new/bootserver.
         tools = ["botanist", "bootserver_new"] + extra_tools
+        if not shard.os or shard.os.lower() != "mac":
+            tools.append("ssh")
 
         for tool_name in tools:
             tool = build_results.tool(tool_name, cpu=test_bot_cpu)

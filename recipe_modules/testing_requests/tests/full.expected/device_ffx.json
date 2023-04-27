@@ -100,7 +100,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/ffx\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/ffx\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/path/to/a/dep\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/ffx\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/ffx\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/ssh\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/ssh\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/path/to/a/dep\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -184,7 +184,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::cas_util]/resources/hardlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/path/to/a/dep\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/ssh\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/ssh\"], \"[START_DIR]/out/not-default/path/to/a/dep\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/path/to/a/dep\"]}"
     ],
     "env": {
       "PRESERVE_SYMLINKS": "1"
@@ -472,7 +472,14 @@
       "@@@STEP_LOG_LINE@requests@              \"value\": \"llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@requests@            }@@@",
       "@@@STEP_LOG_LINE@requests@          ], @@@",
-      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": [@@@",
+      "@@@STEP_LOG_LINE@requests@                \"out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@requests@              ]@@@",
+      "@@@STEP_LOG_LINE@requests@            }@@@",
+      "@@@STEP_LOG_LINE@requests@          ], @@@",
       "@@@STEP_LOG_LINE@requests@          \"execution_timeout_secs\": \"1860\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"idempotent\": false, @@@",
@@ -614,7 +621,14 @@
       "@@@STEP_LOG_LINE@requests@              \"value\": \"llvm-symbolizer\"@@@",
       "@@@STEP_LOG_LINE@requests@            }@@@",
       "@@@STEP_LOG_LINE@requests@          ], @@@",
-      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [], @@@",
+      "@@@STEP_LOG_LINE@requests@          \"env_prefixes\": [@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"PATH\", @@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": [@@@",
+      "@@@STEP_LOG_LINE@requests@                \"out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@requests@              ]@@@",
+      "@@@STEP_LOG_LINE@requests@            }@@@",
+      "@@@STEP_LOG_LINE@requests@          ], @@@",
       "@@@STEP_LOG_LINE@requests@          \"execution_timeout_secs\": \"1860\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@requests@          \"idempotent\": false, @@@",
