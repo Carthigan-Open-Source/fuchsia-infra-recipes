@@ -3318,7 +3318,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
       "-B",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[CLEANUP]/build_tmp_2",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -3382,7 +3382,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[CLEANUP]/build_tmp_2",
       "-j80"
     ],
     "env": {
@@ -3423,11 +3423,11 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/zstd_build_tmp_1",
+      "[CLEANUP]/build_tmp_2",
       "install"
     ],
     "env": {
-      "DESTDIR": "[CLEANUP]/zstd_install_tmp_1",
+      "DESTDIR": "[CLEANUP]/install_tmp_2",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "RBE_cache_dir": "[CACHE]/rbe/deps",
       "RBE_deps_cache_max_mb": "512",
@@ -3507,8 +3507,8 @@
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh",
       "-DZLIB_INCLUDE_DIR=[CLEANUP]/install_tmp_1/include",
       "-DZLIB_LIBRARY=[CLEANUP]/install_tmp_1/lib/libz.a",
-      "-Dzstd_INCLUDE_DIR=[CLEANUP]/zstd_install_tmp_1/include",
-      "-Dzstd_LIBRARY=[CLEANUP]/zstd_install_tmp_1/lib/libzstd.a"
+      "-Dzstd_INCLUDE_DIR=[CLEANUP]/install_tmp_2/include",
+      "-Dzstd_LIBRARY=[CLEANUP]/install_tmp_2/lib/libzstd.a"
     ],
     "env": {
       "RBE_cache_dir": "[CACHE]/rbe/deps",

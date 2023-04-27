@@ -258,7 +258,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
             # We only need a host build.
             with api.step.nest("zstd"):
                 zstd_install_dir_host = api.zstd.build(
-                    args=extra_options
+                    cmake_extra_args=extra_options
                     + [
                         "-DZSTD_BUILD_SHARED=OFF",
                         # TODO: once we no longer build libLTO, we can drop

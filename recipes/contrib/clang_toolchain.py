@@ -925,7 +925,7 @@ def RunSteps(
             zstd_install_dir = staging_dir.join("zstd_install")
             api.file.ensure_directory("create zstd_install_dir", zstd_install_dir)
             api.zstd.build(
-                args=[
+                cmake_extra_args=[
                     option.format(**arguments)
                     for option in options
                     + platform_options_target

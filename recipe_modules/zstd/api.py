@@ -7,52 +7,27 @@ from functools import cached_property
 from recipe_engine import recipe_api
 
 
+# TODO(fxbug.dev/122100): Consider deleting this dedicated module since this is
+# now only a very thin wrapper around the checkout and cmake.build_with_ninja().
 class ZstdApi(recipe_api.RecipeApi):
     """APIs for building zstd."""
 
-    def build(
-        self,
-        args,
-        ninja_jobs=None,
-        build_dir=None,
-        install_dir=None,
-    ):
+    def build(self, cmake_extra_args=(), **kwargs):
         """
         Build zstd.
 
         Args:
-            args (seq(str)): Args to pass to cmake.
+            kwargs: Passed through to api.cmake.build_with_ninja().
 
         Returns:
             Path: zstd install path.
         """
-
-        build_dir = build_dir or self.m.path.mkdtemp(prefix="zstd_build")
-        self.m.cmake(
-            step_name="configure",
+        return self.m.cmake.build_with_ninja(
             src_dir=self.checkout.join("build", "cmake"),
-            build_dir=build_dir,
             build_type="Release",
-            extra_args=[
-                *args,
-            ],
+            extra_args=cmake_extra_args,
+            **kwargs,
         )
-
-        self.m.ninja(
-            "build",
-            build_dir=build_dir,
-            ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
-        )
-
-        install_dir = install_dir or self.m.path.mkdtemp(prefix="zstd_install")
-        with self.m.context(env={"DESTDIR": install_dir}):
-            self.m.ninja(
-                "install",
-                ["install"],
-                build_dir=build_dir,
-            )
-
-        return install_dir
 
     @cached_property
     def checkout(self):
