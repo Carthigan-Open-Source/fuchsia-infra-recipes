@@ -28,8 +28,7 @@ class CMakeApi(recipe_api.RecipeApi):
             extra_args (seq(str)): Args to pass to cmake.
             build_dir (Path): Path to build dir. If not specified, use a
               temporary directory.
-            install_dir (Path): Path to install dir. If not specified, use a
-              temporary directory.
+            install_dir (Path): Path to install dir.
 
         Returns:
             Path: Path to install dir.
@@ -49,8 +48,7 @@ class CMakeApi(recipe_api.RecipeApi):
             build_dir=build_dir,
             ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
         )
-        install_dir = install_dir or self.m.path.mkdtemp(prefix="install")
-        with self.m.context(env={"DESTDIR": install_dir}):
+        with self.m.context(env={"DESTDIR": install_dir} if install_dir else None):
             self.m.ninja(
                 "install",
                 ["install"],

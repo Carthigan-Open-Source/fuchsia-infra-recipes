@@ -4,11 +4,15 @@
 
 DEPS = [
     "fuchsia/zstd",
+    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-    api.zstd.build(["-CMAKE_ARG=foo"])
+    api.zstd.build(
+        cmake_extra_args=["-CMAKE_ARG=foo"],
+        install_dir=api.path["start_dir"].join("install"),
+    )
 
 
 def GenTests(api):

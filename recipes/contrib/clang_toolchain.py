@@ -141,8 +141,7 @@ def build_libxml2(
     checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
     build_dir = libxml2_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
-    api.cmake(
-        step_name="configure",
+    api.cmake.build_with_ninja(
         src_dir=src_dir,
         build_dir=build_dir,
         build_type="Release",
@@ -159,18 +158,8 @@ def build_libxml2(
             # static linking.
             "-DLIBXML2_WITH_ZLIB=OFF",
         ],
-    )
-    api.ninja(
-        "build",
-        build_dir=build_dir,
         ninja_jobs=ninja_jobs,
     )
-    api.ninja(
-        "install",
-        ["install"],
-        build_dir=build_dir,
-    )
-
     return destdir.join("lib", "cmake", "libxml2-2.9.10"), libxml2_dir
 
 
@@ -187,24 +176,14 @@ def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, mani
 
     build_dir = base_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
-    api.cmake(
-        step_name="configure",
+    api.cmake.build_with_ninja(
         src_dir=src_dir,
         build_dir=build_dir,
+        install_dir=destdir,
         build_type="Release",
         extra_args=[option.format(**arguments) for option in options],
-    )
-    api.ninja(
-        "build",
-        build_dir=build_dir,
         ninja_jobs=ninja_jobs,
     )
-    with api.context(env={"DESTDIR": destdir}):
-        api.ninja(
-            "install",
-            ["install"],
-            build_dir=build_dir,
-        )
     return destdir.join("lib", "cmake", "OpenSSL")
 
 
@@ -214,28 +193,18 @@ def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
     checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
     build_dir = base_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
-    api.cmake(
-        step_name="configure",
+    api.cmake.build_with_ninja(
         src_dir=src_dir,
         build_dir=build_dir,
+        install_dir=destdir,
         build_type="Release",
         extra_args=[option.format(**arguments) for option in options]
         + [
             "-DBUILD_SHARED_LIBS=OFF",
             "-DCURL_USE_OPENSSL=ON",
         ],
-    )
-    api.ninja(
-        "build",
-        build_dir=build_dir,
         ninja_jobs=ninja_jobs,
     )
-    with api.context(env={"DESTDIR": destdir}):
-        api.ninja(
-            "install",
-            ["install"],
-            build_dir=build_dir,
-        )
     return destdir.join("lib", "cmake", "CURL")
 
 
@@ -246,24 +215,14 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
 
     build_dir = base_dir.join("build")
     api.file.ensure_directory("make build dir", build_dir)
-    api.cmake(
-        step_name="configure",
+    api.cmake.build_with_ninja(
         src_dir=src_dir,
         build_dir=build_dir,
+        install_dir=destdir,
         build_type="Release",
         extra_args=[option.format(**arguments) for option in options],
-    )
-    api.ninja(
-        "build",
-        build_dir=build_dir,
         ninja_jobs=ninja_jobs,
     )
-    with api.context(env={"DESTDIR": destdir}):
-        api.ninja(
-            "install",
-            ["install"],
-            build_dir=build_dir,
-        )
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.

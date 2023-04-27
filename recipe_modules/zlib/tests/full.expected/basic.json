@@ -561,7 +561,7 @@
       "install"
     ],
     "env": {
-      "DESTDIR": "[CLEANUP]/install_tmp_1",
+      "DESTDIR": "[START_DIR]/install",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "name": "install"

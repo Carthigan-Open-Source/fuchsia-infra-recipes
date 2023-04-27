@@ -249,6 +249,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                         "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     ],
                     platform=api.platform_util.platform(host_platform),
+                    install_dir=api.path.mkdtemp("install"),
                 )
                 use_zlib_options = [
                     f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host.join('include')}",
@@ -266,6 +267,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                         "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                     ],
                     ninja_jobs=ninja_jobs,
+                    install_dir=api.path.mkdtemp("install"),
                 )
                 use_zstd_options = [
                     f"-Dzstd_INCLUDE_DIR={zstd_install_dir_host.join('include')}",
