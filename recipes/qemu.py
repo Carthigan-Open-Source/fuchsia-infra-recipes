@@ -99,7 +99,17 @@ def RunSteps(api, props):
     ):
         if target_platform.is_linux:
             with api.step.nest("sdl"):
-                build_sdl(api, cipd_dir, pkg_dir, target_platform)
+                api.cmake.build_with_ninja(
+                    src_dir=cipd_dir.join("source", "sdl"),
+                    extra_args=cmake_args(api, cipd_dir, target_platform)
+                    + [
+                        "-DVIDEO_WAYLAND=OFF",
+                        "-DSDL_SHARED=OFF",
+                        "-DSDL_STATIC_PIC=ON",
+                        "-DGCC_ATOMICS=ON",
+                    ],
+                    install_dir=pkg_dir,
+                )
 
         with api.step.nest("zlib"):
             api.zlib.build(
@@ -293,27 +303,6 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize):
             "install pixman-1.pc",
             ["make", "install-pkgconfigDATA", f"DESTDIR={pkg_dir}"],
         )
-
-
-def build_sdl(api, cipd_dir, pkg_dir, platform):
-    src_dir = cipd_dir.join("source", "sdl")
-    build_dir = api.path["start_dir"].join("sdl")
-    api.file.ensure_directory("sdl", build_dir)
-    api.cmake(
-        src_dir,
-        build_dir,
-        extra_args=cmake_args(api, cipd_dir, platform)
-        + [
-            "-DVIDEO_WAYLAND=OFF",
-            "-DSDL_SHARED=OFF",
-            "-DSDL_STATIC_PIC=ON",
-            "-DGCC_ATOMICS=ON",
-        ],
-    )
-
-    api.ninja("build", build_dir=build_dir)
-    with api.context(env={"DESTDIR": pkg_dir}):
-        api.ninja("install", ["install"], build_dir=build_dir)
 
 
 def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize):

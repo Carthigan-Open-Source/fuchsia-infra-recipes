@@ -571,37 +571,6 @@
     "name": "sdl"
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/sdl"
-    ],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_PATH": "",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "sdl.sdl",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "sdl.ensure ninja",
     "~followup_annotations": [
@@ -853,7 +822,7 @@
       "-S",
       "[START_DIR]/cipd/source/sdl",
       "-B",
-      "[START_DIR]/sdl",
+      "[CLEANUP]/build_tmp_1",
       "-G",
       "Ninja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
@@ -887,7 +856,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "sdl.cmake",
+    "name": "sdl.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -896,7 +865,8 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/sdl"
+      "[CLEANUP]/build_tmp_1",
+      "-j8"
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
@@ -921,7 +891,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/sdl",
+      "[CLEANUP]/build_tmp_1",
       "install"
     ],
     "env": {
@@ -1563,7 +1533,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
-      "[CLEANUP]/build_tmp_1",
+      "[CLEANUP]/build_tmp_2",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -1604,7 +1574,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/build_tmp_1",
+      "[CLEANUP]/build_tmp_2",
       "-j8"
     ],
     "env": {
@@ -1630,7 +1600,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[CLEANUP]/build_tmp_1",
+      "[CLEANUP]/build_tmp_2",
       "install"
     ],
     "env": {
