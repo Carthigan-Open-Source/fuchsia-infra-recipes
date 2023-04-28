@@ -1324,9 +1324,7 @@ def RunSteps(
                     pkg_dir.join("LICENSE"),
                     lldb_pkg_dir.join("LICENSE"),
                 )
-                cas_digest = api.cas_util.upload(
-                    lldb_pkg_dir, output_property="lldb_isolated"
-                )
+                api.cas_util.upload(lldb_pkg_dir, output_property="lldb_isolated")
 
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
