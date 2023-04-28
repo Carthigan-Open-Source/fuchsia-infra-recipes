@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
+    "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/python3",
@@ -60,7 +61,33 @@ def RunSteps(api, props):
     cipd_dir = fetch_cipd_packages(
         api, rust_dir, host_platform, use_breakpad, use_upstream_beta
     )
-    sdk_dir = cipd_dir.join("sdk")
+
+    with api.step.nest("update sdk"):
+        sdk_dir = api.path["start_dir"].join("sdk")
+        api.file.copytree("copy sdk", cipd_dir.join("sdk"), sdk_dir)
+        api.file.chmod(
+            "chmod pkg/sysroot/meta.json",
+            sdk_dir.join("pkg", "sysroot", "meta.json"),
+            "0644",
+        )
+        # Generate artificial riscv64 sysroot since Fuchsia SDK doesn't contain one yet.
+        generate_sysroot = api.gitiles.fetch(
+            "fuchsia.googlesource.com",
+            "fuchsia",
+            "scripts/clang/generate_sysroot.py",
+            # This is base64 encoded `#!/usr/bin/env python3`.
+            default_test_data="IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwo=",
+        )
+        api.step(
+            "generate riscv64 sysroot",
+            cmd=[
+                "vpython3",
+                api.raw_io.input(generate_sysroot, ".py"),
+                f"--sdk-dir={sdk_dir}",
+                "--arch=riscv64",
+                f"--ifs-path={cipd_dir.join('bin', 'llvm-ifs')}",
+            ],
+        )
 
     # build rust
     staging_dir = api.path["start_dir"].join("staging")
@@ -132,6 +159,7 @@ def RunSteps(api, props):
                 "\n".join(
                     [
                         "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+                        "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
                         "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
                     ]
                 )
@@ -353,7 +381,7 @@ def upload_targets(api, pkg_dir, repository, revision, version):
     target_triple_groups.extend(
         {
             "linux-amd64": [
-                "aarch64-fuchsia,x86_64-fuchsia",
+                "aarch64-fuchsia,riscv64gc-unknown-fuchsia,x86_64-fuchsia",
                 "aarch64-unknown-linux-gnu",
                 "x86_64-unknown-linux-gnu",
                 "wasm32-unknown-unknown",
