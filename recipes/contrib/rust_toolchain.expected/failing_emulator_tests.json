@@ -690,123 +690,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "update sdk"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[START_DIR]/cipd/sdk",
-      "[START_DIR]/sdk"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "update sdk.copy sdk",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "chmod",
-      "[START_DIR]/sdk/pkg/sysroot/meta.json",
-      "--mode",
-      "0644"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "update sdk.chmod pkg/sysroot/meta.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
-      "--url",
-      "https://fuchsia.googlesource.com/fuchsia/+/main/scripts/clang/generate_sysroot.py?format=TEXT",
-      "--status-json",
-      "/path/to/tmp/json",
-      "--outfile",
-      "/path/to/tmp/"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "update sdk.fetch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "#!/usr/bin/env python3\n",
-      "--sdk-dir=[START_DIR]/sdk",
-      "--arch=riscv64",
-      "--ifs-path=[START_DIR]/cipd/bin/llvm-ifs"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "update sdk.generate riscv64 sysroot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython3",
       "-u",
@@ -1151,7 +1034,7 @@
       "--clang-prefix",
       "[START_DIR]/cipd",
       "--sdk-dir",
-      "[START_DIR]/sdk",
+      "[START_DIR]/cipd/sdk",
       "--revision",
       "deadbeef",
       "--linux-amd64-sysroot",
@@ -1178,7 +1061,6 @@
     "name": "generate environment",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[environment]@CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort@@@",
       "@@@STEP_LOG_END@raw_io.output_text[environment]@@@"
     ]
@@ -1194,7 +1076,6 @@
     "cwd": "[START_DIR]/staging/build",
     "env": {
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1238,7 +1119,7 @@
       "--test-args",
       "--host-rustcflags",
       "--test-args",
-      "[START_DIR]/sdk/arch/x64/sysroot/lib",
+      "[START_DIR]/cipd/sdk/arch/x64/sysroot/lib",
       "--test-args",
       "--host-rustcflags",
       "--test-args",
@@ -1246,7 +1127,7 @@
       "--test-args",
       "--host-rustcflags",
       "--test-args",
-      "[START_DIR]/sdk/arch/x64/lib",
+      "[START_DIR]/cipd/sdk/arch/x64/lib",
       "--test-args",
       "--target-rustcflags",
       "--test-args",
@@ -1267,7 +1148,6 @@
     "cwd": "[START_DIR]/staging/build",
     "env": {
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1301,7 +1181,7 @@
       "--rust",
       "[START_DIR]/staging/rust",
       "--sdk",
-      "[START_DIR]/sdk",
+      "[START_DIR]/cipd/sdk",
       "--target",
       "x86_64-fuchsia",
       "--verbose"
@@ -1309,7 +1189,6 @@
     "cwd": "[START_DIR]/staging/build",
     "env": {
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1354,7 +1233,7 @@
       "--test-args",
       "--host-rustcflags",
       "--test-args",
-      "[START_DIR]/sdk/arch/x64/sysroot/lib",
+      "[START_DIR]/cipd/sdk/arch/x64/sysroot/lib",
       "--test-args",
       "--host-rustcflags",
       "--test-args",
@@ -1362,7 +1241,7 @@
       "--test-args",
       "--host-rustcflags",
       "--test-args",
-      "[START_DIR]/sdk/arch/x64/lib",
+      "[START_DIR]/cipd/sdk/arch/x64/lib",
       "--test-args",
       "--target-rustcflags",
       "--test-args",
@@ -1387,7 +1266,6 @@
     "cwd": "[START_DIR]/staging/build",
     "env": {
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1425,7 +1303,6 @@
     "cwd": "[START_DIR]/staging/build",
     "env": {
       "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
       "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",

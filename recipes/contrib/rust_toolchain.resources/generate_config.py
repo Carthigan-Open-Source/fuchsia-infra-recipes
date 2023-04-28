@@ -23,16 +23,11 @@ DEFAULT_TOOLS = [
 ]
 
 FUCHSIA_TRIPLE_TO_ARCH = {
-    "aarch64-fuchsia": "arm64",
-    "riscv64gc-unknown-fuchsia": "riscv64",
     "x86_64-fuchsia": "x64",
+    "aarch64-fuchsia": "arm64",
 }
 FUCHSIA_TRIPLES = list(FUCHSIA_TRIPLE_TO_ARCH.keys())
-FUCHSIA_RUNTIME_TARGETS = [
-    ("aarch64-fuchsia", "aarch64-unknown-fuchsia"),
-    ("riscv64gc-unknown-fuchsia", "riscv64-unknown-fuchsia"),
-    ("x86_64-fuchsia", "x86_64-unknown-fuchsia"),
-]
+FUCHSIA_RUNTIME_ARCHES = ["aarch64", "x86_64"]
 
 
 CMAKE_SETTINGS = """
@@ -56,7 +51,7 @@ optimize = true
 thin-lto = {thinlto}
 ccache = {gomacc_quote}
 ninja = true
-targets = "X86;AArch64;RISCV;WebAssembly"
+targets = "X86;AArch64;WebAssembly"
 {cmake_settings}
 use-libcxx = true
 # TODO(https://github.com/rust-lang/rust/issues/94983)
@@ -182,23 +177,22 @@ def generate_env(args):
     for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
-        clang_target = target.replace("riscv64gc", "riscv64")
         env["CC_%s" % triple_lower] = clang_tool(args, "clang")
         env["CXX_%s" % triple_lower] = clang_tool(args, "clang++")
         env["CFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s -I%s" % (
-            clang_target,
+            target,
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
             path.join(args.sdk_dir, "pkg", "fdio", "include"),
         )
         env["CXXFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s -I%s" % (
-            clang_target,
+            target,
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
             path.join(args.sdk_dir, "pkg", "fdio", "include"),
         )
         env["LDFLAGS_%s" % triple_lower] = (
             "--target=%s --sysroot=%s -L%s"
             % (
-                clang_target,
+                target,
                 path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
                 path.join(args.sdk_dir, "arch", gn_arch, "lib"),
             )  # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
@@ -287,7 +281,7 @@ def generate_runtimes_spec(args):
     """
     runtimes = []
     for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
-        for targets in FUCHSIA_RUNTIME_TARGETS:
+        for arch in FUCHSIA_RUNTIME_ARCHES:
             runtime = []
             if dynlink_flags:
                 for lib in ["libstd", "libtest"]:
@@ -295,17 +289,24 @@ def generate_runtimes_spec(args):
                         {
                             # The runtimes module will expand this wildcard
                             # (it must match exactly one file.)
-                            "dist": "rustlib/%s/lib/%s-*.so" % (targets[0], lib),
+                            "dist": "rustlib/%s-fuchsia/lib/%s-*.so" % (arch, lib),
                             "name": lib,
                         }
                     )
             runtimes.append(
                 {
-                    "target": targets,
+                    "target": ["%s-unknown-fuchsia" % arch, "%s-fuchsia" % arch],
                     "rustflags": dynlink_flags,
                     "runtime": runtime,
                 }
             )
+        runtimes.append(
+            {
+                "target": ["riscv64gc-unknown-fuchsia", "riscv64-unknown-fuchsia"],
+                "rustflags": dynlink_flags,
+                "runtime": [],
+            }
+        )
     print(json.dumps(runtimes))
 
 
