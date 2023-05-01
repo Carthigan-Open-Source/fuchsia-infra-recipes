@@ -24,6 +24,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-qemu",
@@ -53,6 +55,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "config",
       "fetch.uriprotocols",
       "https"
@@ -131,6 +135,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "init",
       "--bare"
     ],
@@ -145,6 +151,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "config",
       "remote.origin.url",
       "https://fuchsia.googlesource.com/third_party/qemu"
@@ -160,6 +168,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "config",
       "fetch.uriprotocols",
       "https"
@@ -175,6 +185,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "config",
       "--replace-all",
       "remote.origin.fetch",
@@ -192,6 +204,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "fetch",
       "--prune",
       "--tags",
@@ -266,6 +280,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "fetch",
       "--tags",
       "--jobs",
@@ -284,6 +300,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "checkout",
       "-f",
       "FETCH_HEAD"
@@ -313,6 +331,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "clean",
       "-f",
       "-d",
@@ -336,6 +356,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "submodule",
       "sync"
     ],
@@ -350,6 +372,8 @@
   {
     "cmd": [
       "git",
+      "-c",
+      "url.https://qemu.googlesource.com/.insteadOf=https://gitlab.com/qemu-project/",
       "submodule",
       "update",
       "--init",

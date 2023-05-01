@@ -36,6 +36,9 @@ def RunSteps(api, props):
         props.remote,
         fallback_ref=props.ref or "refs/heads/master",
         submodules=True,
+        config={
+            "url.https://qemu.googlesource.com/.insteadOf": "https://gitlab.com/qemu-project/"
+        },
     )
     qemu_version = api.file.read_text(
         "read qemu version", checkout_dir.join("VERSION")
