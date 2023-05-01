@@ -378,7 +378,7 @@
     "infra_step": true,
     "name": "read qemu version",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@VERSION@QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)@@@",
+      "@@@STEP_LOG_LINE@VERSION@8.0.50@@@",
       "@@@STEP_LOG_END@VERSION@@@"
     ]
   },

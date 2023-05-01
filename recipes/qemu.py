@@ -37,9 +37,9 @@ def RunSteps(api, props):
         fallback_ref=props.ref or "refs/heads/master",
         submodules=True,
     )
-    assert api.file.read_text(
+    qemu_version = api.file.read_text(
         "read qemu version", checkout_dir.join("VERSION")
-    ), "Cannot determine QEMU version"
+    )
 
     host_platform = api.platform_util.host
     target_platform = api.platform_util.platform(
@@ -156,6 +156,7 @@ def RunSteps(api, props):
             install_dir,
             search_tag={"git_revision": revision},
             repository=props.remote,
+            metadata=[("version", qemu_version)],
         )
 
 
@@ -674,7 +675,7 @@ exec %s %s "${args[@]}"
 
 
 def GenTests(api):
-    version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
+    version = "8.0.50"
 
     def properties(platform, prod=True):
         return api.properties(
