@@ -177,6 +177,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # Whether to suggest the use of the fx tool.
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = True
+        # Used to fail/pass builds.
+        self.has_comments = False
 
     def __call__(
         self,
@@ -196,6 +198,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             enabled_luci_analyzers (seq(str)): Names of enabled analyzers
                 supported by the recipe engine's tricium recipe module.
         """
+        # reset to false on every execution..
+        self.has_comments = False
         enabled_analyzers = [a.lower() for a in enabled_analyzers]
 
         if self.build_results:  # pragma: no cover
@@ -456,6 +460,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # by having a class per analyzer rather than just a function.
         intersection = self._intersect_ranges(change_line_ranges, formatted_line_ranges)
         if intersection:
+            self.has_comments = True
             self.m.tricium.add_comment(
                 f"Format/{category}",
                 f"{FORMATTING_MESSAGE}{cmd_format % filename}",
