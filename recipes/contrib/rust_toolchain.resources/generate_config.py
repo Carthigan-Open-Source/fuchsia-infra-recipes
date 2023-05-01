@@ -23,11 +23,16 @@ DEFAULT_TOOLS = [
 ]
 
 FUCHSIA_TRIPLE_TO_ARCH = {
-    "x86_64-fuchsia": "x64",
     "aarch64-fuchsia": "arm64",
+    "riscv64gc-unknown-fuchsia": "riscv64",
+    "x86_64-fuchsia": "x64",
 }
 FUCHSIA_TRIPLES = list(FUCHSIA_TRIPLE_TO_ARCH.keys())
-FUCHSIA_RUNTIME_ARCHES = ["aarch64", "x86_64"]
+FUCHSIA_RUNTIME_TARGETS = [
+    ("aarch64-fuchsia", "aarch64-unknown-fuchsia"),
+    ("riscv64gc-unknown-fuchsia", "riscv64-unknown-fuchsia"),
+    ("x86_64-fuchsia", "x86_64-unknown-fuchsia"),
+]
 
 
 CMAKE_SETTINGS = """
@@ -51,7 +56,7 @@ optimize = true
 thin-lto = {thinlto}
 ccache = {gomacc_quote}
 ninja = true
-targets = "X86;AArch64;WebAssembly"
+targets = "X86;AArch64;RISCV;WebAssembly"
 {cmake_settings}
 use-libcxx = true
 # TODO(https://github.com/rust-lang/rust/issues/94983)
@@ -104,7 +109,13 @@ def clang_tool(args, tool):
 
 def generate_config_toml(args):
     targets = args.targets.split(",")
-    if not args.is_win:
+    if args.is_win:
+        # don't build fuchsia targets on windows
+        pass
+    elif args.is_mac:
+        # TODO(https://fxbug.dev/126336): fix riscv64gc-unknown-fuchsia build on mac
+        targets += [t for t in FUCHSIA_TRIPLES if t != "riscv64gc-unknown-fuchsia"]
+    else:
         targets += FUCHSIA_TRIPLES
     tools = args.tools.split(",")
 
@@ -177,22 +188,23 @@ def generate_env(args):
     for target, gn_arch in list(FUCHSIA_TRIPLE_TO_ARCH.items()):
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
+        clang_target = target.replace("riscv64gc", "riscv64")
         env["CC_%s" % triple_lower] = clang_tool(args, "clang")
         env["CXX_%s" % triple_lower] = clang_tool(args, "clang++")
         env["CFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s -I%s" % (
-            target,
+            clang_target,
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
             path.join(args.sdk_dir, "pkg", "fdio", "include"),
         )
         env["CXXFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s -I%s" % (
-            target,
+            clang_target,
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
             path.join(args.sdk_dir, "pkg", "fdio", "include"),
         )
         env["LDFLAGS_%s" % triple_lower] = (
             "--target=%s --sysroot=%s -L%s"
             % (
-                target,
+                clang_target,
                 path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
                 path.join(args.sdk_dir, "arch", gn_arch, "lib"),
             )  # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
@@ -281,7 +293,10 @@ def generate_runtimes_spec(args):
     """
     runtimes = []
     for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
-        for arch in FUCHSIA_RUNTIME_ARCHES:
+        for targets in FUCHSIA_RUNTIME_TARGETS:
+            if args.is_mac and targets[0] == "riscv64gc-unknown-fuchsia":
+                # TODO(https://fxbug.dev/126336): fix riscv64gc-unknown-fuchsia build on mac
+                continue
             runtime = []
             if dynlink_flags:
                 for lib in ["libstd", "libtest"]:
@@ -289,24 +304,17 @@ def generate_runtimes_spec(args):
                         {
                             # The runtimes module will expand this wildcard
                             # (it must match exactly one file.)
-                            "dist": "rustlib/%s-fuchsia/lib/%s-*.so" % (arch, lib),
+                            "dist": "rustlib/%s/lib/%s-*.so" % (targets[0], lib),
                             "name": lib,
                         }
                     )
             runtimes.append(
                 {
-                    "target": ["%s-unknown-fuchsia" % arch, "%s-fuchsia" % arch],
+                    "target": targets,
                     "rustflags": dynlink_flags,
                     "runtime": runtime,
                 }
             )
-        runtimes.append(
-            {
-                "target": ["riscv64gc-unknown-fuchsia", "riscv64-unknown-fuchsia"],
-                "rustflags": dynlink_flags,
-                "runtime": [],
-            }
-        )
     print(json.dumps(runtimes))
 
 
