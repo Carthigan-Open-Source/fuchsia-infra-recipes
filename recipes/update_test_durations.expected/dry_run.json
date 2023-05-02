@@ -120,8 +120,10 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/update_test_durations/version%3Apinned-version/update_test_durations",
       "run",
-      "-dir",
+      "-previous-version-dir",
       "[CLEANUP]/fuchsia_tmp_1",
+      "-output-dir",
+      "[CLEANUP]/fuchsia_output_tmp_1",
       "-project",
       "fuchsia"
     ],
@@ -213,7 +215,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/fuchsia_tmp_1\", \".\"]]",
+      "[[\"[CLEANUP]/fuchsia_output_tmp_1\", \".\"]]",
       "-log-level",
       "debug"
     ],
@@ -262,8 +264,10 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/update_test_durations/version%3Apinned-version/update_test_durations",
       "run",
-      "-dir",
+      "-previous-version-dir",
       "[CLEANUP]/fuchsia-internal_tmp_1",
+      "-output-dir",
+      "[CLEANUP]/fuchsia-internal_output_tmp_1",
       "-project",
       "fuchsia-internal"
     ],
@@ -281,7 +285,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/fuchsia-internal_tmp_1\", \".\"]]",
+      "[[\"[CLEANUP]/fuchsia-internal_output_tmp_1\", \".\"]]",
       "-log-level",
       "debug"
     ],

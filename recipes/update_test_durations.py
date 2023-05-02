@@ -41,13 +41,13 @@ def RunSteps(api, props):
 
 
 def update_project_durations(api, project, cipd_version, dry_run):
-    package_dir = api.path.mkdtemp(project.name)
-    # Install the current version of the CIPD package so that the
-    # updated durations can be overlaid on top.
+    previous_version_dir = api.path.mkdtemp(project.name)
     api.cipd.ensure(
-        package_dir,
+        previous_version_dir,
         api.cipd.EnsureFile().add_package(project.cipd_package, CIPD_REF),
     )
+
+    output_dir = api.path.mkdtemp(project.name + "_output")
 
     update_tool = api.ensure_tool(
         "update_test_durations",
@@ -55,14 +55,23 @@ def update_project_durations(api, project, cipd_version, dry_run):
     )
     api.step(
         "query durations",
-        [update_tool, "run", "-dir", package_dir, "-project", project.name],
+        [
+            update_tool,
+            "run",
+            "-previous-version-dir",
+            previous_version_dir,
+            "-output-dir",
+            output_dir,
+            "-project",
+            project.name,
+        ],
     )
     if dry_run:
-        api.cas_util.upload(package_dir)
+        api.cas_util.upload(output_dir)
     else:
         api.cipd_util.upload_package(
             project.cipd_package,
-            package_dir,
+            output_dir,
             search_tag={"version": cipd_version},
             refs=[CIPD_REF],
         )
