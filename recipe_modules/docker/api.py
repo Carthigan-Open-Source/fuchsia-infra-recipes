@@ -67,7 +67,12 @@ class DockerApi(recipe_api.RecipeApi):
         self(*args, step_name=f"docker build {name}")
 
     @contextmanager
-    def create(self, tag, name=""):
+    def create(
+        self,
+        tag,
+        cmd_args=(),
+        name="",
+    ):
         """Make context wrapping of creating docker container and returns the name of
         the created container.
 
@@ -75,15 +80,19 @@ class DockerApi(recipe_api.RecipeApi):
                api.docker.copy(container, ['path/inside/container'], api.path)
 
         Args:
-          * tag (str) - The tag of the docker image.
-          * name (str) - Optional name of the created container.
+          tag (str) - The tag of the docker image.
+          cmd_args (seq[str]): Used to specify command to run in an image as a list of
+              arguments. If not specified, then the default command embedded into
+              the image is executed.
+          name (str) - Optional name of the created container.
         """
+        self("pull", tag, step_name=f"pull docker image {tag}")
+        args = ["create"]
+        if name:
+            args.extend(["--name", name])
+        args.append(tag)
+        args.extend(cmd_args)
         try:
-            self("pull", tag, step_name=f"pull docker image {tag}")
-            args = ["create"]
-            if name:
-                args.extend(["--name", name])
-            args.extend([tag])
             container_id = self(
                 *args, stdout=self.m.raw_io.output_text()
             ).stdout.strip()
@@ -95,6 +104,37 @@ class DockerApi(recipe_api.RecipeApi):
                 container_id,
                 step_name=f"remove {container_id} container",
             )
+
+    def start(self, name, attach=False, **kwargs):
+        args = ["start", name]
+        if attach:
+            args.append("--attach")
+        return self(*args, **kwargs)
+
+    def exec(self, name, cmd_args=(), env=None, cwd=None, **kwargs):
+        """Execute a command in a running container.
+
+        Args:
+          name (str): Name of the docker container.
+          cmd_args (seq[str]): Used to specify command to run in an image as a list of
+              arguments. If not specified, then the default command embedded into
+              the image is executed.
+          env (dict[str]str) : dict of env variables.
+          cwd (str): Path to the working directory for the container.
+        """
+        args = ["exec", name]
+        if env:
+            for k, v in sorted((env or {}).items()):
+                args.extend(["--env", f"{k}={v}"])
+        if cwd:
+            args.extend(
+                [
+                    "-w",
+                    cwd,
+                ]
+            )
+        args.extend(cmd_args)
+        return self(*args, **kwargs)
 
     def copy(self, name, file_list, target_dir):
         """Copy files from a docker container.

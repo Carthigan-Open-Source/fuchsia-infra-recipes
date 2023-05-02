@@ -19,6 +19,11 @@ def RunSteps(api):
         inherit_luci_context=True,
     )
     api.docker("push", "gcr.io/fuchsia-container-registry/image:2018-11-16-01-25")
+    with api.docker.create("gcr.io/fuchsia-container-registry/testimage") as temp_copy:
+        api.docker.start(temp_copy, attach=True)
+        api.docker.exec(
+            temp_copy, ["test", "cmd"], cwd="/external", env={"var1": "1", "var2": "2"}
+        )
     with api.docker.create(
         "gcr.io/goma-fuchsia/gomatools", name="temp_copy"
     ) as temp_copy:

@@ -50,6 +50,56 @@
     "cmd": [
       "docker",
       "pull",
+      "gcr.io/fuchsia-container-registry/testimage"
+    ],
+    "name": "pull docker image gcr.io/fuchsia-container-registry/testimage"
+  },
+  {
+    "cmd": [
+      "docker",
+      "create",
+      "gcr.io/fuchsia-container-registry/testimage"
+    ],
+    "name": "docker create"
+  },
+  {
+    "cmd": [
+      "docker",
+      "start",
+      "",
+      "--attach"
+    ],
+    "name": "docker start"
+  },
+  {
+    "cmd": [
+      "docker",
+      "exec",
+      "",
+      "--env",
+      "var1=1",
+      "--env",
+      "var2=2",
+      "-w",
+      "/external",
+      "test",
+      "cmd"
+    ],
+    "name": "docker exec"
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "name": "remove  container"
+  },
+  {
+    "cmd": [
+      "docker",
+      "pull",
       "gcr.io/goma-fuchsia/gomatools"
     ],
     "name": "pull docker image gcr.io/goma-fuchsia/gomatools"
@@ -62,7 +112,7 @@
       "temp_copy",
       "gcr.io/goma-fuchsia/gomatools"
     ],
-    "name": "docker create"
+    "name": "docker create (2)"
   },
   {
     "cmd": [],
@@ -87,7 +137,7 @@
       "-fv",
       ""
     ],
-    "name": "remove  container"
+    "name": "remove  container (2)"
   },
   {
     "cmd": [
@@ -103,7 +153,7 @@
       "create",
       "gcr.io/goma-fuchsia/gomatools"
     ],
-    "name": "docker create (2)"
+    "name": "docker create (3)"
   },
   {
     "cmd": [],
@@ -128,7 +178,7 @@
       "-fv",
       ""
     ],
-    "name": "remove  container (2)"
+    "name": "remove  container (3)"
   },
   {
     "cmd": [

@@ -739,8 +739,9 @@ def RunSteps(api, props):
 
         api.cas_util.upload(model_dir, step_name="archive model")
 
+    saved_policy_dir = model_dir.join("saved_policy")
+
     if api.buildbucket.builder_id.bucket == "prod":
-        saved_policy_dir = model_dir.join("saved_policy")
         api.cipd_util.upload_package(
             "fuchsia/model/inlining",
             saved_policy_dir,
@@ -757,13 +758,16 @@ def RunSteps(api, props):
                 inliner_model_dir = api.path["start_dir"].join(
                     "inliner_model", platform
                 )
-                api.step(
-                    "aot compile model",
-                    [
-                        api.tensorflow.aot_compiler,
+                api.file.ensure_directory("ensure dir", inliner_model_dir)
+
+                docker_run(
+                    api,
+                    pyscript="../usr/local/bin/saved_model_cli",
+                    step_name="aot compile model",
+                    args=[
                         "aot_compile_cpu",
                         "--multithreading=false",
-                        f"--dir={model_dir.join('saved_policy')}",
+                        f"--dir={saved_policy_dir}",
                         "--tag_set=serve",
                         "--signature_def_key=action",
                         f"--output_prefix={inliner_model_dir.join('InlinerSizeModel')}",
@@ -772,16 +776,25 @@ def RunSteps(api, props):
                     ],
                 )
 
-                api.file.copytree(
-                    "copy tensorflow headers",
-                    api.tensorflow.path.join("include"),
-                    inliner_model_dir.join("tensorflow", "include"),
-                )
-                api.file.copytree(
-                    "copy xla_aot_runtime_src",
-                    api.tensorflow.path.join("xla_aot_runtime_src"),
-                    inliner_model_dir.join("tensorflow", "xla_aot_runtime_src"),
-                )
+                with api.docker.create(
+                    REGISTRY_URL + "/" + IMAGE_NAME + ":" + ML_COMPILER_OPT_TAG,
+                    [
+                        "python3",
+                        "-c",
+                        "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))",
+                    ],
+                ) as container:
+                    tensorflow_aot_path = api.docker.start(
+                        container, attach=True, stdout=api.raw_io.output_text()
+                    ).stdout.strip()
+                    api.docker.copy(
+                        container,
+                        [
+                            f"{tensorflow_aot_path}/include",
+                            f"{tensorflow_aot_path}/xla_aot_runtime_src",
+                        ],
+                        inliner_model_dir.join("tensorflow"),
+                    )
 
                 api.cas_util.upload(
                     inliner_model_dir, step_name="archive inliner model"

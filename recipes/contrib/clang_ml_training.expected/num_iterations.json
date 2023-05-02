@@ -12228,10 +12228,16 @@
   {
     "cmd": [
       "vpython3",
-      "-vpython-root",
-      "[CLEANUP]/tensorflow-venv",
-      "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py"
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/inliner_model/linux-amd64"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -12244,16 +12250,26 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-amd64.get tensorflow",
+    "name": "generate.linux-amd64.ensure dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
-      "@@@STEP_LOG_END@raw_io.output_text@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "[CLEANUP]/tensorflow-venv/bin/saved_model_cli",
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "/ml-compiler-opt",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -12282,16 +12298,10 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
-      "[START_DIR]/inliner_model/linux-amd64/tensorflow/include"
+      "docker",
+      "pull",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -12304,23 +12314,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-amd64.copy tensorflow headers",
+    "name": "generate.linux-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
-      "[START_DIR]/inliner_model/linux-amd64/tensorflow/xla_aot_runtime_src"
+      "docker",
+      "create",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "-c",
+      "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -12333,7 +12340,110 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-amd64.copy xla_aot_runtime_src",
+    "name": "generate.linux-amd64.docker create",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "start",
+      "",
+      "--attach"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-amd64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate.linux-amd64.copy file from container ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/include",
+      "[START_DIR]/inliner_model/linux-amd64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-amd64.copy file from container .copy /include",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/linux-amd64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-amd64.copy file from container .copy /xla_aot_runtime_src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-amd64.remove  container",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -12497,7 +12607,49 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/tensorflow-venv/bin/saved_model_cli",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/inliner_model/linux-arm64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-arm64.ensure dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "/ml-compiler-opt",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -12526,16 +12678,10 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
-      "[START_DIR]/inliner_model/linux-arm64/tensorflow/include"
+      "docker",
+      "pull",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -12548,23 +12694,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-arm64.copy tensorflow headers",
+    "name": "generate.linux-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
-      "[START_DIR]/inliner_model/linux-arm64/tensorflow/xla_aot_runtime_src"
+      "docker",
+      "create",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "-c",
+      "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -12577,7 +12720,110 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-arm64.copy xla_aot_runtime_src",
+    "name": "generate.linux-arm64.docker create",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "start",
+      "",
+      "--attach"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-arm64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate.linux-arm64.copy file from container ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/include",
+      "[START_DIR]/inliner_model/linux-arm64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-arm64.copy file from container .copy /include",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/linux-arm64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-arm64.copy file from container .copy /xla_aot_runtime_src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.linux-arm64.remove  container",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -12741,7 +12987,49 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/tensorflow-venv/bin/saved_model_cli",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/inliner_model/mac-amd64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-amd64.ensure dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "/ml-compiler-opt",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -12770,16 +13058,10 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
-      "[START_DIR]/inliner_model/mac-amd64/tensorflow/include"
+      "docker",
+      "pull",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -12792,23 +13074,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-amd64.copy tensorflow headers",
+    "name": "generate.mac-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
-      "[START_DIR]/inliner_model/mac-amd64/tensorflow/xla_aot_runtime_src"
+      "docker",
+      "create",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "-c",
+      "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -12821,7 +13100,110 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-amd64.copy xla_aot_runtime_src",
+    "name": "generate.mac-amd64.docker create",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "start",
+      "",
+      "--attach"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-amd64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate.mac-amd64.copy file from container ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/include",
+      "[START_DIR]/inliner_model/mac-amd64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-amd64.copy file from container .copy /include",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/mac-amd64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-amd64.copy file from container .copy /xla_aot_runtime_src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-amd64.remove  container",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -12985,7 +13367,49 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/tensorflow-venv/bin/saved_model_cli",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/inliner_model/mac-arm64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-arm64.ensure dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "/ml-compiler-opt",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -13014,16 +13438,10 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
-      "[START_DIR]/inliner_model/mac-arm64/tensorflow/include"
+      "docker",
+      "pull",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13036,23 +13454,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-arm64.copy tensorflow headers",
+    "name": "generate.mac-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
-      "[START_DIR]/inliner_model/mac-arm64/tensorflow/xla_aot_runtime_src"
+      "docker",
+      "create",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "-c",
+      "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13065,7 +13480,110 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-arm64.copy xla_aot_runtime_src",
+    "name": "generate.mac-arm64.docker create",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "start",
+      "",
+      "--attach"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-arm64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate.mac-arm64.copy file from container ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/include",
+      "[START_DIR]/inliner_model/mac-arm64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-arm64.copy file from container .copy /include",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/mac-arm64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-arm64.copy file from container .copy /xla_aot_runtime_src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.mac-arm64.remove  container",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -13229,7 +13747,49 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/tensorflow-venv/bin/saved_model_cli",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/inliner_model/windows-amd64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-amd64.ensure dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "/ml-compiler-opt",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -13258,16 +13818,10 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
-      "[START_DIR]/inliner_model/windows-amd64/tensorflow/include"
+      "docker",
+      "pull",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13280,23 +13834,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-amd64.copy tensorflow headers",
+    "name": "generate.windows-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
-      "[START_DIR]/inliner_model/windows-amd64/tensorflow/xla_aot_runtime_src"
+      "docker",
+      "create",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "-c",
+      "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13309,7 +13860,110 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-amd64.copy xla_aot_runtime_src",
+    "name": "generate.windows-amd64.docker create",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "start",
+      "",
+      "--attach"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-amd64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate.windows-amd64.copy file from container ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/include",
+      "[START_DIR]/inliner_model/windows-amd64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-amd64.copy file from container .copy /include",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/windows-amd64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-amd64.copy file from container .copy /xla_aot_runtime_src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-amd64.remove  container",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -13473,7 +14127,49 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/tensorflow-venv/bin/saved_model_cli",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/inliner_model/windows-arm64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-arm64.ensure dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[START_DIR],destination=[START_DIR]",
+      "--mount",
+      "type=bind,source=[START_DIR]/vocab,destination=/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+      "--env",
+      "PYTHONPATH=/ml-compiler-opt",
+      "-w",
+      "/ml-compiler-opt",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
       "--multithreading=false",
       "--dir=[START_DIR]/model/saved_policy",
@@ -13502,16 +14198,10 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/include",
-      "[START_DIR]/inliner_model/windows-arm64/tensorflow/include"
+      "docker",
+      "pull",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13524,23 +14214,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-arm64.copy tensorflow headers",
+    "name": "generate.windows-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow/xla_aot_runtime_src",
-      "[START_DIR]/inliner_model/windows-arm64/tensorflow/xla_aot_runtime_src"
+      "docker",
+      "create",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:4120b973b3843a2b604533a40a0febcfba8e85ee",
+      "python3",
+      "-c",
+      "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -13553,7 +14240,110 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-arm64.copy xla_aot_runtime_src",
+    "name": "generate.windows-arm64.docker create",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "start",
+      "",
+      "--attach"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-arm64.docker start",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate.windows-arm64.copy file from container ",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/include",
+      "[START_DIR]/inliner_model/windows-arm64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-arm64.copy file from container .copy /include",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/xla_aot_runtime_src",
+      "[START_DIR]/inliner_model/windows-arm64/tensorflow/"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-arm64.copy file from container .copy /xla_aot_runtime_src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate.windows-arm64.remove  container",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
