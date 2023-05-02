@@ -42,7 +42,7 @@ def RunSteps(api, props):
     )
     qemu_version = api.file.read_text(
         "read qemu version", checkout_dir.join("VERSION")
-    )
+    ).strip()
 
     host_platform = api.platform_util.host
     target_platform = api.platform_util.platform(
