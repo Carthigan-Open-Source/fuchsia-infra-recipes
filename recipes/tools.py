@@ -58,12 +58,11 @@ def list_main_packages(api, path):
 
 
 def tool_name(pkg_path):
-    """Parses a package's source path to determine the associated tool's name."""
+    """Parses a package's URL to determine the associated tool's name."""
     tokens = pkg_path.split("/")
-    assert "cmd" in tokens, "See https://github.com/golang-standards/project-layout#cmd"
-    tokens.remove("cmd")
-    # This assumes the main package is defined within a subdirectory structure of
-    # $name/cmd/ or cmd/$name.
+    if "cmd" in tokens:
+        # A package ending in "$name/cmd" should map to a tool named "$name".
+        tokens.remove("cmd")
     return tokens[-1]
 
 
@@ -128,7 +127,7 @@ def RunSteps(api, props):
                 )
 
                 # The last line of the verbose output is the one containing the
-                # icoverage information.
+                # coverage information.
                 step.presentation.step_text = coverage_percentage(
                     step.stdout.splitlines()[-1]
                 )
