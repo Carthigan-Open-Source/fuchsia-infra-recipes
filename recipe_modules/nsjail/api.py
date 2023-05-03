@@ -199,6 +199,15 @@ class NsjailCmdBuilder:
             # We special case bash here because the fuchsia build often hardcodes
             # /bin/bash in shebangs.
             "/bin/bash",
+            # Python complains bitterly about no root certificates because the
+            # Chromium-built Python has a log to stderr if it can't find any
+            # well-know root certificate bundle [1]. Whether or not Python has
+            # access to the root certificate bundle is irrelevant for the most
+            # part as there is no internet access generally, but we provide it
+            # to placate the warnings.
+            #
+            # [1] https://source.corp.google.com/chromium_infra/3pp/cpython_common/ssl_suffix.py;l=214
+            "/etc/ssl/certs/ca-certificates.crt",
             # These are required for bash to work.
             "/lib",
             "/lib64",

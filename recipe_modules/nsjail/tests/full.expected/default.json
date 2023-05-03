@@ -233,6 +233,8 @@
       "--bindmount_ro",
       "/dev/urandom",
       "--bindmount_ro",
+      "/etc/ssl/certs/ca-certificates.crt",
+      "--bindmount_ro",
       "/first/level",
       "--bindmount_ro",
       "/first/level/second",

@@ -1113,6 +1113,8 @@
       "--bindmount_ro",
       "/dev/zero",
       "--bindmount_ro",
+      "/etc/ssl/certs/ca-certificates.crt",
+      "--bindmount_ro",
       "/lib",
       "--bindmount_ro",
       "/lib64",
