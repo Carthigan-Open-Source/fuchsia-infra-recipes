@@ -166,8 +166,12 @@ def RunSteps(api, props):
                         )
                         # Upload the outputs.
                         assert props.cipd_root
+                        pkg_name_parts = [props.cipd_root]
+                        if props.project:
+                            pkg_name_parts.append(props.project.split("/")[-1])
+                        pkg_name_parts.extend([name, platform])
                         api.cipd_util.upload_package(
-                            f"{props.cipd_root}/{api.path.basename(props.project)}/{name}/{platform}",
+                            "/".join(pkg_name_parts),
                             staging_dir,
                             pkg_paths=[binary_path],
                             search_tag={"git_revision": revision},
@@ -186,16 +190,15 @@ def GenTests(api):
 
     yield api.buildbucket_util.test("default") + properties()
 
-    yield api.buildbucket_util.test("try__jiri", tryjob=True) + properties(
-        manifest="tools",
-        project="tools",
-    )
+    yield api.buildbucket_util.test("try", tryjob=True) + properties()
 
     yield (
-        api.buildbucket_util.test("publish")
+        api.buildbucket_util.test("publish__jiri")
         + properties(
             extra_arch_map={"gndoc": [["windows", "amd64"]]},
             publish=True,
             cipd_root="fuchsia",
+            manifest="tools",
+            project="foo/tools",
         )
     )
