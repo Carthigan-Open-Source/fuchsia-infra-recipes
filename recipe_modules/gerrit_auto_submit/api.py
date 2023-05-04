@@ -83,14 +83,23 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             with self.m.step.nest(f"get details for {change['_number']}"):
                 change_id = self.m.url.unquote(change["id"])
 
-                messages = self.m.gerrit.change_details(
-                    "get messages",
-                    change_id,
-                    host=gerrit_host,
-                    max_attempts=3,
-                    timeout=GERRIT_TIMEOUT,
-                    test_data=self.m.json.test_api.output({"messages": []}),
-                ).json.output["messages"]
+                try:
+                    messages = self.m.gerrit.change_details(
+                        "get messages",
+                        change_id,
+                        host=gerrit_host,
+                        # Only attempt one request; if it fails, we'll retry on
+                        # a subsequent auto-submit iteration.
+                        max_attempts=1,
+                        timeout=GERRIT_TIMEOUT,
+                        test_data=self.m.json.test_api.output({"messages": []}),
+                    ).json.output["messages"]
+                except self.m.step.StepFailure:  # pragma: no cover
+                    # Gerrit backend bugs/quirks can sometimes make it
+                    # impossible to successfully query a change's details. In
+                    # this case we should just skip the change and continue
+                    # processing any remaining changes.
+                    continue
 
                 # Some prod accounts don't have emails so we need to use .get().
                 # Tags used when posting results have an identifier appended, so we
