@@ -69,10 +69,8 @@ import contextlib
 import http.client
 import urllib.parse
 import requests
-import json
-
-from google.auth.transport.requests import Request
-from google.oauth2 import id_token
+from typing import Dict
+import os
 
 CLIENT_ID = "934372038455-7im3j9ajv1t5tgoa3ap8c6eevuk7gqmp.apps.googleusercontent.com"
 
@@ -99,11 +97,9 @@ def main():
         "--state", help="State to set (if not inferred from message)"
     )
     set_parser.add_argument("--monorail_id", help="Monorail ID to filed bug")
-    set_parser.add_argument(
-        "--dry_run", help="Don't POST to endpoints, just print out intended request"
-    )
 
     args = parser.parse_args()
+
     return args.func(args)
 
 
@@ -118,40 +114,31 @@ def set_status(args):
         "password": args.password,
     }
 
-    print(make_request(args.hostname, "/status", "POST", params, dry_run=args.dry_run))
+    print(make_request(args.hostname, "/status", "POST", params))
 
     try:
-        # TODO(b/267492263): Make this point to the launched URL.
-        # This should print the UUID of the created status.
+        # This will print the UUID of the created status.
         print(
-            make_iap_request(
-                "https://cflewis-tree-status-auth.appspot.com/status",
-                CLIENT_ID,
-                "POST",
-                json.dumps(
-                    {
-                        "user": args.username,
-                        "message": args.message,
-                        "state": args.state,
-                        "monorail_id": args.monorail_id,
-                    }
-                ),
-                dry_run=args.dry_run,
+            make_googleplex_request(
+                "https://fuchsia-status-adm.googleplex.com/api/v1/status",
+                {
+                    "user": args.username,
+                    "message": args.message,
+                    "state": args.state,
+                    "monorail_id": args.monorail_id,
+                },
             )
         )
     except Exception as e:
         warnings.warn(str(e))
 
 
-def make_request(url, path, method="GET", params=None, dry_run=False):
+def make_request(url, path, method="GET", params=None):
     # Pylint can't tell that `closing()` returns the same thing as the function
     # that it wraps.
     # pylint: disable=no-member
     with contextlib.closing(http.client.HTTPSConnection(url)) as conn:
         encoded_params = urllib.parse.urlencode(params) if params else ""
-        if dry_run:
-            print(f"{method} {path} {encoded_params}")
-            return ""
 
         conn.request(method, path, encoded_params)
         response = conn.getresponse()
@@ -163,67 +150,23 @@ def make_request(url, path, method="GET", params=None, dry_run=False):
     # pylint: enable=no-member
 
 
-# This code is largely a cut and paste from
-# https://cloud.google.com/iap/docs/authentication-howto#obtaining_an_oidc_token_for_the_default_service_account
-def make_iap_request(
-    url,
-    client_id,
-    method,
-    body,
-    dry_run=False,
-    **kwargs,
-):
-    """Makes a request to an application protected by Identity-Aware Proxy.
+def make_googleplex_request(url: str, json: Dict[str, str]) -> str:
+    tokenResp = requests.get(
+        f"http://{os.getenv('GCE_METADATA_HOST')}/computeMetadata/v1/instance/service-accounts/default/token",
+        headers={"Metadata-Flavor": "Google"},
+    )
 
-    Args:
-      url: The Identity-Aware Proxy-protected URL to fetch.
-      client_id: The client ID used by Identity-Aware Proxy.
-      method: The request method to use
-              ('GET', 'OPTIONS', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE')
-      **kwargs: Any of the parameters defined for the request function:
-                https://github.com/requests/requests/blob/master/requests/api.py
-                If no timeout is provided, it is set to 90 by default.
-
-    Returns:
-      The page body, or raises an exception if the page couldn't be retrieved.
-    """
-    kwargs.setdefault("timeout", 90)
-
-    open_id_connect_token = "unknown"
-    try:
-        # Obtain an OpenID Connect (OIDC) token from metadata server or using service
-        # account. This won't work locally.
-        # TODO(cflewis): Find out why this doesn't work locally.
-        # GOOGLE_APPLICATION_CREDENTIALS/gcloud should work but they don't appear to be used.
-        open_id_connect_token = id_token.fetch_id_token(Request(), client_id)
-    except:  # pylint: disable=bare-except
-        warnings.warn("Unable to get default credentials")
-
-    headers = {
-        "Authorization": "Bearer {}".format(open_id_connect_token),
-        "Content-Type": "application/json",
-    }
-
-    if dry_run:
-        print(f"{method} {url} {headers} {kwargs} {body}")
-        return ""
-
-    # Fetch the Identity-Aware Proxy-protected URL, including an
-    # Authorization header containing "Bearer " followed by a
-    # Google-issued OpenID Connect token for the service account.
-    resp = requests.request(method, url, data=body, headers=headers, **kwargs)
-    if resp.status_code == 403:
-        raise Exception(
-            "Service account does not have permission to "
-            "access the IAP-protected application."
-        )
-    if resp.status_code != 200:
-        raise Exception(
-            "Bad response from application: {!r} / {!r} / {!r}".format(
-                resp.status_code, resp.headers, resp.text
-            )
-        )
-
+    resp = requests.post(
+        url,
+        headers={
+            "Authorization": "Bearer " + tokenResp.json()["access_token"],
+            "Content-Type": "application/json",
+        },
+        json=json,
+        # Allowing redirects can hide authorization issues.
+        # Disallow them to make it clear when there is a 403 Unauthorized.
+        allow_redirects=False,
+    )
     return resp.text
 
 
