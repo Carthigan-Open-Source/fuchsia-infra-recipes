@@ -215,6 +215,8 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
                         "--no-deps",
                         "--out-dir",
                         build_dir,
+                        "--target",
+                        "x86_64-fuchsia",
                     ],
                 )
         except api.step.StepFailure:

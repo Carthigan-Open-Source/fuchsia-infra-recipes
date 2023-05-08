@@ -4273,7 +4273,9 @@
       "[START_DIR]/fuchsia/out/not-default/cargo/289484b2c1b7271f566115d3b44610003ed64792/Cargo.toml",
       "--no-deps",
       "--out-dir",
-      "[START_DIR]/fuchsia/out/not-default"
+      "[START_DIR]/fuchsia/out/not-default",
+      "--target",
+      "x86_64-fuchsia"
     ],
     "env": {
       "FUCHSIA_BUILD_DIR": "[START_DIR]/fuchsia/out/not-default",
