@@ -178,6 +178,10 @@ def RunSteps(api, props):
             )
             for test_manifest_path in builder_manifest.test_manifests
         ]
+        if test_manifests:  # pragma: no cover
+            assert (
+                props.testing_pool
+            ), "'testing_pool' property must be set in order to run tests"
         # TODO(fxbug.dev/112403): Probably should not use a loop here.
         for test_manifest in test_manifests:
             with api.step.nest("upload test dependencies"):
