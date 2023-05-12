@@ -219,14 +219,22 @@ def RunSteps(
         # Apply a patch.
         api.git.apply(patch=patch_file)
 
-        # Dryrun a push.
-        api.git.push("HEAD:refs/for/main", dryrun=True)
+        api.git.upload_cl(
+            labels={
+                "Label": 1,
+            },
+            cl_notify_option="NONE",
+            cc_emails=["foo@google.com"],
+            reviewer_emails=["bar@google.com"],
+        )
 
-        # Push it for review with an option
-        api.git.push("HEAD:refs/for/main", options=["nokeycheck"])
-
-        # Atomically push multiple refs.
-        api.git.push(["HEAD:refs/heads/main", "refs/tags/foo"], atomic=True)
+        # Atomically push multiple refs with additional options.
+        api.git.push(
+            ["HEAD:refs/heads/main", "refs/tags/foo"],
+            atomic=True,
+            dryrun=True,
+            options=["nokeycheck"],
+        )
 
         api.git.config_remove_section(section="feature.experimental")
 

@@ -715,9 +715,8 @@
     "cmd": [
       "git",
       "push",
-      "--dry-run",
       "origin",
-      "HEAD:refs/for/main"
+      "HEAD:refs/for/main%l=Label+1,notify=NONE,cc=foo@google.com,r=bar@google.com"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git push",
@@ -727,26 +726,16 @@
     "cmd": [
       "git",
       "push",
+      "--atomic",
+      "--dry-run",
       "--push-option",
       "nokeycheck",
-      "origin",
-      "HEAD:refs/for/main"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "git push (2)",
-    "timeout": 600.0
-  },
-  {
-    "cmd": [
-      "git",
-      "push",
-      "--atomic",
       "origin",
       "HEAD:refs/heads/main",
       "refs/tags/foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git push (3)",
+    "name": "git push (2)",
     "timeout": 600.0
   },
   {

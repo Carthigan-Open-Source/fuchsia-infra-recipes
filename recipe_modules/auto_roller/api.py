@@ -828,33 +828,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
         return _ChangeId(project, upstream_ref, change_id)
 
     def _push(self, opts, labels=None):
-        labels = labels or {}
-        # Apply labels at push time rather than using `api.gerrit.set_review()`
-        # to apply them post-push in order to avoid extra Gerrit API requests as
-        # well as a possible race condition when applying labels to a very
-        # recently pushed change. See
-        # https://gerrit-review.googlesource.com/Documentation/user-upload.html#review_labels.
-        gerrit_options = []
-        for label, score in sorted(labels.items()):
-            if score != 0:
-                # Label push options look like "l=Commit-Queue+2".
-                gerrit_options.append("l=%s%+d" % (label, score))
-        if opts.cl_notify_option:
-            gerrit_options.append(f"notify={opts.cl_notify_option}")
-        if opts.cc_emails:
-            gerrit_options.extend(f"cc={c}" for c in opts.cc_emails)
-        if opts.reviewer_emails:
-            gerrit_options.extend(f"r={r}" for r in opts.reviewer_emails)
-
-        push_ref = f"HEAD:refs/for/{opts.upstream_ref}"
-        if gerrit_options:
-            push_ref += "%" + ",".join(gerrit_options)
-
         def do_push():
-            # Gerrit sometimes rejects pushes with spurious "found private key"
-            # errors, so we disable key checking.
-            step = self.m.git.push(
-                push_ref,
+            step = self.m.git.upload_cl(
+                upstream_ref=opts.upstream_ref,
+                labels=labels,
+                cl_notify_option=opts.cl_notify_option,
+                cc_emails=opts.cc_emails,
+                reviewer_emails=opts.reviewer_emails,
+                # Gerrit sometimes rejects pushes with spurious "found private
+                # "key" errors, so we disable key checking.
                 options=["nokeycheck"],
                 timeout=datetime.timedelta(minutes=3),
                 stdout=self.m.raw_io.output_text(),

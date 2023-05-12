@@ -694,6 +694,48 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs,
         )
 
+    def upload_cl(
+        self,
+        upstream_ref="main",
+        labels=None,
+        cl_notify_option=None,
+        cc_emails=None,
+        reviewer_emails=None,
+        **kwargs,
+    ):
+        """Upload a CL to Gerrit via `git push`.
+
+        Args:
+            upstream_ref (str): Upstream ref to upload CL to.
+            labels (dict): Mapping of Gerrit labels and scores to apply.
+            cl_notify_option (str): One of "NONE", "OWNER", "OWNER_REVIEWERS",
+              or "ALL" specifying whom to send CL notifications to.
+            cc_emails (seq(str)): Emails to CC on the CL.
+            reviewer_emails (seq(str)): Emails to set as reviewers on the CL.
+            kwargs (dict): Passed through to `self.push()`.
+        """
+        labels = labels or {}
+        # Apply labels at push time rather than using `api.gerrit.set_review()`
+        # to apply them post-push in order to avoid extra Gerrit API requests as
+        # well as a possible race condition when applying labels to a very
+        # recently pushed change. See
+        # https://gerrit-review.googlesource.com/Documentation/user-upload.html#review_labels.
+        gerrit_options = []
+        for label, score in sorted(labels.items()):
+            if score != 0:
+                # Label push options look like "l=Commit-Queue+2".
+                gerrit_options.append("l=%s%+d" % (label, score))
+        if cl_notify_option:
+            gerrit_options.append(f"notify={cl_notify_option}")
+        if cc_emails:
+            gerrit_options.extend(f"cc={c}" for c in cc_emails)
+        if reviewer_emails:
+            gerrit_options.extend(f"r={r}" for r in reviewer_emails)
+        push_ref = f"HEAD:refs/for/{upstream_ref}"
+        if gerrit_options:
+            push_ref += "%" + ",".join(gerrit_options)
+        return self.push(push_ref, **kwargs)
+
     def push(
         self,
         refs,
