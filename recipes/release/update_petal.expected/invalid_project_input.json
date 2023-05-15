@@ -350,39 +350,6 @@
   },
   {
     "cmd": [],
-    "name": "resolve release version"
-  },
-  {
-    "cmd": [
-      "git",
-      "describe",
-      "--tags",
-      "--exact-match",
-      "h3ll0"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "resolve release version.map ref to release version",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "ls-remote",
-      "--tags",
-      "https://fuchsia.googlesource.com/integration",
-      "releases/0.20200101.0.2"
-    ],
-    "name": "resolve release version.get remote tag",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "update project",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"

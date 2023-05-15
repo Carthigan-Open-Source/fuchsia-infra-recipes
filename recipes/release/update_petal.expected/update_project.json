@@ -350,39 +350,6 @@
   },
   {
     "cmd": [],
-    "name": "resolve release version"
-  },
-  {
-    "cmd": [
-      "git",
-      "describe",
-      "--tags",
-      "--exact-match",
-      "h3ll0"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "resolve release version.map ref to release version",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "ls-remote",
-      "--tags",
-      "https://fuchsia.googlesource.com/integration",
-      "releases/0.20200101.0.2"
-    ],
-    "name": "resolve release version.get remote tag",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "update project"
   },
   {
@@ -446,12 +413,7 @@
   },
   {
     "cmd": [],
-    "name": "update integration",
-    "~followup_annotations": [
-      "@@@STEP_LINK@release_version@https://fuchsia.googlesource.com/integration/+log/releases/0.20200101.0.2@@@",
-      "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
-      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20200101.0.2\"@@@"
-    ]
+    "name": "upload CL"
   },
   {
     "cmd": [
@@ -460,7 +422,7 @@
       "--modified"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "update integration.check for changes",
+    "name": "upload CL.check for changes",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -476,36 +438,8 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "update integration.git commit",
+    "name": "upload CL.git commit",
     "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "infra_step": true,
-    "name": "update integration.git rev-parse",
-    "timeout": 60.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "tag",
-      "releases/0.20200101.0.2"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "infra_step": true,
-    "name": "update integration.tag release",
-    "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -514,130 +448,15 @@
     "cmd": [
       "git",
       "push",
-      "--atomic",
       "origin",
-      "HEAD:refs/heads/releases/targetbranch",
-      "refs/tags/releases/0.20200101.0.2"
+      "HEAD:refs/for/releases/targetbranch%l=Commit-Queue+1,r=foo@google.com"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "update integration.push release",
+    "name": "upload CL.git push",
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "lookup builds",
-    "~followup_annotations": [
-      "@@@STEP_LINK@a/b/c@https://cr-buildbucket.appspot.com/build/0@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "lookup builds.ensure buildsetlookup",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::buildsetlookup]/resources/tool_manifest.json",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "lookup builds.ensure buildsetlookup.read manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/buildsetlookup\",@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
-      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
-      "@@@STEP_LOG_END@tool_manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "lookup builds.ensure buildsetlookup.install path/to/buildsetlookup",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/path/to/buildsetlookup/version%3Apinned-version"
-    ],
-    "infra_step": true,
-    "name": "lookup builds.ensure buildsetlookup.install path/to/buildsetlookup.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/path/to/buildsetlookup/version%3Apinned-version",
-      "-ensure-file",
-      "path/to/buildsetlookup version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "lookup builds.ensure buildsetlookup.install path/to/buildsetlookup.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/buildsetlookup\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "lookup builds.lookup a/b/c",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/buildsetlookup/version%3Apinned-version/buildsetlookup",
-      "-builder-id",
-      "a/b/c",
-      "-build-set",
-      "commit/gitiles/fuchsia.googlesource.com/integration/+/deadbeef",
-      "-build-status",
-      "0"
-    ],
-    "name": "lookup builds.lookup a/b/c.attempt 0",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
