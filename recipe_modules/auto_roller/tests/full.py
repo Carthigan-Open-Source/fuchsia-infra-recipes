@@ -21,6 +21,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -53,6 +54,14 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
+    def test(*args, **kwargs):
+        kwargs.setdefault("execution_timeout", 100)
+        return (
+            api.buildbucket_util.test(*args, **kwargs)
+            + api.time.seed(0)
+            + api.time.step(1)
+        )
+
     def properties(
         create_unique_change_id=False,
         dry_run=False,
@@ -88,14 +97,13 @@ def GenTests(api):
                 add_gitwatcher_ignore=add_gitwatcher_ignore,
                 reviewer_emails=reviewer_emails,
             ),
-            "poll_interval_secs": 0.001,
-            "poll_timeout_secs": 0.1,
+            "poll_interval_secs": 10,
         }
         props.update(kwargs)
         return api.properties(**props)
 
     yield (
-        api.buildbucket_util.test("keep_cl_for_manual_review", status="FAILURE")
+        test("keep_cl_for_manual_review", status="FAILURE")
         + properties(
             dry_run=True,
             reviewer_emails=["reviewer@example.com"],
@@ -104,8 +112,8 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("successful_roll", execution_timeout=60 * 60)
-        + properties(poll_timeout_secs=None, add_gitwatcher_ignore=True)
+        test("successful_roll", execution_timeout=60 * 60)
+        + properties(add_gitwatcher_ignore=True)
         + api.step_data(
             "git push",
             stdout=api.raw_io.output_text(
@@ -117,7 +125,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("retry_push")
+        test("retry_push")
         + properties()
         + api.step_data("git push", retcode=1)
         # If a push step fails because the change was already pushed, it should
@@ -131,7 +139,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("untracked_files__with_led")
+        test("untracked_files__with_led")
         + properties(
             commit_untracked=True,
             **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}},
@@ -140,13 +148,13 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("noop")
+        test("noop")
         + properties()
         + api.step_data("check for no-op commit", api.raw_io.stream_output_text(""))
     )
 
     yield (
-        api.buildbucket_util.test(
+        test(
             "cq_failure",
             status="FAILURE",
             tags=[
@@ -158,24 +166,23 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("abandoned", status="FAILURE")
+        test("abandoned", status="FAILURE")
         + properties(bot_commit=True)
         + api.auto_roller.abandoned()
     )
 
     yield (
-        api.buildbucket_util.test("dry_run_success", execution_timeout=5 * 60)
+        test("dry_run_success", execution_timeout=5 * 60)
         + properties(
             # Do not collide with other concurrent dryruns.
             create_unique_change_id=True,
             dry_run=True,
-            poll_timeout_secs=None,
         )
         + api.auto_roller.dry_run_success()
     )
 
     yield (
-        api.buildbucket_util.test("dry_run_failure", status="FAILURE")
+        test("dry_run_failure", status="FAILURE")
         + properties(dry_run=True)
         + api.auto_roller.dry_run_failure()
     )
@@ -183,7 +190,7 @@ def GenTests(api):
     # If CQ removes the CQ+1 vote but doesn't post a comment with the dry run
     # status within the next check, it should cause an infra failure.
     yield (
-        api.buildbucket_util.test("dry_run_no_comment", status="INFRA_FAILURE")
+        test("dry_run_no_comment", status="INFRA_FAILURE")
         + properties(dry_run=True)
         + api.step_data(
             "check for completion.check if done (0)",
@@ -229,7 +236,7 @@ def GenTests(api):
     # status, it should attempt another check, and succeed if the comment is
     # posted.
     yield (
-        api.buildbucket_util.test("dry_run_slow_comment")
+        test("dry_run_slow_comment")
         + properties(dry_run=True)
         + api.step_data(
             "check for completion.check if done (0)",
@@ -254,24 +261,17 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("dry_run_two_checks")
+        test("dry_run_two_checks")
         + properties(dry_run=True)
         + api.auto_roller.dry_run_incomplete(iteration=0)
         + api.auto_roller.dry_run_success(iteration=1)
     )
 
-    yield api.buildbucket_util.test("force_submit") + properties(force_submit=True)
+    yield test("force_submit") + properties(force_submit=True)
 
-    yield (
-        api.buildbucket_util.test("force_submit_dry_run")
-        + properties(force_submit=True, dry_run=True)
-    )
+    yield (test("force_submit_dry_run") + properties(force_submit=True, dry_run=True))
 
-    yield (
-        api.buildbucket_util.test("no_tryjobs")
-        + properties(no_tryjobs=True)
-        + api.auto_roller.success()
-    )
+    yield (test("no_tryjobs") + properties(no_tryjobs=True) + api.auto_roller.success())
 
     def previous_dry_run_attempt_data(success):
         message = (
@@ -305,7 +305,7 @@ def GenTests(api):
     # If a previous identical CL passed a CQ dry run, exit immediately without
     # retrying CQ.
     yield (
-        api.buildbucket_util.test("previous_dry_run_successful")
+        test("previous_dry_run_successful")
         + properties(dry_run=True)
         + previous_dry_run_attempt_data(success=True)
     )
@@ -313,18 +313,18 @@ def GenTests(api):
     # If a previous identical CL failed a CQ dry run, exit immediately without
     # retrying CQ and turn the build red.
     yield (
-        api.buildbucket_util.test("previous_dry_run_failed", status="FAILURE")
+        test("previous_dry_run_failed", status="FAILURE")
         + properties(dry_run=True)
         + previous_dry_run_attempt_data(success=False)
     )
 
     # Test a failure to roll due to an auto-roller timeout. Sets the
-    # poll_timeout to be very close to the poll_interval so only one loop is
-    # made. Here, we substitute in mock data that indicates CQ is still running,
-    # but since we only try once, we will time out.
+    # execution_timeout to be very close to the poll_interval so only one loop
+    # is made. Here, we substitute in mock data that indicates CQ is still
+    # running, but since we only try once, we will time out.
     yield (
-        api.buildbucket_util.test("timeout", status="FAILURE")
-        + properties(poll_interval_secs=0.001, poll_timeout_secs=0.0015)
+        test("timeout", status="FAILURE", execution_timeout=16)
+        + properties(poll_interval_secs=10)
         + api.auto_roller.timeout(iteration=0)
         + api.auto_roller.timeout(iteration=1)
     )
@@ -333,7 +333,7 @@ def GenTests(api):
     # check status after the last sleep in case the roll passed at the last
     # second. Otherwise this test is setup as fuchsia_timeout above.
     yield (
-        api.buildbucket_util.test("pass_last_second")
+        test("pass_last_second")
         + properties()
         + api.auto_roller.timeout(iteration=0)
         + api.auto_roller.success(iteration=1)
@@ -343,15 +343,15 @@ def GenTests(api):
     # for any regression in supporting integral values for polling-related
     # properties.
     yield (
-        api.buildbucket_util.test("integral_poll_secs")
-        + properties(poll_interval_secs=1, poll_timeout_secs=1)
+        test("integral_poll_secs")
+        + properties(poll_interval_secs=1)
         + api.auto_roller.success()
     )
 
     # If we find a previous roll with the same diff that has been abandoned, we
     # should restore it and retry CQ.
     yield (
-        api.buildbucket_util.test("existing_roll")
+        test("existing_roll")
         + properties()
         + api.step_data(
             "check for identical roll",
@@ -377,7 +377,7 @@ def GenTests(api):
     # If we find a previous roll CL with the same diff that's merged, we should
     # calculate a new Change-Id to avoid a collision.
     yield (
-        api.buildbucket_util.test("existing_roll_merged")
+        test("existing_roll_merged")
         + properties()
         + api.step_data(
             "check for identical roll",
@@ -406,7 +406,7 @@ def GenTests(api):
     # If we detect a previous identical roll CL that is still open, we should
     # attempt to re-CQ it.
     yield (
-        api.buildbucket_util.test("existing_roll_not_abandoned")
+        test("existing_roll_not_abandoned")
         + properties()
         + api.step_data(
             "check for identical roll",
@@ -431,7 +431,7 @@ def GenTests(api):
 
     # Set extra labels on push, and wait for extra labels at end.
     yield (
-        api.buildbucket_util.test("test_extra_labels")
+        test("test_extra_labels")
         + properties(
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],
@@ -443,7 +443,7 @@ def GenTests(api):
 
     # Rejected extra label.
     yield (
-        api.buildbucket_util.test("test_extra_labels_rejected", status="FAILURE")
+        test("test_extra_labels_rejected", status="FAILURE")
         + properties(
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],
@@ -455,7 +455,7 @@ def GenTests(api):
 
     # Verified label not found
     yield (
-        api.buildbucket_util.test("test_extra_labels_not_found", status="FAILURE")
+        test("test_extra_labels_not_found", status="FAILURE")
         + properties(
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],
@@ -465,7 +465,7 @@ def GenTests(api):
 
     # No Commit-Queue label on target repository.
     yield (
-        api.buildbucket_util.test("no_commit_queue")
+        test("no_commit_queue")
         + properties(
             labels_to_set={"Commit-Queue": 0},
             labels_to_wait_on=["Verified"],
@@ -478,7 +478,7 @@ def GenTests(api):
 
     # Set extra tryjobs to include in the dry run roll.
     yield (
-        api.buildbucket_util.test("include_tryjobs")
+        test("include_tryjobs")
         + properties(
             dry_run=True,
             include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},

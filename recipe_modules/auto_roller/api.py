@@ -4,6 +4,7 @@
 
 import datetime
 import enum
+import itertools
 import re
 import textwrap
 
@@ -202,27 +203,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     CQResult = CQResult
 
-    def __init__(self, poll_interval_secs, poll_timeout_secs, *args, **kwargs):
-        # poll_interval_secs and poll_timeout_secs are input properties which come
-        # from __init__.PROPERTIES in this directory.
+    def __init__(self, poll_interval_secs, *args, **kwargs):
+        # poll_interval_secs is an input properties which comes from
+        # __init__.PROPERTIES in this directory.
         super().__init__(*args, **kwargs)
         self._poll_interval_secs = poll_interval_secs
-        self._poll_timeout_secs = poll_timeout_secs
-
-    def initialize(self):
-        if not self._poll_timeout_secs:
-            # If execution_timeout is set, set the poll timeout to 10 minutes
-            # before the build times out. If there's no execution_timeout or
-            # it's less than 10 minutes, set the poll timeout to the prior
-            # default, 50 minutes.
-            delta = 10 * 60
-            if self.m.buildbucket.build.execution_timeout.seconds > delta:
-                self._poll_timeout_secs = (
-                    self.m.buildbucket.build.execution_timeout.seconds - delta
-                )
-            else:
-                self._poll_timeout_secs = 50 * 60
-            assert self._poll_timeout_secs > 0
 
     def attempt_roll(
         self,
@@ -976,6 +961,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # status yet.
         return CQResult.MISSING_COMMENT
 
+    def _secs_remaining_in_build(self):
+        current_time = self.m.time.time()
+        elapsed_time = current_time - self.m.buildbucket.build.start_time.seconds
+        return self.m.buildbucket.build.execution_timeout.seconds - elapsed_time
+
     def _wait_for_cq(self, change_id, dry_run, labels_to_set, labels_to_wait_on):
         """Polls gerrit to see if CQ was successful.
 
@@ -995,11 +985,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self.m.time.sleep(wait_time)
 
         with self.m.step.nest("check for completion"):
-            num_iterations = int(self._poll_timeout_secs / self._poll_interval_secs)
             # Include one-time tolerance for the indeterminate CQ result where
             # we are waiting for the CQ result comment to be posted.
             wait_for_comment = True
-            for i in range(num_iterations + 1):
+            for i in itertools.count():
                 # Check the status of the CL.
                 status = self._is_cq_complete(
                     i, change_id, dry_run, labels_to_set, labels_to_wait_on
@@ -1021,8 +1010,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # merged or abandoned), then we should wait for |poll_interval_secs| before
                 # trying again. Don't sleep after the final check.
 
-                if i < num_iterations:
-                    self.m.time.sleep(self._poll_interval_secs)
+                if self._secs_remaining_in_build() < self._poll_interval_secs * 3 // 2:
+                    break
+                self.m.time.sleep(self._poll_interval_secs)
 
         return CQResult.TIMEOUT
 

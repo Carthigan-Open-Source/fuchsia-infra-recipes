@@ -22,11 +22,6 @@ from recipe_engine.config import Single
 
 # TODO: move into options.proto.
 PROPERTIES = {
-    "poll_timeout_secs": Property(
-        kind=Single((float, int)),
-        default=None,
-        help="The total amount of seconds to spend polling before timing out",
-    ),
     "poll_interval_secs": Property(
         kind=Single((float, int)),
         default=5 * 60,
