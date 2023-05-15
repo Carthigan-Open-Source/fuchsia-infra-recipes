@@ -59,6 +59,6 @@ message InputProperties {
   // Bug to reference in commit message.
   string bug = 13;
 
-  // Reviewer to assign to the generated CL.
-  string reviewer = 14;
+  // Downstream builders to display links to.
+  repeated string downstream_builders = 14;
 }

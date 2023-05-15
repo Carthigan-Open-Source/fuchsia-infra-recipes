@@ -350,6 +350,39 @@
   },
   {
     "cmd": [],
+    "name": "resolve release version"
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "h3ll0"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "resolve release version.map ref to release version",
+    "timeout": 60.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--tags",
+      "https://fuchsia.googlesource.com/integration",
+      "releases/0.20200101.0.2"
+    ],
+    "name": "resolve release version.get remote tag",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "update packages"
   },
   {
@@ -477,7 +510,7 @@
   },
   {
     "cmd": [],
-    "name": "upload CL",
+    "name": "update integration",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]
@@ -489,7 +522,7 @@
       "--modified"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "upload CL.check for changes",
+    "name": "update integration.check for changes",
     "timeout": 60.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -497,7 +530,7 @@
   },
   {
     "cmd": [],
-    "name": "upload CL.no changes to apply",
+    "name": "update integration.no changes to apply",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@the update operation is a no-op, indicating that the target branch already matches the requested change input@@@",
@@ -507,7 +540,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('upload CL.no changes to apply') (retcode: 0)"
+      "humanReason": "Step('update integration.no changes to apply') (retcode: 0)"
     },
     "name": "$result"
   }
