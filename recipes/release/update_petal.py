@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-"""Update project or package(s) on an integration.git release branch.
+"""Upload a CL to update project or package(s) on a release branch.
 
 Inputs
   - Project: The project to update.
@@ -22,6 +22,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.release.update_petal import InputProperties
 
 DEPS = [
+    "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
@@ -111,22 +112,6 @@ def RunSteps(api, props):
         fetch_packages=False,
     )
     integration_root = checkout.project_path(props.project)
-
-    with api.step.nest("resolve release version"):
-        # Attempt to increment candidate version.
-        release_version = api.release.get_next_candidate_version(
-            ref=branch_revision,
-            repo_path=integration_root,
-        )
-        if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
-            api.step.empty(
-                "release version conflict",
-                step_text=(
-                    f"attempting snap would conflict with existing tag {release_version.tag_name}, indicating branch {props.target_branch} has already moved forward"
-                ),
-                status=api.step.FAILURE,
-            )
-
     # If updating a project, move its pin in integration to `revision`.
     if props.target_project:
         with api.step.nest("update project"), api.context(cwd=integration_root):
@@ -186,58 +171,29 @@ def RunSteps(api, props):
                     manifests=[manifest],
                 )
 
-    # Commit and push integration.
-    with api.context(cwd=integration_root), api.step.nest(
-        "update integration"
-    ) as presentation:
-        commit_message = COMMIT_MESSAGE.format(
-            prefix=api.release._COMMIT_MESSAGE_PREFIX,
-            project_or_packages=(
-                props.target_project
-                or ", ".join(sorted(p["name"] for p in found_packages))
-            ),
-            revision_or_version=props.revision or props.version,
-            bug=props.bug,
-        )
-        if not api.git.ls_files(step_name="check for changes", modified=True).stdout:
-            api.step.empty(
-                "no changes to apply",
-                step_text=(
-                    "the update operation is a no-op, indicating that the target "
-                    "branch already matches the requested change input"
-                ),
-                status=api.step.FAILURE,
-            )
-        with api.context(infra_steps=True):
-            api.git.commit(
-                message=commit_message,
-                all_tracked=True,
-            )
-            release_revision = api.git.get_hash()
-            api.git.tag(release_version.tag_name, step_name="tag release")
-            # Push commit and release version.
-            api.git.push(
-                step_name="push release",
-                refs=[
-                    f"HEAD:refs/heads/{props.target_branch}",
-                    f"refs/tags/{release_version.tag_name}",
-                ],
-                atomic=True,
-                dryrun=props.dryrun,
-            )
-        api.release.set_output_properties(
-            presentation,
-            release_revision,
-            release_version,
-            https_remote,
-        )
-
-    if not props.dryrun and props.downstream_builders:
-        api.release.lookup_builds(
-            builders=props.downstream_builders,
-            revision=release_revision,
-            remote=https_remote,
-        )
+    commit_message = COMMIT_MESSAGE.format(
+        prefix=api.release._COMMIT_MESSAGE_PREFIX,
+        project_or_packages=(
+            props.target_project or ", ".join(sorted(p["name"] for p in found_packages))
+        ),
+        revision_or_version=props.revision or props.version,
+        bug=props.bug,
+    )
+    if props.dryrun:  # pragma: no cover
+        return
+    change = api.auto_roller.attempt_roll(
+        api.auto_roller.Options(
+            remote=props.remote,
+            upstream_ref=props.target_branch,
+            reviewer_emails=[props.reviewer],
+            # Never attempt to submit the CL since it will require additional
+            # approvals.
+            dry_run=True,
+        ),
+        repo_dir=integration_root,
+        commit_message=commit_message,
+    )
+    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):
@@ -252,16 +208,6 @@ def GenTests(api):
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/targetbranch"
     empty_output = api.raw_io.stream_output_text("")
-    branch_does_not_exist = api.step_data(
-        "check inputs.get target branch HEAD", empty_output
-    )
-    branch_version = api.release.ref_to_release_version(
-        "releases/0.20200101.0.1",
-        nesting="resolve release version",
-    )
-    version_does_not_exist = api.step_data(
-        "resolve release version.get remote tag", empty_output
-    )
     project_info = api.step_data(
         "update project.jiri project",
         api.jiri.package(
@@ -274,13 +220,6 @@ def GenTests(api):
                 },
             ]
         ),
-    )
-    modified_files = api.step_data(
-        "update integration.check for changes",
-        api.raw_io.stream_output_text("foo/bar"),
-    )
-    no_modified_files = api.step_data(
-        "update integration.check for changes", empty_output
     )
     package_info = api.step_data(
         "update packages.jiri package",
@@ -358,21 +297,7 @@ def GenTests(api):
             bug=default_bug,
             target_branch=default_branch,
         )
-        + branch_does_not_exist
-    )
-    yield (
-        api.test("release_version_conflict", status="FAILURE")
-        + api.properties(
-            packages=default_packages,
-            version=default_version,
-            lockfiles=default_lockfiles,
-            bug=default_bug,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
-        + branch_version
+        + api.step_data("check inputs.get target branch HEAD", empty_output)
     )
     yield (
         api.test("invalid_project_input", status="FAILURE")
@@ -385,8 +310,6 @@ def GenTests(api):
             manifest=default_manifest,
             remote=default_remote,
         )
-        + branch_version
-        + version_does_not_exist
         + api.step_data("update project.jiri project", api.jiri.project([]))
     )
     yield (
@@ -399,12 +322,10 @@ def GenTests(api):
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
-            downstream_builders=["a/b/c"],
+            reviewer="foo@google.com",
         )
-        + branch_version
-        + version_does_not_exist
         + project_info
-        + modified_files
+        + api.auto_roller.success()
     )
     yield (
         api.test("update_packages")
@@ -417,28 +338,10 @@ def GenTests(api):
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
+            reviewer="foo@google.com",
         )
-        + branch_version
-        + version_does_not_exist
         + package_info
-        + modified_files
-    )
-    yield (
-        api.test("no_changes_to_apply", status="FAILURE")
-        + api.properties(
-            packages=default_packages,
-            version=default_version,
-            lockfiles=default_lockfiles,
-            bug=default_bug,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-        )
-        + branch_version
-        + version_does_not_exist
-        + package_info
-        + no_modified_files
+        + api.auto_roller.success()
     )
     yield (
         api.test("update_latest_packages")
@@ -452,9 +355,8 @@ def GenTests(api):
             manifest=default_manifest,
             remote=default_remote,
             latest_packages=True,
+            reviewer="foo@google.com",
         )
-        + branch_version
-        + version_does_not_exist
         + package_info
-        + modified_files
+        + api.auto_roller.success()
     )
