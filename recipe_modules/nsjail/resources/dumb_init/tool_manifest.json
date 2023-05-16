@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/infra/dumb_init/${platform}",
-  "version": "g3-revision:turquoise_infra_dumb_init_20230511_RC00"
+  "version": "g3-revision:turquoise_infra_dumb_init_20230516_RC00"
 }
