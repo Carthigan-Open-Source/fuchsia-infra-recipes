@@ -58,6 +58,7 @@ DEFAULT_COMPONENTS = [
     "LLVMBinaryFormat",
     "LLVMBitReader",
     "LLVMBitstreamReader",
+    "LLVMCodeGenTypes",
     "LLVMCore",
     "LLVMDebugInfoCodeView",
     "LLVMDebugInfoMSF",
