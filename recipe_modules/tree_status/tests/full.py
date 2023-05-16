@@ -10,7 +10,6 @@ DEPS = [
 ]
 
 HOSTNAME = "fuchsia-stem-status.appspot.com"
-ADMIN_HOSTNAME = "fuchsia-status-adm.googleplex.com"
 
 PROPERTIES = {
     "check_for_collisions": Property(default=False),
@@ -27,7 +26,6 @@ def RunSteps(api, check_for_collisions):
 
     api.tree_status.update(
         hostname=HOSTNAME,
-        admin_hostname=ADMIN_HOSTNAME,
         password="pa$$word",
         message="Tree is closed.",
         last_status=last_status,
