@@ -102,39 +102,6 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
             )
 
 
-def cluster_targets(targets):
-    """Group targets by name.
-
-    Takes a list of entries and clusters them into lists of targets. If a target
-    exists for the default (Fuchsia) toolchain, it will be grouped with all
-    other entries for the same target with different toolchains. Other entries
-    are yielded as singleton clusters.
-    """
-    targets.sort()
-
-    current_cluster = None
-
-    for target in targets:
-        if current_cluster is not None:
-            # pylint: disable=unpacking-non-sequence
-            cluster_name, cluster = current_cluster
-
-            label_without_toolchain = target.split("(")[0]
-            if label_without_toolchain == cluster_name:
-                cluster.append(target)
-                continue
-
-            # Release the current cluster before starting on another one.
-            yield cluster
-            current_cluster = None
-
-        current_cluster = (target, [target])
-
-    if current_cluster is not None:
-        _, cluster = current_cluster
-        yield cluster
-
-
 def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     """Generate rust output.
 
@@ -146,93 +113,92 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
         build_dir (Path): The build directory.
     """
 
-    rust_targets = api.file.read_json(
+    default_targets = api.file.read_json(
         "read list of rust targets",
-        build_dir.join("cargo/rust_targets.json"),
+        build_dir.join("cargo/rustdoc_targets.json"),
         test_data=[
-            {"label": "//src/target:lib", "type": "rust_library"},
             {
-                "label": "//src/target:lib(//build/toolchain:host_x64)",
+                "label": "//src/target:lib",
                 "type": "rust_library",
+                "cargo_manifest_dir": "289484b2c1b7271f566115d3b44610003ed64792",
             },
             {
                 "label": "//src/target:wasm_lib(//build/toolchain:unknown_wasm32)",
                 "type": "shared_library",
+                "cargo_manifest_dir": "7d824f223c1fd4f697010c18ad425b4ac1b83c50",
             },
-            {"label": "//src/target:bin", "type": "executable"},
-            {"label": "//src/target:missing_cargo", "type": "rust_library"},
         ],
     )
-    rust_libs = [t["label"] for t in rust_targets if t["type"] != "executable"]
+    host_targets = api.file.read_json(
+        "read list of rust targets",
+        build_dir.join("cargo/rustdoc_host_targets.json"),
+        test_data=[
+            {
+                "label": "//src/target:lib(//build/toolchain:host_x64)",
+                "type": "rust_library",
+                "cargo_manifest_dir": "96609c122ae77526a35b79752f30f7d89f6a0914",
+            },
+        ],
+    )
+    rust_targets = sorted(default_targets + host_targets, key=lambda t: t["label"])
 
-    for target in ["lib", "bin"]:
-        hash_input = f"src/target:{target}"
-        hsh = hashlib.sha1(hash_input.encode()).hexdigest()
-        cargo_path = build_dir.join("cargo", hsh, "Cargo.toml")
-        api.path.mock_add_paths(cargo_path)
+    with api.step.nest("build docs"):
+        for rust_target in rust_targets:
+            target = rust_target["label"]
+            cargo_toml_path = build_dir.join(
+                "cargo", rust_target["cargo_manifest_dir"], "Cargo.toml"
+            )
+            # don't build docs for wasm targets, it's a very small proportion of our
+            # crates and they break sometimes
+            # TODO(fxbug.dev/97619): figure out if the toolchain is supposed to be
+            # //build/toolchain:unknown_wasm32 or
+            # //build/toolchain:unknown_wasm32-shared and add back the ")"
+            if "(//build/toolchain:unknown_wasm32" in target:
+                continue
 
-    clustered = cluster_targets(rust_libs)
-    skipped = []
-    for cluster in clustered:
-        # There should always be at least one element in each cluster.
-        assert cluster
+            try:
+                with api.context(
+                    env={
+                        "FUCHSIA_DIR": checkout_root,
+                        "FUCHSIA_BUILD_DIR": build_dir,
+                    }
+                ):
+                    api.step(
+                        f"rustdoc {target}",
+                        [
+                            checkout_root.join(
+                                "tools",
+                                "devshell",
+                                "contrib",
+                                "lib",
+                                "rust",
+                                "rustdoc.py",
+                            ),
+                            cargo_toml_path,
+                            "--no-deps",
+                            "--out-dir",
+                            build_dir,
+                        ],
+                    )
+            except api.step.StepFailure:
+                pass
 
-        # Pick the first element of each cluster since either it's the only
-        # element or it shouldn't have a toolchain label.
-        target = cluster.pop(0)
-        # All the other targets in the cluster are getting skipped.
-        skipped.extend(cluster)
-
-        # don't build docs for wasm targets, it's a very small proportion of our crates and
-        # they break sometimes
-        # TODO(fxbug.dev/97619): figure out if the toolchain is supposed to be
-        # //build/toolchain:unknown_wasm32 or
-        # //build/toolchain:unknown_wasm32-shared and add back the ")"
-        if "(//build/toolchain:unknown_wasm32" in target:
-            continue
-
-        # TODO(tmandry): Find a way that doesn't involve duplicating this logic.
-        hsh = hashlib.sha1(target[2:].encode()).hexdigest()
-        cargo_toml_path = build_dir.join("cargo", hsh, "Cargo.toml")
-        if not api.path.exists(cargo_toml_path):
-            skipped.append(target)
-            continue
-
-        try:
-            with api.context(
-                env={
-                    "FUCHSIA_DIR": checkout_root,
-                    "FUCHSIA_BUILD_DIR": build_dir,
-                }
-            ):
-                api.step(
-                    f"rustdoc {target}",
-                    [
-                        checkout_root.join(
-                            "tools", "devshell", "contrib", "lib", "rust", "rustdoc.py"
-                        ),
-                        cargo_toml_path,
-                        "--no-deps",
-                        "--out-dir",
-                        build_dir,
-                        "--target",
-                        "x86_64-fuchsia",
-                    ],
-                )
-        except api.step.StepFailure:
-            pass
-
+    cargo_dir = checkout_root.join("out", "cargo_target")
     # Move the output to the docs directory.
-    step_result = api.step(
+    api.file.move(
         "move output to docs",
-        [
-            "mv",
-            checkout_root.join("out", "cargo_target", "x86_64-fuchsia", "doc"),
-            docs_dir.join("public", "rust"),
-        ],
+        cargo_dir.join("x86_64-fuchsia", "doc"),
+        docs_dir.join("public", "rust"),
     )
-
-    step_result.presentation.logs["skipped"] = skipped
+    api.file.rmtree(
+        "remove crate named 'host'",
+        cargo_dir.join("x86_64-fuchsia", "doc", "host"),
+    )
+    api.file.move(
+        "move host output to docs",
+        cargo_dir.join("doc"),
+        docs_dir.join("public", "rust", "host"),
+    )
 
 
 def gen_clang_doc(api, docs_dir, build_results):
@@ -322,5 +288,5 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("firebase_docs_failing_rustdoc")
         + base
-        + api.step_data("rustdoc.rustdoc //src/target:lib", retcode=1)
+        + api.step_data("rustdoc.build docs.rustdoc //src/target:lib", retcode=1)
     )
