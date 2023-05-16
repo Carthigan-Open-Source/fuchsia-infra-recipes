@@ -17,8 +17,11 @@ message InputProperties {
   // many seconds ago.
   int32 grace_period_seconds = 3;
 
-  // Close the tree hosted here (e.g. 'fuchsia-stem-status.appspot.com').
+  // View the tree hosted here (e.g. 'fuchsia-stem-status.appspot.com').
   string tree_status_host = 4;
+
+  // Modify the tree hosted here (e.g. 'fuchsia-status-adm.googleplex.com').
+  string tree_status_admin_host = 11;
 
   // The password to use for closing the tree.
   // TODO: It's not great that we pass around the password in plain text. If
@@ -59,4 +62,6 @@ message InputProperties {
   // closer on holidays. Each date should be of the form "YYYY-MM-DD".
   // TODO(fxbug.dev/89629): Automatically skip closing the tree on holidays.
   repeated string disable_on_dates = 10;
+
+  // Next ID: 12.
 }

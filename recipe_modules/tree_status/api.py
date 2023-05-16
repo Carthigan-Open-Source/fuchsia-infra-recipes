@@ -71,6 +71,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
     def update(
         self,
         hostname,
+        admin_hostname,
         password,
         message,
         username=None,
@@ -83,6 +84,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
 
         Args:
             hostname (str): Hostname of the tree status page.
+            admin_hostname (str): Hostname of the tree status admin page.
             password (str): Password for the service account to access the
                 tree status page.
             message (str): Message to set as the tree status.
@@ -108,6 +110,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
         cmd = [
             self._tree_status_script,
             hostname,
+            admin_hostname,
             "set",
             message,
             "--username",

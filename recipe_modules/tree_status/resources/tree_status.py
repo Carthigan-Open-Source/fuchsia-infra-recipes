@@ -58,8 +58,10 @@ Fetch tree status (prints results to stdout):
   > {"general_state": "closed", "message": "tree is closed :(", ...}
 
 Update tree status:
-  ./tree_status.py fuchsia-stem-status.appspot.com set 'tree is closed'
-    --username someuser --password pas$$w0rd
+  ./tree_status.py \
+          fuchsia-stem-status.appspot.com \
+          fuchsia-status-adm.googleplex.com \
+          set 'tree is closed' --username someuser --password pas$$w0rd
   > OK
 """
 
@@ -72,12 +74,11 @@ import requests
 from typing import Dict
 import os
 
-CLIENT_ID = "934372038455-7im3j9ajv1t5tgoa3ap8c6eevuk7gqmp.apps.googleusercontent.com"
-
 
 def main():
     parser = argparse.ArgumentParser(description="Get and set tree status.")
     parser.add_argument("hostname", help="Hostname for the status page")
+    parser.add_argument("admin_hostname", help="Hostname for the admin page")
 
     subparsers = parser.add_subparsers(help="Subcommands", required=True)
 
@@ -112,7 +113,7 @@ def set_status(args):
         # This will print the UUID of the created status.
         print(
             make_googleplex_request(
-                "https://fuchsia-status-adm.googleplex.com/api/v1/status",
+                args.admin_hostname + "/api/v1/status",
                 {
                     "user": args.username,
                     "message": args.message,

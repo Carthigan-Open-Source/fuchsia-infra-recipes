@@ -765,6 +765,7 @@
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
       "example.com",
+      "admin.example.com",
       "set",
       "Tree is closed: https://fxbug.dev/605",
       "--username",

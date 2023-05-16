@@ -22,6 +22,7 @@
     "cmd": [
       "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
       "fuchsia-stem-status.appspot.com",
+      "fuchsia-status-adm.googleplex.com",
       "set",
       "Tree is closed.",
       "--username",
