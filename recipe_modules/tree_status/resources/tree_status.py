@@ -108,14 +108,6 @@ def get_status(args):
 
 
 def set_status(args):
-    params = {
-        "message": args.message,
-        "username": args.username,
-        "password": args.password,
-    }
-
-    print(make_request(args.hostname, "/status", "POST", params))
-
     try:
         # This will print the UUID of the created status.
         print(
