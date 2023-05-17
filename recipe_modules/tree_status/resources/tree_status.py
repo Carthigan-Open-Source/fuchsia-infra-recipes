@@ -72,8 +72,6 @@ import requests
 from typing import Dict
 import os
 
-CLIENT_ID = "934372038455-7im3j9ajv1t5tgoa3ap8c6eevuk7gqmp.apps.googleusercontent.com"
-
 
 def main():
     parser = argparse.ArgumentParser(description="Get and set tree status.")
