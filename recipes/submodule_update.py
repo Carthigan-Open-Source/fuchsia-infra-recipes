@@ -49,12 +49,6 @@ def RunSteps(api, props):
 
     revision = str(api.buildbucket.build.input.gitiles_commit.id)
     branch = str(api.buildbucket.build.input.gitiles_commit.ref)
-    api.step("print commit id", ["echo", revision])
-    last_successful_build = api.buildbucket_util.last_build(status=common.SUCCESS)
-    prev_revision = ""
-    if last_successful_build:
-        prev_revision = str(last_successful_build.input.gitiles_commit.id)
-        api.step("print previous commit id", ["echo", prev_revision])
 
     with api.context(cwd=checkout.root_dir):
         jiri_projects_path = api.path.mkstemp("jiri-projects-json")
@@ -84,7 +78,6 @@ def RunSteps(api, props):
         "jiri_projects_path": jiri_projects_path,
         "snapshot_paths": snapshot_files,
         "current_revision": revision,
-        "previous_revision": prev_revision,
         "host": host,
         "project": project,
         "branch": branch,
@@ -141,11 +134,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("basic", repo="fuchsia")
-        + properties()
-        + api.post_process(post_process.MustRun, "print commit id")
-        + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
-        + message_data
+        api.buildbucket_util.test("basic", repo="fuchsia") + properties() + message_data
     )
 
     yield (api.buildbucket_util.test("dry_run") + properties(dry_run=True))

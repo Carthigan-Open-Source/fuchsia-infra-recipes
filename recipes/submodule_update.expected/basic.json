@@ -526,79 +526,6 @@
   },
   {
     "cmd": [
-      "echo",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "print commit id"
-  },
-  {
-    "cmd": [
-      "bb",
-      "ls",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "-json",
-      "-nopage",
-      "-n",
-      "1",
-      "-fields",
-      "builder,create_time,created_by,critical,end_time,id,infra,input,number,output,start_time,status,update_time",
-      "-predicate",
-      "{\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "buildbucket.search",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"project\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863184\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}, \"swarming\": {\"priority\": 30}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"project\", \"ref\": \"refs/heads/main\"}}}@@@",
-      "@@@STEP_LOG_END@raw_io.output_text@@@",
-      "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "echo",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "print previous commit id"
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd_tool/path/to/jiri/version%3Apinned-version/jiri",
       "project",
       "-vv",
@@ -1270,7 +1197,6 @@
       "@@@STEP_LOG_LINE@stdout@  \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"host\": \"fuchsia.googlesource.com\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", @@@",
-      "@@@STEP_LOG_LINE@stdout@  \"previous_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"project\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@stdout@  \"snapshot_paths\": {@@@",
       "@@@STEP_LOG_LINE@stdout@    \"ensure\": \"[CLEANUP]/cipd.ensure\", @@@",
@@ -1406,7 +1332,7 @@
       "[START_DIR]/cipd_tool/path/to/submodule_update/version%3Apinned-version/submodule_update",
       "integration_update",
       "-json-input",
-      "{\"branch\": \"refs/heads/main\", \"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", \"commit_author_name\": \"global-integration-roller\", \"commit_message\": \"[roll] roll change\", \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"previous_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"snapshot_paths\": {\"ensure\": \"[CLEANUP]/cipd.ensure\", \"internal_ensure\": \"[CLEANUP]/cipd_internal.ensure\", \"internal_version\": \"[CLEANUP]/cipd_internal.version\", \"snapshot\": \"[CLEANUP]/cipd\", \"version\": \"[CLEANUP]/cipd.version\"}, \"superproject_path\": \"[START_DIR]/fuchsia-superproject\"}",
+      "{\"branch\": \"refs/heads/main\", \"commit_author_email\": \"global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com\", \"commit_author_name\": \"global-integration-roller\", \"commit_message\": \"[roll] roll change\", \"current_revision\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"jiri_projects_path\": \"[CLEANUP]/jiri-projects-json_tmp_1\", \"project\": \"fuchsia\", \"snapshot_paths\": {\"ensure\": \"[CLEANUP]/cipd.ensure\", \"internal_ensure\": \"[CLEANUP]/cipd_internal.ensure\", \"internal_version\": \"[CLEANUP]/cipd_internal.version\", \"snapshot\": \"[CLEANUP]/cipd\", \"version\": \"[CLEANUP]/cipd.version\"}, \"superproject_path\": \"[START_DIR]/fuchsia-superproject\"}",
       "-json-output",
       "/path/to/tmp/json",
       "-no-commit"
