@@ -232,6 +232,8 @@
       "example.com",
       "set",
       "Tree is open",
+      "--admin_hostname",
+      "admin.example.com",
       "--username",
       "auto-closer",
       "--password",

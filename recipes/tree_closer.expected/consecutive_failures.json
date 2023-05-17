@@ -735,6 +735,8 @@
       "example.com",
       "set",
       "Tree is closed: https://fxbug.dev/605",
+      "--admin_hostname",
+      "admin.example.com",
       "--username",
       "auto-closer",
       "--password",

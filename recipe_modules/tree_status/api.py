@@ -71,6 +71,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
     def update(
         self,
         hostname,
+        admin_hostname,
         password,
         message,
         username=None,
@@ -110,6 +111,8 @@ class TreeStatusApi(recipe_api.RecipeApi):
             hostname,
             "set",
             message,
+            "--admin_hostname",
+            admin_hostname,
             "--username",
             username or self.m.buildbucket.builder_name,
             "--password",
