@@ -4,13 +4,97 @@
     "name": "ensure go"
   },
   {
+    "cmd": [],
+    "name": "ensure go.ensure sysroot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::linux_sdk]/resources/tool_manifest.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure go.ensure sysroot.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/sysroot\",@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@tool_manifest.json@}@@@",
+      "@@@STEP_LOG_END@tool_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure go.ensure sysroot.install path/to/sysroot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version"
+    ],
+    "infra_step": true,
+    "name": "ensure go.ensure sysroot.install path/to/sysroot.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "-ensure-file",
+      "path/to/sysroot version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure go.ensure sysroot.install path/to/sysroot.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/sysroot\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
       "[START_DIR]/cipd/go",
       "-ensure-file",
-      "infra/3pp/tools/go/${platform} version:2@1.20",
+      "infra/3pp/tools/go/${platform} version:2@1.20\n@Subdir clang\nfuchsia/third_party/clang/${platform} git_revision:7a34dca0f3918ab1c0397e56dd64a3c04164c8b6",
       "-max-threads",
       "0",
       "-json-output",
@@ -27,6 +111,12 @@
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2@1.20--\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/go/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"clang\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:7a3\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -40,6 +130,9 @@
       "./..."
     ],
     "env": {
+      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "go build"
@@ -51,6 +144,9 @@
       "./..."
     ],
     "env": {
+      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "go test"
@@ -63,6 +159,9 @@
       "{{ .ImportPath }}"
     ],
     "env": {
+      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "go list"
@@ -74,6 +173,9 @@
       "./..."
     ],
     "env": {
+      "CC": "[START_DIR]/cipd/go/clang/bin/clang",
+      "CGO_CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CGO_LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "go install"

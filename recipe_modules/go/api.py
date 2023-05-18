@@ -9,6 +9,10 @@ from recipe_engine import recipe_api
 GO_CIPD_PACKAGE = "infra/3pp/tools/go/${platform}"
 GO_CIPD_VERSION = "version:2@1.20"
 
+# Clang is needed for cgo.
+CLANG_CIPD_PACKAGE = "fuchsia/third_party/clang/${platform}"
+CLANG_CIPD_VERSION = "git_revision:7a34dca0f3918ab1c0397e56dd64a3c04164c8b6"
+
 
 class GoApi(recipe_api.RecipeApi):
     """GoApi provides support for Go."""
@@ -42,14 +46,22 @@ class GoApi(recipe_api.RecipeApi):
         return self._run(step_name, cmd)
 
     def _run(self, step_name, args, **kwargs):
-        new_env = self.m.context.env
-        new_env.setdefault("GOROOT", self.go_root)
-        with self.m.context(env=new_env):
-            return self.m.step(
-                step_name,
-                [self.go_bin.join("go")] + args,
-                **kwargs,
-            )
+        env = {
+            "GOROOT": self.go_root,
+            "CC": self.go_root.join("clang", "bin", "clang"),
+        }
+        with self.m.linux_sdk():
+            if self.m.context.env.get("GOOS", self.m.platform.name) == "linux":
+                # The context API interprets bare percent signs as formatting
+                # directives so they must be escaped.
+                sysroot_dir = str(self.m.linux_sdk.sysroot).replace("%", "%%")
+                env["CGO_CFLAGS"] = env["CGO_LDFLAGS"] = f"--sysroot={sysroot_dir}"
+            with self.m.context(env=env):
+                return self.m.step(
+                    step_name,
+                    [self.go_bin.join("go")] + args,
+                    **kwargs,
+                )
 
     @property
     def go_bin(self):
@@ -59,8 +71,14 @@ class GoApi(recipe_api.RecipeApi):
     def go_root(self):
         """Ensure that Go is installed and return the path to the Go dir."""
         with self.m.step.nest("ensure go"), self.m.context(infra_steps=True):
+            # Force-install the linux sysroot so the installation step doesn't
+            # pollute the top level.
+            with self.m.linux_sdk():
+                pass
+
             pkgs = self.m.cipd.EnsureFile()
             pkgs.add_package(GO_CIPD_PACKAGE, GO_CIPD_VERSION)
+            pkgs.add_package(CLANG_CIPD_PACKAGE, CLANG_CIPD_VERSION, "clang")
             dest = self.m.path["start_dir"].join("cipd", "go")
             self.m.cipd.ensure(dest, pkgs)
             return dest
