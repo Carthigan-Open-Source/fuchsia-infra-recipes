@@ -11,7 +11,9 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/goma",
+    "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
+    "fuchsia/ninja",
     "fuchsia/platform_util",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -27,7 +29,9 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     repo = props.repository or "https://fuchsia.googlesource.com/third_party/bloaty"
-    target_platform = props.platform or api.cipd_util.platform_name
+    target_platform = api.platform_util.platform(
+        props.platform or api.platform_util.host.platform
+    )
 
     checkout_root, revision = api.git_checkout(repo, rebase_merges=True)
 
@@ -37,7 +41,6 @@ def RunSteps(api, props):
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
         pkgs.add_package(
             "fuchsia/third_party/clang/${platform}",
             "git_revision:7a34dca0f3918ab1c0397e56dd64a3c04164c8b6",
@@ -46,73 +49,54 @@ def RunSteps(api, props):
             "fuchsia/rust/${platform}",
             "git_revision:cbe7c5ce705896d4e22bf6096590bc1f17993b78",
         )
-        if target_platform.startswith("linux"):
-            pkgs.add_package(
-                "fuchsia/third_party/sysroot/linux", "integration", "sysroot"
-            )
         api.cipd.ensure(cipd_dir, pkgs)
 
     with api.goma():
         env = {"RUSTC": cipd_dir.join("bin", "rustc")}
-        with api.macos_sdk(), api.context(cwd=build_dir, env=env):
-            cmake(api, cipd_dir, checkout_root, target_platform, build_dir)
-            api.step("build", [cipd_dir.join("ninja"), f"-j{int(api.goma.jobs)}"])
-            api.step("test", [cipd_dir.join("ninja"), "test"])
+        with api.linux_sdk(), api.macos_sdk(), api.context(env=env):
+            options = (
+                [
+                    f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
+                    f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
+                    f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
+                    f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
+                    f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
+                    f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
+                    "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
+                ]
+                if target_platform.is_linux
+                else []
+            )
+            api.cmake.build_with_ninja(
+                src_dir=checkout_root,
+                build_dir=build_dir,
+                build_type="Release",
+                ninja_jobs=api.goma.jobs,
+                extra_args=[
+                    f"-DCMAKE_C_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
+                    f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
+                    f"-DCMAKE_C_COMPILER_TARGET={target_platform.triple}",
+                    f"-DCMAKE_CXX_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
+                    f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
+                    f"-DCMAKE_CXX_COMPILER_TARGET={target_platform.triple}",
+                    f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir.join('bin')}",
+                ]
+                + options,
+            )
+            api.ninja(
+                "test",
+                ["test"],
+                build_dir=build_dir,
+            )
 
     if not api.buildbucket_util.is_tryjob:
         api.cipd_util.upload_package(
-            pkg_name="fuchsia/third_party/bloaty/" + target_platform,
+            pkg_name=f"fuchsia/third_party/bloaty/{target_platform}",
             pkg_root=build_dir,
             pkg_paths=[build_dir.join("bloaty")],
             search_tag={"git_revision": revision},
             repository=repo,
         )
-
-
-def platform_sysroot(api, cipd_dir, platform):
-    if platform.startswith("linux"):
-        return cipd_dir.join("sysroot")
-    elif platform.startswith("mac"):
-        # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
-        return api.macos_sdk.sysroot
-    else:
-        assert False, "unsupported platform"  # pragma: no cover
-
-
-def cmake(api, cipd_dir, checkout_root, platform, build_dir, step_name="cmake"):
-    platform_sysroot(api, cipd_dir, platform)
-    options = (
-        [
-            f"-DCMAKE_LINKER={cipd_dir.join('bin', 'ld.lld')}",
-            f"-DCMAKE_NM={cipd_dir.join('bin', 'llvm-nm')}",
-            f"-DCMAKE_OBJCOPY={cipd_dir.join('bin', 'llvm-objcopy')}",
-            f"-DCMAKE_OBJDUMP={cipd_dir.join('bin', 'llvm-objdump')}",
-            f"-DCMAKE_RANLIB={cipd_dir.join('bin', 'llvm-ranlib')}",
-            f"-DCMAKE_STRIP={cipd_dir.join('bin', 'llvm-strip')}",
-            "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
-        ]
-        if platform.startswith("linux")
-        else []
-    )
-
-    target = api.platform_util.platform(platform).triple
-    return api.cmake(
-        src_dir=checkout_root,
-        build_dir=build_dir,
-        build_type="Release",
-        extra_args=[
-            f"-DCMAKE_MAKE_PROGRAM={cipd_dir.join('ninja')}",
-            f"-DCMAKE_C_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
-            f"-DCMAKE_C_COMPILER={cipd_dir.join('bin', 'clang')}",
-            f"-DCMAKE_C_COMPILER_TARGET={target}",
-            f"-DCMAKE_CXX_COMPILER_LAUNCHER={api.goma.goma_dir.join('gomacc')}",
-            f"-DCMAKE_CXX_COMPILER={cipd_dir.join('bin', 'clang++')}",
-            f"-DCMAKE_CXX_COMPILER_TARGET={target}",
-            f"-DRUST_TOOLCHAIN_PREFIX={cipd_dir.join('bin')}",
-        ]
-        + options,
-        step_name=step_name,
-    )
 
 
 def GenTests(api):
