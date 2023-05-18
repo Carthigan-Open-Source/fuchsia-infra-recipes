@@ -137,11 +137,12 @@ def make_request(url, path, method="GET", params=None):
 
         conn.request(method, path, encoded_params)
         response = conn.getresponse()
+        payload = response.read().decode()
         if response.status >= 300:
             raise Exception(
-                f"bad response status {int(response.status)}: {response.reason}"
+                f"bad response status {int(response.status)}: {response.reason} with payload `{payload}`"
             )
-        return response.read().decode()
+        return payload
     # pylint: enable=no-member
 
 
@@ -162,6 +163,9 @@ def make_googleplex_request(url: str, json: Dict[str, str]) -> str:
         # Disallow them to make it clear when there is a 403 Unauthorized.
         allow_redirects=False,
     )
+    if resp.status >= 500:
+        raise Exception(f"bad response status {int(resp.status)}: {resp.text}")
+
     return resp.text
 
 
