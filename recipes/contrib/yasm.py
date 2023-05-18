@@ -111,7 +111,8 @@ def RunSteps(api, props):
             )
 
         build_dir = api.path["start_dir"].join("src", "yasm-build")
-        api.cmake(
+        install_dir = api.path["start_dir"].join("yasm")
+        api.cmake.build_with_ninja(
             src_dir=src_dir,
             build_dir=build_dir,
             build_type="Release",
@@ -120,15 +121,8 @@ def RunSteps(api, props):
                 "-DBUILD_SHARED_LIBS=OFF",
             ]
             + [slashes(api, option) for option in options],
+            install_dir=install_dir,
         )
-
-        install_dir = api.path["start_dir"].join("yasm")
-        with api.context(env={"DESTDIR": install_dir}):
-            api.ninja(
-                "build",
-                ["install"],
-                build_dir=build_dir,
-            )
 
     api.file.write_proto(
         "source manifest", install_dir.join("source_manifest.json"), manifest, "JSONPB"
