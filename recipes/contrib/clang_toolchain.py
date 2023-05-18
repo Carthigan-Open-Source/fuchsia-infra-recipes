@@ -1175,13 +1175,21 @@ def RunSteps(
                 "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
                 "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v" % RESULTDB_JSON,
-                # TODO(fxbug.dev/127375): The stage2 build of the host tools in a cross compile doesn't
-                # correctly use CMAKE_C{,XX}_COMPILER. This solution isn't ideal because it uses the
-                # compiler from cipd and not the one we just built in stage1, but this is better than it
-                # using a system compiler that no longer exists. See https://reviews.llvm.org/D126313#3543242.
-                "-D{STAGE2_}CROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER={cc};"
-                "-DCMAKE_CXX_COMPILER={cxx};-DCMAKE_SYSROOT={linux_sysroot}",
             ]
+        )
+
+        cross_native_flags = [
+            "-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_CXX_COMPILER={cxx}",
+            "-DCMAKE_%sSYSROOT={host_sysroot}" % "OSX_" if api.platform.is_mac else "",
+        ]
+
+        # TODO(fxbug.dev/127375): The stage2 build of the host tools in a cross compile doesn't
+        # correctly use CMAKE_C{,XX}_COMPILER. This solution isn't ideal because it uses the
+        # compiler from cipd and not the one we just built in stage1, but this is better than it
+        # using a system compiler that no longer exists. See https://reviews.llvm.org/D126313#3543242.
+        options.append(
+            "-D{STAGE2_}CROSS_TOOLCHAIN_FLAGS_NATIVE=" + ";".join(cross_native_flags)
         )
 
         options.append(
