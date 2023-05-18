@@ -2948,6 +2948,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "x86_64-apple-darwin"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
       "-S",
@@ -3005,7 +3009,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "configure x86_64-apple-darwin llvm"
+    "name": "x86_64-apple-darwin.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -3032,7 +3039,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build x86_64-apple-darwin llvm"
+    "name": "x86_64-apple-darwin.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -3059,7 +3069,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "install x86_64-apple-darwin llvm"
+    "name": "x86_64-apple-darwin.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],

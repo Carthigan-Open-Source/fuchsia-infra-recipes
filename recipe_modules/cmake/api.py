@@ -16,6 +16,8 @@ class CMakeApi(recipe_api.RecipeApi):
         cache=None,
         cache_entries=(),
         extra_args=(),
+        build_args=(),
+        install_cmd="install",
         ninja_jobs=None,
         build_dir=None,
         install_dir=None,
@@ -24,6 +26,8 @@ class CMakeApi(recipe_api.RecipeApi):
         Build with CMake and Ninja.
 
         Args:
+            build_args (seq(str)): Passed to ninja build.
+            install_args (seq(str)): Passed to ninja install.
             ninja_jobs (int): Ninja jobs. Defaults to `api.platform.cpu_count`.
             extra_args (seq(str)): Args to pass to cmake.
             build_dir (Path): Path to build dir. If not specified, use a
@@ -45,13 +49,14 @@ class CMakeApi(recipe_api.RecipeApi):
         )
         self.m.ninja(
             "build",
+            ninja_args=build_args,
             build_dir=build_dir,
             ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
         )
         with self.m.context(env={"DESTDIR": install_dir} if install_dir else None):
             self.m.ninja(
                 "install",
-                ["install"],
+                [install_cmd],
                 build_dir=build_dir,
             )
         return install_dir

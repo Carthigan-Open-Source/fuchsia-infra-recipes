@@ -3462,6 +3462,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "aarch64-linux-gnu"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version/bin/cmake",
       "-S",
@@ -3538,7 +3542,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "configure aarch64-linux-gnu llvm"
+    "name": "aarch64-linux-gnu.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -3577,7 +3584,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build aarch64-linux-gnu llvm"
+    "name": "aarch64-linux-gnu.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -3616,7 +3626,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "install aarch64-linux-gnu llvm"
+    "name": "aarch64-linux-gnu.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
