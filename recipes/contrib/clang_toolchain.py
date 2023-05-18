@@ -1263,12 +1263,11 @@ def RunSteps(
                 # Build the full (two-stage) distribution.
                 api.ninja(
                     "build",
-                    [
-                        # This only applies to the first stage, second stage is invoked by
-                        # CMake as a subprocess and will use Ninja's default.
-                        f"-j{int(ninja_jobs)}",
-                    ]
-                    + targets,
+                    targets,
+                    # This only applies to the first stage, second stage is
+                    # invoked by CMake as a subprocess and will use Ninja's
+                    # default.
+                    ninja_jobs=ninja_jobs,
                     build_dir=build_dir,
                 )
             except api.step.StepFailure:
