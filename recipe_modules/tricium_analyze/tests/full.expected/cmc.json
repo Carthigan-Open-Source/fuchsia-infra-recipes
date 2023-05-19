@@ -5333,7 +5333,6 @@
     "cmd": [
       "[START_DIR]/checkout/out/not-default/linux_x64/cmc",
       "format",
-      "--cml",
       "--in-place",
       "path/to/file.cml"
     ],

@@ -495,7 +495,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 cmc_path = self.build_results.tool("cmc")
                 self.m.step(
                     "run",
-                    [cmc_path, "format", "--cml", "--in-place", filename],
+                    [cmc_path, "format", "--in-place", filename],
                 )
 
     def _GoFmt(self, filename):
