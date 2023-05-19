@@ -1738,7 +1738,6 @@
       "RECIPE_MODULE[fuchsia::cmake]/resources/tool_manifest.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1781,7 +1780,6 @@
       "0777",
       "[START_DIR]/cipd_tool/path/to/cmake/version%3Apinned-version"
     ],
-    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1813,7 +1811,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1862,7 +1859,6 @@
       "-DCMAKE_C_FLAGS=-DUSE_PPOLL",
       "-DCMAKE_CXX_FLAGS=-DUSE_PPOLL"
     ],
-    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "luci_context": {
       "realm": {
         "name": "fuchsia:prod"
@@ -1875,13 +1871,15 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cmake"
+    "name": "configure"
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja"
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
+      "-j8"
     ],
-    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) "
     },
@@ -1902,32 +1900,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
-      "test"
-    ],
-    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
-    "env": {
-      "NINJA_STATUS": "[%f/%t](%r) "
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "test"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
       "install/strip"
     ],
-    "cwd": "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
     "env": {
       "DESTDIR": "[CLEANUP]/ninja_tmp_1/ninja",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -1945,6 +1921,30 @@
       }
     },
     "name": "install"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[CLEANUP]/ninja_tmp_1/ninja_build_dir",
+      "test"
+    ],
+    "env": {
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test"
   },
   {
     "cmd": [

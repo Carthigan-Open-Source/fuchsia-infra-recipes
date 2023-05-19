@@ -48,12 +48,6 @@ RPMALLOC_MAP = {
 }
 
 
-def slashes(api, path):
-    # CMake only accept '/' as path delimiter. This helper function replaces '\'
-    # with '/' on Windows platform.
-    return path.replace("\\", "/") if api.platform.is_win else path
-
-
 def read_revision(api, source):
     for curline in source.splitlines():
         if "kNinjaVersion" in curline:
@@ -133,7 +127,10 @@ def RunSteps(api, props):
                 directory.cipd_package[pin.package].instance_id = pin.instance_id
 
     api.file.write_proto(
-        "source manifest", src_dir.join("source_manifest.json"), manifest, "JSONPB"
+        "source manifest",
+        src_dir.join("source_manifest.json"),
+        manifest,
+        "JSONPB",
     )
 
     use_rpmalloc = api.platform.is_linux or api.platform.is_mac
@@ -147,7 +144,7 @@ def RunSteps(api, props):
             # it is causing too many compilation issues when building rpmalloc
             # with this recipe.
             build_ninja_clang_path = api.path.join(
-                rpmalloc_src_dir, "build/ninja/clang.py"
+                rpmalloc_src_dir, "build", "ninja", "clang.py"
             )
             build_ninja_clang_py = api.file.read_text(
                 f"read {build_ninja_clang_path}",
@@ -180,7 +177,7 @@ def RunSteps(api, props):
                 if "link_flags" in config:
                     env["LDFLAGS"] += f" {config['link_flags']}"
 
-                with api.step.nest("build rpmalloc-" + api.platform.name), api.context(
+                with api.step.nest(f"build rpmalloc-{api.platform.name}"), api.context(
                     env=env, cwd=rpmalloc_src_dir
                 ):
                     api.step(
@@ -221,7 +218,6 @@ def RunSteps(api, props):
     api.file.ensure_directory("create build dir", build_dir)
     pkg_dir = staging_dir.join("ninja")
     api.file.ensure_directory("create pkg dir", pkg_dir)
-
     cmake_src_dir = src_dir
 
     if use_rpmalloc:
@@ -247,7 +243,7 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         )
 
     arguments = {}
-    with api.macos_sdk(), api.windows_sdk(), api.context(cwd=build_dir):
+    with api.macos_sdk(), api.windows_sdk():
         arguments = _get_build_config(api, cipd_dir, target_platform)
         options = [
             "-DCMAKE_C_COMPILER={cc}",
@@ -285,22 +281,18 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
                 ]
             )
 
-        api.cmake(
+        api.cmake.build_with_ninja(
             src_dir=cmake_src_dir,
             build_dir=build_dir,
             build_type="Release",
-            extra_args=[slashes(api, option.format(**arguments)) for option in options],
+            extra_args=[option.format(**arguments) for option in options],
+            install_cmd="install" if api.platform.is_win else "install/strip",
+            install_dir=pkg_dir,
         )
-        api.ninja("build")
         if target_platform == host_platform:
-            api.ninja("test", ["test"])
+            api.ninja("test", ["test"], build_dir=build_dir)
 
-        with api.context(env={"DESTDIR": pkg_dir}):
-            api.ninja(
-                "install", ["install" if api.platform.is_win else "install/strip"]
-            )
-
-    ninja = pkg_dir.join("bin", "ninja" + (".exe" if api.platform.is_win else ""))
+    ninja = pkg_dir.join("bin", f"ninja{'.exe' if api.platform.is_win else ''}")
 
     # TODO(fxbug.dev/86997): Remove the duplicated ninja binary after transition completes
     copied_ninja = pkg_dir.join("ninja" + (".exe" if api.platform.is_win else ""))
