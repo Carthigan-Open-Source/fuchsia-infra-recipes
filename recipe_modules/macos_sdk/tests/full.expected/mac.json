@@ -1,11 +1,11 @@
 [
   {
     "cmd": [],
-    "name": "ensure XCode 12b5025f"
+    "name": "ensure XCode 12d4e"
   },
   {
     "cmd": [],
-    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain",
+    "name": "ensure XCode 12d4e.install infra/tools/mac_toolchain",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -20,10 +20,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae0190056f9092d1d5c7fe238650e9ebdc41e7677"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure package directory",
+    "name": "ensure XCode 12d4e.install infra/tools/mac_toolchain.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -33,23 +33,23 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae0190056f9092d1d5c7fe238650e9ebdc41e7677",
       "-ensure-file",
-      "infra/tools/mac_toolchain/${platform} git_revision:e9b1fe29fe21a1cd36428c43ea2aba244bd31280",
+      "infra/tools/mac_toolchain/${platform} git_revision:e0190056f9092d1d5c7fe238650e9ebdc41e7677",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure_installed",
+    "name": "ensure XCode 12d4e.install infra/tools/mac_toolchain.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e9b\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e01\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/mac_toolchain/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -60,24 +60,24 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae0190056f9092d1d5c7fe238650e9ebdc41e7677/mac_toolchain",
       "install",
       "-kind",
       "mac",
       "-xcode-version",
-      "12b5025f",
+      "12d4e",
       "-output-dir",
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12b5025f.install XCode 12b5025f",
+    "name": "ensure XCode 12d4e.install XCode 12d4e",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/git_revision%3Ae0190056f9092d1d5c7fe238650e9ebdc41e7677/mac_toolchain",
       "install",
       "-kind",
       "mac",
@@ -87,7 +87,7 @@
       "[CACHE]/macos_sdk/xcode_version/XCode.app"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12b5025f.install XCode xcode_version",
+    "name": "ensure XCode 12d4e.install XCode xcode_version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -104,7 +104,7 @@
       "[CACHE]/macos_sdk/XCode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/sdk_version"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12b5025f.install sdk_version",
+    "name": "ensure XCode 12d4e.install sdk_version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -117,7 +117,7 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12b5025f.select XCode 12b5025f",
+    "name": "ensure XCode 12d4e.select XCode 12d4e",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -130,7 +130,7 @@
       "--show-sdk-path"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12b5025f.xcrun",
+    "name": "ensure XCode 12d4e.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@/some/xcode/path@@@",
