@@ -325,7 +325,6 @@ def GenTests(api):
             reviewer="foo@google.com",
         )
         + project_info
-        + api.auto_roller.success()
     )
     yield (
         api.test("update_packages")
@@ -341,7 +340,6 @@ def GenTests(api):
             reviewer="foo@google.com",
         )
         + package_info
-        + api.auto_roller.success()
     )
     yield (
         api.test("update_latest_packages")
@@ -358,5 +356,4 @@ def GenTests(api):
             reviewer="foo@google.com",
         )
         + package_info
-        + api.auto_roller.success()
     )

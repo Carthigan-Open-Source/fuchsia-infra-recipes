@@ -83,6 +83,9 @@ class CQResult(enum.Enum):
     # only.
     MISSING_COMMENT = 6
 
+    # The CL and CQ result were left for manual review.
+    LEFT_FOR_MANUAL_REVIEW = 7
+
 
 FAILURE_REASONS = {
     CQResult.FAILURE: "CQ failed",
@@ -154,7 +157,11 @@ class GerritChange:
         A roll is considered successful if CQ passed, or if CQ was
         bypassed and (for a non-dry run) the change was force-submitted.
         """
-        return self.cq_result in (CQResult.SUCCESS, CQResult.SKIPPED)
+        return self.cq_result in (
+            CQResult.SUCCESS,
+            CQResult.SKIPPED,
+            CQResult.LEFT_FOR_MANUAL_REVIEW,
+        )
 
     @property
     def retrigger_link(self):
@@ -331,16 +338,18 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._force_submit(change)
             return change
 
+        # If uploading the CL for manual review, don't bother to wait for CQ,
+        # and don't try to submit/abandon.
+        if opts.reviewer_emails:
+            change.cq_result = CQResult.LEFT_FOR_MANUAL_REVIEW
+            return change
+
         # If we already have a CQ result for this change (e.g. because we found
         # a previous dry run attempt) then don't bother rerunning CQ.
         if not change.cq_result or change.cq_result == CQResult.MISSING_COMMENT:
             change.cq_result = self._wait_for_cq(
                 change, opts.dry_run, opts.labels_to_set or {}, opts.labels_to_wait_on
             )
-
-        # If uploading the CL for manual review, don't try to submit/abandon.
-        if opts.reviewer_emails:
-            return change
 
         try:
             if not change.success and opts.cc_on_failure_emails:

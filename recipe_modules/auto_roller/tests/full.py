@@ -103,12 +103,11 @@ def GenTests(api):
         return api.properties(**props)
 
     yield (
-        test("keep_cl_for_manual_review", status="FAILURE")
+        test("keep_cl_for_manual_review", status="SUCCESS")
         + properties(
             dry_run=True,
             reviewer_emails=["reviewer@example.com"],
         )
-        + api.auto_roller.dry_run_failure()
     )
 
     yield (
