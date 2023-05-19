@@ -39,4 +39,8 @@ message InputProperties {
     // An array of specifications designating which artifacts to fetch, bundle
     // and upload to CIPD.
     repeated AndroidBuildArtifactSpec artifact_specs = 3;
+
+    // If dry_run is enabled, the recipe will force a build but not upload to
+    // CIPD.
+    bool dry_run = 4;
 }

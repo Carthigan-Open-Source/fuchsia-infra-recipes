@@ -140,13 +140,14 @@ def RunSteps(api, props):
     # targets.
     bid = find_bid(api, ad_artifacts, props.branch)
 
-    # Search CIPD packages to see if we've built for this bid already.
-    found_build = check_if_build_exists(api, bid, props.cipd_pkg_paths)
-    if found_build:
-        return RawResult(
-            status=common.SUCCESS,
-            summary_markdown=f"found builds for bid:{bid}, exiting early.",
-        )
+    if not props.dry_run:
+        # Search CIPD packages to see if we've built for this bid already.
+        found_build = check_if_build_exists(api, bid, props.cipd_pkg_paths)
+        if found_build:
+            return RawResult(
+                status=common.SUCCESS,
+                summary_markdown=f"found builds for bid:{bid}, exiting early.",
+            )
 
     # Download all artifacts from the build.
     download_root = api.path["cleanup"].join(bid)
@@ -171,7 +172,7 @@ def RunSteps(api, props):
     apply_transformations(api, props.artifact_specs, download_root, pkg_to_path)
 
     # Upload packages to CIPD.
-    if not api.buildbucket_util.is_tryjob:
+    if not props.dry_run:
         upload_packages(api, bid, pkg_to_path)
 
     return RawResult(
@@ -218,6 +219,8 @@ def GenTests(api):
             api.cipd.example_search("path/to/pkg", []),
         )
     )
+
+    yield (api.buildbucket_util.test("dry_run") + properties(dry_run=True))
 
     yield (api.buildbucket_util.test("pkg_already_exists") + properties())
 
