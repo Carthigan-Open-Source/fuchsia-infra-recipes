@@ -108,7 +108,7 @@ def main():
             json.dump([os.path.relpath(f.path, cwd) for f in files_to_fix], outfile)
 
     if args.check and files_to_fix:
-        sys.exit(1)
+        sys.exit(os.EX_DATAERR)
 
 
 class FileWithDEPS:

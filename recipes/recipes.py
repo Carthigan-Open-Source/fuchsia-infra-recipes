@@ -67,7 +67,7 @@ def run_check_deps(api, recipes_path):
             "--json-output",
             api.json.output(),
         ],
-        ok_ret=(0, 1),
+        ok_ret=(0, 65),
         step_test_data=lambda: api.json.test_api.output([]),
     )
     if not step.retcode:
@@ -143,5 +143,5 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         test("check_deps_fails", run_tests=False, status="FAILURE")
-        + api.step_data("check deps", api.json.output(["recipes/foo.py"]), retcode=1)
+        + api.step_data("check deps", api.json.output(["recipes/foo.py"]), retcode=65)
     )
