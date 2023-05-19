@@ -1243,6 +1243,19 @@ def RunSteps(
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
         }
 
+        def maybe_run_tests(step_name, projects):
+            if host_platform == target_platform:
+                with api.context(env=env), resultdb_context(api, build_dir):
+                    api.ninja(
+                        step_name,
+                        [f"-j{int(api.goma.jobs)}", "-k0"]
+                        + [
+                            ("{stage2_}check-" + project).format(**arguments)
+                            for project in projects
+                        ],
+                        build_dir=build_dir,
+                    )
+
         with api.step.nest("clang"), api.context(env=env):
             api.cmake(
                 step_name="configure",
@@ -1356,71 +1369,61 @@ def RunSteps(
                 and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            if build_lldb:
-                projects.append("lldb")
-            if host_platform == target_platform:
-                with resultdb_context(api, build_dir):
-                    api.ninja(
-                        "test",
-                        [f"-j{int(api.goma.jobs)}", "-k0"]
-                        + [
-                            ("{stage2_}check-" + project).format(**arguments)
-                            for project in projects
-                        ],
-                        build_dir=build_dir,
-                    )
+            maybe_run_tests("test", projects)
 
-    if props.upload_package and clang_version:
-        # The published package has the same name for every platform.
-        api.cipd_util.upload_package(
-            f"fuchsia/third_party/clang/{target_platform}",
-            pkg_dir,
-            search_tag={"git_revision": revision},
-            repository=props.repository,
-            metadata=[("version", clang_version)],
-        )
+        def maybe_upload(name, pkg_dir):
+            if props.upload_package and clang_version:
+                # The published package has the same name for every platform.
+                api.cipd_util.upload_package(
+                    f"fuchsia/third_party/{name}/{target_platform}",
+                    pkg_dir,
+                    search_tag={"git_revision": revision},
+                    repository=props.repository,
+                    metadata=[("version", clang_version)],
+                )
+
+        # Upload clang package and do triggers if the tests didn't fail.
+        maybe_upload("clang", pkg_dir)
+
+        # TODO(phosek): move this logic to clang_trigger.py recipe.
+        # Suppress triggering from the RBE-built tools for now.
+        if (
+            cas_digest
+            and not props.use_rbe
+            and not target_platform
+            in [
+                "linux-arm64",
+                "mac-arm64",
+                "windows-amd64",
+            ]
+        ):
+            # Do a full integration build. This will use the just-built toolchain
+            # to build all of Fuchsia to check whether there are any regressions.
+            if props.builders and target_platform in props.builders:
+                api.toolchain.trigger_build(
+                    "clang_toolchain",
+                    props.repository,
+                    revision,
+                    cas_digest,
+                    builders=props.builders[target_platform],
+                    fuchsia_ref="refs/heads/releases/canary",
+                )
+            if props.tot_builders and target_platform in props.tot_builders:
+                api.toolchain.trigger_build(
+                    "clang_toolchain",
+                    props.repository,
+                    revision,
+                    cas_digest,
+                    builders=props.tot_builders[target_platform],
+                    fuchsia_ref="refs/heads/main",
+                )
 
         if build_lldb:
-            api.cipd_util.upload_package(
-                f"fuchsia/third_party/lldb/{target_platform}",
-                lldb_pkg_dir,
-                search_tag={"git_revision": revision},
-                repository=props.repository,
-                metadata=[("version", clang_version)],
-            )
-
-    # TODO(phosek): move this logic to clang_trigger.py recipe.
-    # Suppress triggering from the RBE-built tools for now.
-    if (
-        cas_digest
-        and not props.use_rbe
-        and not target_platform
-        in [
-            "linux-arm64",
-            "mac-arm64",
-            "windows-amd64",
-        ]
-    ):
-        # Do a full integration build. This will use the just-built toolchain
-        # to build all of Fuchsia to check whether there are any regressions.
-        if props.builders and target_platform in props.builders:
-            api.toolchain.trigger_build(
-                "clang_toolchain",
-                props.repository,
-                revision,
-                cas_digest,
-                builders=props.builders[target_platform],
-                fuchsia_ref="refs/heads/releases/canary",
-            )
-        if props.tot_builders and target_platform in props.tot_builders:
-            api.toolchain.trigger_build(
-                "clang_toolchain",
-                props.repository,
-                revision,
-                cas_digest,
-                builders=props.tot_builders[target_platform],
-                fuchsia_ref="refs/heads/main",
-            )
+            with api.step.nest("lldb"):
+                # Separately test lldb and upload it if those tests succeed.
+                # If this step fails, it prevents uploading lldb but not clang.
+                maybe_run_tests("test", ["lldb"])
+                maybe_upload("lldb", lldb_pkg_dir)
 
 
 def GenTests(api):
