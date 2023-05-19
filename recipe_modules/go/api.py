@@ -11,7 +11,7 @@ GO_CIPD_VERSION = "version:2@1.20"
 
 # Clang is needed for cgo.
 CLANG_CIPD_PACKAGE = "fuchsia/third_party/clang/${platform}"
-CLANG_CIPD_VERSION = "git_revision:7a34dca0f3918ab1c0397e56dd64a3c04164c8b6"
+CLANG_CIPD_VERSION = "git_revision:6d667d4b261e81f325756fdfd5bb43b3b3d2451d"
 
 
 class GoApi(recipe_api.RecipeApi):
