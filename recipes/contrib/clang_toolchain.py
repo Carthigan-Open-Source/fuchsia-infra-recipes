@@ -1184,7 +1184,15 @@ def RunSteps(
             "-DCMAKE_%sSYSROOT={host_sysroot}" % "OSX_" if api.platform.is_mac else "",
         ]
 
-        # TODO(fxbug.dev/127375): The stage2 build of the host tools in a cross compile doesn't
+        if api.platform.is_mac:
+            cross_native_flags.extend(
+                [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
+
+        # TODO(fxbug.dev/127486): The stage2 build of the host tools in a cross compile doesn't
         # correctly use CMAKE_C{,XX}_COMPILER. This solution isn't ideal because it uses the
         # compiler from cipd and not the one we just built in stage1, but this is better than it
         # using a system compiler that no longer exists. See https://reviews.llvm.org/D126313#3543242.
