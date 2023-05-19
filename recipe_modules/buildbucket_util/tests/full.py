@@ -74,6 +74,8 @@ def RunSteps(api):
 
     # pylint: disable=pointless-statement
     api.buildbucket_util.triggering_branch
+    api.buildbucket_util.is_dev_environment
+    api.buildbucket_util.is_dev_or_try
     api.buildbucket_util.is_tryjob
     api.buildbucket_util.id
     api.buildbucket_util.build_url

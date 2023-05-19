@@ -30,10 +30,21 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             return str(self.m.buildbucket.build.id)
 
     @property
+    def is_dev_environment(self):
+        """Whether the current build is running in dev environment."""
+        bucket_name = self.m.buildbucket.build.builder.bucket
+        return ".dev." in bucket_name
+
+    @property
     def is_tryjob(self):
         """Whether the current build is running as a tryjob."""
         bucket_name = self.m.buildbucket.build.builder.bucket
         return bucket_name.endswith("try")
+
+    @property
+    def is_dev_or_try(self):
+        """Whether the current build is running as a tryjob or in dev environments."""
+        return self.is_dev_environment or self.is_tryjob
 
     @property
     def build_url(self):
