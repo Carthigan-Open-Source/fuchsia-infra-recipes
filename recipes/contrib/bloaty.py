@@ -89,7 +89,7 @@ def RunSteps(api, props):
                 build_dir=build_dir,
             )
 
-    if not api.buildbucket_util.is_tryjob:
+    if not api.buildbucket_util.is_dev_or_try:
         api.cipd_util.upload_package(
             pkg_name=f"fuchsia/third_party/bloaty/{target_platform}",
             pkg_root=build_dir,

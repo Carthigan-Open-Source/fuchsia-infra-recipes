@@ -347,7 +347,7 @@ def process_coverage(
     test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
     # TODO(fxbug.dev/70826): Don't upload to incremental/absolute coverage
     # service for internal builders until permissions are granted.
-    if api.buildbucket_util.is_tryjob and not use_authenticated_url:
+    if api.buildbucket_util.is_dev_or_try and not use_authenticated_url:
         upload_incremental(api, test_coverage, build_dir)
     elif (
         absolute_coverage_args

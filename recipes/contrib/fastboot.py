@@ -89,7 +89,7 @@ def RunSteps(api):
         api.step("build fastboot", [soong_ui_script, "--make-mode", fastboot])
 
     upload_paths = [fastboot]
-    if api.buildbucket_util.is_tryjob:
+    if api.buildbucket_util.is_dev_or_try:
         api.cas_util.upload(
             out_bin_dir, upload_paths=upload_paths, output_property="isolated"
         )

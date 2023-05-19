@@ -62,7 +62,7 @@ def RunSteps(api, props):
                         staging_dir.join("jiri"),
                     ]
 
-                    if not api.buildbucket_util.is_tryjob:
+                    if not api.buildbucket_util.is_dev_or_try:
                         build_time = api.time.utcnow().isoformat()
                         ldflags = " ".join(
                             [
@@ -85,7 +85,7 @@ def RunSteps(api, props):
                         repository=props.remote,
                     )
 
-                    if not api.buildbucket_util.is_tryjob:
+                    if not api.buildbucket_util.is_dev_or_try:
                         api.gsutil.upload(
                             "fuchsia-build",
                             staging_dir.join("jiri"),

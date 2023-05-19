@@ -94,7 +94,7 @@ def RunSteps(api, platform):
             )
             api.file.rmtree("remove bin/linux_arm64/", go_dir.join("bin/linux_arm64"))
 
-    if api.buildbucket_util.is_tryjob:
+    if api.buildbucket_util.is_dev_or_try:
         return
 
     go_version = api.file.read_text(

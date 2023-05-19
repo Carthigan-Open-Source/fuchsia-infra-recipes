@@ -50,7 +50,7 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
             f"{commit_timestamp}.kzip"
         )
 
-    if api.buildbucket_util.is_tryjob:
+    if api.buildbucket_util.is_dev_or_try:
         final_path = (
             f"testing/kythe/{api.buildbucket_util.id}/{kzip_name_with_revision}"
         )

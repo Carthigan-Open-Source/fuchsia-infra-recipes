@@ -28,7 +28,7 @@ def RunSteps(api, props):
         checkout=checkout, fint_params_path=props.fint_params_path
     )
 
-    if not api.buildbucket_util.is_tryjob:
+    if not api.buildbucket_util.is_dev_or_try:
         revision = str(api.buildbucket.build.input.gitiles_commit.id)
         assert revision
         for tool in props.tools:

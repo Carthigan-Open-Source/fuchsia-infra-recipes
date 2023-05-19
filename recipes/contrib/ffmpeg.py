@@ -191,7 +191,7 @@ def RunSteps(api, props):
     api.cas_util.upload(pkg_dir, step_name="archive pkg")
     api.cas_util.upload(debug_dir, step_name="archive debug")
 
-    if api.buildbucket_util.is_tryjob:
+    if api.buildbucket_util.is_dev_or_try:
         return
 
     with api.context(infra_steps=True):

@@ -159,7 +159,7 @@ def download_aemu(api, bid, platforms):
                 assert api.path.isdir(emulator_dir)
                 pkg_subdir = "release"
                 cipd_pkg_dest = f"{AEMU_CIPD_PKG_ROOT}/{pkg_subdir}/{cipd_platform}"
-                if not api.buildbucket_util.is_tryjob:
+                if not api.buildbucket_util.is_dev_or_try:
                     pkg_def = api.cipd.PackageDefinition(
                         package_name=cipd_pkg_dest,
                         package_root=emulator_dir,
@@ -235,7 +235,7 @@ def download_starnix(api, bid):
                     ["chmod", "+x", bin_target],
                 )
 
-            if not api.buildbucket_util.is_tryjob:
+            if not api.buildbucket_util.is_dev_or_try:
                 pkg_def = api.cipd.PackageDefinition(
                     package_name=cipd_pkg_dest,
                     package_root=target,

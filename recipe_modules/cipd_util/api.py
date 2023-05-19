@@ -218,7 +218,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         pkg_paths = pkg_paths or [pkg_root]
 
         with self.m.step.nest(step_name) as presentation:
-            dry_run = self.m.buildbucket_util.is_tryjob or not pkg_name
+            dry_run = self.m.buildbucket_util.is_dev_or_try or not pkg_name
             if dry_run:
                 presentation.step_text = "dry run"
                 pkg_name = pkg_name or "experimental/fuchsia/cipd-util-test/${platform}"

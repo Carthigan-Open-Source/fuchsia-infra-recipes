@@ -239,7 +239,7 @@ def RunSteps(api):
     # of what might eventually be uploaded to CIPD.
     api.cas_util.upload(staging_dir, output_property="isolated")
 
-    if not api.buildbucket_util.is_tryjob:
+    if not api.buildbucket_util.is_dev_or_try:
         api.cipd_util.upload_package(
             "fuchsia/third_party/edk2",
             staging_dir,
