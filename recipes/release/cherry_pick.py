@@ -11,7 +11,6 @@ Inputs
     - Change-Id: The Gerrit change ID to cherry-pick.
 
 Options
-  - Revert: Revert instead of cherry-picking.
   - Prepare-branch: Short-circuit after ensuring project's branch exists.
   - Dryrun: Run recipe without modifying anything remotely.
 """
@@ -44,7 +43,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 COMMIT_MESSAGE = (
-    "{prefix} Update {project} to {revision} after {git_subcmd} {change_urls}"
+    "{prefix} Update {project} to {revision} after cherry-pick {change_urls}"
     "\n\n{commit_msgs}"
 )
 
@@ -195,10 +194,8 @@ def RunSteps(api, props):
                     status=common_pb2.FAILURE,
                 )
 
-    # Apply cherry-pick or revert.
-    git_subcmd = "revert" if props.revert_mode else "cherry-pick"
     with api.step.nest(
-        f"apply {pluralize(git_subcmd, len(props.changes))}"
+        f"apply {pluralize('cherry-pick', len(props.changes))}"
     ), api.context(cwd=api.path.abs_to_path(project_info["path"])):
         commit_msgs = []
         # If the project branch doesn't already exist, initialize it. This
@@ -230,14 +227,11 @@ def RunSteps(api, props):
                 # Ensure revision is fetched.
                 api.git.fetch("origin", refspec=change_info.revision)
                 try:
-                    if props.revert_mode:
-                        api.git.revert(change_info.revision)
-                    else:
-                        api.git.cherry_pick(change_info.revision)
+                    api.git.cherry_pick(change_info.revision)
                 # On failure, raise a helpful exception.
                 except api.step.StepFailure:
                     return RawResult(
-                        summary_markdown=f"cannot cleanly {git_subcmd} {change_info.change_url} revision {change_info.revision} onto base revision {base_revision} on branch {props.target_branch}",
+                        summary_markdown=f"cannot cleanly cherry-pick {change_info.change_url} revision {change_info.revision} onto base revision {base_revision} on branch {props.target_branch}",
                         status=common_pb2.FAILURE,
                     )
                 commit_msgs.append(
@@ -263,7 +257,6 @@ def RunSteps(api, props):
                 prefix=api.release._COMMIT_MESSAGE_PREFIX,
                 project=props.target_project,
                 revision=api.release.shorten_revision(new_revision),
-                git_subcmd=git_subcmd,
                 change_urls=", ".join((c.change_url for c in props.changes)),
                 commit_msgs="\n\n".join(commit_msgs),
             )
@@ -493,22 +486,4 @@ def GenTests(api):
         + project_info
         + project_branch_does_not_exist
         + merge_conflict
-    )
-
-    yield (
-        api.test("revert")
-        + api.properties(
-            changes=default_changes,
-            bug=default_bug,
-            target_project=default_target_project,
-            target_remote=default_target_remote,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            revert_mode=True,
-        )
-        + branch_version
-        + version_does_not_exist
-        + project_info
     )
