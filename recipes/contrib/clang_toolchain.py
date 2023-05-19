@@ -1181,7 +1181,8 @@ def RunSteps(
         cross_native_flags = [
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
-            "-DCMAKE_%sSYSROOT={host_sysroot}" % "OSX_" if api.platform.is_mac else "",
+            "-DCMAKE_%sSYSROOT={host_sysroot}"
+            % ("OSX_" if api.platform.is_mac else ""),
         ]
 
         if api.platform.is_mac:

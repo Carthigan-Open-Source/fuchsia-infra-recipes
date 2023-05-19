@@ -6827,7 +6827,7 @@
       "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
       "-DFUCHSIA_SDK=[START_DIR]/sdk",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v",
-      "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++;",
+      "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++;-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-DLLVM_ENABLE_LTO=False",
       "-DLLVM_ENABLE_ASSERTIONS=True",
       "-DLLVM_ENABLE_BACKTRACES=True",
