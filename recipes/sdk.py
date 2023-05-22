@@ -335,6 +335,17 @@ def RunSteps(api, props):
         api.file.symlink(
             "symlink python3 to python", python3, python_dir.join("python")
         )
+        # As per RFC-0129, "Python scripts intended to be directly invoked MUST
+        # contain a shebang which ultimately references the vendored Python".
+        # This applies to all Python GN build scripts, some of which are
+        # triggered in the SDK tests. To unblock Python build script migration
+        # to "fuchsia-vendored-python", we need to provide it as a runtime
+        # executable in this checkout accordingly.
+        api.file.symlink(
+            "symlink python3 to fuchsia-vendored-python",
+            python3,
+            python_dir.join("fuchsia-vendored-python"),
+        )
 
     def run_python(step_name, cmd, **kwargs):
         # Override $PATH to make sure that the script only uses the prebuilt
