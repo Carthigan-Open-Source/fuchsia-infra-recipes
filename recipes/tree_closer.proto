@@ -7,6 +7,8 @@ syntax = "proto3";
 package recipes.fuchsia.tree_closer;
 
 message InputProperties {
+  reserved 5;
+
   // LUCI project containing the specified Milo console.
   string project = 1;
 
@@ -22,12 +24,6 @@ message InputProperties {
 
   // Modify the tree hosted here (e.g. 'fuchsia-status-adm.googleplex.com').
   string tree_status_admin_host = 11;
-
-  // The password to use for closing the tree.
-  // TODO: It's not great that we pass around the password in plain text. If
-  // this ever becomes an issue, we can start using the builder service account
-  // to authenticate with the status page via proper Oauth.
-  string tree_status_password = 5;
 
   // Components to set for the monorail tree closure bug.
   repeated string bug_components = 6;
