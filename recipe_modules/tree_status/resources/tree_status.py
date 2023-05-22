@@ -59,7 +59,7 @@ Fetch tree status (prints results to stdout):
 
 Update tree status:
   ./tree_status.py fuchsia-stem-status.appspot.com set 'tree is closed' \
-    --admin_hostname=fuchsia-status.adm.googleplex.com --username someuser --password pas$$w0rd
+    --admin_hostname=fuchsia-status.adm.googleplex.com --username someuser
   > OK
 """
 
@@ -92,9 +92,6 @@ def main():
     )
     set_parser.add_argument(
         "--username", help="Username to use for setting the status", required=True
-    )
-    set_parser.add_argument(
-        "--password", help="Password for accessing tree status page", required=True
     )
     set_parser.add_argument(
         "--state", help="State to set (if not inferred from message)"

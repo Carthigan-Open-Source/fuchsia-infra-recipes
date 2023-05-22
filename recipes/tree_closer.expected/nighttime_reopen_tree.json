@@ -236,8 +236,6 @@
       "admin.example.com",
       "--username",
       "auto-closer",
-      "--password",
-      "pa$$word",
       "--state",
       "OPEN"
     ],

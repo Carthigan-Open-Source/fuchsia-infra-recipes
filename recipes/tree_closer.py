@@ -118,7 +118,6 @@ def RunSteps(api, props):
                     message="Tree is open",
                     hostname=props.tree_status_host,
                     admin_hostname=props.tree_status_admin_host,
-                    password=props.tree_status_password,
                     username=auto_closer_username,
                     state="OPEN",
                     step_name="open tree",
@@ -174,7 +173,6 @@ def RunSteps(api, props):
             message=message,
             hostname=props.tree_status_host,
             admin_hostname=props.tree_status_admin_host,
-            password=props.tree_status_password,
             username=auto_closer_username,
             state="CLOSED",
             # Trim the URL to just the ID.
@@ -554,7 +552,6 @@ def GenTests(api):
             summary_regexp_ignore=list(summary_regexp_ignore),
             tree_status_host="example.com",
             tree_status_admin_host="admin.example.com",
-            tree_status_password="pa$$word",
             bug_components=["tree-closure"],
             bug_labels=["tree-closure"],
             disable_on_dates=list(disable_on_dates),

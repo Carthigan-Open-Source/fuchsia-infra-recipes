@@ -72,7 +72,6 @@ class TreeStatusApi(recipe_api.RecipeApi):
         self,
         hostname,
         admin_hostname,
-        password,
         message,
         username=None,
         state=None,
@@ -84,8 +83,6 @@ class TreeStatusApi(recipe_api.RecipeApi):
 
         Args:
             hostname (str): Hostname of the tree status page.
-            password (str): Password for the service account to access the
-                tree status page.
             message (str): Message to set as the tree status.
             username (str): Name or email to use as the author of the tree
                 status.
@@ -115,8 +112,6 @@ class TreeStatusApi(recipe_api.RecipeApi):
             admin_hostname,
             "--username",
             username or self.m.buildbucket.builder_name,
-            "--password",
-            password,
         ]
         if state:
             cmd.extend(["--state", state])

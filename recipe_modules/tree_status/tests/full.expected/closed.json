@@ -28,8 +28,6 @@
       "fuchsia-status-adm.googleplex.com",
       "--username",
       "",
-      "--password",
-      "pa$$word",
       "--state",
       "CLOSED",
       "--monorail_id",
