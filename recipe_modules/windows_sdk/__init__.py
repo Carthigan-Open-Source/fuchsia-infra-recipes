@@ -2,8 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import Single
+from PB.recipe_modules.fuchsia.windows_sdk import windows_sdk
 
 DEPS = [
     "recipe_engine/cipd",
@@ -15,18 +14,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "windows_sdk.sdk_dir": Property(
-        param_name="sdk_dir", kind=Single(str), default=None
-    ),
-    "windows_sdk.cipd_package": Property(
-        param_name="cipd_package",
-        kind=Single(str),
-        default="fuchsia_internal/third_party/sdk/windows",
-    ),
-    "windows_sdk.cipd_version": Property(
-        param_name="cipd_version",
-        kind=Single(str),
-        default="lock_hash:514ca2a9e98bd48b7233d3b31d66676c07758e2acf437583d74e29421e6711fd",
-    ),
-}
+PROPERTIES = windows_sdk.InputProperties

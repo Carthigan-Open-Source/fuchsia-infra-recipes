@@ -11,16 +11,21 @@ from contextlib import contextmanager
 
 from recipe_engine import recipe_api
 
+WINDOWS_SDK_CIPD_PACKAGE = "fuchsia_internal/third_party/sdk/windows"
+WINDOWS_SDK_CIPD_VERSION = (
+    "lock_hash:514ca2a9e98bd48b7233d3b31d66676c07758e2acf437583d74e29421e6711fd"
+)
+
 
 class WindowsSDKApi(recipe_api.RecipeApi):
     """API for using Windows SDK distributed via CIPD."""
 
-    def __init__(self, sdk_dir, cipd_package, cipd_version, *args, **kwargs):
+    def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self._sdk_dir = sdk_dir
-        self._cipd_package = cipd_package
-        self._cipd_version = cipd_version
+        self._sdk_dir = props.sdk_dir
+        self._cipd_package = props.cipd_package or WINDOWS_SDK_CIPD_PACKAGE
+        self._cipd_version = props.cipd_version or WINDOWS_SDK_CIPD_VERSION
 
     @property
     def sdk_dir(self):
