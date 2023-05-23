@@ -10,6 +10,9 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/linux_sdk",
+    "fuchsia/platform_util",
+    "fuchsia/zlib",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -24,47 +27,43 @@ DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools.
 RUSTC_DEMANGLE_GIT = (
     "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rustc-demangle"
 )
+RUSTC_DEMANGLE_TARGET = "x86_64-unknown-linux-gnu"
 
-# TODO(fxbug.dev/73442) use `integration` instead of `latest` for the rust package
-RUST_PKG = ("fuchsia/third_party/rust/${platform}", "latest")
+# CIPD packages required for building breakpad tools.
+CIPD_DEPENDENCIES = (
+    ("fuchsia/third_party/clang/${platform}", "integration"),
+    ("fuchsia/third_party/make/${platform}", "latest"),
+    ("fuchsia/third_party/ninja/${platform}", "integration"),
+    ("fuchsia/third_party/rust/${platform}", "latest"),
+)
 
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
-    cipd_dir = api.path["start_dir"].join("cipd")
-    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
-        pkgs = api.cipd.EnsureFile()
-        for pkg in [RUST_PKG]:
-            pkgs.add_package(*pkg)
-        api.cipd.ensure(cipd_dir, pkgs)
-
-    rustc_demangle_src, _ = api.git_checkout(RUSTC_DEMANGLE_GIT, revision="0.1.21")
-    with api.step.nest("build rustc_demangle"), api.context(
-        cwd=rustc_demangle_src, env_prefixes={"PATH": [cipd_dir.join("bin")]}
-    ):
-        cargo_args = ["--verbose", "-p=rustc-demangle-capi", "--release"]
+def build_rustc_demangle(api, src, target):
+    with api.step.nest("build rustc_demangle"), api.context(cwd=src):
+        cargo_args = [
+            "--verbose",
+            f"--target={target}",
+            "--release",
+            "-p=rustc-demangle-capi",
+        ]
         api.step("cargo build", ["cargo", "build"] + cargo_args)
-        api.file.remove(
-            "remove .so",
-            rustc_demangle_src.join("target", "release", "librustc_demangle.so"),
-        )
 
-    url = props.url or BREAKPAD_GIT
-    ref = props.ref or "refs/heads/main"
+
+def checkout_breakpad(api, url, ref):
     revision = api.git.get_remote_branch_head(url, ref)
 
-    with api.context(infra_steps=True):
-        depot_tools_path, _ = api.git_checkout(DEPOT_TOOLS_GIT)
+    depot_tools_path, _ = api.git_checkout(
+        DEPOT_TOOLS_GIT, step_name="checkout breakpad"
+    )
 
     # Use gclient to fetch the DEPS.
     tree_root_dir = api.path["start_dir"].join("breakpad")
 
     api.file.ensure_directory("makedirs breakpad", tree_root_dir)
 
-    with api.context(
-        infra_steps=True, cwd=tree_root_dir, env_prefixes={"PATH": [depot_tools_path]}
-    ):
+    with api.context(cwd=tree_root_dir, env_prefixes={"PATH": [depot_tools_path]}):
         # The gclient root is breakpad/.
         api.step(
             "gclient config",
@@ -89,38 +88,118 @@ def RunSteps(api, props):
                 ["gclient", "sync", "-v", "--output-json", api.json.output()],
             )
             step.presentation.properties["got_revision"] = revision
+        return src_dir, revision
 
-        # Build the two required tools, dump_syms and sym_upload using configure and
-        # make.
-        build_dir_relpath = ["src", "tools", api.platform.name]
-        dump_syms_relpath = build_dir_relpath + ["dump_syms", "dump_syms"]
-        build_dir = src_dir.join(*build_dir_relpath)
-        dump_syms_file = src_dir.join(*dump_syms_relpath)
-        with api.context(cwd=src_dir):
-            api.step(
-                "configure",
-                [
-                    "./configure",
-                    "--with-rustc-demangle=" + api.path.abspath(rustc_demangle_src),
-                ],
-            )
-            # make targets must be relative paths.
-            api.step("build", ["make", api.path.join(*dump_syms_relpath)])
 
-    # Create a cipd package definition and then register the package.
-    if not api.buildbucket_util.is_tryjob:
-        api.cipd_util.upload_package(
-            "fuchsia/tools/breakpad/${platform}",
-            build_dir,
-            pkg_paths=[dump_syms_file],
-            search_tag={"git_revision": revision},
-            repository=url,
+def RunSteps(api, props):
+    cipd_dir = api.path["start_dir"].join("cipd")
+    with api.context(infra_steps=True):
+        pkgs = api.cipd.EnsureFile()
+        for pkg in CIPD_DEPENDENCIES:
+            pkgs.add_package(*pkg)
+        api.cipd.ensure(cipd_dir, pkgs)
+
+    # Force-install the linux sysroot so the installation step doesn't
+    # pollute the top level.
+    with api.linux_sdk():
+        # The context API interprets bare percent signs as formatting
+        # directives so they must be escaped.
+        sysroot_dir = str(api.linux_sdk.sysroot).replace("%", "%%")
+
+    rustc_demangle_src, _ = api.git_checkout(
+        RUSTC_DEMANGLE_GIT, revision="0.1.21", step_name="checkout rustc_demangle"
+    )
+
+    env = {
+        "CC": f"{str(cipd_dir.join('bin', 'clang'))}",
+        "CXX": f"{str(cipd_dir.join('bin', 'clang++'))}",
+        "AR": f"{str(cipd_dir.join('bin', 'llvm-ar'))}",
+        "LINKER": f"{str(cipd_dir.join('bin', 'ld.lld'))}",
+        "RANLIB": f"{str(cipd_dir.join('bin', 'llvm-ranlib'))}",
+        "RUSTC": f"{str(cipd_dir.join('bin', 'rustc'))}",
+        "CFLAGS": f"--sysroot={sysroot_dir}",
+        "CXXFLAGS": f"--sysroot={sysroot_dir}",
+        "LDFLAGS": f"--sysroot={sysroot_dir}",
+        "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": f"-Clink-arg=--sysroot={sysroot_dir}",
+    }
+    with api.context(env=env, env_prefixes={"PATH": [cipd_dir.join("bin")]}):
+        build_rustc_demangle(api, rustc_demangle_src, RUSTC_DEMANGLE_TARGET)
+        rustc_demangle_lib = rustc_demangle_src.join(
+            "target", RUSTC_DEMANGLE_TARGET, "release"
         )
+
+        with api.context(infra_steps=True):
+            breakpad_url = props.url or BREAKPAD_GIT
+            breakpad_ref = props.ref or "refs/heads/main"
+
+            breakpad_src_dir, breakpad_revision = checkout_breakpad(
+                api, breakpad_url, breakpad_ref
+            )
+
+        with api.step.nest("zlib"):
+            zlib_path = api.zlib.build(
+                platform=api.platform_util.host,
+                install_dir=api.path["start_dir"].join("zlib"),
+            )
+        zlib_include = zlib_path.join("usr", "local", "include")
+        zlib_lib = zlib_path.join("usr", "local", "lib")
+
+    # Build the two required tools, dump_syms and sym_upload using configure and
+    # `make`. `make` targets must be relative paths.
+    build_dir_relpath = ["src", "tools", api.platform.name]
+    dump_syms_relpath = build_dir_relpath + ["dump_syms", "dump_syms"]
+    build_dir = breakpad_src_dir.join(*build_dir_relpath)
+    dump_syms_file = breakpad_src_dir.join(*dump_syms_relpath)
+    with api.context(
+        cwd=breakpad_src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
+    ):
+        configure_flags = [f"--sysroot={sysroot_dir}", "-O3", f"-I{str(zlib_include)}"]
+        # TODO(fxbug.dev/64200): These defines should come from `elf.h` however the
+        # Fuchsia linux sysroot is sufficiently old that it does not contain these.
+        additional_defines = ["-DEM_RISCV=243", "-DSHF_COMPRESSED=2048"]
+        additional_ldflags = [f"-L{str(zlib_lib)}", f"-L{str(rustc_demangle_lib)}"]
+        configure_variables = {
+            "CC": "clang",
+            "CXX": "clang++",
+            "CFLAGS": " ".join(configure_flags + additional_defines),
+            "CPPFLAGS": " ".join(configure_flags + additional_defines),
+            "CXXFLAGS": " ".join(configure_flags + additional_defines),
+            "LDFLAGS": " ".join(configure_flags + additional_ldflags),
+            "AR": "llvm-ar",
+            "RANLIB": "llvm-ranlib",
+            "NM": "llvm-nm",
+            "STRIP": "llvm-strip",
+            "OBJCOPY": "llvm-objcopy",
+        }
+        api.step(
+            "configure",
+            [
+                "./configure",
+                "--disable-dependency-tracking",
+                "--disable-shared",
+                "--enable-all-static",
+                "--with-rustc-demangle=" + api.path.abspath(rustc_demangle_src),
+            ]
+            + sorted([f"{k}={v}" for k, v in configure_variables.items()]),
+        )
+        # make targets must be relative paths.
+        api.step("build dump_syms", ["make", api.path.join(*dump_syms_relpath)])
+
+        # Create a cipd package definition and then register the package.
+        if not api.buildbucket_util.is_dev_or_try:
+            api.cipd_util.upload_package(
+                "fuchsia/tools/breakpad/${platform}",
+                build_dir,
+                pkg_paths=[dump_syms_file],
+                search_tag={"git_revision": breakpad_revision},
+                repository=breakpad_url,
+            )
 
 
 def GenTests(api):
     yield (
         api.test("default")
+        + api.platform.name("linux")
         + api.git.get_remote_branch_head(
             "git ls-remote", "9eac2058b70615519b2c4d8c6bdbfca1bd079e39"
         )
