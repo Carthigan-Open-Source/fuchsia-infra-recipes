@@ -203,7 +203,10 @@ def RunSteps(api, props):
             for cipd_manifest_path in builder_manifest.cipd_manifests
         ]
         for cipd_manifest in cipd_manifests:
-            with api.step.nest(f"cipd upload {cipd_manifest.pkg_name}"):
+            step_name = f"cipd upload {cipd_manifest.pkg_name}"
+            if not props.upload_to_cipd:
+                step_name += " (dry run)"
+            with api.step.nest(step_name):
                 cipd_upload_from_manifest(
                     api,
                     cipd_manifest.pkg_name,
@@ -211,6 +214,7 @@ def RunSteps(api, props):
                     build_dir=build_dir,
                     repository=props.remote,
                     git_revision=git_revision,
+                    upload_to_cipd=props.upload_to_cipd,
                 )
 
     if props.mos_upload_options.repo_hostname:
@@ -294,7 +298,13 @@ class Task(swarming_retry_api.TriggeredTask):
 
 
 def cipd_upload_from_manifest(
-    api, cipd_package, cipd_manifest, build_dir, repository, git_revision
+    api,
+    cipd_package,
+    cipd_manifest,
+    build_dir,
+    repository,
+    git_revision,
+    upload_to_cipd,
 ):
     staging_dir = api.path.mkdtemp("cipd")
     tree = api.cipd_util.hardlink_tree(staging_dir)
@@ -331,12 +341,13 @@ def cipd_upload_from_manifest(
     if tree:
         tree.create_links("create hardlinks")
 
-    api.cipd_util.upload_package(
-        cipd_package,
-        staging_dir,
-        search_tag={"git_revision": git_revision},
-        repository=repository,
-    )
+    if upload_to_cipd:
+        api.cipd_util.upload_package(
+            cipd_package,
+            staging_dir,
+            search_tag={"git_revision": git_revision},
+            repository=repository,
+        )
 
 
 def GenTests(api):
@@ -395,6 +406,7 @@ def GenTests(api):
                 "gcs_bucket": "discover-cloud.appspot.com",
                 "manifest_path": "path/to/mos/manifest",
             },
+            upload_to_cipd=True,
         )
         + api.release.ref_to_release_version("releases/0.20191018.0.1")
         + api.step_data(

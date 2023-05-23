@@ -39,6 +39,9 @@ message InputProperties {
   // A default service account to attach to test tasks; used for shards that
   // do not specify one themselves.
   string default_service_account = 9;
+
+  // Whether to upload artifacts to CIPD.
+  bool upload_to_cipd = 10;
 }
 
 // Represents a collection of test and upload requests expected to be produced
