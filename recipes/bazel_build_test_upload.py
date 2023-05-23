@@ -42,11 +42,9 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
-    "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/dpi",
     "fuchsia/fxt",
-    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/release",
     "fuchsia/swarming_retry",
@@ -70,23 +68,7 @@ def RunSteps(api, props):
     # Projects should not assume they'll always be checked out at the same
     # absolute path, so do the checkout in a random temporary directory.
     checkout_dir = api.path.mkdtemp("checkout")
-
-    if props.jiri_manifest:
-        api.checkout.with_options(
-            path=checkout_dir,
-            manifest=props.jiri_manifest,
-            remote=props.remote,
-            project=props.jiri_project,
-            attributes=props.jiri_attributes,
-        )
-        with api.context(cwd=checkout_dir):
-            git_revision = api.git.rev_parse(
-                "HEAD",
-                step_name="resolve HEAD",
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text("abc123"),
-            )
-    else:
-        _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
+    _, git_revision = api.git_checkout(props.remote, path=checkout_dir)
 
     upload_namespace = api.buildbucket_util.id
 
@@ -406,9 +388,8 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("jiri__mos__cipd", git_repo=default_remote)
+        api.buildbucket_util.test("mos_cipd", git_repo=default_remote)
         + properties(
-            jiri_manifest="path/to/manifest",
             mos_upload_options={
                 "repo_hostname": "test.fuchsia-update.googleusercontent.com",
                 "gcs_bucket": "discover-cloud.appspot.com",

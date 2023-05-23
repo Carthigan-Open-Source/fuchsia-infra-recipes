@@ -14,44 +14,31 @@ message InputProperties {
   // Remote URL of repository to checkout.
   string remote = 1;
 
-  // If set, check out this manifest from the remote using Jiri.
-  string jiri_manifest = 2;
-
-  // The Jiri project name for repo containing the manifest.
-  string jiri_project = 3;
-
-  // Jiri <package> attribute values indicating additional packages to fetch
-  // from the input manifest. By default, packages with attribute tags are
-  // skipped unless one or more of the attribute values are specified here.
-  //
-  // NOTE: Jiri is deprecated and this should be migrated to `bazel fetch`.
-  repeated string jiri_attributes = 4;
-
   // Options to pass to `bazel build`.
-  repeated string build_options = 5;
+  repeated string build_options = 2;
 
   // A single build target to pass to `bazel build` which uses the
   // fuchsia_builder_group() rule from fuchsia-infra-bazel-rules.git.
-  string build_target = 6;
+  string build_target = 3;
 
   // Name of the Swarming pool in which to schedule testing tasks.
-  string testing_pool = 7;
+  string testing_pool = 4;
 
   // GCS bucket to which artifacts should be uploaded.
-  string gcs_bucket = 8;
+  string gcs_bucket = 5;
 
   // Whether to sign artifacts.
-  bool sign_artifacts = 9;
+  bool sign_artifacts = 6;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 10;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 7;
 
   // The Options for MOS-TUF upload.
-  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 11;
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 8;
 
   // A default service account to attach to test tasks; used for shards that
   // do not specify one themselves.
-  string default_service_account = 12;
+  string default_service_account = 9;
 }
 
 // Represents a collection of test and upload requests expected to be produced
