@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/go",
+    "fuchsia/linux_sdk",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
@@ -42,12 +43,6 @@ def relpath(api, path):
     return str(api.path.relpath(path, api.path["start_dir"]))
 
 
-def slashes(api, path):
-    # CMake only accept '/' as path delimiter. This helper function replaces '\'
-    # with '/' on Windows platform.
-    return path.replace("\\", "/") if api.platform.is_win else path
-
-
 def RunSteps(api, props):
     host_platform = api.platform_util.host
     target_platform = (
@@ -60,12 +55,6 @@ def RunSteps(api, props):
         cipd_dir = api.path["start_dir"].join("cipd")
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-        if target_platform.is_linux:
-            pkgs.add_package(
-                "fuchsia/third_party/sysroot/linux",
-                "integration",
-                "sysroot",
-            )
         if target_platform.is_win:
             pkgs.add_package(
                 "fuchsia/third_party/yasm/${platform}",
@@ -78,7 +67,7 @@ def RunSteps(api, props):
             for pin in pins:
                 directory.cipd_package[pin.package].instance_id = pin.instance_id
 
-    with api.macos_sdk(), api.windows_sdk():
+    with api.linux_sdk(), api.macos_sdk(), api.windows_sdk():
         options = []
         if target_platform.is_win:
             options.extend(
@@ -102,7 +91,7 @@ def RunSteps(api, props):
                 ]
             )
         if target_platform.is_linux:
-            options.extend([f"-DCMAKE_SYSROOT={cipd_dir.join('sysroot')}"])
+            options.extend([f"-DCMAKE_SYSROOT={api.linux_sdk.sysroot}"])
         if target_platform.is_mac:
             options.extend(
                 [f"-DCMAKE_SYSROOT={api.macos_sdk.sysroot}"]
@@ -136,33 +125,24 @@ def RunSteps(api, props):
             git_checkout.revision = revision
 
             boringssl_build_dir = api.path["start_dir"].join("src", "boringssl-build")
-            api.cmake(
+            boringssl_install_dir = api.path["start_dir"].join("boringssl")
+            api.cmake.build_with_ninja(
                 src_dir=boringssl_src_dir,
                 build_dir=boringssl_build_dir,
+                install_dir=boringssl_install_dir,
                 build_type="Release",
                 extra_args=[
                     "-DCMAKE_INSTALL_PREFIX=",
-                    slashes(api, f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}"),
+                    f"-DGO_EXECUTABLE={api.go.go_root.join('bin', 'go')}",
                 ]
                 + (
                     [
-                        slashes(
-                            api,
-                            f"-DCMAKE_ASM_NASM_COMPILER={cipd_dir.join('bin', 'yasm.exe')}",
-                        )
+                        f"-DCMAKE_ASM_NASM_COMPILER={cipd_dir.join('bin', 'yasm.exe')}",
                     ]
                     if target_platform.is_win
                     else []
-                )
-                + [slashes(api, option) for option in options],
+                ) + options,
             )
-            boringssl_install_dir = api.path["start_dir"].join("boringssl")
-            with api.context(env={"DESTDIR": boringssl_install_dir}):
-                api.ninja(
-                    "install",
-                    ["install"],
-                    build_dir=boringssl_build_dir,
-                )
 
         src_dir = api.path["start_dir"].join("src", "cmake")
         _, revision = api.git_checkout(
@@ -173,23 +153,23 @@ def RunSteps(api, props):
         git_checkout.revision = revision
 
         build_dir = api.path["start_dir"].join("src", "cmake-build")
-        api.cmake(
+        install_dir = api.path["start_dir"].join("cmake")
+        api.cmake.build_with_ninja(
             src_dir=src_dir,
             build_dir=build_dir,
+            install_dir=install_dir,
+            install_cmd="install" if api.platform.is_win else "install/strip",
             build_type="Release",
             extra_args=[
                 "-DCMAKE_INSTALL_PREFIX=",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
                 "-DCMAKE_USE_OPENSSL=ON",
-                slashes(
-                    api,
-                    f"-DOpenSSL_DIR={boringssl_install_dir.join('lib', 'cmake', 'OpenSSL')}",
-                ),
+                f"-DOpenSSL_DIR={boringssl_install_dir.join('lib', 'cmake', 'OpenSSL')}",
                 "-DCMake_BUILD_LTO=ON",
                 # TODO(phosek): build ncurses?
                 "-DBUILD_CursesDialog=OFF",
             ]
-            + [slashes(api, option) for option in options],
+            + options,
         )
         version_data = api.file.read_text(
             "read cmake revision",
@@ -199,30 +179,17 @@ def RunSteps(api, props):
         regex = re.compile(r"CMake\_VERSION (\"[a-z0-9.-]+\")")
         match = regex.search(version_data)
         if not match:
-            raise api.step.StepFailure("revision string not found")  # pragma no cover
+            raise api.step.StepFailure("revision string not found")  # pragma: no cover
         cmake_version = match.group(1).strip(' "')
         api.step.empty("cmake version", step_text=cmake_version)
-        api.ninja("build", build_dir=build_dir)
         # TODO: CMake tests are failing, disable them until we figure out why.
         # api.ninja("test", ["test"])
-        install_dir = api.path["start_dir"].join("cmake")
-        with api.context(env={"DESTDIR": install_dir}):
-            # CMake does not have "install/strip" target on Windows.
-            if api.platform.is_win:
-                api.ninja(
-                    "install",
-                    ["install"],
-                    build_dir=build_dir,
-                )
-            else:
-                api.ninja(
-                    "install",
-                    ["install/strip"],
-                    build_dir=build_dir,
-                )
 
     api.file.write_proto(
-        "source manifest", install_dir.join("source_manifest.json"), manifest, "JSONPB"
+        "source manifest",
+        install_dir.join("source_manifest.json"),
+        manifest,
+        "JSONPB",
     )
 
     # Upload the installation to CAS.

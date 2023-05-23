@@ -1317,7 +1317,40 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "boringssl.cmake",
+    "name": "boringssl.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
+      "-C",
+      "[START_DIR]\\src\\boringssl-build",
+      "-j8"
+    ],
+    "env": {
+      "NINJA_STATUS": "[%f/%t](%r) ",
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "boringssl.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2145,59 +2178,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cmake"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]\\src\\cmake-build\\Source\\cmVersionConfig.h",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "read cmake revision",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@cmVersionConfig.h@@@@",
-      "@@@STEP_LOG_LINE@cmVersionConfig.h@#define CMake_VERSION \"3.22.20211015-gc5ae200\"@@@",
-      "@@@STEP_LOG_END@cmVersionConfig.h@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "cmake version",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@3.22.20211015-gc5ae200@@@"
-    ]
+    "name": "configure"
   },
   {
     "cmd": [
       "[START_DIR]\\cipd_tool\\path\\to\\ninja\\version%3Apinned-version\\ninja",
       "-C",
-      "[START_DIR]\\src\\cmake-build"
+      "[START_DIR]\\src\\cmake-build",
+      "-j8"
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) ",
@@ -2252,6 +2240,52 @@
       }
     },
     "name": "install"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]\\src\\cmake-build\\Source\\cmVersionConfig.h",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read cmake revision",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@cmVersionConfig.h@@@@",
+      "@@@STEP_LOG_LINE@cmVersionConfig.h@#define CMake_VERSION \"3.22.20211015-gc5ae200\"@@@",
+      "@@@STEP_LOG_END@cmVersionConfig.h@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cmake version",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@3.22.20211015-gc5ae200@@@"
+    ]
   },
   {
     "cmd": [
