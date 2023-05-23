@@ -69,7 +69,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
     api.file.ensure_directory("create test-suite-build dir", build_dir)
 
     with api.step.nest("test-suite"):
-        api.cmake(
+        api.cmake.build_with_ninja(
             src_dir=test_suite_dir,
             build_dir=build_dir,
             cache=test_suite_dir.join("cmake", "caches", "O3.cmake"),
@@ -83,7 +83,6 @@ def RunSteps(api, repository, platform, clang_toolchain):
                 "-DTEST_SUITE_CXX_ABI=libc++",
             ],
         )
-        api.ninja("build", build_dir=build_dir)
         api.step(
             "test",
             cmd=[

@@ -1015,7 +1015,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test-suite.cmake",
+    "name": "test-suite.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1024,7 +1024,8 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/test-suite-build"
+      "[START_DIR]/test-suite-build",
+      "-j8"
     ],
     "env": {
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -1042,6 +1043,33 @@
       }
     },
     "name": "test-suite.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
+      "-C",
+      "[START_DIR]/test-suite-build",
+      "install"
+    ],
+    "env": {
+      "NINJA_STATUS": "[%f/%t](%r) "
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test-suite.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
