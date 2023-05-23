@@ -495,7 +495,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             ), "build input contains more than one gerrit_change"
             gerrit_change = build_input.gerrit_changes[0]
 
-            change_details = self._get_change_details(gerrit_change)
+            change_details, current_revision = self._get_change_details(gerrit_change)
             # Re-resolve HEAD rather than using the base commit resolved by
             # recipe_bootstrap, even for integration patches, because we want to
             # wait as late as possible to choose a base commit for the checkout.
@@ -522,7 +522,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                     remote, branch=change_details["branch"]
                 )
 
-            current_revision = self._get_current_revision(gerrit_change, change_details)
             if gerrit_change.project not in skip_patch_projects:
                 patches.append(
                     {
@@ -900,32 +899,47 @@ class CheckoutApi(recipe_api.RecipeApi):
         return package_overrides.keys()
 
     def _get_change_details(self, gerrit_change):
-        """Fetches the details of a Gerrit change."""
-        return self.m.gerrit.change_details(
-            name="get change details",
-            change_id=f"{gerrit_change.project}~{gerrit_change.change}",
-            host=gerrit_change.host,
-            query_params=["ALL_REVISIONS"],
-            test_data=self.m.json.test_api.output(
-                {
-                    "branch": "main",
-                    "revisions": {
-                        "d4e5f6": {"_number": 3, "ref": "refs/changes/00/100/3"},
-                        "a1b2c3": {"_number": 7, "ref": "refs/changes/00/100/7"},
-                        "g7h8i9": {"_number": 9, "ref": "refs/changes/00/100/9"},
-                    },
-                }
-            ),
-        ).json.output
+        """Fetches the details of a Gerrit change.
 
-    def _get_current_revision(self, gerrit_change, change_details):
-        current_patchsets = [
-            rev
-            for rev in change_details["revisions"].values()
-            if rev["_number"] == gerrit_change.patchset
-        ]
-        assert len(current_patchsets) == 1
-        return current_patchsets[0]
+        Retries if the response does not include details for the desired
+        patchset, as replication lag may cause recently created patchsets to not
+        immediately appear in responses from all Gerrit backends.
+
+        Returns:
+            A dict representing the change details, and a dict representing the
+            details of the current revision.
+        """
+
+        def impl():
+            res = self.m.gerrit.change_details(
+                name="get change details",
+                change_id=f"{gerrit_change.project}~{gerrit_change.change}",
+                host=gerrit_change.host,
+                query_params=["ALL_REVISIONS"],
+                test_data=self.m.json.test_api.output(
+                    {
+                        "branch": "main",
+                        "revisions": {
+                            "d4e5f6": {"_number": 3, "ref": "refs/changes/00/100/3"},
+                            "a1b2c3": {"_number": 7, "ref": "refs/changes/00/100/7"},
+                            "g7h8i9": {"_number": 9, "ref": "refs/changes/00/100/9"},
+                        },
+                    }
+                ),
+            ).json.output
+            current_patchsets = [
+                rev
+                for rev in res["revisions"].values()
+                if rev["_number"] == gerrit_change.patchset
+            ]
+            if not current_patchsets:
+                raise self.m.step.InfraFailure(
+                    "Failed to fetch details for patchset %d. This may be due to Gerrit "
+                    "replication lag."
+                )
+            return res, current_patchsets[0]
+
+        return self.m.utils.retry(impl, max_attempts=5, sleep=15, backoff_factor=2)
 
     def _get_release_version(self, path):
         """Get release version corresponding to HEAD."""

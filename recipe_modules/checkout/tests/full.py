@@ -136,6 +136,37 @@ def GenTests(api):
         + api.checkout.source_info(source_info)
     )
 
+    # The current patchset may not immediately be queryable in Gerrit if it was
+    # recently uploaded, due to replication delays. If it's not included in the
+    # change details, we should retry until it is included.
+    yield (
+        api.buildbucket_util.test("gerrit_replication_delay", tryjob=True, patch_set=2)
+        + api.checkout.source_info(source_info)
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                {
+                    "branch": "main",
+                    "revisions": {
+                        "d4e5f6": {"_number": 1, "ref": "refs/changes/00/100/1"},
+                    },
+                }
+            ),
+        )
+        + api.step_data(
+            "checkout.get change details (2)",
+            api.json.output(
+                {
+                    "branch": "main",
+                    "revisions": {
+                        "d4e5f6": {"_number": 1, "ref": "refs/changes/00/100/1"},
+                        "a1b2c3": {"_number": 2, "ref": "refs/changes/00/100/2"},
+                    },
+                }
+            ),
+        )
+    )
+
     yield (
         api.buildbucket_util.test(
             "global_integration_tryjob_bad_cipd_change",
