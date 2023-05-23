@@ -11,7 +11,18 @@ from contextlib import contextmanager
 
 from recipe_engine import recipe_api
 
-MAC_OS_SDK_VERSION = "12D4e"
+# Map OSX to default XCode versions. Recipes can override
+# this value by setting macos_sdk.version.
+# TODO(b/283993030): We should compress the Mac OSX versions
+# to one.
+MAC_OS_SDK_VERSIONS = {
+    "10.13.5": "12D4e",
+    "10.15.7": "12D4e",
+    "11.6.1": "13C100",
+    "11.6.2": "13C100",
+    "11.6.5": "13C100",
+    "13.3.1": "14E222b",
+}
 MAC_TOOLCHAIN_CIPD_PACKAGE = "infra/tools/mac_toolchain/${platform}"
 MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:e0190056f9092d1d5c7fe238650e9ebdc41e7677"
 
@@ -23,7 +34,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         super().__init__(*args, **kwargs)
 
         self._sdk_dir = props.sdk_dir
-        self._sdk_version = (props.version or MAC_OS_SDK_VERSION).lower()
+        self._sdk_version = props.version
         self._cipd_package = props.cipd_package or MAC_TOOLCHAIN_CIPD_PACKAGE
         self._cipd_version = props.cipd_version or MAC_TOOLCHAIN_CIPD_VERSION
 
@@ -90,6 +101,9 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             yield
             return
         self._enabled = True
+        if not self._sdk_version:
+            self._sdk_version = MAC_OS_SDK_VERSIONS[str(self.m.platform.mac_release)]
+        self._sdk_version = self._sdk_version.lower()
         try:
             with self.m.context(infra_steps=True), self.m.step.nest(
                 f"ensure XCode {self._sdk_version}"
