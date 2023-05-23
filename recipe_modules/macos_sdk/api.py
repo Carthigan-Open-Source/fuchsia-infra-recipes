@@ -11,17 +11,21 @@ from contextlib import contextmanager
 
 from recipe_engine import recipe_api
 
+MAC_OS_SDK_VERSION = "12D4e"
+MAC_TOOLCHAIN_CIPD_PACKAGE = "infra/tools/mac_toolchain/${platform}"
+MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:e0190056f9092d1d5c7fe238650e9ebdc41e7677"
+
 
 class MacOSSDKApi(recipe_api.RecipeApi):
     """API for using OS X SDK distributed via CIPD."""
 
-    def __init__(self, sdk_dir, version, cipd_package, cipd_version, *args, **kwargs):
+    def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self._sdk_dir = sdk_dir
-        self._sdk_version = version.lower()
-        self._cipd_package = cipd_package
-        self._cipd_version = cipd_version
+        self._sdk_dir = props.sdk_dir
+        self._sdk_version = (props.version or MAC_OS_SDK_VERSION).lower()
+        self._cipd_package = props.cipd_package or MAC_TOOLCHAIN_CIPD_PACKAGE
+        self._cipd_version = props.cipd_version or MAC_TOOLCHAIN_CIPD_VERSION
 
         self._sysroot = None
         self._mac_toolchain = None

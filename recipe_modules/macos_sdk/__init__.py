@@ -2,8 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import Single
+from PB.recipe_modules.fuchsia.macos_sdk import macos_sdk
 
 DEPS = [
     "recipe_engine/cipd",
@@ -16,25 +15,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "macos_sdk.sdk_dir": Property(param_name="sdk_dir", kind=Single(str), default=None),
-    "macos_sdk.version": Property(
-        # Versions refer to this package:
-        # https://chrome-infra-packages.appspot.com/p/infra_internal/ios/xcode/mac/+/
-        # Check minimum MacOS version here:
-        # https://en.wikipedia.org/wiki/Xcode#Version_comparison_table
-        param_name="version",
-        kind=Single(str),
-        default="12D4e",
-    ),
-    "macos_sdk.cipd_package": Property(
-        param_name="cipd_package",
-        kind=Single(str),
-        default="infra/tools/mac_toolchain/${platform}",
-    ),
-    "macos_sdk.cipd_version": Property(
-        param_name="cipd_version",
-        kind=Single(str),
-        default="git_revision:e0190056f9092d1d5c7fe238650e9ebdc41e7677",
-    ),
-}
+PROPERTIES = macos_sdk.InputProperties
