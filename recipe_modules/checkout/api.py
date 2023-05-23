@@ -934,8 +934,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             ]
             if not current_patchsets:
                 raise self.m.step.InfraFailure(
-                    "Failed to fetch details for patchset %d. This may be due to Gerrit "
-                    "replication lag."
+                    f"Failed to fetch details for patchset {gerrit_change.patchset}."
+                    f"This may be due to Gerrit replication lag."
                 )
             return res, current_patchsets[0]
 
