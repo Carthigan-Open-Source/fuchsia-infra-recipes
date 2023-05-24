@@ -15,14 +15,10 @@ from recipe_engine import recipe_api
 # this value by setting macos_sdk.version.
 # TODO(b/283993030): We should compress the Mac OSX versions
 # to one.
-MAC_OS_SDK_VERSIONS = {
-    "10.13.5": "12D4e",
-    "10.15.7": "12D4e",
-    "11.6.1": "13C100",
-    "11.6.2": "13C100",
-    "11.6.5": "13C100",
-    "13.3.1": "14E222b",
-}
+DEFAULT_MAC_OS_SDK_VERSIONS = [
+    ("10.13.5", "12D4e"),
+    ("11.6.1", "13C100"),
+]
 MAC_TOOLCHAIN_CIPD_PACKAGE = "infra/tools/mac_toolchain/${platform}"
 MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:248bbfc433c8e2fc4e3536d8f58477724ce7110d"
 
@@ -102,7 +98,15 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             return
         self._enabled = True
         if not self._sdk_version:
-            self._sdk_version = MAC_OS_SDK_VERSIONS[str(self.m.platform.mac_release)]
+            current_os = self.m.platform.mac_release
+            for target_os, xcode in reversed(DEFAULT_MAC_OS_SDK_VERSIONS):
+                if current_os >= self.m.version.parse(target_os):
+                    self._sdk_version = xcode
+                    break
+            if not self._sdk_version:
+                raise self.m.step.InfraFailure(
+                    f"Unable to find an XCode version for {current_os}."
+                )
         self._sdk_version = self._sdk_version.lower()
         try:
             with self.m.context(infra_steps=True), self.m.step.nest(

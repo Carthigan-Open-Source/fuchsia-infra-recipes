@@ -1,0 +1,8 @@
+[
+  {
+    "failure": {
+      "humanReason": "Unable to find an XCode version for 9.0.0."
+    },
+    "name": "$result"
+  }
+]

@@ -13,6 +13,7 @@ DEPS = [
     "recipe_engine/raw_io",
     "recipe_engine/runtime",
     "recipe_engine/step",
+    "recipe_engine/version",
 ]
 
 PROPERTIES = macos_sdk.InputProperties

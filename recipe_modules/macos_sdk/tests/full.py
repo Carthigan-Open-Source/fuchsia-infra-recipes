@@ -21,3 +21,6 @@ def RunSteps(api):
 def GenTests(api):
     for platform in ("linux", "mac", "win"):
         yield api.test(platform) + api.platform.name(platform)
+    yield api.test("mac 9", status="INFRA_FAILURE") + api.platform.name(
+        "mac"
+    ) + api.platform.mac_release("9.0.0")
