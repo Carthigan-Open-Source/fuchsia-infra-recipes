@@ -24,7 +24,7 @@ MAC_OS_SDK_VERSIONS = {
     "13.3.1": "14E222b",
 }
 MAC_TOOLCHAIN_CIPD_PACKAGE = "infra/tools/mac_toolchain/${platform}"
-MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:e0190056f9092d1d5c7fe238650e9ebdc41e7677"
+MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:248bbfc433c8e2fc4e3536d8f58477724ce7110d"
 
 
 class MacOSSDKApi(recipe_api.RecipeApi):
