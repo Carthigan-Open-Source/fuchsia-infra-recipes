@@ -911,7 +911,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         """
 
         def impl():
-            res = self.m.gerrit.change_details(
+            step = self.m.gerrit.change_details(
                 name="get change details",
                 change_id=f"{gerrit_change.project}~{gerrit_change.change}",
                 host=gerrit_change.host,
@@ -926,20 +926,24 @@ class CheckoutApi(recipe_api.RecipeApi):
                         },
                     }
                 ),
-            ).json.output
+            )
             current_patchsets = [
                 rev
-                for rev in res["revisions"].values()
+                for rev in step.json.output["revisions"].values()
                 if rev["_number"] == gerrit_change.patchset
             ]
             if not current_patchsets:
+                step.presentation.status = self.m.step.INFRA_FAILURE
+                step.presentation.step_text = (
+                    f"missing details for patchset {gerrit_change.patchset}"
+                )
                 raise self.m.step.InfraFailure(
                     f"Failed to fetch details for patchset {gerrit_change.patchset}."
                     f"This may be due to Gerrit replication lag."
                 )
-            return res, current_patchsets[0]
+            return step.json.output, current_patchsets[0]
 
-        return self.m.utils.retry(impl, max_attempts=5, sleep=15, backoff_factor=2)
+        return self.m.utils.retry(impl, max_attempts=7, sleep=15, backoff_factor=2)
 
     def _get_release_version(self, path):
         """Get release version corresponding to HEAD."""
