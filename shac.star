@@ -10,7 +10,6 @@ def recipe_style_guide(ctx):
         res = ctx.os.exec(["python3", "scripts/enforce_style_guide.py", f])
         for finding in json.decode(res.stdout):
             ctx.emit.annotation(
-                level = "error",
                 filepath = f,
                 **finding
             )

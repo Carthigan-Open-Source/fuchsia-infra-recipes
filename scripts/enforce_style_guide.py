@@ -14,10 +14,11 @@ import os
 class Finding:
     message: str
     line: int
-    col: int
-    end_line: int = None
-    end_col: int = None
+    col: int = 0
+    end_line: int = 0
+    end_col: int = 0
     replacements: list = ()
+    level: str = "error"
 
 
 def main():
@@ -35,6 +36,7 @@ def main():
         p.endswith(".resources") for p in path_parts
     ):
         findings.extend(check_recipe_function_naming(tree))
+        findings.extend(check_recipe_function_ordering(tree))
     print(json.dumps([dataclasses.asdict(f) for f in findings], indent=2))
 
 
@@ -54,6 +56,25 @@ def check_recipe_function_naming(tree: ast.AST):
                 end_col=col + len(node.name),
                 message=f"{node.name} should not start with an underscore",
                 replacements=[node.name.lstrip("_")],
+            )
+
+
+def check_recipe_function_ordering(tree: ast.AST):
+    function_defs = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
+    for index, node in enumerate(function_defs):
+        if node.name == "RunSteps" and index != 0:
+            yield Finding(
+                line=node.lineno,
+                end_line=node.lineno,
+                message=f"{node.name} should be the first function in a recipe",
+                level="warning",
+            )
+        if node.name == "GenTests" and index != len(function_defs) - 1:
+            yield Finding(
+                line=node.lineno,
+                end_line=node.lineno,
+                message=f"{node.name} should be the last function in a recipe",
+                level="warning",
             )
 
 
