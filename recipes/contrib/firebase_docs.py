@@ -161,7 +161,8 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
                     env={
                         "FUCHSIA_DIR": checkout_root,
                         "FUCHSIA_BUILD_DIR": build_dir,
-                    }
+                    },
+                    env_prefixes={"PATH": [checkout_root.join(".jiri_root/bin")]},
                 ):
                     api.step(
                         f"rustdoc {target}",
