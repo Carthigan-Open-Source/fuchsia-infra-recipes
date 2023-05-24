@@ -365,7 +365,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure CIPD package dir"
+    "name": "ensure CIPD dir [CLEANUP]/path_to_pkg_"
   },
   {
     "cmd": [
@@ -392,7 +392,11 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure CIPD package dir (2)"
+    "name": "ensure CIPD dir [CLEANUP]/path_to_pkg2_"
+  },
+  {
+    "cmd": [],
+    "name": "apply transformations to downloaded files"
   },
   {
     "cmd": [
@@ -419,7 +423,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure extraction directory [CLEANUP]/build-target_folder.zip"
+    "name": "apply transformations to downloaded files.ensure extraction directory [CLEANUP]/build-target_folder.zip",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -443,8 +450,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "extract folder.zip",
+    "name": "apply transformations to downloaded files.extract folder.zip",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
@@ -457,7 +465,10 @@
   },
   {
     "cmd": [],
-    "name": "move contents of [CLEANUP]/build-target_folder.zip to $path/to/pkg/ package"
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip/secrets to path/to/pkg/ package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -467,7 +478,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/build-target_folder.zip"
+      "[CLEANUP]/build-target_folder.zip/secrets"
     ],
     "infra_step": true,
     "luci_context": {
@@ -482,12 +493,12 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "move contents of [CLEANUP]/build-target_folder.zip to $path/to/pkg/ package.list files in [CLEANUP]/build-target_folder.zip",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip/secrets to path/to/pkg/ package.list files in [CLEANUP]/build-target_folder.zip/secrets",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder.zip/baz.zip@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder.zip/bin/bar@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder.zip/foo@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder.zip/secrets/baz.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder.zip/secrets/bin/bar@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/build-target_folder.zip/secrets/foo@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -499,8 +510,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/build-target_folder.zip/[CLEANUP]/build-target_folder.zip/baz.zip",
-      "[CLEANUP]/path_to_pkg_/[CLEANUP]/build-target_folder.zip/baz.zip"
+      "[CLEANUP]/build-target_folder.zip/secrets/baz.zip",
+      "[CLEANUP]/path_to_pkg_/baz.zip"
     ],
     "infra_step": true,
     "luci_context": {
@@ -515,9 +526,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "move contents of [CLEANUP]/build-target_folder.zip to $path/to/pkg/ package.move folder.zip to path/to/pkg/ package",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip/secrets to path/to/pkg/ package.move [CLEANUP]/build-target_folder.zip/secrets/baz.zip to path/to/pkg/ package",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -528,8 +539,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/build-target_folder.zip/[CLEANUP]/build-target_folder.zip/bin/bar",
-      "[CLEANUP]/path_to_pkg_/[CLEANUP]/build-target_folder.zip/bin/bar"
+      "[CLEANUP]/build-target_folder.zip/secrets/bin/bar",
+      "[CLEANUP]/path_to_pkg_/bar"
     ],
     "infra_step": true,
     "luci_context": {
@@ -544,9 +555,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "move contents of [CLEANUP]/build-target_folder.zip to $path/to/pkg/ package.move folder.zip to path/to/pkg/ package (2)",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip/secrets to path/to/pkg/ package.move [CLEANUP]/build-target_folder.zip/secrets/bin/bar to path/to/pkg/ package",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -557,8 +568,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/build-target_folder.zip/[CLEANUP]/build-target_folder.zip/foo",
-      "[CLEANUP]/path_to_pkg_/[CLEANUP]/build-target_folder.zip/foo"
+      "[CLEANUP]/build-target_folder.zip/secrets/foo",
+      "[CLEANUP]/path_to_pkg_/foo"
     ],
     "infra_step": true,
     "luci_context": {
@@ -573,7 +584,37 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "move contents of [CLEANUP]/build-target_folder.zip to $path/to/pkg/ package.move folder.zip to path/to/pkg/ package (3)",
+    "name": "apply transformations to downloaded files.move contents of [CLEANUP]/build-target_folder.zip/secrets to path/to/pkg/ package.move [CLEANUP]/build-target_folder.zip/secrets/foo to path/to/pkg/ package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/path_to_pkg_/bin/binary"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "apply transformations to downloaded files.ensure destination [CLEANUP]/path_to_pkg_/bin/binary",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -588,7 +629,7 @@
       "chmod",
       "[CLEANUP]/1234567/build-target/bin/binary",
       "--mode",
-      "+x"
+      "0755"
     ],
     "infra_step": true,
     "luci_context": {
@@ -603,7 +644,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "make bin/binary executable"
+    "name": "apply transformations to downloaded files.make bin/binary executable",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -629,7 +673,72 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "move bin/binary to path/to/pkg/ package"
+    "name": "apply transformations to downloaded files.move bin/binary to path/to/pkg/ package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/path_to_pkg_"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "list files to be uploaded for path/to/pkg/",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/path_to_pkg_/baz.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/path_to_pkg_/bin/bar@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/path_to_pkg_/foo@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/path_to_pkg2_"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "list files to be uploaded for path/to/pkg2/",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/path_to_pkg2_/baz.zip@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/path_to_pkg2_/bin/bar@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/path_to_pkg2_/foo@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
   },
   {
     "name": "$result",

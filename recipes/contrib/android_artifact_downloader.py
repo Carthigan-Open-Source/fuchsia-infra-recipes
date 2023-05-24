@@ -62,55 +62,61 @@ def check_if_build_exists(api, bid, cipd_pkg_paths):
         return False
 
 
-def apply_transformations(api, artifacts, download_root, pkg_to_path):
+def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
     # TODO(fxb/125660): move transformations to android_downloader.
     """Apply transformations to files to make them suitable for the package.
     This currently supports a minimum set of exclusive transformations:
     extract - unpack from a compressed file
     make_executable - chmod +x
     """
-    for artifact in artifacts:
-        file_src = api.path.join(download_root, artifact.target, artifact.file_path)
-        if artifact.extract:
-            ext_root = api.path["cleanup"].join(
-                f"{artifact.target}_{artifact.file_path}"
-            )
-            api.file.ensure_directory(
-                f"ensure extraction directory {ext_root}", ext_root
-            )
-            api.archive.extract(
-                f"extract {artifact.file_path}",
-                file_src,
-                ext_root,
-            )
+    with api.step.nest("apply transformations to downloaded files"):
+        for artifact in artifacts:
+            # Populate the placeholder {bid} with the actual bid.
+            fp = artifact.file_path.replace("{bid}", str(bid))
+            file_src = api.path.join(download_root, artifact.target, fp)
 
-            if artifact.extract_subdir:
-                ext_root.join(artifact.extract_subdir)
+            if artifact.extract:
+                ext_root = api.path["cleanup"].join(f"{artifact.target}_{fp}")
 
-            with api.step.nest(
-                f"move contents of {ext_root} to ${artifact.cipd_path} package"
-            ):
-                for f in api.file.listdir(
-                    f"list files in {ext_root}",
+                api.file.ensure_directory(
+                    f"ensure extraction directory {ext_root}", ext_root
+                )
+                api.archive.extract(
+                    f"extract {fp}",
+                    file_src,
                     ext_root,
-                    test_data=["foo", "bin/bar", "baz.zip"],
-                ):
-                    api.file.move(
-                        f"move {artifact.file_path} to {artifact.cipd_path} package",
-                        api.path.join(ext_root, f),
-                        api.path.join(pkg_to_path[artifact.cipd_path], f),
+                )
+
+                if artifact.extract_subdir:
+                    ext_root = api.path.abs_to_path(
+                        api.path.abspath(ext_root.join(artifact.extract_subdir))
                     )
-        else:
-            file_dest = api.path.join(
-                pkg_to_path[artifact.cipd_path], artifact.file_path
-            )
-            if artifact.make_executable:
-                api.file.chmod(f"make {artifact.file_path} executable", file_src, "+x")
-            api.file.move(
-                f"move {artifact.file_path} to {artifact.cipd_path} package",
-                file_src,
-                file_dest,
-            )
+
+                with api.step.nest(
+                    f"move contents of {ext_root} to {artifact.cipd_path} package"
+                ):
+                    for f in api.file.listdir(
+                        f"list files in {ext_root}",
+                        ext_root,
+                        test_data=["foo", "bin/bar", "baz.zip"],
+                    ):
+                        api.file.move(
+                            f"move {f} to {artifact.cipd_path} package",
+                            f,
+                            api.path.join(
+                                pkg_to_path[artifact.cipd_path], api.path.basename(f)
+                            ),
+                        )
+            else:
+                file_dest = api.path.join(pkg_to_path[artifact.cipd_path], fp)
+                api.file.ensure_directory(f"ensure destination {file_dest}", file_dest)
+                if artifact.make_executable:
+                    api.file.chmod(f"make {fp} executable", file_src, "0755")
+                api.file.move(
+                    f"move {fp} to {artifact.cipd_path} package",
+                    file_src,
+                    file_dest,
+                )
 
 
 def upload_packages(api, bid, pkg_to_path):
@@ -166,10 +172,17 @@ def RunSteps(api, props):
     pkg_to_path = {}
     for cipd_path in props.cipd_pkg_paths:
         pkg_root = api.path["cleanup"].join(cipd_path.replace("/", "_"))
-        api.file.ensure_directory("ensure CIPD package dir", pkg_root)
+        api.file.ensure_directory(f"ensure CIPD dir {pkg_root}", pkg_root)
         pkg_to_path[cipd_path] = pkg_root
 
-    apply_transformations(api, props.artifact_specs, download_root, pkg_to_path)
+    apply_transformations(api, props.artifact_specs, bid, download_root, pkg_to_path)
+
+    for pkg, path in pkg_to_path.items():
+        api.file.listdir(
+            f"list files to be uploaded for {pkg}",
+            path,
+            test_data=["foo", "bin/bar", "baz.zip"],
+        )
 
     # Upload packages to CIPD.
     if not props.dry_run:
