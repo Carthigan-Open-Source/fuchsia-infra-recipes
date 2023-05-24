@@ -8,14 +8,11 @@ def recipe_style_guide(ctx):
         if not f.endswith(".py"):
             continue
         res = ctx.os.exec(["python3", "scripts/enforce_style_guide.py", f])
-        findings = json.decode(res.stdout)
-        for finding in findings:
+        for finding in json.decode(res.stdout):
             ctx.emit.annotation(
                 level = "error",
                 filepath = f,
-                line = finding["line"],
-                col = finding["col"],
-                message = finding["message"],
+                **finding
             )
 
 shac.register_check(recipe_style_guide)

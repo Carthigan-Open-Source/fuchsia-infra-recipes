@@ -12,9 +12,12 @@ import os
 
 @dataclasses.dataclass
 class Finding:
+    message: str
     line: int
     col: int
-    message: str
+    end_line: int = None
+    end_col: int = None
+    replacements: list = ()
 
 
 def main():
@@ -37,13 +40,21 @@ def main():
 
 def check_recipe_function_naming(tree: ast.AST):
     for node in tree.body:
-        if isinstance(node, ast.FunctionDef):
-            if node.name.startswith("_"):
-                yield Finding(
-                    line=node.lineno,
-                    col=node.col_offset,
-                    message=f"{node.name} should not start with an underscore",
-                )
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("_"):
+            # node.col_offset is the column of the "def" keyword, but it's nicer
+            # if we only highlight the function name instead of the whole "def"
+            # line. Note that this is fragile, as it assumes only one space
+            # between the "def" keyword and the function name, which may not be
+            # the case if the code has not been auto-formatted.
+            col = node.col_offset + len("def ")
+            yield Finding(
+                line=node.lineno,
+                end_line=node.lineno,
+                col=col,
+                end_col=col + len(node.name),
+                message=f"{node.name} should not start with an underscore",
+                replacements=[node.name.lstrip("_")],
+            )
 
 
 if __name__ == "__main__":
