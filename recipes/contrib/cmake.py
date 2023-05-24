@@ -141,7 +141,8 @@ def RunSteps(api, props):
                     ]
                     if target_platform.is_win
                     else []
-                ) + options,
+                )
+                + options,
             )
 
         src_dir = api.path["start_dir"].join("src", "cmake")
