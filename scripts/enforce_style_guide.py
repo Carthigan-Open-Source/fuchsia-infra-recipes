@@ -31,13 +31,24 @@ def main():
 
     findings = []
 
-    path_parts = args.filename.split(os.sep)
-    if path_parts[0] == "recipes" and not any(
-        p.endswith(".resources") for p in path_parts
-    ):
+    if is_recipe_file(args.filename):
         findings.extend(check_recipe_function_naming(tree))
         findings.extend(check_recipe_function_ordering(tree))
     print(json.dumps([dataclasses.asdict(f) for f in findings], indent=2))
+
+
+def is_recipe_file(path):
+    if not path.endswith(".py"):
+        return False
+
+    path_parts = path.split(os.sep)
+    if any(p.endswith(".resources") for p in path_parts):
+        return False
+    if path_parts[0] == "recipes":
+        return True
+    if path_parts[0] == "recipe_modules" and path_parts[-2] in ("tests", "examples"):
+        return True
+    return False
 
 
 def check_recipe_function_naming(tree: ast.AST):
