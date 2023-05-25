@@ -3791,6 +3791,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload artifacts"
+  },
+  {
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/artifactory",
       "up",
@@ -3812,8 +3816,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "emit artifactory manifest",
+    "name": "upload artifacts.emit artifactory manifest",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
@@ -3821,7 +3826,10 @@
   },
   {
     "cmd": [],
-    "name": "ensure gcs-util"
+    "name": "upload artifacts.ensure gcs-util",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -3847,9 +3855,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gcs-util.read manifest",
+    "name": "upload artifacts.ensure gcs-util.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gcs-util\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -3859,9 +3867,9 @@
   },
   {
     "cmd": [],
-    "name": "ensure gcs-util.install path/to/gcs-util",
+    "name": "upload artifacts.ensure gcs-util.install path/to/gcs-util",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3889,9 +3897,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gcs-util.install path/to/gcs-util.ensure package directory",
+    "name": "upload artifacts.ensure gcs-util.install path/to/gcs-util.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3920,9 +3928,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure gcs-util.install path/to/gcs-util.ensure_installed",
+    "name": "upload artifacts.ensure gcs-util.install path/to/gcs-util.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -3938,7 +3946,10 @@
   },
   {
     "cmd": [],
-    "name": "ensure blobfs-compression"
+    "name": "upload artifacts.ensure blobfs-compression",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -3964,9 +3975,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure blobfs-compression.read manifest",
+    "name": "upload artifacts.ensure blobfs-compression.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/blobfs-compression\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -3976,9 +3987,9 @@
   },
   {
     "cmd": [],
-    "name": "ensure blobfs-compression.install path/to/blobfs-compression",
+    "name": "upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -4006,9 +4017,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure blobfs-compression.install path/to/blobfs-compression.ensure package directory",
+    "name": "upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4037,9 +4048,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure blobfs-compression.install path/to/blobfs-compression.ensure_installed",
+    "name": "upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -4074,7 +4085,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "verify blobs"
+    "name": "upload artifacts.verify blobs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -4101,9 +4115,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload artifacts",
+    "name": "upload artifacts.upload",
     "timeout": 2700,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/namespace@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"###fuchsia-build###\"@@@"
     ]

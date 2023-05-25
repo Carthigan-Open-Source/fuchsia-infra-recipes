@@ -258,25 +258,29 @@ class _FuchsiaBuildResults:
             sign_artifacts (bool): Whether to sign the artifacts and attach the
               signatures to the uploaded files.
         """
-        cmd = [
-            self.tool("artifactory"),
-            "up",
-            "-namespace",
-            self._api.artifacts.build_path(),
-            "-upload-manifest-json-output",
-            self._api.json.output(),
-        ]
-        cmd.append(self.build_dir)
-        upload_manifest = self._api.step("emit artifactory manifest", cmd).json.output
-        self._api.artifacts.verify_blobs(
-            "verify blobs",
-            self._api.json.input(upload_manifest),
-        )
-        self._api.artifacts.upload(
-            "upload artifacts",
-            self._api.json.input(upload_manifest),
-            sign_artifacts=sign_artifacts,
-        )
+        with self._api.step.nest("upload artifacts"):
+            cmd = [
+                self.tool("artifactory"),
+                "up",
+                "-namespace",
+                self._api.artifacts.build_path(),
+                "-upload-manifest-json-output",
+                self._api.json.output(),
+                self.build_dir,
+            ]
+            upload_manifest = self._api.step(
+                "emit artifactory manifest",
+                cmd,
+            ).json.output
+            self._api.artifacts.verify_blobs(
+                "verify blobs",
+                self._api.json.input(upload_manifest),
+            )
+            self._api.artifacts.upload(
+                "upload",
+                self._api.json.input(upload_manifest),
+                sign_artifacts=sign_artifacts,
+            )
 
     def report_binary_sizes(self):
         """Reports binary_sizes output property for consumption by Gerrit."""

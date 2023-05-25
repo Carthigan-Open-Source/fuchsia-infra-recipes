@@ -3705,6 +3705,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "arm64-default.upload artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
       "up",
@@ -3726,9 +3733,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.emit artifactory manifest",
+    "name": "arm64-default.upload artifacts.emit artifactory manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
@@ -3736,9 +3743,9 @@
   },
   {
     "cmd": [],
-    "name": "arm64-default.ensure gcs-util",
+    "name": "arm64-default.upload artifacts.ensure gcs-util",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3765,9 +3772,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.ensure gcs-util.read manifest",
+    "name": "arm64-default.upload artifacts.ensure gcs-util.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/gcs-util\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -3777,9 +3784,9 @@
   },
   {
     "cmd": [],
-    "name": "arm64-default.ensure gcs-util.install path/to/gcs-util",
+    "name": "arm64-default.upload artifacts.ensure gcs-util.install path/to/gcs-util",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3807,9 +3814,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.ensure gcs-util.install path/to/gcs-util.ensure package directory",
+    "name": "arm64-default.upload artifacts.ensure gcs-util.install path/to/gcs-util.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3838,9 +3845,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.ensure gcs-util.install path/to/gcs-util.ensure_installed",
+    "name": "arm64-default.upload artifacts.ensure gcs-util.install path/to/gcs-util.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -3856,9 +3863,9 @@
   },
   {
     "cmd": [],
-    "name": "arm64-default.ensure blobfs-compression",
+    "name": "arm64-default.upload artifacts.ensure blobfs-compression",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3885,9 +3892,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.ensure blobfs-compression.read manifest",
+    "name": "arm64-default.upload artifacts.ensure blobfs-compression.read manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@{@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"path\": \"path/to/blobfs-compression\",@@@",
       "@@@STEP_LOG_LINE@tool_manifest.json@  \"version\": \"version:pinned-version\"@@@",
@@ -3897,9 +3904,9 @@
   },
   {
     "cmd": [],
-    "name": "arm64-default.ensure blobfs-compression.install path/to/blobfs-compression",
+    "name": "arm64-default.upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3927,9 +3934,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.ensure blobfs-compression.install path/to/blobfs-compression.ensure package directory",
+    "name": "arm64-default.upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3958,9 +3965,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.ensure blobfs-compression.install path/to/blobfs-compression.ensure_installed",
+    "name": "arm64-default.upload artifacts.ensure blobfs-compression.install path/to/blobfs-compression.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -3995,9 +4002,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.verify blobs",
+    "name": "arm64-default.upload artifacts.verify blobs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -4023,10 +4030,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-default.upload artifacts",
+    "name": "arm64-default.upload artifacts.upload",
     "timeout": 2700,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_0@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-artifacts\"@@@"
     ]
@@ -6254,6 +6261,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "arm64-max.upload artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
       "up",
@@ -6275,9 +6289,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-max.emit artifactory manifest",
+    "name": "arm64-max.upload artifacts.emit artifactory manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
@@ -6304,9 +6318,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-max.verify blobs",
+    "name": "arm64-max.upload artifacts.verify blobs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -6332,10 +6346,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "arm64-max.upload artifacts",
+    "name": "arm64-max.upload artifacts.upload",
     "timeout": 2700,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_1@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-artifacts\"@@@"
     ]
@@ -8563,6 +8577,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "x64-default.upload artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
       "up",
@@ -8584,9 +8605,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x64-default.emit artifactory manifest",
+    "name": "x64-default.upload artifacts.emit artifactory manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
@@ -8613,9 +8634,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x64-default.verify blobs",
+    "name": "x64-default.upload artifacts.verify blobs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -8641,10 +8662,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x64-default.upload artifacts",
+    "name": "x64-default.upload artifacts.upload",
     "timeout": 2700,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_2@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-artifacts\"@@@"
     ]
@@ -10872,6 +10893,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "x64-max.upload artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
       "up",
@@ -10893,9 +10921,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x64-max.emit artifactory manifest",
+    "name": "x64-max.upload artifacts.emit artifactory manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
@@ -10922,9 +10950,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x64-max.verify blobs",
+    "name": "x64-max.upload artifacts.verify blobs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -10950,10 +10978,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "x64-max.upload artifacts",
+    "name": "x64-max.upload artifacts.upload",
     "timeout": 2700,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184_3@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-artifacts\"@@@"
     ]
