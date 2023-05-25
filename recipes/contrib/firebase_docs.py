@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git_checkout",
+    "fuchsia/python3",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -162,18 +163,12 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
                         "FUCHSIA_DIR": checkout_root,
                         "FUCHSIA_BUILD_DIR": build_dir,
                     },
-                    env_prefixes={"PATH": [checkout_root.join(".jiri_root/bin")]},
                 ):
-                    api.step(
+                    api.python3(
                         f"rustdoc {target}",
                         [
                             checkout_root.join(
-                                "tools",
-                                "devshell",
-                                "contrib",
-                                "lib",
-                                "rust",
-                                "rustdoc.py",
+                                "tools/devshell/contrib/lib/rust/rustdoc.py",
                             ),
                             cargo_toml_path,
                             "--no-deps",
