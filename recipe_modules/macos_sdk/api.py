@@ -18,9 +18,11 @@ from recipe_engine import recipe_api
 DEFAULT_MAC_OS_SDK_VERSIONS = [
     ("10.13.5", "12D4e"),
     ("11.6.1", "13C100"),
+    ("13.3.1", "14E222b"),
 ]
 MAC_TOOLCHAIN_CIPD_PACKAGE = "infra/tools/mac_toolchain/${platform}"
-MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:248bbfc433c8e2fc4e3536d8f58477724ce7110d"
+# Version from https://source.chromium.org/chromium/chromium/tools/build/+/bce9a4137e36c26527f15d72e903d8ee5a441164:recipes/recipe_modules/chromium/config.py;l=227;bpv=1
+MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:3e597065cb23c1fe03aeb2ebd792d83e0709c5c2"
 
 
 class MacOSSDKApi(recipe_api.RecipeApi):
