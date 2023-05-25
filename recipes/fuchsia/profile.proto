@@ -6,8 +6,6 @@ syntax = "proto3";
 
 package recipes.fuchsia.fuchsia.profile;
 
-import "google/protobuf/struct.proto";
-
 message InputProperties {
   // Jiri manifest to use.
   string manifest = 1;
