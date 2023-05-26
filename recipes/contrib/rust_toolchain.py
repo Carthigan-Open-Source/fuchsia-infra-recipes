@@ -273,9 +273,10 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
-            pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
+            pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+            pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
 
             if use_upstream_beta:  # pragma: no cover
                 # with upstream's beta, you need to use this old sysroot version
