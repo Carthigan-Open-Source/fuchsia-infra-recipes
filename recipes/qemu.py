@@ -597,7 +597,6 @@ def build_qemu(
                     "--disable-xen",
                     "--enable-fdt=git",  # Build libfdt from scratch.
                     "--enable-vvfat",  # For EFI support.
-                    "--meson=git",  # Build meson from scratch.
                     f"--ninja={api.ninja.path}",
                     f"--prefix={install_dir}",
                     "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
@@ -605,11 +604,14 @@ def build_qemu(
                 + extra_options,
             )
         finally:
-            api.file.read_text(
-                "meson-log.txt",
-                build_dir.join("meson-logs", "meson-log.txt"),
-                test_data="The Meson build system\nVersion: 1.0.0",
-            )
+            try:
+                api.file.read_text(
+                    "meson-log.txt",
+                    build_dir.join("meson-logs", "meson-log.txt"),
+                    test_data="The Meson build system\nVersion: 1.0.0",
+                )
+            except:  # pragma: no cover
+                pass
 
         # config-host.h is a generated header consisting of #-defines detailing
         # configuration settings, including whether certain features are

@@ -2528,7 +2528,6 @@
       "--disable-xen",
       "--enable-fdt=git",
       "--enable-vvfat",
-      "--meson=git",
       "--ninja=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "--prefix=[START_DIR]/qemu/install",
       "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
