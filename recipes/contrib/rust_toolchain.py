@@ -330,7 +330,7 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             if use_breakpad:
                 pkgs.add_package(
-                    "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
+                    "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
                 )
             cipd_dir = api.path["start_dir"].join("cipd")
             api.cipd.ensure(cipd_dir, pkgs)
