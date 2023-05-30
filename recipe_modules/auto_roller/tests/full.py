@@ -187,7 +187,8 @@ def GenTests(api):
     )
 
     # If CQ removes the CQ+1 vote but doesn't post a comment with the dry run
-    # status within the next check, it should cause an infra failure.
+    # status within the next check, it should cause an infra failure. Also,
+    # ignore any messages that come before "CQ is trying the patch".
     yield (
         test("dry_run_no_comment", status="INFRA_FAILURE")
         + properties(dry_run=True)
@@ -219,6 +220,12 @@ def GenTests(api):
                     "status": "NEW",
                     "labels": {"Commit-Queue": {}},
                     "messages": [
+                        {
+                            "message": "This CL has passed the run",
+                            "real_author": {
+                                "email": f"foo@{CQ_SERVICE_ACCOUNT_DOMAIN}",
+                            },
+                        },
                         {
                             "message": "CQ is trying the patch",
                             "real_author": {

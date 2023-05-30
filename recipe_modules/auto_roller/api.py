@@ -43,6 +43,10 @@ UPSTREAM_REF = "main"
 GERRIT_LINK_NAME = "gerrit link"
 
 # A substring of the message that CQ posts to CLs that pass the dry run.
+START_MESSAGES = (
+    "CV is trying the patch",
+    "CQ is trying the patch",
+)
 PASSED_DRY_RUN_MESSAGES = (
     "Dry run: This CL passed the CQ dry run.",
     "This CL has passed the run",
@@ -948,27 +952,32 @@ class AutoRollerApi(recipe_api.RecipeApi):
             return None
 
         # Unfortunately the only way to determine whether the dry run has passed
-        # or failed is to check whether CQ's most recent dry run comment has a
-        # specific string.
+        # or failed is to check whether one of CQ's most recent dry run comments has
+        # a specific string.
         messages = change_details["messages"] or []
-        for message in reversed(messages):
+        cq_messages = []
+        for message in messages:
             author = message.get("real_author") or message.get("author", {})
-            if not author.get("email", "").endswith(CQ_SERVICE_ACCOUNT_DOMAIN):
-                continue
+            if author.get("email", "").endswith(CQ_SERVICE_ACCOUNT_DOMAIN):
+                cq_messages.append(message)
+        cq_messages.reverse()
+        for message in cq_messages[0:2]:
             for msg in PASSED_DRY_RUN_MESSAGES:
                 if msg in message["message"]:
                     return CQResult.SUCCESS
             for msg in FAILED_DRY_RUN_MESSAGES:
                 if msg in message["message"]:
                     return CQResult.FAILURE
-            # If we get here then this message is likely a "CQ is trying the
-            # patch" comment, which indicates that CQ has not yet posted the
-            # dry run result.
-            break
+
+            # If we see a message that CQ is starting, don't check any more messages
+            # because they refer to prior CQ runs.
+            for msg in START_MESSAGES:
+                if msg in message["message"]:
+                    return CQResult.MISSING_COMMENT
 
         # If we're here, the CQ label was removed but CQ Bot didn't comment the
         # status yet.
-        return CQResult.MISSING_COMMENT
+        return CQResult.MISSING_COMMENT  # pragma: no cover
 
     def _secs_remaining_in_build(self):
         current_time = self.m.time.time()
