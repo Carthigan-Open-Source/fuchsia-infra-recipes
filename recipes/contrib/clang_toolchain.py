@@ -55,6 +55,7 @@ LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
 BORINGSSL_GIT = "https://boringssl.googlesource.com/boringssl"
 CURL_GIT = "https://fuchsia.googlesource.com/third_party/curl"
 YASM_GIT = "https://fuchsia.googlesource.com/third_party/yasm"
+CPP_HTTPLIB_GIT = "https://llvm.googlesource.com/third_party/cpp-httplib"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
@@ -223,6 +224,42 @@ def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         extra_args=[option.format(**arguments) for option in options],
         ninja_jobs=ninja_jobs,
     )
+
+
+def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    # cpp-httplib requires CMAKE_INSTALL_PREFIX to be set to a valid path so
+    # replace an empty prefix with the destination directory.
+    install_prefix = "-DCMAKE_INSTALL_PREFIX="
+    options = [
+        install_prefix + str(destdir) if option == install_prefix else option
+        for option in options
+    ]
+
+    base_dir = api.path["start_dir"].join("cpp-httplib")
+    src_dir = base_dir.join("src")
+    checkout_source(api, CPP_HTTPLIB_GIT, "refs/tags/v0.12.2", src_dir, manifest)
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    api.cmake(
+        step_name="configure",
+        src_dir=src_dir,
+        build_dir=build_dir,
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options]
+        + [
+            "-DHTTPLIB_USE_BROTLI_IF_AVAILABLE=OFF",
+            # TODO(fxbug.dev/125958): Enable boringssl in cpp-httplib.
+            "-DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF",
+            "-DHTTPLIB_REQUIRE_ZLIB=ON",
+        ],
+    )
+    # This is a header-only library, so there's no build step.
+    api.ninja(
+        "install",
+        ["install"],
+        build_dir=build_dir,
+    )
+    return destdir.join("lib", "cmake", "httplib")
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
@@ -1039,6 +1076,32 @@ def RunSteps(
                 manifest,
             )
 
+        with api.step.nest("cpp-httplib"):
+            cpp_httplib_install_dir = staging_dir.join("cpp_httplib_install")
+            api.file.ensure_directory(
+                "create cpp-httplib install dir", cpp_httplib_install_dir
+            )
+            cpp_httplib_cmake_dir = build_cpp_httplib(
+                api,
+                options
+                + platform_options_target
+                + [
+                    # TODO: once we upgrade to CMake 3.20, we can use
+                    # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
+                    f"-DCMAKE_{lang}_FLAGS=--target={target_triple}"
+                    for lang in ["C", "CXX", "ASM"]
+                ]
+                + [
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+                ]
+                + use_zlib_options_target,
+                arguments,
+                cpp_httplib_install_dir,
+                ninja_jobs,
+                cipd_dir,
+                manifest,
+            )
+
         api.file.write_proto(
             "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
         )
@@ -1080,6 +1143,8 @@ def RunSteps(
                 "-D{BOOTSTRAP_}LLVM_ENABLE_CURL=FORCE_ON",
                 "-D{BOOTSTRAP_}CURL_ROOT=%s" % curl_cmake_dir,
                 "-D{BOOTSTRAP_}OpenSSL_ROOT=%s" % boringssl_cmake_dir,
+                "-D{BOOTSTRAP_}LLVM_ENABLE_HTTPLIB=FORCE_ON",
+                "-D{BOOTSTRAP_}httplib_ROOT=%s" % cpp_httplib_cmake_dir,
                 "-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
             ]
         )
