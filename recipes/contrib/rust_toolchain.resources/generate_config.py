@@ -229,6 +229,7 @@ def generate_env(args):
         "x86_64-unknown-linux-gnu": args.linux_amd64_sysroot,
     }
     if args.darwin_sysroot:
+        target_sysroots.update({"aarch64-apple-darwin": args.darwin_sysroot})
         target_sysroots.update({"x86_64-apple-darwin": args.darwin_sysroot})
     if args.win_sysroot:
         target_sysroots.update({"x86_64-pc-windows-msvc": args.win_sysroot})
@@ -327,6 +328,7 @@ def main():
         "wasm32-unknown-unknown",
     ]
     if is_mac:
+        default_targets.append("aarch64-apple-darwin")
         default_targets.append("x86_64-apple-darwin")
     if is_win:
         default_targets = ["x86_64-pc-windows-msvc"]
