@@ -116,7 +116,9 @@ def RunSteps(api, props):
             _, revision = api.git_checkout(
                 BORINGSSL_GIT_URL,
                 path=boringssl_src_dir,
-                fallback_ref="refs/heads/master",
+                # TODO(fxbug.dev/128281): Pin boringssl to the same revision as
+                # we did in clang_toolchain recipe.
+                revision="01d195bd03bfff54dc99c0df0858197c71d35417",
             )
             git_checkout = manifest.directories[
                 relpath(api, boringssl_src_dir)
