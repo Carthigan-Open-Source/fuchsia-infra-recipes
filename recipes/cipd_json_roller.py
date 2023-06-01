@@ -77,11 +77,13 @@ def RunSteps(api, props):
 
     if updated_packages:
         commit_message += "\n\n" + "\n".join(f"- {p}" for p in updated_packages) + "\n"
+
+    # TODO(andresvi): Once builders pass the roll_options props, stop rewriting it here.
+    props.roll_options.remote = props.remote
+    props.roll_options.dry_run = props.dry_run
+
     change = api.auto_roller.attempt_roll(
-        api.auto_roller.Options(
-            remote=props.remote,
-            dry_run=props.dry_run,
-        ),
+        props.roll_options,
         repo_dir=checkout_root,
         commit_message=commit_message,
     )

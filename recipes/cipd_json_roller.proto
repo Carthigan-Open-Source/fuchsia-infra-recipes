@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.cipd_json_roller;
 
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
 message InputProperties {
   // Remote URL of the repository containing the manifests to roll.
   string remote = 1;
@@ -31,4 +33,7 @@ message InputProperties {
   // committing the changes. The commands can make changes to other files that
   // will then be included in the commit.
   repeated Command postprocess_commands = 5;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 6;
 }
