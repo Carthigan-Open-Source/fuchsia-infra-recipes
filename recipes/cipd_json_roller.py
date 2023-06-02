@@ -78,10 +78,6 @@ def RunSteps(api, props):
     if updated_packages:
         commit_message += "\n\n" + "\n".join(f"- {p}" for p in updated_packages) + "\n"
 
-    # TODO(andresvi): Once builders pass the roll_options props, stop rewriting it here.
-    props.roll_options.remote = props.remote
-    props.roll_options.dry_run = props.dry_run
-
     change = api.auto_roller.attempt_roll(
         props.roll_options,
         repo_dir=checkout_root,
@@ -106,6 +102,9 @@ def GenTests(api):
                     "args": ["-a", "bar"],
                 }
             ],
+            roll_options=api.auto_roller.Options(
+                remote="https://example.googlesource.com/foo",
+            ),
         )
         + api.step_data(
             "search for manifests.glob `subdir1/**/manifest.json`",
