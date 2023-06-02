@@ -56,7 +56,7 @@ optimize = true
 thin-lto = {thinlto}
 ccache = {gomacc_quote}
 ninja = true
-targets = "X86;AArch64;RISCV;WebAssembly"
+targets = "AArch64;ARM;RISCV;WebAssembly;X86"
 {cmake_settings}
 use-libcxx = true
 # TODO(https://github.com/rust-lang/rust/issues/94983)
@@ -234,10 +234,10 @@ def generate_env(args):
     if args.win_sysroot:
         target_sysroots.update({"x86_64-pc-windows-msvc": args.win_sysroot})
 
-    # Configure non-Fuchsia targets.
+    # Configure non-Fuchsia target sysroots.
     for target in args.targets.split(","):
-        if "wasm32" in target or "windows" in target:
-            # Skip setting sysroots for wasm32 and windows.
+        # These are the only targets we define a sysroot for.
+        if not ("linux" in target or "apple" in target):
             continue
         sysroot = target_sysroots[target]
         triple_lower = target.replace("-", "_").lower()
@@ -326,6 +326,7 @@ def main():
         "x86_64-unknown-linux-gnu",
         "aarch64-unknown-linux-gnu",
         "wasm32-unknown-unknown",
+        "thumbv7m-none-eabi",
     ]
     if is_mac:
         default_targets.append("aarch64-apple-darwin")
