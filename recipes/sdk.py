@@ -104,8 +104,6 @@ PRODUCT_BUNDLES_JSON = "product_bundles.json"
 SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
 BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
 
-TARGETS = ["arm64", "x64"]
-
 PROPERTIES = InputProperties
 
 
@@ -289,9 +287,7 @@ def RunSteps(api, props):
 
     with api.step.nest("launch SDK subbuilds") as presentation:
         sdk_builds = api.subbuild.launch(
-            builder_names=[
-                f"{build.builder.builder}-{target}-build_only" for target in TARGETS
-            ],
+            builder_names=props.sdk_subbuilders,
             presentation=presentation,
             extra_properties=extra_properties,
         )
@@ -775,6 +771,10 @@ def GenTests(api):
             "manifest": "flower",
             "remote": "https://fuchsia.googlesource.com/integration",
             "revision": api.jiri.example_revision,
+            "sdk_subbuilders": [
+                "builder-arm64-build_only",
+                "builder-x64-build_only",
+            ],
         }
         props.update(kwargs)
         return api.properties(**props)
