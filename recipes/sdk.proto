@@ -100,4 +100,8 @@ message InputProperties {
 
   // Whether to relocate image archives.
   bool relocate_image_archives = 16;
+
+  // Builder names for SDK subbuild(s).
+  // TODO(fxbug.dev/126262): Delete after soft-transition is complete.
+  repeated string sdk_subbuilders = 17;
 }
