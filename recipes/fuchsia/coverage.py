@@ -284,7 +284,7 @@ def process_coverage(
                 "-debuginfod-server",
                 api.gsutil.http_url(gcs_bucket, "", unauthenticated_url=True),
                 "-debuginfod-cache",
-                api.path["cache"].join("debuginfod"),
+                temp_dir.join("debuginfod"),
             ]
         )
 
@@ -300,7 +300,7 @@ def process_coverage(
     try:
         api.step("covargs", cmd)
     finally:
-        api.cas_util.upload(temp_dir)
+        api.cas_util.upload(temp_dir, step_name="upload temporary files")
 
     # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
