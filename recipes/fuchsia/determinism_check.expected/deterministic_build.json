@@ -3451,42 +3451,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/tmp_tmp_4/not-default/blobs.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build 1.reading blobs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@blobs.json@[@@@",
-      "@@@STEP_LOG_LINE@blobs.json@  {@@@",
-      "@@@STEP_LOG_LINE@blobs.json@    \"merkle\": \"hash\",@@@",
-      "@@@STEP_LOG_LINE@blobs.json@    \"source_path\": \"/foo/bar\"@@@",
-      "@@@STEP_LOG_LINE@blobs.json@  }@@@",
-      "@@@STEP_LOG_LINE@blobs.json@]@@@",
-      "@@@STEP_LOG_END@blobs.json@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build 2"
   },
@@ -5271,16 +5235,10 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/tmp_tmp_8/not-default/blobs.json",
-      "/path/to/tmp/"
+      "[START_DIR]/fuchsia/build/scripts/compare-build-dirs.sh",
+      "[CLEANUP]/tmp_tmp_4",
+      "[CLEANUP]/tmp_tmp_8"
     ],
-    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -5293,21 +5251,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build 2.reading blobs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@blobs.json@[@@@",
-      "@@@STEP_LOG_LINE@blobs.json@  {@@@",
-      "@@@STEP_LOG_LINE@blobs.json@    \"merkle\": \"hash\",@@@",
-      "@@@STEP_LOG_LINE@blobs.json@    \"source_path\": \"/foo/bar\"@@@",
-      "@@@STEP_LOG_LINE@blobs.json@  }@@@",
-      "@@@STEP_LOG_LINE@blobs.json@]@@@",
-      "@@@STEP_LOG_END@blobs.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "compare blobs"
+    "name": "compare built artifacts"
   },
   {
     "name": "$result"
