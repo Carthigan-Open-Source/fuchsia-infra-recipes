@@ -2455,18 +2455,52 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmglob",
+      "[START_DIR]/zlib/usr/local/lib",
+      "**/libz.so*",
+      "--hidden"
+    ],
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CC": "[START_DIR]/cipd/bin/clang",
+      "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "CXX": "[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LDFLAGS": "--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%3Apinned-version",
+      "LINKER": "[START_DIR]/cipd/bin/ld.lld",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib",
+      "RUSTC": "[START_DIR]/cipd/bin/rustc"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "zlib.remove libz.so*",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "./configure",
       "--disable-dependency-tracking",
       "--disable-shared",
       "--enable-all-static",
-      "--with-rustc-demangle=[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle",
       "AR=llvm-ar",
       "CC=clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
+      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
       "CXX=clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
-      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -L[START_DIR]/zlib/usr/local/lib -L[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/target/x86_64-unknown-linux-gnu/release",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/path/to/sysroot/version%%3Apinned-version -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -L[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/target/x86_64-unknown-linux-gnu/release -L[START_DIR]/zlib/usr/local/lib -l:librustc_demangle.a -lpthread -ldl",
       "NM=llvm-nm",
       "OBJCOPY=llvm-objcopy",
       "RANLIB=llvm-ranlib",

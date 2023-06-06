@@ -124,6 +124,7 @@ def RunSteps(api, props):
     }
     with api.context(env=env, env_prefixes={"PATH": [cipd_dir.join("bin")]}):
         build_rustc_demangle(api, rustc_demangle_src, RUSTC_DEMANGLE_TARGET)
+        rustc_demangle_include = rustc_demangle_src.join("crates", "capi", "include")
         rustc_demangle_lib = rustc_demangle_src.join(
             "target", RUSTC_DEMANGLE_TARGET, "release"
         )
@@ -141,8 +142,12 @@ def RunSteps(api, props):
                 platform=api.platform_util.host,
                 install_dir=api.path["start_dir"].join("zlib"),
             )
-        zlib_include = zlib_path.join("usr", "local", "include")
-        zlib_lib = zlib_path.join("usr", "local", "lib")
+            zlib_include = zlib_path.join("usr", "local", "include")
+            zlib_lib = zlib_path.join("usr", "local", "lib")
+            # We remove the shared libraries because there is no way to not
+            # build them, or to modify the breakpad tools build to prefer the
+            # static library.
+            api.file.rmglob("remove libz.so*", zlib_lib, "libz.so*")
 
     # Build the two required tools, dump_syms and sym_upload using configure and
     # `make`. `make` targets must be relative paths.
@@ -153,11 +158,29 @@ def RunSteps(api, props):
     with api.context(
         cwd=breakpad_src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
     ):
-        configure_flags = [f"--sysroot={sysroot_dir}", "-O3", f"-I{str(zlib_include)}"]
-        # TODO(fxbug.dev/64200): These defines should come from `elf.h` however the
-        # Fuchsia linux sysroot is sufficiently old that it does not contain these.
-        additional_defines = ["-DEM_RISCV=243", "-DSHF_COMPRESSED=2048"]
-        additional_ldflags = [f"-L{str(zlib_lib)}", f"-L{str(rustc_demangle_lib)}"]
+        # The --with-rustc-demangle flag in the breakpad tools build makes
+        # assumptions about where the lib directory is, as well as prefers
+        # dynamic linking so we just drive it directly here.
+        configure_flags = [
+            f"--sysroot={sysroot_dir}",
+            "-O3",
+            f"-I{str(zlib_include)}",
+            f"-I{str(rustc_demangle_include)}",
+        ]
+        additional_defines = [
+            "-DHAVE_RUSTC_DEMANGLE",
+            # TODO(fxbug.dev/64200): These defines should come from `elf.h` however the
+            # Fuchsia linux sysroot is sufficiently old that it does not contain these.
+            "-DEM_RISCV=243",
+            "-DSHF_COMPRESSED=2048",
+        ]
+        additional_ldflags = [
+            f"-L{str(rustc_demangle_lib)}",
+            f"-L{str(zlib_lib)}",
+            "-l:librustc_demangle.a",
+            "-lpthread",
+            "-ldl",
+        ]
         configure_variables = {
             "CC": "clang",
             "CXX": "clang++",
@@ -178,7 +201,6 @@ def RunSteps(api, props):
                 "--disable-dependency-tracking",
                 "--disable-shared",
                 "--enable-all-static",
-                "--with-rustc-demangle=" + api.path.abspath(rustc_demangle_src),
             ]
             + sorted([f"{k}={v}" for k, v in configure_variables.items()]),
         )
