@@ -56,7 +56,7 @@ def read_revision(api, source):
     raise api.step.StepFailure("revision string not found")  # pragma no cover
 
 
-def _get_sysroot(api, cipd_dir, platform):
+def get_sysroot(api, cipd_dir, platform):
     if platform.is_linux:
         return cipd_dir.join("sysroot")
     if platform.is_mac:
@@ -64,7 +64,7 @@ def _get_sysroot(api, cipd_dir, platform):
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
-def _get_build_config(api, cipd_dir, platform):
+def get_build_config(api, cipd_dir, platform):
     config = {
         "ninja": api.ninja.path,
     }
@@ -81,7 +81,7 @@ def _get_build_config(api, cipd_dir, platform):
             {
                 "cc": cipd_dir.join("bin", "clang"),
                 "cxx": cipd_dir.join("bin", "clang++"),
-                "sysroot": _get_sysroot(api, cipd_dir, platform),
+                "sysroot": get_sysroot(api, cipd_dir, platform),
             }
         )
     if platform.is_mac:
@@ -165,7 +165,7 @@ def RunSteps(api, props):
                 rpmalloc_os = RPMALLOC_MAP.get(rpmalloc_os, rpmalloc_os)
                 rpmalloc_arch = RPMALLOC_MAP.get(rpmalloc_arch, rpmalloc_arch)
 
-                config = _get_build_config(api, cipd_dir, target_platform)
+                config = get_build_config(api, cipd_dir, target_platform)
                 triple = f"--target={target_platform.triple}"
                 env = {
                     "CC": config["cc"],
@@ -244,7 +244,7 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
 
     arguments = {}
     with api.macos_sdk(), api.windows_sdk():
-        arguments = _get_build_config(api, cipd_dir, target_platform)
+        arguments = get_build_config(api, cipd_dir, target_platform)
         options = [
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",

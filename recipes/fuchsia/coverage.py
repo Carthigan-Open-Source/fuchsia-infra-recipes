@@ -82,14 +82,14 @@ CLANG_TYPE = "clang"
 RUST_TYPE = "rust"
 
 
-def _get_output_property(build, property_name):
+def get_output_property(build, property_name):
     property_value = None
     if property_name in build.output.properties:
         property_value = build.output.properties[property_name]
     return property_value
 
 
-def _download_artifact(api, artifact_name, bid, errors):
+def download_artifact(api, artifact_name, bid, errors):
     local_path = None
     try:
         local_path = api.path.mkstemp()
@@ -104,7 +104,7 @@ def _download_artifact(api, artifact_name, bid, errors):
     return local_path
 
 
-def _get_builds(api, builder_names, affected_tests_only=False, collect_absolute=False):
+def get_builds(api, builder_names, affected_tests_only=False, collect_absolute=False):
     # TODO(fxb/9847): Instead of launching all builds, get existing builds
     # corresponding to same gerrit_change or gitiles_commit.
     builders_to_launch = list(builder_names)
@@ -139,13 +139,13 @@ def _get_builds(api, builder_names, affected_tests_only=False, collect_absolute=
     return [build.build_id for build in builds.values()]
 
 
-def _collect_builds(api, build_ids, launched_by_led):
+def collect_builds(api, build_ids, launched_by_led):
     with api.step.nest("collect builds"):
         builds = api.subbuild.collect(build_ids, launched_by_led)
         return [build.build_proto for build in builds.values()]
 
 
-def _is_ctf_coverage(api):
+def is_ctf_coverage(api):
     return api.buildbucket.build.builder.builder == CTF_COVERAGE_BUILDER
 
 
@@ -292,7 +292,7 @@ def process_coverage(
     for instrumentation_file in instrumentation_files:
         cmd.extend(["-src-file", instrumentation_file])
 
-    if _is_ctf_coverage(api):
+    if is_ctf_coverage(api):
         cmd.append("-skip-functions=false")
 
     try:
@@ -302,7 +302,7 @@ def process_coverage(
 
     # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
-    if not _is_ctf_coverage(api):
+    if not is_ctf_coverage(api):
         if (
             not api.buildbucket.build.input.gerrit_changes
             and gitiles_commit.host
@@ -349,7 +349,7 @@ def process_coverage(
         upload_incremental(api, test_coverage, build_dir)
     elif (
         absolute_coverage_args
-        and not _is_ctf_coverage(api)
+        and not is_ctf_coverage(api)
         and not use_authenticated_url
     ):
         # TODO(fxbug.dev/90510): Remove when issue is fixed.
@@ -408,7 +408,7 @@ def process_coverage(
         # be available for postprocessing. Also upload the source list to see
         # which files are missing tests completely and are thus not included in
         # the coverage report.
-        if _is_ctf_coverage(api):
+        if is_ctf_coverage(api):
             api.file.move("move test coverage to output dir", test_coverage, output_dir)
             api.file.move(
                 "move source list to output dir",
@@ -539,7 +539,7 @@ def RunSteps(api, props):
         with api.step.nest("get builders to launch") as pres:
             # For CTF coverage, we don't care about the changed files and always
             # want to launch the coverage builders.
-            launch_all = props.collect_absolute or _is_ctf_coverage(api)
+            launch_all = props.collect_absolute or is_ctf_coverage(api)
             builder_names = builders_by_filetype(
                 api, props.coverage_builders, launch_all
             )
@@ -552,7 +552,7 @@ def RunSteps(api, props):
 
     build_ids = list(props.child_build_ids)
     if not props.child_build_ids:
-        build_ids = _get_builds(
+        build_ids = get_builds(
             api,
             builder_names,
             affected_tests_only=props.affected_tests_only,
@@ -572,7 +572,7 @@ def RunSteps(api, props):
     )
 
     instrumentation_files = [] if props.collect_absolute else checkout.changed_files()
-    if _is_ctf_coverage(api):
+    if is_ctf_coverage(api):
         profile_source_list = api.file.read_json(
             "read profile source list",
             gn_results.build_dir.join(SDK_SOURCE_LIST),
@@ -593,7 +593,7 @@ def RunSteps(api, props):
         launched_by_led = any(
             not build_id.isdigit() for build_id in props.child_build_ids
         )
-    builds = _collect_builds(api, build_ids, launched_by_led)
+    builds = collect_builds(api, build_ids, launched_by_led)
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
@@ -606,10 +606,10 @@ def RunSteps(api, props):
     failed_builds_summaries = []
     build_ids_to_labels = {}
     for build in builds:
-        skipped_because_unaffected = _get_output_property(
+        skipped_because_unaffected = get_output_property(
             build, "skipped_because_unaffected"
         )
-        affected_tests_no_work = _get_output_property(build, "affected_tests_no_work")
+        affected_tests_no_work = get_output_property(build, "affected_tests_no_work")
         if (
             skipped_because_unaffected
             or affected_tests_no_work
@@ -617,7 +617,7 @@ def RunSteps(api, props):
         ):
             continue
         testing_skipped = False
-        orchestration_inputs_hash = _get_output_property(
+        orchestration_inputs_hash = get_output_property(
             build, api.build.test_orchestration_inputs_property_name(False)
         )
         if not orchestration_inputs_hash:
@@ -645,7 +645,7 @@ def RunSteps(api, props):
             )
         # Collect build-ids.json for all builds.
         build_ids_file = api.path.mkstemp()
-        api.artifacts.gcs_bucket = _get_output_property(build, "artifact_gcs_bucket")
+        api.artifacts.gcs_bucket = get_output_property(build, "artifact_gcs_bucket")
         api.artifacts.namespace = build.id
         if launched_by_led and "$recipe_engine/led" in build.input.properties:
             api.artifacts.namespace = build.input.properties["$recipe_engine/led"][
@@ -667,13 +667,13 @@ def RunSteps(api, props):
         build_ids_to_labels.update(build_ids_json)
 
         # Collect FIDL mapping and PlaSA definition for CTF coverage.
-        if _is_ctf_coverage(api):
+        if is_ctf_coverage(api):
             if fidl_api_mapping_list is None:
-                fidl_api_mapping_list = _download_artifact(
+                fidl_api_mapping_list = download_artifact(
                     api, FIDL_API_MAPPING_LIST, build.id, errors
                 )
             if plasa_list is None:
-                plasa_list = _download_artifact(api, PLASA_LIST, build.id, errors)
+                plasa_list = download_artifact(api, PLASA_LIST, build.id, errors)
 
     if testing_skipped:
         return
@@ -694,7 +694,7 @@ def RunSteps(api, props):
         version_type = CLANG_TYPE
         if ".rs" in props.coverage_builders[builder]:
             version_type = RUST_TYPE
-        task_ids = _get_output_property(build, TASK_IDS_PROPERTY)
+        task_ids = get_output_property(build, TASK_IDS_PROPERTY)
         if not task_ids:
             continue
         # All tasks should have been completed, so there's no need to have a timeout.

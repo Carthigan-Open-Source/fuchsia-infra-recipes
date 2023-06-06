@@ -73,7 +73,7 @@ def RunSteps(api, repo, dry_run):
             )
             builds.append(
                 api.futures.spawn(
-                    _do_packer_builder,
+                    do_packer_builder,
                     api,
                     revision,
                     dry_run,
@@ -85,7 +85,7 @@ def RunSteps(api, repo, dry_run):
             raise api.step.StepFailure("BUILDS FAILED")
 
 
-def _do_packer_builder(api, revision, dry_run, template_path):
+def do_packer_builder(api, revision, dry_run, template_path):
     build = api.path.basename(template_path).replace(TEMPLATE_SUFFIX, "")
     with api.step.nest(build):
         result = api.step(
@@ -112,25 +112,23 @@ def _do_packer_builder(api, revision, dry_run, template_path):
         output = result.stdout
         result.presentation.logs["output"] = output.splitlines()
 
-        if result.retcode != 0:
-            if dry_run:
-                for line in output.splitlines():
-                    if "DRYRUN SUCCEEDED" in line:
-                        result.presentation.step_text = "DRYRUN SUCCEEDED"
-                        return True
-                result.presentation.step_text = "DRYRUN FAILED"
-                result.presentation.status = api.step.FAILURE
-            result.presentation.status = api.step.FAILURE
-        else:
+        if result.retcode == 0:
             return True
-        if result.presentation.status == api.step.FAILURE:
-            failures_regex = re.compile(
-                f"(\\s*ID:\\s(.*?\n).*?Result:\\sFalse\n.*?Changes:.*?)\n\\s*{build}:\\s-{{10}}",
-                re.DOTALL | re.MULTILINE,
-            )
-            for f in re.findall(failures_regex, output):
-                result.presentation.logs[f[1]] = f[0].splitlines()
-            return False
+
+        if dry_run:
+            for line in output.splitlines():
+                if "DRYRUN SUCCEEDED" in line:
+                    result.presentation.step_text = "DRYRUN SUCCEEDED"
+                    return True
+            result.presentation.step_text = "DRYRUN FAILED"
+        result.presentation.status = api.step.FAILURE
+        failures_regex = re.compile(
+            f"(\\s*ID:\\s(.*?\n).*?Result:\\sFalse\n.*?Changes:.*?)\n\\s*{build}:\\s-{{10}}",
+            re.DOTALL | re.MULTILINE,
+        )
+        for f in re.findall(failures_regex, output):
+            result.presentation.logs[f[1]] = f[0].splitlines()
+        return False
 
 
 def GenTests(api):
