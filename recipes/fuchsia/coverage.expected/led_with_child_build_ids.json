@@ -2646,7 +2646,7 @@
   },
   {
     "cmd": [],
-    "name": "install fuchsia/coverage/upload-incremental-amd64"
+    "name": "ensure incremental_uploader"
   },
   {
     "cmd": [
@@ -2655,10 +2655,9 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-incremental-amd64/incremental_coverage_google3_cl%3A351634601"
+      "copy",
+      "RECIPE[fuchsia::fuchsia/coverage].resources/incremental_uploader/manifest.json",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -2674,9 +2673,52 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "install fuchsia/coverage/upload-incremental-amd64.ensure package directory",
+    "name": "ensure incremental_uploader.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@manifest.json@  \"path\": \"path/to/incremental_uploader\",@@@",
+      "@@@STEP_LOG_LINE@manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@manifest.json@}@@@",
+      "@@@STEP_LOG_END@manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure incremental_uploader.install path/to/incremental_uploader",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/incremental_uploader/version%3Apinned-version"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure incremental_uploader.install path/to/incremental_uploader.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2684,9 +2726,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-incremental-amd64/incremental_coverage_google3_cl%3A351634601",
+      "[START_DIR]/cipd_tool/path/to/incremental_uploader/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/coverage/upload-incremental-amd64 incremental_coverage_google3_cl:351634601",
+      "path/to/incremental_uploader version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -2706,15 +2748,15 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "install fuchsia/coverage/upload-incremental-amd64.ensure_installed",
+    "name": "ensure incremental_uploader.install path/to/incremental_uploader.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-incremental_cove\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/coverage/upload-incremental-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/incremental_uploader\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2724,7 +2766,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-incremental-amd64/incremental_coverage_google3_cl%3A351634601/llvm_cloud_uploader",
+      "[START_DIR]/cipd_tool/path/to/incremental_uploader/version%3Apinned-version/cloud_client",
       "--env=prod",
       "--host=fuchsia-review.googlesource.com",
       "--project=fuchsia",

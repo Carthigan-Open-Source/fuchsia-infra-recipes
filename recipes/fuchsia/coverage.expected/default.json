@@ -2532,7 +2532,7 @@
   },
   {
     "cmd": [],
-    "name": "install fuchsia/coverage/upload-absolute-amd64"
+    "name": "ensure absolute_uploader"
   },
   {
     "cmd": [
@@ -2541,10 +2541,9 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A467631030"
+      "copy",
+      "RECIPE[fuchsia::fuchsia/coverage].resources/absolute_uploader/manifest.json",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
@@ -2560,9 +2559,52 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "install fuchsia/coverage/upload-absolute-amd64.ensure package directory",
+    "name": "ensure absolute_uploader.read manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@manifest.json@  \"path\": \"path/to/absolute_uploader\",@@@",
+      "@@@STEP_LOG_LINE@manifest.json@  \"version\": \"version:pinned-version\"@@@",
+      "@@@STEP_LOG_LINE@manifest.json@}@@@",
+      "@@@STEP_LOG_END@manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure absolute_uploader.install path/to/absolute_uploader",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/cipd_tool/path/to/absolute_uploader/version%3Apinned-version"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure absolute_uploader.install path/to/absolute_uploader.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2570,9 +2612,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A467631030",
+      "[START_DIR]/cipd_tool/path/to/absolute_uploader/version%3Apinned-version",
       "-ensure-file",
-      "fuchsia/coverage/upload-absolute-amd64 absolute_coverage_google3_cl:467631030",
+      "path/to/absolute_uploader version:pinned-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -2592,15 +2634,15 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "install fuchsia/coverage/upload-absolute-amd64.ensure_installed",
+    "name": "ensure absolute_uploader.install path/to/absolute_uploader.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-absolute_coverag\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/coverage/upload-absolute-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"path/to/absolute_uploader\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2610,14 +2652,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A467631030/llvm_cloud_uploader",
+      "[START_DIR]/cipd_tool/path/to/absolute_uploader/version%3Apinned-version/raw_coverage_cloud_uploader",
       "--absolute_coverage_service_env=prod",
       "--host=fuchsia",
       "--project=fuchsia",
       "--ref=refs/heads/main",
       "--uploader_name=builder",
       "--uploader_id=8945511751514863184",
-      "--llvm_json_file=[CLEANUP]/covargs_tmp_1/0_0_coverage.json",
+      "--format=LLVM",
+      "--coverage_file=[CLEANUP]/covargs_tmp_1/0_0_coverage.json",
       "--insert_path_prefix=out/not-default",
       "--requests_log=[CLEANUP]/requests_logs_tmp_1/0_requests_log",
       "--timeout=5m",

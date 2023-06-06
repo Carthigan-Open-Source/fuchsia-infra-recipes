@@ -38,6 +38,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
+    "fuchsia/ensure_tool",
     "fuchsia/gerrit",
     "fuchsia/gsutil",
     "fuchsia/python3",
@@ -46,7 +47,6 @@ DEPS = [
     "fuchsia/testing",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -74,11 +74,8 @@ SDK_SOURCE_LIST = "sdk_source_set_list.json"
 FIDL_API_MAPPING_LIST = "ctf_fidl_mangled_to_api_mapping.json"
 PLASA_LIST = "test_coverage_report.plasa.json"
 
-ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
-ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:467631030"
-INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
-INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION = "incremental_coverage_google3_cl:351634601"
-COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"
+ABSOLUTE_UPLOADER_TOOL_NAME = "raw_coverage_cloud_uploader"
+INCREMENTAL_UPLOADER_TOOL_NAME = "cloud_client"
 
 # Version types to pass with the -summary and -llvm-profdata flags for covargs.
 CLANG_TYPE = "clang"
@@ -154,10 +151,10 @@ def _is_ctf_coverage(api):
 
 def upload_incremental(api, test_coverage, build_dir):
     change = api.buildbucket.build.input.gerrit_changes[0]
-    tool_path = api.cipd.ensure_tool(
-        INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG,
-        INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION,
-        executable_path=COVERAGE_UPLOADER_NAME,
+    tool_path = api.ensure_tool(
+        "incremental_uploader",
+        api.resource("incremental_uploader/manifest.json"),
+        executable_path=INCREMENTAL_UPLOADER_TOOL_NAME,
     )
     cmd = [
         tool_path,
@@ -178,10 +175,10 @@ def upload_incremental(api, test_coverage, build_dir):
 def upload_absolute(
     api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit, requests_log
 ):
-    tool_path = api.cipd.ensure_tool(
-        ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
-        ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
-        executable_path=COVERAGE_UPLOADER_NAME,
+    tool_path = api.ensure_tool(
+        "absolute_uploader",
+        api.resource("absolute_uploader/manifest.json"),
+        executable_path=ABSOLUTE_UPLOADER_TOOL_NAME,
     )
 
     cmd = [
@@ -192,7 +189,8 @@ def upload_absolute(
         f"--ref={gitiles_commit.ref}",
         f"--uploader_name={api.buildbucket.build.builder.builder}",
         f"--uploader_id={api.buildbucket_util.id}",
-        f"--llvm_json_file={test_coverage}",
+        "--format=LLVM",
+        f"--coverage_file={test_coverage}",
         f"--insert_path_prefix={build_dir}",
         f"--requests_log={requests_log}",
         "--timeout=5m",
