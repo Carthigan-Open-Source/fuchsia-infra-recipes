@@ -34,7 +34,12 @@ def main():
     if is_recipe_file(args.filename):
         findings.extend(check_recipe_function_naming(tree))
         findings.extend(check_recipe_function_ordering(tree))
-    print(json.dumps([dataclasses.asdict(f) for f in findings], indent=2))
+    print(
+        json.dumps(
+            [{"filepath": args.filename, **dataclasses.asdict(f)} for f in findings],
+            indent=2,
+        )
+    )
 
 
 def is_recipe_file(path):

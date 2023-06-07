@@ -4,6 +4,7 @@
 
 def recipe_style_guide(ctx):
     """Enforces http://go/fuchsia-recipe-docs#style-guide."""
+    procs = []
     for f in ctx.scm.affected_files():
         if f.endswith(".json") and ".expected" in f:
             test_name = f.split("/")[-1].rsplit(".", 1)[0]
@@ -21,11 +22,11 @@ def recipe_style_guide(ctx):
 
         if not f.endswith(".py"):
             continue
-        res = ctx.os.exec(["python3", "scripts/enforce_style_guide.py", f])
+        procs.append(ctx.os.exec(["python3", "scripts/enforce_style_guide.py", f]))
+
+    for proc in procs:
+        res = proc.wait()
         for finding in json.decode(res.stdout):
-            ctx.emit.annotation(
-                filepath = f,
-                **finding
-            )
+            ctx.emit.annotation(**finding)
 
 shac.register_check(recipe_style_guide)
