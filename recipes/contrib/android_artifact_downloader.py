@@ -109,7 +109,9 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                         )
             else:
                 file_dest = api.path.join(pkg_to_path[artifact.cipd_path], fp)
-                api.file.ensure_directory(f"ensure destination {file_dest}", file_dest)
+                api.file.ensure_directory(
+                    f"ensure destination {file_dest}", api.path.dirname(file_dest)
+                )
                 if artifact.make_executable:
                     api.file.chmod(f"make {fp} executable", file_src, "0755")
                 api.file.move(

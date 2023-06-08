@@ -599,7 +599,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/path_to_pkg_/bin/binary"
+      "[CLEANUP]/path_to_pkg_/bin"
     ],
     "infra_step": true,
     "luci_context": {
