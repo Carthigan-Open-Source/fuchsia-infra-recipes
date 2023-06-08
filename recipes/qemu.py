@@ -596,7 +596,7 @@ def build_qemu(
                     "--disable-vte",
                     "--disable-werror",
                     "--disable-xen",
-                    "--enable-fdt=git",  # Build libfdt from scratch.
+                    "--enable-fdt=internal",  # Build libfdt from scratch.
                     "--enable-vvfat",  # For EFI support.
                     f"--ninja={api.ninja.path}",
                     f"--prefix={install_dir}",

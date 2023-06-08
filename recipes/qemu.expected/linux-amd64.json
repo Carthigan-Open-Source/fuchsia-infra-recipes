@@ -2545,7 +2545,7 @@
       "--disable-vte",
       "--disable-werror",
       "--disable-xen",
-      "--enable-fdt=git",
+      "--enable-fdt=internal",
       "--enable-vvfat",
       "--ninja=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "--prefix=[START_DIR]/qemu/install",
