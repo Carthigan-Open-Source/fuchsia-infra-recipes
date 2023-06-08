@@ -48,48 +48,6 @@ RPMALLOC_MAP = {
 }
 
 
-def read_revision(api, source):
-    for curline in source.splitlines():
-        if "kNinjaVersion" in curline:
-            revision = curline[curline.find("=") + 1 : curline.find(";")].strip(' "')
-            return revision
-    raise api.step.StepFailure("revision string not found")  # pragma no cover
-
-
-def get_sysroot(api, cipd_dir, platform):
-    if platform.is_linux:
-        return cipd_dir.join("sysroot")
-    if platform.is_mac:
-        return api.macos_sdk.sysroot
-    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
-
-
-def get_build_config(api, cipd_dir, platform):
-    config = {
-        "ninja": api.ninja.path,
-    }
-    if platform.is_win:
-        config.update(
-            {
-                "cc": cipd_dir.join("bin", "clang-cl.exe"),
-                "cxx": cipd_dir.join("bin", "clang-cl.exe"),
-                "sysroot": api.windows_sdk.sdk_dir,
-            }
-        )
-    else:
-        config.update(
-            {
-                "cc": cipd_dir.join("bin", "clang"),
-                "cxx": cipd_dir.join("bin", "clang++"),
-                "sysroot": get_sysroot(api, cipd_dir, platform),
-            }
-        )
-    if platform.is_mac:
-        config["link_flags"] = f"-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
-
-    return config
-
-
 def RunSteps(api, props):
     host_platform = api.platform_util.host
     target_platform = (
@@ -311,6 +269,48 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
             repository=GIT_URL,
             metadata=[("version", ninja_version)],
         )
+
+
+def read_revision(api, source):
+    for curline in source.splitlines():
+        if "kNinjaVersion" in curline:
+            revision = curline[curline.find("=") + 1 : curline.find(";")].strip(' "')
+            return revision
+    raise api.step.StepFailure("revision string not found")  # pragma no cover
+
+
+def get_sysroot(api, cipd_dir, platform):
+    if platform.is_linux:
+        return cipd_dir.join("sysroot")
+    if platform.is_mac:
+        return api.macos_sdk.sysroot
+    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
+
+
+def get_build_config(api, cipd_dir, platform):
+    config = {
+        "ninja": api.ninja.path,
+    }
+    if platform.is_win:
+        config.update(
+            {
+                "cc": cipd_dir.join("bin", "clang-cl.exe"),
+                "cxx": cipd_dir.join("bin", "clang-cl.exe"),
+                "sysroot": api.windows_sdk.sdk_dir,
+            }
+        )
+    else:
+        config.update(
+            {
+                "cc": cipd_dir.join("bin", "clang"),
+                "cxx": cipd_dir.join("bin", "clang++"),
+                "sysroot": get_sysroot(api, cipd_dir, platform),
+            }
+        )
+    if platform.is_mac:
+        config["link_flags"] = f"-nostdlib++ {cipd_dir.join('lib', 'libc++.a')}"
+
+    return config
 
 
 def GenTests(api):

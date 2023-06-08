@@ -107,138 +107,6 @@ BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
 PROPERTIES = InputProperties
 
 
-def fetch_sdk_artifacts(api, output_path, builds, output_key, artifact_type):
-    with api.step.nest(f"fetch {artifact_type} artifacts"):
-        for build_id, build in builds.items():
-            build_id = str(build_id)
-            with api.step.nest(build_id):
-                digest = api.subbuild.get_property(build.build_proto, output_key)
-                output_dir = output_path.join(build_id)
-                api.file.ensure_directory("makedirs", dest=output_dir)
-                api.cas_util.download(
-                    step_name=f"download {build_id} artifacts",
-                    digest=digest,
-                    output_dir=output_dir,
-                )
-
-
-def relocate_artifacts(api, builds, companion_images, sdk_id, gcs_bucket):
-    def relocate_artifact(api, src_bucket, dst_bucket, src_path, dst_path):
-        api.gsutil.copy(
-            src_bucket=src_bucket,
-            src=src_path,
-            dst_bucket=dst_bucket,
-            dst=dst_path,
-            link_name="gsutil.copy",
-            unauthenticated_url=False,
-        )
-
-    with api.step.nest("relocate sdk image(s)"):
-        for build in builds:
-            image_name = next(
-                image.name
-                for image in companion_images
-                if image.builder == build.builder.builder
-            )
-            with api.step.nest(image_name):
-                build_gcs_bucket = build.output.properties["gcs_bucket"].strip('"')
-                # build-archive.tgz
-                relocate_artifact(
-                    api=api,
-                    src_bucket=build_gcs_bucket,
-                    dst_bucket=gcs_bucket,
-                    src_path=f"builds/{build.id}/build-archive.tgz",
-                    dst_path=f"development/{sdk_id}/images/{image_name}.tgz",
-                )
-                # packages.tar.gz
-                relocate_artifact(
-                    api=api,
-                    src_bucket=build_gcs_bucket,
-                    dst_bucket=gcs_bucket,
-                    src_path=f"builds/{build.id}/packages.tar.gz",
-                    dst_path=f"development/{sdk_id}/packages/{image_name}.tar.gz",
-                )
-
-
-def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
-    """Resolve which ref to update.
-
-    Ref settings order is respected i.e. the first branch which contains
-    the input release version will be used. If the release version is
-    not reachable on any of the given branches, return None.
-    """
-    for settings in ref_settings:
-        branch_head = api.git.get_remote_branch_head(
-            api.sso.sso_to_https(remote), settings.branch
-        )
-        with api.context(cwd=integration_repo):
-            api.git.fetch("origin", refspec=branch_head)
-        if release_version in api.release.get_release_versions(
-            ref=branch_head, repo_path=integration_repo
-        ):
-            return settings.update_ref
-    return None
-
-
-def run_external_tests(
-    api,
-    sdk_id,
-    bucket,
-    sdk_gcs_prefix,
-    gcs_archive_path,
-    product_bundles_v1_path,
-    product_bundles_v2_path,
-    package_overrides,
-    sdk_override_configs,
-    external_testing,
-):
-    """Dry-run SDK in an external Buildbucket-based presubmit."""
-    file_edits = None
-    final_package_overrides = None
-    gclient_variables = None
-
-    if sdk_override_configs.use_package_overrides:
-        final_package_overrides = package_overrides
-    elif sdk_override_configs.use_gclient_variables:
-        gclient_variables = {
-            "download_fuchsia_sdk": True,
-            "fuchsia_sdk_path": gcs_archive_path,
-        }
-        if product_bundles_v1_path is not None:
-            # Avoid changing existing gclient var name (i.e. omit "_v1").
-            gclient_variables["product_bundles_path"] = product_bundles_v1_path
-        if product_bundles_v2_path is not None:
-            gclient_variables["product_bundles_v2_path"] = product_bundles_v2_path
-    else:
-        # TODO(fxb/103903): Clean this up once we have figured out what we
-        # want to do with the other LSC pipelines based on gclient.
-        file_edits = []
-        if sdk_override_configs.bucket_filepath:
-            file_edits += [
-                (sdk_override_configs.bucket_filepath, bucket),
-                (sdk_override_configs.version_filepath, sdk_id),
-                (
-                    sdk_override_configs.version_list_filepath,
-                    sdk_override_configs.version_list_contents,
-                ),
-            ]
-        if sdk_override_configs.override_config_file:
-            file_edits.append(
-                (
-                    sdk_override_configs.override_config_file,
-                    f"gs://{bucket}/{sdk_gcs_prefix}",
-                )
-            )
-
-    api.presubmit_util.orchestrate(
-        options=external_testing,
-        cl_subject=f"[test] Dryrun SDK version {sdk_id}",
-        file_edits=file_edits,
-        package_overrides=final_package_overrides,
-        gclient_variables=gclient_variables,
-    )
-
-
 def RunSteps(api, props):
     build = api.buildbucket.build
     sdk_id = api.buildbucket_util.id
@@ -590,6 +458,138 @@ def RunSteps(api, props):
             namespace=sdk_id,
             options=props.fxt_options,
         )
+
+
+def fetch_sdk_artifacts(api, output_path, builds, output_key, artifact_type):
+    with api.step.nest(f"fetch {artifact_type} artifacts"):
+        for build_id, build in builds.items():
+            build_id = str(build_id)
+            with api.step.nest(build_id):
+                digest = api.subbuild.get_property(build.build_proto, output_key)
+                output_dir = output_path.join(build_id)
+                api.file.ensure_directory("makedirs", dest=output_dir)
+                api.cas_util.download(
+                    step_name=f"download {build_id} artifacts",
+                    digest=digest,
+                    output_dir=output_dir,
+                )
+
+
+def relocate_artifacts(api, builds, companion_images, sdk_id, gcs_bucket):
+    def relocate_artifact(api, src_bucket, dst_bucket, src_path, dst_path):
+        api.gsutil.copy(
+            src_bucket=src_bucket,
+            src=src_path,
+            dst_bucket=dst_bucket,
+            dst=dst_path,
+            link_name="gsutil.copy",
+            unauthenticated_url=False,
+        )
+
+    with api.step.nest("relocate sdk image(s)"):
+        for build in builds:
+            image_name = next(
+                image.name
+                for image in companion_images
+                if image.builder == build.builder.builder
+            )
+            with api.step.nest(image_name):
+                build_gcs_bucket = build.output.properties["gcs_bucket"].strip('"')
+                # build-archive.tgz
+                relocate_artifact(
+                    api=api,
+                    src_bucket=build_gcs_bucket,
+                    dst_bucket=gcs_bucket,
+                    src_path=f"builds/{build.id}/build-archive.tgz",
+                    dst_path=f"development/{sdk_id}/images/{image_name}.tgz",
+                )
+                # packages.tar.gz
+                relocate_artifact(
+                    api=api,
+                    src_bucket=build_gcs_bucket,
+                    dst_bucket=gcs_bucket,
+                    src_path=f"builds/{build.id}/packages.tar.gz",
+                    dst_path=f"development/{sdk_id}/packages/{image_name}.tar.gz",
+                )
+
+
+def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
+    """Resolve which ref to update.
+
+    Ref settings order is respected i.e. the first branch which contains
+    the input release version will be used. If the release version is
+    not reachable on any of the given branches, return None.
+    """
+    for settings in ref_settings:
+        branch_head = api.git.get_remote_branch_head(
+            api.sso.sso_to_https(remote), settings.branch
+        )
+        with api.context(cwd=integration_repo):
+            api.git.fetch("origin", refspec=branch_head)
+        if release_version in api.release.get_release_versions(
+            ref=branch_head, repo_path=integration_repo
+        ):
+            return settings.update_ref
+    return None
+
+
+def run_external_tests(
+    api,
+    sdk_id,
+    bucket,
+    sdk_gcs_prefix,
+    gcs_archive_path,
+    product_bundles_v1_path,
+    product_bundles_v2_path,
+    package_overrides,
+    sdk_override_configs,
+    external_testing,
+):
+    """Dry-run SDK in an external Buildbucket-based presubmit."""
+    file_edits = None
+    final_package_overrides = None
+    gclient_variables = None
+
+    if sdk_override_configs.use_package_overrides:
+        final_package_overrides = package_overrides
+    elif sdk_override_configs.use_gclient_variables:
+        gclient_variables = {
+            "download_fuchsia_sdk": True,
+            "fuchsia_sdk_path": gcs_archive_path,
+        }
+        if product_bundles_v1_path is not None:
+            # Avoid changing existing gclient var name (i.e. omit "_v1").
+            gclient_variables["product_bundles_path"] = product_bundles_v1_path
+        if product_bundles_v2_path is not None:
+            gclient_variables["product_bundles_v2_path"] = product_bundles_v2_path
+    else:
+        # TODO(fxb/103903): Clean this up once we have figured out what we
+        # want to do with the other LSC pipelines based on gclient.
+        file_edits = []
+        if sdk_override_configs.bucket_filepath:
+            file_edits += [
+                (sdk_override_configs.bucket_filepath, bucket),
+                (sdk_override_configs.version_filepath, sdk_id),
+                (
+                    sdk_override_configs.version_list_filepath,
+                    sdk_override_configs.version_list_contents,
+                ),
+            ]
+        if sdk_override_configs.override_config_file:
+            file_edits.append(
+                (
+                    sdk_override_configs.override_config_file,
+                    f"gs://{bucket}/{sdk_gcs_prefix}",
+                )
+            )
+
+    api.presubmit_util.orchestrate(
+        options=external_testing,
+        cl_subject=f"[test] Dryrun SDK version {sdk_id}",
+        file_edits=file_edits,
+        package_overrides=final_package_overrides,
+        gclient_variables=gclient_variables,
+    )
 
 
 def merge_archives(api, checkout_dir, sdk_builds, run_python):

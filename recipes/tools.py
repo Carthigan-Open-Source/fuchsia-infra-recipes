@@ -30,61 +30,6 @@ GO_OS_ARCH = [
 ]
 
 
-def list_main_packages(api, path):
-    """Returns the 'main' go packages seq(str) on a given path (str)."""
-    # Template to pass to `go list` under -f; the listed output will be in that
-    # format. See https://golang.org/pkg/cmd/go/internal/list/ for more details.
-    # While it might seem cleaner to use the -json list option over templating,
-    # the output format is not parsable by python's json.loads()
-    list_entry_template = "{{ .ImportPath  }},{{ .Name }}"
-    list_entries = api.go.list(
-        [
-            "-f",
-            list_entry_template,
-            path,
-        ],
-        stdout=api.raw_io.output_text(),
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-            "go.fuchsia.dev/tools/cmd/gndoc,main\n"
-            "go.fuchsia.dev/tools/symbolizer/cmd,main\n"
-        ),
-    ).stdout.splitlines()
-    main_packages = []
-    for entry in list_entries:
-        pkg, name = entry.split(",")
-        if name == "main":
-            main_packages.append(pkg)
-    return tuple(main_packages)
-
-
-def tool_name(pkg_path):
-    """Parses a package's URL to determine the associated tool's name."""
-    tokens = pkg_path.split("/")
-    if "cmd" in tokens:
-        # A package ending in "$name/cmd" should map to a tool named "$name".
-        tokens.remove("cmd")
-    return tokens[-1]
-
-
-def coverage_percentage(coverage_line):
-    # Regex to match on strings like:
-    # 'ok  	go.fuchsia.dev/tools/gndoc	0.002s	coverage: 61.3% of statements'
-    coverage_regex = re.compile(
-        r"""^ok\s+ # match the initial ok
-            \S+\s+ # any sequence of not spaces defines the pkg
-            \S+\s+ # execution time
-            (.*)$ # capture the last part which must be the coverage
-            """,
-        re.X,
-    )
-
-    match = coverage_regex.match(coverage_line)
-
-    # [no test files] is the same string used by the go tool when a package has
-    # no test files
-    return match[1] if match else "[no test files]"
-
-
 def RunSteps(api, props):
     if props.manifest:
         checkout_dir = api.checkout.with_options(
@@ -177,6 +122,61 @@ def RunSteps(api, props):
                             search_tag={"git_revision": revision},
                             repository=props.remote,
                         )
+
+
+def list_main_packages(api, path):
+    """Returns the 'main' go packages seq(str) on a given path (str)."""
+    # Template to pass to `go list` under -f; the listed output will be in that
+    # format. See https://golang.org/pkg/cmd/go/internal/list/ for more details.
+    # While it might seem cleaner to use the -json list option over templating,
+    # the output format is not parsable by python's json.loads()
+    list_entry_template = "{{ .ImportPath  }},{{ .Name }}"
+    list_entries = api.go.list(
+        [
+            "-f",
+            list_entry_template,
+            path,
+        ],
+        stdout=api.raw_io.output_text(),
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+            "go.fuchsia.dev/tools/cmd/gndoc,main\n"
+            "go.fuchsia.dev/tools/symbolizer/cmd,main\n"
+        ),
+    ).stdout.splitlines()
+    main_packages = []
+    for entry in list_entries:
+        pkg, name = entry.split(",")
+        if name == "main":
+            main_packages.append(pkg)
+    return tuple(main_packages)
+
+
+def tool_name(pkg_path):
+    """Parses a package's URL to determine the associated tool's name."""
+    tokens = pkg_path.split("/")
+    if "cmd" in tokens:
+        # A package ending in "$name/cmd" should map to a tool named "$name".
+        tokens.remove("cmd")
+    return tokens[-1]
+
+
+def coverage_percentage(coverage_line):
+    # Regex to match on strings like:
+    # 'ok  	go.fuchsia.dev/tools/gndoc	0.002s	coverage: 61.3% of statements'
+    coverage_regex = re.compile(
+        r"""^ok\s+ # match the initial ok
+            \S+\s+ # any sequence of not spaces defines the pkg
+            \S+\s+ # execution time
+            (.*)$ # capture the last part which must be the coverage
+            """,
+        re.X,
+    )
+
+    match = coverage_regex.match(coverage_line)
+
+    # [no test files] is the same string used by the go tool when a package has
+    # no test files
+    return match[1] if match else "[no test files]"
 
 
 def GenTests(api):

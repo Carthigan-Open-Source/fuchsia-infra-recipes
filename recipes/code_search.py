@@ -24,95 +24,6 @@ GENERATE_SCRIPT = "setup.sh"
 LOCAL_BRANCH_NAME = "latest"
 
 
-def dedupe_gitmodules(api):
-    seen = {}
-    deduped_something = False
-    submodule_configs = (
-        api.git.config(
-            "--name-only",
-            "--null",
-            "--file",
-            ".gitmodules",
-            "--get-regexp",
-            "submodule.*path",
-            step_name="get submodule configs",
-            stdout=api.raw_io.output_text(),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                "\x00".join(
-                    [
-                        "submodule.a.path",
-                        "submodule.b.path",
-                        "submodule.c.path",
-                        "submodule.a.path",
-                    ]
-                )
-            ),
-        )
-        .stdout.rstrip("\x00")
-        .split("\x00")
-    )
-    for submodule_config in submodule_configs:
-        if seen.get(submodule_config, False):
-            deduped_something = True
-            # We can't just remove the submodule config because the remove-section
-            # command removes _all_ copies of the section. Therefore, we need to
-            # store one copy of the variables here, delete all copies, then add a
-            # single copy.
-            submodule_section_name = submodule_config[: -len(".path")]
-
-            # Retrieve the existing configuration values.
-            raw_section_values = (
-                api.git.config(
-                    "--null",
-                    "--file",
-                    ".gitmodules",
-                    "--get-regexp",
-                    f"{submodule_section_name}.*",
-                    step_name=f"get section config for {submodule_section_name}",
-                    stdout=api.raw_io.output_text(),
-                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                        "\x00".join(
-                            [
-                                "submodule.a.path path",
-                                "submodule.a.url url",
-                                "submodule.a.name name",
-                                "submodule.a.ignore all",
-                            ]
-                        )
-                    ),
-                )
-                .stdout.rstrip("\x00")
-                .split("\x00")
-            )
-            section_vars = {}
-            for section_val in raw_section_values:
-                vals = section_val.split()
-                section_vars[vals[0]] = vals[1]
-
-            # Remove all copies of the section from the file.
-            api.git.config(
-                "--file",
-                ".gitmodules",
-                "--remove-section",
-                submodule_section_name,
-                step_name=f"remove section {submodule_section_name}",
-            )
-
-            # Add a single copy of the variables back.
-            for k, v in section_vars.items():
-                api.git.config(
-                    "--file",
-                    ".gitmodules",
-                    "--add",
-                    k,
-                    v,
-                    step_name=f"adding variable {k} {v}",
-                )
-        seen[submodule_config] = True
-
-    return deduped_something
-
-
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
@@ -248,6 +159,95 @@ def RunSteps(api, props):
                     "HEAD:main",
                     options=["nokeycheck", "skip-validation"],
                 )
+
+
+def dedupe_gitmodules(api):
+    seen = {}
+    deduped_something = False
+    submodule_configs = (
+        api.git.config(
+            "--name-only",
+            "--null",
+            "--file",
+            ".gitmodules",
+            "--get-regexp",
+            "submodule.*path",
+            step_name="get submodule configs",
+            stdout=api.raw_io.output_text(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                "\x00".join(
+                    [
+                        "submodule.a.path",
+                        "submodule.b.path",
+                        "submodule.c.path",
+                        "submodule.a.path",
+                    ]
+                )
+            ),
+        )
+        .stdout.rstrip("\x00")
+        .split("\x00")
+    )
+    for submodule_config in submodule_configs:
+        if seen.get(submodule_config, False):
+            deduped_something = True
+            # We can't just remove the submodule config because the remove-section
+            # command removes _all_ copies of the section. Therefore, we need to
+            # store one copy of the variables here, delete all copies, then add a
+            # single copy.
+            submodule_section_name = submodule_config[: -len(".path")]
+
+            # Retrieve the existing configuration values.
+            raw_section_values = (
+                api.git.config(
+                    "--null",
+                    "--file",
+                    ".gitmodules",
+                    "--get-regexp",
+                    f"{submodule_section_name}.*",
+                    step_name=f"get section config for {submodule_section_name}",
+                    stdout=api.raw_io.output_text(),
+                    step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                        "\x00".join(
+                            [
+                                "submodule.a.path path",
+                                "submodule.a.url url",
+                                "submodule.a.name name",
+                                "submodule.a.ignore all",
+                            ]
+                        )
+                    ),
+                )
+                .stdout.rstrip("\x00")
+                .split("\x00")
+            )
+            section_vars = {}
+            for section_val in raw_section_values:
+                vals = section_val.split()
+                section_vars[vals[0]] = vals[1]
+
+            # Remove all copies of the section from the file.
+            api.git.config(
+                "--file",
+                ".gitmodules",
+                "--remove-section",
+                submodule_section_name,
+                step_name=f"remove section {submodule_section_name}",
+            )
+
+            # Add a single copy of the variables back.
+            for k, v in section_vars.items():
+                api.git.config(
+                    "--file",
+                    ".gitmodules",
+                    "--add",
+                    k,
+                    v,
+                    step_name=f"adding variable {k} {v}",
+                )
+        seen[submodule_config] = True
+
+    return deduped_something
 
 
 def GenTests(api):

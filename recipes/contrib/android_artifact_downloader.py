@@ -25,6 +25,70 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+def RunSteps(api, props):
+    """Checks latest available build from the target branch containing all
+    targets, then build and upload cipd packages if they don't already exist
+    for that build id.
+    """
+
+    # The android_downloader tool doesn't expect all of the artifact metadata,
+    # so this formats them into a dict<string><array<string>> for consumption.
+    ad_artifacts = defaultdict(list)
+    for artifact_spec in props.artifact_specs:
+        ad_artifacts[artifact_spec.target] += [artifact_spec.file_path]
+
+    # Check the latest Android BuildID (bid) from go/ab that contains all
+    # targets.
+    bid = find_bid(api, ad_artifacts, props.branch)
+
+    if not props.dry_run:
+        # Search CIPD packages to see if we've built for this bid already.
+        found_build = check_if_build_exists(api, bid, props.cipd_pkg_paths)
+        if found_build:
+            return RawResult(
+                status=common.SUCCESS,
+                summary_markdown=f"found builds for bid:{bid}, exiting early.",
+            )
+
+    # Download all artifacts from the build.
+    download_root = api.path["cleanup"].join(bid)
+    api.file.ensure_directory("ensure download dir", download_root)
+
+    api.android_downloader.download(
+        step_name=f"download artifacts from branch: {props.branch} bid: {bid}",
+        artifacts=ad_artifacts,
+        branch=props.branch,
+        android_build_id=bid,
+        output_root=download_root,
+    )
+
+    # Apply transformations to downloaded artifacts to shape them for upload
+    # to CIPD.
+    pkg_to_path = {}
+    for cipd_path in props.cipd_pkg_paths:
+        pkg_root = api.path["cleanup"].join(cipd_path.replace("/", "_"))
+        api.file.ensure_directory(f"ensure CIPD dir {pkg_root}", pkg_root)
+        pkg_to_path[cipd_path] = pkg_root
+
+    apply_transformations(api, props.artifact_specs, bid, download_root, pkg_to_path)
+
+    for pkg, path in pkg_to_path.items():
+        api.file.listdir(
+            f"list files to be uploaded for {pkg}",
+            path,
+            test_data=["foo", "bin/bar", "baz.zip"],
+        )
+
+    # Upload packages to CIPD.
+    if not props.dry_run:
+        upload_packages(api, bid, pkg_to_path)
+
+    return RawResult(
+        status=common.SUCCESS,
+        summary_markdown=f"successfully uploaded packages to cipd: {props.cipd_pkg_paths}.",
+    )
+
+
 def find_bid(api, artifacts, branch):
     with api.step.nest("find latest build containing all artifacts"):
         step = api.android_downloader.get_latest_build_id(
@@ -130,70 +194,6 @@ def upload_packages(api, bid, pkg_to_path):
                 install_mode="copy",
                 search_tag={"bid": f"{bid}"},
             )
-
-
-def RunSteps(api, props):
-    """Checks latest available build from the target branch containing all
-    targets, then build and upload cipd packages if they don't already exist
-    for that build id.
-    """
-
-    # The android_downloader tool doesn't expect all of the artifact metadata,
-    # so this formats them into a dict<string><array<string>> for consumption.
-    ad_artifacts = defaultdict(list)
-    for artifact_spec in props.artifact_specs:
-        ad_artifacts[artifact_spec.target] += [artifact_spec.file_path]
-
-    # Check the latest Android BuildID (bid) from go/ab that contains all
-    # targets.
-    bid = find_bid(api, ad_artifacts, props.branch)
-
-    if not props.dry_run:
-        # Search CIPD packages to see if we've built for this bid already.
-        found_build = check_if_build_exists(api, bid, props.cipd_pkg_paths)
-        if found_build:
-            return RawResult(
-                status=common.SUCCESS,
-                summary_markdown=f"found builds for bid:{bid}, exiting early.",
-            )
-
-    # Download all artifacts from the build.
-    download_root = api.path["cleanup"].join(bid)
-    api.file.ensure_directory("ensure download dir", download_root)
-
-    api.android_downloader.download(
-        step_name=f"download artifacts from branch: {props.branch} bid: {bid}",
-        artifacts=ad_artifacts,
-        branch=props.branch,
-        android_build_id=bid,
-        output_root=download_root,
-    )
-
-    # Apply transformations to downloaded artifacts to shape them for upload
-    # to CIPD.
-    pkg_to_path = {}
-    for cipd_path in props.cipd_pkg_paths:
-        pkg_root = api.path["cleanup"].join(cipd_path.replace("/", "_"))
-        api.file.ensure_directory(f"ensure CIPD dir {pkg_root}", pkg_root)
-        pkg_to_path[cipd_path] = pkg_root
-
-    apply_transformations(api, props.artifact_specs, bid, download_root, pkg_to_path)
-
-    for pkg, path in pkg_to_path.items():
-        api.file.listdir(
-            f"list files to be uploaded for {pkg}",
-            path,
-            test_data=["foo", "bin/bar", "baz.zip"],
-        )
-
-    # Upload packages to CIPD.
-    if not props.dry_run:
-        upload_packages(api, bid, pkg_to_path)
-
-    return RawResult(
-        status=common.SUCCESS,
-        summary_markdown=f"successfully uploaded packages to cipd: {props.cipd_pkg_paths}.",
-    )
 
 
 def GenTests(api):

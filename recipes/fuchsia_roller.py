@@ -67,6 +67,118 @@ FILTER_TAGS = [
 ]
 
 
+# This recipe has two 'modes' of operation: production and dry-run. Which mode
+# of execution should be used is dictated by the 'dry_run' property.
+#
+# The purpose of dry-run mode is to test the auto-roller end-to-end. This is
+# useful because now we can have an auto-roller in staging, and we can block
+# updates behind 'dry_run' as a sort of feature gate. It is passed to
+# api.auto_roller.attempt_roll() which handles committing changes.
+def RunSteps(api, props):
+    with api.context(infra_steps=True):
+        if props.roll_options.roller_owners:
+            api.step.empty(
+                "owners", step_text=", ".join(props.roll_options.roller_owners)
+            )
+
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+        project=props.project,
+        # Ignore the build input; we should always check out the manifest
+        # repository at HEAD before updating the manifest to reduce the
+        # likelihood of merge conflicts.
+        build_input=build_pb2.Build.Input(),
+        fetch_packages=False,
+        use_lock_file=True,
+    )
+    project_path = checkout.project_path(props.project)
+
+    with api.context(cwd=project_path):
+        with api.step.nest("edit manifest"):
+            # Read the remote URL of the repo we're rolling from.
+            origin_manifest_element = api.jiri.read_manifest_element(
+                manifest=props.import_in,
+                element_type="project",
+                element_name=props.import_from,
+            )
+
+            roll_from_repo = origin_manifest_element.get("remote")
+            if not roll_from_repo:
+                raise api.step.StepFailure("manifest element missing 'remote' field")
+
+            roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+
+            old_rev = origin_manifest_element["revision"]
+            new_rev = resolve_new_revision(api, roll_from_repo, props.default_ref)
+            assert new_rev, "failed to resolve commit to roll"
+
+            if old_rev == new_rev:
+                api.step.empty("nothing to roll", step_text="manifest up-to-date")
+                return api.auto_roller.nothing_to_roll()
+
+            log = api.gitiles.log(
+                roll_from_repo, f"{old_rev}..{new_rev}", step_name="log"
+            )
+            if not log:
+                api.step.empty(
+                    "detected backwards roll",
+                    step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
+                    status=api.step.INFRA_FAILURE,
+                )
+
+            api.jiri.edit_manifest(
+                props.import_in, projects=[(props.import_from, new_rev)]
+            )
+
+        origin_url = origin_manifest_element.get("gerrithost")
+        origin_host = None
+        if origin_url:
+            origin_host = urlparse(origin_url).netloc
+            assert (
+                origin_host
+            ), f"gerrithost returned by jiri is not a valid URL: {origin_url!r}"
+
+        commit_message = write_commit_message(
+            api,
+            log=log,
+            roll_from_repo=roll_from_repo,
+            import_from=props.import_from,
+            old_rev=old_rev,
+            new_rev=new_rev,
+            origin_host=origin_host,
+            commit_divider=props.commit_divider,
+            send_comment=props.send_comment,
+        )
+
+        # If we're rolling a single commit, override the author with the original
+        # change's author, except prepend fuchsia.infra.roller. onto the email
+        # domain, so we don't truly attribute the change to the author.
+        author_override = None
+        if len(log) == 1:
+            author_override = log[0]["author"]
+            try:
+                username, domain = author_override["email"].split("@")
+            except ValueError:
+                # Don't override the author if the committer email is invalid.
+                # The commit email is user-configured and not guaranteed to be
+                # well-formed.
+                author_override = None
+            else:
+                author_override["email"] = f"{username}@fuchsia.infra.roller.{domain}"
+
+        # Land the changes.
+        change = api.auto_roller.attempt_roll(
+            props.roll_options,
+            repo_dir=project_path,
+            commit_message=commit_message,
+            author_override=author_override,
+            raise_on_failure=False,
+        )
+
+        return api.auto_roller.raw_result(change)
+
+
 def write_commit_message(
     api,
     log,
@@ -178,118 +290,6 @@ def sanitize_lines(lines):
             continue
         sanitized_lines.append(line)
     return sanitized_lines
-
-
-# This recipe has two 'modes' of operation: production and dry-run. Which mode
-# of execution should be used is dictated by the 'dry_run' property.
-#
-# The purpose of dry-run mode is to test the auto-roller end-to-end. This is
-# useful because now we can have an auto-roller in staging, and we can block
-# updates behind 'dry_run' as a sort of feature gate. It is passed to
-# api.auto_roller.attempt_roll() which handles committing changes.
-def RunSteps(api, props):
-    with api.context(infra_steps=True):
-        if props.roll_options.roller_owners:
-            api.step.empty(
-                "owners", step_text=", ".join(props.roll_options.roller_owners)
-            )
-
-    checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest,
-        remote=props.remote,
-        project=props.project,
-        # Ignore the build input; we should always check out the manifest
-        # repository at HEAD before updating the manifest to reduce the
-        # likelihood of merge conflicts.
-        build_input=build_pb2.Build.Input(),
-        fetch_packages=False,
-        use_lock_file=True,
-    )
-    project_path = checkout.project_path(props.project)
-
-    with api.context(cwd=project_path):
-        with api.step.nest("edit manifest"):
-            # Read the remote URL of the repo we're rolling from.
-            origin_manifest_element = api.jiri.read_manifest_element(
-                manifest=props.import_in,
-                element_type="project",
-                element_name=props.import_from,
-            )
-
-            roll_from_repo = origin_manifest_element.get("remote")
-            if not roll_from_repo:
-                raise api.step.StepFailure("manifest element missing 'remote' field")
-
-            roll_from_repo = api.sso.sso_to_https(roll_from_repo)
-
-            old_rev = origin_manifest_element["revision"]
-            new_rev = resolve_new_revision(api, roll_from_repo, props.default_ref)
-            assert new_rev, "failed to resolve commit to roll"
-
-            if old_rev == new_rev:
-                api.step.empty("nothing to roll", step_text="manifest up-to-date")
-                return api.auto_roller.nothing_to_roll()
-
-            log = api.gitiles.log(
-                roll_from_repo, f"{old_rev}..{new_rev}", step_name="log"
-            )
-            if not log:
-                api.step.empty(
-                    "detected backwards roll",
-                    step_text=f"expected {old_rev[:7]} to precede {new_rev[:7]} in git history",
-                    status=api.step.INFRA_FAILURE,
-                )
-
-            api.jiri.edit_manifest(
-                props.import_in, projects=[(props.import_from, new_rev)]
-            )
-
-        origin_url = origin_manifest_element.get("gerrithost")
-        origin_host = None
-        if origin_url:
-            origin_host = urlparse(origin_url).netloc
-            assert (
-                origin_host
-            ), f"gerrithost returned by jiri is not a valid URL: {origin_url!r}"
-
-        commit_message = write_commit_message(
-            api,
-            log=log,
-            roll_from_repo=roll_from_repo,
-            import_from=props.import_from,
-            old_rev=old_rev,
-            new_rev=new_rev,
-            origin_host=origin_host,
-            commit_divider=props.commit_divider,
-            send_comment=props.send_comment,
-        )
-
-        # If we're rolling a single commit, override the author with the original
-        # change's author, except prepend fuchsia.infra.roller. onto the email
-        # domain, so we don't truly attribute the change to the author.
-        author_override = None
-        if len(log) == 1:
-            author_override = log[0]["author"]
-            try:
-                username, domain = author_override["email"].split("@")
-            except ValueError:
-                # Don't override the author if the committer email is invalid.
-                # The commit email is user-configured and not guaranteed to be
-                # well-formed.
-                author_override = None
-            else:
-                author_override["email"] = f"{username}@fuchsia.infra.roller.{domain}"
-
-        # Land the changes.
-        change = api.auto_roller.attempt_roll(
-            props.roll_options,
-            repo_dir=project_path,
-            commit_message=commit_message,
-            author_override=author_override,
-            raise_on_failure=False,
-        )
-
-        return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

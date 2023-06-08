@@ -29,97 +29,6 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
-def manifest_up_to_date(api, manifest, packages, candidate_versions):
-    """Determines whether every package in the manifest is pinned to one of
-    the candidate versions.
-
-    Args:
-        manifest (str): The path to the jiri manifest where the packages are
-            pinned.
-        packages (seq of str): The names of the packages to check.
-        candidate_versions (set of str): Each package must be pinned to one
-            of these versions for it to be considered up-to-date. If any
-            package is pinned to a version that's *not* in this set, the
-            function will return False.
-    """
-    for package in packages:
-        element = api.jiri.read_manifest_element(
-            manifest,
-            name=f"current version of {package}",
-            element_type="package",
-            element_name=package,
-            step_test_data=lambda: api.json.test_api.output_stream(
-                {"version": "version:0"}
-            ),
-        )
-        current_version = element["version"]
-        api.step.active_result.presentation.step_text = current_version
-        if current_version not in candidate_versions:
-            return False
-    return True
-
-
-def check_packages_not_stale(api, manifest, packages, max_stale_days):
-    if max_stale_days <= 0:
-        return True
-    for package in packages:
-        element = api.jiri.read_manifest_element(
-            manifest,
-            name=f"current version of {package}",
-            element_type="package",
-            element_name=package,
-            step_test_data=lambda: api.json.test_api.output_stream(
-                {"version": "version:0"}
-            ),
-        )
-        pkg_desc = api.cipd.describe(package, element["version"])
-        if api.time.time() - pkg_desc.registered_ts > max_stale_days * 24 * 60 * 60:
-            return False
-    return True
-
-
-def get_platform_specific_packages(api, manifest, package):
-    """Resolve the platform-specific versions of a package name.
-
-    Uses jiri to determine the platform-specific versions that are included
-    in the manifest.
-
-    For example:
-        - If the package doesn't have platform-specific versions:
-
-            "pkgA" -> ["pkgA"]
-
-        - If the manifest specifies that the package is supported on
-          mac-amd64 and linux-amd64:
-
-            "pkgA/${platform}" -> ["pkgA/mac-amd64", "pkgA/linux-amd64"]
-    """
-    # If the package name does contain any CIPD platform variables then no
-    # variable expansion is necessary.
-    if "${" not in package:
-        return [package]
-    package_def = api.jiri.read_manifest_element(manifest, "package", package)
-    platforms = [
-        p.strip() for p in package_def.get("platforms", "").split(",") if p.strip()
-    ]
-
-    # Jiri has default platforms that it uses for any platform-dependent
-    # package whose manifest element doesn't specify a `packages` field. So
-    # Jiri should always return a non-empty list of platforms as long as the
-    # package name contains a platform variable. This is just a safety check to
-    # ensure we exit early with a clear error message if that assumption is
-    # violated.
-    assert platforms, (
-        "package %s is platform-dependent but its jiri manifest doesn't specify any "
-        "platforms"
-    ) % package
-
-    return api.cipd_util.expand_packages_by_platforms(
-        packages=[package],
-        platforms=platforms,
-    )
-
-
 def RunSteps(api, props):
     props.debug_symbol_attribute = props.debug_symbol_attribute or "debug-symbols"
     props.tag = props.tag or "version"
@@ -273,6 +182,97 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(
         change,
         success_text=(None if props.roll_options.dry_run else f"Rolled to {version}"),
+    )
+
+
+def manifest_up_to_date(api, manifest, packages, candidate_versions):
+    """Determines whether every package in the manifest is pinned to one of
+    the candidate versions.
+
+    Args:
+        manifest (str): The path to the jiri manifest where the packages are
+            pinned.
+        packages (seq of str): The names of the packages to check.
+        candidate_versions (set of str): Each package must be pinned to one
+            of these versions for it to be considered up-to-date. If any
+            package is pinned to a version that's *not* in this set, the
+            function will return False.
+    """
+    for package in packages:
+        element = api.jiri.read_manifest_element(
+            manifest,
+            name=f"current version of {package}",
+            element_type="package",
+            element_name=package,
+            step_test_data=lambda: api.json.test_api.output_stream(
+                {"version": "version:0"}
+            ),
+        )
+        current_version = element["version"]
+        api.step.active_result.presentation.step_text = current_version
+        if current_version not in candidate_versions:
+            return False
+    return True
+
+
+def check_packages_not_stale(api, manifest, packages, max_stale_days):
+    if max_stale_days <= 0:
+        return True
+    for package in packages:
+        element = api.jiri.read_manifest_element(
+            manifest,
+            name=f"current version of {package}",
+            element_type="package",
+            element_name=package,
+            step_test_data=lambda: api.json.test_api.output_stream(
+                {"version": "version:0"}
+            ),
+        )
+        pkg_desc = api.cipd.describe(package, element["version"])
+        if api.time.time() - pkg_desc.registered_ts > max_stale_days * 24 * 60 * 60:
+            return False
+    return True
+
+
+def get_platform_specific_packages(api, manifest, package):
+    """Resolve the platform-specific versions of a package name.
+
+    Uses jiri to determine the platform-specific versions that are included
+    in the manifest.
+
+    For example:
+        - If the package doesn't have platform-specific versions:
+
+            "pkgA" -> ["pkgA"]
+
+        - If the manifest specifies that the package is supported on
+          mac-amd64 and linux-amd64:
+
+            "pkgA/${platform}" -> ["pkgA/mac-amd64", "pkgA/linux-amd64"]
+    """
+    # If the package name does contain any CIPD platform variables then no
+    # variable expansion is necessary.
+    if "${" not in package:
+        return [package]
+    package_def = api.jiri.read_manifest_element(manifest, "package", package)
+    platforms = [
+        p.strip() for p in package_def.get("platforms", "").split(",") if p.strip()
+    ]
+
+    # Jiri has default platforms that it uses for any platform-dependent
+    # package whose manifest element doesn't specify a `packages` field. So
+    # Jiri should always return a non-empty list of platforms as long as the
+    # package name contains a platform variable. This is just a safety check to
+    # ensure we exit early with a clear error message if that assumption is
+    # violated.
+    assert platforms, (
+        "package %s is platform-dependent but its jiri manifest doesn't specify any "
+        "platforms"
+    ) % package
+
+    return api.cipd_util.expand_packages_by_platforms(
+        packages=[package],
+        platforms=platforms,
     )
 
 

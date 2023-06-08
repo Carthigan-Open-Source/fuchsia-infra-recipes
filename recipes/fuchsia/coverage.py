@@ -82,6 +82,240 @@ CLANG_TYPE = "clang"
 RUST_TYPE = "rust"
 
 
+def RunSteps(api, props):
+    # Collect non-fatal errors here to return at the end.
+    errors = []
+
+    if not props.child_build_ids:
+        with api.step.nest("get builders to launch") as pres:
+            # For CTF coverage, we don't care about the changed files and always
+            # want to launch the coverage builders.
+            launch_all = props.collect_absolute or is_ctf_coverage(api)
+            builder_names = builders_by_filetype(
+                api, props.coverage_builders, launch_all
+            )
+            if not builder_names:
+                pres.step_text = "no builders collect coverage for the changed files"
+                return
+
+    # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
+    malformed_tests_allowlist = []
+
+    build_ids = list(props.child_build_ids)
+    if not props.child_build_ids:
+        build_ids = get_builds(
+            api,
+            builder_names,
+            affected_tests_only=props.affected_tests_only,
+            collect_absolute=props.collect_absolute,
+        )
+    assert build_ids, "failed to get builds"
+
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest, remote=props.remote
+    )
+
+    # Need to run api.build.gen() to generate the tool_paths.json to access the
+    # llvm tools and to generate the profile source list for ctf coverage.
+    gn_results = api.build.gen(
+        checkout=checkout,
+        fint_params_path=props.fint_params_path,
+    )
+
+    instrumentation_files = [] if props.collect_absolute else checkout.changed_files()
+    if is_ctf_coverage(api):
+        profile_source_list = api.file.read_json(
+            "read profile source list",
+            gn_results.build_dir.join(SDK_SOURCE_LIST),
+            test_data=["file1", "file2"],
+        )
+        # The file paths are relative to the checkout root, but they should
+        # either be absolute paths or relative to the build directory, so we
+        # append the paths to the checkout root to make them absolute.
+        instrumentation_files = [checkout.root_dir.join(f) for f in profile_source_list]
+
+    launched_by_led = api.led.launched_by_led
+    if props.child_build_ids:
+        # Try to determine whether the build_ids are buildbucket build ids or
+        # led swarming task ids. Buildbucket build ids are only composed of
+        # digits, but swarming task ids can contain letters as well. This will
+        # not work in the case that the build_ids happen to all be swarming task
+        # ids with only digits, but it should be good enough in most cases.
+        launched_by_led = any(
+            not build_id.isdigit() for build_id in props.child_build_ids
+        )
+    builds = collect_builds(api, build_ids, launched_by_led)
+    # Get orchestration_inputs from any build. The artifacts used from here
+    # are host tools that should be the same across all builders.
+    orchestration_inputs = None
+    # Collect ctf_fidl_mangled_to_api_mapping.json for CTF coverage.
+    fidl_api_mapping_list = None
+    # Collect test_coverage_report.plasa.json for CTF coverage.
+    plasa_list = None
+    exception_type = api.step.InfraFailure
+    testing_skipped = True
+    failed_builds_summaries = []
+    build_ids_to_labels = {}
+    for build in builds:
+        skipped_because_unaffected = get_output_property(
+            build, "skipped_because_unaffected"
+        )
+        affected_tests_no_work = get_output_property(build, "affected_tests_no_work")
+        if (
+            skipped_because_unaffected
+            or affected_tests_no_work
+            and not api.recipe_testing.enabled
+        ):
+            continue
+        testing_skipped = False
+        orchestration_inputs_hash = get_output_property(
+            build, api.build.test_orchestration_inputs_property_name(False)
+        )
+        if not orchestration_inputs_hash:
+            # Only return an InfraFailure if all failures are infra failures.
+            # Otherwise, return a StepFailure.
+            if build.status == common_pb2.FAILURE:
+                exception_type = api.step.StepFailure
+            failed_builds_summaries.append(build.summary_markdown)
+            continue
+        if not orchestration_inputs:
+            orchestration_inputs = api.build.download_test_orchestration_inputs(
+                orchestration_inputs_hash
+            )
+        # Collect generated sources from all builds.
+        if api.path.exists(orchestration_inputs.generated_sources_root):
+            api.python3(
+                "copy generated sources to checkout",
+                [
+                    api.resource("copy_sources.py"),
+                    "--source_dir",
+                    orchestration_inputs.generated_sources_root,
+                    "--dest_dir",
+                    checkout.root_dir,
+                ],
+            )
+        # Collect build-ids.json for all builds.
+        build_ids_file = api.path.mkstemp()
+        api.artifacts.gcs_bucket = get_output_property(build, "artifact_gcs_bucket")
+        api.artifacts.namespace = build.id
+        if launched_by_led and "$recipe_engine/led" in build.input.properties:
+            api.artifacts.namespace = build.input.properties["$recipe_engine/led"][
+                "led_run_id"
+            ]
+        api.artifacts.download(
+            "get build-ids.json",
+            "build-ids.json",
+            build_ids_file,
+        )
+        build_ids_json = api.file.read_json(
+            "read build-ids.json",
+            build_ids_file,
+            test_data={
+                "malformed_id": "//src/sys/appmgr/integration_tests/logs:log_tests_bin",
+                "valid_id": "//expected/valid/test",
+            },
+        )
+        build_ids_to_labels.update(build_ids_json)
+
+        # Collect FIDL mapping and PlaSA definition for CTF coverage.
+        if is_ctf_coverage(api):
+            if fidl_api_mapping_list is None:
+                fidl_api_mapping_list = download_artifact(
+                    api, FIDL_API_MAPPING_LIST, build.id, errors
+                )
+            if plasa_list is None:
+                plasa_list = download_artifact(api, PLASA_LIST, build.id, errors)
+
+    if testing_skipped:
+        return
+
+    if not orchestration_inputs:
+        raise exception_type(
+            "\n".join(failed_builds_summaries)
+            if failed_builds_summaries
+            else "no orchestration inputs found"
+        )
+
+    # Configure context of uploaded artifacts to get debug_symbol url.
+    api.artifacts.gcs_bucket = props.artifact_gcs_bucket
+    summary_files = {CLANG_TYPE: [], RUST_TYPE: []}
+    covargs_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("covargs_inputs"))
+    for build in builds:
+        builder = build.builder.builder
+        version_type = CLANG_TYPE
+        if ".rs" in props.coverage_builders[builder]:
+            version_type = RUST_TYPE
+        task_ids = get_output_property(build, TASK_IDS_PROPERTY)
+        if not task_ids:
+            continue
+        # All tasks should have been completed, so there's no need to have a timeout.
+        results = api.swarming.collect(
+            "collect",
+            list(task_ids),
+            output_dir=api.path.mkdtemp("swarming"),
+        )
+        for result in results:
+            if not result.success:
+                continue
+            with api.step.nest(f"process result for {result.name}"):
+                results_dir = api.testing.extract_test_results(
+                    step_name="extract",
+                    task_result=result,
+                )
+                summary_files[version_type].append(
+                    results_dir.join(api.testing.TEST_SUMMARY_JSON)
+                )
+                covargs_inputs_tree.register_link(
+                    target=results_dir,
+                    linkname=covargs_inputs_tree.root.join(
+                        f"{build.builder.builder}-{result.name}"
+                    ),
+                )
+
+    if not summary_files[CLANG_TYPE] and not summary_files[RUST_TYPE]:
+        raise api.step.StepFailure("no summary files could be retrieved")
+
+    # The covargs tool must be run from the build dir since it deals with
+    # relative filepaths to the build dir. The build dir is expected to be
+    # "checkout_root/out/not-default" as set in api.build.gen().
+    build_dir = "out/not-default"
+    abs_build_dir = checkout.root_dir.join(build_dir)
+    api.file.ensure_directory("ensure build directory", abs_build_dir)
+    with api.context(cwd=abs_build_dir):
+        try:
+            process_coverage(
+                api=api,
+                checkout_root=checkout.root_dir,
+                covargs_path=orchestration_inputs.covargs,
+                summary_files=summary_files,
+                debug_symbol_url=api.artifacts.debug_symbol_url(),
+                llvm_profdata={
+                    CLANG_TYPE: gn_results.tool("llvm-profdata"),
+                    RUST_TYPE: gn_results.tool("llvm-profdata-rust"),
+                },
+                llvm_cov=gn_results.tool("llvm-cov"),
+                gcs_bucket=props.artifact_gcs_bucket,
+                build_dir=build_dir,
+                absolute_coverage_args=props.absolute_coverage_args,
+                covargs_inputs_tree=covargs_inputs_tree,
+                instrumentation_files=instrumentation_files,
+                build_ids_to_labels=build_ids_to_labels,
+                malformed_tests_allowlist=malformed_tests_allowlist,
+                fidl_api_mapping_list=fidl_api_mapping_list,
+                plasa_list=plasa_list,
+                use_authenticated_url=props.use_authenticated_url,
+            )
+        except Exception as e:
+            errors.append(str(e))
+        finally:
+            covargs_inputs_tree.create_links("create tree of covargs inputs")
+            api.cas_util.upload(
+                covargs_inputs_tree.root, step_name="upload covargs inputs"
+            )
+    if errors:
+        raise api.step.StepFailure("\n".join(errors))
+
+
 def get_output_property(build, property_name):
     property_value = None
     if property_name in build.output.properties:
@@ -529,240 +763,6 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
         for builder, filetypes in builders_to_filetypes.items()
         if changed_filetypes & set(filetypes)
     ]
-
-
-def RunSteps(api, props):
-    # Collect non-fatal errors here to return at the end.
-    errors = []
-
-    if not props.child_build_ids:
-        with api.step.nest("get builders to launch") as pres:
-            # For CTF coverage, we don't care about the changed files and always
-            # want to launch the coverage builders.
-            launch_all = props.collect_absolute or is_ctf_coverage(api)
-            builder_names = builders_by_filetype(
-                api, props.coverage_builders, launch_all
-            )
-            if not builder_names:
-                pres.step_text = "no builders collect coverage for the changed files"
-                return
-
-    # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
-    malformed_tests_allowlist = []
-
-    build_ids = list(props.child_build_ids)
-    if not props.child_build_ids:
-        build_ids = get_builds(
-            api,
-            builder_names,
-            affected_tests_only=props.affected_tests_only,
-            collect_absolute=props.collect_absolute,
-        )
-    assert build_ids, "failed to get builds"
-
-    checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest, remote=props.remote
-    )
-
-    # Need to run api.build.gen() to generate the tool_paths.json to access the
-    # llvm tools and to generate the profile source list for ctf coverage.
-    gn_results = api.build.gen(
-        checkout=checkout,
-        fint_params_path=props.fint_params_path,
-    )
-
-    instrumentation_files = [] if props.collect_absolute else checkout.changed_files()
-    if is_ctf_coverage(api):
-        profile_source_list = api.file.read_json(
-            "read profile source list",
-            gn_results.build_dir.join(SDK_SOURCE_LIST),
-            test_data=["file1", "file2"],
-        )
-        # The file paths are relative to the checkout root, but they should
-        # either be absolute paths or relative to the build directory, so we
-        # append the paths to the checkout root to make them absolute.
-        instrumentation_files = [checkout.root_dir.join(f) for f in profile_source_list]
-
-    launched_by_led = api.led.launched_by_led
-    if props.child_build_ids:
-        # Try to determine whether the build_ids are buildbucket build ids or
-        # led swarming task ids. Buildbucket build ids are only composed of
-        # digits, but swarming task ids can contain letters as well. This will
-        # not work in the case that the build_ids happen to all be swarming task
-        # ids with only digits, but it should be good enough in most cases.
-        launched_by_led = any(
-            not build_id.isdigit() for build_id in props.child_build_ids
-        )
-    builds = collect_builds(api, build_ids, launched_by_led)
-    # Get orchestration_inputs from any build. The artifacts used from here
-    # are host tools that should be the same across all builders.
-    orchestration_inputs = None
-    # Collect ctf_fidl_mangled_to_api_mapping.json for CTF coverage.
-    fidl_api_mapping_list = None
-    # Collect test_coverage_report.plasa.json for CTF coverage.
-    plasa_list = None
-    exception_type = api.step.InfraFailure
-    testing_skipped = True
-    failed_builds_summaries = []
-    build_ids_to_labels = {}
-    for build in builds:
-        skipped_because_unaffected = get_output_property(
-            build, "skipped_because_unaffected"
-        )
-        affected_tests_no_work = get_output_property(build, "affected_tests_no_work")
-        if (
-            skipped_because_unaffected
-            or affected_tests_no_work
-            and not api.recipe_testing.enabled
-        ):
-            continue
-        testing_skipped = False
-        orchestration_inputs_hash = get_output_property(
-            build, api.build.test_orchestration_inputs_property_name(False)
-        )
-        if not orchestration_inputs_hash:
-            # Only return an InfraFailure if all failures are infra failures.
-            # Otherwise, return a StepFailure.
-            if build.status == common_pb2.FAILURE:
-                exception_type = api.step.StepFailure
-            failed_builds_summaries.append(build.summary_markdown)
-            continue
-        if not orchestration_inputs:
-            orchestration_inputs = api.build.download_test_orchestration_inputs(
-                orchestration_inputs_hash
-            )
-        # Collect generated sources from all builds.
-        if api.path.exists(orchestration_inputs.generated_sources_root):
-            api.python3(
-                "copy generated sources to checkout",
-                [
-                    api.resource("copy_sources.py"),
-                    "--source_dir",
-                    orchestration_inputs.generated_sources_root,
-                    "--dest_dir",
-                    checkout.root_dir,
-                ],
-            )
-        # Collect build-ids.json for all builds.
-        build_ids_file = api.path.mkstemp()
-        api.artifacts.gcs_bucket = get_output_property(build, "artifact_gcs_bucket")
-        api.artifacts.namespace = build.id
-        if launched_by_led and "$recipe_engine/led" in build.input.properties:
-            api.artifacts.namespace = build.input.properties["$recipe_engine/led"][
-                "led_run_id"
-            ]
-        api.artifacts.download(
-            "get build-ids.json",
-            "build-ids.json",
-            build_ids_file,
-        )
-        build_ids_json = api.file.read_json(
-            "read build-ids.json",
-            build_ids_file,
-            test_data={
-                "malformed_id": "//src/sys/appmgr/integration_tests/logs:log_tests_bin",
-                "valid_id": "//expected/valid/test",
-            },
-        )
-        build_ids_to_labels.update(build_ids_json)
-
-        # Collect FIDL mapping and PlaSA definition for CTF coverage.
-        if is_ctf_coverage(api):
-            if fidl_api_mapping_list is None:
-                fidl_api_mapping_list = download_artifact(
-                    api, FIDL_API_MAPPING_LIST, build.id, errors
-                )
-            if plasa_list is None:
-                plasa_list = download_artifact(api, PLASA_LIST, build.id, errors)
-
-    if testing_skipped:
-        return
-
-    if not orchestration_inputs:
-        raise exception_type(
-            "\n".join(failed_builds_summaries)
-            if failed_builds_summaries
-            else "no orchestration inputs found"
-        )
-
-    # Configure context of uploaded artifacts to get debug_symbol url.
-    api.artifacts.gcs_bucket = props.artifact_gcs_bucket
-    summary_files = {CLANG_TYPE: [], RUST_TYPE: []}
-    covargs_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("covargs_inputs"))
-    for build in builds:
-        builder = build.builder.builder
-        version_type = CLANG_TYPE
-        if ".rs" in props.coverage_builders[builder]:
-            version_type = RUST_TYPE
-        task_ids = get_output_property(build, TASK_IDS_PROPERTY)
-        if not task_ids:
-            continue
-        # All tasks should have been completed, so there's no need to have a timeout.
-        results = api.swarming.collect(
-            "collect",
-            list(task_ids),
-            output_dir=api.path.mkdtemp("swarming"),
-        )
-        for result in results:
-            if not result.success:
-                continue
-            with api.step.nest(f"process result for {result.name}"):
-                results_dir = api.testing.extract_test_results(
-                    step_name="extract",
-                    task_result=result,
-                )
-                summary_files[version_type].append(
-                    results_dir.join(api.testing.TEST_SUMMARY_JSON)
-                )
-                covargs_inputs_tree.register_link(
-                    target=results_dir,
-                    linkname=covargs_inputs_tree.root.join(
-                        f"{build.builder.builder}-{result.name}"
-                    ),
-                )
-
-    if not summary_files[CLANG_TYPE] and not summary_files[RUST_TYPE]:
-        raise api.step.StepFailure("no summary files could be retrieved")
-
-    # The covargs tool must be run from the build dir since it deals with
-    # relative filepaths to the build dir. The build dir is expected to be
-    # "checkout_root/out/not-default" as set in api.build.gen().
-    build_dir = "out/not-default"
-    abs_build_dir = checkout.root_dir.join(build_dir)
-    api.file.ensure_directory("ensure build directory", abs_build_dir)
-    with api.context(cwd=abs_build_dir):
-        try:
-            process_coverage(
-                api=api,
-                checkout_root=checkout.root_dir,
-                covargs_path=orchestration_inputs.covargs,
-                summary_files=summary_files,
-                debug_symbol_url=api.artifacts.debug_symbol_url(),
-                llvm_profdata={
-                    CLANG_TYPE: gn_results.tool("llvm-profdata"),
-                    RUST_TYPE: gn_results.tool("llvm-profdata-rust"),
-                },
-                llvm_cov=gn_results.tool("llvm-cov"),
-                gcs_bucket=props.artifact_gcs_bucket,
-                build_dir=build_dir,
-                absolute_coverage_args=props.absolute_coverage_args,
-                covargs_inputs_tree=covargs_inputs_tree,
-                instrumentation_files=instrumentation_files,
-                build_ids_to_labels=build_ids_to_labels,
-                malformed_tests_allowlist=malformed_tests_allowlist,
-                fidl_api_mapping_list=fidl_api_mapping_list,
-                plasa_list=plasa_list,
-                use_authenticated_url=props.use_authenticated_url,
-            )
-        except Exception as e:
-            errors.append(str(e))
-        finally:
-            covargs_inputs_tree.create_links("create tree of covargs inputs")
-            api.cas_util.upload(
-                covargs_inputs_tree.root, step_name="upload covargs inputs"
-            )
-    if errors:
-        raise api.step.StepFailure("\n".join(errors))
 
 
 def GenTests(api):

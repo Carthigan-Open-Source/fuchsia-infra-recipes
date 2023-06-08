@@ -39,10 +39,6 @@ GIT_URL = "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
 
-def relpath(api, path):
-    return str(api.path.relpath(path, api.path["start_dir"]))
-
-
 def RunSteps(api, props):
     host_platform = api.platform_util.host
     target_platform = (
@@ -207,6 +203,10 @@ def RunSteps(api, props):
             repository=GIT_URL,
             metadata=[("version", cmake_version)],
         )
+
+
+def relpath(api, path):
+    return str(api.path.relpath(path, api.path["start_dir"]))
 
 
 def GenTests(api):

@@ -40,57 +40,6 @@ CIPD_DEPENDENCIES = (
 PROPERTIES = InputProperties
 
 
-def build_rustc_demangle(api, src, target):
-    with api.step.nest("build rustc_demangle"), api.context(cwd=src):
-        cargo_args = [
-            "--verbose",
-            f"--target={target}",
-            "--release",
-            "-p=rustc-demangle-capi",
-        ]
-        api.step("cargo build", ["cargo", "build"] + cargo_args)
-
-
-def checkout_breakpad(api, url, ref):
-    revision = api.git.get_remote_branch_head(url, ref)
-
-    depot_tools_path, _ = api.git_checkout(
-        DEPOT_TOOLS_GIT, step_name="checkout breakpad"
-    )
-
-    # Use gclient to fetch the DEPS.
-    tree_root_dir = api.path["start_dir"].join("breakpad")
-
-    api.file.ensure_directory("makedirs breakpad", tree_root_dir)
-
-    with api.context(cwd=tree_root_dir, env_prefixes={"PATH": [depot_tools_path]}):
-        # The gclient root is breakpad/.
-        api.step(
-            "gclient config",
-            ["gclient", "config", "--name=src", "--unmanaged", "-v", url],
-        )
-
-        # This first sync seems redundant, but is necessary on a clean tree,
-        # otherwise the root git repo won't yet have been pulled, so there won't be
-        # anything for git to pin.
-        api.step("gclient sync", ["gclient", "sync"])
-
-        # The code is pulled by gclient sync inside breakpad/src, which is then
-        # pinned to the specified revision.
-        src_dir = tree_root_dir.join("src")
-        with api.context(cwd=src_dir):
-            api.step("pin git", ["git", "checkout", revision])
-
-            # This sync updates the dependencies to those matching |revision| as
-            # specified by DEPS in the root git repo.
-            step = api.step(
-                "gclient sync",
-                ["gclient", "sync", "-v", "--output-json", api.json.output()],
-            )
-            step.presentation.properties["got_revision"] = revision
-        return src_dir, revision
-
-
 def RunSteps(api, props):
     cipd_dir = api.path["start_dir"].join("cipd")
     with api.context(infra_steps=True):
@@ -216,6 +165,57 @@ def RunSteps(api, props):
                 search_tag={"git_revision": breakpad_revision},
                 repository=breakpad_url,
             )
+
+
+def build_rustc_demangle(api, src, target):
+    with api.step.nest("build rustc_demangle"), api.context(cwd=src):
+        cargo_args = [
+            "--verbose",
+            f"--target={target}",
+            "--release",
+            "-p=rustc-demangle-capi",
+        ]
+        api.step("cargo build", ["cargo", "build"] + cargo_args)
+
+
+def checkout_breakpad(api, url, ref):
+    revision = api.git.get_remote_branch_head(url, ref)
+
+    depot_tools_path, _ = api.git_checkout(
+        DEPOT_TOOLS_GIT, step_name="checkout breakpad"
+    )
+
+    # Use gclient to fetch the DEPS.
+    tree_root_dir = api.path["start_dir"].join("breakpad")
+
+    api.file.ensure_directory("makedirs breakpad", tree_root_dir)
+
+    with api.context(cwd=tree_root_dir, env_prefixes={"PATH": [depot_tools_path]}):
+        # The gclient root is breakpad/.
+        api.step(
+            "gclient config",
+            ["gclient", "config", "--name=src", "--unmanaged", "-v", url],
+        )
+
+        # This first sync seems redundant, but is necessary on a clean tree,
+        # otherwise the root git repo won't yet have been pulled, so there won't be
+        # anything for git to pin.
+        api.step("gclient sync", ["gclient", "sync"])
+
+        # The code is pulled by gclient sync inside breakpad/src, which is then
+        # pinned to the specified revision.
+        src_dir = tree_root_dir.join("src")
+        with api.context(cwd=src_dir):
+            api.step("pin git", ["git", "checkout", revision])
+
+            # This sync updates the dependencies to those matching |revision| as
+            # specified by DEPS in the root git repo.
+            step = api.step(
+                "gclient sync",
+                ["gclient", "sync", "-v", "--output-json", api.json.output()],
+            )
+            step.presentation.properties["got_revision"] = revision
+        return src_dir, revision
 
 
 def GenTests(api):

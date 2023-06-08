@@ -33,16 +33,6 @@ GIT_URL = "https://fuchsia.googlesource.com/third_party/yasm"
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
 
-def relpath(api, path):
-    return str(api.path.relpath(path, api.path["start_dir"]))
-
-
-def slashes(api, path):
-    # CMake only accept '/' as path delimiter. This helper function replaces '\'
-    # with '/' on Windows platform.
-    return path.replace("\\", "/") if api.platform.is_win else path
-
-
 def RunSteps(api, props):
     host_platform = api.platform_util.host
     target_platform = (
@@ -138,6 +128,16 @@ def RunSteps(api, props):
             install_dir,
             search_tag={"git_revision": revision},
         )
+
+
+def relpath(api, path):
+    return str(api.path.relpath(path, api.path["start_dir"]))
+
+
+def slashes(api, path):
+    # CMake only accept '/' as path delimiter. This helper function replaces '\'
+    # with '/' on Windows platform.
+    return path.replace("\\", "/") if api.platform.is_win else path
 
 
 def GenTests(api):

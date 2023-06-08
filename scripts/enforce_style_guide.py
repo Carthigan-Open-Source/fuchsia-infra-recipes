@@ -84,14 +84,12 @@ def check_recipe_function_ordering(tree: ast.AST):
                 line=node.lineno,
                 end_line=node.lineno,
                 message=f"{node.name} should be the first function in a recipe",
-                level="warning",
             )
         if node.name == "GenTests" and index != len(function_defs) - 1:
             yield Finding(
                 line=node.lineno,
                 end_line=node.lineno,
                 message=f"{node.name} should be the last function in a recipe",
-                level="warning",
             )
 
 

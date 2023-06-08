@@ -97,32 +97,6 @@ FARMHASH_REPOSITORY = (
 FARMHASH_TAG = "f5996d61e7d7352c06cc0598b7ae98b6e1adc75a"
 
 
-def docker_run(api, pyscript, args=None, env=None, **kwargs):
-    cmd = [
-        "python3",
-        "/ml-compiler-opt/" + pyscript,
-    ]
-    if args:
-        cmd.extend(args)
-    updated_env = {"PYTHONPATH": "/ml-compiler-opt"}
-    if env:
-        updated_env.update(env)
-    api.docker.run(
-        image=REGISTRY_URL + "/" + IMAGE_NAME + ":" + ML_COMPILER_OPT_TAG,
-        cmd_args=cmd,
-        dir_mapping=[
-            (api.path["start_dir"], api.path["start_dir"]),
-            (
-                api.path["start_dir"].join("vocab"),
-                "/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
-            ),
-        ],
-        cwd="/ml-compiler-opt",
-        env=updated_env,
-        **kwargs,
-    )
-
-
 def RunSteps(api, props):
     props.revision = props.revision or api.git.get_remote_branch_head(
         api.sso.sso_to_https(props.remote),
@@ -937,6 +911,32 @@ def RunSteps(api, props):
                         presentation.logs["binary sizes JSON output"] = api.json.dumps(
                             build_result.binary_sizes, indent=2
                         )
+
+
+def docker_run(api, pyscript, args=None, env=None, **kwargs):
+    cmd = [
+        "python3",
+        "/ml-compiler-opt/" + pyscript,
+    ]
+    if args:
+        cmd.extend(args)
+    updated_env = {"PYTHONPATH": "/ml-compiler-opt"}
+    if env:
+        updated_env.update(env)
+    api.docker.run(
+        image=REGISTRY_URL + "/" + IMAGE_NAME + ":" + ML_COMPILER_OPT_TAG,
+        cmd_args=cmd,
+        dir_mapping=[
+            (api.path["start_dir"], api.path["start_dir"]),
+            (
+                api.path["start_dir"].join("vocab"),
+                "/ml-compiler-opt/compiler_opt/rl/inlining/vocab",
+            ),
+        ],
+        cwd="/ml-compiler-opt",
+        env=updated_env,
+        **kwargs,
+    )
 
 
 def GenTests(api):

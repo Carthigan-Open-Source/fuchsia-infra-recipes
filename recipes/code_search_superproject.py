@@ -25,60 +25,6 @@ GENERATE_SCRIPT = "setup.sh"
 LOCAL_BRANCH_NAME = "latest"
 
 
-def reset_submodule_state(api, project_path):
-    """Reset submodule state if .gitmodules file already exists."""
-    if not api.path.exists(project_path.join(".gitmodules")):
-        return
-    with api.step.nest("reset submodule state"):
-        submodule_configs = (
-            api.git.config(
-                "--name-only",
-                "--null",
-                "--file",
-                ".gitmodules",
-                "--get-regexp",
-                "submodule.*path",
-                step_name="get submodule configs",
-                stdout=api.raw_io.output_text(),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "submodule.a.path\x00submodule.b.path"
-                ),
-            )
-            .stdout.rstrip("\x00")
-            .split("\x00")
-        )
-        for submodule_config in submodule_configs:
-            submodule_path = api.git.config(
-                "--null",
-                "--file",
-                ".gitmodules",
-                "--get",
-                submodule_config,
-                step_name="get submodule path",
-                stdout=api.raw_io.output_text(),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                    "path/to/submodule\x00"
-                ),
-            ).stdout.rstrip("\x00")
-            api.git(
-                f"rm {submodule_path}",
-                "rm",
-                "--cached",
-                "--",
-                submodule_path,
-                ok_ret="any",
-            )
-            submodule_section_name = submodule_config[: -len(".path")]
-            api.git.config(
-                "--file",
-                ".gitmodules",
-                "--remove-section",
-                submodule_section_name,
-                step_name=f"remove section {submodule_section_name}",
-            )
-            api.git.add(add_all=True, force=True)
-
-
 def RunSteps(api, props):
     fuchsia_checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
@@ -158,6 +104,60 @@ def RunSteps(api, props):
                     "HEAD:main",
                     options=["nokeycheck", "skip-validation"],
                 )
+
+
+def reset_submodule_state(api, project_path):
+    """Reset submodule state if .gitmodules file already exists."""
+    if not api.path.exists(project_path.join(".gitmodules")):
+        return
+    with api.step.nest("reset submodule state"):
+        submodule_configs = (
+            api.git.config(
+                "--name-only",
+                "--null",
+                "--file",
+                ".gitmodules",
+                "--get-regexp",
+                "submodule.*path",
+                step_name="get submodule configs",
+                stdout=api.raw_io.output_text(),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    "submodule.a.path\x00submodule.b.path"
+                ),
+            )
+            .stdout.rstrip("\x00")
+            .split("\x00")
+        )
+        for submodule_config in submodule_configs:
+            submodule_path = api.git.config(
+                "--null",
+                "--file",
+                ".gitmodules",
+                "--get",
+                submodule_config,
+                step_name="get submodule path",
+                stdout=api.raw_io.output_text(),
+                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                    "path/to/submodule\x00"
+                ),
+            ).stdout.rstrip("\x00")
+            api.git(
+                f"rm {submodule_path}",
+                "rm",
+                "--cached",
+                "--",
+                submodule_path,
+                ok_ret="any",
+            )
+            submodule_section_name = submodule_config[: -len(".path")]
+            api.git.config(
+                "--file",
+                ".gitmodules",
+                "--remove-section",
+                submodule_section_name,
+                step_name=f"remove section {submodule_section_name}",
+            )
+            api.git.add(add_all=True, force=True)
 
 
 def GenTests(api):

@@ -88,86 +88,6 @@ GOMA_SERVICES = [
 ]
 
 
-def get_region_for_cluster(api, goma_config_dir, cluster):
-    storage_yaml = goma_config_dir.join("gke-res", cluster, "storage.yaml")
-    if not api.path.exists(storage_yaml):
-        raise api.step.StepFailure(f"unknown cluster name {cluster}")  # pragma no cover
-    data = api.yaml.read_file(
-        "read storage.yaml", storage_yaml, test_data={"region": "us-central"}
-    )
-    return api.jsonutil.retrieve_nested_field(data, "region")
-
-
-def generate_yaml_from_template(
-    api, input_yaml, output_yaml, project, cluster, addr, test_data=""
-):
-    replace_dict = {
-        "PROJECT_ID": project,
-        "CLUSTER": cluster,
-        "ADDR": addr,
-    }
-    infile = api.file.read_text(
-        f"read input template {input_yaml}", input_yaml, test_data=test_data
-    )
-    outfile = ""
-    for curline in infile.splitlines(True):
-        curline_temp = Template(curline)
-        curline = curline_temp.substitute(replace_dict)
-        outfile += curline
-    api.file.write_text(f"write yaml {output_yaml}", output_yaml, outfile)
-
-
-def ensure_gomatools(api, gomatools_dir):
-    with api.step.nest("ensure gomatools"):
-        pkgs = api.cipd.EnsureFile()
-        pkgs.add_package(
-            "fuchsia_internal/third_party/goma/server/gomatools/linux-amd64",
-            GOMATOOLS_VERSION,
-        )
-        api.cipd.ensure(gomatools_dir, pkgs)
-
-
-def deploy_nginx_ssl(api, project, cluster):
-    # Check if SSL certs already exist.
-    kube_result = api.kubectl(
-        "get",
-        "secret",
-        "nginx-ssl",
-        step_name="kubectl get ngnix secret",
-        ok_ret="any",
-    )
-    if kube_result.retcode == 0:
-        return
-    # Generate new SSL certs.
-    gomatools_dir = api.path["cleanup"].join("goma")
-    ensure_gomatools(api, gomatools_dir)
-    with api.context(cwd=gomatools_dir):
-        api.step(
-            "gen nginx certs",
-            [
-                gomatools_dir.join("tlscert"),
-                "-ip",
-                f"{cluster}.endpoints.{project}.cloud.goog",
-            ],
-        )
-    api.file.move(
-        "rename key.pem", gomatools_dir.join("key.pem"), gomatools_dir.join("nginx.key")
-    )
-    api.file.move(
-        "rename cert.pem",
-        gomatools_dir.join("cert.pem"),
-        gomatools_dir.join("nginx.crt"),
-    )
-    api.kubectl(
-        "create",
-        "secret",
-        "generic",
-        "nginx-ssl",
-        f"--from-file={str(gomatools_dir.join('nginx.crt'))}",
-        f"--from-file={str(gomatools_dir.join('nginx.key'))}",
-    )
-
-
 def RunSteps(
     api,
     repository,
@@ -306,6 +226,86 @@ def RunSteps(
                     service,
                     step_name=f"reload {service}",
                 )
+
+
+def get_region_for_cluster(api, goma_config_dir, cluster):
+    storage_yaml = goma_config_dir.join("gke-res", cluster, "storage.yaml")
+    if not api.path.exists(storage_yaml):
+        raise api.step.StepFailure(f"unknown cluster name {cluster}")  # pragma no cover
+    data = api.yaml.read_file(
+        "read storage.yaml", storage_yaml, test_data={"region": "us-central"}
+    )
+    return api.jsonutil.retrieve_nested_field(data, "region")
+
+
+def generate_yaml_from_template(
+    api, input_yaml, output_yaml, project, cluster, addr, test_data=""
+):
+    replace_dict = {
+        "PROJECT_ID": project,
+        "CLUSTER": cluster,
+        "ADDR": addr,
+    }
+    infile = api.file.read_text(
+        f"read input template {input_yaml}", input_yaml, test_data=test_data
+    )
+    outfile = ""
+    for curline in infile.splitlines(True):
+        curline_temp = Template(curline)
+        curline = curline_temp.substitute(replace_dict)
+        outfile += curline
+    api.file.write_text(f"write yaml {output_yaml}", output_yaml, outfile)
+
+
+def ensure_gomatools(api, gomatools_dir):
+    with api.step.nest("ensure gomatools"):
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package(
+            "fuchsia_internal/third_party/goma/server/gomatools/linux-amd64",
+            GOMATOOLS_VERSION,
+        )
+        api.cipd.ensure(gomatools_dir, pkgs)
+
+
+def deploy_nginx_ssl(api, project, cluster):
+    # Check if SSL certs already exist.
+    kube_result = api.kubectl(
+        "get",
+        "secret",
+        "nginx-ssl",
+        step_name="kubectl get ngnix secret",
+        ok_ret="any",
+    )
+    if kube_result.retcode == 0:
+        return
+    # Generate new SSL certs.
+    gomatools_dir = api.path["cleanup"].join("goma")
+    ensure_gomatools(api, gomatools_dir)
+    with api.context(cwd=gomatools_dir):
+        api.step(
+            "gen nginx certs",
+            [
+                gomatools_dir.join("tlscert"),
+                "-ip",
+                f"{cluster}.endpoints.{project}.cloud.goog",
+            ],
+        )
+    api.file.move(
+        "rename key.pem", gomatools_dir.join("key.pem"), gomatools_dir.join("nginx.key")
+    )
+    api.file.move(
+        "rename cert.pem",
+        gomatools_dir.join("cert.pem"),
+        gomatools_dir.join("nginx.crt"),
+    )
+    api.kubectl(
+        "create",
+        "secret",
+        "generic",
+        "nginx-ssl",
+        f"--from-file={str(gomatools_dir.join('nginx.crt'))}",
+        f"--from-file={str(gomatools_dir.join('nginx.key'))}",
+    )
 
 
 def GenTests(api):

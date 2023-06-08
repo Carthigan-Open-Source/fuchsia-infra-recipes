@@ -84,38 +84,6 @@ SizeConstraint = namedtuple(
 )
 
 
-def Packages(checkout_dir):
-    return [
-        Package(
-            name="OvmfPkg",
-            arch="X64",
-            platform=checkout_dir.join("OvmfPkg", "OvmfPkgX64.dsc"),
-            build_subdir="OvmfX64",
-            staging_subdir="qemu-x64",
-            size_constraints=[],
-        ),
-        Package(
-            name="ArmVirtPkg",
-            arch="AARCH64",
-            platform=checkout_dir.join("ArmVirtPkg", "ArmVirtQemu.dsc"),
-            build_subdir="ArmVirtQemu-AARCH64",
-            staging_subdir="qemu-arm64",
-            # Undocumented "virt" machine restriction that these volumes should
-            # be precisely 64MiB to be stored in emulated flash.
-            size_constraints=[
-                SizeConstraint(
-                    volume="QEMU_EFI.fd",
-                    size_mb=64,
-                ),
-                SizeConstraint(
-                    volume="QEMU_VARS.fd",
-                    size_mb=64,
-                ),
-            ],
-        ),
-    ]
-
-
 def RunSteps(api):
     checkout_dir, revision = api.git_checkout(
         EDK2_REPO, fallback_ref=EDK2_REF, submodules=True, recursive=True
@@ -248,6 +216,38 @@ def RunSteps(api):
             },
             repository=EDK2_REPO,
         )
+
+
+def Packages(checkout_dir):
+    return [
+        Package(
+            name="OvmfPkg",
+            arch="X64",
+            platform=checkout_dir.join("OvmfPkg", "OvmfPkgX64.dsc"),
+            build_subdir="OvmfX64",
+            staging_subdir="qemu-x64",
+            size_constraints=[],
+        ),
+        Package(
+            name="ArmVirtPkg",
+            arch="AARCH64",
+            platform=checkout_dir.join("ArmVirtPkg", "ArmVirtQemu.dsc"),
+            build_subdir="ArmVirtQemu-AARCH64",
+            staging_subdir="qemu-arm64",
+            # Undocumented "virt" machine restriction that these volumes should
+            # be precisely 64MiB to be stored in emulated flash.
+            size_constraints=[
+                SizeConstraint(
+                    volume="QEMU_EFI.fd",
+                    size_mb=64,
+                ),
+                SizeConstraint(
+                    volume="QEMU_VARS.fd",
+                    size_mb=64,
+                ),
+            ],
+        ),
+    ]
 
 
 def GenTests(api):

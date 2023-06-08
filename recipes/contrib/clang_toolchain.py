@@ -68,465 +68,6 @@ NINJA_LOG = ".ninja_log"
 PROPERTIES = InputProperties
 
 
-def checkout_source(api, git, ref, src_dir, manifest):
-    _, revision = api.git_checkout(git, path=src_dir, revision=ref)
-    git_checkout = manifest.directories[str(src_dir)].git_checkout
-    git_checkout.repo_url = git
-    git_checkout.revision = revision
-
-
-@contextlib.contextmanager
-def resultdb_context(api, build_dir):
-    try:
-        yield
-    finally:
-        upload_to_resultdb(api, build_dir)
-
-
-def upload_to_resultdb(api, build_dir):
-    if not api.resultdb.enabled:
-        return  # pragma: no cover
-    test_data = (
-        f"{build_dir.join(RESULTDB_JSON)}\n{build_dir.join('test', RESULTDB_JSON)}\n"
-    )
-    # api.path.glob does not handle long path on
-    # windows, use a python3 script to mitigate
-    # this issue. fxbug.dev/98099
-    results = api.python3(
-        "collect results.json",
-        [
-            api.resource("find_files.py"),
-            "--dir",
-            build_dir,
-            "--pattern",
-            f"**/{RESULTDB_JSON}",
-        ],
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
-        stdout=api.raw_io.output_text(add_output_log=True),
-    )
-    results_paths = results.stdout.splitlines()
-    if not results_paths:
-        return  # pragma: no cover
-    resultdb_base_variant = {
-        "bucket": api.buildbucket.build.builder.bucket,
-        "builder": api.buildbucket.build.builder.builder,
-    }
-    cmd = ["vpython3", api.resource("resultdb.py")]
-    cmd.extend(f"--json={p}" for p in results_paths)
-    api.step(
-        "resultdb",
-        api.resultdb.wrap(cmd, base_variant=resultdb_base_variant.copy(), include=True),
-    )
-
-
-def build_libxml2(
-    api,
-    options,
-    arguments,
-    destdir,
-    ninja_jobs,
-    cipd_dir,
-    manifest,
-    dir_suffix,
-):
-    # libxml2 requires CMAKE_INSTALL_PREFIX to be set to a valid path so replace
-    # an empty prefix with the destination directory.
-    install_prefix = "-DCMAKE_INSTALL_PREFIX="
-    options = [
-        install_prefix + str(destdir) if option == install_prefix else option
-        for option in options
-    ]
-
-    libxml2_dir = api.path["start_dir"].join("libxml2%s" % dir_suffix)
-    src_dir = libxml2_dir.join("src")
-    checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
-    build_dir = libxml2_dir.join("build")
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake.build_with_ninja(
-        src_dir=src_dir,
-        build_dir=build_dir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options]
-        + [
-            "-DBUILD_SHARED_LIBS=OFF",
-            "-DLIBXML2_WITH_ICONV=OFF",
-            "-DLIBXML2_WITH_ICU=OFF",
-            "-DLIBXML2_WITH_LZMA=OFF",
-            "-DLIBXML2_WITH_PYTHON=OFF",
-            "-DLIBXML2_WITH_TESTS=OFF",
-            # TODO(phosek): lld only links libxml2 and not zlib, so when
-            # zlib support in libxml2 is enabled, this fails in the case of
-            # static linking.
-            "-DLIBXML2_WITH_ZLIB=OFF",
-        ],
-        ninja_jobs=ninja_jobs,
-    )
-    return destdir.join("lib", "cmake", "libxml2-2.9.10"), libxml2_dir
-
-
-def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path["start_dir"].join("boringssl")
-    src_dir = base_dir.join("src")
-    checkout_source(
-        api,
-        BORINGSSL_GIT,
-        "01d195bd03bfff54dc99c0df0858197c71d35417",
-        src_dir,
-        manifest,
-    )
-
-    build_dir = base_dir.join("build")
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake.build_with_ninja(
-        src_dir=src_dir,
-        build_dir=build_dir,
-        install_dir=destdir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options],
-        ninja_jobs=ninja_jobs,
-    )
-    return destdir.join("lib", "cmake", "OpenSSL")
-
-
-def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path["start_dir"].join("curl")
-    src_dir = base_dir.join("src")
-    checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
-    build_dir = base_dir.join("build")
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake.build_with_ninja(
-        src_dir=src_dir,
-        build_dir=build_dir,
-        install_dir=destdir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options]
-        + [
-            "-DBUILD_SHARED_LIBS=OFF",
-            "-DCURL_USE_OPENSSL=ON",
-        ],
-        ninja_jobs=ninja_jobs,
-    )
-    return destdir.join("lib", "cmake", "CURL")
-
-
-def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    base_dir = api.path["start_dir"].join("yasm")
-    src_dir = base_dir.join("src")
-    checkout_source(api, YASM_GIT, "refs/tags/v1.3.0", src_dir, manifest)
-
-    build_dir = base_dir.join("build")
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake.build_with_ninja(
-        src_dir=src_dir,
-        build_dir=build_dir,
-        install_dir=destdir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options],
-        ninja_jobs=ninja_jobs,
-    )
-
-
-def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    # cpp-httplib requires CMAKE_INSTALL_PREFIX to be set to a valid path so
-    # replace an empty prefix with the destination directory.
-    install_prefix = "-DCMAKE_INSTALL_PREFIX="
-    options = [
-        install_prefix + str(destdir) if option == install_prefix else option
-        for option in options
-    ]
-
-    base_dir = api.path["start_dir"].join("cpp-httplib")
-    src_dir = base_dir.join("src")
-    checkout_source(api, CPP_HTTPLIB_GIT, "refs/tags/v0.12.2", src_dir, manifest)
-    build_dir = base_dir.join("build")
-    api.file.ensure_directory("make build dir", build_dir)
-    api.cmake(
-        step_name="configure",
-        src_dir=src_dir,
-        build_dir=build_dir,
-        build_type="Release",
-        extra_args=[option.format(**arguments) for option in options]
-        + [
-            "-DHTTPLIB_USE_BROTLI_IF_AVAILABLE=OFF",
-            # TODO(fxbug.dev/125958): Enable boringssl in cpp-httplib.
-            "-DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF",
-            "-DHTTPLIB_REQUIRE_ZLIB=ON",
-        ],
-    )
-    # This is a header-only library, so there's no build step.
-    api.ninja(
-        "install",
-        ["install"],
-        build_dir=build_dir,
-    )
-    return destdir.join("lib", "cmake", "httplib")
-
-
-# //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
-#
-# This function makes the prototype spec; debug and breakpad info is added by
-# runtimes.py.
-def make_runtimes_spec(clang_version):
-    # TODO(fxbug.dev/27110): Ideally this would be done by the cmake build itself.
-    runtimes = []
-    for arch, has_hwasan in [("aarch64", True), ("riscv64", True), ("x86_64", False)]:
-        for mode_ldflags in [[], ["-static-libstdc++"]]:
-            for mode_sanitizer_cflags, mode_sanitizer_multilibs, mode_runtimes in [
-                ([], [], []),
-                (["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
-                (
-                    ["-fsanitize=undefined"],
-                    [],
-                    ["libclang_rt.ubsan_standalone.so"],
-                ),
-            ] + (
-                [
-                    (
-                        ["-fsanitize=hwaddress"],
-                        ["hwasan"],
-                        ["libclang_rt.hwasan.so"],
-                    ),
-                ]
-                if has_hwasan
-                else []
-            ):
-                target_triple = f"{arch}-unknown-fuchsia"
-                target = [target_triple, f"{arch}-fuchsia"]
-                runtime_dir = f"clang/{clang_version}/lib/{target_triple}"
-                stdlib_dir = f"{target_triple}"
-                mode_cflags = mode_sanitizer_cflags
-                mode_multilib = "+".join(mode_sanitizer_multilibs)
-                if mode_multilib:
-                    mode_multilib += "/"
-                runtime = [
-                    {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
-                ]
-                if not mode_ldflags:
-                    stdlib = [
-                        {
-                            "dist": stdlib_dir + "/" + mode_multilib + soname,
-                            "name": soname.split(".")[0],
-                        }
-                        for soname in [
-                            "libc++.so.2",
-                            "libc++abi.so.1",
-                            "libunwind.so.1",
-                        ]
-                    ]
-                    runtime.extend(stdlib)
-
-                runtimes.append(
-                    {
-                        "target": target,
-                        "cflags": mode_cflags,
-                        "ldflags": mode_ldflags,
-                        "runtime": runtime,
-                    }
-                )
-
-    return runtimes
-
-
-def extract_trace_filename(api, build_dir, trace):
-    if str(build_dir) not in trace:
-        # trace file should be always in build_dir.
-        # But if it happens, just upload it anyway
-        # instead of throw an exception.
-        return api.path.basename(trace)  # pragma: no cover
-    relative_path = str(api.path.relpath(trace, build_dir))
-    relative_path = relative_path.replace(api.path.sep, "_")
-    return relative_path
-
-
-def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
-    with api.step.nest("upload crash reproducer"), api.context(infra_steps=True):
-        temp = api.path.mkdtemp("reproducers")
-        reproducers = api.file.glob_paths(
-            "find reproducers",
-            crashreports_dir,
-            "*.sh",
-            test_data=(crashreports_dir.join("foo.sh"),),
-        )
-        for reproducer in reproducers:
-            base = api.path.splitext(api.path.basename(reproducer))[0]
-            files = api.file.glob_paths(
-                f"find {base} files",
-                crashreports_dir,
-                base + ".*",
-                test_data=(
-                    crashreports_dir.join("foo.sh"),
-                    crashreports_dir.join("foo.cpp"),
-                ),
-            )
-
-            tgz_basename = f"{base}.tar.gz"
-            tgz_path = temp.join(tgz_basename)
-            package = api.archive.package(crashreports_dir)
-            for f in files:
-                package.with_file(f)
-            package.archive(f"create {tgz_basename}", tgz_path)
-            api.gsutil.upload_namespaced_file(
-                source=tgz_path,
-                bucket=gcs_bucket,
-                subpath=tgz_basename,
-                namespace=build_id,
-            )
-
-
-def upload_build_traces(
-    api, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
-):
-    with api.step.nest("ninja log and traces"):
-        test_data = (
-            f"{build_dir.join(NINJA_LOG)}\n{build_dir.join('test', NINJA_LOG)}\n"
-        )
-        # api.path.glob does not handle long path on
-        # windows, use a python3 script to mitigate
-        # this issue. fxbug.dev/98099
-        logs = api.python3(
-            "collect .ninja.log",
-            [
-                api.resource("find_files.py"),
-                "--dir",
-                build_dir,
-                "--pattern",
-                f"**/{NINJA_LOG}",
-            ],
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
-            stdout=api.raw_io.output_text(add_output_log=True),
-        )
-        log_paths = logs.stdout.splitlines()
-        if not ninjatrace_available:
-            # ninjatrace is not yet available on Linux-arm64 and Windows
-            # platforms. Upload logs for offline analysis.
-            with api.step.nest("upload ninja log"):
-                for log_file in log_paths:
-                    filename = extract_trace_filename(api, build_dir, log_file)
-                    api.gsutil.upload_namespaced_file(
-                        source=log_file,
-                        bucket=artifact_gcs_bucket,
-                        subpath=filename,
-                        namespace=build_id,
-                    )
-                return
-        trace_paths = []
-        with api.step.nest("generate ninja traces"):
-            for log_file in log_paths:
-                trace = log_file + ".json"
-                try:
-                    api.step(
-                        "ninjatrace",
-                        [
-                            cipd_dir.join("ninjatrace", "ninjatrace"),
-                            "-ninjalog",
-                            log_file,
-                            # TODO(haowei): add compdb
-                            "-trace-json",
-                            trace,
-                        ],
-                    )
-                    trace_paths.append(trace)
-                except api.step.StepFailure:  # pragma: no cover
-                    pass
-        with api.step.nest("upload traces"):
-            for trace in trace_paths:
-                filename = extract_trace_filename(api, build_dir, trace)
-                # Upload may fail if service account don't have access to bucket.
-                # Ignore the error for now since upload failures do not impact the
-                # toolchain build process.
-                try:
-                    step = api.gsutil.upload_namespaced_file(
-                        source=trace,
-                        bucket=artifact_gcs_bucket,
-                        subpath=filename,
-                        namespace=build_id,
-                    )
-                    step.presentation.links[
-                        "perfetto_ui"
-                    ] = f"https://ui.perfetto.dev/#!?url={api.gsutil.unauthenticated_url(step.presentation.links[filename])}"
-                except api.step.StepFailure:  # pragma: no cover
-                    pass
-
-
-def read_clang_version_from_build(api, build_dir, do_2stage):
-    step_result = api.file.read_text(
-        "Version.inc",
-        build_dir.join(
-            *(
-                (["tools", "clang", "stage2-bins"] if do_2stage else [])
-                + ["tools", "clang", "include", "clang", "Basic", "Version.inc"]
-            )
-        ),
-        test_data='#define CLANG_VERSION_MAJOR_STRING "8"',
-    )
-    m = re.search(r'CLANG_VERSION_MAJOR_STRING "([a-zA-Z0-9]+)"', step_result)
-    assert m, "Cannot determine Clang version"
-    return m.group(1)
-
-
-def generate_clang_runtime_json(
-    api,
-    pkg_dir,
-    cipd_dir,
-    use_breakpad,
-    clang_version,
-):
-    api.toolchain.strip_runtimes(
-        "generate runtime.json",
-        spec=make_runtimes_spec(clang_version),
-        path=pkg_dir.join("lib"),
-        build_id_subpath="debug/.build-id",
-        readelf=cipd_dir.join("bin", "llvm-readelf"),
-        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
-        dump_syms=(
-            cipd_dir.join("breakpad", "dump_syms", "dump_syms")
-            if use_breakpad
-            else None
-        ),
-    )
-
-
-def generate_clang_license(
-    api,
-    llvm_dir,
-    pkg_dir,
-    llvm_projects,
-    llvm_runtimes,
-    libxml2_dir,
-):
-    api.step(
-        "generate license",
-        cmd=["python3", api.resource("generate_license.py"), "--include"]
-        + [
-            llvm_dir.join(project, "LICENSE.TXT")
-            for project in llvm_projects + llvm_runtimes
-        ]
-        + [
-            "--extract",
-            llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
-            "-",
-            "--extract",
-            llvm_dir.join(
-                "llvm", "lib", "Support", "UnicodeNameToCodepointGenerated.cpp"
-            ),
-            "17-63",
-            "--extract",
-            libxml2_dir.join("src", "Copyright"),
-            "-",
-            "--extract",
-            api.zlib.checkout.join("zlib.h"),
-            "4-22",
-            "--extract",
-            api.path["start_dir"].join("boringssl", "src", "LICENSE"),
-            "-",
-            "--extract",
-            api.path["start_dir"].join("curl", "src", "COPYING"),
-            "-",
-        ],
-        stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
-    )
-
-
 def RunSteps(
     api,
     props,
@@ -1489,6 +1030,465 @@ def RunSteps(
                 # If this step fails, it prevents uploading lldb but not clang.
                 maybe_run_tests("test", ["lldb"])
                 maybe_upload("lldb", lldb_pkg_dir)
+
+
+def checkout_source(api, git, ref, src_dir, manifest):
+    _, revision = api.git_checkout(git, path=src_dir, revision=ref)
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = git
+    git_checkout.revision = revision
+
+
+@contextlib.contextmanager
+def resultdb_context(api, build_dir):
+    try:
+        yield
+    finally:
+        upload_to_resultdb(api, build_dir)
+
+
+def upload_to_resultdb(api, build_dir):
+    if not api.resultdb.enabled:
+        return  # pragma: no cover
+    test_data = (
+        f"{build_dir.join(RESULTDB_JSON)}\n{build_dir.join('test', RESULTDB_JSON)}\n"
+    )
+    # api.path.glob does not handle long path on
+    # windows, use a python3 script to mitigate
+    # this issue. fxbug.dev/98099
+    results = api.python3(
+        "collect results.json",
+        [
+            api.resource("find_files.py"),
+            "--dir",
+            build_dir,
+            "--pattern",
+            f"**/{RESULTDB_JSON}",
+        ],
+        step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
+        stdout=api.raw_io.output_text(add_output_log=True),
+    )
+    results_paths = results.stdout.splitlines()
+    if not results_paths:
+        return  # pragma: no cover
+    resultdb_base_variant = {
+        "bucket": api.buildbucket.build.builder.bucket,
+        "builder": api.buildbucket.build.builder.builder,
+    }
+    cmd = ["vpython3", api.resource("resultdb.py")]
+    cmd.extend(f"--json={p}" for p in results_paths)
+    api.step(
+        "resultdb",
+        api.resultdb.wrap(cmd, base_variant=resultdb_base_variant.copy(), include=True),
+    )
+
+
+def build_libxml2(
+    api,
+    options,
+    arguments,
+    destdir,
+    ninja_jobs,
+    cipd_dir,
+    manifest,
+    dir_suffix,
+):
+    # libxml2 requires CMAKE_INSTALL_PREFIX to be set to a valid path so replace
+    # an empty prefix with the destination directory.
+    install_prefix = "-DCMAKE_INSTALL_PREFIX="
+    options = [
+        install_prefix + str(destdir) if option == install_prefix else option
+        for option in options
+    ]
+
+    libxml2_dir = api.path["start_dir"].join("libxml2%s" % dir_suffix)
+    src_dir = libxml2_dir.join("src")
+    checkout_source(api, LIBXML2_GIT, "refs/tags/v2.9.12", src_dir, manifest)
+    build_dir = libxml2_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    api.cmake.build_with_ninja(
+        src_dir=src_dir,
+        build_dir=build_dir,
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options]
+        + [
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DLIBXML2_WITH_ICONV=OFF",
+            "-DLIBXML2_WITH_ICU=OFF",
+            "-DLIBXML2_WITH_LZMA=OFF",
+            "-DLIBXML2_WITH_PYTHON=OFF",
+            "-DLIBXML2_WITH_TESTS=OFF",
+            # TODO(phosek): lld only links libxml2 and not zlib, so when
+            # zlib support in libxml2 is enabled, this fails in the case of
+            # static linking.
+            "-DLIBXML2_WITH_ZLIB=OFF",
+        ],
+        ninja_jobs=ninja_jobs,
+    )
+    return destdir.join("lib", "cmake", "libxml2-2.9.10"), libxml2_dir
+
+
+def build_boringssl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    base_dir = api.path["start_dir"].join("boringssl")
+    src_dir = base_dir.join("src")
+    checkout_source(
+        api,
+        BORINGSSL_GIT,
+        "01d195bd03bfff54dc99c0df0858197c71d35417",
+        src_dir,
+        manifest,
+    )
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    api.cmake.build_with_ninja(
+        src_dir=src_dir,
+        build_dir=build_dir,
+        install_dir=destdir,
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options],
+        ninja_jobs=ninja_jobs,
+    )
+    return destdir.join("lib", "cmake", "OpenSSL")
+
+
+def build_curl(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    base_dir = api.path["start_dir"].join("curl")
+    src_dir = base_dir.join("src")
+    checkout_source(api, CURL_GIT, "refs/tags/curl-7_82_0", src_dir, manifest)
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    api.cmake.build_with_ninja(
+        src_dir=src_dir,
+        build_dir=build_dir,
+        install_dir=destdir,
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options]
+        + [
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DCURL_USE_OPENSSL=ON",
+        ],
+        ninja_jobs=ninja_jobs,
+    )
+    return destdir.join("lib", "cmake", "CURL")
+
+
+def build_yasm(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    base_dir = api.path["start_dir"].join("yasm")
+    src_dir = base_dir.join("src")
+    checkout_source(api, YASM_GIT, "refs/tags/v1.3.0", src_dir, manifest)
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    api.cmake.build_with_ninja(
+        src_dir=src_dir,
+        build_dir=build_dir,
+        install_dir=destdir,
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options],
+        ninja_jobs=ninja_jobs,
+    )
+
+
+def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    # cpp-httplib requires CMAKE_INSTALL_PREFIX to be set to a valid path so
+    # replace an empty prefix with the destination directory.
+    install_prefix = "-DCMAKE_INSTALL_PREFIX="
+    options = [
+        install_prefix + str(destdir) if option == install_prefix else option
+        for option in options
+    ]
+
+    base_dir = api.path["start_dir"].join("cpp-httplib")
+    src_dir = base_dir.join("src")
+    checkout_source(api, CPP_HTTPLIB_GIT, "refs/tags/v0.12.2", src_dir, manifest)
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    api.cmake(
+        step_name="configure",
+        src_dir=src_dir,
+        build_dir=build_dir,
+        build_type="Release",
+        extra_args=[option.format(**arguments) for option in options]
+        + [
+            "-DHTTPLIB_USE_BROTLI_IF_AVAILABLE=OFF",
+            # TODO(fxbug.dev/125958): Enable boringssl in cpp-httplib.
+            "-DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF",
+            "-DHTTPLIB_REQUIRE_ZLIB=ON",
+        ],
+    )
+    # This is a header-only library, so there's no build step.
+    api.ninja(
+        "install",
+        ["install"],
+        build_dir=build_dir,
+    )
+    return destdir.join("lib", "cmake", "httplib")
+
+
+# //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
+#
+# This function makes the prototype spec; debug and breakpad info is added by
+# runtimes.py.
+def make_runtimes_spec(clang_version):
+    # TODO(fxbug.dev/27110): Ideally this would be done by the cmake build itself.
+    runtimes = []
+    for arch, has_hwasan in [("aarch64", True), ("riscv64", True), ("x86_64", False)]:
+        for mode_ldflags in [[], ["-static-libstdc++"]]:
+            for mode_sanitizer_cflags, mode_sanitizer_multilibs, mode_runtimes in [
+                ([], [], []),
+                (["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
+                (
+                    ["-fsanitize=undefined"],
+                    [],
+                    ["libclang_rt.ubsan_standalone.so"],
+                ),
+            ] + (
+                [
+                    (
+                        ["-fsanitize=hwaddress"],
+                        ["hwasan"],
+                        ["libclang_rt.hwasan.so"],
+                    ),
+                ]
+                if has_hwasan
+                else []
+            ):
+                target_triple = f"{arch}-unknown-fuchsia"
+                target = [target_triple, f"{arch}-fuchsia"]
+                runtime_dir = f"clang/{clang_version}/lib/{target_triple}"
+                stdlib_dir = f"{target_triple}"
+                mode_cflags = mode_sanitizer_cflags
+                mode_multilib = "+".join(mode_sanitizer_multilibs)
+                if mode_multilib:
+                    mode_multilib += "/"
+                runtime = [
+                    {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
+                ]
+                if not mode_ldflags:
+                    stdlib = [
+                        {
+                            "dist": stdlib_dir + "/" + mode_multilib + soname,
+                            "name": soname.split(".")[0],
+                        }
+                        for soname in [
+                            "libc++.so.2",
+                            "libc++abi.so.1",
+                            "libunwind.so.1",
+                        ]
+                    ]
+                    runtime.extend(stdlib)
+
+                runtimes.append(
+                    {
+                        "target": target,
+                        "cflags": mode_cflags,
+                        "ldflags": mode_ldflags,
+                        "runtime": runtime,
+                    }
+                )
+
+    return runtimes
+
+
+def extract_trace_filename(api, build_dir, trace):
+    if str(build_dir) not in trace:
+        # trace file should be always in build_dir.
+        # But if it happens, just upload it anyway
+        # instead of throw an exception.
+        return api.path.basename(trace)  # pragma: no cover
+    relative_path = str(api.path.relpath(trace, build_dir))
+    relative_path = relative_path.replace(api.path.sep, "_")
+    return relative_path
+
+
+def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
+    with api.step.nest("upload crash reproducer"), api.context(infra_steps=True):
+        temp = api.path.mkdtemp("reproducers")
+        reproducers = api.file.glob_paths(
+            "find reproducers",
+            crashreports_dir,
+            "*.sh",
+            test_data=(crashreports_dir.join("foo.sh"),),
+        )
+        for reproducer in reproducers:
+            base = api.path.splitext(api.path.basename(reproducer))[0]
+            files = api.file.glob_paths(
+                f"find {base} files",
+                crashreports_dir,
+                base + ".*",
+                test_data=(
+                    crashreports_dir.join("foo.sh"),
+                    crashreports_dir.join("foo.cpp"),
+                ),
+            )
+
+            tgz_basename = f"{base}.tar.gz"
+            tgz_path = temp.join(tgz_basename)
+            package = api.archive.package(crashreports_dir)
+            for f in files:
+                package.with_file(f)
+            package.archive(f"create {tgz_basename}", tgz_path)
+            api.gsutil.upload_namespaced_file(
+                source=tgz_path,
+                bucket=gcs_bucket,
+                subpath=tgz_basename,
+                namespace=build_id,
+            )
+
+
+def upload_build_traces(
+    api, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
+):
+    with api.step.nest("ninja log and traces"):
+        test_data = (
+            f"{build_dir.join(NINJA_LOG)}\n{build_dir.join('test', NINJA_LOG)}\n"
+        )
+        # api.path.glob does not handle long path on
+        # windows, use a python3 script to mitigate
+        # this issue. fxbug.dev/98099
+        logs = api.python3(
+            "collect .ninja.log",
+            [
+                api.resource("find_files.py"),
+                "--dir",
+                build_dir,
+                "--pattern",
+                f"**/{NINJA_LOG}",
+            ],
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
+            stdout=api.raw_io.output_text(add_output_log=True),
+        )
+        log_paths = logs.stdout.splitlines()
+        if not ninjatrace_available:
+            # ninjatrace is not yet available on Linux-arm64 and Windows
+            # platforms. Upload logs for offline analysis.
+            with api.step.nest("upload ninja log"):
+                for log_file in log_paths:
+                    filename = extract_trace_filename(api, build_dir, log_file)
+                    api.gsutil.upload_namespaced_file(
+                        source=log_file,
+                        bucket=artifact_gcs_bucket,
+                        subpath=filename,
+                        namespace=build_id,
+                    )
+                return
+        trace_paths = []
+        with api.step.nest("generate ninja traces"):
+            for log_file in log_paths:
+                trace = log_file + ".json"
+                try:
+                    api.step(
+                        "ninjatrace",
+                        [
+                            cipd_dir.join("ninjatrace", "ninjatrace"),
+                            "-ninjalog",
+                            log_file,
+                            # TODO(haowei): add compdb
+                            "-trace-json",
+                            trace,
+                        ],
+                    )
+                    trace_paths.append(trace)
+                except api.step.StepFailure:  # pragma: no cover
+                    pass
+        with api.step.nest("upload traces"):
+            for trace in trace_paths:
+                filename = extract_trace_filename(api, build_dir, trace)
+                # Upload may fail if service account don't have access to bucket.
+                # Ignore the error for now since upload failures do not impact the
+                # toolchain build process.
+                try:
+                    step = api.gsutil.upload_namespaced_file(
+                        source=trace,
+                        bucket=artifact_gcs_bucket,
+                        subpath=filename,
+                        namespace=build_id,
+                    )
+                    step.presentation.links[
+                        "perfetto_ui"
+                    ] = f"https://ui.perfetto.dev/#!?url={api.gsutil.unauthenticated_url(step.presentation.links[filename])}"
+                except api.step.StepFailure:  # pragma: no cover
+                    pass
+
+
+def read_clang_version_from_build(api, build_dir, do_2stage):
+    step_result = api.file.read_text(
+        "Version.inc",
+        build_dir.join(
+            *(
+                (["tools", "clang", "stage2-bins"] if do_2stage else [])
+                + ["tools", "clang", "include", "clang", "Basic", "Version.inc"]
+            )
+        ),
+        test_data='#define CLANG_VERSION_MAJOR_STRING "8"',
+    )
+    m = re.search(r'CLANG_VERSION_MAJOR_STRING "([a-zA-Z0-9]+)"', step_result)
+    assert m, "Cannot determine Clang version"
+    return m.group(1)
+
+
+def generate_clang_runtime_json(
+    api,
+    pkg_dir,
+    cipd_dir,
+    use_breakpad,
+    clang_version,
+):
+    api.toolchain.strip_runtimes(
+        "generate runtime.json",
+        spec=make_runtimes_spec(clang_version),
+        path=pkg_dir.join("lib"),
+        build_id_subpath="debug/.build-id",
+        readelf=cipd_dir.join("bin", "llvm-readelf"),
+        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
+        dump_syms=(
+            cipd_dir.join("breakpad", "dump_syms", "dump_syms")
+            if use_breakpad
+            else None
+        ),
+    )
+
+
+def generate_clang_license(
+    api,
+    llvm_dir,
+    pkg_dir,
+    llvm_projects,
+    llvm_runtimes,
+    libxml2_dir,
+):
+    api.step(
+        "generate license",
+        cmd=["python3", api.resource("generate_license.py"), "--include"]
+        + [
+            llvm_dir.join(project, "LICENSE.TXT")
+            for project in llvm_projects + llvm_runtimes
+        ]
+        + [
+            "--extract",
+            llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
+            "-",
+            "--extract",
+            llvm_dir.join(
+                "llvm", "lib", "Support", "UnicodeNameToCodepointGenerated.cpp"
+            ),
+            "17-63",
+            "--extract",
+            libxml2_dir.join("src", "Copyright"),
+            "-",
+            "--extract",
+            api.zlib.checkout.join("zlib.h"),
+            "4-22",
+            "--extract",
+            api.path["start_dir"].join("boringssl", "src", "LICENSE"),
+            "-",
+            "--extract",
+            api.path["start_dir"].join("curl", "src", "COPYING"),
+            "-",
+        ],
+        stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
+    )
 
 
 def GenTests(api):

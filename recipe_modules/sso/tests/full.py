@@ -18,12 +18,6 @@ PROPERTIES = {
 }
 
 
-def sso_to_https(api, sso):
-    with api.step.nest("sso to https") as pres:
-        pres.logs["sso"] = sso
-        pres.logs["https"] = api.sso.sso_to_https(sso)
-
-
 def RunSteps(api, extra_hosts):
     with api.step.nest("steps"):
         api.sso.initialize()
@@ -42,6 +36,12 @@ def RunSteps(api, extra_hosts):
         with api.step.defer_results():
             for host in extra_hosts:
                 api.sso.configure_insteadof(host)
+
+
+def sso_to_https(api, sso):
+    with api.step.nest("sso to https") as pres:
+        pres.logs["sso"] = sso
+        pres.logs["https"] = api.sso.sso_to_https(sso)
 
 
 def GenTests(api):

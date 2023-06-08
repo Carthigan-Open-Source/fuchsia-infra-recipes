@@ -12,6 +12,13 @@ DEPS = [
 ]
 
 
+def RunSteps(api):
+    test_retry(api)
+    test_nice_duration()
+    test_pluralize()
+    test_traceback_format_exc(api)
+
+
 def test_retry(api):
     max_attempts = 2
 
@@ -75,13 +82,6 @@ def test_traceback_format_exc(api):
         text = api.utils.traceback_format_exc()
     assert isinstance(text, str)
     assert "line " not in text, repr(text)
-
-
-def RunSteps(api):
-    test_retry(api)
-    test_nice_duration()
-    test_pluralize()
-    test_traceback_format_exc(api)
 
 
 def GenTests(api):

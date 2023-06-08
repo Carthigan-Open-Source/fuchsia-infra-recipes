@@ -28,16 +28,6 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
-def write_commit_message(message):
-    # Drop Change-Id from original commit message.
-    commit_message = message.split("\nChange-Id:")[0]
-
-    # Differentiate integration roll from superproject roll.
-    if commit_message.startswith("[roll]"):
-        commit_message = commit_message.replace("[roll]", "[superproject]", 1)
-    return commit_message
-
-
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         project=props.project,
@@ -116,6 +106,16 @@ def RunSteps(api, props):
             raise_on_failure=False,
         )
         return api.auto_roller.raw_result(change)
+
+
+def write_commit_message(message):
+    # Drop Change-Id from original commit message.
+    commit_message = message.split("\nChange-Id:")[0]
+
+    # Differentiate integration roll from superproject roll.
+    if commit_message.startswith("[roll]"):
+        commit_message = commit_message.replace("[roll]", "[superproject]", 1)
+    return commit_message
 
 
 def GenTests(api):
