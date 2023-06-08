@@ -34,6 +34,7 @@ def main():
     if is_recipe_file(args.filename):
         findings.extend(check_recipe_function_naming(tree))
         findings.extend(check_recipe_function_ordering(tree))
+        findings.extend(check_properties_type(args.filename, tree))
     print(
         json.dumps(
             [{"filepath": args.filename, **dataclasses.asdict(f)} for f in findings],
@@ -91,6 +92,61 @@ def check_recipe_function_ordering(tree: ast.AST):
                 end_line=node.lineno,
                 message=f"{node.name} should be the last function in a recipe",
                 level="warning",
+            )
+
+
+# TODO(fxbug.dev/88250): Trim down this allowlist. *Do not* add new recipes to
+# this allowlist.
+DICT_PROPERTIES_ALLOWLIST = [
+    "recipes/contrib/cipd_with_versions_roller.py",
+    "recipes/contrib/crashpad_roller.py",
+    "recipes/contrib/dart_toolchain.py",
+    "recipes/contrib/firebase_docs.py",
+    "recipes/contrib/flutter_with_dependents_roller.py",
+    "recipes/contrib/go_toolchain.py",
+    "recipes/contrib/goma_client.py",
+    "recipes/contrib/goma_gcp_configurator.py",
+    "recipes/contrib/goma_gcp_deployer.py",
+    "recipes/contrib/goma_toolchain.py",
+    "recipes/contrib/goma_windows_images.py",
+    "recipes/contrib/gomatools_builder.py",
+    "recipes/contrib/gomatools_images_roller.py",
+    "recipes/contrib/kythe.py",
+    "recipes/contrib/linux_sysroot.py",
+    "recipes/contrib/llvm.py",
+    "recipes/contrib/llvm_test_suite.py",
+    "recipes/contrib/salt_packer.py",
+    "recipes/contrib/salt_packer_base_image_roller.py",
+    "recipes/contrib/tensorflow.py",
+    "recipes/contrib/vulkan_sdk.py",
+]
+
+
+def check_properties_type(filename: str, tree: ast.AST):
+    # Recipe module test recipes are allowed to use dict-style properties for
+    # simplicity.
+    if filename.split(os.sep)[0] == "recipe_modules":
+        return
+    if filename in DICT_PROPERTIES_ALLOWLIST:
+        return
+    for node in tree.body:
+        if not isinstance(node, ast.Assign) or node.targets[0].id != "PROPERTIES":
+            continue
+        if isinstance(node.value, ast.Dict):
+            yield Finding(
+                message="use proto properties instead of dict properties",
+                line=node.lineno,
+                end_line=node.end_lineno,
+                col=node.col_offset + 1,
+                end_col=node.end_col_offset + 1,
+            )
+        elif filename in DICT_PROPERTIES_ALLOWLIST:
+            yield Finding(
+                message=f"remove {filename} from DICT_PROPERTIES_ALLOWLIST",
+                line=node.lineno,
+                end_line=node.end_lineno,
+                col=node.col_offset + 1,
+                end_col=node.end_col_offset + 1,
             )
 
 
