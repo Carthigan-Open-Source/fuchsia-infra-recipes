@@ -326,11 +326,15 @@ def main():
         "x86_64-unknown-linux-gnu",
         "aarch64-unknown-linux-gnu",
         "wasm32-unknown-unknown",
+        "thumbv6m-none-eabi",
         "thumbv7m-none-eabi",
     ]
     if is_mac:
         default_targets.append("aarch64-apple-darwin")
         default_targets.append("x86_64-apple-darwin")
+    else:
+        # TODO(http://fxbug.dev/128695): Enable for mac hosts.
+        default_targets.append("riscv32imc-unknown-none-elf")
     if is_win:
         default_targets = ["x86_64-pc-windows-msvc"]
 

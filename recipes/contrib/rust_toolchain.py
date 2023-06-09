@@ -388,7 +388,9 @@ def upload_targets(api, pkg_dir, repository, revision, version):
                 "aarch64-unknown-linux-gnu",
                 "x86_64-unknown-linux-gnu",
                 "wasm32-unknown-unknown",
+                "thumbv6m-none-eabi",
                 "thumbv7m-none-eabi",
+                "riscv32imc-unknown-none-elf",
             ],
             "linux-arm64": [],
             "mac-amd64": [
