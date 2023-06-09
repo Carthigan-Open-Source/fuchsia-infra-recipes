@@ -149,7 +149,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".gni": [self._GNFormat],
             ".go": [self._GoFmt, self._GoVet],
             ".md": [self._MdLint],
-            ".py": [self._Black, self._Yapf],
+            ".py": [self._Yapf],
             ".rs": [self._RustFmt],
             ".star": [self._Yapf],
             ".ts": [self._ClangFormat],
@@ -167,7 +167,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         ]
 
         # The paths to these tools may be set directly by the recipe.
-        self.black = None
         self.go = None
         self.gofmt = None
         self.yapf = None
@@ -467,15 +466,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 filename,
             )
         self.m.git("reset", "reset", "--hard", "HEAD")
-
-    def _Black(self, filename):
-        with self._diff_format(
-            "Black",
-            filename,
-            cmd_format="black %s\n"
-            "If black isn't in your PATH, see http://go/fxi-cookbook#getting-the-infra-source-code",
-        ):
-            self.m.step("black", [self.black, filename])
 
     def _FidlFormat(self, filename):
         assert self.checkout

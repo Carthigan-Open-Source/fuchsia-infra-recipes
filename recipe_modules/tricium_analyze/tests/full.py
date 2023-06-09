@@ -44,8 +44,6 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
 
     api.tricium_analyze.suggest_fx = suggest_fx
     api.tricium_analyze.checkout = checkout
-    # arbitrary value, any path will work.
-    api.tricium_analyze.black = api.path["start_dir"].join("black")
 
     api.tricium_analyze.check_commit_message()
 
@@ -277,17 +275,6 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-    )
-
-    yield (
-        api.test("black")
-        + try_build
-        + api.properties(enabled_analyzers=["Black"])
-        + api.step_data(
-            "check commit tags.get change details", api.json.output(valid_commit_tag)
-        )
-        + change_diff_data("path/to/file.py")
-        + formatted_diff_data("path/to/file.py")
     )
 
     yield (
