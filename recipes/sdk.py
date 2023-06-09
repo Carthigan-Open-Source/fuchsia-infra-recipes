@@ -405,31 +405,32 @@ def RunSteps(api, props):
                     metadata=cipd_metadata,
                 )
 
-    # Download the Bazel SDK from CAS.
-    bazel_sdk_dir = checkout.root_dir.join("bazel_artifacts")
-    fetch_sdk_artifacts(
-        api, bazel_sdk_dir, sdk_builds, BAZEL_SDK_OUTPUT_KEY, "bazel sdk"
-    )
-
-    merged_bazel_sdk = merge_bazel_sdk(
-        api, checkout.root_dir, bazel_sdk_dir, gn_results.tool("buildifier")
-    )
-    with api.step.nest("publish bazel sdk"):
-        cipd_pkg_name = "%s/sdk/%s/fuchsia-bazel-rules/${platform}" % (
-            props.cipd_root,
-            props.sdk_name,
+    if props.upload_bazel_sdk:
+        # Download the Bazel SDK from CAS.
+        bazel_sdk_dir = checkout.root_dir.join("bazel_artifacts")
+        fetch_sdk_artifacts(
+            api, bazel_sdk_dir, sdk_builds, BAZEL_SDK_OUTPUT_KEY, "bazel sdk"
         )
-        if props.is_release_version:
-            api.cipd_util.upload_package(
-                cipd_pkg_name,
-                merged_bazel_sdk,
-                search_tag={"git_revision": revision},
-                repository=None,
-                refs=update_refs,
-                metadata=cipd_metadata,
+
+        merged_bazel_sdk = merge_bazel_sdk(
+            api, checkout.root_dir, bazel_sdk_dir, gn_results.tool("buildifier")
+        )
+        with api.step.nest("publish bazel sdk"):
+            cipd_pkg_name = "%s/sdk/%s/fuchsia-bazel-rules/${platform}" % (
+                props.cipd_root,
+                props.sdk_name,
             )
-        else:
-            package_overrides[cipd_pkg_name] = api.cas_util.upload(merged_bazel_sdk)
+            if props.is_release_version:
+                api.cipd_util.upload_package(
+                    cipd_pkg_name,
+                    merged_bazel_sdk,
+                    search_tag={"git_revision": revision},
+                    repository=None,
+                    refs=update_refs,
+                    metadata=cipd_metadata,
+                )
+            else:
+                package_overrides[cipd_pkg_name] = api.cas_util.upload(merged_bazel_sdk)
 
     if (
         props.external_testing.gerrit_host
@@ -775,6 +776,7 @@ def GenTests(api):
                 "builder-arm64-build_only",
                 "builder-x64-build_only",
             ],
+            "upload_bazel_sdk": True,
         }
         props.update(kwargs)
         return api.properties(**props)
