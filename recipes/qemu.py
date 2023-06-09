@@ -59,7 +59,9 @@ def RunSteps(api, props):
         pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
         pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
         pkgs.add_package("fuchsia/third_party/pkg-config/${platform}", "version:0.29.2")
-        pkgs.add_package("infra/3pp/static_libs/bzip2/${platform}", "version:2@1.0.6.chromium.1")
+        pkgs.add_package(
+            "infra/3pp/static_libs/bzip2/${platform}", "version:2@1.0.6.chromium.1"
+        )
         pkgs.add_package(
             "fuchsia/third_party/source/gettext",
             "version:0.19.8.1",
