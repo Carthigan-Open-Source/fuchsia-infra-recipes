@@ -2,6 +2,37 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+def black(ctx):
+    install_dir = ctx.scm.root + "/.tools"
+    ctx.os.exec([
+        "cipd",
+        "ensure",
+        "-ensure-file",
+        "black.ensure",
+        "-root",
+        install_dir,
+    ], allow_network = True).wait()
+
+    res = ctx.os.exec([install_dir + "/black", "--check", "."], raise_on_failure = False).wait()
+    if res.retcode not in (0, 1):
+        fail("Unexpected retcode %d from black:\n%s" % (res.retcode, res.stderr))
+
+    found_file = False
+    for line in res.stderr.splitlines():
+        match = ctx.re.match(r"would reformat %s/(.*)" % ctx.scm.root, line)
+        if not match:
+            continue
+        found_file = True
+        filepath = match.groups[1]
+        ctx.emit.annotation(
+            filepath = filepath,
+            message = "File not formatted, run `black %s`" % filepath,
+            level = "error",
+        )
+
+    if res.retcode == 1 and not found_file:
+        fail("black had a retcode of 1 but could not parse files from output:\n%s" % res.stderr)
+
 def recipe_style_guide(ctx):
     """Enforces http://go/fuchsia-recipe-docs#style-guide."""
     procs = []
@@ -29,4 +60,5 @@ def recipe_style_guide(ctx):
         for finding in json.decode(res.stdout):
             ctx.emit.annotation(**finding)
 
+shac.register_check(black)
 shac.register_check(recipe_style_guide)
