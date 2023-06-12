@@ -13,9 +13,7 @@ def black(ctx):
         install_dir,
     ], allow_network = True).wait()
 
-    res = ctx.os.exec([install_dir + "/black", "--check", "."], raise_on_failure = False).wait()
-    if res.retcode not in (0, 1):
-        fail("Unexpected retcode %d from black:\n%s" % (res.retcode, res.stderr))
+    res = ctx.os.exec([install_dir + "/black", "--check", "."], ok_retcodes = [0, 1]).wait()
 
     found_file = False
     for line in res.stderr.splitlines():
