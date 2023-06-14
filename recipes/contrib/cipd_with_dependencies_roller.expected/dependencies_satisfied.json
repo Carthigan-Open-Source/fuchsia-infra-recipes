@@ -969,7 +969,8 @@
       "commit",
       "-m",
       "DO NOT SUBMIT [dryrun] Dry run flutter-dependent CIPD packages:\n\nflutter/dependent/${platform}\nflutter/dependent/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/flutter/dependent/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/flutter/dependent/linux-amd64/+/git_revision:dependent_revision_lmn\nflutter/dependent/mac-amd64 old:https://chrome-infra-packages.appspot.com/p/flutter/dependent/mac-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/flutter/dependent/mac-amd64/+/git_revision:dependent_revision_lmn\n\nFrom: [OLD_VERSION]\nTo: git_revision:dependent_revision_lmn\n\nTest: CQ\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: abc@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: If65123ddb49de8e6eda0b0b4b5598235e3eea67a",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

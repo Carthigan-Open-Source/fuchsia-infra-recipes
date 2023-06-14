@@ -1065,7 +1065,8 @@
       "commit",
       "-m",
       "hello world!\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,

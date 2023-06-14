@@ -1227,7 +1227,8 @@
       "commit",
       "-m",
       "[roll] Roll cipd packages to version:newest\n\nfuchsia/bar/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-amd64/+/version:newest\nfuchsia/bar/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-arm64/+/version:newest\nfuchsia/bar/mac-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/mac-amd64/+/version:newest\nfuchsia/foo/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-amd64/+/version:newest\nfuchsia/foo/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-arm64/+/version:newest\nfuchsia/foo/mac-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/mac-amd64/+/version:newest\n\nFrom: None\nTo: version:newest\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I0d347d8beae3b92d73d03196926170ae712481db",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,

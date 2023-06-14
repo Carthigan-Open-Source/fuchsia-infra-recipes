@@ -684,7 +684,8 @@
       "commit",
       "-m",
       "[release] Update fuchsia/foo/linux-amd64, fuchsia/foo/linux-arm64 to version:abc\n\nBug: 123456\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Idcafe3609bd1c8c808cc0005865453850afdf06e",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,

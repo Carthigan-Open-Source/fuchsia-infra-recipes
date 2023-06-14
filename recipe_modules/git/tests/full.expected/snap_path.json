@@ -464,7 +464,8 @@
       "git",
       "commit",
       "-m",
-      "example change 1"
+      "example change 1",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git commit",

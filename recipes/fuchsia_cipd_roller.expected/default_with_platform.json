@@ -1283,7 +1283,8 @@
       "commit",
       "-m",
       "[roll] Roll tools packages to git_revision:a\n\npkgM/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/git_revision:a\npkgM/mac-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/git_revision:a\npkgN/linux-x64 old:https://chrome-infra-packages.appspot.com/p/pkgN/linux-x64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgN/linux-x64/+/git_revision:a\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\nBEGIN_FOOTER\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: nobody@google.com, noreply@google.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I464f38a6b900c626b90b200809bd909de7e2eb08",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,

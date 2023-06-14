@@ -1392,7 +1392,8 @@
       "commit",
       "-m",
       "[roll] Update pinned packages\n\n- path/to/tool\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/example-foo",
     "infra_step": true,

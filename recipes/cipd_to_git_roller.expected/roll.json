@@ -1259,7 +1259,8 @@
       "commit",
       "-m",
       "[roll] Roll prebuilts packages to version:1\n\nfuchsia/bar/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-arm64/+/version:1\nfuchsia/foo/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-amd64/+/version:1\n\nFrom: None\nTo: version:1\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,

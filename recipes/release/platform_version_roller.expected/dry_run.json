@@ -2724,7 +2724,8 @@
       "commit",
       "-m",
       "[roll] Update platform version from 2 to 3\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Idcafe3609bd1c8c808cc0005865453850afdf06e",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,

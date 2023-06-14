@@ -960,7 +960,8 @@
       "commit",
       "-m",
       "[roll] Roll builder packages and projects:\n\npackage flutter/fuchsia rolled from [OLD_VERSION] to git_revision:2962099077b36704071802ea5595f4a016a1c214\n\nTest: CQ\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: abc@gmail.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

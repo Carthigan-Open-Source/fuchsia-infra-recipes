@@ -565,6 +565,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self.m.git.commit(
                     message=old_commit_message,
                     author_override=author_override,
+                    # Skip hooks because we've already added a Change-Id footer.
+                    no_verify=True,
                 )
                 self._push(opts)
 
@@ -611,6 +613,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 amend=bool(dupe_details),
                 author_override=author_override,
                 all_tracked=True,
+                # Skip hooks because we've already added a Change-Id footer.
+                no_verify=True,
             )
 
             push_step, upstream_ref = self._push(opts, labels)

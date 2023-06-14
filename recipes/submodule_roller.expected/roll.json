@@ -962,7 +962,8 @@
       "commit",
       "-m",
       "[roll] Update submodules\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Id96ef77a6d8355fa0316ebce695110c253ab43f3",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,

@@ -665,7 +665,8 @@
       "commit",
       "-m",
       "[roll] Roll MILESTONE from 2 to 3\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,

@@ -1321,7 +1321,8 @@
       "commit",
       "-m",
       "[roll] Update third-party dart packages\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I3551f14d756bcad4cb3622b69771006bd8ae2504",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,

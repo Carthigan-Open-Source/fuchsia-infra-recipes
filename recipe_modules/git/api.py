@@ -459,6 +459,7 @@ class GitApi(recipe_api.RecipeApi):
         allow_empty=False,
         all_tracked=False,
         all_files=False,
+        no_verify=False,
         author_override=None,
         **kwargs,
     ):
@@ -476,6 +477,7 @@ class GitApi(recipe_api.RecipeApi):
             files must be empty and all_files must be False.
           all_files (bool): Stage all files (even untracked) before committing. If
             True, files must be empty and all_tracked must be False.
+          no_verify (bool): Skip running commit hooks.
           author_override (dict): Dict representation of a git.Commit_User
             containing name and email keys. If specified, override the author of
             the commit.
@@ -499,6 +501,8 @@ class GitApi(recipe_api.RecipeApi):
             self.add(add_all=True)
         else:
             cmd.extend(files)
+        if no_verify:
+            cmd.append("--no-verify")
         if author_override:
             cmd += [
                 "--author",

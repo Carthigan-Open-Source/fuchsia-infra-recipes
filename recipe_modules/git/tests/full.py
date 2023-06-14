@@ -145,7 +145,7 @@ def RunSteps(
         api.git.update_submodule(recursive=True, force=True)
 
         # Commit the change
-        api.git.commit("example change 1")
+        api.git.commit("example change 1", no_verify=True)
 
         # Commit the change with the file named explicitly
         api.git.commit("example change 2", files=[root_dir.join("time.txt")])

@@ -704,7 +704,8 @@
       "commit",
       "-m",
       "Rolling known good versions of device images\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,

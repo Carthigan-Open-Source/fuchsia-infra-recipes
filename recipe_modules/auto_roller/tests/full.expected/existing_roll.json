@@ -989,7 +989,8 @@
       "git",
       "commit",
       "-m",
-      "[roll] Previous commit message"
+      "[roll] Previous commit message",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
@@ -1045,7 +1046,8 @@
       "-m",
       "hello world!\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: foo@example.com, bar@example.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "--amend",
-      "-a"
+      "-a",
+      "--no-verify"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
