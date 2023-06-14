@@ -193,6 +193,7 @@ def RunSteps(api, props):
                 config_file,
                 props.test_suites,
                 props.run_on_target,
+                host_sysroot,
             )
 
     # We don't build the fuchsia runtime on windows
@@ -502,7 +503,15 @@ def upload_package(
 
 
 def run_tests(
-    api, env, rust_dir, pkg_dir, sdk_dir, config_file, test_suites, run_on_target
+    api,
+    env,
+    rust_dir,
+    pkg_dir,
+    sdk_dir,
+    config_file,
+    test_suites,
+    run_on_target,
+    host_sysroot,
 ):
     # Run host tests. These are just the compile-only "ui" tests for
     # fuchsia targets.
@@ -556,19 +565,10 @@ def run_tests(
                 target_flags += [env_target_flag]
 
         # Getting host rustc flags...
-        ARCH_TO_SDK_ARCH = {
-            "intel": "x64",
-            "arm": "arm64",
-        }
-        sdk_arch = ARCH_TO_SDK_ARCH[api.platform.arch]
-        sdk_arch_path = sdk_dir.join("arch", sdk_arch)
-        host_sysroot_lib_path = sdk_arch_path.join("sysroot", "lib")
-        host_sdk_lib_path = sdk_arch_path.join("lib")
+        host_sysroot_lib_path = host_sysroot.join("lib")
         host_flags = [
             "-L",
             str(host_sysroot_lib_path),
-            "-L",
-            str(host_sdk_lib_path),
         ]
 
         cmd = [
