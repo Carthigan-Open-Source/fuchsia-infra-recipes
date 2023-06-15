@@ -202,7 +202,7 @@ def GenTests(api):
     def fetch_chromium_with_commit_id(commit_id):
         return api.gitiles.fetch(
             "find ICU commit ID in chromium.get chromium DEPS",
-            deps_contents(commit_id),
+            deps_contents(commit_id).encode(),
         )
 
     def fetch_fuchsia_with_commit_id(commit_id):

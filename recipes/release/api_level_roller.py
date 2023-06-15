@@ -92,7 +92,7 @@ def GenTests(api):
     )
     yield api.test("nothing_to_roll") + api.gitiles.fetch(
         "resolve target API levels.fetch",
-        api.json.dumps(default_platform_version),
+        api.json.dumps(default_platform_version).encode(),
     ) + api.step_data(
         "resolve current API levels",
         api.file.read_json(default_platform_version),
@@ -100,7 +100,7 @@ def GenTests(api):
 
     yield api.test("roll") + api.auto_roller.success() + api.gitiles.fetch(
         "resolve target API levels.fetch",
-        api.json.dumps(default_platform_version),
+        api.json.dumps(default_platform_version).encode(),
     ) + api.step_data(
         "resolve current API levels",
         api.file.read_json(

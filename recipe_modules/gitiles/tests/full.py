@@ -12,7 +12,12 @@ def RunSteps(api):
     for ref in ("refs/heads/A", "refs/heads/B"):
         api.gitiles.log(url, ref, limit=10)
 
-    data = api.gitiles.fetch(host="host.com", project="project", path="OWNERS")
+    data = api.gitiles.fetch(
+        host="host.com",
+        project="project",
+        path="OWNERS",
+        test_data=b"will be overridden",
+    )
     assert data.decode() == "foobar"
 
 
@@ -26,5 +31,5 @@ def GenTests(api):
             add_change_id=True,
             extra_footers={"Extra-Footer": "value"},
         )
-        + api.gitiles.fetch("fetch", "foobar")
+        + api.gitiles.fetch("fetch", b"foobar")
     )

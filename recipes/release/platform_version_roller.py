@@ -133,7 +133,7 @@ def GenTests(api):
 
     yield api.test("no_branches", status="FAILURE") + api.gitiles.fetch(
         "resolve current platform version.fetch",
-        '{"in_development_api_level": 2}',
+        b'{"in_development_api_level": 2}',
     ) + properties()
 
     yield api.test("roll") + api.release.get_branches(
@@ -141,14 +141,14 @@ def GenTests(api):
         nesting="resolve target platform version",
     ) + api.auto_roller.success() + api.gitiles.fetch(
         "resolve current platform version.fetch",
-        '{"in_development_api_level": 2}',
+        b'{"in_development_api_level": 2}',
     ) + properties()
 
     yield api.test("nothing_to_roll") + api.release.get_branches(
         ["releases/foo", "releases/f1"],
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
-        "resolve current platform version.fetch", '{"in_development_api_level": 2}'
+        "resolve current platform version.fetch", b'{"in_development_api_level": 2}'
     ) + properties()
 
     yield api.test(
@@ -158,12 +158,12 @@ def GenTests(api):
         nesting="resolve target platform version",
     ) + api.gitiles.fetch(
         "resolve current platform version.fetch",
-        '{"in_development_api_level": 5}',
+        b'{"in_development_api_level": 5}',
     ) + properties()
 
     yield api.test("dry_run") + properties(
         roll_options={"dry_run": True},
     ) + api.gitiles.fetch(
         "resolve current platform version.fetch",
-        '{"in_development_api_level": 2}',
+        b'{"in_development_api_level": 2}',
     ) + api.auto_roller.dry_run_success()

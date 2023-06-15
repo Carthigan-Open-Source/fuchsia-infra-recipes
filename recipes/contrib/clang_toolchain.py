@@ -174,8 +174,7 @@ def RunSteps(
             "fuchsia.googlesource.com",
             "fuchsia",
             "scripts/clang/generate_sysroot.py",
-            # This is base64 encoded `#!/usr/bin/env python3`.
-            default_test_data="IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwo=",
+            test_data=b"#!/usr/bin/env python3\n",
         )
         api.step(
             "generate riscv64 sysroot",

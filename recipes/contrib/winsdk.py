@@ -57,7 +57,7 @@ def RunSteps(api, props):
         path=WINSDK_PATH,
         ref=WINSDK_REF,
         step_name="fetch winsdk script",
-        default_test_data="",
+        test_data=b"",
     )
     api.file.write_raw(
         "write winsdk script file", winsdk_temp_dir.join("winsdk.go"), script_data

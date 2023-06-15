@@ -31,7 +31,7 @@ class GitilesApi(recipe_api.RecipeApi):
         step_name = step_name or f"gitiles log: {treeish}"
         return self._run(step_name, cmd, **kwargs).json.output
 
-    def fetch(self, host, project, path, ref="main", **kwargs):
+    def fetch(self, host, project, path, ref="main", test_data=None, **kwargs):
         """Fetches raw file content from a Gitiles repository.
 
         Args:
@@ -39,11 +39,15 @@ class GitilesApi(recipe_api.RecipeApi):
             project (str): The project name.
             path (str): The path to the file relative to the project root.
             ref (str): A ref to fetch from.
+            test_data (bytes): Test file contents.
 
         Returns:
             Raw file content.
         """
         kwargs.setdefault("step_name", "fetch")
+
+        if test_data is not None:
+            kwargs["default_test_data"] = base64.b64encode(test_data).decode()
 
         url = f"https://{host}/{project}/+/{ref}/{path}?format=TEXT"
         step_result = self.m.url.get_text(url=url, **kwargs)
