@@ -74,4 +74,4 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(step_name, self.m.json.output(commits))
 
     def fetch(self, step_name, data):
-        return self.m.url.text(step_name, base64.b64encode(data))
+        return self.m.url.raw(step_name, base64.b64encode(data))

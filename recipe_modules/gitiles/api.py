@@ -47,10 +47,10 @@ class GitilesApi(recipe_api.RecipeApi):
         kwargs.setdefault("step_name", "fetch")
 
         if test_data is not None:
-            kwargs["default_test_data"] = base64.b64encode(test_data).decode()
+            kwargs["default_test_data"] = base64.b64encode(test_data)
 
         url = f"https://{host}/{project}/+/{ref}/{path}?format=TEXT"
-        step_result = self.m.url.get_text(url=url, **kwargs)
+        step_result = self.m.url.get_raw(url=url, **kwargs)
         return base64.b64decode(step_result.output)
 
     @property
