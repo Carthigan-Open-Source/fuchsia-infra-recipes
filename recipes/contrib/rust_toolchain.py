@@ -534,8 +534,8 @@ def run_tests(
                 [
                     test_toolchain_script,
                     "start",
-                    "--rust",
-                    pkg_dir,
+                    "--rust-build",
+                    pkg_dir.join("fuchsia-build"),
                     "--sdk",
                     sdk_dir,
                     "--target",
