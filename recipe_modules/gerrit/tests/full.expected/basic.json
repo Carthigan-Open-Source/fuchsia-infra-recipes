@@ -330,7 +330,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"some id\", \"input\": {\"comments\": {\"/PATCHSET_LEVEL\": [{\"message\": \"test comment\", \"unresolved\": true}]}, \"labels\": {\"Code-Review\": -1}, \"message\": \"set review\", \"notify\": \"ALL\", \"reviewers\": [{\"reviewer\": \"test@example.com\"}, {\"reviewer\": \"test2@example.com\", \"state\": \"CC\"}], \"tag\": \"testing\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"some id\", \"input\": {\"comments\": {\"/PATCHSET_LEVEL\": [{\"message\": \"test comment\", \"unresolved\": true}]}, \"ignore_automatic_attention_set_rules\": true, \"labels\": {\"Code-Review\": -1}, \"message\": \"set review\", \"notify\": \"ALL\", \"reviewers\": [{\"reviewer\": \"test@example.com\"}, {\"reviewer\": \"test2@example.com\", \"state\": \"CC\"}], \"tag\": \"testing\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -364,6 +364,7 @@
       "@@@STEP_LOG_LINE@json.input@        }@@@",
       "@@@STEP_LOG_LINE@json.input@      ]@@@",
       "@@@STEP_LOG_LINE@json.input@    }, @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"ignore_automatic_attention_set_rules\": true, @@@",
       "@@@STEP_LOG_LINE@json.input@    \"labels\": {@@@",
       "@@@STEP_LOG_LINE@json.input@      \"Code-Review\": -1@@@",
       "@@@STEP_LOG_LINE@json.input@    }, @@@",

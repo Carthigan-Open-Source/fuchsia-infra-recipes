@@ -63,6 +63,7 @@ def RunSteps(api):
             "message": "test comment",
             "unresolved": True,
         },
+        ignore_automatic_attention_set_rules=True,
     )
 
     api.gerrit.submit(

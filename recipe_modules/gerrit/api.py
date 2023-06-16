@@ -127,6 +127,7 @@ class GerritApi(recipe_api.RecipeApi):
         notify=None,
         tag=None,
         patchset_level_comment=None,
+        ignore_automatic_attention_set_rules=None,
         **kwargs,
     ):
         """Sets a change at a revision for review. Can optionally set labels, reviewers,
@@ -154,6 +155,8 @@ class GerritApi(recipe_api.RecipeApi):
           patchset_level_comment (dict): A dict in this format
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-input
             to add as a comment to the entire patchset.
+          ignore_automatic_attention_set_rules (bool): Don't automatically add
+            anybody to the attention set.
           **kwargs: Passed through to __call__().
         """
         input_json = {
@@ -187,6 +190,11 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["input"]["comments"] = {
                 "/PATCHSET_LEVEL": [patchset_level_comment]
             }
+
+        if ignore_automatic_attention_set_rules:
+            input_json["input"][
+                "ignore_automatic_attention_set_rules"
+            ] = ignore_automatic_attention_set_rules
 
         return self._run(
             name=name, subcmd="set-review", input_json=input_json, **kwargs
