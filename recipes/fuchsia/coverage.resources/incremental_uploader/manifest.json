@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/coverage/incremental_uploader/${platform}",
-  "version": "g3-revision:fuchsia.infra.coverage.upload_clients_20230602_RC00"
+  "version": "g3-revision:fuchsia.infra.coverage.upload_clients_20230616_RC00"
 }
