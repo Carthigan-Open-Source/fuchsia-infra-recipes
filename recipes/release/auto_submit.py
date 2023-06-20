@@ -61,7 +61,7 @@ def submit_eligible(api, gerrit_host, dry_run, submission_builder):
                     ),
                 ],
                 target_project=change["project"],
-                target_remote=gerrit_host.replace("-review", ""),
+                target_remote=f"https://{gerrit_host.replace('-review', '')}/{change['project']}",
                 target_branch=change["branch"],
                 # TODO(fxbug.dev/105915): Rename cherry_pick.proto dryrun
                 # property to dry_run for consistency.
@@ -81,7 +81,7 @@ def GenTests(api):
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.properties(
-            gerrit_hosts=["https://fuchsia-review.googlesource.com"],
+            gerrit_hosts=["fuchsia-review.googlesource.com"],
             submission_builder="auto-submit-cherry-pick",
         )
     )

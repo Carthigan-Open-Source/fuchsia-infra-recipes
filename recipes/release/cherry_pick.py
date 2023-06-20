@@ -128,8 +128,9 @@ def RunSteps(api, props):
         # the project name to be duplicated, so we use the `target_remote`
         # property to disambiguate.
         project_info = None
-        for project_info in project_list:
-            if api.sso.sso_to_https(project_info["remote"]) == props.target_remote:
+        for info in project_list:
+            if api.sso.sso_to_https(info["remote"]) == props.target_remote:
+                project_info = info
                 break
         if not project_info:
             return RawResult(
