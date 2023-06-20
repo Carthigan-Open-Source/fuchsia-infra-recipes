@@ -114,7 +114,6 @@ DICT_PROPERTIES_ALLOWLIST = [
     "recipes/contrib/llvm_test_suite.py",
     "recipes/contrib/salt_packer.py",
     "recipes/contrib/salt_packer_base_image_roller.py",
-    "recipes/contrib/tensorflow.py",
     "recipes/contrib/vulkan_sdk.py",
 ]
 

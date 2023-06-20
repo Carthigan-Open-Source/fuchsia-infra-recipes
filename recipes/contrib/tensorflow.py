@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for downloading and packaging libtensorflow."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.tensorflow import InputProperties
 
 DEPS = [
     "fuchsia/cipd_util",
@@ -14,7 +14,7 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-PROPERTIES = {"version": Property(kind=str, help="version", default="1.15.0")}
+PROPERTIES = InputProperties
 
 # These target spellings are used by libtensorflow.
 PLATFORMS_TO_TARGETS = {
@@ -27,12 +27,12 @@ PLATFORMS = sorted(PLATFORMS_TO_TARGETS.keys())
 URL_TEMPLATE = "https://storage.googleapis.com/tensorflow/libtensorflow/libtensorflow-cpu-{0}-{1}.{2}"
 
 
-def RunSteps(api, version):
+def RunSteps(api, props):
     for platform in PLATFORMS:
         with api.step.nest(platform):
             extension = "zip" if platform.startswith("windows") else "tar.gz"
             pkg_url = URL_TEMPLATE.format(
-                PLATFORMS_TO_TARGETS[platform], version, extension
+                PLATFORMS_TO_TARGETS[platform], props.version, extension
             )
             pkg_file = api.path["start_dir"].join(
                 f"libtensorflow-{platform}.{extension}"
@@ -44,7 +44,7 @@ def RunSteps(api, version):
             api.cipd_util.upload_package(
                 f"fuchsia/third_party/libtensorflow/{platform}",
                 pkg_dir,
-                search_tag={"version": version},
+                search_tag={"version": props.version},
             )
 
 
