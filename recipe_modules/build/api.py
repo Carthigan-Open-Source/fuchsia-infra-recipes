@@ -840,11 +840,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         f"(failure summary truncated, see the '{FAILURE_SUMMARY_LOG}' log for full failure details)",
                     )
                 else:
-                    msg = "Unrecognized fint set failure, see stdout for details"
+                    msg = "Unrecognized fint set failure, see stdout for details."
+                msg += self._repro_line()
                 raise self.m.step.StepFailure(msg)
             elif artifacts.failure_summary:
                 raise self.m.step.StepFailure(
-                    "`fint set` emitted a failure summary but had a retcode of zero"
+                    "`fint set` emitted a failure summary but had a retcode of zero."
+                    + self._repro_line()
                 )
 
             return self.gn_results(
@@ -1037,12 +1039,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     f"(failure summary truncated, see the '{FAILURE_SUMMARY_LOG}' log for full failure details)",
                 )
             else:
-                msg = "Unrecognized fint build failure, see stdout for details"
+                msg = "Unrecognized fint build failure, see stdout for details."
+            msg += self._repro_line()
             raise self.m.step.StepFailure(msg)
 
         if fint_build_artifacts.failure_summary:
             raise self.m.step.StepFailure(
-                "`fint build` emitted a failure summary but had a retcode of zero"
+                "`fint build` emitted a failure summary but had a retcode of zero."
+                + self._repro_line()
             )
 
         # Recursively convert to a dict so that we don't have to deal with
@@ -1402,3 +1406,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 presentation.links[
                     "fuchsia.dev guide"
                 ] = "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
+
+    def _repro_line(self):
+        # Adding the extra breakline characters to express a line break in markdown
+        return f"\n\nYou can reproduce this build by running `fx repro {self.m.buildbucket_util.id}`"

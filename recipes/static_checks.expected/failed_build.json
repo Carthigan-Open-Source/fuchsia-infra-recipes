@@ -3961,7 +3961,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "Unrecognized fint build failure, see stdout for details",
+      "Unrecognized fint build failure, see stdout for details.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -3993,7 +3993,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Unrecognized fint build failure, see stdout for details"
+      "humanReason": "Unrecognized fint build failure, see stdout for details.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"
     },
     "name": "$result"
   }

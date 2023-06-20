@@ -3153,7 +3153,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\nbuild failed\n```"
+      "humanReason": "```\nbuild failed\n```\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"
     },
     "name": "$result"
   }

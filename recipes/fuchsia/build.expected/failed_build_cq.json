@@ -4504,7 +4504,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "Unrecognized fint build failure, see stdout for details",
+      "Unrecognized fint build failure, see stdout for details.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -4558,7 +4558,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "Unrecognized fint build failure, see stdout for details",
+      "Unrecognized fint build failure, see stdout for details.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -4591,7 +4591,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "This failure may be a false rejection.\n\nSimilar failures found in try: 0.98 avg similarity in 1 build\n\n- https://cr-buildbucket.appspot.com/build/456\n\nCorrelated failure found in CI: 0.96 similarity, 0 git commit distance\n\n- https://cr-buildbucket.appspot.com/build/789\n\nOriginal failure continues below.\n\nUnrecognized fint build failure, see stdout for details"
+      "humanReason": "This failure may be a false rejection.\n\nSimilar failures found in try: 0.98 avg similarity in 1 build\n\n- https://cr-buildbucket.appspot.com/build/456\n\nCorrelated failure found in CI: 0.96 similarity, 0 git commit distance\n\n- https://cr-buildbucket.appspot.com/build/789\n\nOriginal failure continues below.\n\nUnrecognized fint build failure, see stdout for details.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"
     },
     "name": "$result"
   }

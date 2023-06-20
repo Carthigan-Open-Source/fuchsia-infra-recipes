@@ -690,7 +690,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "`fint set` emitted a failure summary but had a retcode of zero"
+      "humanReason": "`fint set` emitted a failure summary but had a retcode of zero.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"
     },
     "name": "$result"
   }
