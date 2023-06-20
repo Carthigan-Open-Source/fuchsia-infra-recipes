@@ -513,6 +513,8 @@
       "cargo",
       "build",
       "--release",
+      "--bin",
+      "bindgen",
       "--features",
       "bogus-feature-for-testing,second-fake-feature"
     ],

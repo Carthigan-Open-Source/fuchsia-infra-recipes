@@ -42,7 +42,7 @@ def RunSteps(api, props):
     with api.step.nest("build"), api.macos_sdk(), api.context(
         cwd=src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
     ):
-        cargo_args = ["cargo", "build", "--release"]
+        cargo_args = ["cargo", "build", "--release", "--bin", props.bin_name]
         if props.features:
             cargo_args += ["--features", ",".join(props.features)]
         api.step("cargo build", cargo_args)

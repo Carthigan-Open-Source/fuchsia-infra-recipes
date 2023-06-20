@@ -405,7 +405,9 @@
     "cmd": [
       "cargo",
       "build",
-      "--release"
+      "--release",
+      "--bin",
+      "bindgen"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
     "env_prefixes": {
