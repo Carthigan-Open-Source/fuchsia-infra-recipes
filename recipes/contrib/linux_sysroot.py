@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe to build the Linux host sysroot and upload it to CIPD."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.linux_sysroot import InputProperties
 
 DEPS = [
     "fuchsia/build",
@@ -16,25 +16,21 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-}
+PROPERTIES = InputProperties
 
 PACKAGE = "fuchsia/third_party/sysroot/linux"
 
 
-def RunSteps(api, manifest, remote, fint_params_path):
+def RunSteps(api, props):
     bb_build = api.buildbucket.build
 
     checkout = api.checkout.fuchsia_with_options(
-        manifest=manifest,
-        remote=remote,
+        manifest=props.manifest,
+        remote=props.remote,
     )
 
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=fint_params_path
+        checkout=checkout, fint_params_path=props.fint_params_path
     )
 
     packages_lockfile = checkout.root_dir.join(
