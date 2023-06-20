@@ -56,6 +56,7 @@ BORINGSSL_GIT = "https://boringssl.googlesource.com/boringssl"
 CURL_GIT = "https://fuchsia.googlesource.com/third_party/curl"
 YASM_GIT = "https://fuchsia.googlesource.com/third_party/yasm"
 CPP_HTTPLIB_GIT = "https://llvm.googlesource.com/third_party/cpp-httplib"
+NCURSES_GIT = "https://llvm.googlesource.com/third_party/ncurses"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
@@ -153,6 +154,8 @@ def RunSteps(
                 pkgs.add_package(
                     "fuchsia/tools/ninjatrace/${platform}", "latest", "ninjatrace"
                 )
+            if build_lldb:
+                pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
 
             ensured = api.cipd.ensure(cipd_dir, pkgs)
             for subdir, pins in ensured.items():
@@ -642,6 +645,19 @@ def RunSteps(
                 manifest,
             )
 
+        if build_lldb:
+            with api.step.nest("ncurses"):
+                ncurses_install_dir = staging_dir.join("ncurses_install")
+                api.file.ensure_directory(
+                    "create ncurses install dir", ncurses_install_dir
+                )
+                build_ncurses(
+                    api,
+                    arguments,
+                    ncurses_install_dir,
+                    manifest,
+                )
+
         api.file.write_proto(
             "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
         )
@@ -839,7 +855,15 @@ def RunSteps(
             )
 
         if build_lldb:
-            options.append("-DFUCHSIA_ENABLE_LLDB=ON")
+            options.extend(
+                [
+                    "-DFUCHSIA_ENABLE_LLDB=ON",
+                    "-DLLDB_ENABLE_CURSES=ON",
+                    f"-DCursesAndPanel_ROOT={ncurses_install_dir}",
+                    "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
+                    f"-DTerminfo_ROOT={ncurses_install_dir}",
+                ]
+            )
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir.join("clang-crashreports")
@@ -955,6 +979,7 @@ def RunSteps(
                     llvm_projects,
                     llvm_runtimes,
                     libxml2_dir_target,
+                    build_lldb,
                 )
                 cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
@@ -1225,6 +1250,42 @@ def build_cpp_httplib(api, options, arguments, destdir, ninja_jobs, cipd_dir, ma
     return destdir.join("lib", "cmake", "httplib")
 
 
+def build_ncurses(api, arguments, destdir, manifest):
+    base_dir = api.path["start_dir"].join("ncurses")
+    src_dir = base_dir.join("src")
+    checkout_source(api, NCURSES_GIT, "refs/tags/v6.4", src_dir, manifest)
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+
+    with api.context(cwd=build_dir):
+        api.step(
+            "configure",
+            [src_dir.join("configure")]
+            + [
+                option.format(**arguments)
+                for option in [
+                    "--prefix=",
+                    "--with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo",
+                    "--with-default-terminfo-dir=/usr/share/terminfo",
+                    "CC={cc}",
+                    "CXX={cxx}",
+                    "AR={ar}",
+                    "RANLIB={ranlib}",
+                    "NM={nm}",
+                    "STRIP={strip}",
+                    "OBJCOPY={objcopy}",
+                    "CFLAGS=--sysroot={host_sysroot} -fPIC -O3",
+                    "CXXFLAGS=--sysroot={host_sysroot} -fPIC -O3",
+                    "LDFLAGS=--sysroot={host_sysroot}",
+                ]
+            ],
+        )
+
+        api.step("build", ["make", f"-j{api.platform.cpu_count}"])
+        api.step("install", ["make", "install", f"DESTDIR={destdir}"])
+
+
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
 #
 # This function makes the prototype spec; debug and breakpad info is added by
@@ -1456,10 +1517,10 @@ def generate_clang_license(
     llvm_projects,
     llvm_runtimes,
     libxml2_dir,
+    build_lldb,
 ):
-    api.step(
-        "generate license",
-        cmd=["python3", api.resource("generate_license.py"), "--include"]
+    license_args = (
+        ["--include"]
         + [
             llvm_dir.join(project, "LICENSE.TXT")
             for project in llvm_projects + llvm_runtimes
@@ -1485,7 +1546,20 @@ def generate_clang_license(
             "--extract",
             api.path["start_dir"].join("curl", "src", "COPYING"),
             "-",
-        ],
+        ]
+    )
+
+    if build_lldb:
+        license_args.extend(
+            [
+                "--extract",
+                api.path["start_dir"].join("ncurses", "src", "COPYING"),
+                "-",
+            ]
+        )
+    api.step(
+        "generate license",
+        cmd=["python3", api.resource("generate_license.py")] + license_args,
         stdout=api.raw_io.output_text(leak_to=pkg_dir.join("LICENSE")),
     )
 
