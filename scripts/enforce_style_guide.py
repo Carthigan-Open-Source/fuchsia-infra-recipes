@@ -109,7 +109,6 @@ DICT_PROPERTIES_ALLOWLIST = [
     "recipes/contrib/goma_windows_images.py",
     "recipes/contrib/gomatools_builder.py",
     "recipes/contrib/gomatools_images_roller.py",
-    "recipes/contrib/kythe.py",
     "recipes/contrib/linux_sysroot.py",
     "recipes/contrib/llvm.py",
     "recipes/contrib/llvm_test_suite.py",
@@ -125,19 +124,18 @@ def check_properties_type(filename: str, tree: ast.AST):
     # simplicity.
     if filename.split(os.sep)[0] == "recipe_modules":
         return
-    if filename in DICT_PROPERTIES_ALLOWLIST:
-        return
     for node in tree.body:
         if not isinstance(node, ast.Assign) or node.targets[0].id != "PROPERTIES":
             continue
         if isinstance(node.value, ast.Dict):
-            yield Finding(
-                message="use proto properties instead of dict properties",
-                line=node.lineno,
-                end_line=node.end_lineno,
-                col=node.col_offset + 1,
-                end_col=node.end_col_offset + 1,
-            )
+            if filename not in DICT_PROPERTIES_ALLOWLIST:
+                yield Finding(
+                    message="use proto properties instead of dict properties",
+                    line=node.lineno,
+                    end_line=node.end_lineno,
+                    col=node.col_offset + 1,
+                    end_col=node.end_col_offset + 1,
+                )
         elif filename in DICT_PROPERTIES_ALLOWLIST:
             yield Finding(
                 message=f"remove {filename} from DICT_PROPERTIES_ALLOWLIST",

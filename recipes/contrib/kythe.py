@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for extracting and uploading a kzip for Fuchsia."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.kythe import InputProperties
 
 DEPS = [
     "fuchsia/build",
@@ -15,30 +15,24 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-PROPERTIES = {
-    "gcs_bucket": Property(
-        kind=str,
-        help="GCS bucket for uploading extracted kzip for kythe indexing",
-    ),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-}
+PROPERTIES = InputProperties
 
 # Indexing the `main` branch only.
 KYTHE_CORPUS = "fuchsia.googlesource.com/fuchsia//main"
 
 
-def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
+def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
-        manifest=manifest,
-        remote=remote,
+        manifest=props.manifest,
+        remote=props.remote,
     )
 
     # Build so we have all the generated files.
     build_results = api.build.with_options(
         checkout=checkout,
-        fint_params_path=fint_params_path,
+        fint_params_path=props.fint_params_path,
+        # This path will eventually be present in code search so it should
+        # follow what a user would expect to be the default.
         build_dir=checkout.root_dir.join("out", "default"),
     )
 
@@ -62,7 +56,7 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
         build_dir=build_results.build_dir,
         compdb_path=build_results.compdb_path,
         corpus=KYTHE_CORPUS,
-        gcs_bucket=gcs_bucket,
+        gcs_bucket=props.gcs_bucket,
         gcs_filename=final_path,
         # TODO(https://fxbug.dev/123061): Maybe re-enable "rust" here.
         langs=("cxx"),
