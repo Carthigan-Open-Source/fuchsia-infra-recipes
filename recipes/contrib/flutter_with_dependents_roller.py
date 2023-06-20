@@ -216,6 +216,15 @@ def RunSteps(
     if not updated_packages_projects:
         return api.auto_roller.nothing_to_roll()
 
+    def update_lockfiles():
+        with api.step.nest("update jiri lock files"):
+            for lock in locks:
+                api.jiri.resolve(
+                    local_manifest=True,
+                    output=lock["file"],
+                    manifests=[lock["manifest"]],
+                )
+
     # Update fuchsia's third-party dart packages (including flutter dependencies),
     # only if we are rolling a new version of dart-sdk.
     if "fuchsia/dart-sdk/${platform}" in updated_packages_projects:
@@ -223,6 +232,7 @@ def RunSteps(
         # Apply the manifest changes prior to running the script to update the
         # 3p packages, since updates made to projects/packages by the manifest
         # changes may affect the 3p updating process.
+        update_lockfiles()
         with api.context(cwd=checkout_root):
             api.jiri.update(local_manifest=True)
 
@@ -240,12 +250,7 @@ def RunSteps(
                 projects=[("third_party/dart-pkg", rolled_hash)],
             )
 
-    # Update lock files
-    with api.step.nest("update jiri lock files"):
-        for lock in locks:
-            api.jiri.resolve(
-                local_manifest=True, output=lock["file"], manifests=[lock["manifest"]]
-            )
+    update_lockfiles()
 
     message = COMMIT_MESSAGE.format(
         roller=api.buildbucket.builder_name,
