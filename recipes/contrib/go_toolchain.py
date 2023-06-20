@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Go toolchain."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.go_toolchain import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -17,9 +17,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "platform": Property(kind=str, help="CIPD platform for the target", default=None),
-}
+PROPERTIES = InputProperties
 
 # Files and directories to clean up before and after a build, mirroring what go
 # itself does for a release.
@@ -48,9 +46,9 @@ POSTBUILD_CLEAN_DIRS = [
 FUCHSIA_THIRD_PARTY_GO_REPO = "https://fuchsia.googlesource.com/third_party/go"
 
 
-def RunSteps(api, platform):
+def RunSteps(api, props):
     host_platform = api.cipd_util.platform_name
-    target_platform = platform or host_platform
+    target_platform = props.platform or host_platform
 
     go_dir, revision = api.git_checkout(
         repo=FUCHSIA_THIRD_PARTY_GO_REPO, rebase_merges=True
