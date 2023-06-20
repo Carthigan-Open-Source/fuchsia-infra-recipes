@@ -219,8 +219,14 @@ def RunSteps(
     # Update fuchsia's third-party dart packages (including flutter dependencies),
     # only if we are rolling a new version of dart-sdk.
     if "fuchsia/dart-sdk/${platform}" in updated_packages_projects:
+        checkout_root = api.path["start_dir"]
+        # Apply the manifest changes prior to running the script to update the
+        # 3p packages, since updates made to projects/packages by the manifest
+        # changes may affect the 3p updating process.
+        with api.context(cwd=checkout_root):
+            api.jiri.update(local_manifest=True)
+
         with api.step.nest("third-party dart packages") as presentation:
-            checkout_root = api.path["start_dir"]
             rolled_hash = update_3p_packages(
                 api=api,
                 checkout_root=checkout_root,
