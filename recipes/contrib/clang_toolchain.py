@@ -57,6 +57,7 @@ CURL_GIT = "https://fuchsia.googlesource.com/third_party/curl"
 YASM_GIT = "https://fuchsia.googlesource.com/third_party/yasm"
 CPP_HTTPLIB_GIT = "https://llvm.googlesource.com/third_party/cpp-httplib"
 NCURSES_GIT = "https://llvm.googlesource.com/third_party/ncurses"
+LIBEDIT_GIT = "https://llvm.googlesource.com/third_party/libedit"
 
 CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
@@ -657,6 +658,18 @@ def RunSteps(
                     ncurses_install_dir,
                     manifest,
                 )
+            with api.step.nest("libedit"):
+                libedit_install_dir = staging_dir.join("libedit_install")
+                api.file.ensure_directory(
+                    "create libedit install dir", libedit_install_dir
+                )
+                build_libedit(
+                    api,
+                    arguments,
+                    ncurses_install_dir,
+                    libedit_install_dir,
+                    manifest,
+                )
 
         api.file.write_proto(
             "source manifest", pkg_dir.join("source_manifest.json"), manifest, "JSONPB"
@@ -862,6 +875,9 @@ def RunSteps(
                     f"-DCursesAndPanel_ROOT={ncurses_install_dir}",
                     "-DLLVM_ENABLE_TERMINFO=FORCE_ON",
                     f"-DTerminfo_ROOT={ncurses_install_dir}",
+                    "-DLLVM_ENABLE_LIBEDIT=FORCE_ON",
+                    "-DLLDB_ENABLE_LIBEDIT=ON",
+                    f"-DLibEdit_ROOT={libedit_install_dir}",
                 ]
             )
 
@@ -1286,6 +1302,54 @@ def build_ncurses(api, arguments, destdir, manifest):
         api.step("install", ["make", "install", f"DESTDIR={destdir}"])
 
 
+def build_libedit(api, arguments, ncurses_install_dir, destdir, manifest):
+    base_dir = api.path["start_dir"].join("libedit")
+    src_dir = base_dir.join("src")
+    checkout_source(api, LIBEDIT_GIT, "refs/tags/v20221030-3.1", src_dir, manifest)
+
+    build_dir = base_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+
+    with api.context(cwd=build_dir):
+        # Git does preserve timestamps, so the configure script attempts to re-run autotools.
+        # See https://www.gnu.org/software/automake/manual/html_node/CVS.html
+        api.step(
+            "touch generated files",
+            [
+                "touch",
+                src_dir.join("aclocal.m4"),
+                src_dir.join("configure"),
+                src_dir.join("config.h.in"),
+                *api.file.glob_paths("find makefiles", src_dir, "**/Makefile.in"),
+            ],
+        )
+        api.step(
+            "configure",
+            [src_dir.join("configure")]
+            + [
+                option.format(**arguments)
+                for option in [
+                    "--prefix=",
+                    "--with-sysroot={host_sysroot}",
+                    "--disable-shared",
+                    "--with-pic",
+                    "CC={cc}",
+                    "CXX={cxx}",
+                    "AR={ar}",
+                    "RANLIB={ranlib}",
+                    "NM={nm}",
+                    "STRIP={strip}",
+                    "OBJCOPY={objcopy}",
+                    "CFLAGS=-O3",
+                    f"CPPFLAGS=-I{ncurses_install_dir.join('include')} -I{ncurses_install_dir.join('include', 'ncurses')}",
+                    f"LDFLAGS=-L{ncurses_install_dir.join('lib')}",
+                ]
+            ],
+        )
+        api.step("build", ["make", f"-j{api.platform.cpu_count}"])
+        api.step("install", ["make", "install", f"DESTDIR={destdir}"])
+
+
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
 #
 # This function makes the prototype spec; debug and breakpad info is added by
@@ -1554,6 +1618,9 @@ def generate_clang_license(
             [
                 "--extract",
                 api.path["start_dir"].join("ncurses", "src", "COPYING"),
+                "-",
+                "--extract",
+                api.path["start_dir"].join("libedit", "src", "COPYING"),
                 "-",
             ]
         )
