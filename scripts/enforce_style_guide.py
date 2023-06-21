@@ -97,7 +97,6 @@ def check_recipe_function_ordering(tree: ast.AST):
 # this allowlist.
 DICT_PROPERTIES_ALLOWLIST = [
     "recipes/contrib/cipd_with_versions_roller.py",
-    "recipes/contrib/crashpad_roller.py",
     "recipes/contrib/dart_toolchain.py",
     "recipes/contrib/firebase_docs.py",
     "recipes/contrib/flutter_with_dependents_roller.py",

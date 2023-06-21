@@ -7,8 +7,7 @@ from collections import OrderedDict
 
 import re
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.crashpad_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -27,22 +26,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "import_in": Property(
-        kind=str,
-        help="Path to the manifest to edit relative to $project",
-        default="fuchsia/third_party/flower",
-    ),
-    "revision": Property(kind=str, help="Crashpad revision to roll to", default=""),
-    "lockfiles": Property(
-        kind=List(str),
-        default=[],
-        help='The list of lockfiles to update in "${manifest}=${lockfile}" format',
-    ),
-}
+PROPERTIES = InputProperties
 
 CRASHPAD_PROJECT_NAME = "third_party/crashpad"
 MINI_CHROMIUM_PROJECT_NAME = "chromium/mini_chromium"
@@ -66,15 +50,16 @@ TEST_DEPS_DATA_TEMPLATE = """\
 """
 
 
-def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
+def RunSteps(api, props):
     with api.context(infra_steps=True):
         api.jiri.init(use_lock_file=True)
-        api.jiri.import_manifest(manifest, remote, project)
+        api.jiri.import_manifest(props.manifest, props.remote, props.project)
         api.jiri.update(run_hooks=False)
 
-    manifest_repo = api.path["start_dir"].join(*project.split("/"))
-    manifest_path = manifest_repo.join(*import_in.split("/"))
+    manifest_repo = api.path["start_dir"].join(*props.project.split("/"))
+    manifest_path = manifest_repo.join(*props.import_in.split("/"))
 
+    revision = props.revision
     if not revision:
         revision = api.git.get_remote_branch_head(CRASHPAD_REMOTE, "refs/heads/master")
 
@@ -86,7 +71,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
 
     # Update lockfiles
     with api.context(cwd=manifest_repo):
-        for lock_entry in lockfiles:
+        for lock_entry in props.lockfiles:
             fields = lock_entry.split("=")
             manifest = fields[0]
             lock = fields[1]
@@ -101,7 +86,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
     )
     change = api.auto_roller.attempt_roll(
         api.auto_roller.Options(
-            remote=remote,
+            remote=props.remote,
         ),
         repo_dir=manifest_repo,
         commit_message=commit_message,
@@ -241,6 +226,7 @@ def GenTests(api):
             "project": "integration",
             "manifest": "fuchsia/minimal",
             "remote": "sso://fuchsia/integration",
+            "import_in": "fuchsia/third_party/flower",
         }
         props.update(kwargs)
         return api.properties(**props)

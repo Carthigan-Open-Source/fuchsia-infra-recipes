@@ -1,0 +1,27 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.crashpad_roller;
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // Path to the manifest to edit relative to $project.
+  string import_in = 4;
+
+  // Crashpad revision to roll to.
+  string revision = 5;
+
+  // The list of lockfiles to update in "${manifest}=${lockfile}" format.
+  repeated string lockfiles = 6;
+}
