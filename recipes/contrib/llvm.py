@@ -6,7 +6,7 @@
 import contextlib
 import re
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.llvm import InputProperties
 
 DEPS = [
     "fuchsia/cas_util",
@@ -81,36 +81,20 @@ DEFAULT_COMPONENTS = [
     "LLVMX86Info",
 ]
 
-PROPERTIES = {
-    "repository": Property(
-        kind=str, help="Git repository URL", default=LLVM_PROJECT_GIT
-    ),
-    "revision": Property(kind=str, help="Revision", default=None),
-    "platform": Property(kind=str, help="CIPD platform for the target", default=None),
-    "version": Property(
-        kind=str,
-        help="CIPD version of the toolchain package",
-        default="integration",
-    ),
-    "components": Property(
-        kind=list,
-        help="LLVM components to distribute",
-        default=DEFAULT_COMPONENTS,
-    ),
-    "use_rbe": Property(
-        kind=bool,
-        help="Use reclient for remote C++ builds (takes precedence over Goma)",
-        default=False,
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, repository, revision, platform, version, components, use_rbe):
+def RunSteps(api, props):
+    props.repository = props.repository or LLVM_PROJECT_GIT
+    props.version = props.version or "integration"
+    if not props.components:
+        props.components.extend(DEFAULT_COMPONENTS)
+
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
     ) and not api.platform.is_win
 
-    if use_rbe:
+    if props.use_rbe:
         ninja_jobs = api.goma.jobs  # doesn't really use Goma
         remote_build_context = api.rbe(
             absolute_path_policy=api.rbe.AbsolutePathPolicy.ALLOW
@@ -123,14 +107,14 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
         remote_build_context = contextlib.nullcontext()
 
     host_platform = api.cipd_util.platform_name
-    platform = platform or host_platform
+    platform = props.platform or host_platform
 
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             cipd_dir = api.path["start_dir"].join("cipd")
             # TODO: deduplicate this and the clang toolchain recipe
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", version)
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", props.version)
             if platform.startswith("linux"):
                 pkgs.add_package(
                     "fuchsia/third_party/sysroot/linux",
@@ -145,7 +129,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
     pkg_dir = staging_dir.join("root")
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 
-    llvm_dir, revision = api.git_checkout(repository)
+    llvm_dir, revision = api.git_checkout(props.repository)
 
     # build llvm
     with api.macos_sdk(), remote_build_context:
@@ -226,7 +210,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                 extra_options.append(f"-DCMAKE_SYSTEM_NAME={system}")
 
             compiler_launcher = None
-            if use_rbe:
+            if props.use_rbe:
                 compiler_launcher = api.rbe.cxx_compiler_wrapper()
             elif use_goma:
                 compiler_launcher = api.goma.goma_dir.join("gomacc")
@@ -284,7 +268,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
                         "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
                         f"-DLLVM_HOST_TRIPLE={triple}",
                         "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
-                        "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(components),
+                        "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
                         "-DLLVM_BUILD_LLVM_DYLIB=ON",
                         "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
                         "-DLLVM_ENABLE_LIBXML2=OFF",
@@ -348,7 +332,7 @@ def RunSteps(api, repository, revision, platform, version, components, use_rbe):
         f"fuchsia/third_party/llvm/{platform}",
         pkg_dir,
         search_tag={"git_revision": revision},
-        repository=repository,
+        repository=props.repository,
         metadata=[("version", llvm_version)],
     )
 
