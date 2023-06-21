@@ -3,10 +3,7 @@
 # found in the LICENSE file.
 """Recipe for generating docs for upload to Firebase."""
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
-
-import hashlib
+from PB.recipes.fuchsia.contrib.firebase_docs import InputProperties
 
 DEPS = [
     "fuchsia/build",
@@ -28,33 +25,15 @@ GENERATORS = ["rustdoc", "clangdoc"]
 REFERENCE_DOCS_REPOSITORY = "https://fuchsia.googlesource.com/reference-docs"
 API_DOCS_RESOURCES_REPOSITORY = "https://fuchsia.googlesource.com/api-docs-resources"
 
-PROPERTIES = {
-    "dry_run": Property(
-        kind=bool, help="Whether to upload docs to firebase.", default=False
-    ),
-    # TODO(olivernewman): Convert to protobuf properties and make a Generator
-    # enum.
-    "generators": Property(
-        kind=List(str), help="Packages to build", default=GENERATORS
-    ),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "output_name": Property(
-        kind=str,
-        help="Name of top-level output reference-docs directory",
-        default="all",
-    ),
-    "remote": Property(
-        kind=str,
-        help="Remote manifest repository",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
-    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-}
+PROPERTIES = InputProperties
 
 FIDLDOC_COMMIT_MESSAGE = "[fidldoc] Updating fidl reference docs"
 
 
-def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_params_path):
+def RunSteps(api, props):
+    if not props.generators:
+        props.generators.extend(GENERATORS)
+
     cipd_dir = api.path["start_dir"].join("cipd")
     node_modules_dir = cipd_dir.join("node_modules")
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
@@ -70,10 +49,12 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
     with api.step.nest("checkout api docs"):
         resources_dir, _ = api.git_checkout(API_DOCS_RESOURCES_REPOSITORY)
 
-    checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest, remote=props.remote
+    )
 
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=fint_params_path
+        checkout=checkout, fint_params_path=props.fint_params_path
     )
 
     docs_dir = checkout.root_dir.join("firebase")
@@ -81,15 +62,15 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
     api.file.rmtree("remove old docs", docs_dir)
     api.file.copytree("copy resources", resources_dir, docs_dir)
 
-    if "clangdoc" in generators:
+    if "clangdoc" in props.generators:
         with api.step.nest("clangdoc"):
             gen_clang_doc(api, docs_dir, build_results)
-    if "rustdoc" in generators:
+    if "rustdoc" in props.generators:
         with api.step.nest("rustdoc"):
             gen_rustdoc(api, checkout.root_dir, docs_dir, build_results.build_dir)
 
     # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
-    if not dry_run and output_name == "all":
+    if not props.dry_run and props.output_name == "all":
         with api.context(cwd=docs_dir, env={"PATH": cipd_dir.join("bin")}):
             api.step(
                 "firebase deploy",
@@ -277,12 +258,17 @@ def gen_clang_doc(api, docs_dir, build_results):
 
 
 def GenTests(api):
-    base = api.properties(
-        fint_params_path="specs/firebase-docs.textproto", manifest="flower"
-    )
-    yield (api.buildbucket_util.test("firebase_docs") + base)
+    def properties():
+        return api.properties(
+            remote="https://fuchsia.googlesource.com/integration",
+            fint_params_path="specs/firebase-docs.textproto",
+            manifest="flower",
+            output_name="all",
+        )
+
+    yield (api.buildbucket_util.test("firebase_docs") + properties())
     yield (
         api.buildbucket_util.test("firebase_docs_failing_rustdoc")
-        + base
+        + properties()
         + api.step_data("rustdoc.build docs.rustdoc //src/target:lib", retcode=1)
     )
