@@ -109,7 +109,6 @@ DICT_PROPERTIES_ALLOWLIST = [
     "recipes/contrib/gomatools_images_roller.py",
     "recipes/contrib/llvm_test_suite.py",
     "recipes/contrib/salt_packer_base_image_roller.py",
-    "recipes/contrib/vulkan_sdk.py",
 ]
 
 
