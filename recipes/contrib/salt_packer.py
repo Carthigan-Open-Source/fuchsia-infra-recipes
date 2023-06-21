@@ -5,9 +5,8 @@
 Recipe to build GCE images with Packer.
 """
 
-from recipe_engine.recipe_api import Property
-
 import re
+from PB.recipes.fuchsia.contrib.salt_packer import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -22,17 +21,12 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "repo": Property(kind=str, help="Salt repository to checkout."),
-    "dry_run": Property(
-        kind=bool, help="Exit early instead of creating a disk image.", default=True
-    ),
-}
+PROPERTIES = InputProperties
 TEMPLATE_SUFFIX = ".packer.generated.json"
 
 
-def RunSteps(api, repo, dry_run):
-    salt_path, revision = api.git_checkout(repo, rebase_merges=True)
+def RunSteps(api, props):
+    salt_path, revision = api.git_checkout(props.repo, rebase_merges=True)
 
     # Get a short revision, image names must be < 64 characters
     with api.context(cwd=salt_path):
@@ -76,7 +70,7 @@ def RunSteps(api, repo, dry_run):
                     do_packer_builder,
                     api,
                     revision,
-                    dry_run,
+                    props.dry_run,
                     template_path,
                 )
             )
