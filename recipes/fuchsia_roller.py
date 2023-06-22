@@ -28,9 +28,14 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
+# A newline is required between the divider and the real footers. Otherwise the
+# divider will be in the last paragraph of the commit message, which will break
+# Gerrit commit-msg hooks that check for an existing Change-Id footer, and don't
+# consider footers in the last paragraph if it contains any non-footer lines.
 COMMIT_MESSAGE = """[roll] Roll {header}
 {body}
 {divider}
+
 {comment_footers}"""
 
 COMMIT_HEADER = """{project} {old}..{new} ({count} commits)"""
