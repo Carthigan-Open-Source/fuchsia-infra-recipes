@@ -20,4 +20,4 @@ copybara-worker-blackhole@google.com
 
 # Anyone can make changes to expectation files, which are generated purely from
 # source-of-truth recipe code.
-per-file *.expected/*.json = *
+per-file **.expected/*.json = *
