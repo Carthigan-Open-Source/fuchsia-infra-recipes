@@ -1,0 +1,97 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.cipd_with_versions_roller;
+
+import "infra/test_multiplier.proto";
+import "google/protobuf/struct.proto";
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  message Manifest {
+    // Jiri project name.
+    string project = 1;
+    // Manifest path.
+    string manifest = 2;
+    // Remote URL.
+    string remote = 3;
+  }
+
+  // Which jiri manifests to synchronize.
+  repeated Manifest manifests = 2;
+
+  message Lockfile {
+    // Corresponding jiri manifest.
+    string manifest = 1;
+    // Lockfile path.
+    string file = 2;
+  }
+
+  // Which jiri lock files to update.
+  repeated Lockfile locks = 3;
+
+  // The CIPD package used to validate flutter and dependencies versions. This
+  // is a special CIPD package that contains a json file describing the
+  // dependencies it was built with.
+  string orchestrator_package = 4;
+
+  // A CIPD ref used to get a given version of the orchestrator package.
+  string orchestrator_ref = 5;
+
+  // The location where the orchestrator package should be imported into the
+  // source tree.
+  string orchestrator_import_in = 6;
+
+  // The emails of owners responsible for watching this roller.
+  repeated string owners = 7;
+
+  message ToRoll {
+    // Jiri entity name.
+    string name = 1;
+    // Either "project" or "package".
+    string type = 2;
+    // Jiri manifest containing the pin.
+    string import_in = 3;
+    // E.g. "dart_version".
+    string version_tag = 4;
+  }
+
+  // This is used to list the dependencies that should be updated.
+  repeated ToRoll rolling_packages_projects = 8;
+
+  // A list of test multipliers to pass into the roll CL MULTIPLY footer.
+  repeated infra.test_multiplier.TestMultiplier test_multipliers = 9;
+
+  // A string with the path to the versions file inside the orchestrator CIPD
+  // package.
+  string versions_file = 10;
+
+  message ValidateAgainstPackage {
+    string package = 1;
+    string version_tag = 2;
+  }
+
+  // The package and tag for the version to use for validation. A single
+  // dependency is used to validate if a roll is needed.  E.g. {"package":
+  // "flutter/fuchsia", "version_tag": "flutter_version"} will validate the
+  // source tree version of flutter/fuchsia with the value of flutter_version
+  // from the orchestrator json file.
+  ValidateAgainstPackage validate_against_package = 11;
+
+  // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
+  bool dry_run = 12;
+
+  // The cipd packages containing debug symbols and their associated packages.
+  repeated string debug_symbol_packages = 13;
+
+  // GCS buckets to upload debug symbols to.
+  repeated string debug_symbol_gcs_buckets = 14;
+
+  // Location to dart package manifest.
+  string dart_pkg_manifest = 15;
+}

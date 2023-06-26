@@ -33,8 +33,9 @@ TODO(msteen@google.com): This contains a lot of legacy logic for rolling flutter
 itself. This is confusing and should probably get cleaned up.
 """
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
+from google.protobuf import json_format as jsonpb
+
+from PB.recipes.fuchsia.contrib.cipd_with_versions_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -54,116 +55,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifests": Property(
-        kind=List(dict),
-        help=(
-            "A list of dictionaries with project, manifest and remote keys "
-            "used to signal jiri wich manifests to synchronize. "
-            'E.g. [{"project": "integration", "manifest": "other/dependency", '
-            '      "remote": "sso://fuchsia/integration", '
-            '      "lock_file": "integration/jiri.lock"}]'
-        ),
-    ),
-    "locks": Property(
-        kind=List(dict),
-        help=(
-            "A list of dictionaries with manifest and files keys used to "
-            "signal jiri which lock files to update. "
-            ' E.g. [{"manifest": "integration/fuchsia/flower", '
-            '        "file": "integration/fuchsia/jiri.lock"}]'
-        ),
-    ),
-    "orchestrator_package": Property(
-        kind=str,
-        help=(
-            "A string with the CIPD package used to validate "
-            "flutter and dependencies versions. This is a special "
-            "cipd package that contains a json file describing "
-            "the dependencies it was built with."
-        ),
-    ),
-    "orchestrator_ref": Property(
-        kind=str,
-        default="latest",
-        help="A cipd ref used to get a given version of the orchestrator package",
-    ),
-    "orchestrator_import_in": Property(
-        kind=str,
-        default="",
-        help=(
-            "A string with the location where the orchestrator package "
-            "should be imported into the source tree."
-        ),
-    ),
-    "owners": Property(
-        kind=List(str),
-        default=(),
-        help=(
-            "The owners responsible for watching this roller "
-            '(example: "username@google.com").'
-        ),
-    ),
-    "rolling_packages_projects": Property(
-        kind=List(dict),
-        default=(),
-        help=(
-            "A list of dictionaries with rolling package/project, type,"
-            " and location to import_in. This is used to list the "
-            "dependencies that should be updated: "
-            'E.g. [{"name": "dart", "type": "package", '
-            '       "import_in": "fuchsia/prebuilts", '
-            '       "version_tag": "dart_version"}]'
-        ),
-    ),
-    "test_multipliers": Property(
-        kind=List(dict),
-        default=None,
-        help=("A list of test multipliers to pass into the roll CL MULTIPLY footer."),
-    ),
-    "versions_file": Property(
-        kind=str,
-        help=(
-            "A string with the path to the versions file inside"
-            "the orchestrator CIPD package."
-        ),
-    ),
-    "validate_against_package": Property(
-        kind=dict,
-        help=(
-            "A dictionary with the package and tag for the version to use"
-            " for validation. A single dependency is used to validate if"
-            ' a roll is needed. E.g. {"package": "flutter/fuchsia", '
-            '                          "version_tag": "flutter_version"} '
-            "will validate the source tree version of flutter/fuchsia "
-            "with the value of flutter_version from the orchestrator "
-            "json file."
-        ),
-    ),
-    "dry_run": Property(
-        kind=bool,
-        default=False,
-        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
-    ),
-    "debug_symbol_packages": Property(
-        kind=List(str),
-        default=(),
-        help=(
-            "A list of strings with the cipd packages containing debug "
-            "symbols and their associated packages."
-        ),
-    ),
-    "debug_symbol_gcs_buckets": Property(
-        kind=List(str),
-        default=(),
-        help="GCS buckets to upload debug symbols to",
-    ),
-    "dart_pkg_manifest": Property(
-        kind=str,
-        help="Location to dart package manifest",
-    ),
-}
+PROPERTIES = InputProperties
 
 COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects
 
@@ -172,103 +64,97 @@ COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects
 {multiply}Test: CQ"""
 
 
-def RunSteps(
-    api,
-    project,
-    manifests,
-    locks,
-    orchestrator_ref,
-    owners,
-    versions_file,
-    rolling_packages_projects,
-    orchestrator_package,
-    orchestrator_import_in,
-    validate_against_package,
-    dry_run,
-    debug_symbol_packages,
-    debug_symbol_gcs_buckets,
-    dart_pkg_manifest,
-    test_multipliers,
-):
+def RunSteps(api, props):
     with api.context(infra_steps=True):
-        if owners:
+        if props.owners:
             with api.step.nest("owners") as presentation:
-                presentation.step_summary_text = ", ".join(owners)
+                presentation.step_summary_text = ", ".join(props.owners)
 
         # Import manifests
         with api.step.nest("jiri-manifests") as presentation:
             api.jiri.init(use_lock_file=True)
-            presentation.logs["manifests"] = api.json.dumps(manifests)
-            for manifest_config in manifests:
+            presentation.logs["manifests"] = api.json.dumps(
+                [
+                    jsonpb.MessageToDict(m, preserving_proto_field_name=True)
+                    for m in props.manifests
+                ]
+            )
+            for manifest_config in props.manifests:
                 api.jiri.import_manifest(
-                    manifest=manifest_config["manifest"],
-                    remote=manifest_config["remote"],
-                    name=manifest_config["project"],
+                    manifest=manifest_config.manifest,
+                    remote=manifest_config.remote,
+                    name=manifest_config.project,
                 )
             api.jiri.update(run_hooks=False)
             with api.context(cwd=api.path["start_dir"]):
                 api.jiri.run_hooks()
 
-    deps_info = api.jiri.package([orchestrator_package])
-    cipd_description = api.cipd.describe(orchestrator_package, orchestrator_ref)
+    deps_info = api.jiri.package([props.orchestrator_package])
+    cipd_description = api.cipd.describe(
+        props.orchestrator_package, props.orchestrator_ref or "latest"
+    )
     orchestrator_current_version = deps_info.json.output[0]["version"]
     # Is there a new version to roll?
     orchestrator_expected_version = cipd_description.tags[0].tag
     if orchestrator_expected_version == orchestrator_current_version:
-        msg = f"{orchestrator_package} in tree version is [{orchestrator_current_version}] and latest from cipd is [{orchestrator_expected_version}]"
+        msg = f"{props.orchestrator_package} in tree version is [{orchestrator_current_version}] and latest from cipd is [{orchestrator_expected_version}]"
         api.step.empty("manifest up-to-date; nothing to roll", step_text=msg)
         return api.auto_roller.nothing_to_roll()
 
     # Read main package versions file.
     orchestrator_version_dict = api.cipd_dependencies.get_dependencies(
         "read versions",
-        orchestrator_package,
+        props.orchestrator_package,
         cipd_description.pin.instance_id,
-        versions_file,
+        props.versions_file,
     )
 
     # Use version of the validation package to decide whether a roll is needed or
     # not.
-    validation_info = api.jiri.package([validate_against_package["package"]])
+    validation_info = api.jiri.package([props.validate_against_package.package])
     local_version = validation_info.json.output[0]["version"]
-    expected_version = f"git_revision:{orchestrator_version_dict[validate_against_package['version_tag']]}"
+    expected_version = f"git_revision:{orchestrator_version_dict[props.validate_against_package.version_tag]}"
     if local_version == expected_version:
         msg = f"Expected version [{expected_version}] == local fuchsia tree version [{local_version}]"
         api.step.empty("validation summary", step_text=msg)
         return api.auto_roller.nothing_to_roll()
     # Start rolling orchestrator
-    rolling_packages_projects.append(
-        {
-            "type": "package",
-            "name": orchestrator_package,
-            "version_tag": orchestrator_package,
-            "import_in": orchestrator_import_in,
-        }
+    props.rolling_packages_projects.append(
+        InputProperties.ToRoll(
+            type="package",
+            name=props.orchestrator_package,
+            version_tag=props.orchestrator_package,
+            import_in=props.orchestrator_import_in,
+        )
     )
-    orchestrator_version_dict[orchestrator_package] = orchestrator_expected_version
+    orchestrator_version_dict[
+        props.orchestrator_package
+    ] = orchestrator_expected_version
     # Roll all the dependencies
     package_msgs = []
     flutter_fuchsia_version = None
     package_msg_template = "%s %s rolled from %s to %s"
     with api.step.nest("edit jiri manifests"):
-        for package_project in rolling_packages_projects:
+        for package_project in props.rolling_packages_projects:
             package_msg = ""
-            if package_project["type"] == "package":
+            if package_project.type == "package":
                 if (
-                    package_project["name"] == orchestrator_package
-                    or package_project["version_tag"] == "orchestrator_version"
+                    package_project.name == props.orchestrator_package
+                    or package_project.version_tag == "orchestrator_version"
                 ):
-                    expected_version = orchestrator_version_dict[orchestrator_package]
+                    expected_version = orchestrator_version_dict[
+                        props.orchestrator_package
+                    ]
                 else:
-                    expected_version = f"git_revision:{orchestrator_version_dict[package_project['version_tag']]}"
+                    expected_version = f"git_revision:{orchestrator_version_dict[package_project.version_tag]}"
                 # Save flutter/fuchsia version, as it is the coordinating version
                 # for debug symbol uploads.
-                if package_project["name"] == "flutter/fuchsia":
+                if package_project.name == "flutter/fuchsia":
                     flutter_fuchsia_version = expected_version
                 changes = api.jiri.edit_manifest(
-                    package_project["import_in"],
-                    packages=[(package_project["name"], expected_version)],
-                    name=package_project["name"],
+                    package_project.import_in,
+                    packages=[(package_project.name, expected_version)],
+                    name=package_project.name,
                 )
                 # Sometimes only a subset of packages are updated. In those cases
                 # the changes list is empty.
@@ -276,18 +162,18 @@ def RunSteps(
                     old_version = changes["packages"][0]["old_version"]
                     package_msg = package_msg_template % (
                         "package",
-                        package_project["name"],
+                        package_project.name,
                         old_version,
                         expected_version,
                     )
             else:
                 expected_version = orchestrator_version_dict[
-                    package_project["version_tag"]
+                    package_project.version_tag
                 ]
                 changes = api.jiri.edit_manifest(
-                    package_project["import_in"],
-                    name=package_project["name"],
-                    projects=[(package_project["name"], expected_version)],
+                    package_project.import_in,
+                    name=package_project.name,
+                    projects=[(package_project.name, expected_version)],
                 )
                 # Sometimes only a subset of projects are updated. In those cases
                 # the changes list is empty.
@@ -295,7 +181,7 @@ def RunSteps(
                     old_version = changes["projects"][0]["old_revision"]
                     package_msg = package_msg_template % (
                         "project",
-                        package_project["name"],
+                        package_project.name,
                         old_version,
                         expected_version,
                     )
@@ -304,7 +190,7 @@ def RunSteps(
 
     # Update fuchsia's third-party dart packages (including flutter dependencies),
     # only if we are rolling a new version of dart-sdk.
-    rolling_package_names = [p["name"] for p in rolling_packages_projects]
+    rolling_package_names = [p.name for p in props.rolling_packages_projects]
     if "fuchsia/dart-sdk/${platform}" in rolling_package_names:
         with api.step.nest("third-party dart packages") as presentation:
             checkout_root = api.path["start_dir"]
@@ -315,16 +201,16 @@ def RunSteps(
                 flutter_revision=orchestrator_version_dict["flutter_version"],
             )
             changes = api.jiri.edit_manifest(
-                dart_pkg_manifest,
+                props.dart_pkg_manifest,
                 name="third_party/dart-pkg",
                 projects=[("third_party/dart-pkg", rolled_hash)],
             )
 
     # Update lock files
     with api.step.nest("update jiri lock files"):
-        for lock in locks:
+        for lock in props.locks:
             api.jiri.resolve(
-                local_manifest=True, output=lock["file"], manifests=[lock["manifest"]]
+                local_manifest=True, output=lock.file, manifests=[lock.manifest]
             )
 
     roller_name = api.buildbucket.builder_name
@@ -333,8 +219,12 @@ def RunSteps(
         roller_name = api.buildbucket.builder_name[: -len(suffix)]
 
     multiply = ""
-    if test_multipliers:
-        multiply = f"\nMULTIPLY: `{api.json.dumps(test_multipliers, indent=2)}`\n"
+    if props.test_multipliers:
+        encoded = [
+            jsonpb.MessageToDict(tm, preserving_proto_field_name=True)
+            for tm in props.test_multipliers
+        ]
+        multiply = f"\nMULTIPLY: `{api.json.dumps(encoded, indent=2)}`\n"
 
     message = COMMIT_MESSAGE.format(
         roller=roller_name,
@@ -348,13 +238,13 @@ def RunSteps(
     # The "project" property points to the location of the project containing
     # the changes and we need to move to that directory for the roller to pick
     # up the changes.
-    project_dir = api.path["start_dir"].join(*project.split("/"))
+    project_dir = api.path["start_dir"].join(*props.project.split("/"))
     with api.context(cwd=project_dir):
         change = api.auto_roller.attempt_roll(
             api.auto_roller.Options(
-                remote=manifests[0]["remote"],
-                dry_run=dry_run,
-                roller_owners=owners,
+                remote=props.manifests[0].remote,
+                dry_run=props.dry_run,
+                roller_owners=props.owners,
             ),
             repo_dir=project_dir,
             commit_message=message,
@@ -366,15 +256,15 @@ def RunSteps(
     # be available in the tree.
     if (
         rolled
-        and debug_symbol_gcs_buckets
+        and props.debug_symbol_gcs_buckets
         and flutter_fuchsia_version is not None
-        and debug_symbol_packages
-        and not dry_run
+        and props.debug_symbol_packages
+        and not props.dry_run
     ):
         api.debug_symbols.fetch_and_upload(
-            packages=debug_symbol_packages,
+            packages=props.debug_symbol_packages,
             version=flutter_fuchsia_version,
-            buckets=debug_symbol_gcs_buckets,
+            buckets=props.debug_symbol_gcs_buckets,
         )
 
     return api.auto_roller.raw_result(change)
@@ -441,13 +331,11 @@ def GenTests(api):
                     "project": "integration",
                     "manifest": "other/dependency",
                     "remote": "sso://fuchsia/integration",
-                    "lock_file": "integration/jiri.lock",
                 },
                 {
                     "project": "integration",
                     "manifest": "fuchsia/flower",
                     "remote": "sso://fuchsia/integration",
-                    "lock_file": "integration/fuchsia/jiri.lock",
                 },
             ],
             "locks": [{"manifest": "a/b", "file": "a/b/jiri.lock"}],

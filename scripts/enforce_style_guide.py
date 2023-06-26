@@ -96,7 +96,6 @@ def check_recipe_function_ordering(tree: ast.AST):
 # TODO(fxbug.dev/88250): Trim down this allowlist. *Do not* add new recipes to
 # this allowlist.
 DICT_PROPERTIES_ALLOWLIST = [
-    "recipes/contrib/cipd_with_versions_roller.py",
     "recipes/contrib/dart_toolchain.py",
     "recipes/contrib/flutter_with_dependents_roller.py",
     "recipes/contrib/goma_client.py",
