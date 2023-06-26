@@ -27,6 +27,9 @@ message AndroidBuildArtifactSpec {
 
     // Whether to make the file executable.
     bool make_executable = 6;
+
+    // Paths to include when extracting from an archive.
+    repeated string include_files = 7;
 }
 
 message InputProperties {

@@ -147,8 +147,9 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                 )
                 api.archive.extract(
                     f"extract {fp}",
-                    file_src,
-                    ext_root,
+                    archive_file=file_src,
+                    output=ext_root,
+                    include_files=artifact.include_files,
                 )
 
                 if artifact.extract_subdir:
