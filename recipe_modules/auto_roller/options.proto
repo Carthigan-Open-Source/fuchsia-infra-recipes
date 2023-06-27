@@ -75,16 +75,9 @@ message Options {
   // message.
   bool add_gitwatcher_ignore = 16;
 
-  // Controls what happens to a CL after a CQ run run. If set to "NEVER" the CL
-  // is always abandoned or submitted. If set to "ALWAYS" the CL is kept
-  // anot submitted, evene after a failure.
-  // This is used to automate creating CLs for rolled code that also needs to
-  // be reviewed before submitting.
-  string keep_cl = 17;
-
   // List of emails to set as reviewers on the roll CL.
-  repeated string reviewer_emails = 18;
+  repeated string reviewer_emails = 17;
 
   // Seconds to wait between each check of whether presubmit has completed.
-  int32 poll_interval_secs = 19;
+  int32 poll_interval_secs = 18;
 }
