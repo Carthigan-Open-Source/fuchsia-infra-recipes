@@ -10,10 +10,6 @@ from contextlib import contextmanager
 class DockerApi(recipe_api.RecipeApi):
     """Provides steps to connect and run Docker images."""
 
-    def __init__(self, luci_context, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._luci_context = luci_context
-
     def __call__(self, *args, **kwargs):
         """Executes specified docker command.
 
@@ -171,7 +167,6 @@ class DockerApi(recipe_api.RecipeApi):
         dir_mapping=None,
         env=None,
         cwd=None,
-        inherit_luci_context=False,
         **kwargs,
     ):
         """Run a command in a Docker image as the current user:group.
@@ -186,9 +181,6 @@ class DockerApi(recipe_api.RecipeApi):
               mapped as read-write.
           env (dict[str]str) : dict of env variables.
           cwd (str): Path to the working directory for the container.
-          inherit_luci_context (bool): Inherit current LUCI Context (including auth).
-              CAUTION: removes network isolation between the container and the
-              docker host. Read more https://docs.docker.com/network/host/.
         """
         args = ["run"]
 
@@ -213,25 +205,6 @@ class DockerApi(recipe_api.RecipeApi):
                 [
                     "-w",
                     cwd,
-                ]
-            )
-        if inherit_luci_context:
-            assert self.m.platform.is_linux, "supported only on Linux"
-
-            if not self._luci_context:  # pragma: no cover
-                raise self.m.step.InfraFailure("$LUCI_CONTEXT is not set or empty")
-
-            args.extend(
-                [
-                    # Map the temp file to /tmp/luci_context inside the container.
-                    "--volume",
-                    f"{self._luci_context}:/tmp/luci_context:ro",
-                    # Set LUCI_CONTEXT variable pointing to /tmp/luci_context.
-                    "--env",
-                    "LUCI_CONTEXT=/tmp/luci_context",
-                    # Remove network isolation, so the container can talk to auth server.
-                    "--network",
-                    "host",
                 ]
             )
 

@@ -96,8 +96,8 @@ def GenTests(api):
                 roller_owners=["foo@example.com", "bar@example.com"],
                 add_gitwatcher_ignore=add_gitwatcher_ignore,
                 reviewer_emails=reviewer_emails,
+                poll_interval_secs=10,
             ),
-            "poll_interval_secs": 10,
         }
         props.update(kwargs)
         return api.properties(**props)
@@ -330,7 +330,7 @@ def GenTests(api):
     # running, but since we only try once, we will time out.
     yield (
         test("timeout", status="FAILURE", execution_timeout=16)
-        + properties(poll_interval_secs=10)
+        + properties()
         + api.auto_roller.timeout(iteration=0)
         + api.auto_roller.timeout(iteration=1)
     )
@@ -343,15 +343,6 @@ def GenTests(api):
         + properties()
         + api.auto_roller.timeout(iteration=0)
         + api.auto_roller.success(iteration=1)
-    )
-
-    # Test a successful roll with integral arguments to poll_*_secs.  This tests
-    # for any regression in supporting integral values for polling-related
-    # properties.
-    yield (
-        test("integral_poll_secs")
-        + properties(poll_interval_secs=1)
-        + api.auto_roller.success()
     )
 
     # If we find a previous roll with the same diff that has been abandoned, we

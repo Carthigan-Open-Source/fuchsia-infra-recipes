@@ -26,12 +26,6 @@
       "var2=2",
       "-w",
       "/external",
-      "--volume",
-      "<LUCI_CONTEXT>:/tmp/luci_context:ro",
-      "--env",
-      "LUCI_CONTEXT=/tmp/luci_context",
-      "--network",
-      "host",
       "gcr.io/fuchsia-container-registry/testimage",
       "test",
       "cmd"

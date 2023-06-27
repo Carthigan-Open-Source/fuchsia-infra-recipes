@@ -31,10 +31,13 @@ def main():
 
     findings = []
 
+    # PROPERTIES declarations may appear in recipe files or in recipe module
+    # __init__.py files.
+    findings.extend(check_properties_type(args.filename, tree))
     if is_recipe_file(args.filename):
         findings.extend(check_recipe_function_naming(tree))
         findings.extend(check_recipe_function_ordering(tree))
-        findings.extend(check_properties_type(args.filename, tree))
+
     print(
         json.dumps(
             [{"filepath": args.filename, **dataclasses.asdict(f)} for f in findings],
@@ -93,7 +96,7 @@ def check_recipe_function_ordering(tree: ast.AST):
             )
 
 
-# TODO(fxbug.dev/88250): Trim down this allowlist. *Do not* add new recipes to
+# TODO(fxbug.dev/88250): Trim down this allowlist. *Do not* add new files to
 # this allowlist.
 DICT_PROPERTIES_ALLOWLIST = [
     "recipes/contrib/dart_toolchain.py",
@@ -111,9 +114,10 @@ DICT_PROPERTIES_ALLOWLIST = [
 
 
 def check_properties_type(filename: str, tree: ast.AST):
+    path_parts = filename.split(os.sep)
     # Recipe module test recipes are allowed to use dict-style properties for
     # simplicity.
-    if filename.split(os.sep)[0] == "recipe_modules":
+    if path_parts[0] == "recipe_modules" and path_parts[-1] != "__init__.py":
         return
     for node in tree.body:
         if not isinstance(node, ast.Assign) or node.targets[0].id != "PROPERTIES":

@@ -214,12 +214,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     CQResult = CQResult
 
-    def __init__(self, poll_interval_secs, *args, **kwargs):
-        # poll_interval_secs is an input properties which comes from
-        # __init__.PROPERTIES in this directory.
-        super().__init__(*args, **kwargs)
-        self._poll_interval_secs = poll_interval_secs
-
     def attempt_roll(
         self,
         opts,
@@ -290,7 +284,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         new_opts.CopyFrom(opts)
         opts = new_opts
 
+        # Apply defaults.
         opts.upstream_ref = opts.upstream_ref or UPSTREAM_REF
+        opts.poll_interval_secs = opts.poll_interval_secs or 5 * 60
 
         # Check to see if there are actually any changes in repo_dir before
         # continuing.
@@ -351,9 +347,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # If we already have a CQ result for this change (e.g. because we found
         # a previous dry run attempt) then don't bother rerunning CQ.
         if not change.cq_result or change.cq_result == CQResult.MISSING_COMMENT:
-            change.cq_result = self._wait_for_cq(
-                change, opts.dry_run, opts.labels_to_set or {}, opts.labels_to_wait_on
-            )
+            change.cq_result = self._wait_for_cq(change, opts)
 
         try:
             if not change.success and opts.cc_on_failure_emails:
@@ -988,7 +982,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         elapsed_time = current_time - self.m.buildbucket.build.start_time.seconds
         return self.m.buildbucket.build.execution_timeout.seconds - elapsed_time
 
-    def _wait_for_cq(self, change_id, dry_run, labels_to_set, labels_to_wait_on):
+    def _wait_for_cq(self, change_id, opts):
         """Polls gerrit to see if CQ was successful.
 
         Returns a CQResult representing the status of CQ.
@@ -1001,7 +995,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # or -1 based on a previous run and reinvoking won't immediately clear
         # them. In that case we need to give the non-CQ presubmits time to clear
         # existing votes when starting jobs.
-        if labels_to_wait_on:
+        if opts.labels_to_wait_on:
             wait_time = 5 * 60
 
         self.m.time.sleep(wait_time)
@@ -1013,7 +1007,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
             for i in itertools.count():
                 # Check the status of the CL.
                 status = self._is_cq_complete(
-                    i, change_id, dry_run, labels_to_set, labels_to_wait_on
+                    i,
+                    change_id,
+                    opts.dry_run,
+                    opts.labels_to_set,
+                    opts.labels_to_wait_on,
                 )
                 if status == CQResult.MISSING_COMMENT:
                     # Unset the flag so that we no longer tolerate a missing CQ
@@ -1031,10 +1029,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # no label changes from what we initially set, and the change has not
                 # merged or abandoned), then we should wait for |poll_interval_secs| before
                 # trying again. Don't sleep after the final check.
-
-                if self._secs_remaining_in_build() < self._poll_interval_secs * 3 // 2:
+                if self._secs_remaining_in_build() < opts.poll_interval_secs * 3 // 2:
                     break
-                self.m.time.sleep(self._poll_interval_secs)
+                self.m.time.sleep(opts.poll_interval_secs)
 
         return CQResult.TIMEOUT
 

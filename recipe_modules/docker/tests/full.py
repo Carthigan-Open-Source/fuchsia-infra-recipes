@@ -16,7 +16,6 @@ def RunSteps(api):
         dir_mapping=[("/foo", "/bar")],
         cwd="/external",
         env={"var1": "1", "var2": "2"},
-        inherit_luci_context=True,
     )
     api.docker("push", "gcr.io/fuchsia-container-registry/image:2018-11-16-01-25")
     with api.docker.create("gcr.io/fuchsia-container-registry/testimage") as temp_copy:

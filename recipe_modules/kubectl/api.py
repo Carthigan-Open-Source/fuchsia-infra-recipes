@@ -8,10 +8,6 @@ from recipe_engine import recipe_api
 class KubectlApi(recipe_api.RecipeApi):
     """Provides steps to connect and run Kubectl images."""
 
-    def __init__(self, luci_context, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._luci_context = luci_context
-
     def __call__(self, *args, **kwargs):
         """Executes specified kubectl command.
 

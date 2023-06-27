@@ -84,4 +84,7 @@ message Options {
 
   // List of emails to set as reviewers on the roll CL.
   repeated string reviewer_emails = 18;
+
+  // Seconds to wait between each check of whether presubmit has completed.
+  int32 poll_interval_secs = 19;
 }
