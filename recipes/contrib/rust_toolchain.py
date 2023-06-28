@@ -228,6 +228,17 @@ def RunSteps(api, props):
     if not props.local:
         digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
+        if host_platform in props.builders:
+            # Do a full integration build. This will use the just-built toolchain
+            # to build all of Fuchsia to check whether there are any regressions.
+            api.toolchain.trigger_build(
+                "rust_toolchain",
+                props.repository,
+                revision,
+                digest,
+                builders=props.builders[host_platform],
+            )
+
     # package rust
     step_result = api.step(
         "rust version",
@@ -256,17 +267,6 @@ def RunSteps(api, props):
             revision,
             version,
         )
-
-        if host_platform in props.builders:
-            # Do a full integration build. This will use the just-built toolchain
-            # to build all of Fuchsia to check whether there are any regressions.
-            api.toolchain.trigger_build(
-                "rust_toolchain",
-                props.repository,
-                revision,
-                digest,
-                builders=props.builders[host_platform],
-            )
 
 
 def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream_beta):
