@@ -39,6 +39,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
                     bucket=bucket,
                     builder=builder,
                     n=n,
+                    fields=("status",),
                 )
             ),
         )
