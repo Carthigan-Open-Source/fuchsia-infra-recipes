@@ -24,7 +24,17 @@ def RunSteps(api, props):
     checkout_dir, _ = api.git_checkout(repo=props.remote)
 
     shac_path = api.ensure_tool("shac", api.resource("tool_manifest.json"))
-    cmd = [shac_path, "check", "--root", checkout_dir]
+    cmd = [
+        shac_path,
+        "check",
+        # Run checks on all files, not just affected files. New static analysis
+        # errors can appear in unaffected files on changes that affect shac
+        # Starlark files or any scripts/tools that shac interfaces with, so it
+        # can't be assumed that new findings can only show up in affected files.
+        "--all",
+        "--root",
+        checkout_dir,
+    ]
     api.step("shac check", api.resultdb.wrap(cmd))
 
 

@@ -740,6 +740,7 @@
       "--",
       "[START_DIR]/cipd_tool/path/to/shac/version%3Apinned-version/shac",
       "check",
+      "--all",
       "--root",
       "[START_DIR]/foo-bar"
     ],
