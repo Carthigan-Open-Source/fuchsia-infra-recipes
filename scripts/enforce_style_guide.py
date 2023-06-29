@@ -68,7 +68,7 @@ def check_recipe_function_naming(tree: ast.AST):
             # line. Note that this is fragile, as it assumes only one space
             # between the "def" keyword and the function name, which may not be
             # the case if the code has not been auto-formatted.
-            col = node.col_offset + len("def ")
+            col = node.col_offset + len("def ") + 1
             yield Finding(
                 line=node.lineno,
                 end_line=node.lineno,
