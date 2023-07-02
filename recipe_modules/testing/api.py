@@ -28,6 +28,7 @@ class FuchsiaTestResults:
       task_output_dir (Path): A directory containing the outputs of the swarming
         task that ran these tests. Anything that's in this directory will be
         uploaded to GCS when upload_results() is called.
+      task_output_link (str): A link to the CAS record for this attempt.
       swarming_bot_id (str): The ID of the swarming bot that ran the task.
       swarming_task_id (str): The ID of the task that ran these tests.
       swarming_host (str): The swarming host that ran these tasks.
@@ -41,6 +42,7 @@ class FuchsiaTestResults:
     from_fuchsia = attr.ib(type=bool)
     results_dir = attr.ib(type=Path)
     task_output_dir = attr.ib(type=Path)
+    task_output_link = attr.ib(type=str)
     swarming_bot_id = attr.ib(type=str)
     swarming_task_id = attr.ib(type=str)
     swarming_host = attr.ib(type=str)
@@ -90,6 +92,7 @@ class FuchsiaTestResults:
             from_fuchsia=shard.from_fuchsia,
             results_dir="",
             task_output_dir="",
+            task_output_link="",
             swarming_bot_id="",
             swarming_task_id="",
             swarming_host="",
@@ -569,6 +572,7 @@ class Task(swarming_retry_api.TriggeredTask):
             env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
             api=self._api,
             task_output_dir=result.output_dir,
+            task_output_link=result.cas_outputs.url,
             summary_bytes=summary_bytes,
             resultdb_artifacts=[log.name for log in to_process],
         )

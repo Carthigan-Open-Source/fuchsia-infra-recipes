@@ -2345,6 +2345,7 @@
       "--tag=swarming_task_url:https://example.swarmingserver.appspot.com/task?id=501",
       "--tag=swarming_bot_id:vm-123",
       "--tag=swarming_bot_url:https://example.swarmingserver.appspot.com/bot?id=vm-123",
+      "--tag=cas_outputs:https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree",
       "--invocation-artifact=infra_and_test_std_and_klog.txt",
       "--invocation-artifact=triage_output"
     ],

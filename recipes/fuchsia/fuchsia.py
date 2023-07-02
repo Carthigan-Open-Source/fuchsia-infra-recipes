@@ -364,6 +364,10 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                                 f"https://{result.swarming_host}/bot?id={result.swarming_bot_id}"
                             ),
                         )
+                    if result.task_output_link:
+                        tags.update(
+                            cas_outputs=result.task_output_link,
+                        )
                 result.upload_results(
                     gcs_bucket=spec.artifact_gcs_bucket,
                     upload_to_catapult=(
