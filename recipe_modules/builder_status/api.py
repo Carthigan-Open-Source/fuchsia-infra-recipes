@@ -4,6 +4,7 @@
 """Check the status of builders."""
 
 import dataclasses
+import functools
 from typing import Optional
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -16,11 +17,37 @@ class BuilderStatus:
     bucket: str
     builder: str
 
+    exists: bool
     builds: tuple
 
 
 class BuilderStatusApi(recipe_api.RecipeApi):
     """Check the status of builders."""
+
+    @functools.cached_property
+    def buildbucket_config(self):
+        return self.m.luci_config.buildbucket()
+
+    def _does_builder_exist(
+        self,
+        project: Optional[str] = None,
+        bucket: Optional[str] = None,
+        builder: Optional[str] = None,
+    ):
+        if project and project != self.m.buildbucket.build.builder.project:
+            raise Exception("only the current project is supported")  # pragma: no cover
+
+        # Most test cases won't hinge on whether a builder exists, so if no buckets
+        # or builders are present in the buildbucket config just pretend any
+        # requested builders exist.
+        if self._test_data.enabled and not self.buildbucket_config.buckets:
+            return True
+
+        return any(
+            bkt.name == bucket and b.name == builder
+            for bkt in self.buildbucket_config.buckets
+            for b in bkt.swarming.builders
+        )
 
     def retrieve(
         self,
@@ -29,11 +56,11 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         builder: Optional[str] = None,
         n: int = 10,
     ) -> BuilderStatus:
-        return BuilderStatus(
-            project=project,
-            bucket=bucket,
-            builder=builder,
-            builds=tuple(
+        exists = self._does_builder_exist(project, bucket, builder)
+
+        builds = ()
+        if exists:
+            builds = tuple(
                 self.m.buildbucket_util.last_n_builds(
                     project=project,
                     bucket=bucket,
@@ -41,7 +68,14 @@ class BuilderStatusApi(recipe_api.RecipeApi):
                     n=n,
                     fields=("status",),
                 )
-            ),
+            )
+
+        return BuilderStatus(
+            project=project,
+            bucket=bucket,
+            builder=builder,
+            exists=exists,
+            builds=builds,
         )
 
     def is_incomplete(self, status: BuilderStatus) -> bool:

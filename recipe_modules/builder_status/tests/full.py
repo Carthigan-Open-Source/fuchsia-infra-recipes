@@ -6,6 +6,7 @@
 from recipe_engine import post_process
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/builder_status",
     "recipe_engine/buildbucket",
     "recipe_engine/step",
@@ -13,7 +14,14 @@ DEPS = [
 
 
 def RunSteps(api):
-    builder = api.builder_status.retrieve(n=10)
+    builder = api.builder_status.retrieve(bucket="ci", builder="test", n=10)
+    with api.step.nest("builder") as pres:
+        pres.step_summary_text = repr(builder)
+
+    if builder.exists:
+        api.step("exists", [])
+    else:
+        api.step("does not exist", [])
 
     if api.builder_status.is_incomplete(builder):
         api.step("is incomplete", [])
@@ -26,6 +34,16 @@ def RunSteps(api):
 
 
 def GenTests(api):  # pylint: disable=invalid-name
+    def assert_exists():
+        return api.post_process(post_process.MustRun, "exists") + api.post_process(
+            post_process.DoesNotRun, "does not exist"
+        )
+
+    def assert_does_not_exist():
+        return api.post_process(post_process.DoesNotRun, "exists") + api.post_process(
+            post_process.MustRun, "does not exist"
+        )
+
     def assert_running():
         return api.post_process(post_process.MustRun, "is incomplete")
 
@@ -50,8 +68,30 @@ def GenTests(api):  # pylint: disable=invalid-name
         return api.post_process(post_process.DropExpectation)
 
     yield (
-        api.test("none")
+        api.buildbucket_util.test("no_buildbucket_config")
+        + assert_exists()
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        api.buildbucket_util.test("bucket_does_not_exist")
+        + api.builder_status.buildbucket_config(foo=("bar", "baz"))
+        + assert_does_not_exist()
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        api.buildbucket_util.test("builder_does_not_exist")
+        + api.builder_status.buildbucket_config(ci=("bar", "baz"))
+        + assert_does_not_exist()
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        api.buildbucket_util.test("none")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([])
+        + assert_exists()
         + assert_not_running()
         + assert_not_passing()
         + assert_not_recently_passed()
@@ -59,8 +99,10 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("one_pass")
+        api.buildbucket_util.test("one_pass")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.passed()])
+        + assert_exists()
         + assert_not_running()
         + assert_passing()
         + assert_recently_passed()
@@ -68,7 +110,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("one_scheduled_one_running_one_pass")
+        api.buildbucket_util.test("one_scheduled_one_running_one_pass")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results(
             [
                 api.builder_status.scheduled(),
@@ -76,6 +119,7 @@ def GenTests(api):  # pylint: disable=invalid-name
                 api.builder_status.passed(),
             ]
         )
+        + assert_exists()
         + assert_running()
         + assert_passing()
         + assert_recently_passed()
@@ -83,8 +127,10 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("one_fail")
+        api.buildbucket_util.test("one_fail")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.failure()])
+        + assert_exists()
         + assert_not_running()
         + assert_not_passing()
         + assert_not_recently_passed()
@@ -92,7 +138,8 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("one_scheduled_one_running_one_fail")
+        api.buildbucket_util.test("one_scheduled_one_running_one_fail")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results(
             [
                 api.builder_status.scheduled(),
@@ -100,6 +147,7 @@ def GenTests(api):  # pylint: disable=invalid-name
                 api.builder_status.failure(),
             ]
         )
+        + assert_exists()
         + assert_running()
         + assert_not_passing()
         + assert_not_recently_passed()
@@ -107,10 +155,12 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("one_pass_one_fail")
+        api.buildbucket_util.test("one_pass_one_fail")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results(
             [api.builder_status.passed(), api.builder_status.failure()]
         )
+        + assert_exists()
         + assert_not_running()
         + assert_passing()
         + assert_recently_passed()
@@ -118,10 +168,12 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("one_fail_one_pass")
+        api.buildbucket_util.test("one_fail_one_pass")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results(
             [api.builder_status.failure(), api.builder_status.passed()]
         )
+        + assert_exists()
         + assert_not_running()
         + assert_not_passing()
         + assert_recently_passed()
@@ -129,8 +181,10 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("many_passes")
+        api.buildbucket_util.test("many_passes")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.passed()] * 10)
+        + assert_exists()
         + assert_not_running()
         + assert_passing()
         + assert_recently_passed()
@@ -138,8 +192,10 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("many_failures")
+        api.buildbucket_util.test("many_failures")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.failure()] * 10)
+        + assert_exists()
         + assert_not_running()
         + assert_not_passing()
         + assert_not_recently_passed()
@@ -147,8 +203,10 @@ def GenTests(api):  # pylint: disable=invalid-name
     )
 
     yield (
-        api.test("one_infra")
+        api.buildbucket_util.test("one_infra")
+        + api.builder_status.buildbucket_config()
         + api.buildbucket.simulated_search_results([api.builder_status.infra_failure()])
+        + assert_exists()
         + assert_not_running()
         + assert_not_passing()
         + assert_not_recently_passed()

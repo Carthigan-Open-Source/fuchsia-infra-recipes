@@ -4,4 +4,6 @@
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/luci_config",
+    "recipe_engine/buildbucket",
 ]
