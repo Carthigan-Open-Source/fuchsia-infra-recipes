@@ -80,4 +80,7 @@ message Options {
 
   // Seconds to wait between each check of whether presubmit has completed.
   int32 poll_interval_secs = 18;
+
+  // Treat "recommended" votes on labels_to_wait_on as "approved" votes.
+  bool permit_recommended = 19;
 }

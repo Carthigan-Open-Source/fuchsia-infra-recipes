@@ -74,6 +74,7 @@ def GenTests(api):
         bot_commit=False,
         add_gitwatcher_ignore=False,
         reviewer_emails=None,
+        permit_recommended=False,
         **kwargs,
     ):
         remote = "https://fuchsia.googlesource.com/integration"
@@ -97,6 +98,7 @@ def GenTests(api):
                 add_gitwatcher_ignore=add_gitwatcher_ignore,
                 reviewer_emails=reviewer_emails,
                 poll_interval_secs=10,
+                permit_recommended=permit_recommended,
             ),
         }
         props.update(kwargs)
@@ -433,31 +435,53 @@ def GenTests(api):
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],
         )
-        + api.auto_roller.success(
-            labels={"Verified": {"approved": {}}, "Commit-Queue": {}}
+        + api.auto_roller.dry_run_success(labels={"Verified": {"approved": {}}})
+    )
+
+    # Recommended extra label, permit_recommended = False.
+    yield (
+        test("test_extra_labels_recommended", status="FAILURE")
+        + properties(
+            labels_to_wait_on=["Verified"],
         )
+        + api.auto_roller.failure(labels={"Verified": {"recommended": {}}})
+    )
+
+    # Recommended extra label, permit_recommended = True.
+    yield (
+        test("test_extra_labels_permit_recommended")
+        + properties(
+            labels_to_wait_on=["Verified"],
+            permit_recommended=True,
+        )
+        + api.auto_roller.dry_run_success(labels={"Verified": {"recommended": {}}})
+    )
+
+    # Disliked extra label.
+    yield (
+        test("test_extra_labels_disliked", status="FAILURE")
+        + properties(
+            labels_to_wait_on=["Verified"],
+        )
+        + api.auto_roller.failure(labels={"Verified": {"disliked": {}}})
     )
 
     # Rejected extra label.
     yield (
         test("test_extra_labels_rejected", status="FAILURE")
         + properties(
-            labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],
         )
-        + api.auto_roller.failure(
-            labels={"Verified": {"rejected": {}}, "Commit-Queue": {}}
-        )
+        + api.auto_roller.failure(labels={"Verified": {"rejected": {}}})
     )
 
     # Verified label not found
     yield (
         test("test_extra_labels_not_found", status="FAILURE")
         + properties(
-            labels_to_set={"Trigger": 1},
             labels_to_wait_on=["Verified"],
         )
-        + api.auto_roller.failure(labels={"Commit-Queue": {}})
+        + api.auto_roller.failure(labels={})
     )
 
     # No Commit-Queue label on target repository.

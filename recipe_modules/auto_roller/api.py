@@ -865,9 +865,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # think that a recently restored CL is still closed.
         return self.m.utils.retry(do_push, max_attempts=5, sleep=5, backoff_factor=2)
 
-    def _is_cq_complete(
-        self, iteration, change, dry_run, labels_to_set, labels_to_wait_on
-    ):
+    def _is_cq_complete(self, iteration, change, opts):
         with self.m.context(infra_steps=True):
             details = change.get_details(f"check if done ({int(iteration)})")
 
@@ -897,8 +895,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if details["status"] == "MERGED":
             return CQResult.SUCCESS
 
+        success_status = {"approved"}
+        if opts.permit_recommended:
+            success_status = {"approved", "recommended"}
+        failure_status = set(LABEL_STATUSES) - success_status
+
         # Wait on all extra non-CQ labels before checking CQ.
-        for label in labels_to_wait_on or ():
+        for label in opts.labels_to_wait_on or ():
             with self.m.step.nest(f"check {label} label ({int(iteration)})") as pres:
                 pres.step_summary_text = "not set"
                 if label not in details["labels"]:
@@ -906,10 +909,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     return CQResult.FAILURE
                 for status in LABEL_STATUSES:
                     if status in details["labels"][label]:
-                        pres.step_summary_text = status
-                if "rejected" in details["labels"][label]:
+                        with self.m.step.nest("status") as status_pres:
+                            status_pres.step_summary_text = status
+                if failure_status.intersection(details["labels"][label]):
+                    pres.step_summary_text = "failed"
                     return CQResult.FAILURE
-                if "approved" not in details["labels"][label]:
+                if success_status.intersection(details["labels"][label]):
+                    pres.step_summary_text = "succeeded"
+                else:
+                    pres.step_summary_text = "incomplete"
                     return None
 
         # If there's no "Commit-Queue" label don't attempt to wait on CQ to
@@ -923,7 +931,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # this is a dry run then we're likely mixing CQ with other presubmits,
         # and we want to submit after all presubmits run. In this case use the
         # dry run processing even if not in a dry run.
-        if dry_run or labels_to_set.get("Commit-Queue") == 1:
+        if opts.dry_run or opts.labels_to_set.get("Commit-Queue") == 1:
             dry_run_result = self._cq_dry_run_result(details)
             if dry_run_result:
                 return dry_run_result
@@ -1006,13 +1014,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             wait_for_comment = True
             for i in itertools.count():
                 # Check the status of the CL.
-                status = self._is_cq_complete(
-                    i,
-                    change_id,
-                    opts.dry_run,
-                    opts.labels_to_set,
-                    opts.labels_to_wait_on,
-                )
+                status = self._is_cq_complete(i, change_id, opts)
                 if status == CQResult.MISSING_COMMENT:
                     # Unset the flag so that we no longer tolerate a missing CQ
                     # result comment.

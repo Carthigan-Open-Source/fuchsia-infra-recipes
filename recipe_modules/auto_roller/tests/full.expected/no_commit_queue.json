@@ -1045,7 +1045,7 @@
     "name": "check for completion.check Verified label (0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@not set@@@"
+      "@@@STEP_SUMMARY_TEXT@incomplete@@@"
     ]
   },
   {
@@ -1103,6 +1103,14 @@
     "name": "check for completion.check Verified label (1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@succeeded@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for completion.check Verified label (1).status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@approved@@@"
     ]
   },
