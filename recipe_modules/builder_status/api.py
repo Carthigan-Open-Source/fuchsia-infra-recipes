@@ -95,6 +95,11 @@ class BuilderStatusApi(recipe_api.RecipeApi):
 
     def has_recently_passed(self, status: BuilderStatus) -> bool:
         """Has any recent build passed?"""
+        # Most test cases want most builders to appear passing. Make that the default
+        # in cases where test data was not supplied.
+        if self._test_data.enabled and not status.builds:
+            return True
+
         for build in status.builds:
             if build.status == common_pb2.SUCCESS:
                 return True

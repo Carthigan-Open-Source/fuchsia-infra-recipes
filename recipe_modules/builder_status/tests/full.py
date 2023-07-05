@@ -94,7 +94,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + assert_exists()
         + assert_not_running()
         + assert_not_passing()
-        + assert_not_recently_passed()
+        + assert_recently_passed()
         + drop_expectations_must_be_last()
     )
 
