@@ -64,6 +64,8 @@ import datetime
 from google.protobuf import json_format as jsonpb
 from google.protobuf import struct_pb2
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.sdk import InputProperties
 from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
 
@@ -563,26 +565,18 @@ def run_external_tests(
             gclient_variables["product_bundles_path"] = product_bundles_v1_path
         if product_bundles_v2_path is not None:
             gclient_variables["product_bundles_v2_path"] = product_bundles_v2_path
-    else:
-        # TODO(fxb/103903): Clean this up once we have figured out what we
-        # want to do with the other LSC pipelines based on gclient.
-        file_edits = []
-        if sdk_override_configs.bucket_filepath:
-            file_edits += [
-                (sdk_override_configs.bucket_filepath, bucket),
-                (sdk_override_configs.version_filepath, sdk_id),
-                (
-                    sdk_override_configs.version_list_filepath,
-                    sdk_override_configs.version_list_contents,
-                ),
-            ]
-        if sdk_override_configs.override_config_file:
-            file_edits.append(
-                (
-                    sdk_override_configs.override_config_file,
-                    f"gs://{bucket}/{sdk_gcs_prefix}",
-                )
+    elif sdk_override_configs.override_config_file:
+        file_edits = [
+            (
+                sdk_override_configs.override_config_file,
+                f"gs://{bucket}/{sdk_gcs_prefix}",
             )
+        ]
+    else:  # pragma: no cover
+        return RawResult(
+            summary_markdown="no SDK override mechanism specified",
+            status=common_pb2.INFRA_FAILURE,
+        )
 
     api.presubmit_util.orchestrate(
         options=external_testing,
@@ -976,11 +970,7 @@ def GenTests(api):
         + properties(
             ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
-                bucket_filepath="build/fuchsia/sdk-bucket.txt",
                 override_config_file="build/fuchsia/sdk_override.txt",
-                version_filepath="build/fuchsia/sdk.version",
-                version_list_filepath="build/fuchsia/sdk.list",
-                version_list_contents="sdk.version",
             ),
             external_testing=api.presubmit_util.Options(
                 gerrit_host="chromium-review.googlesource.com",
