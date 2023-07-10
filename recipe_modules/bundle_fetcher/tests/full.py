@@ -9,9 +9,6 @@ DEPS = [
 
 
 def RunSteps(api):
-    api.bundle_fetcher.download(
-        [123, 345], "bucket", api.path["start_dir"].join("out_dir")
-    )
     api.bundle_fetcher.product_list(
         [123, 345], "bucket", api.path["start_dir"].join("out_dir")
     )
