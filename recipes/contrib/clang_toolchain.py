@@ -191,7 +191,7 @@ def RunSteps(
             ],
         )
 
-    staging_dir = api.path["start_dir"].join("staging")
+    staging_dir = api.path["start_dir"]
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
     if build_lldb:
@@ -1011,10 +1011,21 @@ def RunSteps(
             projects = ["clang", "lld", "llvm", "polly"]
             # TODO(leonardchan): run host runtime tests for mac.
             if (
-                host_triple in ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+                host_triple
+                in [
+                    "x86_64-unknown-linux-gnu",
+                    "aarch64-unknown-linux-gnu",
+                    "x86_64-pc-windows-msvc",
+                ]
                 and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
+            # TODO(fxb.dev/129813): Reenable the following test when the following test is
+            # fixed in LLVM https://github.com/llvm/llvm-project/issues/63442
+            if host_platform == "windows-amd64":
+                env = {
+                    "LIT_FILTER_OUT": ".*func.wrap.func.con/copy_move.pass.cpp",
+                }
             maybe_run_tests("test", projects)
 
         def maybe_upload(name, pkg_dir):

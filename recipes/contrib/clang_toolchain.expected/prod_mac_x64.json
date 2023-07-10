@@ -238,7 +238,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/llvm_install"
+      "[START_DIR]/llvm_install"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1443,7 +1443,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/zlib_build_target"
+      "[START_DIR]/zlib_build_target"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1482,7 +1482,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/zlib_install_target"
+      "[START_DIR]/zlib_install_target"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2433,7 +2433,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
-      "[START_DIR]/staging/zlib_build_target",
+      "[START_DIR]/zlib_build_target",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -2490,7 +2490,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/staging/zlib_build_target",
+      "[START_DIR]/zlib_build_target",
       "-j80"
     ],
     "env": {
@@ -2524,11 +2524,11 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/staging/zlib_build_target",
+      "[START_DIR]/zlib_build_target",
       "install"
     ],
     "env": {
-      "DESTDIR": "[START_DIR]/staging/zlib_install_target",
+      "DESTDIR": "[START_DIR]/zlib_install_target",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -2569,7 +2569,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/zstd_build"
+      "[START_DIR]/zstd_build"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2608,7 +2608,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/zstd_install"
+      "[START_DIR]/zstd_install"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3409,7 +3409,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
       "-B",
-      "[START_DIR]/staging/zstd_build",
+      "[START_DIR]/zstd_build",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -3467,7 +3467,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/staging/zstd_build",
+      "[START_DIR]/zstd_build",
       "-j80"
     ],
     "env": {
@@ -3501,11 +3501,11 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/staging/zstd_build",
+      "[START_DIR]/zstd_build",
       "install"
     ],
     "env": {
-      "DESTDIR": "[START_DIR]/staging/zstd_install",
+      "DESTDIR": "[START_DIR]/zstd_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -3546,7 +3546,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/libxml2_install_target"
+      "[START_DIR]/libxml2_install_target"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -4395,7 +4395,7 @@
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
-      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/staging/libxml2_install_target",
+      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/libxml2_install_target",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
@@ -4414,8 +4414,8 @@
       "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin",
-      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
-      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/zlib_install_target/lib/libz.a",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DLIBXML2_WITH_ICONV=OFF",
@@ -4533,7 +4533,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/boringssl_install"
+      "[START_DIR]/boringssl_install"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -5534,7 +5534,7 @@
       "install"
     ],
     "env": {
-      "DESTDIR": "[START_DIR]/staging/boringssl_install",
+      "DESTDIR": "[START_DIR]/boringssl_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -5575,7 +5575,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/curl_install"
+      "[START_DIR]/curl_install"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -6444,9 +6444,9 @@
       "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-      "-DOpenSSL_ROOT=[START_DIR]/staging/boringssl_install/lib/cmake/OpenSSL",
-      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
-      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
+      "-DOpenSSL_ROOT=[START_DIR]/boringssl_install/lib/cmake/OpenSSL",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/zlib_install_target/lib/libz.a",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DCURL_USE_OPENSSL=ON"
     ],
@@ -6518,7 +6518,7 @@
       "install"
     ],
     "env": {
-      "DESTDIR": "[START_DIR]/staging/curl_install",
+      "DESTDIR": "[START_DIR]/curl_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -6559,7 +6559,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/cpp_httplib_install"
+      "[START_DIR]/cpp_httplib_install"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -7408,7 +7408,7 @@
       "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
-      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/staging/cpp_httplib_install",
+      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/cpp_httplib_install",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
@@ -7428,8 +7428,8 @@
       "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin",
       "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
-      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/zlib_install_target/lib/libz.a",
       "-DHTTPLIB_USE_BROTLI_IF_AVAILABLE=OFF",
       "-DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF",
       "-DHTTPLIB_REQUIRE_ZLIB=ON"
@@ -7503,7 +7503,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\n  \"directories\": {\n    \"[START_DIR]/boringssl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://boringssl.googlesource.com/boringssl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/model\": {\n      \"cipd_package\": {\n        \"fuchsia/model/inlining/mac-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0ee\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/ninjatrace\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/ninjatrace/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      },\n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    },\n    \"[START_DIR]/cpp-httplib/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/third_party/cpp-httplib\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/curl/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/curl\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/libxml2_target/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\",\n        \"revision\": \"deadbeef\"\n      }\n    },\n    \"[START_DIR]/llvm-llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\",\n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
-      "[START_DIR]/staging/llvm_install/source_manifest.json"
+      "[START_DIR]/llvm_install/source_manifest.json"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -7616,7 +7616,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/staging/llvm_build"
+      "[START_DIR]/llvm_build"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -7686,7 +7686,7 @@
       "-S",
       "[START_DIR]/llvm-llvm-project/llvm",
       "-B",
-      "[START_DIR]/staging/llvm_build",
+      "[START_DIR]/llvm_build",
       "-G",
       "Ninja",
       "-GNinja",
@@ -7704,23 +7704,23 @@
       "-DCMAKE_LINKER=/usr/bin/ld",
       "-DCMAKE_SYSROOT=/some/xcode/path",
       "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-      "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install_target/include",
-      "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install_target/lib/libz.a",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/zlib_install_target/include",
+      "-DZLIB_LIBRARY=[START_DIR]/zlib_install_target/lib/libz.a",
       "-DLLVM_ENABLE_ZSTD=FORCE_ON",
-      "-Dzstd_DIR=[START_DIR]/staging/zstd_install/lib/cmake/zstd",
+      "-Dzstd_DIR=[START_DIR]/zstd_install/lib/cmake/zstd",
       "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
-      "-DLibXml2_ROOT=[START_DIR]/staging/libxml2_install_target/lib/cmake/libxml2-2.9.10",
+      "-DLibXml2_ROOT=[START_DIR]/libxml2_install_target/lib/cmake/libxml2-2.9.10",
       "-DLLVM_ENABLE_CURL=FORCE_ON",
-      "-DCURL_ROOT=[START_DIR]/staging/curl_install/lib/cmake/CURL",
-      "-DOpenSSL_ROOT=[START_DIR]/staging/boringssl_install/lib/cmake/OpenSSL",
+      "-DCURL_ROOT=[START_DIR]/curl_install/lib/cmake/CURL",
+      "-DOpenSSL_ROOT=[START_DIR]/boringssl_install/lib/cmake/OpenSSL",
       "-DLLVM_ENABLE_HTTPLIB=FORCE_ON",
-      "-Dhttplib_ROOT=[START_DIR]/staging/cpp_httplib_install/lib/cmake/httplib",
+      "-Dhttplib_ROOT=[START_DIR]/cpp_httplib_install/lib/cmake/httplib",
       "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
       "-DLLVM_WINSYSROOT=[CACHE]/windows_sdk",
       "-DLLVM_VFSOVERLAY=[CACHE]/windows_sdk/llvm-vfsoverlay.yaml",
-      "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/staging/llvm_build/lib/libc++.a",
-      "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/staging/llvm_build/lib/libc++.a",
-      "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/staging/llvm_build/lib/libc++.a",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/llvm_build/lib/libc++.a",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/llvm_build/lib/libc++.a",
+      "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/llvm_build/lib/libc++.a",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
@@ -7741,7 +7741,7 @@
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia.cmake"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -7776,11 +7776,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/llvm_build/CMakeFiles/CMakeConfigureLog.yaml",
+      "[START_DIR]/llvm_build/CMakeFiles/CMakeConfigureLog.yaml",
       "/path/to/tmp/"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -7813,12 +7813,12 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/staging/llvm_build",
+      "[START_DIR]/llvm_build",
       "-j80",
       "stage2-toolchain-distribution"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -7858,12 +7858,12 @@
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
       "--dir",
-      "[START_DIR]/staging/llvm_build",
+      "[START_DIR]/llvm_build",
       "--pattern",
       "**/.ninja_log"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -7888,8 +7888,8 @@
     "name": "clang.ninja log and traces.collect .ninja.log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/.ninja_log@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/test/.ninja_log@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/llvm_build/.ninja_log@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/llvm_build/test/.ninja_log@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
@@ -7904,12 +7904,12 @@
     "cmd": [
       "[START_DIR]/cipd/ninjatrace/ninjatrace",
       "-ninjalog",
-      "[START_DIR]/staging/llvm_build/.ninja_log",
+      "[START_DIR]/llvm_build/.ninja_log",
       "-trace-json",
-      "[START_DIR]/staging/llvm_build/.ninja_log.json"
+      "[START_DIR]/llvm_build/.ninja_log.json"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -7940,12 +7940,12 @@
     "cmd": [
       "[START_DIR]/cipd/ninjatrace/ninjatrace",
       "-ninjalog",
-      "[START_DIR]/staging/llvm_build/test/.ninja_log",
+      "[START_DIR]/llvm_build/test/.ninja_log",
       "-trace-json",
-      "[START_DIR]/staging/llvm_build/test/.ninja_log.json"
+      "[START_DIR]/llvm_build/test/.ninja_log.json"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -7998,7 +7998,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8051,7 +8051,7 @@
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8093,7 +8093,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8141,11 +8141,11 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[START_DIR]/staging/llvm_build/.ninja_log.json",
+      "[START_DIR]/llvm_build/.ninja_log.json",
       "gs://fuchsia-artifacts/builds/8945511751514863184/.ninja_log.json"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8184,11 +8184,11 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[START_DIR]/staging/llvm_build/test/.ninja_log.json",
+      "[START_DIR]/llvm_build/test/.ninja_log.json",
       "gs://fuchsia-artifacts/builds/8945511751514863184/test_.ninja_log.json"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8222,13 +8222,13 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/staging/llvm_build",
+      "[START_DIR]/llvm_build",
       "stage2-install-toolchain-distribution"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "DESTDIR": "[START_DIR]/staging/llvm_install",
+      "DESTDIR": "[START_DIR]/llvm_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
       "NINJA_STATUS": "[%f/%t](%r) "
@@ -8263,11 +8263,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/llvm_build/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
+      "[START_DIR]/llvm_build/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
       "/path/to/tmp/"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8302,7 +8302,7 @@
       "vpython3",
       "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
       "--dir",
-      "[START_DIR]/staging/llvm_install/lib",
+      "[START_DIR]/llvm_install/lib",
       "--build-id-repo",
       "debug/.build-id",
       "--readelf",
@@ -8311,7 +8311,7 @@
       "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8338,7 +8338,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [START_DIR]/staging/llvm_install/lib/runtime.json@@@",
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [START_DIR]/llvm_install/lib/runtime.json@@@",
       "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
     ]
   },
@@ -8376,7 +8376,7 @@
       "-"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8423,7 +8423,7 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8473,7 +8473,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8515,7 +8515,7 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8563,12 +8563,12 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[START_DIR]/staging/llvm_install\", \".\"]]",
+      "[[\"[START_DIR]/llvm_install\", \".\"]]",
       "-log-level",
       "debug"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8602,7 +8602,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/ninja/version%3Apinned-version/ninja",
       "-C",
-      "[START_DIR]/staging/llvm_build",
+      "[START_DIR]/llvm_build",
       "-j80",
       "-k0",
       "stage2-check-clang",
@@ -8611,7 +8611,7 @@
       "stage2-check-polly"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -8644,12 +8644,12 @@
       "[START_DIR]/cipd_tool/path/to/cpython3/version%3Apinned-version/bin/python3",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/find_files.py",
       "--dir",
-      "[START_DIR]/staging/llvm_build",
+      "[START_DIR]/llvm_build",
       "--pattern",
       "**/r.j"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8674,8 +8674,8 @@
     "name": "clang.collect results.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/r.j@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/staging/llvm_build/test/r.j@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/llvm_build/r.j@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@[START_DIR]/llvm_build/test/r.j@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
@@ -8694,11 +8694,11 @@
       "--",
       "vpython3",
       "RECIPE[fuchsia::contrib/clang_toolchain].resources/resultdb.py",
-      "--json=[START_DIR]/staging/llvm_build/r.j",
-      "--json=[START_DIR]/staging/llvm_build/test/r.j"
+      "--json=[START_DIR]/llvm_build/r.j",
+      "--json=[START_DIR]/llvm_build/test/r.j"
     ],
     "env": {
-      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/staging/llvm_build/clang-crashreports",
+      "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -8739,7 +8739,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/clang.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/clang/mac-amd64\", \"root\": \"[START_DIR]/staging/llvm_install\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/clang.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/clang/mac-amd64\", \"root\": \"[START_DIR]/llvm_install\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_1/clang.pkg",
       "-hash-algo",
