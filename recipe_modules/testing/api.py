@@ -572,7 +572,7 @@ class Task(swarming_retry_api.TriggeredTask):
             env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
             api=self._api,
             task_output_dir=result.output_dir,
-            task_output_link=result.cas_outputs.url,
+            task_output_link=result.cas_outputs.url if result.cas_outputs else "",
             summary_bytes=summary_bytes,
             resultdb_artifacts=[log.name for log in to_process],
         )
