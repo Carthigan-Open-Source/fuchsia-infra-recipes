@@ -96,7 +96,7 @@ INCLUSIVE_WORD_REPLACEMENTS = {
     "native": ["core", "built-in", "machine code", "platform-specific"],
     "pow-wow": ["meeting", "huddle", "talk", "summit"],
     "powwow": ["meeting", "huddle", "talk", "summit"],
-    "primitive": ["alpha", "nascent"],
+    "primitive": ["fundamental", "alpha", "nascent"],
     "redline": ["priority line", "memory limit", "maximum"],
     "redlined": ["hit the maximum", "hit the memory limit"],
     "redlining": ["hitting the maximum", "hitting the memory limit"],
