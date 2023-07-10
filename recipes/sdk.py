@@ -263,6 +263,7 @@ def RunSteps(api, props):
 
     package_overrides = {}
 
+    product_bundles_v1_path = None
     product_bundles_v2_path = None
     if image_builds:
         with api.step.nest("collect image subbuilds"):
@@ -294,6 +295,21 @@ def RunSteps(api, props):
             )
         )
         assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
+        bundle_dir = api.path.mkdtemp("bundle_v1")
+        api.bundle_fetcher.download(
+            build_ids=[b.build_id for b in image_builds.values()],
+            gcs_bucket=artifact_gcs_buckets[0],
+            out_dir=bundle_dir,
+        )
+        product_bundles_v1_path = f"{sdk_gcs_prefix}/{PRODUCT_BUNDLES_JSON}"
+        api.gsutil.upload(
+            bucket=props.gcs_bucket,
+            src=bundle_dir.join(PRODUCT_BUNDLES_JSON),
+            dst=product_bundles_v1_path,
+            name=f"upload {PRODUCT_BUNDLES_JSON} v1",
+            # Publicly available.
+            unauthenticated_url=True,
+        )
 
         bundle_dir = api.path.mkdtemp("bundle_v2")
         api.bundle_fetcher.product_list(
@@ -429,12 +445,16 @@ def RunSteps(api, props):
                 bucket=props.gcs_bucket,
                 sdk_gcs_prefix=sdk_gcs_prefix,
                 gcs_archive_path=gcs_archive_path,
+                product_bundles_v1_path=product_bundles_v1_path,
                 product_bundles_v2_path=product_bundles_v2_path,
                 package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
             )
-
+    # TODO(atyfto): Currently we trigger and collect Gerrit-based external tests
+    # and TAP tests serially, which is not efficient if both are specified by
+    # the proto. If we ever have builders which want to run both, we should
+    # frontload both triggers ahead of their respective collects.
     if props.fxt_options.tap_projects or props.fxt_options.guitar_config:
         api.fxt.orchestrate_fxt_tests(
             bucket=props.gcs_bucket,
@@ -522,6 +542,7 @@ def run_external_tests(
     bucket,
     sdk_gcs_prefix,
     gcs_archive_path,
+    product_bundles_v1_path,
     product_bundles_v2_path,
     package_overrides,
     sdk_override_configs,
@@ -539,7 +560,10 @@ def run_external_tests(
             "download_fuchsia_sdk": True,
             "fuchsia_sdk_path": gcs_archive_path,
         }
-        if product_bundles_v2_path:
+        if product_bundles_v1_path is not None:
+            # Avoid changing existing gclient var name (i.e. omit "_v1").
+            gclient_variables["product_bundles_path"] = product_bundles_v1_path
+        if product_bundles_v2_path is not None:
             gclient_variables["product_bundles_v2_path"] = product_bundles_v2_path
     elif sdk_override_configs.override_config_file:
         file_edits = [

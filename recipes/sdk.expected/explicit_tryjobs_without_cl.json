@@ -2074,13 +2074,13 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
-      "product-list",
+      "download",
       "-build_ids",
       "9876543210,123456789",
       "-bucket",
       "fuchsia-artifacts",
       "-out_dir",
-      "[CLEANUP]/bundle_v2_tmp_1"
+      "[CLEANUP]/bundle_v1_tmp_1"
     ],
     "luci_context": {
       "realm": {
@@ -2221,6 +2221,60 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "[CLEANUP]/bundle_v1_tmp_1/product_bundles.json",
+      "gs://fuchsia/development/8945511751514863184/sdk/product_bundles.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload product_bundles.json v1",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/product_bundles.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/bundle_fetcher/version%3Apinned-version/bundle_fetcher",
+      "product-list",
+      "-build_ids",
+      "9876543210,123456789",
+      "-bucket",
+      "fuchsia-artifacts",
+      "-out_dir",
+      "[CLEANUP]/bundle_v2_tmp_1"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "bundle_fetcher (2)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
       "[CLEANUP]/bundle_v2_tmp_1/product_bundles.json",
       "gs://fuchsia/development/8945511751514863184/product_bundles.json"
     ],
@@ -2319,7 +2373,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -2376,7 +2430,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:24.500000Z",
+      "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -2443,7 +2497,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/path/to/gsutil/version%3Apinned-version/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:26.000000Z",
+      "Custom-Time:2012-05-14T12:53:27.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -2702,7 +2756,7 @@
       }
     },
     "name": "run external tests.trigger tryjobs.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia_x64\", \"project\": \"chromium\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"properties\": {\"gclient_variables\": {\"download_fuchsia_sdk\": true, \"fuchsia_sdk_path\": \"development/8945511751514863184/sdk/linux-amd64/core.tar.gz\", \"product_bundles_v2_path\": \"development/8945511751514863184/product_bundles.json\"}}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001343\", \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia_x64\", \"project\": \"chromium\"}, \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"properties\": {\"gclient_variables\": {\"download_fuchsia_sdk\": true, \"fuchsia_sdk_path\": \"development/8945511751514863184/sdk/linux-amd64/core.tar.gz\", \"product_bundles_path\": \"development/8945511751514863184/sdk/product_bundles.json\", \"product_bundles_v2_path\": \"development/8945511751514863184/product_bundles.json\"}}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001343\", \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2763,6 +2817,7 @@
       "@@@STEP_LOG_LINE@request@          \"gclient_variables\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"download_fuchsia_sdk\": true, @@@",
       "@@@STEP_LOG_LINE@request@            \"fuchsia_sdk_path\": \"development/8945511751514863184/sdk/linux-amd64/core.tar.gz\", @@@",
+      "@@@STEP_LOG_LINE@request@            \"product_bundles_path\": \"development/8945511751514863184/sdk/product_bundles.json\", @@@",
       "@@@STEP_LOG_LINE@request@            \"product_bundles_v2_path\": \"development/8945511751514863184/product_bundles.json\"@@@",
       "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
