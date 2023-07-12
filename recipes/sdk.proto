@@ -34,11 +34,18 @@ message InputProperties {
   // TODO(crbug.com/1432399): Delete once we delete the GN SDK.
   bool skip_gn_sdk = 7;
 
+  // Whether to fetch and upload the core SDK.
+  // TODO(fxbug.dev/126262): Delete once this can be inferred from the build
+  // artifacts.
+  bool upload_core_sdk = 8;
+
   // Whether to fetch and upload the Bazel SDK.
-  bool upload_bazel_sdk = 8;
+  // TODO(fxbug.dev/126262): Delete once this can be inferred from the build
+  // artifacts.
+  bool upload_bazel_sdk = 9;
 
   // Images to accompany the SDK.
-  repeated CompanionImage companion_images = 9;
+  repeated CompanionImage companion_images = 10;
 
   message CompanionImage {
     // Name of the image when referred to in the SDK.
@@ -49,10 +56,10 @@ message InputProperties {
   }
 
   // If true, overwrite the SDK version to match the input release version.
-  bool is_release_version = 10;
+  bool is_release_version = 11;
 
   // Branch and ref settings for the SDK.
-  repeated RefSetting ref_settings = 11;
+  repeated RefSetting ref_settings = 12;
 
   message RefSetting {
     // Update refs and stamps if input release version is reachable on this
@@ -64,10 +71,10 @@ message InputProperties {
   }
 
   // Timeout for collecting subbuilds.
-  int32 subbuild_collect_timeout_secs = 12;
+  int32 subbuild_collect_timeout_secs = 13;
 
   // Presubmit options for testing in external infrastructures.
-  recipe_modules.fuchsia.presubmit_util.Options external_testing = 13;
+  recipe_modules.fuchsia.presubmit_util.Options external_testing = 14;
 
   message SDKOverrideConfigs {
     // Whether to use package_overrides.json to override the SDK.
@@ -81,23 +88,23 @@ message InputProperties {
   }
 
   // Configurations for overriding the SDK in external infrastructures.
-  SDKOverrideConfigs sdk_override_configs = 14;
+  SDKOverrideConfigs sdk_override_configs = 15;
 
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
   // TODO(crbug.com/1432399): Delete once we delete the GN SDK and no longer
   // need GN to locate Python in the checkout.
-  string fint_params_path = 15;
+  string fint_params_path = 16;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 16;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 17;
 
   // Whether to relocate image archives.
   // TODO(fxbug.dev/127210): Delete after archives are no longer necessary to
   // build and distribute.
-  bool relocate_image_archives = 17;
+  bool relocate_image_archives = 18;
 
   // Builder names for SDK subbuild(s).
   // TODO(fxbug.dev/126262): Delete after soft-transition is complete.
-  repeated string sdk_subbuilders = 18;
+  repeated string sdk_subbuilders = 19;
 }
