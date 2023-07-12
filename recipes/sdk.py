@@ -364,23 +364,24 @@ def RunSteps(api, props):
         ("version", sdk_id),
     ]
     revision = build.input.gitiles_commit.id
-    # The return value will be a CAS digest if we've uploaded to CAS, otherwise
-    # it will be None.
-    cas_digest = upload_core(
-        api,
-        sdk_name=props.sdk_name,
-        gcs_archive_bucket=props.gcs_bucket,
-        gcs_archive_path=gcs_archive_path,
-        cipd_pkg_name=cipd_pkg_name,
-        archive_path=full_archive_path,
-        cipd_metadata=cipd_metadata,
-        update_refs=update_refs,
-        sdk_id=sdk_id,
-        revision=revision,
-        is_release_version=props.is_release_version,
-        checkout_root=checkout.root_dir,
-    )
-    package_overrides[cipd_pkg_name] = cas_digest
+    if props.upload_core_sdk:
+        # The return value will be a CAS digest if we've uploaded to CAS,
+        # otherwise it will be None.
+        cas_digest = upload_core(
+            api,
+            sdk_name=props.sdk_name,
+            gcs_archive_bucket=props.gcs_bucket,
+            gcs_archive_path=gcs_archive_path,
+            cipd_pkg_name=cipd_pkg_name,
+            archive_path=full_archive_path,
+            cipd_metadata=cipd_metadata,
+            update_refs=update_refs,
+            sdk_id=sdk_id,
+            revision=revision,
+            is_release_version=props.is_release_version,
+            checkout_root=checkout.root_dir,
+        )
+        package_overrides[cipd_pkg_name] = cas_digest
 
     # Publish GN SDK.
     if not props.skip_gn_sdk:
@@ -761,6 +762,7 @@ def GenTests(api):
                 "builder-arm64-build_only",
                 "builder-x64-build_only",
             ],
+            "upload_core_sdk": True,
             "upload_bazel_sdk": True,
         }
         props.update(kwargs)
