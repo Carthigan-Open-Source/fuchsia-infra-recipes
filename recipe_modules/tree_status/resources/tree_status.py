@@ -64,13 +64,14 @@ Update tree status:
 """
 
 import argparse
-import warnings
 import contextlib
 import http.client
-import urllib.parse
-import requests
-from typing import Dict
 import os
+import requests
+import time
+from typing import Dict
+import urllib.parse
+import warnings
 
 
 def main():
@@ -104,7 +105,21 @@ def main():
 
 
 def get_status(args):
-    print(make_request(args.hostname, "/current?format=json"))
+    max_attempts = 5
+    sleep_seconds = 1
+    for _ in range(max_attempts):
+        try:
+            result = make_request(args.hostname, "/current?format=json")
+        except BadHTTPResponse as e:
+            if e.status < 500:
+                raise
+            # Transient server error, retry with exponential backoff.
+            time.sleep(sleep_seconds)
+            sleep_seconds *= 2
+        else:
+            # Success! All done.
+            print(result)
+            break
 
 
 def set_status(args):
@@ -125,6 +140,12 @@ def set_status(args):
         warnings.warn(str(e))
 
 
+class BadHTTPResponse(Exception):
+    def __init__(self, status, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.status = status
+
+
 def make_request(url, path, method="GET", params=None):
     # Pylint can't tell that `closing()` returns the same thing as the function
     # that it wraps.
@@ -136,8 +157,9 @@ def make_request(url, path, method="GET", params=None):
         response = conn.getresponse()
         payload = response.read().decode()
         if response.status >= 300:
-            raise Exception(
-                f"bad response status {int(response.status)}: {response.reason} with payload `{payload}`"
+            raise BadHTTPResponse(
+                int(response.status),
+                f"bad response status {int(response.status)}: {response.reason} with payload `{payload}`",
             )
         return payload
     # pylint: enable=no-member
