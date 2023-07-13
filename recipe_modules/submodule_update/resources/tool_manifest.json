@@ -1,4 +1,4 @@
 {
-  "path": "fuchsia_internal/infra/submodule_update/${platform}",
-  "version": "g3-revision:turquoise_infra_submodule_update_20230712_RC00"
+  "path": "fuchsia/infra/submodule_update/${platform}",
+  "version": "g3-revision:turquoise_infra_submodule_update_20230712_RC01"
 }
