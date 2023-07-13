@@ -3477,7 +3477,7 @@
       "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
       "-DLLVM_HOST_TRIPLE=aarch64-linux-gnu",
       "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
-      "-DLLVM_DISTRIBUTION_COMPONENTS=llvm-headers;LLVMAArch64Desc;LLVMAArch64Disassembler;LLVMAArch64Info;LLVMAArch64Utils;LLVMAsmParser;LLVMBinaryFormat;LLVMBitReader;LLVMBitstreamReader;LLVMCodeGenTypes;LLVMCore;LLVMDebugInfoCodeView;LLVMDebugInfoMSF;LLVMDebugInfoDWARF;LLVMDebugInfoPDB;LLVMDemangle;LLVMIRReader;LLVMMC;LLVMMCDisassembler;LLVMMCParser;LLVMObject;LLVMProfileData;LLVMRemarks;LLVMSupport;LLVMSymbolize;LLVMTargetParser;LLVMTextAPI;LLVMX86Desc;LLVMX86Disassembler;LLVMX86Info",
+      "-DLLVM_DISTRIBUTION_COMPONENTS=llvm-headers;LLVMAArch64Desc;LLVMAArch64Disassembler;LLVMAArch64Info;LLVMAArch64Utils;LLVMAsmParser;LLVMBinaryFormat;LLVMBitReader;LLVMBitstreamReader;LLVMCodeGenTypes;LLVMCore;LLVMDebugInfoBTF;LLVMDebugInfoCodeView;LLVMDebugInfoMSF;LLVMDebugInfoDWARF;LLVMDebugInfoPDB;LLVMDemangle;LLVMIRReader;LLVMMC;LLVMMCDisassembler;LLVMMCParser;LLVMObject;LLVMProfileData;LLVMRemarks;LLVMSupport;LLVMSymbolize;LLVMTargetParser;LLVMTextAPI;LLVMX86Desc;LLVMX86Disassembler;LLVMX86Info",
       "-DLLVM_BUILD_LLVM_DYLIB=ON",
       "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
       "-DLLVM_ENABLE_LIBXML2=OFF",
