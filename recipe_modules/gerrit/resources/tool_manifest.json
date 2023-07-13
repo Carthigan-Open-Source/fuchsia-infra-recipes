@@ -1,4 +1,4 @@
 {
   "path": "infra/tools/luci/gerrit/${platform}",
-  "version": "git_revision:0c7b29da37e9b121a3e38e260edd93dfbf226aae"
+  "version": "git_revision:f3bff0734f4efd3d02338601a9de447edfcd340d"
 }
