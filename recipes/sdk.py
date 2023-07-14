@@ -936,11 +936,6 @@ def GenTests(api):
         + ci_subbuilds
         + api.presubmit_util.create_cl(
             "run external tests.create CL",
-            test_data={
-                "number": 123456,
-                "current_revision": "foo",
-                "revisions": {"foo": {"number": 1}},
-            },
         )
         + api.presubmit_util.collect_tryjobs(
             "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]

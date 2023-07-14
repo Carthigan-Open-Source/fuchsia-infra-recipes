@@ -14,7 +14,13 @@ from PB.recipe_modules.fuchsia.presubmit_util.options import Options
 class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
     Options = Options
 
-    def create_cl(self, step_name, test_data):
+    def create_cl(self, step_name, test_data=None):
+        if not test_data:
+            test_data = {
+                "number": 123456,
+                "current_revision": "foo",
+                "revisions": {"foo": {"number": 1}},
+            }
         return self.step_data(step_name, self.m.json.output(test_data))
 
     def wait_for_cq(self, success=True):

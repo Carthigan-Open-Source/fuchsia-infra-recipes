@@ -46,6 +46,7 @@ DEPS = [
     "fuchsia/dpi",
     "fuchsia/fxt",
     "fuchsia/git_checkout",
+    "fuchsia/presubmit_util",
     "fuchsia/release",
     "fuchsia/swarming_retry",
     "recipe_engine/cipd",
@@ -199,6 +200,8 @@ def RunSteps(api, props):
             )
             for cipd_manifest_path in builder_manifest.cipd_manifests
         ]
+
+        cas_digests = {}
         for cipd_manifest in cipd_manifests:
             step_name = f"cipd upload {cipd_manifest.pkg_name}"
             if not props.upload_to_cipd:
@@ -212,6 +215,7 @@ def RunSteps(api, props):
                     repository=props.remote,
                     git_revision=git_revision,
                     upload_to_cipd=props.upload_to_cipd,
+                    cas_digests=cas_digests,
                 )
 
     if props.mos_upload_options.repo_hostname:
@@ -226,6 +230,13 @@ def RunSteps(api, props):
             bucket=props.gcs_bucket,
             namespace=upload_namespace,
             options=props.fxt_options,
+        )
+
+    if cas_digests and props.HasField("external_presubmit_options"):
+        api.presubmit_util.orchestrate(
+            options=props.external_presubmit_options,
+            cl_subject=f"[test] Dryrun build {api.buildbucket_util.id}",
+            package_overrides=cas_digests,
         )
 
 
@@ -302,6 +313,7 @@ def cipd_upload_from_manifest(
     repository,
     git_revision,
     upload_to_cipd,
+    cas_digests,
 ):
     staging_dir = api.path.mkdtemp("cipd")
     tree = api.cipd_util.hardlink_tree(staging_dir)
@@ -345,6 +357,8 @@ def cipd_upload_from_manifest(
             search_tag={"git_revision": git_revision},
             repository=repository,
         )
+    else:
+        cas_digests[cipd_package] = api.cas_util.upload(staging_dir)
 
 
 def GenTests(api):
@@ -454,7 +468,12 @@ def GenTests(api):
         api.buildbucket_util.test(
             "cipd_upload_tryjob", git_repo=default_remote, tryjob=True
         )
-        + properties()
+        + properties(
+            external_presubmit_options={
+                "gerrit_host": "foo-review.googlesource.com",
+                "gerrit_project": "bar",
+            },
+        )
         + api.step_data(
             "read builder manifest",
             api.file.read_proto(
@@ -467,6 +486,8 @@ def GenTests(api):
             "read cipd manifest cipd_manifest.json",
             cipd_manifest_data(),
         )
+        + api.presubmit_util.create_cl("create CL")
+        + api.presubmit_util.wait_for_cq()
     )
 
     yield (

@@ -63,14 +63,7 @@ def RunSteps(
 
 
 def GenTests(api):
-    create_cl_test_data = api.presubmit_util.create_cl(
-        "create CL",
-        test_data={
-            "number": 123456,
-            "current_revision": "foo",
-            "revisions": {"foo": {"number": 1}},
-        },
-    )
+    create_cl_test_data = api.presubmit_util.create_cl("create CL")
     tryjobs = ["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"]
     tryjob_msgs = [
         api.buildbucket.try_build_message(
