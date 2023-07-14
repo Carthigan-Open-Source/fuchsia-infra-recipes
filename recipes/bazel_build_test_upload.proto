@@ -6,9 +6,9 @@ syntax = "proto3";
 
 package recipes.fuchsia.bazel_build_test_upload;
 
-import "recipe_modules/fuchsia/fxt/options.proto";
-
 import "recipe_modules/fuchsia/dpi/options.proto";
+import "recipe_modules/fuchsia/fxt/options.proto";
+import "recipe_modules/fuchsia/presubmit_util/options.proto";
 
 message InputProperties {
   // Remote URL of repository to checkout.
@@ -30,18 +30,21 @@ message InputProperties {
   // Whether to sign artifacts.
   bool sign_artifacts = 6;
 
-  // External testing options.
+  // FXT presubmit options.
   recipe_modules.fuchsia.fxt.Options fxt_options = 7;
 
-  // The Options for MOS-TUF upload.
-  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 8;
+  // External presubmit options.
+  recipe_modules.fuchsia.presubmit_util.Options external_presubmit_options = 8;
+
+  // Upload options for MOS-TUF.
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 9;
 
   // A default service account to attach to test tasks; used for shards that
   // do not specify one themselves.
-  string default_service_account = 9;
+  string default_service_account = 10;
 
   // Whether to upload artifacts to CIPD.
-  bool upload_to_cipd = 10;
+  bool upload_to_cipd = 11;
 }
 
 // Represents a collection of test and upload requests expected to be produced
