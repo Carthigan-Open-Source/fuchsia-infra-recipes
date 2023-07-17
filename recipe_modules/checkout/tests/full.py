@@ -52,11 +52,6 @@ PROPERTIES = {
         help="Whether to allow skipping the patch if the project doesn't exist",
         default=False,
     ),
-    "enable_submodules": Property(
-        kind=bool,
-        help="Whether to enable submodules in the checkout",
-        default=False,
-    ),
 }
 
 
@@ -68,7 +63,6 @@ def RunSteps(
     attributes,
     use_incremental_cache,
     allow_skipping_patch,
-    enable_submodules,
 ):
     checkout_spec = Fuchsia.Checkout(
         remote=remote,
@@ -76,7 +70,6 @@ def RunSteps(
         is_release_version=is_release_version,
         attributes=attributes,
         allow_skipping_patch=allow_skipping_patch,
-        enable_submodules=enable_submodules,
     )
     checkout = api.checkout.from_spec(
         checkout_spec,
@@ -223,16 +216,6 @@ def GenTests(api):
             "releases/0.20190603.0.1",
             nesting="checkout.resolve release version",
         )
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "fuchsia_enable_submodules",
-            tryjob=False,
-            repo="integration",
-        )
-        + api.checkout.source_info(source_info)
-        + api.properties(enable_submodules=True)
     )
 
     yield (
