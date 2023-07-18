@@ -191,11 +191,11 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@files@[@@@",
-      "@@@STEP_LOG_LINE@files@  \"recipes/fuchsia.py\", @@@",
-      "@@@STEP_LOG_LINE@files@  \"recipes/foo\", @@@",
-      "@@@STEP_LOG_LINE@files@  \"recipes/non_expected_json_file.json\", @@@",
-      "@@@STEP_LOG_LINE@files@  \"recipe_modules/foo/examples/full.expected/bar.json\", @@@",
-      "@@@STEP_LOG_LINE@files@  \"recipe_modules/foo/examples/full.py\", @@@",
+      "@@@STEP_LOG_LINE@files@  \"recipes/fuchsia.py\",@@@",
+      "@@@STEP_LOG_LINE@files@  \"recipes/foo\",@@@",
+      "@@@STEP_LOG_LINE@files@  \"recipes/non_expected_json_file.json\",@@@",
+      "@@@STEP_LOG_LINE@files@  \"recipe_modules/foo/examples/full.expected/bar.json\",@@@",
+      "@@@STEP_LOG_LINE@files@  \"recipe_modules/foo/examples/full.py\",@@@",
       "@@@STEP_LOG_LINE@files@  \"recipe_modules/foo/test_api.py\"@@@",
       "@@@STEP_LOG_LINE@files@]@@@",
       "@@@STEP_LOG_END@files@@@"
@@ -224,8 +224,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"error\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"invalidRecipes\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"error\": \"\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"invalidRecipes\": [],@@@",
       "@@@STEP_LOG_LINE@json.output@  \"recipes\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
