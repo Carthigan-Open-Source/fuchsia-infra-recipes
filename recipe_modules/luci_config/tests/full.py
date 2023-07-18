@@ -29,6 +29,7 @@ def RunSteps(api, console_exists):
     assert api.luci_config.buildbucket()
     console = api.luci_config.get_milo_console("global_ci")
     assert not console_exists or console
+    assert api.luci_config.scheduler()
 
 
 def GenTests(api):

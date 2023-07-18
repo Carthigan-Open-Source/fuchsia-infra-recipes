@@ -11,6 +11,7 @@ from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
+from PB.go.chromium.org.luci.scheduler.appengine.messages import config as scheduler_pb2
 
 
 class LuciConfigApi(recipe_api.RecipeApi):
@@ -78,3 +79,8 @@ class LuciConfigApi(recipe_api.RecipeApi):
             if console.id == console_name:
                 return console
         return None
+
+    def scheduler(self, **kwargs):
+        return self.fetch_config(
+            "luci-scheduler.cfg", scheduler_pb2.ProjectConfig, **kwargs
+        )
