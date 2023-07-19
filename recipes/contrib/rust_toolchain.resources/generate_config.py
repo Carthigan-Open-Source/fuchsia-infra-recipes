@@ -7,8 +7,10 @@ from collections import OrderedDict
 from os import path, getcwd
 import argparse
 import json
+import os
 import platform
 import sys
+import tempfile
 
 DEFAULT_TOOLS = [
     "cargo",
@@ -102,9 +104,41 @@ linker = "{linker}"
 profiler = {profiler}
 """
 
+TOOL_WRAPPER_SCRIPT = """#!/bin/sh
 
-def clang_tool(args, tool):
-    return path.join(args.clang_prefix, "bin", tool) + (".exe" if args.is_win else "")
+exec %s %s "$@"
+"""
+
+
+def _cflags(sysroot):
+    return "--sysroot=%s" % sysroot
+
+
+def _cxxflags(sysroot):
+    return "--sysroot=%s -stdlib=libc++" % sysroot
+
+
+def _ldflags(args, sysroot):
+    return "--sysroot=%s" % sysroot + (
+        " -L%s" % path.join(args.clang_prefix, "lib")
+        if args.is_mac
+        else " -static-libstdc++"
+    )
+
+
+def clang_tool(args, tool, flags=None):
+    tool_binary = path.join(args.clang_prefix, "bin", tool) + (
+        ".exe" if args.is_win else ""
+    )
+    # Create a wrapper script to include necessary args (e.g. --sysroot) as
+    # Cargo does not properly select RUSTFLAGS when `--target` is passed.
+    if flags:
+        fd, name = tempfile.mkstemp()
+        with os.fdopen(fd, "w") as f:
+            f.write(TOOL_WRAPPER_SCRIPT % (tool_binary, flags))
+        os.chmod(name, 0o775)
+        return name
+    return tool_binary
 
 
 def generate_config_toml(args):
@@ -126,14 +160,9 @@ def generate_config_toml(args):
         'build-config = { CMAKE_SYSROOT="%s" }' % args.host_sysroot
         if args.is_win
         else CMAKE_SETTINGS.format(
-            cflags="--sysroot=%s" % args.host_sysroot,
-            cxxflags="--sysroot=%s -stdlib=libc++" % args.host_sysroot,
-            ldflags="--sysroot=%s" % args.host_sysroot
-            + (
-                " -L%s" % path.join(args.clang_prefix, "lib")
-                if args.is_mac
-                else " -static-libstdc++"
-            ),
+            cflags=_cflags(args.host_sysroot),
+            cxxflags=_cxxflags(args.host_sysroot),
+            ldflags=_ldflags(args, args.host_sysroot),
         )
     )
 
@@ -152,9 +181,18 @@ def generate_config_toml(args):
         bootstrap=BOOTSTRAP_CONFIG.format(beta=args.beta) if args.beta else "",
     )
     for target in targets:
-        cc = clang_tool(args, "clang")
-        cxx = clang_tool(args, "clang++")
-        linker = clang_tool(args, "clang++")
+        cflags = None
+        cxxflags = None
+        ldflags = None
+        if (args.is_linux and "linux" in target.lower()) or (
+            args.is_mac and "darwin" in target.lower()
+        ):
+            cflags = _cflags(args.host_sysroot)
+            cxxflags = _cxxflags(args.host_sysroot)
+            ldflags = _ldflags(args, args.host_sysroot)
+        cc = clang_tool(args, "clang", cflags)
+        cxx = clang_tool(args, "clang++", cxxflags)
+        linker = clang_tool(args, "clang++", ldflags)
         ar = clang_tool(args, "llvm-ar")
         if "fuchsia" in target:
             linker = clang_tool(args, "ld.lld")
@@ -242,8 +280,8 @@ def generate_env(args):
         sysroot = target_sysroots[target]
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
-        env["CC_%s" % triple_lower] = clang_tool(args, "clang")
-        env["CXX_%s" % triple_lower] = clang_tool(args, "clang++")
+        env["CC_%s" % triple_lower] = clang_tool(args, "clang", _cflags(sysroot))
+        env["CXX_%s" % triple_lower] = clang_tool(args, "clang++", _cxxflags(sysroot))
         env["CFLAGS_%s" % triple_lower] = " ".join(
             ["--target=" + target, "--sysroot=" + sysroot]
             # TODO(https://fxbug.dev/69260): Find a longer-term solution.
@@ -270,8 +308,6 @@ def generate_env(args):
             # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
             + (["-Clink-arg=-Wl,--undefined-version"] if "apple" not in target else [])
         )
-        # This flag is unstable; see https://fxbug.dev/108610 for details.
-        env["CARGOFLAGS"] = "-Ztarget-applies-to-host"
 
     for key, val in list(env.items()):
         if args.eval:
@@ -320,6 +356,7 @@ def generate_runtimes_spec(args):
 
 
 def main():
+    is_linux = platform.system() == "Linux"
     is_mac = platform.system() == "Darwin"
     is_win = platform.system() == "Windows"
     default_targets = [
@@ -339,6 +376,7 @@ def main():
         default_targets = ["x86_64-pc-windows-msvc"]
 
     parser = argparse.ArgumentParser()
+    parser.set_defaults(is_linux=is_linux)
     parser.set_defaults(is_mac=is_mac)
     parser.set_defaults(is_win=is_win)
 

@@ -216,7 +216,11 @@ def RunSteps(api, props):
             ),
         )
 
-        host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+        # Rust & Clang disagree on the triple for M1 Macs, do a replacement
+        # so it can find the correct llvm build directory.
+        host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
+            "arm64-apple-darwin", "aarch64-apple-darwin"
+        )
         api.file.copy(
             "distribute llvm-profdata",
             source=build_dir.join(
@@ -311,7 +315,9 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
                     test_data={"pkg": {"rust": {"git_commit_hash": "abad1dea"}}},
                 )["pkg"]["rust"]["git_commit_hash"]
 
-                host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
+                host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
+                    "arm64-apple-darwin", "aarch64-apple-darwin"
+                )
                 pkgs.add_package(
                     f"fuchsia/third_party/rust/host/{host_platform}",
                     f"git_revision:{beta_rust_commit_hash}",
@@ -395,6 +401,9 @@ def upload_targets(api, pkg_dir, repository, revision, version):
             "linux-arm64": [],
             "mac-amd64": [
                 "x86_64-apple-darwin",
+            ],
+            "mac-arm64": [
+                "aarch64-apple-darwin",
             ],
             "windows-amd64": [
                 "x86_64-pc-windows-msvc",
