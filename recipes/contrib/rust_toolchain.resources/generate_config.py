@@ -239,14 +239,10 @@ def generate_env(args):
             path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
             path.join(args.sdk_dir, "pkg", "fdio", "include"),
         )
-        env["LDFLAGS_%s" % triple_lower] = (
-            "--target=%s --sysroot=%s -L%s"
-            % (
-                clang_target,
-                path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
-                path.join(args.sdk_dir, "arch", gn_arch, "lib"),
-            )  # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
-            + " --undefined-version"
+        env["LDFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s -L%s" % (
+            clang_target,
+            path.join(args.sdk_dir, "arch", gn_arch, "sysroot"),
+            path.join(args.sdk_dir, "arch", gn_arch, "lib"),
         )
         env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
@@ -258,8 +254,6 @@ def generate_env(args):
                 "-Cpanic=abort",
                 "-Cforce-unwind-tables=yes",
             ]
-            # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
-            + ["-Clink-arg=--undefined-version"]
         )
 
     target_sysroots = {
@@ -291,22 +285,14 @@ def generate_env(args):
             target,
             sysroot,
         )
-        env["LDFLAGS_%s" % triple_lower] = (
-            "--target=%s --sysroot=%s"
-            % (
-                target,
-                sysroot,
-            )
-            + (" -fuse-ld=lld" if "apple" not in target else "")
-            # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
-            + (" -Wl,--undefined-version" if "apple" not in target else "")
-        )
+        env["LDFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s" % (
+            target,
+            sysroot,
+        ) + (" -fuse-ld=lld" if "apple" not in target else "")
         env["CARGO_TARGET_%s_AR" % triple_upper] = clang_tool(args, "llvm-ar")
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
             ["-Clink-arg=--target=%s" % target, "-Clink-arg=--sysroot=%s" % sysroot]
             + (["-Clink-arg=-fuse-ld=lld"] if "apple" not in target else [])
-            # TODO(https://fxbug.dev/117949): Remove "--undefined-version" logic when issue resolved upstream.
-            + (["-Clink-arg=-Wl,--undefined-version"] if "apple" not in target else [])
         )
 
     for key, val in list(env.items()):
