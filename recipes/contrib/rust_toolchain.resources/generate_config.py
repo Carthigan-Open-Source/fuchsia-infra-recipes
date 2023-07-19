@@ -106,7 +106,7 @@ profiler = {profiler}
 
 TOOL_WRAPPER_SCRIPT = """#!/bin/sh
 
-exec %s %s "$@"
+exec {linker} {flags} "$@"
 """
 
 
@@ -135,7 +135,7 @@ def clang_tool(args, tool, flags=None):
     if flags:
         fd, name = tempfile.mkstemp()
         with os.fdopen(fd, "w") as f:
-            f.write(TOOL_WRAPPER_SCRIPT % (tool_binary, flags))
+            f.write(TOOL_WRAPPER_SCRIPT.format(linker=tool_binary, flags=flags))
         os.chmod(name, 0o775)
         return name
     return tool_binary
