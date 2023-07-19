@@ -1547,7 +1547,7 @@
   },
   {
     "cmd": [],
-    "name": "extract core"
+    "name": "upload core"
   },
   {
     "cmd": [
@@ -1574,7 +1574,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "extract core.create sdk dir",
+    "name": "upload core.create sdk dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1601,7 +1601,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "extract core.unpack sdk archive",
+    "name": "upload core.unpack sdk archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
@@ -1613,10 +1613,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "upload core"
   },
   {
     "cmd": [],

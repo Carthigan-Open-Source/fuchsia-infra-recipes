@@ -110,7 +110,6 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    build = api.buildbucket.build
     sdk_id = api.buildbucket_util.id
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
@@ -363,7 +362,7 @@ def RunSteps(api, props):
         ("jiri_snapshot", sdk_id),
         ("version", sdk_id),
     ]
-    revision = build.input.gitiles_commit.id
+    revision = api.buildbucket.build.input.gitiles_commit.id
     if props.upload_core_sdk:
         # The return value will be a CAS digest if we've uploaded to CAS,
         # otherwise it will be None.
@@ -643,7 +642,10 @@ def merge_archives(api, checkout_dir, sdk_builds, run_python):
 
 
 def merge_bazel_sdk(api, checkout_dir, bazel_sdk_dir, buildifier):
-    """Merge the Bazel SDK subdirs for each target into one directory."""
+    """Merge the Bazel SDK subdirs for each target into one directory.
+
+    # TODO(fxbug.dev/126262): Delete in favor of pre-merged target.
+    """
 
     merged_bazel_sdk = bazel_sdk_dir.join("bazel_sdk")
 
@@ -677,17 +679,15 @@ def upload_core(
     is_release_version,
     checkout_root,
 ):
-    sdk_dir = api.path["cleanup"].join(sdk_name)
-
-    # Extract the archive to a directory for CIPD processing.
-    with api.step.nest("extract " + sdk_name):
+    with api.step.nest(f"upload {sdk_name}"):
+        # Extract the archive to a directory for CIPD processing.
+        sdk_dir = api.path["cleanup"].join(sdk_name)
         api.file.ensure_directory("create sdk dir", sdk_dir)
         api.archive.extract(
             step_name="unpack sdk archive",
             archive_file=archive_path,
             output=sdk_dir,
         )
-    with api.step.nest("upload " + sdk_name):
         api.gsutil.upload(
             bucket=gcs_archive_bucket,
             src=archive_path,
