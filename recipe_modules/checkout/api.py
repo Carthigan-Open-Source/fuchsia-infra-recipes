@@ -654,6 +654,36 @@ class CheckoutApi(recipe_api.RecipeApi):
         # patched.
         patches = successful_patches
 
+        # When submodules are enabled, we should make sure integration pins for
+        # submodules are updated as source of truth for projects are now in
+        # submodules.
+        if enable_submodules:
+            jiri_projects_path = self.m.path.mkstemp("jiri-projects-json")
+            self.m.jiri.project(out=jiri_projects_path)
+            snapshot_files = self.m.jiri.snapshot(
+                self.m.path["cleanup"].join("cipd"), cipd=True
+            )
+            # TODO(yupingz) submdoule_update requires commit information for updating
+            # CLs. Currently, we are using tool to make sure submodules are up to date
+            # in case of lag with submodule_update builder. Putting "foo" as a place
+            # holder. Eventually this will be removed.
+            inputs = {
+                "superproject_path": path,
+                "jiri_projects_path": jiri_projects_path,
+                "snapshot_paths": snapshot_files,
+                "current_revision": base_manifest_revision,
+                "host": "foo",
+                "project": "foo",
+                "branch": "foo",
+                "commit_author_name": "foo",
+                "commit_author_email": "foo",
+                "commit_message": "foo",
+            }
+            # Create a commit to update submodules based on integration
+            self.m.submodule_update.integration_update(
+                "integration update", self.m.json.input(inputs)
+            )
+
         # Run hooks and fetch CIPD packages separately from `jiri update` to get
         # timing information. We want to fetch packages only *after* any gerrit
         # changes have been patched in. If we fetched packages *before* patching
