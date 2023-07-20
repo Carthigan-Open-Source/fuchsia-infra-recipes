@@ -69,6 +69,7 @@ static-libstdcpp = false
 target = [{target}]
 {host_triple}
 build-dir = "fuchsia-build"
+submodules = false
 docs = false
 extended = true
 cargo-native-static = true
@@ -102,6 +103,7 @@ ar = "{ar}"
 ranlib = "{ranlib}"
 linker = "{linker}"
 profiler = {profiler}
+llvm-has-rust-patches = {llvm_has_rust_patches}
 """
 
 TOOL_WRAPPER_SCRIPT = """#!/bin/sh
@@ -211,6 +213,7 @@ def generate_config_toml(args):
             # Enabling the profiler for wasm caused the build to fail, so we
             # disable it for now.
             profiler="false" if "wasm" in target else "true",
+            llvm_has_rust_patches="false" if args.llvm_is_vanilla else "true",
         )
     print(config_toml.replace("\\", "/"))
 
@@ -384,6 +387,12 @@ def main():
     parser_config.add_argument("--prefix", help="installation prefix", required=True)
     parser_config.add_argument(
         "--host-sysroot", help="path to host sysroot", required=True
+    )
+    parser_config.add_argument(
+        "--llvm-is-vanilla",
+        action="store_true",
+        help="set if using upstream LLVM",
+        required=False,
     )
     parser_config.add_argument("--goma-dir", help="path to goma", required=False)
     parser_config.add_argument(

@@ -6,6 +6,7 @@
 
 import re
 import contextlib
+from collections import namedtuple
 
 from PB.recipes.fuchsia.contrib.rust_toolchain import InputProperties
 
@@ -36,6 +37,19 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
+PackageInfo = namedtuple(
+    "PackageInfo",
+    [
+        "rust_version",
+        "rust_revision",
+        "rust_repository",
+        "rust_ref",
+        "llvm_revision",
+        "llvm_repository",
+        "llvm_ref",
+    ],
+)
+
 
 def RunSteps(api, props):
     # Always use upstream beta for windows (http://fxbug.dev/121692)
@@ -58,6 +72,7 @@ def RunSteps(api, props):
 
     host_platform = api.cipd_util.platform_name
     use_breakpad = host_platform == "linux-amd64"
+    llvm_head = props.product == "rust_newllvm"
     cipd_dir = fetch_cipd_packages(
         api, rust_dir, host_platform, use_breakpad, use_upstream_beta
     )
@@ -87,6 +102,31 @@ def RunSteps(api, props):
                 f"--ifs-path={cipd_dir.join('bin', 'llvm-ifs')}",
             ],
         )
+
+    with api.context(cwd=rust_dir.join("src", "llvm-project")):
+        if llvm_head:
+            llvm_repository = props.llvm_repository
+            llvm_ref = props.llvm_ref
+            api.step(
+                "checkout LLVM head",
+                [
+                    api.resource("checkout_llvm_head.sh"),
+                    llvm_repository,
+                    llvm_ref,
+                ],
+            )
+        else:
+            llvm_repository = api.step(
+                "get LLVM repository",
+                ["git", "remote", "get-url", "origin"],
+                stdout=api.raw_io.output_text(name="llvm-repository"),
+            ).stdout.strip()
+            llvm_ref = None
+        llvm_revision = api.step(
+            "get LLVM revision",
+            ["git", "rev-parse", "HEAD"],
+            stdout=api.raw_io.output_text(name="llvm-revision"),
+        ).stdout.strip()
 
     # build rust
     staging_dir = api.path["start_dir"].join("staging")
@@ -127,7 +167,8 @@ def RunSteps(api, props):
                 host_sysroot,
             ]
             + ([] if use_upstream_beta else ["--beta", beta_dir])
-            + (["--goma-dir", api.goma.goma_dir] if use_goma else []),
+            + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
+            + (["--llvm-is-vanilla"] if llvm_head else []),
             stdout=api.raw_io.output_text(
                 leak_to=build_dir.join(config_file), add_output_log=True
             ),
@@ -256,20 +297,28 @@ def RunSteps(api, props):
     assert m, "Cannot determine Rust version"
     version = m.group(1)
 
+    pkg_info = PackageInfo(
+        rust_version=version,
+        rust_revision=revision,
+        rust_repository=props.repository,
+        rust_ref=api.buildbucket.build.input.gitiles_commit.ref,
+        llvm_revision=llvm_revision,
+        llvm_repository=props.llvm_repository,
+        llvm_ref=llvm_ref,
+    )
+
     if not props.local and props.upload_to_cipd:
         upload_targets(
             api,
             pkg_dir,
-            props.repository,
-            revision,
-            version,
+            props.product or "rust",
+            pkg_info,
         )
         upload_host(
             api,
             pkg_dir,
-            props.repository,
-            revision,
-            version,
+            props.product or "rust",
+            pkg_info,
         )
 
 
@@ -345,7 +394,7 @@ def fetch_cipd_packages(api, rust_dir, host_platform, use_breakpad, use_upstream
             return cipd_dir
 
 
-def upload_host(api, pkg_dir, repository, revision, version):
+def upload_host(api, pkg_dir, product, pkg_info: PackageInfo):
     """
     Depending on host triple, uploads host toolchain
     """
@@ -363,24 +412,24 @@ def upload_host(api, pkg_dir, repository, revision, version):
         "manifest-rustfmt-preview",
         "manifest-rust-src",
     ]
+    extra_files = [pkg_dir.join("bin", "llvm-profdata")]
     version_name = "rust"
     step_name = f"generate host manifest file paths for {host_platform}"
-    pkg_name = "fuchsia/third_party/rust/host/" + host_platform
+    pkg_name = f"fuchsia/third_party/{product}/host/{host_platform}"
 
     upload_package_from_toolchain_manifests(
         api,
         host_manifests,
         pkg_dir,
-        repository,
-        revision,
-        version,
+        extra_files,
+        pkg_info,
         step_name,
         pkg_name,
         version_name,
     )
 
 
-def upload_targets(api, pkg_dir, repository, revision, version):
+def upload_targets(api, pkg_dir, product, pkg_info: PackageInfo):
     """
     Depending on host platform, uploads necessary std library files
     to build against target
@@ -414,21 +463,25 @@ def upload_targets(api, pkg_dir, repository, revision, version):
     for target_triple_group in target_triple_groups:
         manifests = [f"manifest-rust-std-{x}" for x in target_triple_group.split(",")]
         # Fuchsia targets are bundled in one... just call triple "fuchsia"
-        target_name = (
-            target_triple_group if "fuchsia" not in target_triple_group else "fuchsia"
-        )
+        target_name = target_triple_group
+        extra_files = []
+        if "fuchsia" in target_triple_group:
+            # Fuchsia targets are bundled in one... just call triple "fuchsia"
+            target_name = "fuchsia"
+            # Fuchsia targets need metadata and separate debuginfo for runtime libraries.
+            extra_files.append(pkg_dir.join("lib", "debug", ".build-id"))
+            extra_files.append(pkg_dir.join("lib", "runtime.json"))
 
         version_name = f"target_{target_name}"
         step_name = f"generate target manifest file paths for {target_name}"
-        pkg_name = "fuchsia/third_party/rust/target/" + target_name
+        pkg_name = f"fuchsia/third_party/{product}/target/{target_name}"
 
         upload_package_from_toolchain_manifests(
             api,
             manifests,
             pkg_dir,
-            repository,
-            revision,
-            version,
+            extra_files,
+            pkg_info,
             step_name,
             pkg_name,
             version_name,
@@ -439,9 +492,8 @@ def upload_package_from_toolchain_manifests(
     api,
     manifests,
     pkg_dir,
-    repository,
-    revision,
-    version,
+    extra_files,
+    pkg_info: PackageInfo,
     step_name,
     pkg_name,
     version_name,
@@ -463,47 +515,40 @@ def upload_package_from_toolchain_manifests(
     for line in manifest_file_step.stdout.splitlines():
         absolute_file_path = pkg_dir.join(line.strip())
         pkg_file_paths.append(absolute_file_path)
-
-    is_host = pkg_name.startswith("fuchsia/third_party/rust/host")
-    is_fuchsia_target = pkg_name == "fuchsia/third_party/rust/target/fuchsia"
-    if is_host:
-        # Only add "bin/llvm-profdata" for host toolings.
-        llvm_profdata_file_path = pkg_dir.join("bin", "llvm-profdata")
-        pkg_file_paths.append(llvm_profdata_file_path)
-    if is_fuchsia_target:
-        # "lib/debug/.build-id" and "lib/runtime.json" needed for Fuchsia targets.
-        build_id_file_path = pkg_dir.join("lib", "debug", ".build-id")
-        runtime_json = pkg_dir.join("lib", "runtime.json")
-        pkg_file_paths.append(build_id_file_path)
-        pkg_file_paths.append(runtime_json)
+    pkg_file_paths.extend(extra_files)
 
     upload_package(
         api,
         pkg_name,
         pkg_dir,
+        pkg_info,
         pkg_paths=pkg_file_paths,
-        revision=revision,
-        repository=repository,
-        version=version,
         version_name=version_name,
     )
 
 
 def upload_package(
-    api, pkg_name, pkg_root, revision, repository, version, version_name=None, **kwargs
+    api, pkg_name, pkg_root, pkg_info: PackageInfo, version_name=None, **kwargs
 ):
-    git_ref = api.buildbucket.build.input.gitiles_commit.ref
     cipd_refs = ()
-    if git_ref == "refs/heads/main":
+    if pkg_info.rust_ref == "refs/heads/main":
         cipd_refs = ("latest",)
-    elif git_ref == "refs/heads/upstream/beta":
+    elif pkg_info.rust_ref == "refs/heads/upstream/beta":
         cipd_refs = ("latest_beta",)
+
+    # Convert PackageInfo to metadata and add "legacy" items.
+    metadata = list(pkg_info._asdict().items()) + [
+        ("version", pkg_info.rust_version),
+        ("ref", pkg_info.rust_ref),
+    ]
+    metadata = [(k, v) for (k, v) in metadata if v]
+
     api.cipd_util.upload_package(
         pkg_name,
         pkg_root,
-        search_tag={"git_revision": revision},
-        repository=repository,
-        metadata=[("version", version)] + ([("ref", git_ref)] if git_ref else []),
+        search_tag={"git_revision": pkg_info.rust_revision},
+        repository=pkg_info.rust_repository,
+        metadata=metadata,
         refs=cipd_refs,
         name=version_name,
         **kwargs,
@@ -643,6 +688,7 @@ def GenTests(api):
     def properties(**kwargs):
         default_props = {
             "repository": "https://fuchsia.googlesource.com/third_party/rust",
+            "default_ref": "refs/heads/main",
             "builders": {
                 "linux-amd64": ["fuchsia/linux-x64-builder"],
                 "mac-amd64": ["fuchsia/mac-x64-builder"],
@@ -654,34 +700,46 @@ def GenTests(api):
         return api.properties(**{**default_props, **kwargs})
 
     for platform in ("linux", "mac", "win"):
-        for package in ("rust",):
-            for arch in ("intel", "arm") if platform == "linux" else ("intel",):
-                for branch in ("main", "upstream/beta"):
-                    # pylint: disable=use-maxsplit-arg
-                    test = (
-                        api.buildbucket_util.test(
-                            f"{package}_{arch}_{platform}_{branch.split('/')[-1]}",
-                            repo="third_party/rust",
-                            git_ref=f"refs/heads/{branch}",
-                        )
-                        + api.platform.name(platform)
-                        + api.platform.arch(arch)
-                        + properties(use_upstream_beta=False)
+        for arch in ("intel", "arm") if platform == "linux" else ("intel",):
+            for branch in ("main", "upstream/beta"):
+                # pylint: disable=use-maxsplit-arg
+                test = (
+                    api.buildbucket_util.test(
+                        f"rust_{arch}_{platform}_{branch.split('/')[-1]}",
+                        repo="third_party/rust",
+                        git_ref=f"refs/heads/{branch}",
                     )
-                    if platform != "win":
-                        test += api.step_data(
-                            "generate runtime spec", stdout=api.json.output([])
-                        )
-                        test += api.step_data(
-                            f"generate host manifest file paths for {platform}-{recipe_arch_to_cipd_arch[arch]}",
-                            stdout=api.raw_io.output_text("relative/file/path"),
-                        )
-                    yield test
+                    + api.platform.name(platform)
+                    + api.platform.arch(arch)
+                    + properties(use_upstream_beta=False)
+                    + api.step_data(
+                        "get LLVM repository",
+                        stdout=api.raw_io.output_text(
+                            "https://github.com/rust-lang/llvm-project.git"
+                        ),
+                    )
+                )
+                if platform != "win":
+                    test += api.step_data(
+                        "generate runtime spec", stdout=api.json.output([])
+                    )
+                    test += api.step_data(
+                        f"generate host manifest file paths for {platform}-{recipe_arch_to_cipd_arch[arch]}",
+                        stdout=api.raw_io.output_text("relative/file/path"),
+                    )
+                yield test
     yield (
         api.buildbucket_util.test("rust_intel_linux_full", repo="third_party/rust")
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + properties(run_on_target=True)
+        + api.step_data("generate runtime spec", stdout=api.json.output([]))
+    )
+    yield (
+        api.buildbucket_util.test("rust_intel_linux_newllvm", repo="third_party/rust")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties(product="rust_newllvm")
         + api.step_data("generate runtime spec", stdout=api.json.output([]))
     )
     # "compiling test" failures will still pass the build (see `run_on_target=False`)

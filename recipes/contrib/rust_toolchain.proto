@@ -9,8 +9,17 @@ package recipes.fuchsia.contrib.rust_toolchain;
 import "google/protobuf/struct.proto";
 
 message InputProperties {
-  // Git repository URL.
+  // Rust git repository URL.
   string repository = 1;
+
+  // Which product to build: "rust" or "rust_newllvm".
+  string product = 9;
+
+  // LLVM git repository URL; only used if product=rust_newllvm.
+  string llvm_repository = 10;
+
+  // LLVM ref; only used if product=rust_newllvm.
+  string llvm_ref = 11;
 
   // Ref to check out if the build has no input commit/change.
   string default_ref = 2;
