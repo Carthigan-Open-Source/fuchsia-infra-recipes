@@ -13,28 +13,33 @@ def black(ctx):
         install_dir,
     ], allow_network = True).wait()
 
-    res = ctx.os.exec([install_dir + "/black", "--check", "."], ok_retcodes = [0, 1]).wait()
+    py_files = [
+        f
+        for f in ctx.scm.affected_files()
+        if f.endswith(".py") and
+           # recipes.py is vendored from the recipe engine and should be
+           # ignored.
+           f != "recipes.py"
+    ]
+    if not py_files:
+        return
 
-    unformatted = []
-    for line in res.stderr.splitlines():
-        match = ctx.re.match(r"would reformat %s/(.*)" % ctx.scm.root, line)
-        if not match:
-            continue
-        unformatted.append(match.groups[1])
+    original_contents = {}
+    procs = {}
+    for filepath in py_files:
+        original = str(ctx.io.read_file(filepath))
+        original_contents[filepath] = original
+        procs[filepath] = ctx.os.exec([install_dir + "/black", "-"], stdin = original)
 
-    if res.retcode == 1 and not unformatted:
-        fail("black had a retcode of 1 but could not parse files from output:\n%s" % res.stderr)
-
-    for filepath in unformatted:
-        res = ctx.os.exec(
-            [install_dir + "/black", "-"],
-            stdin = ctx.io.read_file(filepath),
-        ).wait()
-        ctx.emit.finding(
-            filepath = filepath,
-            level = "error",
-            replacements = [res.stdout],
-        )
+    for filepath, proc in procs.items():
+        res = proc.wait()
+        original = original_contents[filepath]
+        if res.stdout != original:
+            ctx.emit.finding(
+                filepath = filepath,
+                level = "error",
+                replacements = [res.stdout],
+            )
 
 def recipe_style_guide(ctx):
     """Enforces http://go/fuchsia-recipe-docs#style-guide."""
