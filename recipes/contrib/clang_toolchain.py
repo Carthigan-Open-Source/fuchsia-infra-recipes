@@ -1020,12 +1020,6 @@ def RunSteps(
                 and not props.do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            # TODO(fxb.dev/129813): Reenable the following test when the following test is
-            # fixed in LLVM https://github.com/llvm/llvm-project/issues/63442
-            if host_platform == "windows-amd64":
-                env = {
-                    "LIT_FILTER_OUT": ".*func.wrap.func.con/copy_move.pass.cpp",
-                }
             maybe_run_tests("test", projects)
 
         def maybe_upload(name, pkg_dir):
