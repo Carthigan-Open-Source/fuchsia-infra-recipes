@@ -767,6 +767,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                 url, ref = self.m.gerrit.resolve_change(gerrit_change)
                 self.m.git.fetch(url, ref)
                 self.m.git.cherry_pick("FETCH_HEAD")
+                # The repo would normally be in a detached head state after the
+                # cherry-pick, which would cause a subsequent `jiri update` (if
+                # `is_manifest_patch`) to throw away the cherry-pick. To prevent
+                # that, switch to a branch.
+                self.m.git.raw_checkout(
+                    branch=f"change/{gerrit_change.change}/{gerrit_change.patchset}"
+                )
         else:
             self.m.jiri.patch(
                 patch_ref,
