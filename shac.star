@@ -15,21 +15,26 @@ def black(ctx):
 
     res = ctx.os.exec([install_dir + "/black", "--check", "."], ok_retcodes = [0, 1]).wait()
 
-    found_file = False
+    unformatted = []
     for line in res.stderr.splitlines():
         match = ctx.re.match(r"would reformat %s/(.*)" % ctx.scm.root, line)
         if not match:
             continue
-        found_file = True
-        filepath = match.groups[1]
+        unformatted.append(match.groups[1])
+
+    if res.retcode == 1 and not unformatted:
+        fail("black had a retcode of 1 but could not parse files from output:\n%s" % res.stderr)
+
+    for filepath in unformatted:
+        res = ctx.os.exec(
+            [install_dir + "/black", "-"],
+            stdin = ctx.io.read_file(filepath),
+        ).wait()
         ctx.emit.finding(
             filepath = filepath,
-            message = "File not formatted, run `black %s`" % filepath,
             level = "error",
+            replacements = [res.stdout],
         )
-
-    if res.retcode == 1 and not found_file:
-        fail("black had a retcode of 1 but could not parse files from output:\n%s" % res.stderr)
 
 def recipe_style_guide(ctx):
     """Enforces http://go/fuchsia-recipe-docs#style-guide."""
@@ -58,5 +63,5 @@ def recipe_style_guide(ctx):
         for finding in json.decode(res.stdout):
             ctx.emit.finding(**finding)
 
-shac.register_check(black)
+shac.register_check(shac.check(black, formatter = True))
 shac.register_check(recipe_style_guide)
