@@ -5,8 +5,8 @@ syntax = "proto3";
 
 package recipe_modules.fuchsia.rbe;
 
-import "google/protobuf/timestamp.proto";
 import "go.fuchsia.dev/foundry-x/re-client/api/stats/stats.proto";
+import "google/protobuf/timestamp.proto";
 
 // Schema for RBE metrics.
 // Next field number: 6

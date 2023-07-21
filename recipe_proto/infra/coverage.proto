@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package infra.coverage;  // `from PB.infra.coverage import CoverageCollectionType`
+package infra.coverage; // `from PB.infra.coverage import CoverageCollectionType`
 
 option go_package = "recipes";
 

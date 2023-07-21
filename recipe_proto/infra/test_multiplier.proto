@@ -14,6 +14,6 @@ package infra.test_multiplier;
 // `total_runs`.
 message TestMultiplier {
   string name = 1;
-  string os = 2;         // Optional.
-  int32 total_runs = 3;  // Optional.
+  string os = 2; // Optional.
+  int32 total_runs = 3; // Optional.
 }

@@ -3,9 +3,9 @@
 // found in the LICENSE file.
 syntax = "proto3";
 
-import "go.chromium.org/luci/buildbucket/proto/common.proto";
-
 package recipe_modules.fuchsia.checkout;
+
+import "go.chromium.org/luci/buildbucket/proto/common.proto";
 
 message InputProperties {
   // Gitiles commit to checkout. This will replace the gitiles_commit in

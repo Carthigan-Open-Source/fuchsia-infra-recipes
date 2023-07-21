@@ -6,8 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.cipd_with_versions_roller;
 
-import "infra/test_multiplier.proto";
 import "google/protobuf/struct.proto";
+import "infra/test_multiplier.proto";
 
 message InputProperties {
   // Jiri remote manifest project.

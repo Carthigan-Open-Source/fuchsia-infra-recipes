@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipes.fuchsia.fuchsia.spec;  // `from PB.recipes.fuchsia.fuchsia.spec import Fuchsia`
+package recipes.fuchsia.fuchsia.spec; // `from PB.recipes.fuchsia.fuchsia.spec import Fuchsia`
 
 option go_package = "recipes";
 

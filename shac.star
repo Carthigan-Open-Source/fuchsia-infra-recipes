@@ -3,15 +3,7 @@
 # found in the LICENSE file.
 
 def black(ctx):
-    install_dir = ctx.scm.root + "/.tools"
-    ctx.os.exec([
-        "cipd",
-        "ensure",
-        "-ensure-file",
-        "black.ensure",
-        "-root",
-        install_dir,
-    ], allow_network = True).wait()
+    tools_dir = _install_tools(ctx)
 
     py_files = [
         f
@@ -29,7 +21,7 @@ def black(ctx):
     for filepath in py_files:
         original = str(ctx.io.read_file(filepath))
         original_contents[filepath] = original
-        procs[filepath] = ctx.os.exec([install_dir + "/black", "-"], stdin = original)
+        procs[filepath] = ctx.os.exec([tools_dir + "/black", "-"], stdin = original)
 
     for filepath, proc in procs.items():
         res = proc.wait()
@@ -40,6 +32,46 @@ def black(ctx):
                 level = "error",
                 replacements = [res.stdout],
             )
+
+def proto_format(ctx):
+    tools_dir = _install_tools(ctx)
+
+    procs = []
+    for p in ctx.scm.affected_files():
+        if not p.endswith(".proto"):
+            continue
+
+        # TODO(olivernewman): Use a single `buf format` invocation and the
+        # --diff option once shac knows how to parse diffs.
+        cmd = [
+            tools_dir + "/buf",
+            "format",
+            "--exit-code",
+            p,
+        ]
+        procs.append((p, ctx.os.exec(cmd, ok_retcodes = [0, 100])))
+
+    for p, proc in procs:
+        res = proc.wait()
+        if res.retcode == 100:
+            ctx.emit.finding(
+                filepath = p,
+                message = "File not formatted",
+                level = "error",
+                replacements = [res.stdout],
+            )
+
+def _install_tools(ctx):
+    install_dir = ctx.scm.root + "/.tools"
+    ctx.os.exec([
+        "cipd",
+        "ensure",
+        "-ensure-file",
+        "shac.ensure",
+        "-root",
+        install_dir,
+    ], allow_network = True).wait()
+    return install_dir
 
 def recipe_style_guide(ctx):
     """Enforces http://go/fuchsia-recipe-docs#style-guide."""
@@ -69,4 +101,5 @@ def recipe_style_guide(ctx):
             ctx.emit.finding(**finding)
 
 shac.register_check(shac.check(black, formatter = True))
+shac.register_check(shac.check(proto_format, formatter = True))
 shac.register_check(recipe_style_guide)
