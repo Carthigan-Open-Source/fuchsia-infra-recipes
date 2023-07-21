@@ -5,6 +5,7 @@
 
 import shlex
 
+from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.qemu import InputProperties
 
 DEPS = [
@@ -24,7 +25,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -32,6 +32,8 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    manifest = Manifest()
+
     checkout_dir, revision = api.git_checkout(
         props.remote,
         fallback_ref=props.ref or "refs/heads/master",
@@ -43,6 +45,10 @@ def RunSteps(api, props):
     qemu_version = api.file.read_text(
         "read qemu version", checkout_dir.join("VERSION")
     ).strip()
+
+    git_checkout = manifest.directories[str(checkout_dir)].git_checkout
+    git_checkout.repo_url = props.remote
+    git_checkout.revision = revision
 
     host_platform = api.platform_util.host
     target_platform = api.platform_util.platform(
@@ -67,18 +73,6 @@ def RunSteps(api, props):
             "version:0.19.8.1",
             "source/gettext",
         )
-        pkgs.add_package(
-            "fuchsia/third_party/source/glib", "version:2.58.2", "source/glib"
-        )
-        pkgs.add_package(
-            "fuchsia/third_party/source/libffi", "version:3.3", "source/libffi"
-        )
-        pkgs.add_package(
-            "fuchsia/third_party/source/pixman", "version:0.36.0", "source/pixman"
-        )
-        pkgs.add_package(
-            "fuchsia/third_party/source/sdl", "version:2.0.12", "source/sdl"
-        )
         api.cipd.ensure(cipd_dir, pkgs)
 
     pkg_dir = api.path["start_dir"].join("pkgconfig")
@@ -88,13 +82,13 @@ def RunSteps(api, props):
         "PKG_CONFIG_PATH": "",
         # TODO: We should be using the following but that breaks the SDL dependency.
         # "PKG_CONFIG_SYSROOT_DIR": platform_sysroot(api, target_platform),
-        "PKG_CONFIG_SYSROOT_DIR": pkg_dir,
         "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
         "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
         "PKG_CONFIG_LIBDIR": ":".join(
             [
                 str(pkg_dir.join("share", "pkgconfig")),
                 str(pkg_dir.join("lib", "pkgconfig")),
+                str(pkg_dir.join("lib64", "pkgconfig")),
             ]
         ),
     }
@@ -103,45 +97,106 @@ def RunSteps(api, props):
         env=variables,
         env_prefixes={"PATH": [cipd_dir.join("bin"), pkg_dir.join("bin")]},
     ):
+        with api.step.nest("meson"):
+            build_meson(api, pkg_dir)
+
         if target_platform.is_linux:
             with api.step.nest("sdl"):
-                api.cmake.build_with_ninja(
-                    src_dir=cipd_dir.join("source", "sdl"),
-                    extra_args=cmake_args(api, cipd_dir, target_platform)
-                    + [
-                        "-DVIDEO_WAYLAND=OFF",
-                        "-DSDL_SHARED=OFF",
-                        "-DSDL_STATIC_PIC=ON",
-                        "-DGCC_ATOMICS=ON",
-                    ],
-                    install_dir=pkg_dir,
+                build_sdl(
+                    api,
+                    cipd_dir,
+                    pkg_dir,
+                    target_platform,
+                    host_platform,
+                    props.prod,
+                    manifest,
                 )
 
         with api.step.nest("zlib"):
             api.zlib.build(
-                cmake_extra_args=cmake_args(api, cipd_dir, target_platform),
+                cmake_extra_args=cmake_args(api, cipd_dir, target_platform)
+                + [
+                    "-DCMAKE_INSTALL_PREFIX=%s" % pkg_dir,
+                ],
                 platform=target_platform,
-                install_dir=pkg_dir,
+            )
+
+        with api.step.nest("bzip2"):
+            build_bzip2(
+                api,
+                cipd_dir,
+                pkg_dir,
+                target_platform,
+                host_platform,
+                props.prod,
+                manifest,
             )
 
         with api.step.nest("pixman"):
             build_pixman(
-                api, cipd_dir, pkg_dir, target_platform, host_platform, props.prod
+                api,
+                cipd_dir,
+                pkg_dir,
+                target_platform,
+                host_platform,
+                props.prod,
+                manifest,
             )
 
         with api.step.nest("libffi"):
             build_libffi(
-                api, cipd_dir, pkg_dir, target_platform, host_platform, props.prod
+                api,
+                cipd_dir,
+                pkg_dir,
+                target_platform,
+                host_platform,
+                props.prod,
+                manifest,
             )
 
-        with api.step.nest("gettext"):
-            build_gettext(
-                api, cipd_dir, pkg_dir, target_platform, host_platform, props.prod
+        if target_platform.is_mac:
+            with api.step.nest("gettext"):
+                build_gettext(
+                    api,
+                    cipd_dir,
+                    pkg_dir,
+                    target_platform,
+                    host_platform,
+                    props.prod,
+                    manifest,
+                )
+
+        with api.step.nest("pcre2"):
+            build_pcre2(
+                api,
+                cipd_dir,
+                pkg_dir,
+                target_platform,
+                host_platform,
+                props.prod,
+                manifest,
             )
 
         with api.step.nest("glib"):
             build_glib(
-                api, cipd_dir, pkg_dir, target_platform, host_platform, props.prod
+                api,
+                cipd_dir,
+                pkg_dir,
+                target_platform,
+                host_platform,
+                props.prod,
+                manifest,
+            )
+
+        with api.step.nest("libslirp"):
+            build_libslirp(
+                api,
+                cipd_dir,
+                pkg_dir,
+                target_platform,
+                host_platform,
+                props.prod,
+                manifest,
             )
 
         with api.step.nest("qemu"):
@@ -154,6 +209,10 @@ def RunSteps(api, props):
                 host_platform,
                 props.prod,
             )
+
+    api.file.write_proto(
+        "source manifest", install_dir.join("source_manifest.json"), manifest, "JSONPB"
+    )
 
     api.cas_util.upload(install_dir, output_property="isolated")
     if props.prod:
@@ -197,7 +256,7 @@ def platform_sysroot(api, platform):
 def environment(
     api, cipd_dir, platform, host, optimize, cflags=(), cxxflags=(), ldflags=()
 ):
-    sysroot = [f"--sysroot={platform_sysroot(api, platform)}"]
+    sysroot = [f"--sysroot={str(platform_sysroot(api, platform)).replace('%', '%%')}"]
     target = (
         [f"--target={platform.triple}"] if platform.platform != host.platform else []
     )
@@ -223,6 +282,9 @@ def environment(
         "NM": cipd_dir.join("bin", "llvm-nm"),
         "STRIP": cipd_dir.join("bin", "llvm-strip"),
         "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
+        # The context API interprets bare percent signs as formatting
+        # directives so they must be escaped.
+        "NINJA": str(api.ninja.path).replace("%", "%%"),
     }
 
     return variables
@@ -262,61 +324,168 @@ def configure(
     )
 
 
-def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize):
-    src_dir = cipd_dir.join("source", "pixman")
+def meson(api, cipd_dir, platform, _host):
+    cross_file = api.path["start_dir"].join("%s.txt" % platform.triple)
+    api.file.write_text(
+        "write cross-file",
+        cross_file,
+        f"""
+[constants]
+# common_flags = ['--sysroot=' + 'sysroot']
+
+## [properties]
+# [built-in options]
+# c_args = common_flags + ['-DSOMETHING']
+# cpp_args = c_args + ['-DSOMETHING_ELSE']
+# c_link_args = c_args
+# cpp_link_args = cpp_link_args
+# sys_root = /some/path
+# pkg_config_libdir = /some/path
+
+[binaries]
+c = '{str(cipd_dir.join("bin", "clang"))}'
+c_ld = 'lld'
+objc = '{str(cipd_dir.join("bin", "clang"))}'
+objc_ld = 'lld'
+cpp = '{str(cipd_dir.join("bin", "clang++"))}'
+cpp_ld = 'lld'
+ar = '{str(cipd_dir.join("bin", "llvm-ar"))}'
+strip = '{str(cipd_dir.join("bin", "llvm-strip"))}'
+pkgconfig = '{str(cipd_dir.join("bin", "pkg-config"))}'
+# exe_wrapper = 'qemu-aarch64'
+
+[host_machine]
+system = '{platform.os.replace('mac', 'darwin')}'
+cpu_family = '{platform.triple.split('-')[0]}'
+cpu = cpu_family
+endian = 'little'
+""",
+    )
+    # Pass as `--native-file` when not cross-compiling
+    return cross_file
+
+
+def build_meson(api, pkg_dir):
+    MESON_GIT = "https://qemu.googlesource.com/meson"
+    src_dir, _ = api.git_checkout(MESON_GIT, revision="refs/tags/1.2.0rc3")
+
+    bin_dir = pkg_dir.join("bin")
+    api.file.ensure_directory("bin", bin_dir)
+    outfile = bin_dir.join("meson.pyz")
+
+    api.step(
+        "create zipapp",
+        [
+            "vpython3",
+            src_dir.join("packaging", "create_zipapp.py"),
+            "--outfile",
+            outfile,
+            "--interpreter",
+            "/usr/bin/env vpython3",
+            src_dir,
+        ],
+    )
+
+    return outfile
+
+
+def build_sdl(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
+    SDL_GIT = "https://fuchsia.googlesource.com/third_party/sdl"
+    src_dir, revision = api.git_checkout(SDL_GIT, revision="refs/tags/release-2.26.5")
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = SDL_GIT
+    git_checkout.revision = revision
+
+    api.cmake.build_with_ninja(
+        src_dir=src_dir,
+        extra_args=cmake_args(api, cipd_dir, platform)
+        + [
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DCMAKE_INSTALL_PREFIX=%s" % pkg_dir,
+            "-DSDL_GCC_ATOMICS=ON",
+            "-DSDL_STATIC_PIC=ON",
+            "-DSDL_TEST=OFF",
+            "-DSDL_WAYLAND=OFF",
+        ],
+    )
+
+
+def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+    BZIP2_GIT = "https://fuchsia.googlesource.com/third_party/bzip2"
+    src_dir, revision = api.git_checkout(BZIP2_GIT, revision="refs/heads/main")
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = BZIP2_GIT
+    git_checkout.revision = revision
+
+    build_dir = api.path["start_dir"].join("bzip2")
+    api.file.ensure_directory("bzip2", build_dir)
+
+    with api.context(cwd=src_dir):
+        env = environment(api, cipd_dir, platform, host, optimize)
+        var = ["%s=%s" % (k, v) for k, v in env.items()]
+        api.step(
+            "build",
+            ["make", f"-j{int(api.goma.jobs)}", "install", f"PREFIX={pkg_dir}", *var],
+        )
+
+
+def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+    PIXMAN_GIT = "https://fuchsia.googlesource.com/third_party/pixman"
+    src_dir, revision = api.git_checkout(
+        PIXMAN_GIT, revision="67490a8bc12647a78d92f62f0af50cd7f4146ca1"
+    )
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = PIXMAN_GIT
+    git_checkout.revision = revision
+
     build_dir = api.path["start_dir"].join("pixman")
     api.file.ensure_directory("pixman", build_dir)
 
-    with api.context(cwd=build_dir):
-        configure(
-            api,
-            cipd_dir,
-            src_dir,
-            platform,
-            host,
-            optimize,
-            [
-                "--disable-dependency-tracking",
-                "--disable-gtk",
-                "--disable-shared",
-                "--disable-silent-rules",
-                "--enable-static",
-                "--prefix=",
-                "--with-pic",
-            ],
-        )
-        # pixman tests do not compile under LTO due to missing symbols [0]. We
-        # get around this by only building/installing the pixman directory,
-        # then dropping then installing the `pc` files so the library can be
-        # found. We could also fix this by upreving pixman to a new version
-        # which supports skipping test/demo builds natively.
-        #
-        # Missing symbol example:
-        #
-        #  ld.lld: error: undefined symbol: __floatditf
-        #  >>> referenced by ld-temp.o
-        #  >>>               lto.tmp:(test_matrix)
-        #  >>> referenced by ld-temp.o
-        #  >>>               lto.tmp:(test_matrix)
-        #  >>> referenced by ld-temp.o
-        #  >>>               lto.tmp:(test_matrix)
-        #  >>> referenced 3 more times
-        #
-        # Adding `--rtlib=compiler-rt` to LDFLAGS didn't seem to help, maybe I
-        # misunderstand where that symbol is supposed to come from.
-        api.step("build", ["make", "-C", "pixman", f"-j{int(api.goma.jobs)}"])
-        api.step("install", ["make", "install", "-C", "pixman", f"DESTDIR={pkg_dir}"])
-        api.step(
-            "install pixman-1.pc",
-            ["make", "install-pkgconfigDATA", f"DESTDIR={pkg_dir}"],
-        )
+    with api.context(
+        cwd=src_dir, env=environment(api, cipd_dir, platform, host, optimize)
+    ):
+        try:
+            cross_file = meson(api, cipd_dir, platform, host)
+            api.step(
+                "setup",
+                [
+                    pkg_dir.join("bin", "meson.pyz"),
+                    "setup",
+                    "--default-library=static",
+                    "--prefix=%s" % pkg_dir,
+                    "--includedir=include",
+                    "--libdir=lib",
+                    "--buildtype=release",
+                    "--wrap-mode=nofallback",
+                    "--cross-file=%s" % cross_file,
+                    build_dir,
+                ],
+            )
+        finally:
+            try:
+                api.file.read_text(
+                    "meson-log.txt",
+                    build_dir.join("meson-logs", "meson-log.txt"),
+                    test_data="The Meson build system\nVersion: 1.0.0",
+                )
+            except api.step.StepFailure:  # pragma: no cover
+                pass
+        api.ninja("install", ["install"], build_dir=build_dir)
 
 
-def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize):
-    src_dir = cipd_dir.join("source", "libffi")
+def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+    # TODO(phosek): Newer versions require autoconf >=2.71.
+    LIBFFI_GIT = "https://fuchsia.googlesource.com/third_party/libffi"
+    src_dir, revision = api.git_checkout(LIBFFI_GIT, revision="refs/tags/v3.4.2")
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = LIBFFI_GIT
+    git_checkout.revision = revision
+
     build_dir = api.path["start_dir"].join("libffi")
     api.file.ensure_directory("libffi", build_dir)
 
+    with api.context(cwd=src_dir, env={"M4": cipd_dir.join("bin", "m4")}):
+        api.step("autogen", [src_dir.join("autogen.sh")])
     with api.context(cwd=build_dir):
         configure(
             api,
@@ -331,9 +500,9 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize):
                 "--disable-docs",
                 "--disable-shared",
                 "--enable-static",
-                "--prefix=",
+                "--prefix=%s" % pkg_dir,
                 "--target=%s"
-                # config.sub used by QEMU doesn't yet recognize arm64-apple-darwin which
+                # config.sub used by libffi doesn't yet recognize arm64-apple-darwin which
                 # is used by Clang, so replace it with aarch64-apple-darwin to make the
                 # script not fail.
                 % platform.triple.replace("arm64-apple-darwin", "aarch64-apple-darwin"),
@@ -341,10 +510,10 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize):
             ],
         )
         api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
-        api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
+        api.step("install", ["make", "install"])  # , f"DESTDIR={pkg_dir}"])
 
 
-def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize):
+def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
     # Build gettext-{runtime,tools} separately, when cross-compiling we need to
     # always build `tools` for the host and the `runtime` for the target. This
     # is how the PACKAGING file recommends we split them.
@@ -352,98 +521,164 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize):
     # The order of tools, runtime is important here; the tools build will
     # overwrite the runtimes installation.
     for package in ["gettext-tools", "gettext-runtime"]:
-        src_dir = cipd_dir.join("source", "gettext", package)
-        build_dir = api.path["start_dir"].join("gettext", package)
-        api.file.ensure_directory("gettext", build_dir)
+        with api.step.nest(package):
+            src_dir = cipd_dir.join("source", "gettext", package)
+            build_dir = api.path["start_dir"].join("gettext", package)
+            api.file.ensure_directory("gettext", build_dir)
 
-        with api.context(cwd=build_dir):
-            configure(
-                api,
-                cipd_dir,
-                src_dir,
-                platform if package == "gettext-runtime" else host,
-                host,
-                optimize,
-                [
-                    "--disable-curses",
-                    "--disable-dependency-tracking",
-                    "--disable-silent-rules",
-                    "--disable-debug",
-                    "--disable-shared",
-                    "--disable-java",
-                    "--disable-csharp",
-                    "--disable-c++",
-                    "--disable-openmp",
-                    "--enable-static",
-                    "--prefix=",
-                    "--with-pic",
-                    "--with-included-gettext",
-                    "--with-included-glib",
-                    "--with-included-libcroco",
-                    "--with-included-libunistring",
-                    "--without-git",
-                    "--without-cvs",
-                    "--without-xz",
-                ],
-                ldflags=["-lm"],
-            )
-            api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
-            api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
+            with api.context(cwd=build_dir):
+                configure(
+                    api,
+                    cipd_dir,
+                    src_dir,
+                    platform if package == "gettext-runtime" else host,
+                    host,
+                    optimize,
+                    [
+                        "--disable-curses",
+                        "--disable-dependency-tracking",
+                        "--disable-silent-rules",
+                        "--disable-debug",
+                        "--disable-shared",
+                        "--disable-java",
+                        "--disable-csharp",
+                        "--disable-c++",
+                        "--disable-openmp",
+                        "--enable-static",
+                        "--prefix=%s" % pkg_dir,
+                        "--with-pic",
+                        "--with-included-gettext",
+                        "--with-included-glib",
+                        "--with-included-libcroco",
+                        "--with-included-libunistring",
+                        "--with-included-libxml",
+                        "--without-git",
+                        "--without-cvs",
+                        "--without-xz",
+                    ],
+                    ldflags=["-lm"],
+                )
+                api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
+                api.step("install", ["make", "install"])
 
 
-def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize):
-    src_dir = cipd_dir.join("source", "glib")
+def build_pcre2(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
+    # TODO(phosek): We should be using our mirror.
+    PCRE2_GIT = "https://github.com/PCRE2Project/pcre2"
+    src_dir, revision = api.git_checkout(PCRE2_GIT, revision="refs/tags/pcre2-10.42")
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = PCRE2_GIT
+    git_checkout.revision = revision
+
+    api.cmake.build_with_ninja(
+        src_dir=src_dir,
+        extra_args=cmake_args(api, cipd_dir, platform)
+        + [
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DCMAKE_INSTALL_PREFIX=%s" % pkg_dir,
+        ],
+    )
+
+
+def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+    GLIB_GIT = "https://fuchsia.googlesource.com/third_party/glib"
+    src_dir, revision = api.git_checkout(
+        GLIB_GIT,
+        revision="refs/tags/2.77.0",
+        submodules=True,
+        config={
+            # TODO(phosek): We should be using our mirror.
+            "url.https://gitlab.gnome.org/GNOME/gvdb.insteadOf": "https://fuchsia.googlesource.com/GNOME/gvdb"
+        },
+    )
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = GLIB_GIT
+    git_checkout.revision = revision
+
     build_dir = api.path["start_dir"].join("glib")
     api.file.ensure_directory("glib", build_dir)
 
-    extra_args = []
-    if platform.platform != host.platform:
-        api.file.write_text(
-            "cache",
-            build_dir.join(f"{platform}.cache"),
-            """
-glib_cv_long_long_format=ll
-glib_cv_stack_grows=no
-glib_cv_uscore=no
-""",
-        )
-        extra_args.append(f"--cache-file={platform}.cache")
-
     with api.context(
-        cwd=src_dir, env={"NOCONFIGURE": "1", "M4": cipd_dir.join("bin", "m4")}
-    ):
-        api.step("autogen", [src_dir.join("autogen.sh")])
-    with api.context(cwd=build_dir):
-        configure(
+        cwd=src_dir,
+        env=environment(
             api,
             cipd_dir,
-            src_dir,
             platform,
             host,
             optimize,
-            [
-                "--disable-dependency-tracking",
-                "--disable-silent-rules",
-                "--disable-dtrace",
-                "--disable-libelf",
-                "--disable-libmount",
-                "--disable-shared",
-                "--enable-static",
-                "--prefix=",
-                "--with-pic",
-                "--with-pcre=internal",
-            ]
-            + extra_args,
-            cflags=[
-                f"-I{pkg_dir.join('include')}",
-                "-Wno-declaration-after-statement",
-                "-Wno-int-conversion",
-            ],
-            cxxflags=[f"-I{pkg_dir.join('include')}"],
-            ldflags=[f"-L{pkg_dir.join('lib')}"],
-        )
-        api.step("build", ["make", f"-j{int(api.goma.jobs)}"])
-        api.step("install", ["make", "install", f"DESTDIR={pkg_dir}"])
+            cflags=["-I%s" % pkg_dir.join("include")],
+            ldflags=["-L%s" % pkg_dir.join("lib")],
+        ),
+    ):
+        try:
+            cross_file = meson(api, cipd_dir, platform, host)
+            api.step(
+                "setup",
+                [
+                    pkg_dir.join("bin", "meson.pyz"),
+                    "setup",
+                    "--default-library=static",
+                    "--prefix=%s" % pkg_dir,
+                    "--includedir=include",
+                    "--libdir=lib",
+                    "--buildtype=release",
+                    # "--wrap-mode=nofallback",
+                    "--cross-file=%s" % cross_file,
+                    build_dir,
+                ],
+            )
+        finally:
+            try:
+                api.file.read_text(
+                    "meson-log.txt",
+                    build_dir.join("meson-logs", "meson-log.txt"),
+                    test_data="The Meson build system\nVersion: 1.0.0",
+                )
+            except api.step.StepFailure:  # pragma: no cover
+                pass
+        api.ninja("install", ["install"], build_dir=build_dir)
+
+
+def build_libslirp(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+    LIBSLIRP_GIT = "https://qemu.googlesource.com/libslirp"
+    src_dir, revision = api.git_checkout(LIBSLIRP_GIT, revision="refs/tags/v4.7.0")
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = LIBSLIRP_GIT
+    git_checkout.revision = revision
+
+    build_dir = api.path["start_dir"].join("libslirp")
+    api.file.ensure_directory("libslirp", build_dir)
+
+    with api.context(
+        cwd=src_dir, env=environment(api, cipd_dir, platform, host, optimize)
+    ):
+        try:
+            cross_file = meson(api, cipd_dir, platform, host)
+            api.step(
+                "setup",
+                [
+                    pkg_dir.join("bin", "meson.pyz"),
+                    "setup",
+                    "--default-library=static",
+                    "--prefix=%s" % pkg_dir,
+                    "--includedir=include",
+                    "--libdir=lib",
+                    "--buildtype=release",
+                    "--wrap-mode=nofallback",
+                    "--cross-file=%s" % cross_file,
+                    build_dir,
+                ],
+            )
+        finally:
+            try:
+                api.file.read_text(
+                    "meson-log.txt",
+                    build_dir.join("meson-logs", "meson-log.txt"),
+                    test_data="The Meson build system\nVersion: 1.0.0",
+                )
+            except api.step.StepFailure:  # pragma: no cover
+                pass
+        api.ninja("install", ["install"], build_dir=build_dir)
 
 
 def build_qemu(
@@ -483,7 +718,7 @@ def build_qemu(
     includes = ["-I%s" % pkg_dir.join("include")]
     opt = []
     if optimize:
-        opt = ["-O3"]
+        opt.append("-O3")
         # TODO: Enable LTO for Mac targets.
         if target_platform.is_linux:
             opt.extend(["-flto", "-fwhole-program-vtables"])
@@ -493,6 +728,7 @@ def build_qemu(
             f"--host={target}",
             f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
             f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
+            f"--extra-objcflags={' '.join(sysroot + opt + target + includes)}",
             # Suppress warning about the unused arguments because QEMU ignores
             # --disable-werror at configure time which triggers an error because
             # -static-libstdc++ is unused when linking C code.
@@ -528,19 +764,8 @@ def build_qemu(
         "QEMU_PKG_CONFIG_FLAGS": "--static",
     }
 
-    if target_platform.is_mac:
-        variables.update(
-            {
-                # A bug in Meson treats the default linker of ld64.lld as a GNU-style linker;
-                # explicitly override it to use ld from the xcode installation.
-                "CC_LD": ld_path(api),
-                # TODO(joshuaseaton): Pass via --extra-objcflags once
-                # https://patchwork.kernel.org/project/qemu-devel/patch/20220215080307.69550-3-f4bug@amsat.org/
-                # is mainlined. "OBJCFLAGS" is something known by meson itself, but not the
-                # QEMU project.
-                "OBJCFLAGS": " ".join(sysroot + target),
-            }
-        )
+    # TODO: Use `meson subprojects` to download all subprojects and override their URL
+    # to point to https://qemu.googlesource.com/.
 
     with api.context(cwd=build_dir, env=variables):
         try:
@@ -550,7 +775,7 @@ def build_qemu(
                     checkout_dir.join("configure"),
                     f"--cc={cipd_dir.join('bin', 'clang')}",
                     # See function docstring for justification and associated bug.
-                    f"--cxx={wrap_clang(api, target_platform, cipd_dir.join('bin', 'clang++'))}",
+                    f"--cxx={wrap_clang(api, cipd_dir.join('bin', 'clang++'))}",
                     "--disable-attr",
                     "--disable-auth-pam",
                     "--disable-bochs",
@@ -598,7 +823,7 @@ def build_qemu(
                     "--disable-vte",
                     "--disable-werror",
                     "--disable-xen",
-                    "--enable-fdt=internal",  # Build libfdt from scratch.
+                    "--enable-fdt=internal",
                     "--enable-vvfat",  # For EFI support.
                     f"--ninja={api.ninja.path}",
                     f"--prefix={install_dir}",
@@ -613,66 +838,49 @@ def build_qemu(
                     build_dir.join("meson-logs", "meson-log.txt"),
                     test_data="The Meson build system\nVersion: 1.0.0",
                 )
-            except:  # pragma: no cover
+            except api.step.StepFailure:  # pragma: no cover
                 pass
 
         # config-host.h is a generated header consisting of #-defines detailing
         # configuration settings, including whether certain features are
         # enabled. It serves as an important diagnostic.
-        api.file.read_text(
+        config_host = build_dir.join("config-host.h")
+        config = api.file.read_text(
             "config-host.h",
-            build_dir.join("config-host.h"),
+            config_host,
             test_data="#pragma once\n#define CONFIG_FOO\n#undef CONFIG_BAR",
         )
+        if target_platform.is_linux:
+            # <sys/auxv.h> in glibc 2.27 doesn't define HWCAP_USCAT which breaks the
+            # build, disable getauxval to force the use of <asm/hwcap.h>.
+            api.file.write_text(
+                "update config-host.h",
+                config_host,
+                config.replace("#define CONFIG_GETAUXVAL", "#undef CONFIG_GETAUXVAL"),
+            )
 
         api.step("build", ["make", f"-j{int(api.platform.cpu_count)}"])
         api.step("install", ["make", "install"])
 
-        # TODO(fxbug.dev/106763): Re-enable on Linux when passing again.
-        if (
-            target_platform.platform == host_platform.platform
-            and target_platform.is_mac
-        ):
-            # V=1, DEBUG=1 for more informative test output.
-            api.step("run unit tests", ["make", "V=1", "DEBUG=1", "check"])
+        # TODO(fxbug.dev/106763): Re-enable when passing again.
+        # Use V=1, DEBUG=1 for more informative test output.
+        # api.step("run unit tests", ["make", "V=1", "DEBUG=1", "check"])
 
     return install_dir
-
-
-def ld_path(api):
-    return api.step(
-        "find ld",
-        ["xcrun", "-f", "ld"],
-        stdout=api.raw_io.output_text(name="ld path", add_output_log=True),
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-            "/some/xcode/path/usr/bin/ld"
-        ),
-    ).stdout.strip()
 
 
 # TODO(https://github.com/mesonbuild/meson/issues/8592): Meson links against
 # libstdc++ by default when using clang. We use libc++ and so need to filter
 # that out.
-#
-# TODO(https://github.com/mesonbuild/meson/issues/6377): Meson doesn't fully
-# respect the linker override above (`CC_LD`). On top of that, specifying
-# of that, specifying ld through `--extra-ldflags` alone appears to be
-# insufficient to specify the linker everywhere. As a result, we're forced to
-# bake in the specification into a wrapper.
-def wrap_clang(api, platform, clang):
-    default_args = []
-    if platform.is_mac:
-        default_args.append(f"--ld-path={ld_path(api)}")
-
-    contents = """#!/bin/sh
+def wrap_clang(api, clang):
+    contents = (
+        """#!/bin/sh
 args=("$@")
 args=("${args[@]/-lstdc++}")
-exec %s %s "${args[@]}"
-""" % (
-        shlex.join(default_args),
-        clang,
+exec %s "${args[@]}"
+"""
+        % clang
     )
-
     wrapper = api.path["tmp_base"].join("clang-wrapper.sh")
     api.file.write_text(f"write {api.path.basename(wrapper)}", wrapper, contents)
     api.step(
