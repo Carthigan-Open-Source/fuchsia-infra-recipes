@@ -55,7 +55,7 @@ changelog-seen = 2
 
 [llvm]
 optimize = true
-thin-lto = {thinlto}
+thin-lto = {llvm_thinlto}
 ccache = {gomacc_quote}
 ninja = true
 targets = "AArch64;ARM;RISCV;WebAssembly;X86"
@@ -87,7 +87,7 @@ channel = "nightly"
 lld = false
 llvm-libunwind = "in-tree"
 jemalloc = {jemalloc}
-lto = "thin"
+{rust_thinlto}
 
 # Enable full debuginfo for libstd.
 debuginfo-level-std = 2
@@ -175,7 +175,8 @@ def generate_config_toml(args):
         if args.goma_dir
         else "false",
         cmake_settings=cmake_fragment,
-        thinlto=str(args.thinlto).lower(),
+        llvm_thinlto=str(args.thinlto).lower(),
+        rust_thinlto='lto = "thin"' if args.thinlto else "",
         target=string_list(targets),
         tools=string_list(tools),
         # For windows specify that host is msvc not mingw
