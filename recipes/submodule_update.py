@@ -87,17 +87,14 @@ def RunSteps(api, props):
 
     with api.context(cwd=superproject_path):
         api.git.status()
+        # TODO(yupingz): Set these properties directly in the builder config,
+        # then remove the below three lines.
+        props.roll_options.remote = props.superproject
+        props.roll_options.dry_run = props.dry_run
+        props.roll_options.force_submit = True
+
         change = api.auto_roller.attempt_roll(
-            api.auto_roller.Options(
-                remote=props.superproject,
-                dry_run=props.dry_run,
-                # Rolling a manifest change that is already tested, no need to CQ.
-                force_submit=True,
-                # TODO(yupingz): Add roller owners.
-                roller_owners=None,
-                # TODO(yupingz): Add upstream_ref to support other branches.
-                # Default: MAIN
-            ),
+            props.roll_options,
             repo_dir=superproject_path,
             commit_message=commit_message,
             # TODO(yupingz): for single commit, override author with original
