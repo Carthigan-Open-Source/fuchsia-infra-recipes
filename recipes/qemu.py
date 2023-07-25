@@ -324,21 +324,26 @@ def configure(
     )
 
 
-def meson(api, cipd_dir, platform, _host):
+def meson(api, cipd_dir, platform, host):
     cross_file = api.path["start_dir"].join("%s.txt" % platform.triple)
     api.file.write_text(
         "write cross-file",
         cross_file,
         f"""
 [constants]
-# common_flags = ['--sysroot=' + 'sysroot']
+sysroot = '--sysroot=' + '{str(platform_sysroot(api, platform)).replace("%", "%%")}'
+target = '--target={platform.triple}'
+common_flags = [sysroot, target]
 
-## [properties]
-# [built-in options]
-# c_args = common_flags + ['-DSOMETHING']
-# cpp_args = c_args + ['-DSOMETHING_ELSE']
-# c_link_args = c_args
-# cpp_link_args = cpp_link_args
+[built-in options]
+buildtype = 'release'
+c_args = common_flags
+cpp_args = c_args
+c_link_args = c_args
+cpp_link_args = cpp_args
+default_library = 'static'
+includedir = 'include'
+libdir = 'lib'
 # sys_root = /some/path
 # pkg_config_libdir = /some/path
 
@@ -432,7 +437,7 @@ def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
 def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     PIXMAN_GIT = "https://fuchsia.googlesource.com/third_party/pixman"
     src_dir, revision = api.git_checkout(
-        PIXMAN_GIT, revision="67490a8bc12647a78d92f62f0af50cd7f4146ca1"
+        PIXMAN_GIT, revision="593a970266042d702c1577fdec8c33449f60b628"
     )
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = PIXMAN_GIT
@@ -442,7 +447,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     api.file.ensure_directory("pixman", build_dir)
 
     with api.context(
-        cwd=src_dir, env=environment(api, cipd_dir, platform, host, optimize)
+        cwd=src_dir, env=environment(api, cipd_dir, platform, host, False)
     ):
         try:
             cross_file = meson(api, cipd_dir, platform, host)
@@ -458,6 +463,9 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
                     "--buildtype=release",
                     "--wrap-mode=nofallback",
                     "--cross-file=%s" % cross_file,
+                ]
+                + (["-Db_lto=true"] if optimize else [])
+                + [
                     build_dir,
                 ],
             )
@@ -470,7 +478,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
                 )
             except api.step.StepFailure:  # pragma: no cover
                 pass
-        api.ninja("install", ["install"], build_dir=build_dir)
+        api.ninja("install", ["install", "-v"], build_dir=build_dir)
 
 
 def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
@@ -707,7 +715,9 @@ def build_qemu(
     install_dir = api.path["start_dir"].join("qemu", "install")
     api.file.ensure_directory("qemu/install", install_dir)
 
-    sysroot = [f"--sysroot={platform_sysroot(api, target_platform)}"]
+    sysroot = [
+        f"--sysroot={str(platform_sysroot(api, target_platform)).replace('%', '%%')}"
+    ]
     target = (
         [f"--target={target_platform.triple}"]
         if target_platform.platform != host_platform.platform
@@ -728,7 +738,6 @@ def build_qemu(
             f"--host={target}",
             f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
             f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
-            f"--extra-objcflags={' '.join(sysroot + opt + target + includes)}",
             # Suppress warning about the unused arguments because QEMU ignores
             # --disable-werror at configure time which triggers an error because
             # -static-libstdc++ is unused when linking C code.
@@ -740,8 +749,9 @@ def build_qemu(
         "mac": [
             f"--objcc={cipd_dir.join('bin', 'clang')}",
             "--enable-cocoa",
-            f"--extra-cflags={' '.join(sysroot + target + includes)}",
-            f"--extra-cxxflags={' '.join(sysroot + target + includes)}",
+            f"--extra-cflags={' '.join(sysroot + opt + target + includes)}",
+            f"--extra-cxxflags={' '.join(sysroot + opt + target + includes)}",
+            f"--extra-objcflags={' '.join(sysroot + opt + target + includes)}",
             "--extra-ldflags=%s"
             % " ".join(
                 sysroot + target + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
@@ -762,7 +772,18 @@ def build_qemu(
         "STRIP": cipd_dir.join("bin", "llvm-strip"),
         "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
         "QEMU_PKG_CONFIG_FLAGS": "--static",
+        "CFLAGS": " ".join(sysroot + opt + target + includes),
+        "CXXFLAGS": " ".join(sysroot + opt + target + includes),
+        "OBJCFLAGS": " ".join(sysroot + opt + target + includes),
     }
+    if target_platform.is_linux:
+        variables["LDFLAGS"] = " ".join(
+            sysroot + target + opt + ["-ldl -static-libstdc++ -Qunused-arguments"]
+        )
+    if target_platform.is_mac:
+        variables["LDFLAGS"] = " ".join(
+            sysroot + target + ["-nostdlib++ %s" % cipd_dir.join("lib", "libc++.a")]
+        )
 
     # TODO: Use `meson subprojects` to download all subprojects and override their URL
     # to point to https://qemu.googlesource.com/.
