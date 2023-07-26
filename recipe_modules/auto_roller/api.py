@@ -793,6 +793,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         #   a developer is trying to test changes to a recipe, so we don't want
         #   CLs created by the led job to collide with CLs created by a
         #   production roller build.
+        # - The task service account. If this builder is switched from one
+        #   service account to another, we don't want conflicts with a stale
+        #   CL that the current task service account can't restore, update, or
+        #   abandon.
         hash_inputs = [
             "\n".join(diff_lines),
             str(self.m.buildbucket.builder_name),
@@ -802,6 +806,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # can test the same recipe with led without stepping on each other's
             # toes.
             ("led" if self.m.led.launched_by_led else ""),
+            self.m.buildbucket.build.infra.swarming.task_service_account,
         ]
         if create_unique_id:
             hash_inputs.append(self.m.buildbucket_util.id)

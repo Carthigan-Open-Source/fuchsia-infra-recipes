@@ -1034,7 +1034,7 @@
     "name": "third-party dart packages.calculate Change-Id",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c@@@"
+      "@@@STEP_TEXT@I520324b8ea4bfe51bb4d3690983686816663e896@@@"
     ]
   },
   {
@@ -1082,7 +1082,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder########"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder############"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
@@ -1234,7 +1234,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:third_party/dart-pkg~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:third_party/dart-pkg~main~I520324b8ea4bfe51bb4d3690983686816663e896\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1265,7 +1265,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:third_party/dart-pkg~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:third_party/dart-pkg~main~I520324b8ea4bfe51bb4d3690983686816663e896\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -1276,7 +1276,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update third-party dart packages\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: abc@gmail.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+      "[roll] Update third-party dart packages\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: abc@gmail.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I520324b8ea4bfe51bb4d3690983686816663e896",
       "-a",
       "--no-verify"
     ],
@@ -1329,7 +1329,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/third_party/dart-pkg~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/third_party/dart-pkg~main~I520324b8ea4bfe51bb4d3690983686816663e896@@@"
     ]
   },
   {
@@ -1346,7 +1346,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"third_party/dart-pkg~main~I520324b8ea4bfe51bb4d3690983686816663e896\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1379,7 +1379,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"third_party/dart-pkg~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"third_party/dart-pkg~main~I520324b8ea4bfe51bb4d3690983686816663e896\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
@@ -1387,7 +1387,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/third_party/dart-pkg~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/third_party/dart-pkg~main~I520324b8ea4bfe51bb4d3690983686816663e896@@@"
     ]
   },
   {
@@ -1548,7 +1548,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
+      "@@@STEP_TEXT@I29f17ffd56e9f40bfb35bf83965b9a4effec4d69@@@"
     ]
   },
   {
@@ -1596,7 +1596,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder####dry-run####"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder####dry-run########"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -1625,7 +1625,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1655,7 +1655,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -1666,7 +1666,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll builder packages and projects:\n\nproject dart/sdk rolled from [OLD_REVISION] to 23dd6970547945e0308def083c915fce8965beed\n\nproject skia rolled from [OLD_REVISION] to 7fab38d97acec313f1a5e9d416c8400837a5149a\n\npackage flutter/fuchsia rolled from [OLD_VERSION] to git_revision:2962099077b36704071802ea5595f4a016a1c214\n\npackage fuchsia/dart-sdk/${platform} rolled from [OLD_VERSION] to git_revision:23dd6970547945e0308def083c915fce8965beed\n\nTest: CQ\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: abc@gmail.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8",
+      "[roll] Roll builder packages and projects:\n\nproject dart/sdk rolled from [OLD_REVISION] to 23dd6970547945e0308def083c915fce8965beed\n\nproject skia rolled from [OLD_REVISION] to 7fab38d97acec313f1a5e9d416c8400837a5149a\n\npackage flutter/fuchsia rolled from [OLD_VERSION] to git_revision:2962099077b36704071802ea5595f4a016a1c214\n\npackage fuchsia/dart-sdk/${platform} rolled from [OLD_VERSION] to git_revision:23dd6970547945e0308def083c915fce8965beed\n\nTest: CQ\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nRoller-Owners: abc@gmail.com\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I29f17ffd56e9f40bfb35bf83965b9a4effec4d69",
       "-a",
       "--no-verify"
     ],
@@ -1715,7 +1715,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69@@@"
     ]
   },
   {
@@ -1729,7 +1729,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1762,7 +1762,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
@@ -1770,7 +1770,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69@@@"
     ]
   },
   {
@@ -1780,7 +1780,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"input\": {\"message\": \"Dry run passed.\"}}",
+      "{\"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\", \"input\": {\"message\": \"Dry run passed.\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1806,17 +1806,17 @@
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"Dry run passed.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8)"
+    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I29f17ffd56e9f40bfb35bf83965b9a4effec4d69)"
   }
 ]

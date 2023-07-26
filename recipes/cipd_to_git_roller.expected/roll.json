@@ -1020,7 +1020,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda@@@"
+      "@@@STEP_TEXT@I5c320496a7027304c7d5185347a9d1ae2ac69883@@@"
     ]
   },
   {
@@ -1068,7 +1068,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####prebuilts-roller########"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####prebuilts-roller############"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
@@ -1217,7 +1217,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:prebuilts~main~Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:prebuilts~main~I5c320496a7027304c7d5185347a9d1ae2ac69883\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1247,7 +1247,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:prebuilts~main~Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:prebuilts~main~I5c320496a7027304c7d5185347a9d1ae2ac69883\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -1258,7 +1258,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll prebuilts packages to version:1\n\nfuchsia/bar/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-arm64/+/version:1\nfuchsia/foo/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-amd64/+/version:1\n\nFrom: None\nTo: version:1\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda",
+      "[roll] Roll prebuilts packages to version:1\n\nfuchsia/bar/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-arm64/+/version:1\nfuchsia/foo/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-amd64/+/version:1\n\nFrom: None\nTo: version:1\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I5c320496a7027304c7d5185347a9d1ae2ac69883",
       "-a",
       "--no-verify"
     ],
@@ -1307,7 +1307,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/prebuilts~main~Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/prebuilts~main~I5c320496a7027304c7d5185347a9d1ae2ac69883@@@"
     ]
   },
   {
@@ -1321,7 +1321,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"prebuilts~main~Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"prebuilts~main~I5c320496a7027304c7d5185347a9d1ae2ac69883\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1353,7 +1353,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"prebuilts~main~Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"prebuilts~main~I5c320496a7027304c7d5185347a9d1ae2ac69883\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
@@ -1361,11 +1361,11 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/prebuilts~main~Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/prebuilts~main~I5c320496a7027304c7d5185347a9d1ae2ac69883@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/prebuilts~main~Ieb7c1ac381b66803e736aaf89e6a86fdb73a1bda)"
+    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/prebuilts~main~I5c320496a7027304c7d5185347a9d1ae2ac69883)"
   }
 ]

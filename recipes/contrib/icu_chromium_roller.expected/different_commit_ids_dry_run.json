@@ -446,7 +446,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+      "@@@STEP_TEXT@Iedd57fec672452f50f2a157d4e40964889f99847@@@"
     ]
   },
   {
@@ -482,7 +482,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n########dry-run####"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n########dry-run########"
     ],
     "cwd": "[START_DIR]/-foo/integration",
     "infra_step": true,
@@ -583,7 +583,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:~main~Iedd57fec672452f50f2a157d4e40964889f99847\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -601,7 +601,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:~main~Iedd57fec672452f50f2a157d4e40964889f99847\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -612,7 +612,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update chromium/deps/icu@test from aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa to bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nBased on: 100.0.0.42\n\n**NOTE**: If this change breaks your roll, to fix your roll\njust revert this change.\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Idcafe3609bd1c8c808cc0005865453850afdf06e",
+      "[roll] Update chromium/deps/icu@test from aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa to bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nBased on: 100.0.0.42\n\n**NOTE**: If this change breaks your roll, to fix your roll\njust revert this change.\n\nRoller-URL: https://ci.chromium.org/b/0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iedd57fec672452f50f2a157d4e40964889f99847",
       "-a",
       "--no-verify"
     ],
@@ -637,7 +637,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review/q/~main~Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review/q/~main~Iedd57fec672452f50f2a157d4e40964889f99847@@@"
     ]
   },
   {
@@ -651,7 +651,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"~main~Iedd57fec672452f50f2a157d4e40964889f99847\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -683,7 +683,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"~main~Iedd57fec672452f50f2a157d4e40964889f99847\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
@@ -691,7 +691,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/~main~Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/~main~Iedd57fec672452f50f2a157d4e40964889f99847@@@"
     ]
   },
   {
@@ -701,7 +701,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"input\": {\"message\": \"Dry run passed.\"}}",
+      "{\"change_id\": \"~main~Iedd57fec672452f50f2a157d4e40964889f99847\", \"input\": {\"message\": \"Dry run passed.\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -714,17 +714,17 @@
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"~main~Iedd57fec672452f50f2a157d4e40964889f99847\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"Dry run passed.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review/q/~main~Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review/q/~main~Iedd57fec672452f50f2a157d4e40964889f99847@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://foo-review/q/~main~Idcafe3609bd1c8c808cc0005865453850afdf06e)"
+    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://foo-review/q/~main~Iedd57fec672452f50f2a157d4e40964889f99847)"
   }
 ]

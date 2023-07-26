@@ -988,7 +988,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@I0d347d8beae3b92d73d03196926170ae712481db@@@"
+      "@@@STEP_TEXT@I50e8cae143f096c2f7f500e0f3b89e8b2367c7af@@@"
     ]
   },
   {
@@ -1036,7 +1036,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####cipd-roller########"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####cipd-roller############"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
@@ -1185,7 +1185,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~main~I0d347d8beae3b92d73d03196926170ae712481db\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~main~I50e8cae143f096c2f7f500e0f3b89e8b2367c7af\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1215,7 +1215,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~I0d347d8beae3b92d73d03196926170ae712481db\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~I50e8cae143f096c2f7f500e0f3b89e8b2367c7af\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -1226,7 +1226,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll cipd packages to version:newest\n\nfuchsia/bar/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-amd64/+/version:newest\nfuchsia/bar/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-arm64/+/version:newest\nfuchsia/bar/mac-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/mac-amd64/+/version:newest\nfuchsia/foo/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-amd64/+/version:newest\nfuchsia/foo/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-arm64/+/version:newest\nfuchsia/foo/mac-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/mac-amd64/+/version:newest\n\nFrom: None\nTo: version:newest\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I0d347d8beae3b92d73d03196926170ae712481db",
+      "[roll] Roll cipd packages to version:newest\n\nfuchsia/bar/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-amd64/+/version:newest\nfuchsia/bar/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/linux-arm64/+/version:newest\nfuchsia/bar/mac-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/bar/mac-amd64/+/version:newest\nfuchsia/foo/linux-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-amd64/+/version:newest\nfuchsia/foo/linux-arm64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/linux-arm64/+/version:newest\nfuchsia/foo/mac-amd64  new:https://chrome-infra-packages.appspot.com/p/fuchsia/foo/mac-amd64/+/version:newest\n\nFrom: None\nTo: version:newest\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I50e8cae143f096c2f7f500e0f3b89e8b2367c7af",
       "-a",
       "--no-verify"
     ],
@@ -1275,7 +1275,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I0d347d8beae3b92d73d03196926170ae712481db@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I50e8cae143f096c2f7f500e0f3b89e8b2367c7af@@@"
     ]
   },
   {
@@ -1289,7 +1289,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I0d347d8beae3b92d73d03196926170ae712481db\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~main~I50e8cae143f096c2f7f500e0f3b89e8b2367c7af\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1321,7 +1321,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I0d347d8beae3b92d73d03196926170ae712481db\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I50e8cae143f096c2f7f500e0f3b89e8b2367c7af\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
@@ -1329,11 +1329,11 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I0d347d8beae3b92d73d03196926170ae712481db@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I50e8cae143f096c2f7f500e0f3b89e8b2367c7af@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I0d347d8beae3b92d73d03196926170ae712481db)"
+    "summaryMarkdown": "Roll succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I50e8cae143f096c2f7f500e0f3b89e8b2367c7af)"
   }
 ]
