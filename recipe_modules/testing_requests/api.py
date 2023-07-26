@@ -518,6 +518,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             self.m.swarming.task_request()
             .with_name(shard.name)
             .with_tags(self._test_task_tags(buildbucket_build, build_results, shard))
+            .with_resultdb()
         )
         if service_account:
             request = request.with_service_account(service_account)

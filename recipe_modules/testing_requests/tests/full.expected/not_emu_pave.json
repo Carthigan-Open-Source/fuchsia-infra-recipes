@@ -11,6 +11,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "read tool_paths manifest",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
@@ -40,6 +52,18 @@
       "[START_DIR]/out/not-default/NAME_tests.json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.write test manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -66,6 +90,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.read manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -88,6 +124,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.read infra revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -111,6 +159,18 @@
       "[START_DIR]/out/not-default/NAME2_tests.json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME2.write test manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -145,6 +205,18 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -164,6 +236,18 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -194,6 +278,18 @@
       "debug"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.upload task inputs to CAS",
     "timeout": 900.0,
     "~followup_annotations": [
@@ -212,6 +308,18 @@
       "[START_DIR]/out/not-default/NAME_tests.json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME.remove NAME_tests.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -231,6 +339,18 @@
       "debug"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME2.upload task inputs to CAS",
     "timeout": 900.0,
     "~followup_annotations": [
@@ -249,6 +369,18 @@
       "[START_DIR]/out/not-default/NAME2_tests.json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "shard NAME2.remove NAME2_tests.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -262,15 +394,21 @@
       "@@@STEP_LOG_LINE@requests@  {@@@",
       "@@@STEP_LOG_LINE@requests@    \"name\": \"NAME\",@@@",
       "@@@STEP_LOG_LINE@requests@    \"priority\": \"200\",@@@",
+      "@@@STEP_LOG_LINE@requests@    \"realm\": \"fuchsia:ci\",@@@",
+      "@@@STEP_LOG_LINE@requests@    \"resultdb\": {@@@",
+      "@@@STEP_LOG_LINE@requests@      \"enable\": true@@@",
+      "@@@STEP_LOG_LINE@requests@    },@@@",
       "@@@STEP_LOG_LINE@requests@    \"service_account\": \"foo@bar.com\",@@@",
       "@@@STEP_LOG_LINE@requests@    \"tags\": [@@@",
       "@@@STEP_LOG_LINE@requests@      \"board:boards/bar.gni\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"build_type:release\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"buildbucket_bucket:ci\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"buildbucket_builder:builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"product:products/foo.gni\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:DEVICE TYPE-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:fb4eeeb1aea12e0164910bbfb19cadbd2b8d0649579e893d766deaddcbe7b49d\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:4f089f81ec9e58705fe984b7526f9e025697f851f0d46e293b706754a89d69b0\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:asan\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:host-asan\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
@@ -310,11 +448,11 @@
       "@@@STEP_LOG_LINE@requests@            \"debug\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"run\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-images\",@@@",
-      "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/0/images/images.json\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-timeout\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"50s\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-repo\",@@@",
-      "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/0/packages/repository\",@@@",
+      "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/builds/8945511751514863184/packages/repository\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-blobs\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"gs://fuchsia-artifacts/blobs\",@@@",
       "@@@STEP_LOG_LINE@requests@            \"-local-repo\",@@@",
@@ -368,8 +506,16 @@
       "@@@STEP_LOG_LINE@requests@              \"value\": \"./linux_x64/bootserver_new\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"BUILDBUCKET_ID\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"BUILDER_NAME\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"builder\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"BUILD_CREATE_TIME\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"1337000001\"@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"1527292217\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"FUCHSIA_DEVICE_TYPE\",@@@",
@@ -381,7 +527,11 @@
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"IMAGE_MANIFEST_PATH\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"gs://fuchsia-artifacts/builds/0/images/images.json\"@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"INPUT_COMMIT_HOST\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"fuchsia.googlesource.com\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"LSAN_SYMBOLIZER_PATH\",@@@",
@@ -430,15 +580,21 @@
       "@@@STEP_LOG_LINE@requests@  {@@@",
       "@@@STEP_LOG_LINE@requests@    \"name\": \"NAME2\",@@@",
       "@@@STEP_LOG_LINE@requests@    \"priority\": \"200\",@@@",
+      "@@@STEP_LOG_LINE@requests@    \"realm\": \"fuchsia:ci\",@@@",
+      "@@@STEP_LOG_LINE@requests@    \"resultdb\": {@@@",
+      "@@@STEP_LOG_LINE@requests@      \"enable\": true@@@",
+      "@@@STEP_LOG_LINE@requests@    },@@@",
       "@@@STEP_LOG_LINE@requests@    \"service_account\": \"foo@bar.com\",@@@",
       "@@@STEP_LOG_LINE@requests@    \"tags\": [@@@",
       "@@@STEP_LOG_LINE@requests@      \"board:boards/bar.gni\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"build_type:release\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"buildbucket_bucket:ci\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"buildbucket_builder:builder\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"product:products/foo.gni\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"role:tester\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"task_name:NAME2\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"test_environment_name:DEVICE TYPE-x64\",@@@",
-      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:2b37e991bc50b9908c82b152f155b3ef31d1f6065f416714a0d595c2a453636e\",@@@",
+      "@@@STEP_LOG_LINE@requests@      \"test_shard_hash:8da8b1663fd61c22660eb96e436ef8ffc88c54f988600f4d2418bcd5b089b613\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:asan\",@@@",
       "@@@STEP_LOG_LINE@requests@      \"variants:host-asan\"@@@",
       "@@@STEP_LOG_LINE@requests@    ],@@@",
@@ -519,8 +675,16 @@
       "@@@STEP_LOG_LINE@requests@              \"value\": \"./linux_x64/bootserver_new\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"BUILDBUCKET_ID\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"BUILDER_NAME\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"builder\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"BUILD_CREATE_TIME\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"1337000003\"@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"1527292217\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"FUCHSIA_DEVICE_TYPE\",@@@",
@@ -532,7 +696,11 @@
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"IMAGE_MANIFEST_PATH\",@@@",
-      "@@@STEP_LOG_LINE@requests@              \"value\": \"gs://fuchsia-artifacts/builds/0/images/images.json\"@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"@@@",
+      "@@@STEP_LOG_LINE@requests@            },@@@",
+      "@@@STEP_LOG_LINE@requests@            {@@@",
+      "@@@STEP_LOG_LINE@requests@              \"key\": \"INPUT_COMMIT_HOST\",@@@",
+      "@@@STEP_LOG_LINE@requests@              \"value\": \"fuchsia.googlesource.com\"@@@",
       "@@@STEP_LOG_LINE@requests@            },@@@",
       "@@@STEP_LOG_LINE@requests@            {@@@",
       "@@@STEP_LOG_LINE@requests@              \"key\": \"LSAN_SYMBOLIZER_PATH\",@@@",
