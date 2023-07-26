@@ -34,12 +34,14 @@ DEPS = [
 ARCH_TO_TARGET = {
     "x86_64": "x64",
     "aarch64": "arm64",
+    "arm64": "arm64",
 }
 
 PLATFORM_TO_TRIPLE = {
     "linux-amd64": ["x86_64-linux-gnu"],
     "linux-arm64": ["aarch64-linux-gnu"],
     "mac-amd64": ["x86_64-apple-darwin"],
+    "mac-arm64": ["arm64-apple-darwin"],
     "fuchsia": ["x86_64-fuchsia", "aarch64-fuchsia"],
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
