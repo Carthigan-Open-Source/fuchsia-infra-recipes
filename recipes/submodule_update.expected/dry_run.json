@@ -1653,7 +1653,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:superproject~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:superproject~refs/heads/main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1683,7 +1683,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:superproject~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:superproject~refs/heads/main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -1722,7 +1722,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/main"
+      "HEAD:refs/for/refs/heads/main"
     ],
     "cwd": "[START_DIR]/fuchsia-superproject",
     "infra_step": true,
@@ -1743,7 +1743,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/superproject~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
     ]
   },
   {
@@ -1753,7 +1753,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"superproject~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"input\": {\"message\": \"Would force-submit.\"}}",
+      "{\"change_id\": \"superproject~refs/heads/main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"input\": {\"message\": \"Would force-submit.\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1779,17 +1779,17 @@
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"superproject~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"superproject~refs/heads/main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\",@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"Would force-submit.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/superproject~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
     ]
   },
   {
     "name": "$result",
-    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/superproject~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8)"
+    "summaryMarkdown": "Dry run succeeded. [gerrit link](https://fuchsia-review.googlesource.com/q/superproject~refs/heads/main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8)"
   }
 ]

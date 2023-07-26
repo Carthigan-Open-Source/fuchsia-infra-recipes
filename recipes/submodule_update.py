@@ -93,6 +93,8 @@ def RunSteps(api, props):
         props.roll_options.dry_run = props.dry_run
         props.roll_options.force_submit = True
 
+        props.roll_options.upstream_ref = props.roll_options.upstream_ref or branch
+
         change = api.auto_roller.attempt_roll(
             props.roll_options,
             repo_dir=superproject_path,
