@@ -87,14 +87,7 @@ def RunSteps(api, props):
 
     with api.context(cwd=superproject_path):
         api.git.status()
-        # TODO(yupingz): Set these properties directly in the builder config,
-        # then remove the below three lines.
-        props.roll_options.remote = props.superproject
-        props.roll_options.dry_run = props.dry_run
-        props.roll_options.force_submit = True
-
         props.roll_options.upstream_ref = props.roll_options.upstream_ref or branch
-
         change = api.auto_roller.attempt_roll(
             props.roll_options,
             repo_dir=superproject_path,
@@ -118,14 +111,17 @@ def write_commit_message(message):
 
 
 def GenTests(api):
-    def properties(**kwargs):
+    def properties(dry_run=False):
         props = {
             "manifest": "flower",
             "remote": "https://fuchsia.googlesource.com/integration",
             "superproject": "https://fuchsia.googlesource.com/superproject",
-            "dry_run": False,
+            "roll_options": api.auto_roller.Options(
+                dry_run=dry_run,
+                force_submit=True,
+                remote="https://fuchsia.googlesource.com/superproject",
+            ),
         }
-        props.update(kwargs)
         return api.properties(**props)
 
     message_data = api.step_data(

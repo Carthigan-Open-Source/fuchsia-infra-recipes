@@ -21,11 +21,6 @@ message InputProperties {
   // Super manifest project to update.
   string superproject = 4;
 
-  // Whether to dry run the submodule_update (not push the change).
-  // To test builder before fuchsia.git ready for submodules.
-  // TODO(yupingz): Delete after setting on `roll_options`.
-  bool dry_run = 5;
-
   // General options for creating the roll CL.
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 6;
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 5;
 }
