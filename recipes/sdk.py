@@ -174,14 +174,15 @@ def RunSteps(api, props):
         raise_on_failure=True,
     )
 
-    # Download the individual SDK archives
-    fetch_sdk_artifacts(
-        api,
-        checkout.root_dir.join("archives"),
-        sdk_builds,
-        SDK_ARCHIVE_OUTPUT_KEY,
-        "sdk",
-    )
+    # Download the individual SDK archives.
+    if props.upload_core_sdk:
+        fetch_sdk_artifacts(
+            api,
+            checkout.root_dir.join("archives"),
+            sdk_builds,
+            SDK_ARCHIVE_OUTPUT_KEY,
+            "sdk",
+        )
 
     with api.step.nest("gen") as presentation:
         # Run GN to get access to tool_paths.json for looking up paths to
@@ -220,42 +221,46 @@ def RunSteps(api, props):
         with api.context(env_prefixes={"PATH": path_prefix}):
             api.step(step_name, [python3] + cmd, **kwargs)
 
-    with api.step.nest("merge archives"):
-        full_archive_path = merge_archives(
-            api, checkout.root_dir, sdk_builds, run_python
-        )
+    if props.upload_core_sdk:
+        with api.step.nest("merge archives"):
+            full_archive_path = merge_archives(
+                api, checkout.root_dir, sdk_builds, run_python
+            )
 
-    if not props.skip_gn_sdk:
-        with api.step.nest("generate gn sdk"):
-            # Generate a GN workspace along with its tests.
-            # These tests are being run for every SDK flavor.
-            generate_gn_path = checkout.root_dir.join(
-                "scripts", "sdk", "gn", "generate.py"
-            )
-            gn_sdk_dir = api.path["cleanup"].join("sdk-gn")
-            gn_sdk_archive = api.path["cleanup"].join("gn.tar.gz")
-            test_workspace_dir = api.path["cleanup"].join("tests")
+        # The GN SDK can only be generated if the core SDK was also generated.
+        # TODO(fxbug.dev/130226): Remove GN SDK entirely to remove this ugly
+        # nested conditional.
+        if not props.skip_gn_sdk:
+            with api.step.nest("generate gn sdk"):
+                # Generate a GN workspace along with its tests.
+                # These tests are being run for every SDK flavor.
+                generate_gn_path = checkout.root_dir.join(
+                    "scripts", "sdk", "gn", "generate.py"
+                )
+                gn_sdk_dir = api.path["cleanup"].join("sdk-gn")
+                gn_sdk_archive = api.path["cleanup"].join("gn.tar.gz")
+                test_workspace_dir = api.path["cleanup"].join("tests")
 
-            run_python(
-                "create gn sdk",
-                [
-                    generate_gn_path,
-                    "--archive",
-                    full_archive_path,
-                    "--output",
-                    gn_sdk_dir,
-                    "--output-archive",
-                    gn_sdk_archive,
-                    "--tests",
-                    test_workspace_dir,
-                ],
-            )
-        with api.step.nest("test gn sdk"):
-            run_python(
-                "run gn tests",
-                [test_workspace_dir.join("run.py")],
-                timeout=datetime.timedelta(hours=1),
-            )
+                run_python(
+                    "create gn sdk",
+                    [
+                        generate_gn_path,
+                        "--archive",
+                        full_archive_path,
+                        "--output",
+                        gn_sdk_dir,
+                        "--output-archive",
+                        gn_sdk_archive,
+                        "--tests",
+                        test_workspace_dir,
+                    ],
+                )
+            with api.step.nest("test gn sdk"):
+                run_python(
+                    "run gn tests",
+                    [test_workspace_dir.join("run.py")],
+                    timeout=datetime.timedelta(hours=1),
+                )
 
     sdk_id_gcs_prefix = f"development/{sdk_id}"
     sdk_gcs_prefix = f"{sdk_id_gcs_prefix}/sdk"
@@ -383,7 +388,7 @@ def RunSteps(api, props):
         package_overrides[cipd_pkg_name] = cas_digest
 
     # Publish GN SDK.
-    if not props.skip_gn_sdk:
+    if props.upload_core_sdk and not props.skip_gn_sdk:
         with api.step.nest("publish gn sdk"):
             # Upload SDK dir to CIPD and tarball to GCS.
             gcs_path = f"{sdk_gcs_prefix}/{api.platform.name}-amd64/gn.tar.gz"
