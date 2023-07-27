@@ -1,4 +1,4 @@
 {
   "path": "fuchsia/coverage/absolute_uploader/${platform}",
-  "version": "g3-revision:fuchsia.infra.coverage.upload_clients_20230726_RC00"
+  "version": "g3-revision:fuchsia.infra.coverage.upload_clients_20230727_RC00"
 }
