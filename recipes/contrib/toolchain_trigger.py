@@ -27,6 +27,7 @@ def RunSteps(api, props):
             api.buildbucket.schedule_request(
                 builder,
                 bucket=props.bucket,
+                properties={"version": props.version} if props.version else {},
                 swarming_parent_run_id=api.swarming.task_id,
             )
             for builder in props.builders
@@ -34,6 +35,7 @@ def RunSteps(api, props):
         + [
             api.buildbucket.schedule_request(
                 builder,
+                properties={"version": props.version} if props.version else {},
                 bucket=props.bucket,
             )
             for builder in props.nonblocking_builders

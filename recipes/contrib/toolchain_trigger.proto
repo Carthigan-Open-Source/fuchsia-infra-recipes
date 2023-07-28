@@ -27,4 +27,7 @@ message InputProperties {
 
   // Whether to enforce the child build has revision output.
   bool enforce_output = 7;
+
+  // CIPD version of the toolchain package.
+  string version = 8;
 }
