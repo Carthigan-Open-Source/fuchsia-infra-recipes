@@ -611,10 +611,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     @property
     def clang_toolchain_dir(self):
-        if not self._clang_toolchain_dir and self._clang_toolchain.version:
-            self._clang_toolchain_dir = self._download_toolchain(
-                "clang", self._clang_toolchain, "third_party/clang"
-            )
         return self._clang_toolchain_dir
 
     @clang_toolchain_dir.setter
@@ -623,10 +619,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     @property
     def gcc_toolchain_dir(self):
-        if not self._gcc_toolchain_dir and self._gcc_toolchain.version:
-            self._gcc_toolchain_dir = self._download_toolchain(
-                "gcc", self._gcc_toolchain, "third_party/gcc"
-            )
         return self._gcc_toolchain_dir
 
     @gcc_toolchain_dir.setter
@@ -635,10 +627,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     @property
     def rust_toolchain_dir(self):
-        if not self._rust_toolchain_dir and self._rust_toolchain.version:
-            self._rust_toolchain_dir = self._download_toolchain(
-                "rust", self._rust_toolchain, "third_party/rust"
-            )
         return self._rust_toolchain_dir
 
     @rust_toolchain_dir.setter
@@ -775,6 +763,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # to ensure it's set up here to support recipes that call `gen()`
         # directly.
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
+            # Fetch toolchains if requested.
+            self._init_toolchains(checkout)
+
             context = self._fint_context(
                 checkout=checkout,
                 build_dir=build_dir,
@@ -1319,10 +1310,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             namespace=build_id,
         )
 
-    def _download_toolchain(self, name, toolchain, cipd_package):
+    def _init_toolchains(self, checkout):
+        if not self._clang_toolchain_dir and self._clang_toolchain.version:
+            self._clang_toolchain_dir = self._download_toolchain(
+                checkout, "clang", self._clang_toolchain, "third_party/clang"
+            )
+
+        if not self._gcc_toolchain_dir and self._gcc_toolchain.version:
+            self._gcc_toolchain_dir = self._download_toolchain(
+                checkout, "gcc", self._gcc_toolchain, "third_party/gcc"
+            )
+
+        if not self._rust_toolchain_dir and self._rust_toolchain.version:
+            self._rust_toolchain_dir = self._download_toolchain(
+                checkout, "rust", self._rust_toolchain, "third_party/rust"
+            )
+
+    def _download_toolchain(self, checkout, name, toolchain, cipd_package):
         """Downloads a prebuilt toolchain from CAS or CIPD.
 
         Args:
+            checkout (CheckoutResult): The Fuchsia checkout result.
             name (str): Name of the toolchain (e.g. "clang").
             toolchain (CustomToolchain): Information about where to
                 download the toolchain from.
@@ -1333,8 +1341,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         toolchain was downloaded.
         """
         with self.m.step.nest(f"{name}_toolchain"), self.m.context(infra_steps=True):
-            root_dir = self.m.path.mkdtemp(name)
-
+            root_dir = checkout.root_dir.join("prebuilt", "third_party", name, "custom")
             if toolchain.source == "cipd":
                 pkgs = self.m.cipd.EnsureFile()
                 pkgs.add_package(
